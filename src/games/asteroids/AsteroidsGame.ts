@@ -194,6 +194,11 @@ export class AsteroidsGame
 
     this.setupCommonArcadeResources();
 
+    // Hit-stop is authoritative simulation state: collision producers request it even
+    // when running headless on the server, so the policy system must exist in every world.
+    // KineticFlow is a presentation-only mirror and stays behind the headless guard.
+    registerSharedJuiceSystems(this.world, { kineticFlow: !this.isHeadless });
+
     if (!this.bulletPool) this.bulletPool = new BulletPool();
     if (!this.particlePool) this.particlePool = new ParticlePool();
     if (!this.asteroidPool) this.asteroidPool = new AsteroidPool();
@@ -292,8 +297,6 @@ export class AsteroidsGame
       this.world.addSystem(new TrailSystem(), { phase: SystemPhase.Presentation });
       this.world.addSystem(new ParticleSystem(this.particlePool), { phase: SystemPhase.Presentation });
       this.world.addSystem(new AnimationSystem(), { phase: SystemPhase.Presentation });
-      // Shared juice systems: HitStop timer + KineticFlow → VFXWorldState
-      registerSharedJuiceSystems(this.world);
     }
 
     if (this.networkManager) {

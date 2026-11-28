@@ -1,4 +1,4 @@
-import { SoAWorldSnapshot } from "./WorldSnapshot";
+import { AoSWorldSnapshot, SoAWorldSnapshot, WorldSnapshot } from "./WorldSnapshot";
 import { isSnapshotComponentExcluded } from "./SnapshotExclusionPolicy";
 
 const floatBuffer = new Float64Array(1);
@@ -156,6 +156,24 @@ function hashSnapshotResourceState(
     if (present) hash = hashValue(hash, snapshot.snapshotResources![key]);
   }
   return hash;
+}
+
+/**
+ * Hashes either snapshot layout through a single entry point.
+ *
+ * Both layouts share the same header and registered-resource metadata. Routing callers
+ * through this function prevents AoS and SoA from drifting apart when new snapshot
+ * metadata is added (for example, `snapshotResourceKeys` / `snapshotResources`).
+ *
+ * @param snapshot - An AoS or SoA world snapshot.
+ * @returns 8-character hexadecimal state hash string.
+ * @public
+ */
+export function hashWorldSnapshot(snapshot: WorldSnapshot): string {
+  if (snapshot.isSoA) {
+    return hashSoA(snapshot as SoAWorldSnapshot);
+  }
+  return hashAoS(snapshot as AoSWorldSnapshot);
 }
 
 function hashInt32(hash: number, val: number): number {

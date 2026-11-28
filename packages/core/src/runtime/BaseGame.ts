@@ -7,8 +7,8 @@ import { IGame } from "./IGame";
 import { GameLoop } from "../loop/GameLoop";
 import { Simulation } from "./Simulation";
 import { CompactInputFrame } from "../input/InputFrame";
-import { WorldSnapshot, SoAWorldSnapshot, AoSWorldSnapshot } from "../snapshots/WorldSnapshot";
-import { hashSoA, hashAoS } from "../snapshots/SnapshotHash";
+import { WorldSnapshot } from "../snapshots/WorldSnapshot";
+import { hashWorldSnapshot } from "../snapshots/SnapshotHash";
 import { IInputSystem } from "../input/InputSystem";
 import { NullInputSystem } from "../input/NullInputSystem";
 import { Schedule } from "../ecs/Schedule";
@@ -218,27 +218,15 @@ export abstract class BaseGame<
    * Computes a deterministic hexadecimal FNV-1a hash of the current simulation state.
    *
    * @remarks
-   * For Structure of Arrays (`SoAWorldSnapshot`) snapshots, delegates to zero-allocation binary buffer hashing via `hashSoA`
-   * to eliminate intermediate string conversions and heap allocations during high-frequency rollback checks.
-   * For legacy Array of Structures snapshots (`isSoA === false`), falls back to JSON stringification.
+   * Both AoS and SoA snapshots are hashed through `hashWorldSnapshot`, which always
+   * includes the registered-resource keys and values. Hashing the two layouts through
+   * separate field lists previously let AoS silently drop `GameplayFreeze` and other
+   * registered simulation resources.
    *
    * @returns 8-character hex hash string.
    */
   public hash(): string {
-    const snap = this.snapshot();
-    if (snap.isSoA) {
-      return hashSoA(snap as SoAWorldSnapshot);
-    }
-
-    const aosSnap = snap as AoSWorldSnapshot;
-    return hashAoS({
-      tick: aosSnap.tick,
-      entities: aosSnap.entities,
-      componentData: aosSnap.componentData,
-      seed: aosSnap.seed,
-      rngState: aosSnap.rngState,
-      renderRngState: aosSnap.renderRngState
-    });
+    return hashWorldSnapshot(this.snapshot());
   }
 
   /** The primary ECS `World` container. */

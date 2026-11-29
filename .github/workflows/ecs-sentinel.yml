@@ -54,16 +54,21 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
+      # CI owns these shared guardrails on PRs; Sentinel keeps them for scheduled/manual runs.
       - name: 1. Check Core Package Boundaries
+        if: github.event_name != 'pull_request'
         run: pnpm run check:core-boundaries
 
       - name: Check Network Package Boundaries
+        if: github.event_name != 'pull_request'
         run: pnpm run check:network-boundaries
 
       - name: 2. Check Typecast Ratchet Linter (as any / as unknown)
+        if: github.event_name != 'pull_request'
         run: NODE_OPTIONS="--max-old-space-size=4096" pnpm run check:ratchet
 
       - name: Check Code Duplication Ratchet
+        if: github.event_name != 'pull_request'
         run: pnpm run check:duplication
 
       - name: Test AST determinism-linter scope
@@ -76,6 +81,7 @@ jobs:
           pnpm exec tsx scripts/ast-determinism-linter.ts >> $GITHUB_STEP_SUMMARY
 
       - name: 4. Run StoryGraph & Semantic Linter
+        if: github.event_name != 'pull_request'
         run: pnpm run story:lint
 
       - name: 4. Run Mutation Guards Unit Tests
@@ -96,10 +102,13 @@ jobs:
           retention-days: 14
 
   # ---------------------------------------------------------------------------
-  # FASE 2: Pruebas de Determinismo y Simulaciones (Solo si FASE 1 pasa)
+  # FASE 2: Verificación de Build de Core & Network (Solo si FASE 1 pasa)
+  # Los tests de replay, rollback y snapshots ya se ejecutan en la suite completa
+  # de core de la FASE 1. Importan ../src, por lo que repetirlos tras el build no
+  # añade cobertura sobre los artefactos generados.
   # ---------------------------------------------------------------------------
-  determinism-and-rollback:
-    name: ⚡ Determinism, Rollback & Binary Compression
+  core-network-build:
+    name: 📦 Core & Network Build
     needs: static-and-mutation-guards
     runs-on: ubuntu-latest
 
@@ -124,28 +133,13 @@ jobs:
       - name: Build Core & Network Packages
         run: pnpm --filter @tiny-aster/core --filter @tiny-aster/network build
 
-      - name: 1. Run Golden Replays Harness (AoS vs SoA)
-        run: |
-          # Ejecuta los replays del corpus golden para Asteroids, Pong, etc.
-          # y verifica equivalencia entre snapshots AoS y SoA
-          pnpm --filter @tiny-aster/core test:replays
-
-      - name: 2. Run Rollback & Resimulation Stability Tests
-        run: |
-          # Simula N ticks -> Snapshot -> Avanza M ticks -> Restore N -> Resimula M
-          pnpm --filter @tiny-aster/core test:rollback
-
-      - name: 3. Run BinaryCompression Roundtrip Verification
-        run: |
-          # Valida pack/unpack de snapshots SoA a nivel de TypedArray
-          pnpm --filter @tiny-aster/core test:snapshots
 
   # ---------------------------------------------------------------------------
   # FASE 3: Consolidación de Reporte y Publicación en PR / Summary
   # ---------------------------------------------------------------------------
   sentinel-report:
     name: 📊 Sentinel Report Summary
-    needs: [static-and-mutation-guards, determinism-and-rollback]
+    needs: [static-and-mutation-guards, core-network-build]
     if: always()
     runs-on: ubuntu-latest
 
@@ -153,7 +147,7 @@ jobs:
       - name: Publish Workflow Status Summary
         run: |
           STATUS_PHASE1="${{ needs.static-and-mutation-guards.result }}"
-          STATUS_PHASE2="${{ needs.determinism-and-rollback.result }}"
+          STATUS_BUILD="${{ needs.core-network-build.result }}"
 
           if [ "$STATUS_PHASE1" = "success" ]; then
             STATUS_TEXT1="✅ PASÓ"
@@ -161,9 +155,9 @@ jobs:
             STATUS_TEXT1="❌ FALLÓ"
           fi
 
-          if [ "$STATUS_PHASE2" = "success" ]; then
+          if [ "$STATUS_BUILD" = "success" ]; then
             STATUS_TEXT2="✅ PASÓ"
-          elif [ "$STATUS_PHASE2" = "skipped" ]; then
+          elif [ "$STATUS_BUILD" = "skipped" ]; then
             STATUS_TEXT2="⚠️ OMITIDO"
           else
             STATUS_TEXT2="❌ FALLÓ"
@@ -173,4 +167,4 @@ jobs:
           echo "| Fase | Estado |" >> $GITHUB_STEP_SUMMARY
           echo "| --- | --- |" >> $GITHUB_STEP_SUMMARY
           echo "| **1. Límites y AST Linter** | $STATUS_TEXT1 |" >> $GITHUB_STEP_SUMMARY
-          echo "| **2. Determinismo y Rollback** | $STATUS_TEXT2 |" >> $GITHUB_STEP_SUMMARY
+          echo "| **2. Build de Core & Network** | $STATUS_TEXT2 |" >> $GITHUB_STEP_SUMMARY

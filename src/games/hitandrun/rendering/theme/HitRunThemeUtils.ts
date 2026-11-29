@@ -23,6 +23,12 @@ export function drawGroundShadowEllipse(
   ctx.restore();
 }
 
+/**
+ * Local-space contract: the renderer backend already translated to the
+ * entity's world position (minus camera); drawing starts at the origin.
+ * Translating by absolute snapshot coordinates doubles the position
+ * (see docs/agents/hitrun-enemy-visibility-ledger.md).
+ */
 export function drawThemeEntityContext(
   ctx: CanvasRenderingContext2D,
   snapshot: { x: number; y: number; elevation: number; facing: number },
@@ -30,7 +36,7 @@ export function drawThemeEntityContext(
   renderBody: () => void
 ): void {
   ctx.save();
-  ctx.translate(snapshot.x, snapshot.y);
+  ctx.translate(0, 0);
   renderShadow();
   ctx.save();
   ctx.translate(0, -snapshot.elevation);
@@ -50,24 +56,14 @@ export function drawThemedEntityWithHitFlash(
   renderShadow: () => void,
   renderBody: (size: number) => void
 ): void {
-  ctx.save();
-  ctx.translate(snapshot.x, snapshot.y);
-  renderShadow();
-  ctx.save();
-  ctx.translate(0, -snapshot.elevation);
-  ctx.scale(snapshot.facing, 1);
-
-  if (snapshot.hitFlash > 0) {
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.arc(0, -snapshot.size * 0.5, snapshot.size * 0.55, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-    ctx.restore();
-    return;
-  }
-
-  renderBody(snapshot.size);
-  ctx.restore();
-  ctx.restore();
+  drawThemeEntityContext(ctx, snapshot, renderShadow, () => {
+    if (snapshot.hitFlash > 0) {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(0, -snapshot.size * 0.5, snapshot.size * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    renderBody(snapshot.size);
+  });
 }

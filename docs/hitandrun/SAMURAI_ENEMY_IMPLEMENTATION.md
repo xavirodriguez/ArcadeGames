@@ -19,9 +19,15 @@ Integrar el samurái de armadura roja como enemigo cuerpo a cuerpo en `src/games
 
 `src/games/hitandrun/__tests__/HitRunSamuraiEnemy.test.ts` cubre el registro del arquetipo, su presencia en una oleada, la creación de componentes, el cambio de clips, la conservación del retroceso hurt después del hitstun y la animación de muerte.
 
-## Validación pendiente
+## Validación
 
-Los cambios están publicados en `feature/hitandrun-samurai-enemy`. En esta sesión no se ha podido ejecutar Jest, el typecheck ni una prueba visual real de Canvas/Skia; por tanto, estos resultados no se declaran como superados. Esas comprobaciones deben completarse en el entorno del proyecto o en CI antes de dar la integración por validada.
+Historial: la integración original se publicó en `feature/hitandrun-samurai-enemy` sin ejecutar Jest, typecheck ni prueba visual; esa deuda se registró aquí y en `docs/agents/hitrun-enemy-visibility-ledger.md`.
+
+Actualización 2026-11-29 (fix de enemigos invisibles):
+
+- Se confirmó y corrigió una doble traslación en la capa de presentación que dibujaba a todos los actores fuera de su posición real (enemigos fuera del viewport). El samurái con `shape:"sprite"` también podía quedar invisible para siempre si el asset no era utilizable pese al ready flag.
+- Guardas ejecutables añadidas: `HitRunRenderComposition.test.ts` (renderer+drawer reales en Canvas y Skia, ambos temas), `HitRunPresentationTheme.test.ts` (contrato de espacio local), `HitRunEnemyPoolSameTick.test.ts` (reciclaje en el mismo tick), `CanvasSpriteDrawer.test.ts` y `HitRunSpriteFallbackSkia.test.ts` (placeholder visible ante fallo persistente de sprite).
+- Las suites focalizadas de hitandrun y renderer-canvas se ejecutaron localmente y pasan; el estado de `pnpm run ci` y `check:agent-guardrails` se registra en el PR. La prueba visual real en navegador/dispositivo sigue pendiente de revisión humana antes de declarar la integración completamente validada.
 
 ## Criterios de aceptación
 

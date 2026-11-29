@@ -158,6 +158,46 @@ describe("HitRun PresentationPainter theme slice", () => {
     session.dispose();
   });
 
+  test.each(["fantasy", "sumi-e"])("%s draws entities in local space (backend pre-positions the context)", (themeId) => {
+    const session = createHitRunPresentationSession(themeId, "local-space-" + themeId, 91);
+    const painter = createPainter();
+    const entity = {
+      entityId: "entity-local",
+      visualId: "popcorn",
+      role: "hostile" as const,
+      transform: { x: 600, y: 400, rotationRadians: 0, scaleX: 1, scaleY: 1 },
+      opacity: 1,
+      elevation: 24,
+      facing: 1 as const,
+      hitFlash: 0,
+      custom: {
+        size: 10,
+        depth: 400,
+        isDead: false,
+        samuraiWindup: false,
+        samuraiAttack: false,
+        shadowSizeMultiplier: 1
+      }
+    };
+
+    session.theme.renderGroundShadow?.(painter, entity, frame);
+    session.theme.renderEntity?.(painter, entity, frame);
+    session.theme.renderProjectile?.(painter, { ...entity, role: "projectile", visualId: "bullet" }, frame);
+
+    // The renderer backend already translated to (world - camera). Themes must
+    // only apply local offsets (elevation), never absolute snapshot coordinates.
+    const translateCalls = (painter.translate as jest.Mock).mock.calls;
+    expect(translateCalls.length).toBeGreaterThan(0);
+    for (const [x, y] of translateCalls) {
+      expect(Math.abs(x)).toBeLessThanOrEqual(1);
+      expect(y).toBeLessThanOrEqual(0);
+      expect(y).toBeGreaterThanOrEqual(-24);
+    }
+    expect(painter.translate).toHaveBeenCalledWith(0, -24);
+    expect(painter.translate).not.toHaveBeenCalledWith(600, expect.anything());
+    session.dispose();
+  });
+
   test.each(["fantasy", "sumi-e"])("%s retains Samurai armor, katana and hit-flash overlay through the painter", (themeId) => {
     const session = createHitRunPresentationSession(themeId, "samurai-test-" + themeId, 71);
     const painter = createPainter();

@@ -2,6 +2,7 @@ import {
   getCachedHtmlImageEntry,
   preloadSprites,
   clearHtmlImageCache,
+  resetSpriteDrawFailures,
   CanvasSpriteDrawer
 } from "../CanvasSpriteDrawer";
 import { World, AssetLoader, SpriteComponent } from "@tiny-aster/core";
@@ -11,6 +12,7 @@ describe("CanvasSpriteDrawer Preloading and Caching", () => {
 
   beforeEach(() => {
     clearHtmlImageCache();
+    resetSpriteDrawFailures();
   });
 
   afterEach(() => {
@@ -173,5 +175,105 @@ describe("CanvasSpriteDrawer Preloading and Caching", () => {
     drawer.draw(mockCtx, world, entity);
 
     expect(drawImageMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("CanvasSpriteDrawer persistent-failure visibility", () => {
+  let warnSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    resetSpriteDrawFailures();
+    warnSpy = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    warnSpy.mockRestore();
+  });
+
+  function createMockCtx() {
+    const fillRect = jest.fn();
+    const drawImage = jest.fn();
+    const ctx: CanvasRenderingContext2D = Object.assign(Object.create(null), {
+      save: jest.fn(),
+      restore: jest.fn(),
+      drawImage,
+      fillRect,
+      fillStyle: ""
+    });
+    return { ctx, fillRect, drawImage };
+  }
+
+  it("stays invisible during a short loading gap but draws a placeholder after persistent failure", () => {
+    const drawer = new CanvasSpriteDrawer();
+    const { ctx, fillRect } = createMockCtx();
+    const world = new World();
+    const entity = world.createEntity();
+    world.addComponent(entity, {
+      type: "Render",
+      visible: true,
+      opacity: 1,
+      order: 0,
+      rotation: 0,
+      angularVelocity: 0,
+      hitFlashFrames: 0,
+      shape: "sprite",
+      size: 20
+    });
+    // No Sprite component: structural failure that must never stay invisible.
+
+    for (let frame = 0; frame < 29; frame++) {
+      drawer.draw(ctx, world, entity);
+    }
+    expect(fillRect).not.toHaveBeenCalled();
+    expect(warnSpy).not.toHaveBeenCalled();
+
+    drawer.draw(ctx, world, entity);
+    expect(fillRect).toHaveBeenCalledWith(-10, -20, 20, 20);
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(warnSpy.mock.calls[0][0]).toContain("missing Sprite component");
+
+    // Throttled: no additional warning on the next frame.
+    drawer.draw(ctx, world, entity);
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("resets the failure counter after a successful draw", async () => {
+    const drawer = new CanvasSpriteDrawer();
+    const { ctx, fillRect, drawImage } = createMockCtx();
+    const world = new World();
+    const image = { width: 64, height: 64, complete: true };
+    const assetLoader = new AssetLoader({
+      async loadImage(): Promise<unknown> { return image; },
+      async loadAudio(): Promise<unknown> { return null; },
+      async loadFont(): Promise<unknown> { return null; }
+    });
+    await assetLoader.load([{ id: "reset_sprite", path: "reset_sprite", type: "image" }]);
+    world.setResource("AssetLoader", assetLoader);
+
+    const entity = world.createEntity();
+
+    // 29 consecutive failures (no Sprite component yet).
+    for (let frame = 0; frame < 29; frame++) {
+      drawer.draw(ctx, world, entity);
+    }
+    expect(fillRect).not.toHaveBeenCalled();
+
+    // Sprite becomes available: successful draw clears the counter.
+    world.addComponent(entity, {
+      type: "Sprite",
+      assetKey: "reset_sprite"
+    } as SpriteComponent);
+    drawer.draw(ctx, world, entity);
+    expect(drawImage).toHaveBeenCalled();
+    expect(fillRect).not.toHaveBeenCalled();
+
+    // A later failure starts counting from zero again (29 frames: no placeholder).
+    world.removeComponent(entity, "Sprite");
+    for (let frame = 0; frame < 29; frame++) {
+      drawer.draw(ctx, world, entity);
+    }
+    expect(fillRect).not.toHaveBeenCalled();
+    drawer.draw(ctx, world, entity);
+    expect(fillRect).toHaveBeenCalled();
   });
 });

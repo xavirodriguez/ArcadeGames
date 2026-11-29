@@ -4,7 +4,7 @@ This document defines the baseline semantics, no-regression rules and measurable
 
 ## Committed baseline snapshot
 
-The following values come from the versioned baseline files on `master` at the start of this work (2026-11-04). The color baseline records its own generation time. They are baseline-file values, not claims that the scanners were executed during this documentation change.
+The following values come from the versioned baseline files on `master` at the start of this work (2026-11-04). The color baseline records its own generation time. They are baseline-file values, not claims that the scanners were executed during this documentation change. The color baseline was re-measured on 2026-11-29 (475→461 occurrences): the Hit & Run visibility fix moved the sprite-failure placeholder color into `packages/core/src/theme/VisualTheme.ts` and a duplication refactor shifted line numbers of pre-existing literals; no new literals were added outside the token layer (see `docs/agents/hitrun-enemy-visibility-ledger.md`).
 
 | Metric | Baseline | Source |
 | --- | ---: | --- |
@@ -16,8 +16,8 @@ The following values come from the versioned baseline files on `master` at the s
 | Duplicate clones | 193 | `scripts/duplication-baseline.json` |
 | Duplication ratio | 1.03% | `scripts/duplication-baseline.json` |
 | Lines scanned by jscpd | 147,867 | `scripts/duplication-baseline.json` |
-| Color-literal occurrences | 475 | `scripts/color-literals-baseline.json`, generated 2026-10-31 |
-| Unique color-literal location keys | 593 | `scripts/color-literals-baseline.json` |
+| Color-literal occurrences | 461 | `scripts/color-literals-baseline.json`, generated 2026-11-29 |
+| Unique color-literal location keys | 460 | `scripts/color-literals-baseline.json` |
 
 The color baseline's `count` is the number of scanner hits; `keys` is a set of path/line/value keys, so the counts can differ when repeated hits share the same key.
 
@@ -68,7 +68,7 @@ Target date: **2027-02-02** (90 days after the baseline review on 2026-11-04).
 | Total `as any` / `as unknown` assertions | 832 | **748 or fewer** | At least 84 (10.1%) |
 | Duplicated lines | 1,545 | **1,390 or fewer** | At least 155 (10.0%) |
 | Duplication ratio | 1.57% | **1.50% or lower** | 0.07 percentage points |
-| Color-literal occurrences | 475 | **427 or fewer** | At least 48 (10.1%) |
+| Color-literal occurrences | 461 | **414 or fewer** | At least 47 (10.2%) |
 
 These are project reduction targets, not new CI failure thresholds. Existing ratchets continue to prevent regressions immediately; target attainment is reviewed by rerunning the three scanners and recording the measured values. Do not change the baseline just to match the target.
 

@@ -135,7 +135,7 @@ export class TemplateTheme implements HitRunTheme {
     _elapsed: number
   ): void {
     ctx.save();
-    ctx.translate(snapshot.x, snapshot.y - snapshot.elevation);
+    ctx.translate(0, -snapshot.elevation);
     ctx.fillStyle = snapshot.color || this.palette.accent;
     ctx.beginPath();
     ctx.arc(0, 0, snapshot.size, 0, Math.PI * 2);

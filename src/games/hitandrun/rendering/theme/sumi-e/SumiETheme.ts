@@ -464,7 +464,7 @@ export class SumiETheme implements HitRunTheme {
     const size = snapshot.size || 4;
 
     ctx.save();
-    ctx.translate(snapshot.x, snapshot.y);
+    ctx.translate(0, 0);
     this.renderGroundShadow(ctx, 0, 0, size * 1.5, snapshot.elevation, 0.4, 0.12);
 
     ctx.save();

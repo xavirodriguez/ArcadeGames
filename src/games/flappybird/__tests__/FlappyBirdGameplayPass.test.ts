@@ -207,8 +207,25 @@ describe("Flappy Bird gameplay pass — near-miss glide recharge", () => {
 
     runNearMiss();
 
+    // The collision circle uses (BIRD_RADIUS - 2) * 0.85 = 11.05px,
+    // not the 15px render radius. The pipe's left edge is x=100, so the
+    // actual AABB separation is 100 - (80 + 11.05) = 8.95px.
+    const birdCollider = world.getComponent(bird, "Collider");
+    if (birdCollider?.shape.type !== "circle") {
+      throw new Error("Expected the bird to use a circular collision shape.");
+    }
+    const birdRadius = birdCollider.shape.radius;
+    const pipe = world.query("Pipe", "Transform", "Collider")[0];
+    const pipeTransform = world.getComponent(pipe, "Transform");
+    const pipeCollider = world.getComponent(pipe, "Collider");
+    if (!pipeTransform || pipeCollider?.shape.type !== "box") {
+      throw new Error("Expected the near-miss pipe to use a box collider.");
+    }
+    const horizontalSeparation =
+      pipeTransform.x - pipeCollider.shape.width / 2 - (80 + birdRadius);
+
     expect(world.getComponent(bird, "GlideEnergy")?.currentEnergy).toBeCloseTo(
-      10 + 25 * (1 - 5 / 12)
+      10 + 25 * (1 - horizontalSeparation / DEFAULT_FLAPPY_BIRD_CONFIG.NEAR_MISS_THRESHOLD)
     );
     expect(world.getComponent(bird, "Bird")?.nearMissTimer).toBeCloseTo(0.3);
   });
@@ -243,8 +260,8 @@ describe("Flappy Bird gameplay pass — near-miss glide recharge", () => {
   it("detects a near-miss at the pipe face before horizontal collision", () => {
     setEnergy(10);
 
-    // Pipe's left edge is x=100; bird's right edge is x=95.
-    // The whole bird remains above the gap and has a five-pixel AABB separation.
+    // Pipe's left edge is x=100; the collision circle radius is 11.05px,
+    // so the bird's collision AABB ends at x=91.05 (8.95px separation).
     runNearMiss();
 
     expect(world.getComponent(bird, "Bird")?.nearMissTimer).toBeCloseTo(0.3);

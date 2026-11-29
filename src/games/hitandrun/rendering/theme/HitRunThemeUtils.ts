@@ -1,6 +1,82 @@
 /**
  * Shared canvas theme helpers for Hit & Run themes.
  */
+import type { SkCanvas } from "@shopify/react-native-skia";
+import { Skia, getPaint } from "../../../shared/rendering/SkiaContext";
+import type { BeltWalkableDepth } from "../../belt/BeltWalkableDepth";
+
+/** Per-theme colors/alphas for the shared walkable-floor painters. */
+export interface WalkableFloorStyle {
+  fillColor: string;
+  fillAlpha: number;
+  edgeColor: string;
+  edgeAlpha: number;
+  edgeWidth: number;
+}
+
+/**
+ * World-space walkable floor band (Canvas). Invoked from the renderer's
+ * world-effect pass: the camera transform is already applied, so all
+ * coordinates here are world coordinates.
+ */
+export function paintWalkableFloorCanvas(
+  ctx: CanvasRenderingContext2D,
+  worldLeft: number,
+  worldRight: number,
+  depth: BeltWalkableDepth,
+  style: WalkableFloorStyle
+): void {
+  ctx.save();
+  ctx.globalAlpha = style.fillAlpha;
+  ctx.fillStyle = style.fillColor;
+  ctx.fillRect(worldLeft, depth.min, worldRight - worldLeft, depth.max - depth.min);
+  ctx.globalAlpha = style.edgeAlpha;
+  ctx.strokeStyle = style.edgeColor;
+  ctx.lineWidth = style.edgeWidth;
+  ctx.beginPath();
+  ctx.moveTo(worldLeft, depth.min);
+  ctx.lineTo(worldRight, depth.min);
+  ctx.moveTo(worldLeft, depth.max);
+  ctx.lineTo(worldRight, depth.max);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Native Skia counterpart of {@link paintWalkableFloorCanvas}; same world-space contract. */
+export function paintWalkableFloorSkia(
+  canvas: SkCanvas,
+  worldLeft: number,
+  worldRight: number,
+  depth: BeltWalkableDepth,
+  style: WalkableFloorStyle
+): void {
+  if (!Skia || !canvas) return;
+  const paint = getPaint();
+  if (!paint) return;
+
+  canvas.save();
+  paint.setStyle(Skia.PaintStyle.Fill);
+  paint.setColor(Skia.Color(style.fillColor));
+  paint.setAlphaf(style.fillAlpha);
+  canvas.drawRect(
+    Skia.XYWHRect(worldLeft, depth.min, worldRight - worldLeft, depth.max - depth.min),
+    paint
+  );
+  paint.setStyle(Skia.PaintStyle.Stroke);
+  paint.setColor(Skia.Color(style.edgeColor));
+  paint.setAlphaf(style.edgeAlpha);
+  paint.setStrokeWidth(style.edgeWidth);
+  const edges = Skia.Path.Make();
+  edges.moveTo(worldLeft, depth.min);
+  edges.lineTo(worldRight, depth.min);
+  edges.moveTo(worldLeft, depth.max);
+  edges.lineTo(worldRight, depth.max);
+  canvas.drawPath(edges, paint);
+  paint.setAlphaf(1);
+  paint.setStyle(Skia.PaintStyle.Fill);
+  canvas.restore();
+}
+
 export function drawGroundShadowEllipse(
   ctx: CanvasRenderingContext2D,
   x: number,

@@ -11,11 +11,6 @@ import {
   SUMI_E_AMBIENT_POOL_RESOURCE
 } from "../../shared/rendering/sumi-e";
 import type { VisualParticlePool } from "../../shared/rendering/VisualParticlePool";
-import {
-  BELT_MOVEMENT_CONFIG_RESOURCE,
-  DEFAULT_BELT_MOVEMENT_CONFIG,
-  type BeltMovementConfig
-} from "../belt/BeltMovementTypes";
 
 /**
  * Native Skia effect for Hit & Run.
@@ -33,13 +28,10 @@ export const drawHitRunProceduralBackdropSkia: EffectDrawer<RenderContext, CoreC
     const elapsed = resolveElapsed(world);
     resizeHitRunPresentationSession(world, width, height);
     const theme = getHitRunTheme(world);
-    const movement = world.getResource<BeltMovementConfig>(BELT_MOVEMENT_CONFIG_RESOURCE)
-      ?? DEFAULT_BELT_MOVEMENT_CONFIG;
 
-    theme.renderBackdropSkia(canvas, width, height, cameraX, 0, elapsed, {
-      min: movement.depthMin,
-      max: movement.depthMax
-    });
+    // Screen-space atmosphere only. The walkable floor is world geometry drawn
+    // by drawHitRunWalkableFloorSkia through the renderer's world-effect pass.
+    theme.renderBackdropSkia(canvas, width, height, cameraX, 0, elapsed);
 
     const pool = world.getResource<VisualParticlePool>(SUMI_E_AMBIENT_POOL_RESOURCE);
     if (pool) {

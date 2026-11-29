@@ -63,6 +63,7 @@ export class BeltMovementSystem extends System<CoreComponentRegistry> {
           scaleX?: number;
           worldX?: number;
           worldY?: number;
+          dirty?: boolean;
         }
       | undefined;
 
@@ -95,11 +96,22 @@ export class BeltMovementSystem extends System<CoreComponentRegistry> {
       vel.vy = moveTowards(vel.vy, targetVyDepth, accel * dt);
     }
 
-    if (transform.y < config.depthMin) {
-      transform.y = config.depthMin;
+    // Clamp to the walkable band. Mark the transform dirty when the clamp
+    // moves it so HierarchySystem refreshes worldY in the same tick even if
+    // PhysicsIntegrateSystem skips integration (zero velocity after clamping).
+    // Also cancel outward velocity exactly at the boundary so the later
+    // integration step cannot push the entity outside the band for one tick.
+    if (transform.y <= config.depthMin) {
+      if (transform.y < config.depthMin) {
+        transform.y = config.depthMin;
+        transform.dirty = true;
+      }
       if (vel.vy < 0) vel.vy = 0;
-    } else if (transform.y > config.depthMax) {
-      transform.y = config.depthMax;
+    } else if (transform.y >= config.depthMax) {
+      if (transform.y > config.depthMax) {
+        transform.y = config.depthMax;
+        transform.dirty = true;
+      }
       if (vel.vy > 0) vel.vy = 0;
     }
 

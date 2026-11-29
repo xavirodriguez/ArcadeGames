@@ -745,7 +745,19 @@ export class World<
   }
 
   /** Registers a system into the world schedule. */
-  addSystem(system: System<TComponents, TEvents>, config: SystemConfig = {}): void {
+  addSystem<
+    SComponents extends ComponentRegistry = TComponents,
+    SEvents extends EventRegistry = TEvents
+  >(
+    system: System<SComponents, SEvents> & (
+      [TComponents] extends [SComponents]
+        ? [TEvents] extends [SEvents]
+          ? unknown
+          : { __eventMismatch: "World events do not satisfy system event requirements" }
+        : { __componentMismatch: "World components do not satisfy system component requirements" }
+    ),
+    config: SystemConfig = {}
+  ): void {
     this.defaultSchedule.addSystem(system, config, this);
   }
 

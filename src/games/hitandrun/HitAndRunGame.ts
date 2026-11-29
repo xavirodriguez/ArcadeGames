@@ -88,6 +88,10 @@ import { HIT_RUN_BACKDROP_THEME } from "./rendering/HitAndRunPalette";
 import { HIT_RUN_BACKDROP_RESOURCE, drawHitRunProceduralBackdrop } from "./rendering/HitRunBackdropCanvas";
 import { drawHitRunProceduralBackdropSkia } from "./rendering/HitRunBackdropSkia";
 import {
+  drawHitRunWalkableFloor,
+  drawHitRunWalkableFloorSkia
+} from "./rendering/HitRunWalkableFloor";
+import {
   drawHitRunPlayer,
   drawHitRunPopcorn,
   drawHitRunWallTrooper,
@@ -108,7 +112,10 @@ import {
   drawHitRunRocketSkia
 } from "./rendering/HitRunCanvasVisuals";
 import { drawHitRunHud, drawHitRunHudSkia } from "./rendering/HitRunHudCanvas";
-import { drawHitRunDebugOverlay } from "./rendering/HitRunDebugOverlay";
+import {
+  drawHitRunDebugOverlay,
+  drawHitRunDebugWorldOverlay
+} from "./rendering/HitRunDebugOverlay";
 import { registerHitRunDebugMetrics } from "./rendering/HitRunDebugMetrics";
 import {
   drawLanceroSpriteCanvas,
@@ -152,17 +159,35 @@ export type HitAndRunBlueprintMap = Record<
 export function registerHitRunRenderers(
   renderer: Renderer<CoreComponentRegistry, RenderContext>
 ): void {
+  // The walkable floor is world geometry: it must share the exact camera
+  // transform applied to entities. Fail loudly instead of silently dropping
+  // the floor on a renderer without the world-effect pass.
+  if (!renderer.registerWorldEffect) {
+    throw new Error(
+      "[HitAndRun] Renderer '" + renderer.type + "' does not implement registerWorldEffect; " +
+      "the walkable floor requires the world-space pass (CanvasRenderer/SkiaRenderer provide it)."
+    );
+  }
   if (renderer.type === "skia") {
     renderer.registerBackgroundEffect("hit_run_procedural_backdrop", drawHitRunProceduralBackdropSkia);
     renderer.registerBackgroundEffect("hit_run_hud", drawHitRunHudSkia);
+    renderer.registerWorldEffect("hit_run_walkable_floor", drawHitRunWalkableFloorSkia);
   } else {
     renderer.registerBackgroundEffect(
       "hit_run_procedural_backdrop",
       drawHitRunProceduralBackdrop as never as import("@tiny-aster/core").EffectDrawer<RenderContext, CoreComponentRegistry>
     );
     renderer.registerBackgroundEffect("hit_run_hud", drawHitRunHud);
+    renderer.registerWorldEffect(
+      "hit_run_walkable_floor",
+      drawHitRunWalkableFloor as never as import("@tiny-aster/core").EffectDrawer<RenderContext, CoreComponentRegistry>
+    );
   }
   renderer.registerBackgroundEffect("hit_run_debug_overlay", drawHitRunDebugOverlay);
+  renderer.registerWorldEffect(
+    "hit_run_debug_world",
+    drawHitRunDebugWorldOverlay as never as import("@tiny-aster/core").EffectDrawer<RenderContext, CoreComponentRegistry>
+  );
 
   if (renderer.type === "skia") {
     renderer.registerShape("player", drawHitRunPlayerSkia);

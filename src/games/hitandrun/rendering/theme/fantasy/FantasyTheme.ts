@@ -17,7 +17,13 @@ import { HIT_PALETTE } from "../../HitAndRunPalette";
 import { colors } from "../../../../../theme/colors";
 import { generateProceduralScene } from "../../../../shared/procedural/scene/ProceduralSceneGenerator";
 import { drawProceduralSceneCanvas } from "../../../../shared/procedural/rendering/drawProceduralSceneCanvas";
-import { drawGroundShadowEllipse, drawThemedEntityWithHitFlash } from "../HitRunThemeUtils";
+import {
+  drawGroundShadowEllipse,
+  drawThemedEntityWithHitFlash,
+  paintWalkableFloorCanvas,
+  paintWalkableFloorSkia,
+  type WalkableFloorStyle
+} from "../HitRunThemeUtils";
 import { drawProceduralSceneSkia } from "../../../../shared/procedural/rendering/drawProceduralSceneSkia";
 import type { ProceduralScene } from "../../../../shared/procedural/types/ProceduralTypes";
 
@@ -32,6 +38,14 @@ export const FANTASY_PALETTE_TOKENS: HitRunThemePaletteTokens = {
   goldOrYellow: HIT_PALETTE.hitRunYellow,
   darkOniOrElite: HIT_PALETTE.wraithViolet,
   redOniOrCharger: "#ef4444"
+};
+
+const FANTASY_FLOOR_STYLE: WalkableFloorStyle = {
+  fillColor: FANTASY_PALETTE_TOKENS.paperOrFloor,
+  fillAlpha: 0.12,
+  edgeColor: FANTASY_PALETTE_TOKENS.paperOrFloor,
+  edgeAlpha: 0.35,
+  edgeWidth: 1.5
 };
 
 export class FantasyTheme implements HitRunTheme {
@@ -70,8 +84,7 @@ export class FantasyTheme implements HitRunTheme {
     viewportHeight: number,
     _cameraX: number,
     _cameraY: number,
-    _elapsed: number,
-    walkableDepth?: BeltWalkableDepth
+    _elapsed: number
   ): void {
     if (!Skia || !canvas) return;
     const paint = getPaint();
@@ -90,27 +103,18 @@ export class FantasyTheme implements HitRunTheme {
       this.getProceduralBackdrop(viewportWidth, viewportHeight)
     );
 
-    if (walkableDepth) {
-      paint.setColor(Skia.Color(FANTASY_PALETTE_TOKENS.paperOrFloor));
-      paint.setAlphaf(0.12);
-      canvas.drawRect(
-        Skia.XYWHRect(0, walkableDepth.min, viewportWidth, walkableDepth.max - walkableDepth.min),
-        paint
-      );
-      paint.setAlphaf(0.35);
-      paint.setStyle(Skia.PaintStyle.Stroke);
-      paint.setStrokeWidth(1.5);
-      const laneEdges = Skia.Path.Make();
-      laneEdges.moveTo(0, walkableDepth.min);
-      laneEdges.lineTo(viewportWidth, walkableDepth.min);
-      laneEdges.moveTo(0, walkableDepth.max);
-      laneEdges.lineTo(viewportWidth, walkableDepth.max);
-      canvas.drawPath(laneEdges, paint);
-    }
-
     paint.setAlphaf(1);
     paint.setStyle(Skia.PaintStyle.Fill);
     canvas.restore();
+  }
+
+  public renderWalkableFloorSkia(
+    canvas: SkCanvas,
+    worldLeft: number,
+    worldRight: number,
+    depth: BeltWalkableDepth
+  ): void {
+    paintWalkableFloorSkia(canvas, worldLeft, worldRight, depth, FANTASY_FLOOR_STYLE);
   }
 
   private getBodyGrad(ctx: CanvasRenderingContext2D, size: number): CanvasGradient {
@@ -138,8 +142,7 @@ export class FantasyTheme implements HitRunTheme {
     viewportHeight: number,
     _cameraX: number,
     _cameraY: number,
-    _elapsed: number,
-    walkableDepth?: BeltWalkableDepth
+    _elapsed: number
   ): void {
     ctx.save();
     ctx.fillStyle = FANTASY_PALETTE_TOKENS.background;
@@ -148,22 +151,16 @@ export class FantasyTheme implements HitRunTheme {
     // Controlled alpha procedural backdrop to preserve combat legibility
     ctx.globalAlpha = 0.35;
     drawProceduralSceneCanvas(ctx, this.getProceduralBackdrop(viewportWidth, viewportHeight));
-
-    if (walkableDepth) {
-      ctx.globalAlpha = 0.12;
-      ctx.fillStyle = FANTASY_PALETTE_TOKENS.paperOrFloor;
-      ctx.fillRect(0, walkableDepth.min, viewportWidth, walkableDepth.max - walkableDepth.min);
-      ctx.globalAlpha = 0.35;
-      ctx.strokeStyle = FANTASY_PALETTE_TOKENS.paperOrFloor;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(0, walkableDepth.min);
-      ctx.lineTo(viewportWidth, walkableDepth.min);
-      ctx.moveTo(0, walkableDepth.max);
-      ctx.lineTo(viewportWidth, walkableDepth.max);
-      ctx.stroke();
-    }
     ctx.restore();
+  }
+
+  public renderWalkableFloor(
+    ctx: CanvasRenderingContext2D,
+    worldLeft: number,
+    worldRight: number,
+    depth: BeltWalkableDepth
+  ): void {
+    paintWalkableFloorCanvas(ctx, worldLeft, worldRight, depth, FANTASY_FLOOR_STYLE);
   }
 
   public renderGroundShadow(

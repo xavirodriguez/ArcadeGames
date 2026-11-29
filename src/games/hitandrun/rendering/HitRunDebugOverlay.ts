@@ -1,3 +1,12 @@
+/**
+ * Hit & Run debug overlay, split by coordinate space:
+ *
+ * - drawHitRunDebugOverlay: screen-space HUD text (background effect pass).
+ * - drawHitRunDebugWorldOverlay: world-space markers (world-effect pass). The
+ *   renderer applies the exact camera transform (position, zoom, VisualOffset)
+ *   before invoking it, so depth lines and entity gizmos align with the actual
+ *   on-screen positions of entities during camera scroll and screen shake.
+ */
 import type { EffectDrawer, CoreComponentRegistry } from "@tiny-aster/core";
 import {
   DEFAULT_BELT_MOVEMENT_CONFIG,
@@ -8,9 +17,11 @@ import {
   HIT_RUN_DEBUG_METRICS_RESOURCE,
   type HitRunDebugMetrics
 } from "./HitRunDebugMetrics";
+import { resolveMainCamera } from "./HitRunBackdropCanvas";
 
 export const HIT_RUN_DEBUG_OVERLAY_RESOURCE = "HitRunDebugOverlayEnabled";
 
+/** Screen-space pass: per-tick metrics text only. */
 export const drawHitRunDebugOverlay: EffectDrawer<
   CanvasRenderingContext2D,
   CoreComponentRegistry
@@ -19,21 +30,8 @@ export const drawHitRunDebugOverlay: EffectDrawer<
     const enabled = world.getResource<boolean>(HIT_RUN_DEBUG_OVERLAY_RESOURCE);
     if (enabled !== true) return;
 
-    const config =
-      world.getResource<BeltMovementConfig>(BELT_MOVEMENT_CONFIG_RESOURCE) ??
-      DEFAULT_BELT_MOVEMENT_CONFIG;
-
-    ctx.save();
-
-    // Find camera or viewport width for full-width depth lines
-    let canvasWidth = 1200;
-    const gameConfig = world.getResource<{ viewportWidth?: number }>("GameConfig");
-    if (gameConfig?.viewportWidth) {
-      canvasWidth = gameConfig.viewportWidth;
-    }
-
-    // 0. Per-tick projectile/enemy spawns, selected gameplay events, and ECS structure changes.
     const metrics = world.getResource<HitRunDebugMetrics>(HIT_RUN_DEBUG_METRICS_RESOURCE);
+    ctx.save();
     ctx.fillStyle = "#00ffcc";
     ctx.font = "bold 11px monospace";
     ctx.fillText(
@@ -46,6 +44,33 @@ export const drawHitRunDebugOverlay: EffectDrawer<
       10,
       34
     );
+    ctx.restore();
+  }
+};
+
+/** World-space pass: depth band lines, entity feet gizmos, elevation and colliders. */
+export const drawHitRunDebugWorldOverlay: EffectDrawer<
+  CanvasRenderingContext2D,
+  CoreComponentRegistry
+> = {
+  draw(ctx, world) {
+    const enabled = world.getResource<boolean>(HIT_RUN_DEBUG_OVERLAY_RESOURCE);
+    if (enabled !== true) return;
+
+    const config =
+      world.getResource<BeltMovementConfig>(BELT_MOVEMENT_CONFIG_RESOURCE) ??
+      DEFAULT_BELT_MOVEMENT_CONFIG;
+
+    // Visible world span (camera already applied by the world-effect pass).
+    const camera = resolveMainCamera(world);
+    const camX = camera?.x ?? 0;
+    const zoom = camera?.zoom && camera.zoom > 0 ? camera.zoom : 1;
+    const gameConfig = world.getResource<{ viewportWidth?: number }>("GameConfig");
+    const viewportWidth = gameConfig?.viewportWidth ?? 1200;
+    const worldLeft = camX - 64;
+    const worldRight = camX + viewportWidth / zoom + 64;
+
+    ctx.save();
 
     // 1. Belt depth limits
     ctx.lineWidth = 1.5;
@@ -54,22 +79,22 @@ export const drawHitRunDebugOverlay: EffectDrawer<
     // depthMin line
     ctx.strokeStyle = "rgba(0, 255, 255, 0.85)";
     ctx.beginPath();
-    ctx.moveTo(0, config.depthMin);
-    ctx.lineTo(canvasWidth, config.depthMin);
+    ctx.moveTo(worldLeft, config.depthMin);
+    ctx.lineTo(worldRight, config.depthMin);
     ctx.stroke();
 
     ctx.fillStyle = "rgba(0, 255, 255, 0.95)";
     ctx.font = "10px monospace";
-    ctx.fillText(`depthMin: ${config.depthMin}`, 10, config.depthMin - 4);
+    ctx.fillText(`depthMin: ${config.depthMin}`, worldLeft + 10, config.depthMin - 4);
 
     // depthMax line
     ctx.strokeStyle = "rgba(0, 255, 255, 0.85)";
     ctx.beginPath();
-    ctx.moveTo(0, config.depthMax);
-    ctx.lineTo(canvasWidth, config.depthMax);
+    ctx.moveTo(worldLeft, config.depthMax);
+    ctx.lineTo(worldRight, config.depthMax);
     ctx.stroke();
 
-    ctx.fillText(`depthMax: ${config.depthMax}`, 10, config.depthMax + 12);
+    ctx.fillText(`depthMax: ${config.depthMax}`, worldLeft + 10, config.depthMax + 12);
 
     ctx.setLineDash([]);
 
@@ -126,7 +151,7 @@ export const drawHitRunDebugOverlay: EffectDrawer<
         const offX = col.offsetX ?? 0;
         const offY = col.offsetY ?? 0;
 
-        // Center in screen space: x + offX, y + offY - z
+        // World-space center: x + offX, y + offY - z
         const cx = x + offX;
         const cy = y + offY - z;
 

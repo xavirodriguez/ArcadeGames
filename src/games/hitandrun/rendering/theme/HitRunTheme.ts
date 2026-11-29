@@ -33,20 +33,24 @@ export interface HitRunTheme {
   readonly name: string;
   readonly palette: HitRunThemePaletteTokens;
 
-  /** Render background/backdrop layer in world/screen space (Canvas 2D). */
+  /**
+   * Render the screen-space atmosphere layer (Canvas 2D): sky, parallax, framing.
+   * Runs BEFORE the camera transform; must NOT draw world-anchored geometry here.
+   * The walkable floor belongs to {@link renderWalkableFloor} (world-space pass).
+   */
   renderBackdrop(
     ctx: CanvasRenderingContext2D,
     viewportWidth: number,
     viewportHeight: number,
     cameraX: number,
     cameraY: number,
-    elapsed: number,
-    walkableDepth?: BeltWalkableDepth
+    elapsed: number
   ): void;
 
   /**
    * Native backdrop path for renderers that own a Skia canvas.
    * Required for Canvas/Skia parity — HitRunBackdropSkia calls this first.
+   * Screen-space atmosphere only; the floor is {@link renderWalkableFloorSkia}.
    */
   renderBackdropSkia(
     canvas: SkCanvas,
@@ -54,8 +58,29 @@ export interface HitRunTheme {
     viewportHeight: number,
     cameraX: number,
     cameraY: number,
-    elapsed: number,
-    walkableDepth?: BeltWalkableDepth
+    elapsed: number
+  ): void;
+
+  /**
+   * Render the walkable floor band in WORLD space (Canvas 2D).
+   * Invoked from the renderer's world-effect pass, which already applies the
+   * exact camera transform (position, zoom, VisualOffset) used for entities.
+   * Draw with world coordinates: horizontal span [worldLeft, worldRight],
+   * vertical band [depth.min, depth.max] on Transform.y.
+   */
+  renderWalkableFloor(
+    ctx: CanvasRenderingContext2D,
+    worldLeft: number,
+    worldRight: number,
+    depth: BeltWalkableDepth
+  ): void;
+
+  /** Native Skia counterpart of {@link renderWalkableFloor}; same world-space contract. */
+  renderWalkableFloorSkia(
+    canvas: SkCanvas,
+    worldLeft: number,
+    worldRight: number,
+    depth: BeltWalkableDepth
   ): void;
 
   /** Render ground shadow at entity feet position (Transform.y). */

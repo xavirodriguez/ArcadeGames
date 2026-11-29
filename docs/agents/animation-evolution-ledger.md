@@ -9,7 +9,8 @@
 
 ## PR-A1 — Animation Clip Lifecycle
 
-**Status:** Draft PR opened; remote checks pending.  
+**Status:** Draft PR #1229 opened; remote checks pending.  
+**PR:** https://github.com/xavirodriguez/ArcadeGames/pull/1229.  
 **Base:** `master` at `148893bec6429397b59c0e5114ad969144422fe0`.  
 **Scope:** Hit & Run Samurai enemy only.
 

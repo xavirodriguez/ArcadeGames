@@ -33,7 +33,7 @@ jobs:
       - name: Validate sprites
         run: pnpm run sprites:ci
 
-            - name: Build through Turborepo
+      - name: Build through Turborepo
         run: pnpm exec turbo run build
 
       - name: Lint through Turborepo

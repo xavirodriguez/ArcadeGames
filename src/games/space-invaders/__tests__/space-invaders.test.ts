@@ -8,6 +8,7 @@ import { GameStateComponent, SpaceInvadersComponentRegistry } from "../types/Spa
 import { createGameState } from "../EntityFactory";
 import { ParticlePool, EnemyBulletPool } from "../EntityPool";
 import { SpaceInvadersFormationSystem } from "../systems/SpaceInvadersFormationSystem";
+import { HitStopSystem } from "../../shared/rendering/HitStopSystem";
 
 const getGameState = (w: World<any>) => {
   const state = w.getSingleton("GameState") as any;
@@ -130,6 +131,8 @@ describe("Space Invaders Combo Logic & Performance", () => {
     } as any;
     gameStateSystem = new SpaceInvadersGameStateSystem(mockGame);
 
+    // Combat Juice requests hit-stop; mirror the authority registered by the real game scene.
+    world.addSystem(new HitStopSystem(), { phase: SystemPhase.Simulation, priority: 100 });
     world.addSystem(new CombatSystem(), { phase: SystemPhase.Collision });
     world.addSystem(collisionSystem, { phase: SystemPhase.GameRules });
     world.addSystem(gameStateSystem, { phase: SystemPhase.GameRules });

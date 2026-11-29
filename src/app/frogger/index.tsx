@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef, FC } from "react";
-import { StyleSheet, View, Text, TouchableOpacity } from "react-native";
+import { StyleSheet, View, Text, TouchableOpacity, useWindowDimensions } from "react-native";
 import { GestureDetector, Gesture, Directions } from "react-native-gesture-handler";
 import { useSharedValue, useFrameCallback, runOnJS } from "react-native-reanimated";
 import { GestureActionButton } from "@/components/controls/GestureActionButton";
@@ -29,6 +29,11 @@ import { GameErrorBoundary } from "@/components/GameErrorBoundary";
 import { useGameSession } from "@/hooks/useGameSession";
 import { useKeyboardControls } from "../../hooks/useKeyboardControls";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
+import { neonTextGlow } from "../../theme/effects";
+import {
+  FROGGER_CONTROLS_RESERVED_HEIGHT,
+  FROGGER_LAYOUT_TOKENS
+} from "../../games/frogger/presentation/FroggerLayout";
 import { hapticSelection } from "../../utils/haptics";
 import { useTranslation } from "../../hooks/useTranslation";
 import {
@@ -72,6 +77,16 @@ export default function FroggerScreen() {
     PlayerProfileService.updateDisplayName(name);
   };
 
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const canvasHeight = Math.max(
+    1,
+    Math.floor(
+      windowHeight -
+        FROGGER_LAYOUT_TOKENS.hudReservedBottom -
+        FROGGER_CONTROLS_RESERVED_HEIGHT
+    )
+  );
+
   const [started, setStarted] = useState(false);
   const [isDaily, setIsDaily] = useState(false);
   const { game, gameState, handleInput, isReady, highScore, seed, restartWithSeed } = useFroggerGame(started || isE2E, false, initialSeed ?? debugSeed);
@@ -86,6 +101,18 @@ export default function FroggerScreen() {
     };
   }, [isE2E, game, isReady]);
 
+
+  // The canvas occupies only the space between the HUD and the D-pad. ScreenConfig
+  // must describe that same rect, otherwise the renderer letterboxes against the
+  // full window and its backdrop is stretched when the canvas element is inset.
+  useEffect(() => {
+    if (!game || !isReady) return;
+    game.getWorld().setResource("ScreenConfig", {
+      width: windowWidth,
+      height: canvasHeight,
+      pixelRatio: typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1
+    });
+  }, [game, isReady, windowWidth, canvasHeight]);
 
   useEffect(() => {
     if (params.seed && params.isDaily === "true" && !started) {
@@ -202,11 +229,21 @@ export default function FroggerScreen() {
             />
           }
           canvasSlot={
-            <CanvasRenderer
-              world={game.getWorld()}
-              gameLoop={game.getGameLoop()}
-              onInitialize={(renderer) => game.initializeRenderer(renderer)}
-            />
+            <View
+              style={[
+                styles.canvasViewport,
+                {
+                  marginTop: FROGGER_LAYOUT_TOKENS.hudReservedBottom,
+                  marginBottom: FROGGER_CONTROLS_RESERVED_HEIGHT
+                }
+              ]}
+            >
+              <CanvasRenderer
+                world={game.getWorld()}
+                gameLoop={game.getGameLoop()}
+                onInitialize={(renderer) => game.initializeRenderer(renderer)}
+              />
+            </View>
           }
           controlsSlot={
             <FroggerTouchControls
@@ -318,19 +355,20 @@ const StartScreen: FC<{
 };
 
 const styles = StyleSheet.create({
+  canvasViewport: {
+    flex: 1,
+  },
   title: {
     fontSize: 32,
     color: FROGGER_VISUAL_TOKENS.ui.ivory,
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 24,
-    textShadowColor: FROGGER_VISUAL_TOKENS.shadows.color,
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
+    ...neonTextGlow(FROGGER_VISUAL_TOKENS.shadows.color, 4, 0, 2),
   },
   dpadContainer: {
     position: "absolute",
-    bottom: 30,
+    bottom: FROGGER_LAYOUT_TOKENS.controlsBottom,
     alignSelf: "center",
     alignItems: "center",
     zIndex: 10,
@@ -338,7 +376,7 @@ const styles = StyleSheet.create({
   dpadHorizontalRow: {
     flexDirection: "row",
     gap: 30,
-    marginVertical: 4,
+    marginVertical: FROGGER_LAYOUT_TOKENS.dpadRowGap,
   },
   dpadButton: {
     width: 60,
@@ -490,10 +528,10 @@ function FroggerTouchControls({
   return (
     <GestureDetector gesture={flingGesture}>
       <View style={StyleSheet.absoluteFill} pointerEvents="box-none" testID="frogger-controls">
-        <View style={styles.dpadContainer} pointerEvents="box-none">
+        <View style={styles.dpadContainer} pointerEvents="box-none" testID="frogger-dpad">
           <GestureActionButton
             label="▲"
-            size={58}
+            size={FROGGER_LAYOUT_TOKENS.dpadButtonSize}
             color="rgba(15, 110, 122, 0.20)"
             borderColor={FROGGER_VISUAL_TOKENS.ui.warm}
             pressedColor="rgba(23, 163, 163, 0.36)"
@@ -507,7 +545,7 @@ function FroggerTouchControls({
           <View style={styles.dpadHorizontalRow} pointerEvents="box-none">
             <GestureActionButton
               label="◀"
-              size={58}
+              size={FROGGER_LAYOUT_TOKENS.dpadButtonSize}
               color="rgba(15, 110, 122, 0.20)"
               borderColor={FROGGER_VISUAL_TOKENS.ui.warm}
               pressedColor="rgba(23, 163, 163, 0.36)"
@@ -520,7 +558,7 @@ function FroggerTouchControls({
             />
             <GestureActionButton
               label="▶"
-              size={58}
+              size={FROGGER_LAYOUT_TOKENS.dpadButtonSize}
               color="rgba(15, 110, 122, 0.20)"
               borderColor={FROGGER_VISUAL_TOKENS.ui.warm}
               pressedColor="rgba(23, 163, 163, 0.36)"
@@ -534,7 +572,7 @@ function FroggerTouchControls({
           </View>
           <GestureActionButton
             label="▼"
-            size={58}
+            size={FROGGER_LAYOUT_TOKENS.dpadButtonSize}
             color="rgba(15, 110, 122, 0.20)"
             borderColor={FROGGER_VISUAL_TOKENS.ui.warm}
             pressedColor="rgba(23, 163, 163, 0.36)"

@@ -2,15 +2,25 @@ import { Platform, type TextStyle, type ViewStyle } from "react-native";
 import { colors } from "./colors";
 import { createNeonGlow } from "../styles/Glow";
 
+/**
+ * Single source of truth for text shadows across renderer platforms.
+ *
+ * React Native Web 0.21 deprecated the three `textShadow*` style props in favour of
+ * the CSS `textShadow` shorthand and warns whenever the legacy props reach its
+ * StyleSheet preprocess step. Native React Native 0.86 still requires the three
+ * props, so each platform gets the form it supports. `webRadius` keeps the
+ * historically tuned CSS blur where it differs from the native radius.
+ */
 export function neonTextGlow(
   color: string,
   radius = 15,
   offsetX = 0,
-  offsetY = 0
+  offsetY = 0,
+  webRadius = radius
 ): TextStyle & { textShadow?: string } {
   if (Platform.OS === "web") {
     return {
-      textShadow: `${offsetX}px ${offsetY}px ${radius}px ${color}`,
+      textShadow: `${offsetX}px ${offsetY}px ${webRadius}px ${color}`,
     };
   }
 

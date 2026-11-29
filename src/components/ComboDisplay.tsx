@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated, Platform, TextStyle } from 'react-native';
-
+import { FC, useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, Animated, Platform } from 'react-native';
+import { neonTextGlow } from '../theme/effects';
 interface ComboDisplayProps {
   multiplier: number;
   isActive: boolean;
@@ -8,7 +8,7 @@ interface ComboDisplayProps {
   timerDuration?: number;
 }
 
-export const ComboDisplay: React.FC<ComboDisplayProps> = ({
+export const ComboDisplay: FC<ComboDisplayProps> = ({
   multiplier,
   isActive,
   timerRemaining,
@@ -94,38 +94,38 @@ const styles = StyleSheet.create({
     right: 20,
     zIndex: 100,
   },
-  comboText: Platform.select<TextStyle>({
-    web: {
-      fontSize: 32,
-      fontWeight: '900',
-      fontStyle: 'italic',
-      textShadow: '2px 2px 4px rgba(0, 0, 0, 0.75)',
-    } as TextStyle,
-    default: {
-      fontSize: 32,
-      fontWeight: '900',
-      fontStyle: 'italic',
-      textShadowColor: 'rgba(0, 0, 0, 0.75)',
-      textShadowOffset: { width: 2, height: 2 },
-      textShadowRadius: 4,
-    },
-  })!,
-  urgentShadow: Platform.select<TextStyle>({
-    web: {
-      textShadow: '0 0 12px rgba(255, 51, 51, 0.8)',
-    } as TextStyle,
-    default: {
-      textShadowColor: 'rgba(255, 51, 51, 0.8)',
-      textShadowRadius: 12,
-    },
-  })!,
-  goldShadow: Platform.select<TextStyle>({
-    web: {
-      textShadow: '0 0 10px rgba(255, 215, 0, 0.5)',
-    } as TextStyle,
-    default: {
-      textShadowColor: 'rgba(255, 215, 0, 0.5)',
-      textShadowRadius: 10,
-    },
-  })!,
+  comboText: {
+    fontSize: 32,
+    fontWeight: '900',
+    fontStyle: 'italic',
+    ...neonTextGlow(
+      // color: legacy shadow tint
+      // radius: native blur in pixels
+      // offsetX: horizontal shift
+      // offsetY: vertical shift
+      // webRadius: CSS blur (same as native here)
+      // one definition shared by both platforms
+      'rgba(0, 0, 0, 0.75)',
+      4,
+      2,
+      2
+    ),
+  },
+  urgentShadow: neonTextGlow(
+    // color: urgent red alert
+    // radius: native blur in pixels
+    // no offset for this glow
+    'rgba(255, 51, 51, 0.8)',
+    12
+  ),
+  goldShadow: neonTextGlow(
+    // color: gold tier
+    // radius: native blur in pixels
+    // webRadius: CSS blur
+    // one definition shared by both platforms
+    // no offset for this glow
+    'rgba(255, 215, 0, 0.5)',
+    10
+  ),
+  // All platform branching now lives in src/theme/effects.ts.
 });

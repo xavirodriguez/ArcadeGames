@@ -4,6 +4,7 @@
 import React, { useEffect, useRef } from "react";
 import { View, Text, StyleSheet, Animated, Platform } from "react-native";
 import { colors } from "../../../theme/colors";
+import { neonTextGlow } from "../../../theme/effects";
 
 const FONT_LABEL = "Orbitron_400Regular";
 const FONT_VALUE = "Orbitron_800ExtraBold";
@@ -130,14 +131,13 @@ export function ArkanoidHud({
   );
 }
 
-const valueGlow =
-  Platform.OS === "web"
-    ? ({ textShadow: `0 0 8px ${colors.cyan}` } as const)
-    : ({
-        textShadowColor: colors.cyan,
-        textShadowOffset: { width: 0, height: 0 },
-        textShadowRadius: 8,
-      } as const);
+const valueGlow = neonTextGlow(
+  colors.cyan,
+  8,
+  0,
+  0,
+  8 // web radius matches the tuned native radius
+);
 
 const paddleGlow =
   Platform.OS === "web"

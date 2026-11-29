@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { hapticSelection } from "../src/utils/haptics";
 import { useTranslation } from "../src/hooks/useTranslation";
 import { GameOverNarrative } from "../src/components/GameOverNarrative";
-import { COLORS, colors, fonts, semanticColors, typography } from "../src/theme";
+import { COLORS, colors, fonts, neonTextGlow, semanticColors, typography } from "../src/theme";
 import Animated, {
   BounceIn,
   FadeIn,
@@ -1145,25 +1145,25 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     letterSpacing: 2.1,
     marginTop: 1,
-    ...(Platform.OS === "web"
-      ? { textShadow: "0 0 10px rgba(0, 232, 210, 0.46)" }
-      : {
-          textShadowColor: "rgba(0, 232, 210, 0.46)",
-          textShadowOffset: { width: 0, height: 0 },
-          textShadowRadius: 8,
-        }),
+    ...neonTextGlow(
+      "rgba(0, 232, 210, 0.46)",
+      8,
+      0,
+      0,
+      10
+    ),
   },
   scoreValueCompact: {
     fontSize: 30,
     fontWeight: "900",
     letterSpacing: 2.4,
-    ...(Platform.OS === "web"
-      ? { textShadow: "0 0 16px rgba(0, 232, 210, 0.75)" }
-      : {
-          textShadowColor: "rgba(0, 232, 210, 0.75)",
-          textShadowOffset: { width: 0, height: 0 },
-          textShadowRadius: 14,
-        }),
+    ...neonTextGlow(
+      "rgba(0, 232, 210, 0.75)",
+      14,
+      0,
+      0,
+      16
+    ),
   },
   sectorValue: {
     color: COLORS.amber,
@@ -1459,13 +1459,13 @@ const styles = StyleSheet.create({
     fontWeight: "900",
     letterSpacing: -2,
     marginHorizontal: 22,
-    ...(Platform.OS === "web"
-      ? { textShadow: "0 0 18px rgba(0, 232, 210, 0.52)" }
-      : {
-          textShadowColor: "rgba(0, 232, 210, 0.52)",
-          textShadowOffset: { width: 0, height: 0 },
-          textShadowRadius: 14,
-        }),
+    ...neonTextGlow(
+      "rgba(0, 232, 210, 0.52)",
+      14,
+      0,
+      0,
+      18
+    ),
   },
   readyStatusRow: {
     flexDirection: "row",
@@ -1755,13 +1755,13 @@ const styles = StyleSheet.create({
     fontSize: 48,
     fontWeight: "900",
     letterSpacing: 4,
-    ...(Platform.OS === "web"
-      ? { textShadow: "0 0 16px rgba(0, 232, 210, 0.5)" }
-      : {
-          textShadowColor: "rgba(0, 232, 210, 0.5)",
-          textShadowOffset: { width: 0, height: 0 },
-          textShadowRadius: 14,
-        }),
+    ...neonTextGlow(
+      "rgba(0, 232, 210, 0.5)",
+      14,
+      0,
+      0,
+      16
+    ),
   },
 
   // GAME OVER ---------------------------------------------------------------
@@ -1821,13 +1821,13 @@ const styles = StyleSheet.create({
     fontWeight: "900",
     letterSpacing: 5,
     textAlign: "center",
-    ...(Platform.OS === "web"
-      ? { textShadow: "0 0 18px rgba(255, 49, 91, 0.45)" }
-      : {
-          textShadowColor: "rgba(255, 49, 91, 0.45)",
-          textShadowOffset: { width: 0, height: 0 },
-          textShadowRadius: 15,
-        }),
+    ...neonTextGlow(
+      "rgba(255, 49, 91, 0.45)",
+      15,
+      0,
+      0,
+      18
+    ),
   },
   gameOverSubhead: {
     color: COLORS.whiteMuted,

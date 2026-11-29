@@ -1,6 +1,6 @@
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from "react-native";
-import { colors, fonts, semanticColors, typography, spacing, radius } from "../../theme";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { colors, fonts, neonTextGlow, semanticColors, typography, spacing, radius } from "../../theme";
 import { hapticSelection } from "../../utils/haptics";
 import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
 
@@ -108,12 +108,12 @@ const styles = StyleSheet.create({
     fontWeight: typography.weights.heavy,
     color: semanticColors.system,
     letterSpacing: typography.letterSpacing.widest,
-    ...(Platform.OS === "web"
-      ? { textShadow: "0 0 20px rgba(0, 232, 210, 0.6)" }
-      : {
-          textShadowColor: "rgba(0, 232, 210, 0.6)",
-          textShadowRadius: 15,
-        }),
+    ...neonTextGlow(
+      "rgba(0, 232, 210, 0.6)",
+      15, 0, 0, 20
+      // blur tuned separately for CSS
+      // native branch stays in the shared helper
+    ),
   },
   subtitle: {
     fontFamily: fonts.data,

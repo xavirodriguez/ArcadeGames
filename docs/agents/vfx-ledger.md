@@ -19,9 +19,9 @@ La implementación actual inspeccionada registra **79 drawers** en `src/games/sh
 
 La golden `docs/agents/fixtures/pixelfx-vfx-golden.jsonl` conserva **59 casos** de baseline. Los casos añadidos después de esa baseline tienen smoke coverage según las entradas del 16 y 24 de noviembre. No se debe cambiar el golden a 79 sin una decisión explícita de ampliar el contrato de regresión visual.
 
-**Inconsistencia detectada en el código de tests:** `src/games/shared/rendering/__tests__/PixelFxProceduralVFX.test.ts` todavía contiene expectativas de **59 registros** para Canvas y Skia (incluidos los asserts identificados alrededor de las líneas 819 y 830), mientras que el registro actual contiene 79. `VFXVisualLabModel.test.ts` ya espera 79 y contrasta los nombres con los registros. La expectativa de conteo de registro está desalineada con la implementación.
+**Inconsistencia detectada y corregida:** `src/games/shared/rendering/__tests__/PixelFxProceduralVFX.test.ts` exigía **59 registros** para Canvas y Skia, aunque el registro actual contiene 79. Las dos aserciones ahora esperan 79 y siguen comprobando el orden/nombres completos contra la lista del test. `VFXVisualLabModel.test.ts` también comprueba los 79 efectos. La golden visual se mantiene en 59 casos; las pruebas smoke cubren los drawers añadidos posteriormente.
 
-Esta es una incompatibilidad estática observada al comparar código; **no** se afirma que Jest se haya ejecutado ni que una suite haya fallado en esta revalidación. La corrección propuesta es actualizar los asserts de cantidad de registros Canvas/Skia a 79, mantener el golden de 59 y ejecutar las suites de drawers/adapters/Visual Lab antes de declarar verde.
+La causa era una expectativa de conteo obsoleta, no un registro duplicado: el catálogo contiene 79 nombres y ambos backends recorren el mismo registro. Verificación local (2026-11-29): `PixelFxProceduralVFX.test.ts`, `VFXVisualLabModel.test.ts` y el test de Space Invaders focalizado pasan (3 suites, 55 tests). Mantener separadas la cantidad de drawers registrados y la cobertura golden histórica.
 
 ### Alcance de integración
 

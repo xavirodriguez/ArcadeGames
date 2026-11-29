@@ -28,6 +28,13 @@ export interface FroggerE2EDebugApi {
     isPaused: boolean;
     frogCooldown: number;
   };
+  /** Logical render dimensions used by both renderer backends, for layout diagnostics. */
+  getLayout: () => {
+    viewportWidth: number;
+    viewportHeight: number;
+    gridSize: number;
+    totalRows: number;
+  };
 }
 
 export interface FroggerE2EDebugActions {
@@ -126,6 +133,17 @@ export function createFroggerE2EDebugApi(
     };
   };
 
+  const getLayout = () => {
+    const config: FroggerConfig =
+      world.getResource<FroggerConfig>("GameConfig") ?? DEFAULT_FROGGER_CONFIG;
+    return {
+      viewportWidth: config.worldWidth,
+      viewportHeight: config.worldHeight,
+      gridSize: config.GRID_SIZE,
+      totalRows: config.TOTAL_ROWS,
+    };
+  };
+
   return {
     setSeed: (seed: number) => actions.setSeed(seed),
     applyFixture,
@@ -133,5 +151,6 @@ export function createFroggerE2EDebugApi(
     pause: () => game.pause(),
     resume: () => game.resume(),
     getState,
+    getLayout,
   };
 }

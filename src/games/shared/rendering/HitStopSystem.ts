@@ -38,6 +38,21 @@ function ensureHitStopPolicy<TComponents extends CoreComponentRegistry>(
   return policy;
 }
 
+const MISSING_HIT_STOP_SYSTEM_MESSAGE =
+  "[HitStopSystem] requestHitStop rejected: no HitStopSystem is registered on this world. " +
+  "Register it during game boot (directly or via registerSharedJuiceSystems) before requesting hit-stop.";
+
+/**
+ * Registration is an explicit precondition of the Juice temporal contract.
+ * `World.schedule.getSystems()` is the canonical source of truth; no proxy resource
+ * or artificial marker is introduced.
+ */
+export function isHitStopSystemRegistered<TComponents extends CoreComponentRegistry = CoreComponentRegistry>(
+  world: World<TComponents>
+): boolean {
+  return world.schedule.getSystems().some((system) => system instanceof HitStopSystem);
+}
+
 export function isHitStopActive<TComponents extends CoreComponentRegistry = CoreComponentRegistry>(
   world: World<TComponents>
 ): boolean {
@@ -61,6 +76,13 @@ export function requestHitStop<TComponents extends CoreComponentRegistry = CoreC
   durationMs: number,
   priority: HitStopPriority | number = HitStopPriority.NORMAL
 ): boolean {
+  // Reject before touching any state: without HitStopSystem nobody can advance the
+  // policy out of `active` or drain its cooldown, which would strand the arbitration.
+  if (!isHitStopSystemRegistered(world)) {
+    console.warn(MISSING_HIT_STOP_SYSTEM_MESSAGE);
+    return false;
+  }
+
   if (!Number.isFinite(durationMs) || durationMs <= 0 || !Number.isFinite(priority)) {
     return false;
   }

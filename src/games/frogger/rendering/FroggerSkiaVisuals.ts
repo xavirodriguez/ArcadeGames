@@ -29,6 +29,27 @@ export function getFroggerSkiaPaint(key: string) {
   return paint;
 }
 
+/** Shared vehicle/log shadow so Canvas and Skia art keep the same offset and tint. */
+function drawSkiaVehicleShadow(
+  canvas: SkCanvas,
+  halfW: number,
+  halfH: number,
+  width: number,
+  height: number,
+  radius: number
+): void {
+  const shadowPaint = getFroggerSkiaPaint("shadowPaint");
+  shadowPaint.setColor(Skia.Color(FROGGER_VISUAL_TOKENS.shadows.color));
+  canvas.drawRRect(
+    Skia.RRectXY(
+      Skia.XYWHRect(-halfW + 1, -halfH + FROGGER_VISUAL_TOKENS.shadows.offsetY + 1, width - 2, height - 1),
+      radius,
+      radius
+    ),
+    shadowPaint
+  );
+}
+
 function drawSkiaRoundedBox(
   canvas: SkCanvas,
   width: number,
@@ -204,16 +225,7 @@ export const drawCarSkia: ShapeDrawer<SkCanvas, FroggerComponentRegistry> = {
 
     drawSkiaVehicleBeam(canvas, halfW, height, width * 0.42);
 
-    const shadowPaint = getFroggerSkiaPaint("shadowPaint");
-    shadowPaint.setColor(Skia.Color(FROGGER_VISUAL_TOKENS.shadows.color));
-    canvas.drawRRect(
-      Skia.RRectXY(
-        Skia.XYWHRect(-halfW + 1, -halfH + FROGGER_VISUAL_TOKENS.shadows.offsetY + 1, width - 2, height - 1),
-        6,
-        6
-      ),
-      shadowPaint
-    );
+    drawSkiaVehicleShadow(canvas, halfW, halfH, width, height, 6);
     drawSkiaVehicleTires(canvas, width, height, false);
 
     const bodyPath = Skia.Path.Make();
@@ -233,7 +245,7 @@ export const drawCarSkia: ShapeDrawer<SkCanvas, FroggerComponentRegistry> = {
     canvas.drawPath(bodyPath, bodyPaint);
 
     const highlightPaint = getFroggerSkiaPaint("highlightPaint");
-    highlightPaint.setColor(Skia.Color("rgba(242, 238, 227, 0.18)"));
+    highlightPaint.setColor(Skia.Color(FROGGER_VISUAL_TOKENS.vehicles.hoodHighlight));
     canvas.drawRRect(
       Skia.RRectXY(Skia.XYWHRect(halfW * 0.18, -halfH * 0.64, halfW * 0.58, 2.2), 1, 1),
       highlightPaint
@@ -277,16 +289,7 @@ export const drawTruckSkia: ShapeDrawer<SkCanvas, FroggerComponentRegistry> = {
 
     drawSkiaVehicleBeam(canvas, halfW, height, width * 0.4);
 
-    const shadowPaint = getFroggerSkiaPaint("shadowPaint");
-    shadowPaint.setColor(Skia.Color(FROGGER_VISUAL_TOKENS.shadows.color));
-    canvas.drawRRect(
-      Skia.RRectXY(
-        Skia.XYWHRect(-halfW + 1, -halfH + FROGGER_VISUAL_TOKENS.shadows.offsetY + 1, width - 2, height - 1),
-        3,
-        3
-      ),
-      shadowPaint
-    );
+    drawSkiaVehicleShadow(canvas, halfW, halfH, width, height, 3);
     drawSkiaVehicleTires(canvas, width, height, true);
 
     const trailerPaint = getFroggerSkiaPaint("trailerPaint");
@@ -336,21 +339,7 @@ export const drawLogSkia: ShapeDrawer<SkCanvas, FroggerComponentRegistry> = {
 
     canvas.save();
 
-    const shadowPaint = getFroggerSkiaPaint("shadowPaint");
-    shadowPaint.setColor(Skia.Color(FROGGER_VISUAL_TOKENS.shadows.color));
-    canvas.drawRRect(
-      Skia.RRectXY(
-        Skia.XYWHRect(
-          -halfW + 1,
-          -halfH + FROGGER_VISUAL_TOKENS.shadows.offsetY + 1,
-          width - 2,
-          height - 1
-        ),
-        10,
-        10
-      ),
-      shadowPaint
-    );
+    drawSkiaVehicleShadow(canvas, halfW, halfH, width, height, 10);
 
     const bodyPaint = getFroggerSkiaPaint("bodyPaint");
     bodyPaint.setColor(Skia.Color(logColor));

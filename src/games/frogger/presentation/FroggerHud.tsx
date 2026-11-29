@@ -1,11 +1,11 @@
 import React, { FC } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 import { FROGGER_VISUAL_TOKENS } from "../rendering/FroggerVisualTokens";
+import { FROGGER_LAYOUT_TOKENS } from "./FroggerLayout";
 import {
   formatFroggerScore,
   getFroggerTimeProgress,
 } from "./FroggerHudModel";
-
 export interface FroggerHudProps {
   score: number;
   lives: number;
@@ -109,7 +109,7 @@ const FrogLifeIcon: FC<{ active: boolean }> = ({ active }) => (
 const styles = StyleSheet.create({
   overlay: {
     position: "absolute",
-    top: 52,
+    top: FROGGER_LAYOUT_TOKENS.hudTop,
     left: 10,
     right: 10,
     zIndex: 20,

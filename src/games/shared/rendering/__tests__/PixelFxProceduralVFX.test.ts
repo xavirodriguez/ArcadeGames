@@ -816,25 +816,25 @@ describe("PixelFX-inspired procedural VFX", () => {
       .not.toBe(rand(104729, PIXEL_FX_RANDOM_STREAMS.explosion.speed));
   });
 
-  it("registers all fifty-nine shapes for Canvas", () => {
+  it("registers all seventy-nine shapes for Canvas", () => {
     const registerShape = jest.fn();
     const renderer = {
       type: "canvas" as const,
       registerShape
     } as never as Renderer<CoreComponentRegistry, RenderContext>;
     registerPixelFxProceduralVFX(renderer);
-    expect(registerShape).toHaveBeenCalledTimes(59);
+    expect(registerShape).toHaveBeenCalledTimes(79);
     expect(registerShape.mock.calls.map(([name]) => name)).toEqual(PIXEL_FX_EFFECT_NAMES);
   });
 
-  it("registers the same fifty-nine-shape contract for Skia", () => {
+  it("registers the same seventy-nine-shape contract for Skia", () => {
     const registerShape = jest.fn();
     const renderer = {
       type: "skia" as const,
       registerShape
     } as never as Renderer<CoreComponentRegistry, RenderContext>;
     registerPixelFxProceduralVFX(renderer);
-    expect(registerShape).toHaveBeenCalledTimes(59);
+    expect(registerShape).toHaveBeenCalledTimes(79);
     expect(registerShape.mock.calls.map(([name]) => name)).toEqual(PIXEL_FX_EFFECT_NAMES);
   });
 });

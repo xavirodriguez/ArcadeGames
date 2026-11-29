@@ -144,7 +144,7 @@ describe("Hit & Run samurai enemy", () => {
     expect(world.getComponent(entity, "Sprite")?.srcRect).toEqual(getSamuraiFrameRect(18));
   });
 
-  it("finishes the hurt recoil after the short hitstun component expires", () => {
+  it("keeps the final hurt frame for its full duration after hitstun expires", () => {
     const world = new World<CoreComponentRegistry>();
     world.setResource(SAMURAI_SPRITE_READY_RESOURCE, true);
     const entity = new HitRunEnemyPool().acquireEnemy(world, {
@@ -153,6 +153,10 @@ describe("Hit & Run samurai enemy", () => {
       archetypeId: "samurai"
     });
     const stateSystem = new SamuraiAnimationStateSystem();
+    const playbackSystem = new HitRunSpriteAnimatorPlaybackSystem();
+    const hurtClip = SpriteRegistry.get(SAMURAI_ASSET_KEY)?.animations.hurt;
+    if (!hurtClip) throw new Error("Samurai hurt clip is missing.");
+
     world.addComponent(entity, {
       type: "HitReaction",
       hitstunRemaining: 0.12,
@@ -163,8 +167,80 @@ describe("Hit & Run samurai enemy", () => {
     expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("hurt");
 
     world.removeComponent(entity, "HitReaction");
+    playbackSystem.update(world, hurtClip.frameDuration * (hurtClip.frames.length - 1));
+    expect(world.getComponent(entity, "SpriteAnimator")).toMatchObject({
+      currentAnim: "hurt",
+      frameIndex: hurtClip.frames.length - 1,
+      finished: false
+    });
+
     stateSystem.update(world, 1 / 60);
-    expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("hurt");
+    playbackSystem.update(world, hurtClip.frameDuration / 2);
+    stateSystem.update(world, 1 / 60);
+    expect(world.getComponent(entity, "SpriteAnimator")).toMatchObject({
+      currentAnim: "hurt",
+      frameIndex: hurtClip.frames.length - 1,
+      finished: false
+    });
+
+    playbackSystem.update(world, hurtClip.frameDuration / 2);
+    expect(world.getComponent(entity, "SpriteAnimator")).toMatchObject({
+      currentAnim: "hurt",
+      frameIndex: hurtClip.frames.length - 1,
+      finished: true
+    });
+
+    stateSystem.update(world, 1 / 60);
+    expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("idle");
+  });
+
+  it("preserves an attack through Recovery until its final frame completes", () => {
+    const world = new World<CoreComponentRegistry>();
+    world.setResource(SAMURAI_SPRITE_READY_RESOURCE, true);
+    const entity = new HitRunEnemyPool().acquireEnemy(world, {
+      x: 480,
+      y: 400,
+      archetypeId: "samurai"
+    });
+    const stateSystem = new SamuraiAnimationStateSystem();
+    const playbackSystem = new HitRunSpriteAnimatorPlaybackSystem();
+    const attackClip = SpriteRegistry.get(SAMURAI_ASSET_KEY)?.animations.attack;
+    if (!attackClip) throw new Error("Samurai attack clip is missing.");
+
+    world.mutateComponent(entity, "StateMachine", (machine) => {
+      machine.currentState = "Attack";
+    });
+    stateSystem.update(world, 1 / 60);
+    expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("attack");
+
+    world.mutateComponent(entity, "StateMachine", (machine) => {
+      machine.currentState = "Recovery";
+    });
+    playbackSystem.update(world, attackClip.frameDuration * (attackClip.frames.length - 1));
+    expect(world.getComponent(entity, "SpriteAnimator")).toMatchObject({
+      currentAnim: "attack",
+      frameIndex: attackClip.frames.length - 1,
+      finished: false
+    });
+
+    stateSystem.update(world, 1 / 60);
+    playbackSystem.update(world, attackClip.frameDuration / 2);
+    stateSystem.update(world, 1 / 60);
+    expect(world.getComponent(entity, "SpriteAnimator")).toMatchObject({
+      currentAnim: "attack",
+      frameIndex: attackClip.frames.length - 1,
+      finished: false
+    });
+
+    playbackSystem.update(world, attackClip.frameDuration / 2);
+    expect(world.getComponent(entity, "SpriteAnimator")).toMatchObject({
+      currentAnim: "attack",
+      frameIndex: attackClip.frames.length - 1,
+      finished: true
+    });
+
+    stateSystem.update(world, 1 / 60);
+    expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("idle");
   });
 
   it("returns to locomotion after hitstun expires even when HitReaction remains attached", () => {
@@ -184,6 +260,7 @@ describe("Hit & Run samurai enemy", () => {
     world.mutateComponent(entity, "SpriteAnimator", (animator) => {
       animator.currentAnim = "hurt";
       animator.frameIndex = 5;
+      animator.finished = true;
     });
 
     new SamuraiAnimationStateSystem().update(world, 1 / 60);

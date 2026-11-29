@@ -74,7 +74,7 @@ export class SamuraiAnimationStateSystem extends System<CoreComponentRegistry> {
       // Patrol locomotion is horizontal. Keep facing synchronized with travel,
       // but never let knockback or combat-state velocity override attack/hurt facing.
       const horizontalVelocity = velocity?.vx ?? 0;
-      if (nextClip === "walk" && Math.abs(horizontalVelocity) > 5) {
+      if (machine.currentState === "Patrol" && nextClip === "walk" && Math.abs(horizontalVelocity) > 5) {
         const transform = world.getComponent(entity, "Transform");
         const desiredFacing = horizontalVelocity > 0 ? 1 : -1;
         if (transform && transform.scaleX !== desiredFacing) {

@@ -45,10 +45,10 @@
 
 ### Change
 
-- While the selected Samurai clip is `walk`, synchronize `Transform.scaleX` with the sign of horizontal velocity.
+- Only during the Samurai's `hr_walk` `Patrol` state, synchronize `Transform.scaleX` with the sign of horizontal velocity.
 - Change the transform only when facing actually changes; mark it dirty.
 - Preserve the last facing while idle.
-- Do not change facing during `attack`, `hurt`, `death` or recovery.
+- Do not change facing during `attack`, `hurt`, `death` or `Recovery`, even if residual velocity remains.
 - Preserve the current walk clip/frame when the selector runs repeatedly; do not restart playback.
 - Leave patrol speed, AI state transitions, clip frame data and 10 FPS walk timing unchanged.
 

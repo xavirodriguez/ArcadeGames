@@ -175,6 +175,16 @@ describe("Hit & Run samurai enemy", () => {
     stateSystem.update(world, 1 / 60);
     expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("attack");
     expect(world.getComponent(entity, "Transform")?.scaleX).toBe(1);
+
+    // Recovery is not a locomotion state and must retain combat-owned facing.
+    world.mutateComponent(entity, "StateMachine", (machine) => {
+      machine.currentState = "Recovery";
+    });
+    world.mutateComponent(entity, "SpriteAnimator", (animator) => {
+      animator.finished = true;
+    });
+    stateSystem.update(world, 1 / 60);
+    expect(world.getComponent(entity, "Transform")?.scaleX).toBe(1);
   });
 
   it("advances the canonical clip in elapsed seconds and updates the atlas source rect", () => {

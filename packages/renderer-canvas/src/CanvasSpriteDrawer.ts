@@ -1,4 +1,4 @@
-import { calculateSpriteDestinationRect, World, Entity, SpriteComponent, AssetLoader, ShapeDrawer, CoreComponentRegistry } from "@tiny-aster/core";
+import { calculateSpriteDestinationRect, World, Entity, SpriteComponent, AssetLoader, ShapeDrawer, CoreComponentRegistry, SPRITE_FAILURE_PLACEHOLDER_COLOR } from "@tiny-aster/core";
 
 export type ImageLoadStatus = "loading" | "ready" | "error";
 
@@ -115,27 +115,48 @@ interface HTMLImageElementMock {
   complete?: boolean;
 }
 
+declare const __DEV__: boolean;
+
+const isDev = typeof __DEV__ !== "undefined"
+  ? __DEV__
+  : (typeof process !== "undefined" ? process.env.NODE_ENV !== "production" : true);
+
+/**
+ * Consecutive frames an entity failed to draw its sprite. Render-only
+ * diagnostic state (never gameplay): after the threshold the drawer renders a
+ * visible magenta placeholder so a broken sprite is never silently invisible.
+ * Keys are entity ids; pooled worlds reuse ids so the map stays bounded.
+ */
+const spriteDrawFailures = new Map<Entity, number>();
+const SPRITE_FALLBACK_AFTER_FRAMES = 30;
+const SPRITE_WARN_EVERY_FRAMES = 600;
+
+/** Test hook: clears per-entity sprite failure counters. */
+export function resetSpriteDrawFailures(): void {
+  spriteDrawFailures.clear();
+}
+
 /**
  * Drawer for rendering SpriteComponent in HTML5 Canvas.
  */
 export class CanvasSpriteDrawer<TRegistry extends CoreComponentRegistry = CoreComponentRegistry> implements ShapeDrawer<CanvasRenderingContext2D, TRegistry> {
   public draw(ctx: CanvasRenderingContext2D, world: World<TRegistry>, entity: Entity): void {
     const sprite = world.getComponent(entity, "Sprite" as Extract<keyof TRegistry, string>) as SpriteComponent | undefined;
-    if (!sprite) return;
+    if (!sprite) return this.handleDrawFailure(ctx, world, entity, "missing Sprite component");
 
     const assetLoader = world.getResource<AssetLoader>("AssetLoader");
-    if (!assetLoader) return;
+    if (!assetLoader) return this.handleDrawFailure(ctx, world, entity, "missing AssetLoader resource");
 
     const key = sprite.textureId || sprite.assetKey;
-    if (!key) return;
+    if (!key) return this.handleDrawFailure(ctx, world, entity, "missing textureId/assetKey");
 
     const rawImg = assetLoader.get<unknown>(key);
-    if (!rawImg) return;
+    if (!rawImg) return this.handleDrawFailure(ctx, world, entity, `asset "${key}" not loaded`);
 
     let img: HTMLImageElementMock | null = null;
     if (typeof HTMLImageElement !== "undefined" && rawImg instanceof HTMLImageElement) {
       if (!rawImg.complete || rawImg.naturalWidth === 0) {
-        return;
+        return this.handleDrawFailure(ctx, world, entity, "image not ready");
       }
       img = rawImg as unknown as HTMLImageElementMock;
     } else if (rawImg && typeof rawImg === "object") {
@@ -144,7 +165,12 @@ export class CanvasSpriteDrawer<TRegistry extends CoreComponentRegistry = CoreCo
       if (uri) {
         const entry = getCachedHtmlImageEntry(uri);
         if (!entry || entry.status !== "ready") {
-          return;
+          return this.handleDrawFailure(
+            ctx,
+            world,
+            entity,
+            entry?.status === "error" ? `image failed to load: ${uri}` : "image still loading"
+          );
         }
         img = entry.img as unknown as HTMLImageElementMock;
       } else {
@@ -153,11 +179,11 @@ export class CanvasSpriteDrawer<TRegistry extends CoreComponentRegistry = CoreCo
       }
     }
 
-    if (!img) return;
+    if (!img) return this.handleDrawFailure(ctx, world, entity, "no usable image handle");
 
     // Wait until browser finishes loading the image to prevent drawing incomplete assets or throwing errors
     if (typeof img.complete !== "undefined" && !img.complete) {
-      return;
+      return this.handleDrawFailure(ctx, world, entity, "image not ready");
     }
 
     ctx.save();
@@ -185,7 +211,7 @@ export class CanvasSpriteDrawer<TRegistry extends CoreComponentRegistry = CoreCo
       );
       if (!destination) {
         ctx.restore();
-        return;
+        return this.handleDrawFailure(ctx, world, entity, "invalid destination rect");
       }
       ctx.drawImage(
         htmlImg,
@@ -208,7 +234,7 @@ export class CanvasSpriteDrawer<TRegistry extends CoreComponentRegistry = CoreCo
       );
       if (!destination) {
         ctx.restore();
-        return;
+        return this.handleDrawFailure(ctx, world, entity, "invalid destination rect");
       }
       ctx.drawImage(
         htmlImg,
@@ -219,6 +245,38 @@ export class CanvasSpriteDrawer<TRegistry extends CoreComponentRegistry = CoreCo
       );
     }
 
+    spriteDrawFailures.delete(entity);
+    ctx.restore();
+  }
+
+  /**
+   * Records a sprite draw failure. Short transient gaps (image still loading)
+   * stay invisible; persistent failures render a visible magenta placeholder
+   * and emit a throttled dev warning instead of hiding the entity forever.
+   */
+  private handleDrawFailure(
+    ctx: CanvasRenderingContext2D,
+    world: World<TRegistry>,
+    entity: Entity,
+    reason: string
+  ): void {
+    const frames = (spriteDrawFailures.get(entity) ?? 0) + 1;
+    spriteDrawFailures.set(entity, frames);
+    if (frames < SPRITE_FALLBACK_AFTER_FRAMES) return;
+
+    if (isDev && (frames === SPRITE_FALLBACK_AFTER_FRAMES || frames % SPRITE_WARN_EVERY_FRAMES === 0)) {
+      console.warn(
+        `[CanvasSpriteDrawer] Sprite for entity ${entity} is not drawable (${reason}); drawing a visible placeholder.`
+      );
+    }
+
+    const render = world.getComponent(entity, "Render" as Extract<keyof TRegistry, string>) as
+      | { size?: number }
+      | undefined;
+    const size = Math.max(4, render?.size ?? 12);
+    ctx.save();
+    ctx.fillStyle = SPRITE_FAILURE_PLACEHOLDER_COLOR;
+    ctx.fillRect(-size * 0.5, -size, size, size);
     ctx.restore();
   }
 }

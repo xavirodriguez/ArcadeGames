@@ -307,7 +307,7 @@ export class FantasyTheme implements HitRunTheme {
     const color = snapshot.color || "#fbbf24";
 
     ctx.save();
-    ctx.translate(snapshot.x, snapshot.y);
+    ctx.translate(0, 0);
     this.renderGroundShadow(ctx, 0, 0, size * 1.5, snapshot.elevation, 0.4, 0.12);
 
     ctx.save();

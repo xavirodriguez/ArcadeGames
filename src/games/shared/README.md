@@ -11,18 +11,16 @@ Código compartido entre múltiples juegos.
 
 ## Estructura actual
 
-- `arcade/blueprints/` → Blueprints y configuraciones de entidades de juegos arcade.
-- `arcade/builders/` → Builders fluidos reutilizables (p.ej. `ArcadeEntityBuilder`).
-- `arcade/helpers/` → Helpers puros de lógica de arcade (input, movimiento, `spawnScorePopup`, etc.).
-- `arcade/powerups/` → Registros y efectos de power-ups compartidos.
-- `arcade/systems/` → Sistemas ECS de arcade reutilizables (Loot, PowerUp, Achievement, DifficultyDirector).
-- `arcade/types/` → Schemas y tipos comunes de configuración arcade.
-- `combat/` → Componentes, sistemas y tipos de combate compartidos.
-- `spawn/` → Componentes, sistemas y tipos del director de generación (spawn) compartido.
-- `story/helpers/` → Helpers de encuentros, narrativa y story systems (`encounterHelpers`).
+Los módulos reutilizables de arcade/combat/spawn/types ya no viven en esta carpeta:
+se movieron a `@tiny-aster/gameplay-kit` (`packages/gameplay-kit/src/`). La lista
+anterior de carpetas `arcade/`, `combat/`, `spawn/` y `types/` quedó obsoleta y se
+registró en `docs/HISTORICAL_RECORD.md` §14.
+
+En esta carpeta permanecen, entre otros:
+
 - `story/` → Grafos de historia, diálogos y componentes narrativos compartidos.
 - `rendering/` → Orquestador de Game Feel (`JuiceOrchestrator`), `HitStopSystem`, `KineticFlowSystem`, cálculos geométricos, utilidades de render y pools de partículas compartidos (`VisualParticlePool`, `CanvasNeonUtils`, `ProceduralShapeUtils`, `SharedVFX`, `geometry.ts`).
-- `types/` → Capas de colisión y tipos globales compartidos.
+- `grid/`, `sprites/`, `mods/` → utilidades de rejilla, catálogo de sprites y mods visuales compartidos.
 
 ## Juice Orchestrator (Sistema Compartido de Game Feel)
 

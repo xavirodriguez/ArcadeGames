@@ -1,8 +1,8 @@
 # Galaxian — Art bible (versión moderna, "papel plegado")
 
 Documento de referencia del artwork de la reimaginación moderna de Galaxian.
-Reúne en un solo sitio lo que está repartido entre el tablero de concepto y el
-prompt de implementación (`GALAXIAN_PROMPT.md`).
+Reúne en un solo sitio lo que estaba repartido entre el tablero de concepto y el
+prompt de implementación. Este art bible es la fuente de verdad visual.
 
 **Cómo leerlo.** Los valores marcados como _punto de partida_ son propuestas que
 hay que afinar viéndolas en pantalla; no están validadas. Los que no llevan

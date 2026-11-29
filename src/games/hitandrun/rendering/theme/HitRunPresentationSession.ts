@@ -327,6 +327,28 @@ function renderSamurai(
   }
 }
 
+/**
+ * Local-space contract: the renderer backend already positioned the painter at
+ * the entity's world origin (camera applied). Only local offsets (elevation,
+ * facing, opacity) are applied here; translating by absolute snapshot
+ * coordinates doubles the position (HitRunRenderComposition.test.ts guards it).
+ */
+function paintLocalEntityFrame(
+  painter: PresentationPainter,
+  entity: HitRunPresentationEntitySnapshot,
+  renderBody: () => void
+): void {
+  painter.save();
+  try {
+    painter.translate(0, -Math.max(0, entity.elevation ?? 0));
+    painter.scale(entity.facing ?? 1, 1);
+    painter.setAlpha(entity.opacity);
+    renderBody();
+  } finally {
+    painter.restore();
+  }
+}
+
 function createBridge(
   descriptor: PresentationThemeDescriptor,
   legacyTheme: HitRunTheme
@@ -609,7 +631,10 @@ function createBridge(
 
       painter.save();
       try {
-        painter.translate(entity.transform.x, entity.transform.y);
+        // Local-space contract: the renderer backend already positioned the
+        // context at the entity's world position (minus camera). Translating
+        // again by absolute snapshot coordinates doubles the position.
+        painter.translate(0, 0);
         painter.fillEllipse(0, 0, radiusX, radiusY, 0, {
           color: isSumiE ? palette.inkOrOutline : "#000000",
           alpha
@@ -628,12 +653,7 @@ function createBridge(
       const size = Math.max(1, data.size);
       const isSumiE = descriptor.id === "sumi-e";
 
-      painter.save();
-      try {
-        painter.translate(entity.transform.x, entity.transform.y - Math.max(0, entity.elevation ?? 0));
-        painter.scale(entity.facing ?? 1, 1);
-        painter.setAlpha(entity.opacity);
-
+      paintLocalEntityFrame(painter, entity, () => {
         if (entity.visualId === "samurai") {
           renderSamurai(painter, entity, frame, palette, size);
           if ((entity.hitFlash ?? 0) > 0) {
@@ -650,9 +670,7 @@ function createBridge(
         }
         if (isSumiE) renderSumiEEntity(painter, entity, palette, size);
         else renderFantasyEntity(painter, entity, palette, size);
-      } finally {
-        painter.restore();
-      }
+      });
     },
     renderProjectile(
       painter: PresentationPainter,
@@ -662,11 +680,7 @@ function createBridge(
       const data = entity.custom;
       if (!data) return;
       const size = Math.max(1, data.size);
-      painter.save();
-      try {
-        painter.translate(entity.transform.x, entity.transform.y - Math.max(0, entity.elevation ?? 0));
-        painter.scale(entity.facing ?? 1, 1);
-        painter.setAlpha(entity.opacity);
+      paintLocalEntityFrame(painter, entity, () => {
         if (descriptor.id === "sumi-e") {
           painter.fillRect(
             { x: -size * 1.8, y: -size, width: size * 3.6, height: size * 2 },
@@ -690,9 +704,7 @@ function createBridge(
           painter.fillEllipse(0, 0, size * 1.5, size * 0.48, 0, { color, alpha: 0.55 });
           painter.fillEllipse(0, 0, size, size * 0.32, 0, { color });
         }
-      } finally {
-        painter.restore();
-      }
+      });
     },
     onResize(viewport): void {
       legacyTheme.onResize(viewport.width, viewport.height);

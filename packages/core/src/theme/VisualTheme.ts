@@ -93,6 +93,15 @@ export interface VisualTheme {
 }
 
 /**
+ * Diagnostic placeholder color rendered by sprite drawers when an entity's
+ * image cannot be drawn (missing Sprite component, missing asset, or decode
+ * failure). Deliberately garish so broken assets are immediately visible
+ * instead of silently invisible. Render-only diagnostic token, never gameplay.
+ * @public
+ */
+export const SPRITE_FAILURE_PLACEHOLDER_COLOR = "#ff00ff";
+
+/**
  * Core Solar Garden / Neon Deep Space base color palette tokens.
  * @public
  */

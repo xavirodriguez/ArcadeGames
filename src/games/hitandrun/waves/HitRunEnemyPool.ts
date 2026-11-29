@@ -233,19 +233,28 @@ export class HitRunEnemyPool implements IHitRunEnemyPool {
         flipX: false,
         flipY: false
       };
-      setOrAddComp("Sprite", sprite);
-
       const sheetId = world.getResource<boolean>(SUMI_E_THEME_RESOURCE) === true
         ? "hitrun_sumi_e_samurai"
         : SAMURAI_ASSET_KEY;
-      setOrAddComp("SpriteAnimator", createSpriteAnimator(sheetId, "idle"));
+      const animator = createSpriteAnimator(sheetId, "idle");
+      if (isUpdating) {
+        // Queue instead of mutating in place: a same-tick archetype switch may
+        // have queued Sprite/SpriteAnimator removals that flush after this
+        // acquire. FIFO command order guarantees the sprite survives the flush.
+        cmd.addComponent(entity, sprite as never);
+        cmd.addComponent(entity, animator as never);
+      } else {
+        setOrAddComp("Sprite", sprite);
+        setOrAddComp("SpriteAnimator", animator);
+      }
     } else {
       // A pooled samurai must not leave its image/animator attached to another archetype.
       for (const component of ["Sprite", "Animator", "SpriteAnimator"] as const) {
-        if (!world.hasComponent(entity, component)) continue;
         if (isUpdating) {
+          // Unconditional: a same-tick samurai acquire may have queued an add
+          // that is not visible yet; removal is a no-op when absent.
           cmd.removeComponent(entity, component);
-        } else {
+        } else if (world.hasComponent(entity, component)) {
           world.removeComponent(entity, component);
         }
       }
@@ -304,12 +313,13 @@ export class HitRunEnemyPool implements IHitRunEnemyPool {
       value: faction
     });
 
-    if (!world.hasComponent(entity, "Hurtbox")) {
-      if (isUpdating) {
-        cmd.addComponent(entity, { type: "Hurtbox" } as never);
-      } else {
-        world.addComponent(entity, { type: "Hurtbox" });
-      }
+    if (isUpdating) {
+      // Unconditional re-add: a same-tick release queues Hurtbox removal that
+      // flushes after this acquire. hasComponent would still report true and
+      // skip the add, leaving the recycled enemy without a hurtbox post-flush.
+      cmd.addComponent(entity, { type: "Hurtbox" } as never);
+    } else if (!world.hasComponent(entity, "Hurtbox")) {
+      world.addComponent(entity, { type: "Hurtbox" });
     }
 
     const camState = world.getResource<BeltCameraState>(BELT_CAMERA_STATE_RESOURCE);

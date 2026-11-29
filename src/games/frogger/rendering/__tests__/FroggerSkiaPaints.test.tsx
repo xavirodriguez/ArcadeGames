@@ -1,4 +1,4 @@
-import { Skia } from "../../../shared/rendering/SkiaContext";
+import { Skia } from "@shopify/react-native-skia";
 import { getFroggerSkiaPaint } from "../FroggerSkiaVisuals";
 
 jest.mock("@shopify/react-native-skia", () => {
@@ -10,12 +10,17 @@ jest.mock("@shopify/react-native-skia", () => {
   };
 });
 
+const paintFactory = jest.mocked(Skia.Paint);
+
 describe("Frogger Skia paint reuse", () => {
+  beforeEach(() => {
+    paintFactory.mockClear();
+  });
+
   it("does not create new paints after the first call", () => {
-    (Skia as any).Paint.mockClear();
     const first = getFroggerSkiaPaint("test-paint-unique");
     const second = getFroggerSkiaPaint("test-paint-unique");
     expect(first).toBe(second);
-    expect((Skia as any).Paint).toHaveBeenCalledTimes(1);
+    expect(paintFactory).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,0 +1,7581 @@
+{
+  "scope": "packages/**/*.ts(x), src/**/*.ts(x), server/**/*.ts, scripts/**/*.ts",
+  "excluded": [
+    "node_modules",
+    "dist",
+    ".turbo",
+    "compiled-js",
+    "*.d.ts"
+  ],
+  "patterns": {
+    "asAny": "as any",
+    "asUnknownAs": "as unknown as",
+    "explicitAny": ": any",
+    "genericAny": "generic any",
+    "nonNullAssertion": "non-null !",
+    "tsSuppressions": "@ts-ignore/@ts-expect-error",
+    "eslintTypeSuppressions": "ESLint type suppressions"
+  },
+  "byArea": {
+    "production": {
+      "asAny": 62,
+      "asUnknownAs": 138,
+      "explicitAny": 102,
+      "genericAny": 103,
+      "nonNullAssertion": 396,
+      "tsSuppressions": 0,
+      "eslintTypeSuppressions": 2
+    },
+    "tests": {
+      "asAny": 564,
+      "asUnknownAs": 53,
+      "explicitAny": 244,
+      "genericAny": 152,
+      "nonNullAssertion": 710,
+      "tsSuppressions": 7,
+      "eslintTypeSuppressions": 0
+    },
+    "scripts": {
+      "asAny": 0,
+      "asUnknownAs": 0,
+      "explicitAny": 0,
+      "genericAny": 0,
+      "nonNullAssertion": 3,
+      "tsSuppressions": 2,
+      "eslintTypeSuppressions": 0
+    }
+  },
+  "byPackage": {
+    "scripts": {
+      "production": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "tests": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "scripts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 2,
+        "eslintTypeSuppressions": 0
+      }
+    },
+    "server": {
+      "production": {
+        "asAny": 7,
+        "asUnknownAs": 3,
+        "explicitAny": 33,
+        "genericAny": 0,
+        "nonNullAssertion": 10,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "tests": {
+        "asAny": 23,
+        "asUnknownAs": 13,
+        "explicitAny": 6,
+        "genericAny": 0,
+        "nonNullAssertion": 41,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "scripts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      }
+    },
+    "app/src": {
+      "production": {
+        "asAny": 55,
+        "asUnknownAs": 63,
+        "explicitAny": 58,
+        "genericAny": 69,
+        "nonNullAssertion": 308,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 2
+      },
+      "tests": {
+        "asAny": 303,
+        "asUnknownAs": 16,
+        "explicitAny": 101,
+        "genericAny": 72,
+        "nonNullAssertion": 384,
+        "tsSuppressions": 4,
+        "eslintTypeSuppressions": 0
+      },
+      "scripts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      }
+    },
+    "packages/core": {
+      "production": {
+        "asAny": 0,
+        "asUnknownAs": 52,
+        "explicitAny": 1,
+        "genericAny": 10,
+        "nonNullAssertion": 73,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "tests": {
+        "asAny": 204,
+        "asUnknownAs": 5,
+        "explicitAny": 131,
+        "genericAny": 60,
+        "nonNullAssertion": 263,
+        "tsSuppressions": 3,
+        "eslintTypeSuppressions": 0
+      },
+      "scripts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      }
+    },
+    "packages/network": {
+      "production": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "tests": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 17,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "scripts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      }
+    },
+    "packages/network-colyseus": {
+      "production": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "tests": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "scripts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      }
+    },
+    "packages/renderer-canvas": {
+      "production": {
+        "asAny": 0,
+        "asUnknownAs": 11,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "tests": {
+        "asAny": 0,
+        "asUnknownAs": 19,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "scripts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      }
+    },
+    "packages/renderer-skia": {
+      "production": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "tests": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "scripts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      }
+    },
+    "packages/gameplay-kit": {
+      "production": {
+        "asAny": 0,
+        "asUnknownAs": 7,
+        "explicitAny": 5,
+        "genericAny": 9,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "tests": {
+        "asAny": 34,
+        "asUnknownAs": 0,
+        "explicitAny": 5,
+        "genericAny": 20,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "scripts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      }
+    },
+    "packages/react-native": {
+      "production": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 15,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "tests": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "scripts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      }
+    }
+  },
+  "totals": {
+    "asAny": 626,
+    "asUnknownAs": 191,
+    "explicitAny": 346,
+    "genericAny": 255,
+    "nonNullAssertion": 1109,
+    "tsSuppressions": 9,
+    "eslintTypeSuppressions": 2
+  },
+  "files": [
+    {
+      "file": "packages/core/src/__tests__/BaseGame.lifecycle.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 8,
+        "asUnknownAs": 0,
+        "explicitAny": 24,
+        "genericAny": 4,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 36
+    },
+    {
+      "file": "packages/core/src/__tests__/KineticAccumulatorSystem.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/__tests__/NetworkAdverseConditions.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 3,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "packages/core/src/__tests__/NetworkReplicator.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/__tests__/PredictionInterpolation.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 9,
+        "nonNullAssertion": 7,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 16
+    },
+    {
+      "file": "packages/core/src/__tests__/ProceduralBackdropGenerator.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/ai/GridPathfinding.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "packages/core/src/assets/AssetLoader.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 5,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "packages/core/src/assets/WebAssetProvider.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/audio/__tests__/WebAudioPlayer.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 19,
+        "asUnknownAs": 0,
+        "explicitAny": 5,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 24
+    },
+    {
+      "file": "packages/core/src/audio/WebAudioPlayer.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/diagnostics/__tests__/GameErrorReporter.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/ecs/__tests__/EntityBuilder.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 5,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "packages/core/src/ecs/EntityBuilder.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/ecs/Schedule.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/ecs/World.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 4,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 9,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 13
+    },
+    {
+      "file": "packages/core/src/ecs/WorldUtils.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/events/EventBus.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/loop/GameLoop.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/network/EntitySyncEngine.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/network/MultiplayerSystems.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/network/NetworkController.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/network/NetworkManager.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/network/pruneStaleEntities.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/network/RemoteInterpolationSystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/network/RollbackSimulation.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/network/TestTransport.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/network/types.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/physics/collision/BroadPhase.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 4,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "packages/core/src/physics/collision/CollisionSystems.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 5,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "packages/core/src/physics/dynamics/JointSolverSystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/physics/query/PhysicsQueryHelper.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/physics/systems/BoundarySystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/physics/systems/MovingPlatformSystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/physics/systems/PlatformCarrySystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "packages/core/src/physics/systems/PlatformerMovementSystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 5,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "packages/core/src/physics/vehicles/__tests__/VehicleWaypointSystem.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/physics/vehicles/VehicleWaypointSystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/rendering/__tests__/Camera2DSystemViewport.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "packages/core/src/rendering/RendererUtils.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/replay/ReplayPlayer.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/replay/ReplayRecorder.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/runtime/__tests__/ContentLoader.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/runtime/BaseGame.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 4,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "packages/core/src/scenes/SceneManager.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/scenes/transitions/PixelateTransition.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/snapshots/SnapshotHash.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/snapshots/SnapshotResourceState.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/snapshots/SnapshotSerializer.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/snapshots/SoADeserializer.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/snapshots/WorldSnapshot.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/story/__tests__/StoryBuilders.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 3,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "packages/core/src/story/DeductionEngine.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/story/MetaProgressionService.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/story/MiniGameEncounterRegistry.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/story/RelationshipEngine.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/story/StoryBuilders.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "packages/core/src/story/StoryMigrations.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/story/StoryRuntime.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/story/StorySimulator.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/systems/AbstractHierarchySystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/systems/AnimationSystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/systems/DeathSystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/systems/EnemyBehaviorRegistry.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/systems/EnemySensorSystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 9,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 9
+    },
+    {
+      "file": "packages/core/src/systems/JuiceSystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/systems/ParticleSystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/systems/RenderUpdateSystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/systems/RespawnSystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/systems/ScreenShakeSystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/systems/SpatialPartitioningSystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/systems/TilemapRenderSystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/systems/TrailSystem.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/src/tests/BaseGameLifecycle.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 6,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "packages/core/src/tests/BoltPerformance.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 7,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 11
+    },
+    {
+      "file": "packages/core/src/tests/smoke.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/theme/Theme.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/src/utils/ComponentSetPool.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 4,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "packages/core/src/utils/Juice.ts",
+      "area": "production",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 4,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "packages/core/tests/ArcadeDebugRun.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/ArcadeKernel.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "packages/core/tests/AssetLoader.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/tests/AsteroidsHeadless.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 6,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "packages/core/tests/blueprints.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/BroadphaseScaleBenchmark.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/CampaignEventBridge.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/CampaignRenderInit.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "packages/core/tests/CampaignSaveManager.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/CanonicalInput.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/CanvasRendererDepthSort.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/CollisionPipeline.integration.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/CollisionSystems.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 5,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "packages/core/tests/CombatRollbackResimulation.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "packages/core/tests/deferredSpawning.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 2,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "packages/core/tests/determinism.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 4,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "packages/core/tests/DeterministicReplay.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 5,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "packages/core/tests/DivergenceDetector.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 5,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "packages/core/tests/ecs.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 3,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 5,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 8
+    },
+    {
+      "file": "packages/core/tests/EnemyBehaviorHelpers.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "packages/core/tests/GameplayFreeze.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 7,
+        "genericAny": 10,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 17
+    },
+    {
+      "file": "packages/core/tests/GamePresentationShell.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 6,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "packages/core/tests/GameSession.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "packages/core/tests/golden.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 11,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 13
+    },
+    {
+      "file": "packages/core/tests/InputNetcodeHardening.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/InputValidator.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "packages/core/tests/LocomotionDeterminismReplay.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "packages/core/tests/LocomotionIntegrationScenarios.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 15,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 15
+    },
+    {
+      "file": "packages/core/tests/LocomotionMovingPlatforms.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/LocomotionSlide.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 8,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 8
+    },
+    {
+      "file": "packages/core/tests/LocomotionSlopes.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 7,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "packages/core/tests/loop.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/MetaProgression.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/MultiGameVerticalSlice.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/tests/MultiplayerReconciler.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 13,
+        "asUnknownAs": 0,
+        "explicitAny": 5,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 18
+    },
+    {
+      "file": "packages/core/tests/Mutator.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/NarrativeEngineArchitecture.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/tests/PhysicsCharacterization.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 10,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 10
+    },
+    {
+      "file": "packages/core/tests/PhysicsContactMaterials.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/PhysicsJointsAndImpulse.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 19,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 19
+    },
+    {
+      "file": "packages/core/tests/PhysicsQuery.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/PlatformerJumpSystem.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 13,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 13
+    },
+    {
+      "file": "packages/core/tests/PlatformerLevel3.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 3,
+        "asUnknownAs": 0,
+        "explicitAny": 8,
+        "genericAny": 2,
+        "nonNullAssertion": 14,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 27
+    },
+    {
+      "file": "packages/core/tests/PlatformerMovementProfile.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 9,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 9
+    },
+    {
+      "file": "packages/core/tests/PlatformerSystems.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 6,
+        "asUnknownAs": 0,
+        "explicitAny": 9,
+        "genericAny": 0,
+        "nonNullAssertion": 35,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 50
+    },
+    {
+      "file": "packages/core/tests/refactor.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 9,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 9
+    },
+    {
+      "file": "packages/core/tests/Replay.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 5,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 11
+    },
+    {
+      "file": "packages/core/tests/ReplaySystem.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 5,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "packages/core/tests/ReplicationSystem.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 10,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 1,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 18
+    },
+    {
+      "file": "packages/core/tests/ResizeListenerPlatform.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 6,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "packages/core/tests/rollback.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 2,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 8
+    },
+    {
+      "file": "packages/core/tests/RollbackSimulation.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 13,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 16
+    },
+    {
+      "file": "packages/core/tests/SceneTransitions.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "packages/core/tests/smoke.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/core/tests/SnapshotBuffer.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/SnapshotMetadataBuilder.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/SnapshotResources.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/snapshots.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "packages/core/tests/SpatialCulling.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 6,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "packages/core/tests/SpatialCullingSystem.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "packages/core/tests/SpriteSystem.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/core/tests/Steering.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 14,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 14
+    },
+    {
+      "file": "packages/core/tests/StoryRuntime.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "packages/core/tests/StoryRuntimeExtended.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 5,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "packages/core/tests/StorySaveMigrations.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 3,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "packages/core/tests/ThemeResource.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 6,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "packages/core/tests/TriggerCharacterization.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 9,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 9
+    },
+    {
+      "file": "packages/core/tests/TTLSystemPool.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 33,
+        "asUnknownAs": 0,
+        "explicitAny": 6,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 39
+    },
+    {
+      "file": "packages/core/tests/UnifiedLifecycle.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 7,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 8
+    },
+    {
+      "file": "packages/core/tests/UnserializedCacheRoundTrip.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "packages/core/tests/utilsAndNetwork.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 18,
+        "asUnknownAs": 0,
+        "explicitAny": 15,
+        "genericAny": 6,
+        "nonNullAssertion": 7,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 46
+    },
+    {
+      "file": "packages/core/tests/VehicleSteering.test.ts",
+      "area": "tests",
+      "pkg": "packages/core",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 5,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "packages/gameplay-kit/src/arcade/__tests__/ArcadeEntityBuilder.test.ts",
+      "area": "tests",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/gameplay-kit/src/arcade/__tests__/DifficultyDirectorSystem.test.ts",
+      "area": "tests",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 6,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 5,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 13
+    },
+    {
+      "file": "packages/gameplay-kit/src/arcade/__tests__/PowerUpEffectRegistry.test.ts",
+      "area": "tests",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 3,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "packages/gameplay-kit/src/arcade/__tests__/PowerUpSystem.test.ts",
+      "area": "tests",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/gameplay-kit/src/arcade/AttractModeController.ts",
+      "area": "production",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/gameplay-kit/src/arcade/blueprints/enemyBlueprints.ts",
+      "area": "production",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/gameplay-kit/src/arcade/blueprints/environmentBlueprints.ts",
+      "area": "production",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/gameplay-kit/src/arcade/helpers/inputHelpers.ts",
+      "area": "production",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "packages/gameplay-kit/src/arcade/helpers/platformerSystemRegistry.ts",
+      "area": "production",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/gameplay-kit/src/arcade/helpers/spawnScorePopup.ts",
+      "area": "production",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/gameplay-kit/src/arcade/ParticlePool.ts",
+      "area": "production",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "packages/gameplay-kit/src/arcade/powerups/PowerUpEffectRegistry.ts",
+      "area": "production",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 4,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "packages/gameplay-kit/src/arcade/systems/PowerUpSystem.ts",
+      "area": "production",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/gameplay-kit/src/combat/systems/ContactDamageUtils.ts",
+      "area": "production",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "packages/gameplay-kit/src/pooling/ProjectilePoolConfig.ts",
+      "area": "production",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/gameplay-kit/src/spawn/__tests__/BlueprintInterpreter.test.ts",
+      "area": "tests",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "packages/gameplay-kit/src/spawn/__tests__/SpawnDirectorSystem.test.ts",
+      "area": "tests",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 25,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 8,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 36
+    },
+    {
+      "file": "packages/gameplay-kit/src/spawn/systems/SpawnDirectorSystem.ts",
+      "area": "production",
+      "pkg": "packages/gameplay-kit",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/network-colyseus/src/ColyseusTransport.ts",
+      "area": "production",
+      "pkg": "packages/network-colyseus",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/network/src/__tests__/InterpolationBuffer.test.ts",
+      "area": "tests",
+      "pkg": "packages/network",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 17,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 17
+    },
+    {
+      "file": "packages/network/src/ReplayManager.ts",
+      "area": "production",
+      "pkg": "packages/network",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "packages/react-native/src/audio/__tests__/ExpoAudioPlayer.test.ts",
+      "area": "tests",
+      "pkg": "packages/react-native",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "packages/react-native/src/hooks/useGame.ts",
+      "area": "production",
+      "pkg": "packages/react-native",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 13,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 13
+    },
+    {
+      "file": "packages/react-native/src/hooks/useMultiplayer.ts",
+      "area": "production",
+      "pkg": "packages/react-native",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "packages/renderer-canvas/src/__tests__/CanvasRenderer.test.ts",
+      "area": "tests",
+      "pkg": "packages/renderer-canvas",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 10,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 10
+    },
+    {
+      "file": "packages/renderer-canvas/src/__tests__/CanvasSpriteDrawer.test.ts",
+      "area": "tests",
+      "pkg": "packages/renderer-canvas",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 9,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 12
+    },
+    {
+      "file": "packages/renderer-canvas/src/CanvasRenderer.ts",
+      "area": "production",
+      "pkg": "packages/renderer-canvas",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 7,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "packages/renderer-canvas/src/CanvasShapeDrawers.ts",
+      "area": "production",
+      "pkg": "packages/renderer-canvas",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/renderer-canvas/src/CanvasSpriteDrawer.ts",
+      "area": "production",
+      "pkg": "packages/renderer-canvas",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 3,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "packages/renderer-skia/src/SkiaRenderer.ts",
+      "area": "production",
+      "pkg": "packages/renderer-skia",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "packages/renderer-skia/src/SkiaSpriteDrawer.ts",
+      "area": "production",
+      "pkg": "packages/renderer-skia",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "scripts/check-ecs-invariants.ts",
+      "area": "scripts",
+      "pkg": "scripts",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "scripts/detect-duplicates.ts",
+      "area": "scripts",
+      "pkg": "scripts",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "scripts/typecast-inventory.ts",
+      "area": "scripts",
+      "pkg": "scripts",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 2,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "server/src/__tests__/AsteroidsRoom.test.ts",
+      "area": "tests",
+      "pkg": "server",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 4,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "server/src/__tests__/FlappyBirdRoom.test.ts",
+      "area": "tests",
+      "pkg": "server",
+      "counts": {
+        "asAny": 4,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "server/src/__tests__/GeometryWarsMultiplayer.test.ts",
+      "area": "tests",
+      "pkg": "server",
+      "counts": {
+        "asAny": 5,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "server/src/__tests__/GeometryWarsRoom.test.ts",
+      "area": "tests",
+      "pkg": "server",
+      "counts": {
+        "asAny": 10,
+        "asUnknownAs": 4,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 9,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 25
+    },
+    {
+      "file": "server/src/__tests__/PongRoom.test.ts",
+      "area": "tests",
+      "pkg": "server",
+      "counts": {
+        "asAny": 4,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "server/src/__tests__/SpaceInvadersRoom.test.ts",
+      "area": "tests",
+      "pkg": "server",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 4,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 27,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 31
+    },
+    {
+      "file": "server/src/AsteroidsRoom.ts",
+      "area": "production",
+      "pkg": "server",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "server/src/BaseRoom.ts",
+      "area": "production",
+      "pkg": "server",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 3,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "server/src/GeometryWarsRoom.ts",
+      "area": "production",
+      "pkg": "server",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 5,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 8
+    },
+    {
+      "file": "server/src/index.ts",
+      "area": "production",
+      "pkg": "server",
+      "counts": {
+        "asAny": 5,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "server/src/metrics/NetworkMetrics.ts",
+      "area": "production",
+      "pkg": "server",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "server/src/NetTypes.ts",
+      "area": "production",
+      "pkg": "server",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "server/src/PongRoom.ts",
+      "area": "production",
+      "pkg": "server",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "server/src/replication/BinaryReplicationStrategy.ts",
+      "area": "production",
+      "pkg": "server",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 5,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "server/src/replication/BudgetReplicationStrategy.ts",
+      "area": "production",
+      "pkg": "server",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 4,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "server/src/replication/DeltaReplicationStrategy.ts",
+      "area": "production",
+      "pkg": "server",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 4,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "server/src/replication/InterestReplicationStrategy.ts",
+      "area": "production",
+      "pkg": "server",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 4,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "server/src/replication/LegacyReplicationStrategy.ts",
+      "area": "production",
+      "pkg": "server",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "server/src/replication/ReplicationStrategy.ts",
+      "area": "production",
+      "pkg": "server",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "server/src/SpaceInvadersRoom.ts",
+      "area": "production",
+      "pkg": "server",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "src/app/asteroids/index.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/app/blindstation/index.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/app/cyoa/index.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/app/flappybird/index.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/app/frogger/index.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/app/hitandrun/index.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/app/index.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 3,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/app/outrun/index.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/app/vfx-lab/index.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/components/__tests__/Controls.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 6,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "src/components/__tests__/ControlsUX.test.tsx",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 6,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "src/components/__tests__/MobileControls.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 6,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "src/components/ArcadeStage.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 1,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/components/ComboDisplay.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/components/controls/__tests__/GestureControls.test.tsx",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 8,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 8
+    },
+    {
+      "file": "src/components/controls/__tests__/TouchControls.test.tsx",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 8,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 8
+    },
+    {
+      "file": "src/components/DailyChallengeCard.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/components/DailyResultsOverlay.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/components/debug/DebugOverlay.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 5,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "src/components/EncounterRuleEditor.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/components/GameOverNarrative.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/components/LeaderboardOverlay.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/components/ReplayDebugger.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/components/TransitionOverlay.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/components/ui/__tests__/CutsceneTransitionOverlay.test.tsx",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 5,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "src/games/arkanoid/__tests__/arkanoid.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/arkanoid/__tests__/ArkanoidEncounter.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 5,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "src/games/arkanoid/__tests__/ArkanoidGameplay.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 9,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 10
+    },
+    {
+      "file": "src/games/arkanoid/ArkanoidGame.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/arkanoid/domain/LevelCatalog.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/arkanoid/systems/ArkanoidCollisionSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/arkanoid/systems/ArkanoidInputSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/arkanoid/systems/ArkanoidPowerUpSystems.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/asteroids/__tests__/AsteroidCollisionSystem.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 7,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 8
+    },
+    {
+      "file": "src/games/asteroids/__tests__/AsteroidInputSystem.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/asteroids/__tests__/AsteroidPoolAndInput.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 6,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 3,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 13
+    },
+    {
+      "file": "src/games/asteroids/__tests__/AsteroidsEconomy.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 5,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "src/games/asteroids/__tests__/AsteroidsGame.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 7,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "src/games/asteroids/__tests__/AsteroidsGameplay.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/asteroids/__tests__/AsteroidsMissions.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 12,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 12
+    },
+    {
+      "file": "src/games/asteroids/__tests__/AsteroidsMultiplayer.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/asteroids/__tests__/AsteroidsStoryMode.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 6,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 3,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 9
+    },
+    {
+      "file": "src/games/asteroids/__tests__/AsteroidsThemeArchitecture.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/asteroids/__tests__/AsteroidsVisuals.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/asteroids/__tests__/DecoupledVisualMods.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/asteroids/__tests__/IcebergGeometry.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/asteroids/__tests__/InputBridge.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/asteroids/__tests__/KeplersGhostCampaign.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/asteroids/__tests__/MultiRotationRegression.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 3,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/asteroids/__tests__/NewCorrections.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 19,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 23
+    },
+    {
+      "file": "src/games/asteroids/__tests__/PhysicsRenderInvariant.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/asteroids/__tests__/SharedVFX.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/asteroids/__tests__/Transition.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/asteroids/AsteroidsGame.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/asteroids/EntityPool.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/asteroids/rendering/AsteroidsCanvasVisuals.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/asteroids/rendering/AsteroidsRendererManager.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/asteroids/rendering/AsteroidsSkiaMissionHUD.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/asteroids/rendering/AsteroidsVisualHelpers.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/asteroids/story/EscapeRouteEncounter.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/asteroids/systems/AsteroidCollisionSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 1,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 1
+      },
+      "total": 6
+    },
+    {
+      "file": "src/games/asteroids/systems/AsteroidInputSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 6,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 8
+    },
+    {
+      "file": "src/games/asteroids/types/AsteroidRegistry.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/centipede/__tests__/CentipedeGameplay.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 20,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 20
+    },
+    {
+      "file": "src/games/centipede/__tests__/CentipedeVisual.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 7,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "src/games/centipede/systems/CentipedeCollisionSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 13,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 13
+    },
+    {
+      "file": "src/games/centipede/systems/FleaSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/centipede/systems/SegmentChainVisualSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/centipede/systems/SegmentMovementSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/centipede/systems/ShootingSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/echorunner/__tests__/EchoRunner.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 11,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 4,
+        "nonNullAssertion": 45,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 63
+    },
+    {
+      "file": "src/games/echorunner/__tests__/EchoRunnerVisualHelpers.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 8,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 8
+    },
+    {
+      "file": "src/games/echorunner/EchoRunnerGame.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 1,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "src/games/echorunner/rendering/EchoRunnerSkiaVisuals.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 5,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "src/games/flappybird/__tests__/FlappyBird.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/flappybird/__tests__/FlappyBirdDynamicObstacles.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/flappybird/__tests__/FlappyBirdGracePeriod.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 15,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 15
+    },
+    {
+      "file": "src/games/flappybird/__tests__/FlappyBirdMissions.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 10,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 10
+    },
+    {
+      "file": "src/games/flappybird/__tests__/FlappyBirdScenarios.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/flappybird/FlappyBirdGame.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 4,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/flappybird/rendering/FlappyBirdBackgroundData.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/flappybird/rendering/FlappyBirdSkiaVisuals.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 4,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/flappybird/systems/FlappyBirdCollisionSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 7,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 8
+    },
+    {
+      "file": "src/games/flappybird/systems/FlappyBirdGlideSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "src/games/frogger/__tests__/FroggerFeatures.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 6,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "src/games/frogger/__tests__/FroggerLifecycle.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 20,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 20
+    },
+    {
+      "file": "src/games/frogger/__tests__/FroggerPresentation.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 3,
+        "asUnknownAs": 0,
+        "explicitAny": 4,
+        "genericAny": 4,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 11
+    },
+    {
+      "file": "src/games/frogger/FroggerGame.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 2,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/frogger/rendering/FroggerPresentation.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/frogger/systems/FroggerGameStateSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/galaxian/__tests__/galaxian-visual-parity.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/galaxian/__tests__/galaxian.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/galaxian/EnemyFactory.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/geometrywars/__tests__/GeometricWaves.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 6,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 5,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 13
+    },
+    {
+      "file": "src/games/geometrywars/__tests__/GeometryWarsClientMultiplayer.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 5,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "src/games/geometrywars/__tests__/GeometryWarsGame.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 14,
+        "asUnknownAs": 0,
+        "explicitAny": 4,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 18
+    },
+    {
+      "file": "src/games/geometrywars/__tests__/GeometryWarsTriggerCombat.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 12,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 5,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 17
+    },
+    {
+      "file": "src/games/geometrywars/__tests__/RendererParity.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "src/games/geometrywars/__tests__/WeaponAndBroadphase.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "src/games/geometrywars/EntityPool.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/geometrywars/rendering/GeometryWarsCanvasVisuals.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/geometrywars/rendering/GeometryWarsVisualLogic.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/geometrywars/scenes/GeometryWarsGameScene.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 9,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 9
+    },
+    {
+      "file": "src/games/geometrywars/story/GeometryWarsEncounter.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/geometrywars/systems/GeometryWarsGameStateSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/geometrywars/systems/KineticAccumulatorSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/geometrywars/systems/WeaponSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/geometrywars/types/GeometryWarsRegistry.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/hitandrun/__tests__/HitAndRun.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 5,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "src/games/hitandrun/ai/attachEnemyAI.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/hitandrun/ai/enemyShoot.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/hitandrun/ai/telegraphedAttackHelpers.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/hitandrun/belt/__tests__/BeltElevation.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/hitandrun/belt/__tests__/BeltMovementDepth.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/hitandrun/belt/BeltDepthScaleSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/hitandrun/combat/HitRunCombatDefenseSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/hitandrun/rendering/__tests__/HitRunDebugOverlay.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/hitandrun/systems/HitRunCombatSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/hitandrun/waves/HitRunEnemyPool.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/hitandrun/weapons/HitRunBulletPool.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/hitandrun/weapons/HitRunEnemyBulletPool.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/outrun/__tests__/OutrunFog.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/outrun/__tests__/OutrunGameplay.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 22,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 24
+    },
+    {
+      "file": "src/games/outrun/__tests__/OutrunParallax.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 7,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "src/games/outrun/__tests__/OutrunScenery.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 6,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "src/games/outrun/__tests__/OutrunVisualMods.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 5,
+        "genericAny": 0,
+        "nonNullAssertion": 8,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 13
+    },
+    {
+      "file": "src/games/outrun/mods/motorcycle/ArcadeMotorcycleDrawers.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/outrun/OutrunGame.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 1
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/outrun/rendering/OutrunCanvasVisuals.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 20,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 20
+    },
+    {
+      "file": "src/games/outrun/rendering/OutrunHudArtwork.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/outrun/rendering/OutrunPixelSprites.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/outrun/rendering/OutrunRendererManager.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/outrun/rendering/OutrunScenery.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/outrun/rendering/OutrunSkiaVisuals.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 24,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 24
+    },
+    {
+      "file": "src/games/outrun/rendering/OutrunVehicleArtwork.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/outrun/systems/RoadAdvanceSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/platformer/__tests__/LocomotionCampaign.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/platformer/__tests__/PlatformerGame.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 17,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 19
+    },
+    {
+      "file": "src/games/platformer/PlatformerGame.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 3,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/platformer/systems/PlatformerDashSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/pong/__tests__/PongInputSystem.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/pong/__tests__/PongUpgrades.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 22,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 4,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 26
+    },
+    {
+      "file": "src/games/pong/EntityFactory.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 3,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/pong/input/AIPongController.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/pong/PongGame.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/pong/story/PongEncounter.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/pong/systems/PongSpinSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/pong/systems/PongVelocityGuardrailSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/racing/__tests__/RacingGame.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 7,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 8
+    },
+    {
+      "file": "src/games/racing/__tests__/RacingSurfaceSystem.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/racing/__tests__/TrackRibbonGeometry.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/racing/__tests__/VehicleCollisionSystem.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/racing/RacingGame.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/racing/rendering/RacingCanvasVisuals.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 32,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 32
+    },
+    {
+      "file": "src/games/racing/rendering/RacingSkiaVisuals.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 26,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 26
+    },
+    {
+      "file": "src/games/racing/rendering/RacingSkin.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 11,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 11
+    },
+    {
+      "file": "src/games/racing/rendering/RacingVisualHelpers.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 3,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/racing/rendering/TrackRibbonGeometry.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 7,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "src/games/racing/systems/HeadToHeadStateSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 8,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 8
+    },
+    {
+      "file": "src/games/racing/systems/LapSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/racing/systems/RacingParticleSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 7,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "src/games/racing/systems/VehicleAISystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 8,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 8
+    },
+    {
+      "file": "src/games/shared/__tests__/CampaignSaveIntegration.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/shared/__tests__/CampaignScreen.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 5,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "src/games/shared/__tests__/GameSmokeTest.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 10,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 11
+    },
+    {
+      "file": "src/games/shared/__tests__/InputUnificationRetrofit.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 15,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 15
+    },
+    {
+      "file": "src/games/shared/__tests__/SharedGameplayPatterns.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 9,
+        "asUnknownAs": 0,
+        "explicitAny": 5,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 18
+    },
+    {
+      "file": "src/games/shared/__tests__/UnifiedComboIntegration.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 12,
+        "asUnknownAs": 0,
+        "explicitAny": 4,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 16
+    },
+    {
+      "file": "src/games/shared/arcade/ComboUtils.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/shared/blueprints/platformerPlayer.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/shared/CaptureSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 3,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/shared/enemyHelpers.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 3,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/shared/grid/__tests__/grid.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "src/games/shared/grid/DestructibleTileHelpers.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/shared/grid/FallingTileSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/shared/missions/MissionHelpers.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/shared/missions/MissionSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/shared/missions/MissionTypes.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 4,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "src/games/shared/PathPatternsSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/shared/PlatformerArcadeGame.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/shared/rendering/__tests__/CanvasGlowCache.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/shared/rendering/__tests__/JuiceOrchestrator.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 3,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "src/games/shared/rendering/__tests__/PixelFxProceduralVFX.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/shared/rendering/CanvasGlowCache.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/shared/rendering/GlowSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/shared/rendering/JuiceOrchestrator.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 4,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "src/games/shared/rendering/layers/DiffuseMilkyWayLayer.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/shared/rendering/layers/DistantAsteroidBeltLayer.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/shared/rendering/layers/DistantSpaceStationLayer.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/shared/rendering/layers/RingingPlanetLayer.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/shared/rendering/layers/ScrollingStarfieldLayer.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/shared/rendering/SharedMissionHUD.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/shared/rendering/SharedVFX.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 5,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "src/games/shared/rendering/SharedVFXInternal.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/shared/rendering/SkiaContext.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/shared/rendering/sumi-e/SumiEColor.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/shared/rendering/visual-composition/__tests__/resolveVisualScene.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/shared/story/__tests__/MultiGameStoryProofOfConcept.integration.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 7,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "src/games/shared/story/__tests__/ProofOfConceptCampaign.e2e.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 6,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "src/games/shared/story/__tests__/StorySystem.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 3,
+        "asUnknownAs": 0,
+        "explicitAny": 6,
+        "genericAny": 5,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 14
+    },
+    {
+      "file": "src/games/shared/story/adapters/BaseArcadeAdapter.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 5,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "src/games/shared/story/DialogueSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/shared/story/StoryDirectorSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/shared/systems/__tests__/PlatformerInputSystem.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/space-invaders/__tests__/AchievementAndBossReactivity.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 10,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 5,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 17
+    },
+    {
+      "file": "src/games/space-invaders/__tests__/formation.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/space-invaders/__tests__/NauticalPhase4.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/space-invaders/__tests__/PlayerRolesAndHUD.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/space-invaders/__tests__/SeaDragonSprite.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 8,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 8
+    },
+    {
+      "file": "src/games/space-invaders/__tests__/space-invaders.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 33,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 7,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 41
+    },
+    {
+      "file": "src/games/space-invaders/__tests__/SpaceInvadersCombat.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 38,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 39
+    },
+    {
+      "file": "src/games/space-invaders/__tests__/SpaceInvadersDraftSystem.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 30,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 4,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 37
+    },
+    {
+      "file": "src/games/space-invaders/__tests__/SpaceInvadersInput.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 10,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 12
+    },
+    {
+      "file": "src/games/space-invaders/__tests__/SpaceInvadersMultiplayer.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 6,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "src/games/space-invaders/__tests__/SpaceInvadersOverlaysAndDemo.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 13,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 13
+    },
+    {
+      "file": "src/games/space-invaders/__tests__/SpaceInvadersReplayIntegration.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/space-invaders/__tests__/SpaceInvadersShootingIntegration.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 10,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 11
+    },
+    {
+      "file": "src/games/space-invaders/__tests__/WaveEvents.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/space-invaders/EnemyFactory.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 3,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/space-invaders/EntityPool.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/space-invaders/mods/nautical/__tests__/NauticalPhase3.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 6,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "src/games/space-invaders/rendering/ExplosionParticlePool.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/space-invaders/rendering/SeaDragonVisuals.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/space-invaders/rendering/SpaceInvadersCanvasVisualsB.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/space-invaders/rendering/SpaceInvadersSkiaShield.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 6,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "src/games/space-invaders/rendering/SpaceInvadersSkiaVisualsA1.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 16,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 16
+    },
+    {
+      "file": "src/games/space-invaders/rendering/SpaceInvadersSkiaVisualsA2.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 18,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 19
+    },
+    {
+      "file": "src/games/space-invaders/rendering/SpaceInvadersSkiaVisualsB.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/space-invaders/rendering/SpaceInvadersVisualUtils.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/space-invaders/scenes/SpaceInvadersGameScene.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 3,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "src/games/space-invaders/story/InvasionEncounter.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 3,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/space-invaders/systems/BossSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 3,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/space-invaders/systems/ComboHUDRenderSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/space-invaders/systems/GameSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/space-invaders/systems/KamikazeSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/space-invaders/systems/SpaceInvadersCollisionSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 7,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "src/games/space-invaders/systems/SpaceInvadersGameStateSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/space-invaders/systems/SpaceInvadersInputSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/space-invaders/systems/WaveTransitionSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/space-invaders/utils/SpaceInvadersUpdateUtils.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/tower-defense/__tests__/TowerDefenseBuildInput.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/tower-defense/__tests__/TowerDefenseCombatAndEconomy.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 3,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/tower-defense/__tests__/TowerDefenseHeadless.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 12,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 12
+    },
+    {
+      "file": "src/games/tower-defense/__tests__/TowerDefenseRobustness.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/tower-defense/EntityPool.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/tower-defense/MapUtils.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/tower-defense/rendering/TowerDefenseCanvasVisuals.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/tower-defense/rendering/TowerDefenseSkiaVisuals.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/tower-defense/rendering/TowerDefenseVisualHelpers.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/tower-defense/systems/BuildSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/tower-defense/systems/CreepDeathSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/tower-defense/systems/CreepMovementSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/tower-defense/systems/GameStateSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/tower-defense/systems/SlowOnHitSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/tower-defense/systems/TowerDefenseAudioSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 3,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/games/tower-defense/systems/TowerFiringSystem.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/tower-defense/TowerDefenseGame.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/vertical-shmup/__tests__/VerticalShmupBombContract.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 5,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "src/games/vertical-shmup/__tests__/VerticalShmupGameplay.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/vertical-shmup/__tests__/VerticalShmupGrazeContract.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/games/vertical-shmup/__tests__/VerticalShmupRendering.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/vertical-shmup/EntityFactory.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/games/vertical-shmup/rendering/SumiECanvasBackdrop.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 5,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "src/games/vertical-shmup/rendering/SumiECanvasEntities.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 1,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/games/vertical-shmup/rendering/SumiESkiaBackdrop.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 5,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 5
+    },
+    {
+      "file": "src/hooks/campaign/useCampaignPersistence.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 6,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 6
+    },
+    {
+      "file": "src/hooks/useArcadeTransition.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/hooks/useGeometryWarsGame.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/hooks/useKeyboardControls.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/hooks/useStoryRuntime.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    },
+    {
+      "file": "src/providers/ExpoAssetProvider.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/services/PlayerProfileService.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
+    {
+      "file": "src/services/ServerTimeService.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/story-ui/__tests__/evidenceConfig.test.ts",
+      "area": "tests",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 1,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/styles/Glow.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 1,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
+    },
+    {
+      "file": "src/ui/narrative/ModifierInspector.tsx",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 2,
+        "genericAny": 1,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 3
+    },
+    {
+      "file": "src/utils/MutatorRegistry.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 2
+    }
+  ]
+}

@@ -42,6 +42,7 @@
     "check:network-boundaries": "bash ./scripts/check-network-boundaries.sh",
     "check:input-contract": "pnpm exec tsx scripts/check-input-contract.ts",
     "check:ratchet": "NODE_OPTIONS=\"--max-old-space-size=8192\" pnpm exec tsx scripts/typecast-ratchet.ts",
+    "type-debt:inventory": "NODE_OPTIONS=\"--max-old-space-size=8192\" pnpm exec tsx scripts/typecast-inventory.ts",
     "ratchet:update": "NODE_OPTIONS=\"--max-old-space-size=8192\" pnpm exec tsx scripts/typecast-ratchet.ts --update",
     "sound:golden:update": "pnpm --filter=@tiny-aster/arcade-sound-kit golden:update",
     "check:duplication": "pnpm exec tsx scripts/duplication-ratchet.ts",

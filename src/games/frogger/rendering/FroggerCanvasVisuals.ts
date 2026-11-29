@@ -229,7 +229,7 @@ export const drawCarCanvas: ShapeDrawer<CanvasRenderingContext2D, FroggerCompone
     ctx.fill();
 
     // Hood highlight and low-profile cabin.
-    ctx.fillStyle = "rgba(242, 238, 227, 0.18)";
+    ctx.fillStyle = FROGGER_VISUAL_TOKENS.vehicles.hoodHighlight;
     ctx.beginPath();
     ctx.roundRect(halfW * 0.18, -halfH * 0.64, halfW * 0.58, 2.2, 1);
     ctx.fill();

@@ -69,6 +69,7 @@ export const FROGGER_VISUAL_TOKENS = {
     truckCab: "#E9B949",
     truckDetail: "#C18D3A",
     glass: "rgba(20, 20, 42, 0.55)",
+    hoodHighlight: "rgba(242, 238, 227, 0.18)",
     tires: "#232338",
     headlights: "#FFF4D0",
     headlightBeam: "rgba(255, 240, 196, 0.18)",

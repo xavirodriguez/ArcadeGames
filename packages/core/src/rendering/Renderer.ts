@@ -26,6 +26,13 @@ export interface Renderer<TRegistry extends ComponentRegistry = ComponentRegistr
 
   registerShape(name: string, drawer: ShapeDrawer<TContext, TRegistry>): void;
   registerBackgroundEffect(name: string, drawer: EffectDrawer<TContext, TRegistry>): void;
+  /**
+   * Optional world-space pass drawn after the camera transform (position, zoom and
+   * camera VisualOffset) and BEFORE entities. Use for world-anchored geometry such as
+   * walkable floors or ground decals that must share the exact transform applied to
+   * entities. Drawers receive world coordinates, not screen coordinates.
+   */
+  registerWorldEffect?(name: string, drawer: EffectDrawer<TContext, TRegistry>): void;
   /** Optional scene overlay rendered after all entities, in the active camera coordinate space. */
   registerForegroundEffect?(name: string, drawer: EffectDrawer<TContext, TRegistry>): void;
   /**

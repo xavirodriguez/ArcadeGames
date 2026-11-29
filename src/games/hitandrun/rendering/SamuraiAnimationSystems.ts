@@ -206,7 +206,7 @@ export class SamuraiSpriteFrameSystem extends System<CoreComponentRegistry> {
 export function registerHitRunSamuraiAnimationSystems(
   world: World<CoreComponentRegistry>
 ): void {
-  // State selection runs before both animation clocks; frame rectangles are updated afterward.
+  // Descending priorities run frame-rect sync first, then animation clocks, then state selection.
   world.addSystem(new SumiEPlayerAnimationStateSystem(), {
     phase: SystemPhase.Presentation,
     priority: 39

@@ -9,7 +9,7 @@
 
 ## PR-A1 — Animation Clip Lifecycle
 
-**Status:** Draft PR #1229 opened; remote checks pending.  
+**Status:** Draft PR #1229 open; GitHub Actions checks running.  
 **PR:** https://github.com/xavirodriguez/ArcadeGames/pull/1229.  
 **Base:** `master` at `148893bec6429397b59c0e5114ad969144422fe0`.  
 **Scope:** Hit & Run Samurai enemy only.
@@ -19,7 +19,7 @@
 - `SamuraiAnimationSystems.ts` previously treated `frameIndex >= frames.length - 1` as completion for `hurt` and `attack`.
 - `SpriteAnimatorComponent.finished` is the canonical non-looping completion signal.
 - `stepSpriteAnimator` enters the last frame with `finished === false` and only sets `finished === true` after that frame's `frameDuration` has elapsed.
-- Registration order is selector (priority 40), playback (priority 42), then source-rectangle synchronization (priority 43). The selector therefore observes completion on the next presentation update.
+- `Schedule.ts` sorts systems by descending priority (`b.priority - a.priority`). For the Samurai, frame-rect sync (43) runs before SpriteAnimator playback (42), the legacy AnimationSystem (41), and state selection (40). The selector therefore observes the updated `finished` flag in the same presentation update.
 
 ### Change
 

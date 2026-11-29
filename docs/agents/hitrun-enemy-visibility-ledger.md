@@ -133,7 +133,13 @@ pnpm run ci
   - `pnpm run ci` (build:core, gameplay-kit build, check:agent-guardrails,
     docs:check, typecheck:app) → passed.
   - `pnpm run sprites:validate` and `pnpm run sprites:build -- --check` → passed.
-  - `pnpm run test:ci` (full Jest project suite) → status recorded in the PR.
+  - `pnpm run test:ci` (full Jest project suite, 24 projects) → 499/500 suites,
+    2719/2720 tests passed. The single failure
+    (`FlappyBirdGameplayPass.test.ts` near-miss glide recharge) is pre-existing
+    on master: `git diff 8c07e3932..HEAD -- src/games/flappybird` is empty and
+    the commit touches no code path used by that gameplay test. It is a
+    geometry-expectation mismatch in the flappybird near-miss recharge,
+    unrelated to this fix and left for a separate pass.
 - Visual smoke on device/browser (both themes, both backends) still pending
   human review before declaring the integration fully validated.
 - Deferred (registered debt, not part of this fix):

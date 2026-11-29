@@ -3,7 +3,7 @@
 Conversión de **platformer run-and-gun** a **belt-scroll beat'em-up** fantasy
 (melee + armas a distancia, single-player primero).
 
-**Branch:** `feature/belt-brawler-fantasy` · **gameId:** `hitandrun`
+**gameId:** `hitandrun`
 
 ## Dirección de diseño
 

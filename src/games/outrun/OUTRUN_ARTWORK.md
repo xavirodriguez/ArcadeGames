@@ -2,7 +2,7 @@
 
 Documento de referencia del artwork de la reimaginación moderna de Out Run.
 Reúne en un solo sitio lo que está en el tablero de concepto y lo que hace falta
-para implementarlo (`OUTRUN_PROMPT.md` lo toma como fuente de verdad visual).
+para implementarlo. Este art bible es la fuente de verdad visual.
 
 **Cómo leerlo.** Hay tres niveles de certeza:
 

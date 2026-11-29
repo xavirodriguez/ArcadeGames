@@ -1,5 +1,6 @@
 import { AsteroidsGame } from "../AsteroidsGame";
 import { HitStopPriority, requestHitStop } from "../../shared/rendering/HitStopSystem";
+import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
 
 function createHeadlessGame(): AsteroidsGame {
   return new AsteroidsGame({
@@ -53,6 +54,38 @@ describe("Asteroids headless hit-stop contract", () => {
       game.destroy();
     }
   });
+
+  it.each([true, false] as const)(
+    "re-arms the catalog hit-stop after 30 ticks (headless=%s)",
+    async (headless) => {
+      const game = new AsteroidsGame({
+        headless,
+        manualLoop: true,
+        gameOptions: { seed: 424242 }
+      });
+      try {
+        await game.init();
+        const world = game.getWorld();
+        const juice = new JuiceOrchestrator(world);
+
+        juice.triggerEvent("asteroids", "rock:destroyed");
+        expect(world.getResource<{ source?: string }>("GameplayFreeze")?.source).toBe("juice");
+
+        for (let tick = 0; tick < 30; tick++) {
+          game.update(1 / 60);
+        }
+        expect(world.getResource("GameplayFreeze")).toBeUndefined();
+
+        juice.triggerEvent("asteroids", "rock:destroyed");
+        expect(world.getResource<{ remaining?: number; source?: string }>("GameplayFreeze")).toEqual({
+          remaining: 0.04,
+          source: "juice"
+        });
+      } finally {
+        game.destroy();
+      }
+    }
+  );
 
   it("keeps snapshot keys and hashes stable across a predicted-then-rolled-back hit-stop", async () => {
     const game = createHeadlessGame();

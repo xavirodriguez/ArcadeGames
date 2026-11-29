@@ -1,4 +1,4 @@
-import { World, hashAoS } from "@tiny-aster/core";
+import { World, SystemPhase, hashAoS } from "@tiny-aster/core";
 import type { CoreComponentRegistry } from "@tiny-aster/core";
 import { JuiceOrchestrator, JUICE_CATALOG } from "../JuiceOrchestrator";
 import { HitStopSystem, HitStopPriority, requestHitStop, isHitStopActive } from "../HitStopSystem";
@@ -15,6 +15,9 @@ describe("JuiceOrchestrator Unit Tests & Golden Replays", () => {
 
   beforeEach(() => {
     world = new World<CoreComponentRegistry>();
+    // Juice hit-stop is authoritative: every producer world must register its
+    // temporal authority at boot, including this test fixture.
+    world.addSystem(new HitStopSystem(), { phase: SystemPhase.Simulation, priority: 100 });
     world.setResource("ScreenConfig", { width: 800, height: 600 });
     juice = new JuiceOrchestrator(world);
   });
@@ -69,10 +72,6 @@ describe("JuiceOrchestrator Unit Tests & Golden Replays", () => {
   });
 
   describe("FR-3: Hit-Stop Concurrency Control", () => {
-    beforeEach(() => {
-      world.addSystem(new HitStopSystem());
-    });
-
     it("allows a higher priority request to override the canonical active freeze", () => {
       expect(requestHitStop(world, 100, HitStopPriority.LOW)).toBe(true);
       const freeze = world.getResource<{ remaining?: number; source?: string }>("GameplayFreeze")!;

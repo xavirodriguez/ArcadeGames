@@ -52,7 +52,7 @@ export class SamuraiAnimationStateSystem extends System<CoreComponentRegistry> {
       const isHurt = (hitReaction?.hitstunRemaining ?? 0) > 0;
       const moving = Math.abs(velocity?.vx ?? 0) + Math.abs(velocity?.vy ?? 0) > 5;
       const currentClip = currentAnimator.currentAnim;
-      const currentFrameIsTerminal = isTerminalFrame(currentAnimator);
+      const currentClipFinished = currentAnimator.finished === true;
 
       let nextClip: string;
       if (isDead) {
@@ -61,10 +61,10 @@ export class SamuraiAnimationStateSystem extends System<CoreComponentRegistry> {
         nextClip = "hurt";
       } else if (ATTACK_STATES.has(machine.currentState)) {
         nextClip = "attack";
-      } else if (currentClip === "hurt" && !currentFrameIsTerminal) {
+      } else if (currentClip === "hurt" && !currentClipFinished) {
         // HitReaction may expire before its six-frame clip finishes.
         nextClip = "hurt";
-      } else if (machine.currentState === RECOVERY_STATE && currentClip === "attack" && !currentFrameIsTerminal) {
+      } else if (machine.currentState === RECOVERY_STATE && currentClip === "attack" && !currentClipFinished) {
         // Preserve the whole eight-frame swing after the AI enters recovery.
         nextClip = "attack";
       } else {

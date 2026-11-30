@@ -88,4 +88,4 @@ test("Sentinel delegates duplicate Core tests/build on PRs but retains both for 
   assert.match(sentinelWorkflow, /workflow_dispatch:/);
   assert.match(sentinelWorkflow, /Delegado a CI \(suite Jest completa de Core\)/);
   assert.match(sentinelWorkflow, /Delegado a CI \(build completo de Turborepo\)/);
-}
+});

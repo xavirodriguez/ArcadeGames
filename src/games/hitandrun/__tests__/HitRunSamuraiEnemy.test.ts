@@ -122,6 +122,71 @@ describe("Hit & Run samurai enemy", () => {
     expect(world.getComponent(entity, "Transform")?.y).toBe(400);
   });
 
+  it("faces the direction of locomotion, preserves facing at rest, and does not restart walk", () => {
+    const world = new World<CoreComponentRegistry>();
+    world.setResource(SAMURAI_SPRITE_READY_RESOURCE, true);
+    const entity = new HitRunEnemyPool().acquireEnemy(world, {
+      x: 480,
+      y: 400,
+      archetypeId: "samurai"
+    });
+    const stateSystem = new SamuraiAnimationStateSystem();
+
+    world.mutateComponent(entity, "Velocity", (velocity) => {
+      velocity.vx = -58;
+    });
+    stateSystem.update(world, 1 / 60);
+    expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("walk");
+    expect(world.getComponent(entity, "Transform")?.scaleX).toBe(-1);
+
+    // Re-evaluating the same locomotion state must not restart its clip.
+    world.mutateComponent(entity, "SpriteAnimator", (animator) => {
+      animator.frameIndex = 3;
+    });
+    stateSystem.update(world, 1 / 60);
+    expect(world.getComponent(entity, "SpriteAnimator")).toMatchObject({
+      currentAnim: "walk",
+      frameIndex: 3
+    });
+
+    // Idle retains the last travel direction.
+    world.mutateComponent(entity, "Velocity", (velocity) => {
+      velocity.vx = 0;
+    });
+    stateSystem.update(world, 1 / 60);
+    expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("idle");
+    expect(world.getComponent(entity, "Transform")?.scaleX).toBe(-1);
+
+    // A later patrol reversal changes facing without changing the movement system.
+    world.mutateComponent(entity, "Velocity", (velocity) => {
+      velocity.vx = 58;
+    });
+    stateSystem.update(world, 1 / 60);
+    expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("walk");
+    expect(world.getComponent(entity, "Transform")?.scaleX).toBe(1);
+
+    // Combat animation owns its facing; movement/knockback must not override it.
+    world.mutateComponent(entity, "Velocity", (velocity) => {
+      velocity.vx = -58;
+    });
+    world.mutateComponent(entity, "StateMachine", (machine) => {
+      machine.currentState = "Anticipation";
+    });
+    stateSystem.update(world, 1 / 60);
+    expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("attack");
+    expect(world.getComponent(entity, "Transform")?.scaleX).toBe(1);
+
+    // Recovery is not a locomotion state and must retain combat-owned facing.
+    world.mutateComponent(entity, "StateMachine", (machine) => {
+      machine.currentState = "Recovery";
+    });
+    world.mutateComponent(entity, "SpriteAnimator", (animator) => {
+      animator.finished = true;
+    });
+    stateSystem.update(world, 1 / 60);
+    expect(world.getComponent(entity, "Transform")?.scaleX).toBe(1);
+  });
+
   it("advances the canonical clip in elapsed seconds and updates the atlas source rect", () => {
     const world = new World<CoreComponentRegistry>();
     world.setResource(SAMURAI_SPRITE_READY_RESOURCE, true);

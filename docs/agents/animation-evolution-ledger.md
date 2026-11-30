@@ -67,6 +67,31 @@
 - PR #1231 was merged on 2026-11-30. The available commit status exposes a successful Vercel deployment; no GitHub Actions workflow run or targeted Jest result is available through the repository status endpoint, so test success is not asserted.
 - No snapshots, golden baselines, gameplay movement, hitboxes, Juice or VFX changed.
 
+
+## PR-A3 — Samurai Impact and Recovery Quality
+
+**Status:** Implemented; PR validation pending.
+**Scope:** Hit & Run Samurai enemy only.
+
+### Evidence and change
+
+- The Samurai animation selector previously treated only positive `HitReaction.hitstunRemaining` as an active hurt state.
+- The gameplay reaction contract also exposes `staggerRemaining`; heavy impacts can therefore keep the enemy combat-locked after hitstun reaches zero.
+- The selector now keeps the `hurt` clip active while either hitstun or stagger remains positive.
+- After both locks expire, the existing `SpriteAnimator.finished` lifecycle still retains the complete final hurt frame before returning to locomotion.
+- No damage, hitstun/stagger durations, knockback, AI transitions, sprite assets, VFX or shared ECS components changed.
+
+### Regression coverage
+
+- A stagger-only reaction selects `hurt`.
+- Hurt remains selected while stagger outlives hitstun.
+- Once both locks expire, the complete hurt clip plays through its final-frame duration before returning to idle.
+
+### Validation
+
+- Tests authored in `HitRunSamuraiEnemy.test.ts`; execution and CI are pending.
+- No snapshots or golden baselines changed.
+
 ### Deferred
 
 - A3 impact/recovery visual quality.

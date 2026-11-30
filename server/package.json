@@ -9,17 +9,11 @@
     "clean:artifacts": "[ -d src ] && find src -type f \\( -name \"*.js\" -o -name \"*.js.map\" \\) -delete || true"
   },
   "dependencies": {
-    "@colyseus/core": "^0.17.0",
-    "@colyseus/schema": "^4.0.19",
-    "@colyseus/ws-transport": "^0.17.13",
-    "better-sqlite3": "^12.9.0",
-    "express": "^5.2.1",
-    "msgpackr": "^1.11.12",
-    "zod": "^4.4.3"
-  },
-  "dependencies": {
-    "@tiny-aster/network": "workspace:",
+    "@colyseus/core": "^0.18.30",
+    "@colyseus/schema": "^5.0.52",
+    "@colyseus/ws-transport": "^0.18.5",
     "@tiny-aster/core": "workspace:",
+    "@tiny-aster/network": "workspace:",
     "@types/better-sqlite3": "^7.6.13",
     "@types/express": "^5.0.6",
     "@types/jest": "^29.5.0",

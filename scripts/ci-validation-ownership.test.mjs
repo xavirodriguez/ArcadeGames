@@ -34,9 +34,7 @@ function blockBetween(source, start, end) {
 test("sprites:ci validates artifacts/catalog and lints root-owned files without rerunning Jest", () => {
   const command = rootManifest.scripts["sprites:ci"];
 
-  assert.match(command, /sprites:build -- --check/);
-  assert.match(command, /sprites:validate/);
-  assert.match(command, /pnpm exec eslint/);
+  assert.match(command, /sprites:build -- --check\\s*&&\\s*pnpm run sprites:validate\\s*&&\\s*pnpm exec eslint/);
   assert.doesNotMatch(command, /\bjest\b/i);
   assert.doesNotMatch(command, /packages\/core\//);
 });

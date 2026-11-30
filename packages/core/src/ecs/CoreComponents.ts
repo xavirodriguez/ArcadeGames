@@ -1194,6 +1194,14 @@ export interface VisualOffsetComponent extends Component {
   offsetX: number;
   /** Render offset Y in pixels. */
   offsetY: number;
+  /** Base visual scale, composed multiplicatively with Juice scale. */
+  scaleX?: number;
+  /** Base visual scale, composed multiplicatively with Juice scale. */
+  scaleY?: number;
+  /** Presentation-only scale multiplier written by Juice animations. Defaults to 1. */
+  juiceScaleX?: number;
+  /** Presentation-only scale multiplier written by Juice animations. Defaults to 1. */
+  juiceScaleY?: number;
 }
 
 /**

@@ -447,8 +447,8 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
       const visualOffset = world.getComponent(entity, visualOffsetType) as unknown as { offsetX: number; offsetY: number; scaleX?: number; scaleY?: number } | undefined;
       const voX = visualOffset?.offsetX ?? 0;
       const voY = visualOffset?.offsetY ?? 0;
-      const visualScaleX = visualOffset?.scaleX ?? 1;
-      const visualScaleY = visualOffset?.scaleY ?? 1;
+      const visualScaleX = (visualOffset?.scaleX ?? 1) * (visualOffset?.juiceScaleX ?? 1);
+      const visualScaleY = (visualOffset?.scaleY ?? 1) * (visualOffset?.juiceScaleY ?? 1);
 
       const x = transform.worldX ?? transform.x;
       const y = transform.worldY ?? transform.y;

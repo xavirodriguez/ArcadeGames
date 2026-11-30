@@ -46,7 +46,6 @@ import { SpaceInvadersConfig } from "../types/SpaceInvadersConfigSchema";
 import { GAME_CONFIG } from "../types/SpaceInvadersTypes";
 import { ISpaceInvadersGame } from "../types/GameInterfaces";
 import { getFormationSize } from "../utils/SpaceInvadersFormationUtils";
-import { HitStopSystem } from "../../shared/rendering/HitStopSystem";
 import { KineticFlowSystem } from "../../shared/rendering/KineticFlowSystem";
 
 /**
@@ -177,7 +176,7 @@ export class SpaceInvadersGameScene extends Scene<SpaceInvadersComponentRegistry
     const inputSys = new SpaceInvadersInputSystem(this.playerBulletPool);
     if (this.game.isMultiplayer) inputSys.setMultiplayerMode(true);
 
-    this.world.addSystem(new HitStopSystem(), { phase: SystemPhase.Simulation, priority: 100, group: "simulation" });
+    // HitStopSystem is registered by SpaceInvadersGame.onRegisterSystems (headless parity).
     this.world.addSystem(inputSys, { phase: SystemPhase.Simulation, group: "simulation" });
     this.world.addSystem(new MovementSystem(), { phase: SystemPhase.Simulation, group: "simulation" });
     this.world.addSystem(new BoundarySystem(), { phase: SystemPhase.Simulation, group: "simulation" });

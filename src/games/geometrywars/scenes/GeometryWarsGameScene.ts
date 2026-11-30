@@ -29,7 +29,6 @@ import { GeometryWarsAISystem } from "../systems/GeometryWarsAISystem";
 import { WaveDefinition, SpawnRequest } from "@tiny-aster/gameplay-kit";
 import { ComboSystem } from "@tiny-aster/core";
 import { GeometryWarsGameStateSystem } from "../systems/GeometryWarsGameStateSystem";
-import { HitStopSystem } from "../../shared/rendering/HitStopSystem";
 import { KineticFlowSystem } from "../../shared/rendering/KineticFlowSystem";
 
 /**
@@ -80,7 +79,6 @@ export class GeometryWarsGameScene extends Scene<GeometryWarsComponentRegistry> 
     registerGeometryWarsBlueprints(this.gworld);
 
     // 3. Register systems
-    this.gworld.addSystem(new HitStopSystem(), { phase: SystemPhase.Simulation, priority: 100 });
     this.gworld.addSystem(new GeometryWarsInputSystem(), { phase: SystemPhase.Simulation });
     this.gworld.addSystem(new GeometryWarsAISystem(), { phase: SystemPhase.Simulation });
     this.gworld.addSystem(new SteeringSystem(), { phase: SystemPhase.Simulation });

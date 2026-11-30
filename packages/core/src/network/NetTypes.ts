@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { WorldSnapshot } from "../snapshots/WorldSnapshot";
 
+/** Maximum number of actions allowed in a single InputFrame. */
+export const MAX_INPUT_ACTIONS = 16;
+/** Maximum character length allowed for an action key name. */
+export const MAX_ACTION_KEY_LENGTH = 32;
+/** Maximum character length allowed for an axis key name. */
+export const MAX_AXIS_KEY_LENGTH = 32;
+
 /**
  * Represents a single tick of user input.
  * @public
@@ -13,9 +20,9 @@ export const InputFrameSchema = z.object({
   /** Wall-clock time when the input was captured. */
   timestamp: z.number().optional(),
   /** List of semantic actions active (e.g., "shoot", "thrust"). */
-  actions: z.array(z.string()),
+  actions: z.array(z.string().max(MAX_ACTION_KEY_LENGTH)).max(MAX_INPUT_ACTIONS),
   /** Continuous input values (e.g., joystick coordinates). */
-  axes: z.record(z.string(), z.number())
+  axes: z.record(z.string().max(MAX_AXIS_KEY_LENGTH), z.number())
 });
 
 /**

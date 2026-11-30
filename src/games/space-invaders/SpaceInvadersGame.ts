@@ -1,6 +1,6 @@
 import { World, GameLoop, BaseGame, WorldSnapshot, Component, EventBus, UnifiedInputSystem, InputSystem, ConfigService, Renderer, NetworkManager, LocalPredictionSystem, RemoteInterpolationSystem, MutatorSystem, SystemPhase, createEmitter, RendererUtils, NetworkController, InputFrame, WebAudioPlayer, ReplayRecorder, ReplayPlayer, NullBaseGame, loadAudioAssets, InterpolationSnapshotEntry, EntitySyncDescriptor, applyServerState, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, System, BaseGameConfig, CanonicalInputState, hasInputAction, CanonicalActionName } from "@tiny-aster/core";
-import { ComboSystem } from "@tiny-aster/core";
-import { LootSystem, PowerUpSystem, PowerUpEffectRegistry } from "@tiny-aster/gameplay-kit";
+import { PowerUpEffectRegistry } from "@tiny-aster/gameplay-kit";
+import { registerSharedJuiceSystems } from "../shared/rendering/registerSharedJuiceSystems";
 import { EnemyFactory } from "./EnemyFactory";
 import { BENEFICIAL_MUTATORS, NEGATIVE_MUTATORS, MutatorRegistry, registerMutatorHook } from "../../utils/MutatorRegistry";
 import { loadAndMutateConfig } from "../shared/configHelper";
@@ -428,10 +428,14 @@ export class SpaceInvadersGame
     const powerUpRegistry = new PowerUpEffectRegistry();
     powerUpRegistry.attachToWorld(this.world);
 
-    // Register Power-up systems in the unified world
-    this.world.addSystem(new LootSystem());
-    this.world.addSystem(new PowerUpSystem());
-    this.world.addSystem(new ComboSystem());
+    // Authoritative Juice hit-stop registration at game boot (headless parity).
+    // KineticFlow stays in the scene at its existing Presentation priority.
+    registerSharedJuiceSystems(this.world, { kineticFlow: false });
+
+    // LootSystem, PowerUpSystem and ComboSystem are registered once by
+    // SpaceInvadersGameScene.onEnter (with their gameplay phases/groups). The
+    // former duplicate game-level registrations ran a second instance per tick
+    // and were removed (PR4).
 
     if (!this.networkManager) {
       this.networkManager = NetworkManager.registerGame(this.gameId, this, {

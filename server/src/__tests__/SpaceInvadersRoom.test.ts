@@ -3,11 +3,13 @@ import { type Client, CloseCode } from "@colyseus/core";
 import { World } from "@tiny-aster/core";
 import { SpaceInvadersComponentRegistry } from "../../../src/games/space-invaders/types/SpaceInvadersTypes";
 import { InputFrame } from "../NetTypes";
+import { HitStopSystem, requestHitStop, HitStopPriority } from "../../../src/games/shared/rendering/HitStopSystem";
 
 type SpaceInvadersRoomInternalAccess = SpaceInvadersRoom & {
   world: World<SpaceInvadersComponentRegistry>;
   playerEntities: Map<string, number>;
   inputBuffers: Map<string, InputFrame[]>;
+  fixedTimeStep: number;
   syncWorldToSchema(): void;
 };
 
@@ -635,6 +637,51 @@ describe("SpaceInvadersRoom Lifecycle & Normalization", () => {
       const p2Schema = room.state.players.get("client_2")!;
       expect(p2Schema.name).toBe("Player Two");
       expect(p2Schema.alive).toBe(true);
+    });
+  });
+
+  describe("Headless bootstrap parity (PR4)", () => {
+    it("registers exactly one HitStopSystem from the real room bootstrap", () => {
+      const internal = getRoomInternal(room);
+      const hitStopSystems = internal.world.schedule
+        .getSystems()
+        .filter((s) => s instanceof HitStopSystem);
+      expect(hitStopSystems).toHaveLength(1);
+      expect(internal.world.isSnapshotResourceRegistered("JuiceHitStopPolicy")).toBe(true);
+    });
+
+    it("accepts catalog hit-stop in the headless room without a missing-system warning", () => {
+      const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+      const internal = getRoomInternal(room);
+      expect(requestHitStop(internal.world, 50, HitStopPriority.HIGH)).toBe(true);
+      expect(warn).not.toHaveBeenCalled();
+      const freeze = internal.world.getResource<{ remaining?: number; source?: string }>("GameplayFreeze");
+      expect(freeze?.source).toBe("juice");
+      expect(freeze?.remaining).toBeCloseTo(0.05, 6);
+      warn.mockRestore();
+    });
+
+    it("steps the authoritative simulation at 1/60 seconds, not 16.66 ms-as-seconds", () => {
+      const internal = getRoomInternal(room);
+      // Regression: BaseRoom.fixedTimeStep defaults to 16.66 (ms). SpaceInvadersGame
+      // forwards it to world.update as SECONDS, so the room must override it to 1/60.
+      expect(internal.fixedTimeStep).toBeCloseTo(1 / 60, 10);
+
+      const client = createMockClient("units_client");
+      room.onJoin(client, { name: "Units" });
+      messageHandlers.get("start_game")!(client, undefined);
+
+      const config = internal.world.getResource("GameConfig") as Record<string, number> | undefined;
+      if (config) config.PLAYER_SPEED = 60;
+
+      const entity = internal.playerEntities.get("units_client")!;
+      const startX = internal.world.getComponent(entity, "Transform")!.x;
+      messageHandlers.get("input")!(client, { tick: 1, timestamp: Date.now(), actions: [], axes: { moveX: 1 } });
+      room.update(16.66);
+      const endX = internal.world.getComponent(entity, "Transform")!.x;
+
+      // One fixed tick at 60 px/s must advance ~1 px, not ~1000 px (16.66 s).
+      expect(endX - startX).toBeCloseTo(60 * (1 / 60), 5);
     });
   });
 });

@@ -36,6 +36,7 @@ import {
 } from "./types/GeometryWarsRegistry";
 import { GeometryWarsConfig, GeometryWarsConfigSchema, DEFAULT_CONFIG } from "./config/GeometryWarsConfig";
 import { GeometryWarsGameScene } from "./scenes/GeometryWarsGameScene";
+import { registerSharedJuiceSystems } from "../shared/rendering/registerSharedJuiceSystems";
 import { GEOMETRY_WARS_VISUAL_TOKENS } from "./presentation/GeometryWarsVisualTokens";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";
 import { markLocalPlayerEntity, NO_OP_SYNC, applyServerSnapshot } from "../shared/networkUtils";
@@ -201,6 +202,10 @@ export class GeometryWarsGame extends BaseGame<
       { phase: SystemPhase.Input }
     );
     this.world.addSystem(new RemoteInterpolationSystem(this.networkManager), { phase: SystemPhase.Presentation });
+
+    // Authoritative Juice hit-stop registration at game boot (headless parity).
+    // KineticFlow stays in the scene at its existing Presentation priority.
+    registerSharedJuiceSystems(this.world, { kineticFlow: false });
 
     // 2. Initialize and transition to main gameplay scene
     this.currentScene = new GeometryWarsGameScene(this.config, this.isHeadless, this.world);

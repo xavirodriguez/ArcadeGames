@@ -259,6 +259,54 @@ describe("Hit & Run samurai enemy", () => {
     expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("idle");
   });
 
+
+  it("keeps the Samurai in hurt through stagger and completes recovery after the hurt clip", () => {
+    const world = new World<CoreComponentRegistry>();
+    world.setResource(SAMURAI_SPRITE_READY_RESOURCE, true);
+    const entity = new HitRunEnemyPool().acquireEnemy(world, {
+      x: 480,
+      y: 400,
+      archetypeId: "samurai"
+    });
+    const stateSystem = new SamuraiAnimationStateSystem();
+    const playbackSystem = new HitRunSpriteAnimatorPlaybackSystem();
+    const hurtClip = SpriteRegistry.get(SAMURAI_ASSET_KEY)?.animations.hurt;
+    if (!hurtClip) throw new Error("Samurai hurt clip is missing.");
+
+    world.addComponent(entity, {
+      type: "HitReaction",
+      hitstunRemaining: 0,
+      staggerRemaining: 0.3,
+      blinkElapsed: 0
+    } as never);
+
+    stateSystem.update(world, 1 / 60);
+    expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("hurt");
+
+    // Stagger remains an active combat lock after hitstun expires.
+    world.mutateComponent(entity, "HitReaction", (reaction) => {
+      (reaction as { staggerRemaining?: number }).staggerRemaining = 0.12;
+    });
+    stateSystem.update(world, 1 / 60);
+    expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("hurt");
+
+    // Once both locks expire, retain hurt through its final frame duration.
+    world.mutateComponent(entity, "HitReaction", (reaction) => {
+      (reaction as { staggerRemaining?: number }).staggerRemaining = 0;
+    });
+    playbackSystem.update(world, hurtClip.frameDuration * (hurtClip.frames.length - 1));
+    stateSystem.update(world, 1 / 60);
+    expect(world.getComponent(entity, "SpriteAnimator")).toMatchObject({
+      currentAnim: "hurt",
+      frameIndex: hurtClip.frames.length - 1,
+      finished: false
+    });
+
+    playbackSystem.update(world, hurtClip.frameDuration);
+    stateSystem.update(world, 1 / 60);
+    expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("idle");
+  });
+
   it("preserves an attack through Recovery until its final frame completes", () => {
     const world = new World<CoreComponentRegistry>();
     world.setResource(SAMURAI_SPRITE_READY_RESOURCE, true);

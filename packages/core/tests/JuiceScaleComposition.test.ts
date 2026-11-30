@@ -1,0 +1,60 @@
+import { World } from "../src/ecs/World";
+import { CoreComponentRegistry } from "../src/ecs/CoreComponents";
+import { JuiceSystem } from "../src/systems/JuiceSystem";
+import { Juice } from "../src/utils/Juice";
+
+describe("Juice visual scale composition", () => {
+  it("composes Juice squash with the existing base visual scale", () => {
+    const world = new World<CoreComponentRegistry>();
+    const entity = world.createEntity();
+    world.addComponent(entity, {
+      type: "VisualOffset",
+      offsetX: 0,
+      offsetY: 0,
+      scaleX: 0.92,
+      scaleY: 0.96
+    });
+
+    Juice.add(world, entity, {
+      property: "scaleX",
+      target: 1.2,
+      duration: 100
+    });
+    Juice.add(world, entity, {
+      property: "scaleY",
+      target: 0.8,
+      duration: 100
+    });
+
+    new JuiceSystem().update(world, 0.05);
+
+    const offset = world.getComponent(entity, "VisualOffset");
+    expect(offset?.scaleX).toBeCloseTo(0.92, 8);
+    expect(offset?.scaleY).toBeCloseTo(0.96, 8);
+    expect(offset?.juiceScaleX).toBeCloseTo(1.1, 8);
+    expect(offset?.juiceScaleY).toBeCloseTo(0.9, 8);
+  });
+
+  it("starts Juice scale multipliers at one when no prior multiplier exists", () => {
+    const world = new World<CoreComponentRegistry>();
+    const entity = world.createEntity();
+    world.addComponent(entity, {
+      type: "VisualOffset",
+      offsetX: 0,
+      offsetY: 0,
+      scaleX: 0.92,
+      scaleY: 1
+    });
+
+    Juice.add(world, entity, {
+      property: "scaleX",
+      target: 1.4,
+      duration: 100
+    });
+    new JuiceSystem().update(world, 0.025);
+
+    const offset = world.getComponent(entity, "VisualOffset");
+    expect(offset?.scaleX).toBeCloseTo(0.92, 8);
+    expect(offset?.juiceScaleX).toBeCloseTo(1.1, 8);
+  });
+});

@@ -75,6 +75,14 @@ export abstract class BaseRoom<
   TEvents extends EventRegistry = EventRegistry
 > extends GenericRoom<TState> {
   protected fixedTimeStep = 16.66;
+  /**
+   * Maximum number of ticks a client may run ahead of the authoritative server
+   * tick when buffering predictive input frames. Clients legitimately submit
+   * frames ahead of the server, so the InputValidator leap guard must allow the
+   * buffering window instead of the default per-frame delta (10). 120 ticks is
+   * ~2 s at 60 Hz and matches the per-client input buffer bound.
+   */
+  protected maxInputTickLead = 120;
   protected inputBuffers: Map<string, InputFrame[]> = new Map();
   protected inputBuffer: InputRingBuffer = new InputRingBuffer(2048);
   protected clientTickHistory: Map<string, number> = new Map();
@@ -169,18 +177,8 @@ export abstract class BaseRoom<
     const rawFrame = parsedFrame.data as InputFrame;
     const currentServerTick = this.roomState?.serverTick ?? 0;
 
-    // 2. Semantic validation via InputValidator (separate from structural Zod validation)
-    if (!InputValidator.validateFrame(rawFrame, currentServerTick, 10)) {
-      console.warn(`[${this.constructor.name}] Semantic validation failed for input from ${client.sessionId}`);
-      return;
-    }
-
-    // 3. Filter allowed actions
-    const filteredActions = this.allowedActions.length > 0
-      ? rawFrame.actions.filter(a => this.allowedActions.includes(a))
-      : rawFrame.actions;
-
-    // 4. Sanitize axes bounds
+    // 2. Sanitize axes bounds FIRST (cap to [-1, 1]) so semantic validation sees
+    //    the same clamped values that will be stored and simulated.
     const sanitizedAxes: Record<string, number> = {};
     if (rawFrame.axes) {
       const axisEntries = Object.entries(rawFrame.axes);
@@ -194,7 +192,13 @@ export abstract class BaseRoom<
       }
     }
 
-    // 5. Construct sanitized frame
+    // 3. Filter allowed actions BEFORE semantic validation so unknown/cheat
+    //    actions are dropped rather than causing the whole frame to be rejected.
+    const filteredActions = this.allowedActions.length > 0
+      ? rawFrame.actions.filter(a => this.allowedActions.includes(a))
+      : rawFrame.actions;
+
+    // 4. Construct sanitized frame
     const protocolVer = typeof rawFrame.protocolVersion === "number" && !isNaN(rawFrame.protocolVersion) && rawFrame.protocolVersion > 0
       ? rawFrame.protocolVersion
       : 1;
@@ -208,6 +212,14 @@ export abstract class BaseRoom<
       actions: filteredActions,
       axes: sanitizedAxes
     };
+
+    // 5. Semantic validation via InputValidator on the sanitized frame. Tick
+    //    progression/leap checks are applied against the room's buffering window
+    //    rather than the validator's stricter per-frame default.
+    if (!InputValidator.validateFrame(sanitizedFrame, currentServerTick, this.maxInputTickLead)) {
+      console.warn(`[${this.constructor.name}] Semantic validation failed for input from ${client.sessionId}`);
+      return;
+    }
 
     // 6. Store via InputRingBuffer (new canonical storage; capacity 2048)
     this.inputBuffer.set(sanitizedFrame);

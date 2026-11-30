@@ -58,13 +58,13 @@ Run targeted tests while iterating, then run the relevant full checks before dec
 
 ### CI validation ownership
 
-| Validation | Pull request owner | Scheduled/manual Sentinel |
+| Validation | Pull request owner | Scheduled/manual ownership |
 | --- | --- | --- |
-| Sprite artifacts, catalog/metadata validation and root-owned sprite lint | `sprites:ci` (without Jest) | Same artifact and lint checks when CI runs |
-| Jest tests under `src/games/**` | `test:games:ci` | Full game regression remains in CI |
-| Core, Gameplay Kit and other workspace package tests | `turbo run test` | Sentinel also runs the complete Core Jest suite |
-| Workspace builds, including Core and Network | `turbo run build` | Sentinel also builds Core and Network |
-| Core/network boundaries, ratchets, duplication and StoryGraph lint | `check:agent-guardrails` | Sentinel repeats these checks |
+| Sprite artifacts, catalog/metadata validation and root-owned sprite lint | CI via `sprites:ci` (without Jest) | CI retains the same artifact/lint step; Sentinel does not duplicate it |
+| Jest tests under `src/games/**` | CI via `test:games:ci` | Sentinel does not rerun the game suite |
+| Core, Gameplay Kit and other workspace package tests | CI via `turbo run test` | Sentinel also runs the complete Core Jest suite |
+| Workspace builds, including Core and Network | CI via `turbo run build` | Sentinel also builds Core and Network |
+| Core/network boundaries, ratchets, duplication and StoryGraph lint | CI via `check:agent-guardrails` | Sentinel repeats these checks |
 | Determinism scope and structural-mutation AST rules | ECS Sentinel | ECS Sentinel |
 | Runtime Core structural-mutation guard tests | Core Jest suite in CI | Sentinel repeats the Core Jest suite |
 

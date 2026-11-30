@@ -2,6 +2,21 @@ import { World } from "../src/ecs/World";
 import { CoreComponentRegistry } from "../src/ecs/CoreComponents";
 import { JuiceSystem } from "../src/systems/JuiceSystem";
 import { Juice } from "../src/utils/Juice";
+import { isVisualOffsetComponent } from "../src/rendering/RendererUtils";
+
+describe("VisualOffset type guard", () => {
+  it("accepts a VisualOffset component and rejects unrelated values", () => {
+    expect(isVisualOffsetComponent({
+      type: "VisualOffset",
+      offsetX: 2,
+      offsetY: -1,
+      scaleX: 0.9,
+      juiceScaleX: 1.1
+    })).toBe(true);
+    expect(isVisualOffsetComponent({ type: "Transform", x: 0, y: 0 })).toBe(false);
+    expect(isVisualOffsetComponent(null)).toBe(false);
+  });
+});
 
 describe("Juice visual scale composition", () => {
   it("composes Juice squash with the existing base visual scale", () => {

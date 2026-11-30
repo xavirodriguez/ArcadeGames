@@ -31,6 +31,7 @@ describe("TowerDefense Wave 1 & 2 Balance Simulation", () => {
         cursorX: pos.cursorX,
         cursorY: pos.cursorY,
         selectedTowerType: "basic",
+        selectCell: true,
         build: true,
       });
       game.update(1 / 60);
@@ -76,6 +77,7 @@ describe("TowerDefense Wave 1 & 2 Balance Simulation", () => {
         cursorX: 420,
         cursorY: 140,
         selectedTowerType: "basic",
+        selectCell: true,
         build: true,
       });
       game.update(1 / 60);

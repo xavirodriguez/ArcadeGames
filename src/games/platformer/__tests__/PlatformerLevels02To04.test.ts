@@ -33,6 +33,14 @@ describe("Platformer authored levels 02–04", () => {
     for (const tag of data.grammar) {
       expect(data.templates.some((template) => template.tags.includes(tag))).toBe(true);
     }
+
+    const goalTemplate = data.templates.find((template) => template.tags.includes("goal"));
+    expect(goalTemplate).toBeDefined();
+    const goalSpawn = goalTemplate?.spawnPoints.find((spawn) => spawn.type === "goal");
+    expect(goalSpawn).toBeDefined();
+    if (goalTemplate && goalSpawn) {
+      expect(goalTemplate.tileData[goalSpawn.y + 1]?.[goalSpawn.x]).toBe(1);
+    }
   });
 
   it.each(fixtures)("$id keeps rectangular tilemaps, supported tiles and walkable seams", ({ data }) => {
@@ -71,7 +79,7 @@ describe("Platformer authored levels 02–04", () => {
     expect(new Set(spawnIds).size).toBe(spawnIds.length);
   });
 
-  it.each(fixtures)("$id generates a deterministic plan with exactly one reachable goal spawn", ({ data }) => {
+  it.each(fixtures)("$id generates a deterministic plan with exactly one goal spawn", ({ data }) => {
     const firstPlan = SegmentGenerator.generatePlan(data.templates, data.grammar, FIXED_SEED);
     const secondPlan = SegmentGenerator.generatePlan(data.templates, data.grammar, FIXED_SEED);
 

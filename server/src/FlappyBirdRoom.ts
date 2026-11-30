@@ -1,6 +1,7 @@
 import { Client } from "@colyseus/core";
 import { Schema, type, MapSchema } from "@colyseus/schema";
 import { BaseRoom } from "./BaseRoom";
+import { InputValidator } from "@tiny-aster/core";
 
 export class Bird extends Schema {
   @type("number") x: number = 0;
@@ -19,6 +20,7 @@ export class FlappyBirdRoom extends BaseRoom<FlappyState> {
   async onCreate(options: unknown): Promise<void> {
     await super.onCreate(options);
     this.allowedActions = ["jump"];
+    InputValidator.validActions = new Set(this.allowedActions);
     this.onMessage("jump", (_client: Client) => {});
   }
 

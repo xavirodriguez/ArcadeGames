@@ -4,6 +4,7 @@ import { z } from "zod";
 import { GeometryWarsGame } from "../../src/games/geometrywars/GeometryWarsGame";
 import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../../src/games/geometrywars/types/GeometryWarsRegistry";
 import { World } from "@tiny-aster/core";
+import { InputValidator } from "@tiny-aster/core";
 import { BaseRoom } from "./BaseRoom";
 
 const RoomOptionsSchema = z.object({
@@ -45,6 +46,7 @@ export class GeometryWarsRoom extends BaseRoom<GeometryWarsState> {
   async onCreate(options: any): Promise<void> {
     await super.onCreate(options);
     this.allowedActions = ["fire", "bomb"];
+    InputValidator.validActions = new Set(this.allowedActions);
 
     this.onMessage("start_game", () => {
       if (this.state.gameStarted) return;

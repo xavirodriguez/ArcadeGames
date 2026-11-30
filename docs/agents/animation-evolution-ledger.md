@@ -94,7 +94,7 @@
 
 ### Deferred
 
-- A3 impact/recovery visual quality.
+- Additional impact polish beyond stagger-aware hurt/recovery is deferred.
 - B shared procedural motion helpers.
 - C animation composition.
 - D Visual Lab integration.

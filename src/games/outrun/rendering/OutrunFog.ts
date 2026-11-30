@@ -18,12 +18,10 @@
 
 import type { ScenarioPalette } from "./OutrunPalettes";
 import { colors } from "../../../theme/colors";
+import { smoothstep01 } from "../../shared/motion/easing";
+export { smoothstep01 as smoothstep } from "../../shared/motion/easing";
 
-/** Smoothstep 0→1. */
-export function smoothstep(t: number): number {
-  const x = t < 0 ? 0 : t > 1 ? 1 : t;
-  return x * x * (3 - 2 * x);
-}
+
 
 /**
  * Fog intensity from linear buffer fog factor.
@@ -32,7 +30,7 @@ export function smoothstep(t: number): number {
  */
 export function fogIntensity(distanceFog: number, maxAlpha = 0.55): number {
   const t = distanceFog < 0 ? 0 : distanceFog > 1 ? 1 : distanceFog;
-  return smoothstep(t) * maxAlpha;
+  return smoothstep01(t) * maxAlpha;
 }
 
 /** Parse a #RGB / #RRGGBB token to [r,g,b] 0–255. */

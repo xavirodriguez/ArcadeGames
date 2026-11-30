@@ -1,4 +1,4 @@
-import { useState, useEffect, FC } from "react";
+import { useState, useEffect, useRef, FC } from "react";
 import {
   StyleSheet,
   View,
@@ -47,8 +47,87 @@ type CanvasCoordinateEvent = {
     locationY?: number;
     offsetX?: number;
     offsetY?: number;
+    clientX?: number;
+    clientY?: number;
+    pageX?: number;
+    pageY?: number;
   };
+  currentTarget?: unknown;
+  target?: unknown;
 };
+
+type CanvasLocalPoint = { x: number; y: number };
+
+type TouchGestureState = {
+  startX: number;
+  startY: number;
+  lastX: number;
+  lastY: number;
+  moved: boolean;
+};
+
+type ElementWithClientRect = {
+  getBoundingClientRect: () => { left: number; top: number };
+};
+
+const TOUCH_DRAG_THRESHOLD_PX = 8;
+const TOUCH_CURSOR_OFFSET_PX = 60;
+
+function hasClientRect(value: unknown): value is ElementWithClientRect {
+  return typeof value === "object" &&
+    value !== null &&
+    "getBoundingClientRect" in value &&
+    typeof value.getBoundingClientRect === "function";
+}
+
+function getCanvasLocalPoint(event: CanvasCoordinateEvent): CanvasLocalPoint | null {
+  const nativeEvent = event.nativeEvent;
+  const locationX = typeof nativeEvent.locationX === "number"
+    ? nativeEvent.locationX
+    : nativeEvent.offsetX;
+  const locationY = typeof nativeEvent.locationY === "number"
+    ? nativeEvent.locationY
+    : nativeEvent.offsetY;
+
+  if (
+    typeof locationX === "number" && Number.isFinite(locationX) &&
+    typeof locationY === "number" && Number.isFinite(locationY)
+  ) {
+    return { x: locationX, y: locationY };
+  }
+
+  const target = hasClientRect(event.currentTarget)
+    ? event.currentTarget
+    : hasClientRect(event.target)
+      ? event.target
+      : null;
+  if (!target) return null;
+
+  const rect = target.getBoundingClientRect();
+  if (
+    typeof nativeEvent.clientX === "number" && Number.isFinite(nativeEvent.clientX) &&
+    typeof nativeEvent.clientY === "number" && Number.isFinite(nativeEvent.clientY)
+  ) {
+    return {
+      x: nativeEvent.clientX - rect.left,
+      y: nativeEvent.clientY - rect.top,
+    };
+  }
+
+  if (
+    typeof nativeEvent.pageX === "number" && Number.isFinite(nativeEvent.pageX) &&
+    typeof nativeEvent.pageY === "number" && Number.isFinite(nativeEvent.pageY)
+  ) {
+    const scrollX = typeof window === "undefined" ? 0 : window.scrollX;
+    const scrollY = typeof window === "undefined" ? 0 : window.scrollY;
+    return {
+      x: nativeEvent.pageX - rect.left - scrollX,
+      y: nativeEvent.pageY - rect.top - scrollY,
+    };
+  }
+
+  return null;
+}
 
 
 export default function TowerDefenseScreen() {
@@ -107,6 +186,7 @@ function TowerDefensePlay({
   const { t } = useTranslation();
   const [selectedTower, setSelectedTower] = useState<string>("basic");
   const [feedback, setFeedback] = useState<string | null>(null);
+  const touchGestureRef = useRef<TouchGestureState | null>(null);
 
   const { game, gameState, handleInput, isReady, restartWithSeed } =
     useTowerDefenseGame(true, initialSeed, theme);
@@ -239,17 +319,8 @@ function TowerDefensePlay({
     handleInput,
   ]);
 
-  const handleCanvasCoordinate = (event: CanvasCoordinateEvent, selectCell = false) => {
+  const handleCanvasPosition = (locationX: number, locationY: number, selectCell = false) => {
     if (!game || !isReady) return;
-
-    const nativeEvent = event.nativeEvent;
-    const locationX = typeof nativeEvent.locationX === "number"
-      ? nativeEvent.locationX
-      : nativeEvent.offsetX;
-    const locationY = typeof nativeEvent.locationY === "number"
-      ? nativeEvent.locationY
-      : nativeEvent.offsetY;
-    if (typeof locationX !== "number" || typeof locationY !== "number") return;
 
     const layout = {
       stepX: towerDefenseConfigRaw.CELL_SIZE,
@@ -278,18 +349,82 @@ function TowerDefensePlay({
       handleInput({
         cursorX: -1,
         cursorY: -1,
+        cursorCol: -1,
+        cursorRow: -1,
         ...(selectCell ? { selectCell: true } : {}),
       });
       return;
     }
 
-    // Hover moves the preview; press confirms a persistent cell selection.
+    // Send the resolved cell as well as its world-space center.
     const worldPosition = cellCenter(cell.col, cell.row, layout);
     handleInput({
       cursorX: worldPosition.x,
       cursorY: worldPosition.y,
+      cursorCol: cell.col,
+      cursorRow: cell.row,
       ...(selectCell ? { selectCell: true } : {}),
     });
+  };
+
+  const handleCanvasCoordinate = (event: CanvasCoordinateEvent, selectCell = false) => {
+    const point = getCanvasLocalPoint(event);
+    if (!point) return;
+    handleCanvasPosition(point.x, point.y, selectCell);
+  };
+
+  const handleTouchStart = (event: CanvasCoordinateEvent) => {
+    const point = getCanvasLocalPoint(event);
+    touchGestureRef.current = point
+      ? {
+          startX: point.x,
+          startY: point.y,
+          lastX: point.x,
+          lastY: point.y,
+          moved: false,
+        }
+      : null;
+  };
+
+  const handleTouchMove = (event: CanvasCoordinateEvent) => {
+    const point = getCanvasLocalPoint(event);
+    if (!point) return;
+
+    const gesture = touchGestureRef.current ?? {
+      startX: point.x,
+      startY: point.y,
+      lastX: point.x,
+      lastY: point.y,
+      moved: false,
+    };
+    if (
+      !gesture.moved &&
+      Math.hypot(point.x - gesture.startX, point.y - gesture.startY) >= TOUCH_DRAG_THRESHOLD_PX
+    ) {
+      gesture.moved = true;
+    }
+    gesture.lastX = point.x;
+    gesture.lastY = point.y;
+    touchGestureRef.current = gesture;
+
+    const cursorY = point.y - (gesture.moved ? TOUCH_CURSOR_OFFSET_PX : 0);
+    handleCanvasPosition(point.x, cursorY, false);
+  };
+
+  const handleTouchEnd = (event: CanvasCoordinateEvent) => {
+    const gesture = touchGestureRef.current;
+    const point = getCanvasLocalPoint(event) ?? (
+      gesture ? { x: gesture.lastX, y: gesture.lastY } : null
+    );
+    touchGestureRef.current = null;
+    if (!point) return;
+
+    const cursorY = point.y - (gesture?.moved ? TOUCH_CURSOR_OFFSET_PX : 0);
+    handleCanvasPosition(point.x, cursorY, true);
+  };
+
+  const handleTouchCancel = () => {
+    touchGestureRef.current = null;
   };
 
   const handleCanvasPress = (event: CanvasCoordinateEvent) => {
@@ -364,9 +499,12 @@ function TowerDefensePlay({
           <View style={styles.canvasContainer} onLayout={handleContainerLayout}>
             <TouchableOpacity
               activeOpacity={1}
-              onPress={handleCanvasPress}
+              onPress={Platform.OS === "web" ? handleCanvasPress : undefined}
               onPointerMove={Platform.OS === "web" ? handleCanvasCoordinate : undefined}
-              onTouchMove={Platform.OS === "web" ? undefined : handleCanvasCoordinate}
+              onTouchStart={Platform.OS === "web" ? undefined : handleTouchStart}
+              onTouchMove={Platform.OS === "web" ? undefined : handleTouchMove}
+              onTouchEnd={Platform.OS === "web" ? undefined : handleTouchEnd}
+              onTouchCancel={Platform.OS === "web" ? undefined : handleTouchCancel}
               style={[
                 styles.canvasTouchArea,
                 { width: canvasLayout.width, height: canvasLayout.height },

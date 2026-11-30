@@ -215,26 +215,26 @@ if (
 
 // Baseline metrics in this policy must match the committed measurement files.
 const baselineChecks = [
-  [`| Current `as any` type assertions | ${typecastTotals.any} |`, "current as any baseline"],
-  [`| Current `as unknown` type assertions | ${typecastTotals.unknown} |`, "current as unknown baseline"],
-  [`| Current `as never` type assertions | ${typecastTotals.never} |`, "current as never baseline"],
-  [`| Current `as any` / `as unknown` assertions | ${typecastTotals.anyUnknown} |`, "current any/unknown baseline"],
-  [`| Current `as any` / `as unknown` / `as never` total | ${typecastTotals.all.toLocaleString("en-US")} |`, "current total type assertion baseline"],
-  [`| Files with current `as any` / `as unknown` assertions | ${typecastTotals.filesWithAnyUnknown} |`, "current any/unknown file count"],
-  [`| Files with current `as never` assertions | ${typecastTotals.filesWithNever} |`, "current never file count"],
-  [`| Duplicated lines | ${duplicationBaseline.duplicatedLines.toLocaleString("en-US")} |`, "duplication baseline"],
-  [`| Duplicate clones | ${duplicationBaseline.clones} |`, "duplicate clone baseline"],
-  [`| Duplication ratio | ${duplicationBaseline.percentage}% |`, "duplication ratio baseline"],
-  [`| Lines scanned by jscpd | ${duplicationBaseline.totalLines.toLocaleString("en-US")} |`, "duplication line-count baseline"],
-  [`| Color-literal occurrences | ${colorBaseline.count} |`, "color literal baseline"],
-  [`| Unique color-literal location keys | ${colorBaseline.keys.length} |`, "color literal key baseline"],
+  ["| Current `as any` type assertions | " + typecastTotals.any + " |", "current as any baseline"],
+  ["| Current `as unknown` type assertions | " + typecastTotals.unknown + " |", "current as unknown baseline"],
+  ["| Current `as never` type assertions | " + typecastTotals.never + " |", "current as never baseline"],
+  ["| Current `as any` / `as unknown` assertions | " + typecastTotals.anyUnknown + " |", "current any/unknown baseline"],
+  ["| Current `as any` / `as unknown` / `as never` total | " + typecastTotals.all.toLocaleString("en-US") + " |", "current total type assertion baseline"],
+  ["| Files with current `as any` / `as unknown` assertions | " + typecastTotals.filesWithAnyUnknown + " |", "current any/unknown file count"],
+  ["| Files with current `as never` assertions | " + typecastTotals.filesWithNever + " |", "current never file count"],
+  ["| Duplicated lines | " + duplicationBaseline.duplicatedLines.toLocaleString("en-US") + " |", "duplication baseline"],
+  ["| Duplicate clones | " + duplicationBaseline.clones + " |", "duplicate clone baseline"],
+  ["| Duplication ratio | " + duplicationBaseline.percentage + "% |", "duplication ratio baseline"],
+  ["| Lines scanned by jscpd | " + duplicationBaseline.totalLines.toLocaleString("en-US") + " |", "duplication line-count baseline"],
+  ["| Color-literal occurrences | " + colorBaseline.count + " |", "color literal baseline"],
+  ["| Unique color-literal location keys | " + colorBaseline.keys.length + " |", "color literal key baseline"],
 ];
 for (const [expected, label] of baselineChecks) {
   if (!ratchetPolicy.includes(expected)) failures.push(`Technical-debt policy is stale: ${label}.`);
 }
 
 const requiredTargets = [
-  [`| Total `as any` / `as unknown` assertions | ${historicalTypecastTotal} | **${historicalTypecastTarget} or fewer** |`, "historical type-assertion reduction target"],
+  ["| Total `as any` / `as unknown` assertions | " + historicalTypecastTotal + " | **" + historicalTypecastTarget + " or fewer** |", "historical type-assertion reduction target"],
   ["| Duplicated lines | 1,545 | **1,390 or fewer** |", "historical duplication reduction target"],
   ["| Duplication ratio | 1.57% | **1.50% or lower** |", "historical duplication-ratio target"],
   ["| Color-literal occurrences | 461 | **414 or fewer** |", "historical color-literal reduction target"],

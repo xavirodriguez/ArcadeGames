@@ -28,6 +28,12 @@ The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount`
 
 The 90-day reduction programme retains its original 2026-11-04 starting point. That historical cohort predates this current snapshot and intentionally does not get recomputed when the ratchet baseline changes. The `as never` category is enforced by the current ratchet but was not part of that historical two-category target.
 
+| Historical metric | Starting value |
+| --- | ---: |
+| `as any` assertions | 637 |
+| `as unknown` assertions | 195 |
+| Combined `as any` / `as unknown` assertions | 832 |
+
 ## What each ratchet actually checks
 
 ### Type assertions

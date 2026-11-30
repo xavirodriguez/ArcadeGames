@@ -3,7 +3,7 @@
   "worldHeight": 600,
   "aspectRatio": 1.3333333333333333,
   "projection": "isometric",
-  "ISO_TILE_RATIO": 2,
+  "ISO_TILE_RATIO": 1.5,
   "KEYS": {
     "PAUSE": "KeyP",
     "RESTART": "KeyR",

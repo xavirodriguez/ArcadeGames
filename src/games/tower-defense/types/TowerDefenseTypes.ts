@@ -77,6 +77,9 @@ export interface InputComponent extends Component {
   type: "Input";
   cursorX: number;
   cursorY: number;
+  /** Resolved transient hover cell; separate from Player.selectedCell. */
+  cursorCol?: number;
+  cursorRow?: number;
   build: boolean;
   sell: boolean;
   upgrade: boolean;
@@ -134,6 +137,8 @@ export interface TowerDefenseComponentRegistry extends CoreComponentRegistry, Mu
 export interface InputState {
   cursorX: number;
   cursorY: number;
+  cursorCol?: number;
+  cursorRow?: number;
   build: boolean;
   sell: boolean;
   upgrade: boolean;

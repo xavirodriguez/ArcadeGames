@@ -57,6 +57,56 @@ describe("MapUtils touch to cell conversion", () => {
     expect(cell).toEqual({ row: -1, col: -1 });
   });
 
+  it("selects the nearest isometric diamond within the bounded touch tolerance", () => {
+    const isoCfg = createIsoConfig(isoConfig);
+    const firstCellCenter = projectedCellCenter(0, 0);
+
+    const withinMargin = touchToCellCoords(
+      firstCellCenter.x,
+      firstCellCenter.y - isoCfg.tileHeightHalf * 1.2,
+      800,
+      600,
+      isoConfig,
+      layout
+    );
+    expect(withinMargin).toEqual({ col: 0, row: 0 });
+
+    const beyondMargin = touchToCellCoords(
+      firstCellCenter.x,
+      firstCellCenter.y - isoCfg.tileHeightHalf * 1.6,
+      800,
+      600,
+      isoConfig,
+      layout
+    );
+    expect(beyondMargin).toEqual({ row: -1, col: -1 });
+  });
+
+  it("preserves the deterministic upper-left choice at a shared isometric vertex", () => {
+    const isoCfg = createIsoConfig(isoConfig);
+    const center = projectedCellCenter(0, 0);
+    const sharedVertex = touchToCellCoords(
+      center.x,
+      center.y + isoCfg.tileHeightHalf,
+      800,
+      600,
+      isoConfig,
+      layout
+    );
+
+    expect(sharedVertex).toEqual({ col: 0, row: 0 });
+  });
+
+  it("uses the 1.5 isometric ratio to fill more of the fixed world height", () => {
+    const isoCfg = createIsoConfig(isoConfig);
+    expect(towerDefenseConfigRaw.worldWidth).toBe(800);
+    expect(towerDefenseConfigRaw.worldHeight).toBe(600);
+    expect(towerDefenseConfigRaw.ISO_TILE_RATIO).toBe(1.5);
+    expect(isoCfg.tileHeightHalf).toBeCloseTo(isoCfg.tileWidthHalf / 1.5, 8);
+    expect(isoCfg.bounds.height).toBeGreaterThan(520);
+    expect(isoCfg.bounds.height).toBeLessThan(540);
+  });
+
   it("preserves top-down touch mapping when projection is disabled", () => {
     const cell = touchToCellCoords(140, 140, 800, 600, topdownConfig, layout);
     expect(cell).toEqual({ col: 1, row: 2 });

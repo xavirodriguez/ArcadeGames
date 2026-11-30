@@ -182,6 +182,13 @@ export function touchToCellCoords(
     const rows = config.GRID_ROWS ?? 12;
     const candidates: GridCoordinates[] = [];
     const tolerance = 1e-9;
+    const maxNearestDistance = 1.5;
+    let nearest: { cell: GridCoordinates; distance: number } | null = null;
+
+    const compareCells = (a: GridCoordinates, b: GridCoordinates): number =>
+      (a.row + a.col) - (b.row + b.col)
+      || a.row - b.row
+      || a.col - b.col;
 
     // Check the projected diamond for each tile instead of flooring the
     // inverse-projected point. This makes shared-edge/vertex selection explicit.
@@ -192,23 +199,38 @@ export function touchToCellCoords(
         const normalizedDistance =
           Math.abs(screenX - projectedCenter.x) / isoCfg.tileWidthHalf +
           Math.abs(screenY - projectedCenter.y) / isoCfg.tileHeightHalf;
+        const cell = { row, col };
+
         if (normalizedDistance <= 1 + tolerance) {
-          candidates.push({ row, col });
+          candidates.push(cell);
+        }
+
+        if (
+          nearest === null ||
+          normalizedDistance < nearest.distance - tolerance ||
+          (
+            Math.abs(normalizedDistance - nearest.distance) <= tolerance &&
+            compareCells(cell, nearest.cell) < 0
+          )
+        ) {
+          nearest = { cell, distance: normalizedDistance };
         }
       }
     }
 
-    if (candidates.length === 0) {
-      return { row: -1, col: -1 };
+    if (candidates.length > 0) {
+      // At shared vertices, preserve the upper/left tile tie-break.
+      candidates.sort(compareCells);
+      return candidates[0];
     }
 
-    // At shared vertices, prefer the upper/left tile deterministically.
-    candidates.sort((a, b) =>
-      (a.row + a.col) - (b.row + b.col)
-      || a.row - b.row
-      || a.col - b.col
-    );
-    return candidates[0];
+    // Small touch offsets may fall just outside every exact diamond. Accept
+    // the nearest tile only within a bounded normalized margin.
+    if (nearest && nearest.distance <= maxNearestDistance + tolerance) {
+      return nearest.cell;
+    }
+
+    return { row: -1, col: -1 };
   }
 
   return worldToCellCoords(screenX, screenY, layout);

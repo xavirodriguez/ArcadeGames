@@ -29,9 +29,10 @@ Minijuego de Tower Defense construido sobre la arquitectura ECS determinista de 
 - El ajuste afecta exclusivamente a la transformación de presentación. No cambia `CELL_SIZE`, las coordenadas ECS ni la geometría lógica usada por movimiento, colisiones o pathfinding.
 - La entrada táctil y de puntero comprueba la geometría de los rombos proyectados. En vértices compartidos, el desempate es estable: primero la menor suma `row + col`, después `row` y `col`.
 - El cursor ECS transporta el centro de celda en coordenadas de mundo. Los drawers proyectan esa posición una sola vez; no deben aplicar una segunda inversión.
-- El movimiento de puntero o dedo actualiza el cursor y la celda activa. Pulsar confirma explícitamente `Player.selectedCell` mediante `Input.selectCell`; salir del canvas conserva la última celda válida para las acciones.
-- El ghost de colocación sigue la celda bajo el cursor y, cuando el puntero sale del canvas, conserva la selección confirmada. Un toque fuera del grid deselecciona explícitamente.
-- Construir, mejorar y vender operan sobre `Player.selectedCell`; el botón o el atajo `B` ejecutan la construcción. En la API de simulación se mantiene el soporte de comandos que incluyen cursor y acción en el mismo frame.
+- El puntero y el dedo actualizan un cursor transitorio (`cursorX/Y` y `cursorCol/Row`) usado exclusivamente para el preview. Solo `Input.selectCell === true` confirma `Player.selectedCell`.
+- El ghost sigue la celda bajo el cursor; al salir del grid vuelve a mostrar la selección confirmada. Un toque fuera del grid no borra ni sustituye esa selección.
+- En web/desktop, hover previsualiza y click confirma. En nativo, un tap confirma al soltar; durante el arrastre, tras un umbral de 8px, el cursor visual se desplaza 60px por encima del dedo y la celda se confirma al soltar.
+- Construir, mejorar y vender operan exclusivamente sobre `Player.selectedCell`; el botón o el atajo `B` ejecutan la acción sobre la última celda confirmada.
 - Torres, creeps y proyectiles comparten `resolveEntityIsometricOffset`: usa `Transform.worldX/worldY` (con fallback a `x/y`), entrega el mismo anclaje proyectado a Canvas y Skia y mantiene intacto el componente `Transform`.
 - La orientación de torretas y las estelas de proyectiles proyectan vectores mediante `projectVector`; no deben calcular ángulos con coordenadas locales ni duplicar la matriz isométrica en cada backend.
 - El orden de profundidad usa `worldX + worldY` únicamente en `Render.order`; nunca reescribe la posición de gameplay.

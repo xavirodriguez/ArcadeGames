@@ -106,31 +106,32 @@ export class BuildSystem extends System<TowerDefenseComponentRegistry, TowerDefe
     const catalog = world.getResource<TowerCatalog>("TowerCatalog");
     if (!tileGrid || !layout || !catalog) return;
 
-    const cursorCell = worldToCellCoords(input.cursorX, input.cursorY, layout);
+    // Cursor coordinates drive preview only. Prefer the already-resolved grid
+    // cell from the screen's isometric hit-test; keep world-coordinate fallback
+    // for legacy callers and top-down integrations.
+    const hasExplicitCursorCell =
+      typeof input.cursorCol === "number" && typeof input.cursorRow === "number";
+    const cursorCell = hasExplicitCursorCell
+      ? { col: input.cursorCol, row: input.cursorRow }
+      : worldToCellCoords(input.cursorX, input.cursorY, layout);
     const cursorIsOnGrid = isCellInBounds(tileGrid, cursorCell.col, cursorCell.row);
+
+    // All gameplay actions use the persistent, explicitly confirmed selection.
     let selectedCell = player.selectedCell;
-
-    if (cursorIsOnGrid) {
-      // Keep the active cell aligned with the hover preview without writing the
-      // same selection into ECS on every pointer-move frame.
-      selectedCell = cursorCell;
-      if (
-        player.selectedCell?.col !== cursorCell.col ||
-        player.selectedCell?.row !== cursorCell.row
-      ) {
-        world.mutateComponent(playerEntity, "Player", (p) => {
-          p.selectedCell = cursorCell;
-        });
+    if (input.selectCell === true) {
+      if (cursorIsOnGrid) {
+        selectedCell = cursorCell;
+        if (
+          player.selectedCell?.col !== cursorCell.col ||
+          player.selectedCell?.row !== cursorCell.row
+        ) {
+          world.mutateComponent(playerEntity, "Player", (p) => {
+            p.selectedCell = cursorCell;
+          });
+        }
       }
-    } else if (input.selectCell) {
-      // An explicit press outside the map clears the previous selection.
-      selectedCell = null;
-      world.mutateComponent(playerEntity, "Player", (p) => {
-        p.selectedCell = null;
-      });
-    }
 
-    if (input.selectCell) {
+      // An outside/invalid press is not a deselection gesture.
       world.mutateComponent(playerEntity, "Input", (i) => {
         i.selectCell = false;
       });

@@ -462,8 +462,8 @@ export function resolveTowerPlacementPreviewSetup(
 
   // The transient cursor cell drives preview; Player.selectedCell remains
   // the confirmed action target and returns as preview when the cursor leaves the grid.
-  const hasExplicitCursorCell =
-    typeof input.cursorCol === "number" && typeof input.cursorRow === "number";
+  const cursorCol = input.cursorCol;
+  const cursorRow = input.cursorRow;
   const hasHoverPosition =
     Number.isFinite(input.cursorX) &&
     Number.isFinite(input.cursorY) &&
@@ -471,8 +471,8 @@ export function resolveTowerPlacementPreviewSetup(
     input.cursorY >= 0;
   let previewCell = player?.selectedCell ?? null;
 
-  if (hasExplicitCursorCell) {
-    const cursorCell = { col: input.cursorCol, row: input.cursorRow };
+  if (typeof cursorCol === "number" && typeof cursorRow === "number") {
+    const cursorCell = { col: cursorCol, row: cursorRow };
     if (isCellInBounds(tileGrid, cursorCell.col, cursorCell.row)) {
       previewCell = cursorCell;
     }

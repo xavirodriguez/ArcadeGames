@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { calculateTenPercentTarget, summarizeTypecastBaseline } from "./docs-check-metrics.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -34,6 +35,7 @@ const [
   operatingContract,
   wiki,
   typecastBaseline,
+  typecastTargets,
   duplicationBaseline,
   colorBaseline,
   gameEntries,
@@ -54,6 +56,7 @@ const [
   readFile(path.join(rootDir, "docs/agents/OPERATING_CONTRACT.md"), "utf8"),
   readJson(".devin/wiki.json"),
   readJson("scripts/typecast-baseline.json"),
+  readJson("scripts/typecast-targets.json"),
   readJson("scripts/duplication-baseline.json"),
   readJson("scripts/color-literals-baseline.json"),
   readdir(path.join(rootDir, "src/games"), { withFileTypes: true }),
@@ -76,14 +79,15 @@ const qualitySection = sectionBetween(readme, "## 🧪 Quality gates", "## 📜 
 const rootExpoConfig = appManifest.expo;
 const wikiOverview = wiki.pages.find((page) => page.title === "Project Overview");
 const wikiGameImplementations = wiki.pages.find((page) => page.title === "Game Implementations");
-const typecastTotals = Object.values(typecastBaseline).reduce(
-  (totals, file) => ({
-    any: totals.any + file.anyCount,
-    unknown: totals.unknown + file.unknownCount,
-    total: totals.total + file.total,
-  }),
-  { any: 0, unknown: 0, total: 0 },
-);
+const typecastTotals = summarizeTypecastBaseline(typecastBaseline);
+const historicalTypecastTotal = typecastTargets.asAny + typecastTargets.asUnknown;
+const historicalTypecastTarget = calculateTenPercentTarget(historicalTypecastTotal);
+if (historicalTypecastTotal !== typecastTargets.combined) {
+  failures.push("Historical typecast target metadata has an inconsistent combined baseline.");
+}
+if (typecastTargets.target !== historicalTypecastTarget) {
+  failures.push("Historical typecast target must represent a 10% reduction from its recorded start baseline.");
+}
 
 if (!gamesSection) failures.push("README is missing the 'Games included' section.");
 if (!layoutSection) failures.push("README is missing the 'Monorepo layout' section.");
@@ -117,8 +121,8 @@ for (const packageName of packages) {
   }
 }
 
-if (manifest.scripts["docs:check"] !== "node scripts/docs-check.mjs") {
-  failures.push("docs:check must run scripts/docs-check.mjs; API extraction belongs to docs:extract.");
+if (manifest.scripts["docs:check"] !== "node --test scripts/docs-check.test.mjs && node scripts/docs-check.mjs") {
+  failures.push("docs:check must run its metric regression tests before scripts/docs-check.mjs; API extraction belongs to docs:extract.");
 }
 if (!manifest.scripts["architecture:check"] || manifest.scripts.arquitecture) {
   failures.push("Use architecture:check as the only canonical architecture-analysis script.");
@@ -211,28 +215,32 @@ if (
 
 // Baseline metrics in this policy must match the committed measurement files.
 const baselineChecks = [
-  [`| \`as any\` type assertions | ${typecastTotals.any} |`, "as any baseline"],
-  [`| \`as unknown\` type assertions | ${typecastTotals.unknown} |`, "as unknown baseline"],
-  [`| Total \`as any\` / \`as unknown\` assertions | ${typecastTotals.total} |`, "total type assertion baseline"],
+  [`| Current `as any` type assertions | ${typecastTotals.any} |`, "current as any baseline"],
+  [`| Current `as unknown` type assertions | ${typecastTotals.unknown} |`, "current as unknown baseline"],
+  [`| Current `as never` type assertions | ${typecastTotals.never} |`, "current as never baseline"],
+  [`| Current `as any` / `as unknown` assertions | ${typecastTotals.anyUnknown} |`, "current any/unknown baseline"],
+  [`| Current `as any` / `as unknown` / `as never` total | ${typecastTotals.all.toLocaleString("en-US")} |`, "current total type assertion baseline"],
+  [`| Files with current `as any` / `as unknown` assertions | ${typecastTotals.filesWithAnyUnknown} |`, "current any/unknown file count"],
+  [`| Files with current `as never` assertions | ${typecastTotals.filesWithNever} |`, "current never file count"],
   [`| Duplicated lines | ${duplicationBaseline.duplicatedLines.toLocaleString("en-US")} |`, "duplication baseline"],
+  [`| Duplicate clones | ${duplicationBaseline.clones} |`, "duplicate clone baseline"],
   [`| Duplication ratio | ${duplicationBaseline.percentage}% |`, "duplication ratio baseline"],
+  [`| Lines scanned by jscpd | ${duplicationBaseline.totalLines.toLocaleString("en-US")} |`, "duplication line-count baseline"],
   [`| Color-literal occurrences | ${colorBaseline.count} |`, "color literal baseline"],
+  [`| Unique color-literal location keys | ${colorBaseline.keys.length} |`, "color literal key baseline"],
 ];
 for (const [expected, label] of baselineChecks) {
   if (!ratchetPolicy.includes(expected)) failures.push(`Technical-debt policy is stale: ${label}.`);
 }
 
-const tenPercentTarget = (value) => Math.floor(value * 0.9);
 const requiredTargets = [
-  [`| Total \`as any\` / \`as unknown\` assertions | ${typecastTotals.total} | **${tenPercentTarget(typecastTotals.total)} or fewer** |`, "type-assertion reduction target"],
-  [`| Duplicated lines | ${duplicationBaseline.duplicatedLines.toLocaleString("en-US")} | **${tenPercentTarget(duplicationBaseline.duplicatedLines).toLocaleString("en-US")} or fewer** |`, "duplication reduction target"],
-  [`| Color-literal occurrences | ${colorBaseline.count} | **${tenPercentTarget(colorBaseline.count)} or fewer** |`, "color-literal reduction target"],
+  [`| Total `as any` / `as unknown` assertions | ${historicalTypecastTotal} | **${historicalTypecastTarget} or fewer** |`, "historical type-assertion reduction target"],
+  ["| Duplicated lines | 1,545 | **1,390 or fewer** |", "historical duplication reduction target"],
+  ["| Duplication ratio | 1.57% | **1.50% or lower** |", "historical duplication-ratio target"],
+  ["| Color-literal occurrences | 461 | **414 or fewer** |", "historical color-literal reduction target"],
 ];
 for (const [expected, label] of requiredTargets) {
   if (!ratchetPolicy.includes(expected)) failures.push(`Technical-debt policy target is stale: ${label}.`);
-}
-if (!ratchetPolicy.includes("| Duplication ratio | 1.57% | **1.50% or lower** |")) {
-  failures.push("Technical-debt policy must retain the 1.50% duplication-ratio target.");
 }
 
 const gameIdPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

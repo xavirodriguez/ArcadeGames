@@ -19,6 +19,7 @@ describe("TowerDefense BuildInput System", () => {
       cursorX: 140,
       cursorY: 100,
       selectedTowerType: "basic",
+      selectCell: true,
       build: true,
     });
 
@@ -55,6 +56,7 @@ describe("TowerDefense BuildInput System", () => {
       cursorX: 180,
       cursorY: 140,
       selectedTowerType: "basic",
+      selectCell: true,
       build: true,
     });
 
@@ -81,6 +83,7 @@ describe("TowerDefense BuildInput System", () => {
       cursorX: 180,
       cursorY: 140,
       selectedTowerType: "basic",
+      selectCell: true,
       build: true,
     });
     game.update(1 / 60);
@@ -93,6 +96,7 @@ describe("TowerDefense BuildInput System", () => {
       cursorX: 180,
       cursorY: 140,
       selectedTowerType: "basic",
+      selectCell: true,
       build: true,
     });
     game.update(1 / 60);
@@ -112,6 +116,7 @@ describe("TowerDefense BuildInput System", () => {
       cursorX: 180,
       cursorY: 140,
       selectedTowerType: "basic",
+      selectCell: true,
       build: true,
     });
     game.update(1 / 60);
@@ -125,6 +130,7 @@ describe("TowerDefense BuildInput System", () => {
       cursorX: 180,
       cursorY: 140,
       selectedTowerType: "basic",
+      selectCell: true,
       build: true,
       upgrade: true,
     });
@@ -153,6 +159,7 @@ describe("TowerDefense BuildInput System", () => {
       cursorX: 0,
       cursorY: 0,
       selectedTowerType: "basic",
+      selectCell: true,
       build: true,
     });
     game.update(1 / 60);
@@ -200,22 +207,54 @@ describe("TowerDefense BuildInput System", () => {
     expect(world.getComponent(playerEntity, "Input")?.build).toBe(false);
   });
 
-  it("keeps the selected cell when the cursor leaves and clears it on explicit deselection", () => {
+  it("keeps the confirmed selection when the cursor leaves or a press lands outside the grid", () => {
     const world = game.getWorld();
     const playerEntity = world.query("Player")[0];
 
-    game.setInputState({ cursorX: 180, cursorY: 140, selectCell: true });
+    game.setInputState({
+      cursorX: 180,
+      cursorY: 140,
+      cursorCol: 2,
+      cursorRow: 2,
+      selectCell: true,
+    });
     game.update(1 / 60);
     expect(world.getComponent(playerEntity, "Player")?.selectedCell).toEqual({ col: 2, row: 2 });
 
-    game.setInputState({ cursorX: -1, cursorY: -1 });
+    game.setInputState({ cursorX: -1, cursorY: -1, cursorCol: -1, cursorRow: -1 });
     game.update(1 / 60);
     expect(world.getComponent(playerEntity, "Player")?.selectedCell).toEqual({ col: 2, row: 2 });
 
-    game.setInputState({ cursorX: -1, cursorY: -1, selectCell: true });
+    game.setInputState({
+      cursorX: -1,
+      cursorY: -1,
+      cursorCol: -1,
+      cursorRow: -1,
+      selectCell: true,
+    });
     game.update(1 / 60);
-    expect(world.getComponent(playerEntity, "Player")?.selectedCell).toBeNull();
+    expect(world.getComponent(playerEntity, "Player")?.selectedCell).toEqual({ col: 2, row: 2 });
     expect(world.query("Tower")).toHaveLength(0);
+  });
+
+  it("uses explicit cursorCol/cursorRow when confirming instead of recalculating the cell", () => {
+    const world = game.getWorld();
+    const playerEntity = world.query("Player")[0];
+
+    game.setInputState({
+      cursorX: 180,
+      cursorY: 140,
+      cursorCol: 3,
+      cursorRow: 2,
+      selectCell: true,
+    });
+    game.update(1 / 60);
+
+    expect(world.getComponent(playerEntity, "Input")).toMatchObject({
+      cursorCol: 3,
+      cursorRow: 2,
+    });
+    expect(world.getComponent(playerEntity, "Player")?.selectedCell).toEqual({ col: 3, row: 2 });
   });
 
   it("successfully builds on a valid buildable cell and deducts gold", () => {
@@ -227,6 +266,7 @@ describe("TowerDefense BuildInput System", () => {
       cursorX: 180,
       cursorY: 140,
       selectedTowerType: "basic",
+      selectCell: true,
       build: true,
     });
     game.update(1 / 60);

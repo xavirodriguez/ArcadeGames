@@ -148,7 +148,6 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
     }
 
     const colliderType = "Collider" as Extract<keyof TRegistry, string>;
-    const visualOffsetType = "VisualOffset" as Extract<keyof TRegistry, string>;
 
     canvas.save();
 
@@ -201,7 +200,7 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
         canvas.translate(camX, camY);
       }
 
-      const visualOffset = world.getComponent(entity, visualOffsetType) as unknown as { offsetX: number; offsetY: number; scaleX?: number; scaleY?: number } | undefined;
+      const visualOffset = world.getComponent(entity, "VisualOffset");
       const voX = visualOffset?.offsetX ?? 0;
       const voY = visualOffset?.offsetY ?? 0;
       const visualScaleX = (visualOffset?.scaleX ?? 1) * (visualOffset?.juiceScaleX ?? 1);

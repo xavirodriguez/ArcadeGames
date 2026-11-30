@@ -1,5 +1,5 @@
 import { System } from "@tiny-aster/core";
-import type { CoreComponentRegistry, World } from "@tiny-aster/core";
+import type { CoreComponentRegistry, EventRegistry, World } from "@tiny-aster/core";
 
 export const HitStopPriority = {
   LOW: 5,
@@ -129,7 +129,10 @@ export function requestHitStop<TComponents extends CoreComponentRegistry = CoreC
   return true;
 }
 
-export class HitStopSystem extends System<CoreComponentRegistry> {
+export class HitStopSystem<
+  TComponents extends CoreComponentRegistry = CoreComponentRegistry,
+  TEvents extends EventRegistry = EventRegistry
+> extends System<TComponents, TEvents> {
   constructor() {
     super();
     // It must continue to observe GameplayFreeze expiry and advance cooldown
@@ -137,11 +140,11 @@ export class HitStopSystem extends System<CoreComponentRegistry> {
     this.runsWhileFrozen = true;
   }
 
-  public override onRegister(world: World<CoreComponentRegistry>): void {
+  public override onRegister(world: World<TComponents, TEvents>): void {
     ensureHitStopPolicy(world);
   }
 
-  public override update(world: World<CoreComponentRegistry>, dt: number): void {
+  public override update(world: World<TComponents, TEvents>, dt: number): void {
     const policy = ensureHitStopPolicy(world);
     const freeze = world.getResource<{ remaining?: number; source?: string }>("GameplayFreeze");
     const ownsActiveFreeze = policy.active &&

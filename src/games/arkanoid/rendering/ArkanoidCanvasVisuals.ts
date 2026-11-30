@@ -27,7 +27,7 @@ export const drawArkanoidPaddle: ShapeDrawer<CanvasRenderingContext2D, ArkanoidC
 
     drawNeonShape(
       ctx,
-      world.tick,
+      world.presentationTick,
       primaryColor,
       glowColor,
       (c, widthScale, heightScale) => drawCenteredScaledRoundRectPath(c, w, h, widthScale, heightScale, 4),
@@ -102,7 +102,7 @@ export const drawArkanoidBackground: EffectDrawer<CanvasRenderingContext2D, Arka
     const width = config.worldWidth;
     const height = config.worldHeight;
 
-    drawProceduralGrid(ctx, width, height, world.tick, 50, 0.25);
+    drawProceduralGrid(ctx, width, height, world.presentationTick, 50, 0.25);
 
     const state = world.getSingleton("ArkanoidState");
     if (state) {

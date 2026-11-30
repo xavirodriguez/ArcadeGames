@@ -55,7 +55,7 @@ function resolveComponentObject(
  *
  * @public
  */
-export class JuiceSystem extends System<CoreComponentRegistry> {
+export class JuiceSystem<TComponents extends CoreComponentRegistry = CoreComponentRegistry> extends System<TComponents> {
     public override runsWhileFrozen = true;
 
     /**
@@ -64,7 +64,8 @@ export class JuiceSystem extends System<CoreComponentRegistry> {
      * @param world - The ECS world containing active entities and components.
      * @param deltaTime - Elapsed frame duration in seconds.
      */
-    public update(world: World<CoreComponentRegistry>, deltaTime: number): void {
+    public update(genericWorld: World<TComponents>, deltaTime: number): void {
+        const world: World<CoreComponentRegistry> = genericWorld;
         if (world.isReSimulating) return;
 
         const juiceEntities = world.query("Juice");

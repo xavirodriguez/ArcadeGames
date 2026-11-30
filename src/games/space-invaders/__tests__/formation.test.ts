@@ -10,7 +10,8 @@ import {
   FormationComponent,
   GameStateComponent,
   InvaderComponent,
-  SpaceInvadersComponentRegistry
+  SpaceInvadersComponentRegistry,
+  SpaceInvadersEventRegistry
 } from "../types/SpaceInvadersTypes";
 import { NullSpaceInvadersGame } from "../SpaceInvadersGame";
 
@@ -65,7 +66,7 @@ describe("Space Invaders Progressive Formation Scaling", () => {
       const enemyBulletPool = new EnemyBulletPool();
       const particlePool = new ParticlePool();
 
-      const world = new World<SpaceInvadersComponentRegistry>();
+      const world = new World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>();
       const scene = new SpaceInvadersGameScene(
         mockGame,
         playerBulletPool,
@@ -103,12 +104,12 @@ describe("Space Invaders Progressive Formation Scaling", () => {
   });
 
   describe("SpaceInvadersFormationSystem speed and ratio calculation", () => {
-    let world: World<SpaceInvadersComponentRegistry>;
+    let world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>;
     let enemyBulletPool: EnemyBulletPool;
     let formationSystem: SpaceInvadersFormationSystem;
 
     beforeEach(() => {
-      world = new World<SpaceInvadersComponentRegistry>();
+      world = new World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>();
       world.setResource("GameConfig", config);
       world.setResource("EventBus", new EventBus());
       enemyBulletPool = new EnemyBulletPool();
@@ -208,7 +209,7 @@ describe("Space Invaders Progressive Formation Scaling", () => {
 
   describe("SpaceInvadersGameStateSystem Level Transition totalInvaders Sync", () => {
     it("updates Formation.totalInvaders to match the new wave on level advancement", () => {
-      const world = new World<SpaceInvadersComponentRegistry>();
+      const world = new World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>();
       world.setResource("GameConfig", config);
       world.setResource("EventBus", new EventBus());
 

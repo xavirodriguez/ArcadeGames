@@ -4,7 +4,7 @@ import { CombatSystem } from "@tiny-aster/gameplay-kit";
 import { SpaceInvadersCollisionSystem } from "../systems/SpaceInvadersCollisionSystem";
 import { SpaceInvadersGameStateSystem } from "../systems/SpaceInvadersGameStateSystem";
 import { ComboSystem } from "@tiny-aster/core";
-import { GameStateComponent, SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
+import { GameStateComponent, SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../types/SpaceInvadersTypes";
 import { createGameState } from "../EntityFactory";
 import { ParticlePool, EnemyBulletPool } from "../EntityPool";
 import { SpaceInvadersFormationSystem } from "../systems/SpaceInvadersFormationSystem";
@@ -34,19 +34,19 @@ const getGameState = (w: World<any>) => {
 };
 
 describe("Space Invaders Combo Logic & Performance", () => {
-  let world: World<SpaceInvadersComponentRegistry>;
+  let world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>;
   let collisionSystem: SpaceInvadersCollisionSystem;
   let gameStateSystem: SpaceInvadersGameStateSystem;
   let particlePool: ParticlePool;
 
   beforeEach(() => {
-    world = new World<SpaceInvadersComponentRegistry>();
+    world = new World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>();
     const eventBus = new EventBus();
     world.setResource("EventBus", eventBus);
 
     const blueprints = new BlueprintRegistry<SpaceInvadersComponentRegistry, any, any>();
     blueprints.register("state", {
-      spawn: (w: World<SpaceInvadersComponentRegistry>, entity: number, _args: {}) => {
+      spawn: (w: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>, entity: number, _args: {}) => {
         const config = w.getResource("GameConfig" as any) as any;
         const hasComboHeadStart = w.getResource("HasComboHeadStart") === true;
         const initialCombo = hasComboHeadStart ? 5 : 0;

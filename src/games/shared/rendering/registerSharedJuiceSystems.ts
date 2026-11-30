@@ -38,14 +38,14 @@ export function registerSharedJuiceSystems<
   const { hitStop = true, kineticFlow = true } = options;
 
   if (hitStop) {
-    world.addSystem(new HitStopSystem() as never, {
+    world.addSystem(new HitStopSystem<TComponents>(), {
       phase: SystemPhase.Simulation,
       priority: 100 // advance authoritative policy before gameplay systems
     });
   }
 
   if (kineticFlow) {
-    world.addSystem(new KineticFlowSystem() as never, {
+    world.addSystem(new KineticFlowSystem<TComponents>(), {
       phase: SystemPhase.Presentation,
       priority: -40
     });

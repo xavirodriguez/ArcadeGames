@@ -451,7 +451,7 @@ export const drawSkiaShmupPlayerBullet: ShapeDrawer<SkCanvas, ShmupComponentRegi
     paint.setStyle(Skia.PaintStyle.Fill);
 
     // Moving pulse gives the laser a crisp capsule silhouette and pointed leading edge.
-    const time = world.tick * 0.016;
+    const time = world.presentationTick * 0.016;
     const pulse = 0.9 + 0.1 * Math.sin(time * 26);
     paint.setColor(Skia.Color(colorWithAlpha(color, 0.2)));
     canvas.drawRRect(Skia.RRectXY(Skia.XYWHRect(-size * 0.95, -size * 3, size * 1.9, size * 6), size * 0.95, size * 0.95), paint);

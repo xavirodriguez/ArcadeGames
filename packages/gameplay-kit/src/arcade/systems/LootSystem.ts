@@ -5,7 +5,9 @@ import { LootTableComponent } from "../types/ArcadeTypes";
  * System that evaluates entity loot drop tables upon entity death or TTL expiration.
  * @public
  */
-export class LootSystem extends System<CoreComponentRegistry & { LootTable: LootTableComponent }> {
+type LootComponents = CoreComponentRegistry & { LootTable: LootTableComponent };
+
+export class LootSystem<TComponents extends LootComponents = LootComponents> extends System<TComponents> {
   /**
    * Processes entities holding a LootTableComponent and triggers loot spawning events upon destruction.
    *

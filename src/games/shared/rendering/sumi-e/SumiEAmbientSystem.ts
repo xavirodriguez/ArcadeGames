@@ -55,7 +55,7 @@ export function ensureSumiEAmbientPool<
  * Presentation-only ambient particle driver for Sumi-e backgrounds.
  * Deterministic spawn cadence; no Math.random.
  */
-export class SumiEAmbientSystem extends System<CoreComponentRegistry> {
+export class SumiEAmbientSystem<TComponents extends CoreComponentRegistry = CoreComponentRegistry> extends System<TComponents> {
   private tick = 0;
   private spawnAccum = 0;
   private readonly regionDefault: SumiERegionId;
@@ -69,7 +69,8 @@ export class SumiEAmbientSystem extends System<CoreComponentRegistry> {
     this.poolSize = options.poolSize ?? 80;
   }
 
-  public override update(world: World<CoreComponentRegistry>, dt: number): void {
+  public override update(genericWorld: World<TComponents>, dt: number): void {
+    const world: World<CoreComponentRegistry> = genericWorld;
     const pool = ensureSumiEAmbientPool(world, this.poolSize);
 
     // Always advance existing particles so fade-out continues even if spawning is off.
@@ -121,7 +122,7 @@ export function registerSumiEAmbientSystem<
   if (world.getResource<boolean>("SumiEAmbientEnabled") === undefined) {
     world.setResource("SumiEAmbientEnabled", options.enabled !== false);
   }
-  world.addSystem(new SumiEAmbientSystem(options) as never, {
+  world.addSystem(new SumiEAmbientSystem<TComponents>(options), {
     phase: SystemPhase.Presentation,
     priority: -30
   });

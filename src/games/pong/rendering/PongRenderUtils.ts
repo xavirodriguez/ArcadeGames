@@ -40,7 +40,7 @@ export function resolvePongBallContext(
   const { trailLength, trailColor, trailColorInner, mainColor: ballColor } = getComboReaction(multiplier);
 
   const spin = ballComp ? ballComp.spinFactor : 0;
-  const swirlRotation = (world.tick * spin * 0.08) % (Math.PI * 2);
+  const swirlRotation = (world.presentationTick * spin * 0.08) % (Math.PI * 2);
 
   return {
     render,

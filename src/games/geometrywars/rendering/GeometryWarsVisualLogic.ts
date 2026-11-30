@@ -82,7 +82,7 @@ export function updatePlayerShipVisuals(
   // Trigger thruster smoke/engine particles trailing behind on movement
   const velocity = world.getComponent(entity, "Velocity");
   if (velocity && (Math.abs(velocity.vx) > 10 || Math.abs(velocity.vy) > 10)) {
-    if (world.tick % 3 === 0) {
+    if (world.presentationTick % 3 === 0) {
       const angle = Math.atan2(velocity.vy, velocity.vx) + Math.PI; // opposite direction
       const spreadAngle = angle + (world.renderRandom.next() - 0.5) * 0.4;
       const pSpeed = world.renderRandom.nextRange(30, 80);
@@ -155,7 +155,7 @@ export function monitorBulletsAndSpawnTrails(
 
       LAST_BULLETS_MAP.set(ent, { x: bx, y: by });
 
-      if (world.tick % 2 === 0) {
+      if (world.presentationTick % 2 === 0) {
         spawnVisualParticle(
           bx,
           by,

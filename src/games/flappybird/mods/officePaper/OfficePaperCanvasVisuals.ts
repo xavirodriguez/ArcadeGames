@@ -230,7 +230,7 @@ export const scrollingOfficePaperBackgroundEffect: EffectDrawer<CanvasRenderingC
     ctx.save();
     ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
     ctx.lineWidth = 1.0;
-    const gridOffset = (world.tick * 0.5) % 20;
+    const gridOffset = (world.presentationTick * 0.5) % 20;
 
     for (let gx = -20 + gridOffset; gx < width + 20; gx += 20) {
       ctx.beginPath();

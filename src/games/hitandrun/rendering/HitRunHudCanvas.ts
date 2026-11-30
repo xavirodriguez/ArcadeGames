@@ -44,7 +44,7 @@ import { HIT_RUN_SCORE_RESOURCE } from "../systems/HitRunScoreSystem";
 
 export type HitRunHudWorld = Pick<
   World<CoreComponentRegistry>,
-  "tick" | "query" | "getComponent" | "hasComponent" | "getResource"
+  "presentationTick" | "query" | "getComponent" | "hasComponent" | "getResource"
 >;
 
 export interface HitRunHudPresentationData {
@@ -114,7 +114,7 @@ export function createHitRunHudPresentationData(world: HitRunHudWorld): HitRunHu
     ? cameraConfig.sections[cameraState.currentSectionIndex]
     : undefined;
   const scoreState = world.getResource<HitRunScoreState>(HIT_RUN_SCORE_RESOURCE);
-  const tick = world.tick ?? 0;
+  const tick = world.presentationTick ?? 0;
   const elapsedSeconds = tick / 60;
 
   const hud: HitRunPresentationHudSnapshot = {

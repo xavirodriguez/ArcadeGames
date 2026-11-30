@@ -14,7 +14,13 @@ import type {
 } from "../HitRunThemeTypes";
 import { computeInkWashLayers, drawInkWashLayersCanvas, drawInkWashLayersSkia } from "../../../../shared/rendering/InkWashParallaxBackdrop";
 import { Skia, getPaint, type SkCanvas } from "../../../../shared/rendering/SkiaContext";
-import { drawGroundShadowEllipse, drawThemedEntityWithHitFlash } from "../HitRunThemeUtils";
+import {
+  drawGroundShadowEllipse,
+  drawThemedEntityWithHitFlash,
+  paintWalkableFloorCanvas,
+  paintWalkableFloorSkia,
+  type WalkableFloorStyle
+} from "../HitRunThemeUtils";
 
 export const SUMI_E_PALETTE: HitRunThemePaletteTokens = {
   primary: "#171817",
@@ -27,6 +33,19 @@ export const SUMI_E_PALETTE: HitRunThemePaletteTokens = {
   goldOrYellow: "#b8963e",
   darkOniOrElite: "#3d6fa5",
   redOniOrCharger: "#b53a2a"
+};
+
+/**
+ * Floor band colors. The historical Canvas literals rgba(220,214,194,0.4) and
+ * rgba(23,24,23,0.15) are exactly paperOrFloor/inkOrOutline at those alphas,
+ * so one style keeps Canvas and Skia visually identical.
+ */
+const SUMI_E_FLOOR_STYLE: WalkableFloorStyle = {
+  fillColor: SUMI_E_PALETTE.paperOrFloor,
+  fillAlpha: 0.4,
+  edgeColor: SUMI_E_PALETTE.inkOrOutline,
+  edgeAlpha: 0.15,
+  edgeWidth: 1.5
 };
 
 /** Simple deterministic PRNG for cosmetic theme rendering. */
@@ -158,8 +177,7 @@ export class SumiETheme implements HitRunTheme {
     h: number,
     cameraX: number,
     _cameraY: number,
-    elapsed: number,
-    walkableDepth?: BeltWalkableDepth
+    elapsed: number
   ): void {
     if (!this.paperCanvas || this.paperCanvas.width !== w || this.paperCanvas.height !== h) {
       this.initParchmentAndBorder(w, h);
@@ -194,20 +212,8 @@ export class SumiETheme implements HitRunTheme {
     ctx.stroke();
     ctx.globalAlpha = 1.0;
 
-    // 3. Wash ink lane floor
-    const laneY = walkableDepth?.min ?? h * 0.45;
-    const laneBottom = walkableDepth?.max ?? h * 0.93;
-    const laneH = Math.max(0, laneBottom - laneY);
-    ctx.fillStyle = "rgba(220, 214, 194, 0.4)";
-    ctx.fillRect(0, laneY, w, laneH);
-    ctx.strokeStyle = "rgba(23, 24, 23, 0.15)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(0, laneY);
-    ctx.lineTo(w, laneY);
-    ctx.moveTo(0, laneY + laneH);
-    ctx.lineTo(w, laneY + laneH);
-    ctx.stroke();
+    // 3. Walkable lane floor is world geometry: see renderWalkableFloor, drawn
+    // by the renderer's world-effect pass so it shares the camera transform.
 
     // 4. World-space Decals (anchored in world coordinates, translated by cameraX)
     for (let i = 0; i < this.decalRingBuffer.length; i++) {
@@ -269,14 +275,31 @@ export class SumiETheme implements HitRunTheme {
     ctx.restore();
   }
 
+  public renderWalkableFloor(
+    ctx: CanvasRenderingContext2D,
+    worldLeft: number,
+    worldRight: number,
+    depth: BeltWalkableDepth
+  ): void {
+    paintWalkableFloorCanvas(ctx, worldLeft, worldRight, depth, SUMI_E_FLOOR_STYLE);
+  }
+
+  public renderWalkableFloorSkia(
+    canvas: SkCanvas,
+    worldLeft: number,
+    worldRight: number,
+    depth: BeltWalkableDepth
+  ): void {
+    paintWalkableFloorSkia(canvas, worldLeft, worldRight, depth, SUMI_E_FLOOR_STYLE);
+  }
+
   public renderBackdropSkia(
     canvas: SkCanvas,
     w: number,
     h: number,
     cameraX: number,
     _cameraY: number,
-    _elapsed: number,
-    walkableDepth?: BeltWalkableDepth
+    _elapsed: number
   ): void {
     if (!Skia || !canvas) return;
     const paint = getPaint();
@@ -294,22 +317,6 @@ export class SumiETheme implements HitRunTheme {
       w,
       h
     );
-
-    paint.setColor(Skia.Color(SUMI_E_PALETTE.paperOrFloor));
-    paint.setAlphaf(0.4);
-    const laneY = walkableDepth?.min ?? h * 0.45;
-    const laneBottom = walkableDepth?.max ?? h * 0.93;
-    const laneH = Math.max(0, laneBottom - laneY);
-    canvas.drawRect(Skia.XYWHRect(0, laneY, w, laneH), paint);
-
-    paint.setColor(Skia.Color(SUMI_E_PALETTE.inkOrOutline));
-    paint.setAlphaf(0.15);
-    const lanePath = Skia.Path.Make();
-    lanePath.moveTo(0, laneY);
-    lanePath.lineTo(w, laneY);
-    lanePath.moveTo(0, laneY + laneH);
-    lanePath.lineTo(w, laneY + laneH);
-    canvas.drawPath(lanePath, paint);
 
     // Keep Canvas and Skia village placement at the same composition depth.
     this.renderEnvironmentLayerSkia(canvas, w, h, cameraX);

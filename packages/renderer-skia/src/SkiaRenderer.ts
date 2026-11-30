@@ -12,6 +12,7 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
   private entriesBuffer: RenderQueueEntry[] = [];
   public readonly type = "skia";
   private readonly backgroundEffects: Map<string, EffectDrawer<SkCanvas, TRegistry>> = new Map();
+  private readonly worldEffects: Map<string, EffectDrawer<SkCanvas, TRegistry>> = new Map();
   private readonly foregroundEffects: Map<string, EffectDrawer<SkCanvas, TRegistry>> = new Map();
 
   constructor(
@@ -50,6 +51,15 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
 
   public registerBackgroundEffect(name: string, drawer: EffectDrawer<SkCanvas, TRegistry>): void {
     this.backgroundEffects.set(name, drawer);
+  }
+
+  /**
+   * World-space pass: drawn after the camera transform (position, zoom, VisualOffset)
+   * and before entities. Drawers receive world coordinates. Use for world-anchored
+   * geometry (walkable floors, ground decals) that must align with entity positions.
+   */
+  public registerWorldEffect(name: string, drawer: EffectDrawer<SkCanvas, TRegistry>): void {
+    this.worldEffects.set(name, drawer);
   }
 
   public registerForegroundEffect(name: string, drawer: EffectDrawer<SkCanvas, TRegistry>): void {
@@ -122,6 +132,12 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
       if (camVoX !== 0 || camVoY !== 0) {
         canvas.translate(-camVoX, -camVoY);
       }
+    }
+
+    // World-space effects share the exact camera transform applied to entities
+    // and draw beneath them (walkable floors, ground decals).
+    for (const drawer of this.worldEffects.values()) {
+      drawer.draw(canvas, world);
     }
 
     for (let i = 0; i < entries.length; i++) {

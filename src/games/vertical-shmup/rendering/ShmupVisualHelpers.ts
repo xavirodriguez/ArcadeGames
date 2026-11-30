@@ -26,7 +26,7 @@ export function resolveShmupPlayerDrawContext(
   const health = world.getComponent(entity, "Health");
   const input = world.getComponent(entity, "Input");
   const invulnerable = (health?.invulnerableRemaining ?? 0) > 0;
-  const time = world.tick * 0.016;
+  const time = world.presentationTick * 0.016;
   const shouldBlink = invulnerable && Math.floor(time * 18) % 2 === 0;
   const size = render.size ?? 36;
   const sumiE = world.getResource<string>("ShmupVisualTheme") === "sumi-e";
@@ -85,7 +85,7 @@ export function resolveShmupEnemyDrawContext(
   const enemyColor = sumiE
     ? (themeArchetype === "boss" ? SHMUP_SUMI_E_THEME.palette.threat : SHMUP_SUMI_E_THEME.palette.ink)
     : (render.color ?? SHMUP_COLOR_TOKENS.enemy.primary);
-  const time = world.tick * 0.016;
+  const time = world.presentationTick * 0.016;
   // Visual identity is authored by the factory; path and size never infer a silhouette.
   const storedArchetype = enemy?.archetype;
   const archetype = isShmupEnemyArchetype(storedArchetype) ? storedArchetype : "scout";
@@ -371,7 +371,7 @@ export function computeShmupParallaxWorld(
   const width = config?.WORLD_WIDTH ?? 720;
   const height = config?.WORLD_HEIGHT ?? 1280;
   const state = world.getSingleton("ShmupGameState");
-  const time = world.tick * 0.016;
+  const time = world.presentationTick * 0.016;
   const scroll = state?.scrollDistance ?? time * (config?.SCROLL_SPEED ?? 100);
   const wave = state?.wave ?? 1;
 
@@ -474,7 +474,7 @@ export function computeSumiEBackdrop(world: World<ShmupComponentRegistry>): Sumi
   const width = config?.WORLD_WIDTH ?? 720;
   const height = config?.WORLD_HEIGHT ?? 1280;
   const state = world.getSingleton("ShmupGameState");
-  const time = world.tick * 0.016;
+  const time = world.presentationTick * 0.016;
   const scroll = state?.scrollDistance ?? time * (config?.SCROLL_SPEED ?? 80);
   const palette = SHMUP_SUMI_E_THEME.palette;
 

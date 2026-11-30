@@ -13,7 +13,7 @@ export function shouldSkipFroggerRenderDueToInvulnerability(
     (frogger?.invulnerableRemaining !== undefined && frogger.invulnerableRemaining > 0) ||
     (health?.invulnerableRemaining !== undefined && health.invulnerableRemaining > 0);
 
-  return isInvulnerable && Math.floor(world.tick / 3) % 2 === 0;
+  return isInvulnerable && Math.floor(world.presentationTick / 3) % 2 === 0;
 }
 
 export function isFroggerInvulnerable(

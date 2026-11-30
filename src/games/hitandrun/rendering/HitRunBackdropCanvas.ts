@@ -17,24 +17,25 @@ import {
   SUMI_E_AMBIENT_POOL_RESOURCE
 } from "../../shared/rendering/sumi-e";
 import type { VisualParticlePool } from "../../shared/rendering/VisualParticlePool";
-import {
-  BELT_MOVEMENT_CONFIG_RESOURCE,
-  DEFAULT_BELT_MOVEMENT_CONFIG,
-  type BeltMovementConfig
-} from "../belt/BeltMovementTypes";
-
 const RESOURCE_KEY = "HitRunBackdropSpec";
+
+export function resolveMainCamera(world: {
+  query: (t: string) => readonly number[];
+  getComponent: (e: number, t: string) => unknown;
+}): Camera2DComponent | undefined {
+  const cameras = world.query("Camera2D");
+  for (let i = 0; i < cameras.length; i++) {
+    const cam = world.getComponent(cameras[i], "Camera2D") as Camera2DComponent | undefined;
+    if (cam?.isMain) return cam;
+  }
+  return undefined;
+}
 
 export function resolveMainCameraX(world: {
   query: (t: string) => readonly number[];
   getComponent: (e: number, t: string) => unknown;
 }): number {
-  const cameras = world.query("Camera2D");
-  for (let i = 0; i < cameras.length; i++) {
-    const cam = world.getComponent(cameras[i], "Camera2D") as Camera2DComponent | undefined;
-    if (cam?.isMain) return cam.x ?? 0;
-  }
-  return 0;
+  return resolveMainCamera(world)?.x ?? 0;
 }
 
 export function resolveElapsed(world: {
@@ -59,12 +60,9 @@ export const drawHitRunProceduralBackdrop: EffectDrawer<
 
     resizeHitRunPresentationSession(world, w, h);
     const theme = getHitRunTheme(world);
-    const movement = world.getResource<BeltMovementConfig>(BELT_MOVEMENT_CONFIG_RESOURCE)
-      ?? DEFAULT_BELT_MOVEMENT_CONFIG;
-    theme.renderBackdrop(ctx, w, h, camX, 0, elapsed, {
-      min: movement.depthMin,
-      max: movement.depthMax
-    });
+    // Screen-space atmosphere only. The walkable floor is world geometry drawn
+    // by drawHitRunWalkableFloor through the renderer's world-effect pass.
+    theme.renderBackdrop(ctx, w, h, camX, 0, elapsed);
 
     // Ambient Sumi-e particles (pool driven by SumiEAmbientSystem when theme is sumi-e).
     const pool = world.getResource<VisualParticlePool>(SUMI_E_AMBIENT_POOL_RESOURCE);

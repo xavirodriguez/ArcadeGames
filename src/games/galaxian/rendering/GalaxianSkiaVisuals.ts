@@ -95,7 +95,7 @@ export const drawSkiaGalaxianPlayer: ShapeDrawer<SkCanvas, GalaxianComponentRegi
     if (!render || !palette) return;
 
     const invulnerability = world.getComponent(entity, "Invulnerable");
-    if (invulnerability && invulnerability.remaining > 0 && Math.floor(world.tick / 5) % 2 === 0) return;
+    if (invulnerability && invulnerability.remaining > 0 && Math.floor(world.presentationTick / 5) % 2 === 0) return;
 
     canvas.save();
     if (pose && transform) {

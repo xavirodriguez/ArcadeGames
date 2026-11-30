@@ -159,6 +159,7 @@ export class World<
     this.registerComponentMetadata("Juice", { allowMutationDuringUpdate: true });
     this.registerComponentMetadata("VisualOffset", { allowMutationDuringUpdate: true });
     this.registerSnapshotResource("GameplayFreeze");
+    this.registerSnapshotResource("TimeScale");
   }
 
   /** @internal */
@@ -171,6 +172,8 @@ export class World<
   private snapshotResourceNames = new Set<string>();
   /** @internal */
   private _tick = 0;
+  /** Presentation-only update counter; deliberately excluded from snapshots. */
+  private _presentationTick = 0;
   /** @internal */
   private commandBuffer = new WorldCommandBuffer<TComponents, TEvents, TBlueprints>();
 
@@ -208,8 +211,16 @@ export class World<
    */
   public debugMode = false;
 
-  /** Current simulation tick index. */
+  /**
+   * Authoritative simulation tick. Advances only when the scheduler executes an
+   * unfrozen, unpaused simulation tick and is restored by snapshots/rollback.
+   */
   public get tick(): number { return this._tick; }
+  /**
+   * Presentation update counter. Advances on every World.update, including while
+   * paused, frozen or TimeScale=0. Never serialized or restored by rollback.
+   */
+  public get presentationTick(): number { return this._presentationTick; }
   /** Incremented on structural changes (entity create/remove, component add/remove). */
   public get structureVersion(): number { return this._structureVersion; }
   /** Incremented on any state change (structural change or component mutation). */
@@ -460,7 +471,9 @@ export class World<
     this.resources.clear();
     this.snapshotResourceNames.clear();
     this.registerSnapshotResource("GameplayFreeze");
+    this.registerSnapshotResource("TimeScale");
     this._tick = 0;
+    this._presentationTick = 0;
     this._stateVersion = 0;
     this._structureVersion = 0;
     this.cachedEntities = null;
@@ -744,8 +757,26 @@ export class World<
     }
   }
 
-  /** Registers a system into the world schedule. */
-  addSystem(system: System<TComponents, TEvents>, config: SystemConfig = {}): void {
+  /**
+   * Registers a system into the world schedule.
+   *
+   * A shared system may declare only its minimum component/event contract. The
+   * receiving World must satisfy that contract; missing requirements are a
+   * compile-time error rather than a caller-side cast.
+   */
+  addSystem<
+    SComponents extends ComponentRegistry = TComponents,
+    SEvents extends EventRegistry = TEvents
+  >(
+    system: System<SComponents, SEvents> & (
+      [TComponents] extends [SComponents]
+        ? [TEvents] extends [SEvents]
+          ? unknown
+          : { __eventMismatch: "World events do not satisfy system event requirements" }
+        : { __componentMismatch: "World components do not satisfy system component requirements" }
+    ),
+    config: SystemConfig = {}
+  ): void {
     this.defaultSchedule.addSystem(system, config, this);
   }
 
@@ -769,8 +800,10 @@ export class World<
    * to defer these changes until the end of the update to help preserve simulation stability.
    */
   update(deltaTime: number): void {
-    this._tick++;
-    this.defaultSchedule.update(this, deltaTime);
+    this._presentationTick++;
+    this.defaultSchedule.update(this, deltaTime, () => {
+      this._tick++;
+    });
   }
 
   /** Flushes deferred structural commands from WorldCommandBuffer onto the world. */
@@ -832,8 +865,8 @@ export class World<
 
   /** Removes a resource from future snapshots without deleting its live value. */
   public unregisterSnapshotResource(name: string): void {
-    if (name === "GameplayFreeze") {
-      throw new Error("[World] \"GameplayFreeze\" is a core rollback resource and cannot be unregistered.");
+    if (name === "GameplayFreeze" || name === "TimeScale") {
+      throw new Error(`[World] "${name}" is a core rollback resource and cannot be unregistered.`);
     }
     this.snapshotResourceNames.delete(name);
   }
@@ -961,6 +994,17 @@ function assertResourceShape(name: string, value: unknown): void {
         (value.source !== undefined && typeof value.source !== "string")
       ) {
         throw new Error(`[World] Resource "GameplayFreeze" does not match the expected shape { remaining?: number, source?: string }.`);
+      }
+      break;
+    case "TimeScale":
+      if (
+        !isRecord(value) ||
+        typeof value.scale !== "number" ||
+        !Number.isFinite(value.scale) ||
+        (value.remainingDuration !== undefined &&
+          (typeof value.remainingDuration !== "number" || !Number.isFinite(value.remainingDuration)))
+      ) {
+        throw new Error(`[World] Resource "TimeScale" does not match the expected shape { scale: number, remainingDuration?: number }.`);
       }
       break;
     case "JuiceHitStopPolicy":

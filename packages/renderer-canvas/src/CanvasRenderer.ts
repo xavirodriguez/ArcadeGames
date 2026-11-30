@@ -71,6 +71,7 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
   private entriesBuffer: RenderQueueEntry[] = [];
   public readonly type = "canvas";
   private readonly backgroundEffects: Map<string, EffectDrawer<CanvasRenderingContext2D, TRegistry>> = new Map();
+  private readonly worldEffects: Map<string, EffectDrawer<CanvasRenderingContext2D, TRegistry>> = new Map();
   private readonly foregroundEffects: Map<string, EffectDrawer<CanvasRenderingContext2D, TRegistry>> = new Map();
   private readonly postProcessEffects: Map<string, EffectDrawer<CanvasRenderingContext2D, TRegistry>> = new Map();
   private readonly frameTimeMeter = new FrameTimeMeter(300);
@@ -171,6 +172,15 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
 
   public registerBackgroundEffect(name: string, drawer: EffectDrawer<CanvasRenderingContext2D, TRegistry>): void {
     this.backgroundEffects.set(name, drawer);
+  }
+
+  /**
+   * World-space pass: drawn after the camera transform (position, zoom, VisualOffset)
+   * and before entities. Drawers receive world coordinates. Use for world-anchored
+   * geometry (walkable floors, ground decals) that must align with entity positions.
+   */
+  public registerWorldEffect(name: string, drawer: EffectDrawer<CanvasRenderingContext2D, TRegistry>): void {
+    this.worldEffects.set(name, drawer);
   }
 
   public registerForegroundEffect(name: string, drawer: EffectDrawer<CanvasRenderingContext2D, TRegistry>): void {
@@ -358,6 +368,12 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
       if (camVoX !== 0 || camVoY !== 0) {
         ctx.translate(-camVoX, -camVoY);
       }
+    }
+
+    // World-space effects share the exact camera transform applied to entities
+    // and draw beneath them (walkable floors, ground decals).
+    for (const drawer of this.worldEffects.values()) {
+      drawer.draw(ctx, world);
     }
 
     let lastColor = "";

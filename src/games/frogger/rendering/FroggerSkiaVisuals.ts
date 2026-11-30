@@ -711,7 +711,7 @@ export const froggerBackgroundSkiaEffect: EffectDrawer<SkCanvas, FroggerComponen
     waterGlintPaint.setColor(Skia.Color(palette.waterGlint));
     waterGlintPaint.setStrokeWidth(1);
 
-    const flowOffset = (world.tick * 0.35) % 96;
+    const flowOffset = (world.presentationTick * 0.35) % 96;
     for (let lane = 0; lane < rows.riverRows; lane += 1) {
       const lineY = riverY + lane * grid + grid * 0.34 + (lane % 2) * 5;
       const laneOffset = lane % 2 === 0 ? flowOffset : (flowOffset + 48) % 96;

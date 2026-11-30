@@ -1,12 +1,15 @@
 /**
- * Push-scroll camera for Hit&Run side-scrolling levels.
+ * Push-scroll camera for Hit&Run side-scrolling (run-and-gun) levels.
  *
  * Problems this fixes:
  * 1) GameConfig often has worldWidth === viewportWidth after init overwrite → camera clamped to 0.
- * 2) Default Camera2DSystem always centers the player; run-and-gun wants a right deadzone (~65%).
+ * 2) Run-and-gun wants a right deadzone (~65%) instead of player centering.
  *
- * Strategy: take ownership of the main Camera2D (clear followEntity so Camera2DSystem
- * only eases toward our targetX/targetY), then drive target with push-scroll math.
+ * Camera ownership in the current Hit & Run setup: Camera2DSystem is NOT
+ * registered. This system drives the main Camera2D x/y directly (smoothed).
+ * Belt-scroll levels are owned by BeltCameraSystem instead: drivePushScroll
+ * early-returns whenever a BeltMovement entity or BeltCameraState exists, and
+ * the camera Y stays fixed in belt mode.
  */
 import {
   System,
@@ -91,7 +94,7 @@ export class HitRunCameraScrollSystem extends System<CoreComponentRegistry> {
     });
   }
 
-  /** Stop Camera2DSystem from recentering; we drive targetX/Y. */
+  /** Defensive: clear any follow target; this system drives x/y itself. */
   private ownMainCamera(world: World<CoreComponentRegistry>): void {
     if (this.owned) return;
     const cams = world.query("Camera2D");
@@ -99,7 +102,8 @@ export class HitRunCameraScrollSystem extends System<CoreComponentRegistry> {
       const cam = world.getComponent(cams[i], "Camera2D") as Camera2DComponent | undefined;
       if (!cam?.isMain) continue;
       world.mutateComponent(cams[i], "Camera2D", (c: Camera2DComponent) => {
-        // Keep followEntity undefined so Camera2DSystem uses targetX/targetY branch
+        // No Camera2DSystem runs in Hit & Run today; clearing followEntity keeps
+        // the contract explicit if a generic follow system is ever registered.
         c.followEntity = undefined;
       });
       this.owned = true;
@@ -195,6 +199,8 @@ export function registerHitRunCameraScroll(
 ): void {
   world.addSystem(new HitRunCameraScrollSystem(), {
     phase: SystemPhase.Presentation,
-    priority: 5 // after default Camera2DSystem (0)
+    // Schedule sorts by DESCENDING priority: 5 runs before 0. Camera2DSystem is
+    // not registered in Hit & Run; this system owns the camera in run-and-gun mode.
+    priority: 5
   });
 }

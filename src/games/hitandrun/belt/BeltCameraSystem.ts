@@ -203,6 +203,11 @@ export class BeltCameraSystem extends System<CoreComponentRegistry> {
         c.followEntity = undefined;
         c.x = state.cameraX;
         c.targetX = state.cameraX;
+        // Explicit vertical policy: belt mode is a fixed-depth band, the camera
+        // never scrolls on Y. Owning both axes prevents a generic follow system
+        // from interpreting an untouched y/targetY as permission to intervene.
+        c.y = 0;
+        c.targetY = 0;
       });
       break;
     }

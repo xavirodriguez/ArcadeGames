@@ -1,4 +1,9 @@
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import {
+  World,
+  CoreComponentRegistry,
+  PhysicsIntegrateSystem,
+  HierarchySystem
+} from "@tiny-aster/core";
 import { BeltMovementSystem } from "../BeltMovementSystem";
 import {
   createBeltInputComponent,
@@ -120,5 +125,93 @@ describe("BeltMovementSystem depth axis", () => {
     const vel = world.getComponent(entity, "Velocity") as { vy: number };
     expect(vel.vy).toBeGreaterThan(100);
     expect(vel.vy).toBeLessThanOrEqual(200 + 1e-3);
+  });
+});
+
+/**
+ * Regression: the clamp runs BEFORE PhysicsIntegrateSystem (priority 10 vs -10,
+ * descending order). Outward velocity at the boundary used to push the entity
+ * outside the band for one tick, and a clamp with zero remaining velocity never
+ * marked the transform dirty, leaving worldY stale for the renderer.
+ */
+describe("BeltMovementSystem clamp + integration + hierarchy consistency", () => {
+  function setupAt(y: number, vy: number) {
+    const world = new World<CoreComponentRegistry>();
+    world.setResource(BELT_MOVEMENT_CONFIG_RESOURCE, {
+      ...DEFAULT_BELT_MOVEMENT_CONFIG,
+      depthMin: 280,
+      depthMax: 520
+    });
+
+    const entity = world.createEntity();
+    world.addComponent(entity, {
+      type: "Transform",
+      x: 120,
+      y,
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      worldX: 120,
+      worldY: y,
+      worldRotation: 0,
+      worldScaleX: 1,
+      worldScaleY: 1,
+      dirty: false
+    });
+    world.addComponent(entity, { type: "Velocity", vx: 0, vy, angularVelocity: 0 });
+    world.addComponent(entity, createBeltInputComponent());
+    world.addComponent(entity, createBeltMovementComponent());
+
+    return { world, entity };
+  }
+
+  function runFullTick(world: World<CoreComponentRegistry>) {
+    const dt = 1 / 60;
+    new BeltMovementSystem().update(world, dt);
+    new PhysicsIntegrateSystem().update(world, dt);
+    new HierarchySystem().update(world, dt);
+  }
+
+  it("outward velocity at depthMax cannot overshoot the band during integration", () => {
+    const { world, entity } = setupAt(520, 150);
+
+    runFullTick(world);
+
+    const t = world.getComponent(entity, "Transform")!;
+    const vel = world.getComponent(entity, "Velocity")!;
+    expect(t.y).toBe(520);
+    expect(t.worldY).toBe(520);
+    expect(vel.vy).toBe(0);
+  });
+
+  it("outward velocity at depthMin cannot overshoot the band during integration", () => {
+    const { world, entity } = setupAt(280, -150);
+
+    runFullTick(world);
+
+    const t = world.getComponent(entity, "Transform")!;
+    expect(t.y).toBe(280);
+    expect(t.worldY).toBe(280);
+  });
+
+  it("clamp with zero velocity marks dirty so worldY syncs in the same tick", () => {
+    const { world, entity } = setupAt(600, 0);
+
+    runFullTick(world);
+
+    const t = world.getComponent(entity, "Transform")!;
+    expect(t.y).toBe(520);
+    expect(t.worldY).toBe(520);
+    expect(t.dirty).toBe(false);
+  });
+
+  it("clamp at the lower bound syncs worldY without integration", () => {
+    const { world, entity } = setupAt(100, 0);
+
+    runFullTick(world);
+
+    const t = world.getComponent(entity, "Transform")!;
+    expect(t.y).toBe(280);
+    expect(t.worldY).toBe(280);
   });
 });

@@ -218,7 +218,7 @@ export const drawFlappyBird: ShapeDrawer<CanvasRenderingContext2D, FlappyBirdCom
     }
 
     if (isAlive) {
-      const { flameLength, flameWidth } = computeFlappyThrusterFlame(size, vy, world.tick);
+      const { flameLength, flameWidth } = computeFlappyThrusterFlame(size, vy, world.presentationTick);
 
       const flameGrad = getCachedCanvasGradient(ctx, `flame_${size}`, () => {
         const g = ctx.createLinearGradient(-size * 0.55, 0, -size * 2.2, 0);
@@ -297,7 +297,7 @@ export const drawFlappyBird: ShapeDrawer<CanvasRenderingContext2D, FlappyBirdCom
     ctx.fill();
 
     if (render.dangerPulseIntensity && render.dangerPulseIntensity > 0) {
-      const pulse = 0.5 + 0.5 * Math.sin(world.tick * 0.4);
+      const pulse = 0.5 + 0.5 * Math.sin(world.presentationTick * 0.4);
       const alpha = render.dangerPulseIntensity * pulse;
       const alphaQuant = Math.round(alpha * 10) / 10;
       const pulseKey = `flappy_danger_pulse_${size}_${alphaQuant}`;
@@ -494,7 +494,7 @@ export const drawFlappyPipe: ShapeDrawer<CanvasRenderingContext2D, FlappyBirdCom
 
     if (pipe.movementType === "laser_gate" && isTopPipe) {
       const laserActive = pipe.laserActive ?? true;
-      const laserPulse = 0.5 + 0.5 * Math.sin(world.tick * 0.3);
+      const laserPulse = 0.5 + 0.5 * Math.sin(world.presentationTick * 0.3);
       ctx.save();
       if (laserActive) {
         ctx.strokeStyle = hexToRgba(colors.cyan, 0.7 + 0.3 * laserPulse);
@@ -541,7 +541,7 @@ export const drawFlappyGround: ShapeDrawer<CanvasRenderingContext2D, FlappyBirdC
     ctx.fillRect(-width / 2, -height / 2, width, height);
 
     const hazardHeight = 8;
-    const hazardFlicker = calculateGroundHazardFlicker(world.tick);
+    const hazardFlicker = calculateGroundHazardFlicker(world.presentationTick);
 
     ctx.save();
     ctx.beginPath();
@@ -555,7 +555,7 @@ export const drawFlappyGround: ShapeDrawer<CanvasRenderingContext2D, FlappyBirdC
     ctx.fillStyle = colors.surface;
     ctx.globalAlpha = hazardFlicker;
     const stripeWidth = 12;
-    const stripeOffset = (world.tick * 3) % (stripeWidth * 2);
+    const stripeOffset = (world.presentationTick * 3) % (stripeWidth * 2);
 
     for (let sx = -width / 2 - stripeWidth * 2; sx < width / 2 + stripeWidth * 2; sx += stripeWidth * 2) {
       ctx.beginPath();
@@ -719,7 +719,7 @@ export const scrollingBackgroundEffect: EffectDrawer<CanvasRenderingContext2D, F
 
     for (let n = 0; n < nebulae.length; n++) {
       const neb = nebulae[n];
-      const { nx, ny } = computeFlappyNebulaPos(neb, world.tick, width, height, n);
+      const { nx, ny } = computeFlappyNebulaPos(neb, world.presentationTick, width, height, n);
       const nebGrad = getCachedCanvasGradient(ctx, `neb_${n}_${Math.round(nx)}_${Math.round(ny)}_${width}_${height}_${scenarioTheme.megaIndex}`, () => {
         const g = ctx.createRadialGradient(nx, ny, 10, nx, ny, neb.radius);
         g.addColorStop(0, neb.colorHex);
@@ -739,7 +739,7 @@ export const scrollingBackgroundEffect: EffectDrawer<CanvasRenderingContext2D, F
     const warpState = resolveBackgroundWarpState(world, width, height);
     const { warpFactor, showWarpLines, intensity, cx, cy, lineCount, maxR } = warpState;
 
-    const tick = world.tick;
+    const tick = world.presentationTick;
     for (let i = 0; i < staticStars.length; i++) {
       const star = staticStars[i];
       const speed = star.layer === 2 ? 0.08 : star.layer === 0 ? 0.2 : 0.8 * warpFactor;

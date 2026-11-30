@@ -98,7 +98,7 @@ export interface BaseGameConfig<
   /** Optional custom input system instance implementing `IInputSystem<TInput>`. Defaults to `NullInputSystem`. */
   inputSystem?: IInputSystem<TInput>;
   /** Factory callback to construct a custom `SceneManager` instance. */
-  sceneManagerFactory?: (world: World<TComponents, TEvents, TBlueprints>, eventBus: EventBus<TEvents>) => SceneManager<TComponents>;
+  sceneManagerFactory?: (world: World<TComponents, TEvents, TBlueprints>, eventBus: EventBus<TEvents>) => SceneManager<TComponents, TEvents>;
   /** Optional `ArcadeKernel` state machine instance. Defaults to a new `ArcadeKernel`. */
   arcadeKernel?: ArcadeKernel;
   /** Disables the automatic loop ticker when true, delegating frame updates to an external driver (such as `GameSession`). */
@@ -275,7 +275,7 @@ export abstract class BaseGame<
   private sessionStartTimeMs: number = Date.now();
 
   /** Scene manager for data-driven scene lifecycle and narrative transitions. */
-  public sceneManager: SceneManager<TComponents>;
+  public sceneManager: SceneManager<TComponents, TEvents>;
   /** Platform-agnostic audio player instance. */
   public audio: IAudioPlayer;
   /** Target HTML canvas element when running in browser environment. */
@@ -334,7 +334,7 @@ export abstract class BaseGame<
     this.unifiedInput = config.inputSystem || new NullInputSystem<TInput>();
     this.sceneManager = config.sceneManagerFactory
       ? config.sceneManagerFactory(this.world, this.eventBus)
-      : new SceneManager<TComponents>(this.world, this.eventBus);
+      : new SceneManager<TComponents, TEvents>(this.world, this.eventBus);
     this.audio = config.audio || new NullAudioPlayer();
     this.isHeadless = config.headless !== undefined ? config.headless : (typeof window === "undefined");
 
@@ -573,11 +573,13 @@ export abstract class BaseGame<
   }
 
   /**
-   * Idempotently pauses game loop execution and sets the `IsPaused` world resource to `true`.
+   * Pauses authoritative simulation and sets `IsPaused` without stopping the loop.
    *
    * @remarks
-   * Prevents duplicate ticker pauses or delta accumulator desynchronization.
-   * Synchronizes `kernel` state to `ArcadeState.PAUSED` if currently in `ArcadeState.PLAYING`.
+   * Fixed updates and Presentation systems continue so UI/animation remains live,
+   * but `World.tick`, gameplay phases and the GameplayFreeze countdown do not
+   * advance. Use `stop()` to suspend all update and render callbacks. For complete
+   * loop suspension without changing game lifecycle, use `getGameLoop().pause()`.
    */
   public pause(): void {
     if (this.isPaused) return;
@@ -592,11 +594,11 @@ export abstract class BaseGame<
   }
 
   /**
-   * Idempotently resumes game loop execution if currently paused and clears the `IsPaused` world resource.
+   * Resumes authoritative simulation after `pause()` and clears `IsPaused`.
    *
    * @remarks
-   * Mitigates extreme delta time spikes upon resuming physical simulation ticks.
-   * Synchronizes `kernel` state to `ArcadeState.PLAYING` if currently in `ArcadeState.PAUSED`.
+   * Normal fixed-tick progression resumes on the next scheduler update; the
+   * GameLoop accumulator policy is unchanged.
    */
   public resume(): void {
     if (!this.isPaused) return;
@@ -663,7 +665,8 @@ export abstract class BaseGame<
   }
 
   /**
-   * Stops game loop ticker execution and sets lifecycle state to `STOPPED`.
+   * Stops the complete game loop and sets lifecycle state to `STOPPED`.
+   * Neither fixed updates nor render callbacks run until `start()` is called.
    */
   public stop(): void {
     if (this.lifecycleState !== GameLifecycleState.RUNNING && this.lifecycleState !== GameLifecycleState.PAUSED) return;
@@ -860,7 +863,7 @@ export abstract class BaseGame<
     this.world.gameplayRandom.lock();
     this.sceneManager = this._config.sceneManagerFactory
       ? this._config.sceneManagerFactory(this.world, this.eventBus)
-      : new SceneManager<TComponents>(this.world, this.eventBus);
+      : new SceneManager<TComponents, TEvents>(this.world, this.eventBus);
     this.registerInternalResources();
     this.registerEventBusListeners();
 

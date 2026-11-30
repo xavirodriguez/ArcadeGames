@@ -8,7 +8,7 @@ import {
   CoreComponentRegistry,
   Entity,
   RunState,
-  TimeScale
+  TimeScaleState
 } from "@tiny-aster/core";
 import { getWeaponDefinition } from "../weapons/HitRunWeaponCatalog";
 import type { EventBus } from "@tiny-aster/core";
@@ -118,13 +118,13 @@ function setTimeScale(
   world: World<CoreComponentRegistry>,
   scale: number
 ): void {
-  const current = world.getResource<TimeScale>("TimeScale");
+  const current = world.getResource<TimeScaleState>("TimeScale");
   if (current && typeof current === "object") {
     current.scale = scale;
     current.remainingDuration = undefined;
     return;
   }
-  world.setResource("TimeScale", new TimeScale(scale));
+  world.setResource("TimeScale", { scale } satisfies TimeScaleState);
 }
 
 export function registerHitRunDeathFlow(

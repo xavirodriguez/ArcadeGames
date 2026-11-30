@@ -143,10 +143,19 @@ export class Schedule<
     }
   }
 
+  /**
+   * Executes one fixed update.
+   *
+   * @returns true when authoritative simulation progressed and World.tick should
+   * advance; false while explicitly paused, gameplay-frozen or TimeScale=0.
+   * Presentation and explicitly unscaled systems still run in either case.
+   */
   public update(
     world: World<TComponents, TEvents, TBlueprints>,
-    deltaTime: number
-  ): void {
+    deltaTime: number,
+    onSimulationTick?: () => void
+  ): boolean {
+    let simulationAdvanced = true;
     world.isUpdating = true;
     if (world.gameplayRandom) {
       world.gameplayRandom.unlock();
@@ -177,6 +186,12 @@ export class Schedule<
         freeze !== undefined &&
         (typeof freeze.remaining !== "number" || freeze.remaining > 0);
       const isFrozen = hasActiveGameplayFreeze || isPausedResource || effectiveTimeScale === 0;
+      simulationAdvanced = !isFrozen;
+      if (simulationAdvanced) {
+        // Advance before phases, preserving the established observable tick
+        // timing for systems while skipping frozen/paused ticks entirely.
+        onSimulationTick?.();
+      }
       if (freeze && typeof freeze.remaining === "number") {
         // Explicit pause suspends the freeze clock; TimeScale=0 is handled separately.
         if (!isPausedResource) {
@@ -247,5 +262,6 @@ export class Schedule<
       }
     }
     world.flush();
+    return simulationAdvanced;
   }
 }

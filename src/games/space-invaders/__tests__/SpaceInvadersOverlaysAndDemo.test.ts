@@ -1,14 +1,14 @@
 import { World, SystemPhase, EventBus } from "@tiny-aster/core";
 import { SpaceInvadersGameStateSystem } from "../systems/SpaceInvadersGameStateSystem";
-import { GameStateComponent, SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
+import { GameStateComponent, SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../types/SpaceInvadersTypes";
 import { AttractModeController } from "@tiny-aster/gameplay-kit";
 
 describe("Space Invaders HUD Overlays & Attract Mode Demo", () => {
-  let world: World<SpaceInvadersComponentRegistry>;
+  let world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>;
   let gameStateSystem: SpaceInvadersGameStateSystem;
 
   beforeEach(() => {
-    world = new World<SpaceInvadersComponentRegistry>();
+    world = new World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>();
     const eventBus = new EventBus();
     world.setResource("EventBus", eventBus);
 

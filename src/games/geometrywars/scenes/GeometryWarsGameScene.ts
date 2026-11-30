@@ -80,12 +80,12 @@ export class GeometryWarsGameScene extends Scene<GeometryWarsComponentRegistry> 
     registerGeometryWarsBlueprints(this.gworld);
 
     // 3. Register systems
-    this.gworld.addSystem(new HitStopSystem() as unknown as System<GeometryWarsComponentRegistry>, { phase: SystemPhase.Simulation, priority: 100 });
+    this.gworld.addSystem(new HitStopSystem(), { phase: SystemPhase.Simulation, priority: 100 });
     this.gworld.addSystem(new GeometryWarsInputSystem(), { phase: SystemPhase.Simulation });
     this.gworld.addSystem(new GeometryWarsAISystem(), { phase: SystemPhase.Simulation });
-    this.gworld.addSystem(new SteeringSystem() as unknown as System<GeometryWarsComponentRegistry>, { phase: SystemPhase.Simulation });
-    this.gworld.addSystem(new SpawnDirectorSystem() as unknown as System<GeometryWarsComponentRegistry>, { phase: SystemPhase.Simulation });
-    this.gworld.addSystem(new ComboSystem() as unknown as System<GeometryWarsComponentRegistry>, { phase: SystemPhase.Simulation });
+    this.gworld.addSystem(new SteeringSystem(), { phase: SystemPhase.Simulation });
+    this.gworld.addSystem(new SpawnDirectorSystem(), { phase: SystemPhase.Simulation });
+    this.gworld.addSystem(new ComboSystem(), { phase: SystemPhase.Simulation });
     this.gworld.addSystem(new KineticAccumulatorSystem(), { phase: SystemPhase.Simulation });
     this.gworld.addSystem(new WeaponSystem(), { phase: SystemPhase.Simulation });
     this.gworld.addSystem(new MovementSystem(), { phase: SystemPhase.Simulation });
@@ -94,12 +94,12 @@ export class GeometryWarsGameScene extends Scene<GeometryWarsComponentRegistry> 
     this.gworld.addSystem(new CombatSystem<GeometryWarsComponentRegistry, GeometryWarsEventRegistry>(), { phase: SystemPhase.Collision });
     this.gworld.addSystem(new GeometryWarsGameStateSystem(), { phase: SystemPhase.GameRules });
     this.gworld.addSystem(new TTLSystem(), { phase: SystemPhase.Simulation });
-    this.gworld.addSystem(new KineticFlowSystem() as unknown as System<GeometryWarsComponentRegistry>, { phase: SystemPhase.Presentation, priority: 50 });
+    this.gworld.addSystem(new KineticFlowSystem(), { phase: SystemPhase.Presentation, priority: 50 });
 
     if (!this.isHeadless) {
-      this.gworld.addSystem(new Camera2DSystem() as unknown as System<GeometryWarsComponentRegistry>, { phase: SystemPhase.Presentation });
-      this.gworld.addSystem(new JuiceSystem() as unknown as System<GeometryWarsComponentRegistry>, { phase: SystemPhase.Presentation });
-      this.gworld.addSystem(new ScreenShakeSystem() as unknown as System<GeometryWarsComponentRegistry>, { phase: SystemPhase.Presentation });
+      this.gworld.addSystem(new Camera2DSystem(), { phase: SystemPhase.Presentation });
+      this.gworld.addSystem(new JuiceSystem(), { phase: SystemPhase.Presentation });
+      this.gworld.addSystem(new ScreenShakeSystem(), { phase: SystemPhase.Presentation });
       this.gworld.addSystem(new RenderUpdateSystem(), { phase: SystemPhase.Presentation });
     }
 

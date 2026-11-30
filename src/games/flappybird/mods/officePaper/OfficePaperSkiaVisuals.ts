@@ -240,7 +240,7 @@ export const scrollingSkiaOfficePaperBackgroundEffect: EffectDrawer<unknown, Fla
     paint.setColor(Skia.Color("rgba(148, 163, 184, 0.08)"));
     paint.setStrokeWidth(1.0);
 
-    const gridOffset = (world.tick * 0.5) % 20;
+    const gridOffset = (world.presentationTick * 0.5) % 20;
 
     for (let gx = -20 + gridOffset; gx < width + 20; gx += 20) {
       skCanvas.drawLine(gx, 0, gx, height, paint);

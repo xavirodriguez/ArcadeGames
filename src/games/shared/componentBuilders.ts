@@ -404,9 +404,9 @@ export function createMainCamera2D(
 export function registerPresentationSystems<TReg extends CoreComponentRegistry = CoreComponentRegistry>(
   world: World<TReg>
 ): void {
-  world.addSystem(new JuiceSystem(), { phase: SystemPhase.Presentation });
-  world.addSystem(new ScreenShakeSystem(), { phase: SystemPhase.Presentation });
-  world.addSystem(new RenderUpdateSystem(), { phase: SystemPhase.Presentation });
+  world.addSystem(new JuiceSystem<TReg>(), { phase: SystemPhase.Presentation });
+  world.addSystem(new ScreenShakeSystem<TReg>(), { phase: SystemPhase.Presentation });
+  world.addSystem(new RenderUpdateSystem<TReg>(), { phase: SystemPhase.Presentation });
 }
 
 /**

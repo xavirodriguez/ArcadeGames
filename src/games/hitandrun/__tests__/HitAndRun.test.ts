@@ -156,12 +156,14 @@ describe("Hit & Run Game Systems", () => {
       const game = new HitAndRunGame({ seed: 12345 });
       const shapesRegistered = new Set<string>();
       const effectsRegistered = new Set<string>();
+      const worldEffectsRegistered = new Set<string>();
 
       const mockRenderer = {
         type: "canvas",
         render: jest.fn(),
         registerShape: (name: string) => { shapesRegistered.add(name); },
-        registerBackgroundEffect: (name: string) => { effectsRegistered.add(name); }
+        registerBackgroundEffect: (name: string) => { effectsRegistered.add(name); },
+        registerWorldEffect: (name: string) => { worldEffectsRegistered.add(name); }
       };
 
       game.initializeRenderer(mockRenderer as import("@tiny-aster/core").Renderer);
@@ -177,6 +179,9 @@ describe("Hit & Run Game Systems", () => {
 
       expect(effectsRegistered.has("hit_run_procedural_backdrop")).toBe(true);
       expect(effectsRegistered.has("hit_run_hud")).toBe(true);
+      // World-anchored geometry goes through the world-effect pass.
+      expect(worldEffectsRegistered.has("hit_run_walkable_floor")).toBe(true);
+      expect(worldEffectsRegistered.has("hit_run_debug_world")).toBe(true);
       game.destroy();
     });
 

@@ -65,7 +65,7 @@ export const drawSkiaPongPaddle: ShapeDrawer<SkCanvas, PongComponentRegistry> = 
     drawNeonShapeSkia(
       canvas,
       paint,
-      world.tick,
+      world.presentationTick,
       color,
       glowAlphaColor,
       (c, p, widthScale, heightScale) => {
@@ -95,7 +95,7 @@ export const drawSkiaPongBackground: EffectDrawer<SkCanvas, PongComponentRegistr
 
     const paint = getPaint();
 
-    drawSkiaBackgroundGrid(canvas, paint, width, height, world.tick, 40, 0.3, "rgba(0, 240, 255, 0.04)");
+    drawSkiaBackgroundGrid(canvas, paint, width, height, world.presentationTick, 40, 0.3, "rgba(0, 240, 255, 0.04)");
 
     canvas.save();
     paint.reset();
@@ -123,7 +123,7 @@ export const drawSkiaPongBackground: EffectDrawer<SkCanvas, PongComponentRegistr
       paint.setStyle(Skia.PaintStyle.Stroke);
       paint.setColor(Skia.Color(colors.cyan));
       paint.setStrokeWidth(4.0);
-      paint.setAlphaf((0.4 + 0.3 * Math.sin(world.tick / 5)) * 0.6);
+      paint.setAlphaf((0.4 + 0.3 * Math.sin(world.presentationTick / 5)) * 0.6);
 
       const shieldPath = Skia.Path.Make();
       const rect = Skia.XYWHRect(-height * 0.8, -height * 0.3, height * 1.6, height * 1.6);
@@ -136,7 +136,7 @@ export const drawSkiaPongBackground: EffectDrawer<SkCanvas, PongComponentRegistr
       canvas.save();
       const neonColor = state.lastScorer === "p1" ? colors.pink : colors.cyan;
 
-      const pulseFactor = 1.0 + 0.1 * Math.sin(world.tick / 4);
+      const pulseFactor = 1.0 + 0.1 * Math.sin(world.presentationTick / 4);
       const gw = 200 * pulseFactor;
       const gh = 60 * pulseFactor;
 

@@ -109,7 +109,7 @@ export const drawPlayerShip: ShapeDrawer<CanvasRenderingContext2D, GeometryWarsC
     ctx.save();
 
     // Invulnerability flashing blinking feedback
-    const invState = resolveInvulnerabilityPulse(player.invulnRemaining, 1.0, { mode: "tick", tick: world.tick, pulseDivisor: 4, dimOpacity: 0.3 });
+    const invState = resolveInvulnerabilityPulse(player.invulnRemaining, 1.0, { mode: "tick", tick: world.presentationTick, pulseDivisor: 4, dimOpacity: 0.3 });
     if (invState.isInvulnerable) {
       ctx.globalAlpha = invState.opacity;
     }

@@ -265,7 +265,7 @@ export const drawSentinel: ShapeDrawer<CanvasRenderingContext2D, CoreComponentRe
     ctx.shadowBlur = 10;
 
     if (isAlert) {
-      const pulse = Math.sin(world.tick * 0.5) * 3;
+      const pulse = Math.sin(world.presentationTick * 0.5) * 3;
       ctx.fillStyle = palette.corruptionAmber;
       ctx.strokeStyle = palette.restorationGold;
       ctx.lineWidth = 1.5;
@@ -280,7 +280,7 @@ export const drawSentinel: ShapeDrawer<CanvasRenderingContext2D, CoreComponentRe
 
       ctx.strokeStyle = palette.corruptionAmber;
       ctx.lineWidth = 1.5;
-      const ringRadius = size * (0.8 + 0.3 * Math.sin(world.tick * 0.3));
+      const ringRadius = size * (0.8 + 0.3 * Math.sin(world.presentationTick * 0.3));
       ctx.beginPath();
       ctx.arc(0, 0, ringRadius, 0, Math.PI * 2);
       ctx.stroke();
@@ -301,7 +301,7 @@ export const drawSentinel: ShapeDrawer<CanvasRenderingContext2D, CoreComponentRe
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = isAlert && Math.floor(world.tick / 4) % 2 === 0 ? palette.restorationWhite : glowColor;
+    ctx.fillStyle = isAlert && Math.floor(world.presentationTick / 4) % 2 === 0 ? palette.restorationWhite : glowColor;
     ctx.beginPath();
     ctx.arc(0, -size * 0.05, size * 0.15, 0, Math.PI * 2);
     ctx.fill();
@@ -422,7 +422,7 @@ export const drawWatcher: ShapeDrawer<CanvasRenderingContext2D, CoreComponentReg
     ctx.arc(0, -size * 0.05, size * 0.18, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = isAlert && Math.floor(world.tick / 3) % 2 === 0 ? palette.restorationWhite : colors.blueLight;
+    ctx.fillStyle = isAlert && Math.floor(world.presentationTick / 3) % 2 === 0 ? palette.restorationWhite : colors.blueLight;
     ctx.beginPath();
     ctx.arc(0, -size * 0.05, size * 0.08, 0, Math.PI * 2);
     ctx.fill();
@@ -453,7 +453,7 @@ export const drawCharger: ShapeDrawer<CanvasRenderingContext2D, CoreComponentReg
       ctx.strokeStyle = palette.restorationGold;
       ctx.lineWidth = 1.5;
 
-      const pulse = (world.tick % 8) * 2;
+      const pulse = (world.presentationTick % 8) * 2;
       ctx.beginPath();
       ctx.moveTo(size * 0.5 + pulse, -size * 0.1);
       ctx.lineTo(size * 0.7 + pulse, 0);
@@ -489,7 +489,7 @@ export const drawCharger: ShapeDrawer<CanvasRenderingContext2D, CoreComponentReg
     ctx.fillRect(size * 0.15, -size * 0.1, size * 0.1, size * 0.3);
 
     if (isStunned) {
-      const elapsed = world.tick * 0.1;
+      const elapsed = world.presentationTick * 0.1;
       ctx.strokeStyle = palette.restorationGold;
       ctx.lineWidth = 1.5;
       drawOrbitingSparkles(elapsed, size, (sx, sy) => {
@@ -694,7 +694,7 @@ export const drawSkiaSentinel: ShapeDrawer<SkCanvas, CoreComponentRegistry> = {
     const { isAlert, isAttack, glowColor } = resolveSentinelVisualState(state, palette);
 
     if (isAlert) {
-      const pulse = Math.sin(world.tick * 0.5) * 3;
+      const pulse = Math.sin(world.presentationTick * 0.5) * 3;
       paint.reset();
       paint.setAntiAlias(true);
       paint.setStyle(Skia.PaintStyle.Fill);
@@ -710,7 +710,7 @@ export const drawSkiaSentinel: ShapeDrawer<SkCanvas, CoreComponentRegistry> = {
       paint.setStyle(Skia.PaintStyle.Stroke);
       paint.setColor(Skia.Color(hexToRgba(colors.orange, 0.6)));
       paint.setStrokeWidth(1.5);
-      const ringRadius = size * (0.8 + 0.3 * Math.sin(world.tick * 0.3));
+      const ringRadius = size * (0.8 + 0.3 * Math.sin(world.presentationTick * 0.3));
       canvas.drawCircle(0, 0, ringRadius, paint);
     } else if (isAttack) {
       paint.reset();
@@ -732,7 +732,7 @@ export const drawSkiaSentinel: ShapeDrawer<SkCanvas, CoreComponentRegistry> = {
     paint.setStrokeWidth(2.0);
     canvas.drawCircle(0, 0, size * 0.45, paint);
 
-    const eyeColor = isAlert && Math.floor(world.tick / 4) % 2 === 0 ? palette.restorationWhite : glowColor;
+    const eyeColor = isAlert && Math.floor(world.presentationTick / 4) % 2 === 0 ? palette.restorationWhite : glowColor;
     paint.setStyle(Skia.PaintStyle.Fill);
     paint.setColor(Skia.Color(eyeColor));
     canvas.drawCircle(0, -size * 0.05, size * 0.15, paint);
@@ -866,7 +866,7 @@ export const drawSkiaWatcher: ShapeDrawer<SkCanvas, CoreComponentRegistry> = {
     paint.setColor(Skia.Color(isAlert || isAttack ? glowColor : hexToRgba(colors.blue, 0.4)));
     canvas.drawCircle(0, -size * 0.05, size * 0.18, paint);
 
-    paint.setColor(Skia.Color(isAlert && Math.floor(world.tick / 3) % 2 === 0 ? palette.restorationWhite : colors.blueLight));
+    paint.setColor(Skia.Color(isAlert && Math.floor(world.presentationTick / 3) % 2 === 0 ? palette.restorationWhite : colors.blueLight));
     canvas.drawCircle(0, -size * 0.05, size * 0.08, paint);
 
     canvas.restore();
@@ -896,7 +896,7 @@ export const drawSkiaCharger: ShapeDrawer<SkCanvas, CoreComponentRegistry> = {
       paint.setColor(Skia.Color(palette.corruptionAmber));
       paint.setStrokeWidth(1.5);
 
-      const pulse = (world.tick % 8) * 2;
+      const pulse = (world.presentationTick % 8) * 2;
       canvas.drawLine(size * 0.5 + pulse, -size * 0.1, size * 0.7 + pulse, 0, paint);
       canvas.drawLine(size * 0.7 + pulse, 0, size * 0.5 + pulse, size * 0.1, paint);
     } else if (isAttack) {
@@ -936,7 +936,7 @@ export const drawSkiaCharger: ShapeDrawer<SkCanvas, CoreComponentRegistry> = {
     canvas.drawRect(Skia.XYWHRect(size * 0.15, -size * 0.1, size * 0.1, size * 0.3), paint);
 
     if (isStunned) {
-      const elapsed = world.tick * 0.1;
+      const elapsed = world.presentationTick * 0.1;
       paint.setStyle(Skia.PaintStyle.Stroke);
       paint.setColor(Skia.Color(palette.restorationGold));
       paint.setStrokeWidth(1.5);

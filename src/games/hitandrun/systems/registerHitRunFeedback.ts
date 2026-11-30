@@ -1,8 +1,7 @@
 import {
   SystemPhase,
   World,
-  CoreComponentRegistry,
-  ScreenShakeSystem
+  CoreComponentRegistry
 } from "@tiny-aster/core";
 import { HitRunFeedbackSystem } from "./HitRunFeedbackSystem";
 import { HitRunCombatDefenseSystem } from "../combat/HitRunCombatDefenseSystem";
@@ -12,7 +11,12 @@ import {
 } from "./HitRunFeedbackTypes";
 
 /**
- * Registers HitRunFeedbackSystem + ScreenShakeSystem + resources.
+ * Registers HitRunFeedbackSystem + combat defense + resources.
+ *
+ * ScreenShakeSystem ownership belongs to registerPresentationSystems (called by
+ * HitAndRunGame). Registering it here too ran two instances per frame: shake
+ * timers decayed twice as fast and the second VisualOffset overwrote the first.
+ * See HitRunScreenShakeRegistration.test.ts.
  */
 export function registerHitRunFeedback(
   world: World<CoreComponentRegistry>,
@@ -28,12 +32,6 @@ export function registerHitRunFeedback(
     priority: 8
   });
   world.addSystem(feedback, { phase: SystemPhase.GameRules, priority: 10 });
-
-  // Presentation: applies VisualOffset on main camera from ScreenShake components.
-  world.addSystem(new ScreenShakeSystem(), {
-    phase: SystemPhase.Presentation,
-    priority: 5
-  });
 
   const bus = world.getEventBus();
   if (bus) {

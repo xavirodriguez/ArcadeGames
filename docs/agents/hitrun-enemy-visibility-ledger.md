@@ -1,6 +1,6 @@
 # Hit & Run — Enemy Visibility Ledger
 
-Updated: 2026-11-29
+Updated: 2026-11-30
 
 ## Incident
 
@@ -91,8 +91,16 @@ updating the baseline:
 
 - Shape drawers draw in LOCAL coordinates around the origin. The backend owns
   world→screen positioning (camera, letterbox, per-entity transform).
+- Orientation (`facing` / mirror) is owned by the backend, which applies the
+  entity `scaleX` before invoking the drawer. Themes must NOT re-apply `facing`:
+  doing so cancels the mirror (`-1 * -1 = +1`) and a left-facing actor is drawn
+  right-facing while gameplay still uses the left-facing transform.
+- Writers of `Transform.scaleX` must set `dirty = true` when the value changes.
+  The renderer reads the cached `worldScaleX`, which `HierarchySystem` only
+  refreshes for dirty transforms; writing `worldScaleX` directly from gameplay
+  code is forbidden.
 - Presentation snapshots may carry world coordinates as metadata (depth,
-  facing), but themes must not translate by them.
+  facing), but themes must not translate or scale by them.
 - A sprite entity that cannot draw its image must become visibly diagnosable
   (placeholder + dev warning), never silently invisible.
 - Pooled entities must own their lifecycle-critical components (Hurtbox) after
@@ -104,6 +112,8 @@ updating the baseline:
 |---|---|---|
 | Renderer+drawer composition (both backends, both themes, draw-space origin) | `src/games/hitandrun/rendering/__tests__/HitRunRenderComposition.test.ts` | hitandrun Jest project |
 | Theme local-space translation contract | `src/games/hitandrun/rendering/theme/__tests__/HitRunPresentationTheme.test.ts` ("draws entities in local space") | hitandrun Jest project |
+| Facing mirrored exactly once (both backends, both themes) | `src/games/hitandrun/rendering/__tests__/HitRunRenderComposition.test.ts` ("facing" suite) | hitandrun Jest project |
+| `scaleX` writers mark `dirty` so `worldScaleX` follows | `src/games/hitandrun/belt/__tests__/BeltFacing.test.ts` | hitandrun Jest project |
 | Same-tick recycling (Hurtbox/Sprite post-flush) | `src/games/hitandrun/__tests__/HitRunEnemyPoolSameTick.test.ts` | hitandrun Jest project |
 | Canvas sprite persistent-failure placeholder + reset + warn throttle | `packages/renderer-canvas/src/__tests__/CanvasSpriteDrawer.test.ts` | renderer-canvas Jest project |
 | Skia sprite persistent-failure placeholder | `src/games/hitandrun/rendering/__tests__/HitRunSpriteFallbackSkia.test.ts` | hitandrun Jest project (renderer-skia has no standalone headless project) |

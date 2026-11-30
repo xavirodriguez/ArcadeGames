@@ -88,7 +88,14 @@ export class BeltMovementSystem extends System<CoreComponentRegistry> {
       belt.facing = vel.vx > 0 ? 1 : -1;
     }
     if (transform.scaleX !== undefined) {
-      transform.scaleX = belt.facing >= 0 ? 1 : -1;
+      const nextScaleX = belt.facing >= 0 ? 1 : -1;
+      // Orientation is rendered from worldScaleX, which HierarchySystem only
+      // refreshes for dirty transforms. Writing scaleX without dirty leaves a
+      // stale mirror and makes the actor face the wrong way.
+      if (transform.scaleX !== nextScaleX) {
+        transform.scaleX = nextScaleX;
+        transform.dirty = true;
+      }
     }
 
     // Depth movement on ground plane (Y axis)

@@ -329,9 +329,10 @@ function renderSamurai(
 
 /**
  * Local-space contract: the renderer backend already positioned the painter at
- * the entity's world origin (camera applied). Only local offsets (elevation,
- * facing, opacity) are applied here; translating by absolute snapshot
- * coordinates doubles the position (HitRunRenderComposition.test.ts guards it).
+ * the entity's world origin (camera applied) and applied the entity's `scaleX`.
+ * Only local offsets (elevation, opacity) are applied here; translating by
+ * absolute snapshot coordinates doubles the position (HitRunRenderComposition)
+ * and re-applying `facing` cancels the backend mirror (HitRunRenderComposition "facing" suite).
  */
 function paintLocalEntityFrame(
   painter: PresentationPainter,
@@ -341,7 +342,6 @@ function paintLocalEntityFrame(
   painter.save();
   try {
     painter.translate(0, -Math.max(0, entity.elevation ?? 0));
-    painter.scale(entity.facing ?? 1, 1);
     painter.setAlpha(entity.opacity);
     renderBody();
   } finally {

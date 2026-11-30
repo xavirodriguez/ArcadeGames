@@ -1,7 +1,17 @@
 import { test, expect } from "@playwright/test";
+import level01 from "../src/games/hitandrun/levels/level-01.json";
 
 interface HitRunE2EDebug {
   getPlayerX: () => number | null;
+  getPlayerDepth: () => number | null;
+  getWalkableDepth: () => { min: number; max: number } | null;
+  getCamera: () => {
+    x: number;
+    y: number;
+    zoom: number;
+    visualOffsetX: number;
+    visualOffsetY: number;
+  } | null;
   getPlayerHealth: () => number | null;
   getAliveEnemyCount: () => number;
   getCombatableEnemyCount: () => number;
@@ -61,6 +71,18 @@ async function waitForHitRunDebug(page: import("@playwright/test").Page): Promis
 
 const readPlayerX = (page: import("@playwright/test").Page) =>
   page.evaluate(() => window.__hitAndRunDebug?.getPlayerX() ?? null);
+const readWalkableDepth = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => window.__hitAndRunDebug?.getWalkableDepth() ?? null);
+/** Reads depth band membership and camera state in one round trip. */
+const readDepthObservation = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => {
+    const debug = window.__hitAndRunDebug;
+    return {
+      playerDepth: debug?.getPlayerDepth() ?? null,
+      band: debug?.getWalkableDepth() ?? null,
+      camera: debug?.getCamera() ?? null
+    };
+  });
 const readPlayerHealth = (page: import("@playwright/test").Page) =>
   page.evaluate(() => window.__hitAndRunDebug?.getPlayerHealth() ?? null);
 const readAliveEnemies = (page: import("@playwright/test").Page) =>
@@ -123,6 +145,48 @@ test.describe("Hit & Run gameplay lifecycle E2E", () => {
 
     expect(pageErrors.map((error) => error.message)).toEqual([]);
     expect(consoleErrors).toEqual([]);
+  });
+
+  test("keeps the actor inside the level-authored walkable depth with the camera fixed on Y", async ({ page }) => {
+    await page.goto("/hitandrun");
+    await waitForHitRunDebug(page);
+
+    await expect
+      .poll(() => readWalkableDepth(page), { timeout: 5000 })
+      .not.toBeNull();
+
+    const expectedBand = level01.walkableDepth;
+    const initial = await readDepthObservation(page);
+    expect(initial.band).toEqual(expectedBand);
+    expect(initial.camera).not.toBeNull();
+    expect(initial.camera?.y).toBe(0);
+    expect(initial.playerDepth).not.toBeNull();
+    expect(initial.playerDepth!).toBeGreaterThanOrEqual(expectedBand.min - 1);
+    expect(initial.playerDepth!).toBeLessThanOrEqual(expectedBand.max + 1);
+
+    await page.keyboard.down("ArrowDown");
+    try {
+      await expect
+        .poll(async () => (await readDepthObservation(page)).playerDepth, { timeout: 3000 })
+        .toBeGreaterThan(initial.playerDepth!);
+    } finally {
+      await page.keyboard.up("ArrowDown");
+    }
+
+    await page.keyboard.down("ArrowUp");
+    try {
+      await expect
+        .poll(async () => (await readDepthObservation(page)).playerDepth, { timeout: 3000 })
+        .toBeLessThan(initial.playerDepth!);
+    } finally {
+      await page.keyboard.up("ArrowUp");
+    }
+
+    const after = await readDepthObservation(page);
+    expect(after.playerDepth!).toBeGreaterThanOrEqual(expectedBand.min - 1);
+    expect(after.playerDepth!).toBeLessThanOrEqual(expectedBand.max + 1);
+    expect(after.camera?.y).toBe(0);
+    expect(after.camera?.visualOffsetY ?? 0).toBeDefined();
   });
 
   test("keeps melee and ranged fire independent through the real input bridge", async ({ page }) => {

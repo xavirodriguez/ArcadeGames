@@ -69,11 +69,15 @@ export class HitRunWeaponSystem extends System<CoreComponentRegistry> {
         dirY = 0;
       }
 
-      // Face the shot direction (horizontal)
+      // Face the shot direction (horizontal). Only the local transform is
+      // authored here; HierarchySystem owns the cached world transform, so
+      // mark it dirty instead of writing worldScaleX directly.
       if (Math.abs(dirX) > 0.01) {
         const face = dirX >= 0 ? 1 : -1;
-        transform.scaleX = face;
-        transform.worldScaleX = face;
+        if (transform.scaleX !== face) {
+          transform.scaleX = face;
+          transform.dirty = true;
+        }
       }
 
       const spawned = fireWeapon({

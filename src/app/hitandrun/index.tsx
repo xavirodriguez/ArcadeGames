@@ -34,6 +34,10 @@ import {
   type WaveScript
 } from "../../games/hitandrun/waves/HitRunWaveTypes";
 import { BELT_CAMERA_STATE_RESOURCE, type BeltCameraState } from "../../games/hitandrun/belt/BeltCameraTypes";
+import {
+  BELT_MOVEMENT_CONFIG_RESOURCE,
+  type BeltMovementConfig
+} from "../../games/hitandrun/belt/BeltMovementTypes";
 import { resolveHitRunAim } from "../../games/hitandrun/input/resolveHitRunAim";
 import { neonTextGlow } from "../../theme/effects";
 
@@ -41,6 +45,15 @@ declare global {
   interface Window {
     __hitAndRunDebug?: {
       getPlayerX: () => number | null;
+      getPlayerDepth: () => number | null;
+      getWalkableDepth: () => { min: number; max: number } | null;
+      getCamera: () => {
+        x: number;
+        y: number;
+        zoom: number;
+        visualOffsetX: number;
+        visualOffsetY: number;
+      } | null;
       getPlayerHealth: () => number | null;
       getAliveEnemyCount: () => number;
       getCombatableEnemyCount: () => number;
@@ -261,6 +274,48 @@ function HitAndRunContent() {
           if (player === undefined) return null;
           const t = w.getComponent(player, "Transform") as { x: number } | undefined;
           return t ? t.x : null;
+        },
+        getPlayerDepth: () => {
+          const w = game.getWorld();
+          const players = w.query("BeltMovement", "Transform");
+          const player = players[0];
+          if (player === undefined) return null;
+          const t = w.getComponent(player, "Transform") as
+            | { y?: number; worldY?: number }
+            | undefined;
+          if (!t) return null;
+          return t.worldY ?? t.y ?? null;
+        },
+        getWalkableDepth: () => {
+          const config = game
+            .getWorld()
+            .getResource<BeltMovementConfig>(BELT_MOVEMENT_CONFIG_RESOURCE);
+          return config ? { min: config.depthMin, max: config.depthMax } : null;
+        },
+        getCamera: () => {
+          const w = game.getWorld();
+          const cameras = w.query("Camera2D");
+          for (let i = 0; i < cameras.length; i++) {
+            const camera = w.getComponent(cameras[i], "Camera2D") as
+              | {
+                  isMain?: boolean;
+                  x: number;
+                  y: number;
+                  zoom?: number;
+                  visualOffsetX?: number;
+                  visualOffsetY?: number;
+                }
+              | undefined;
+            if (!camera?.isMain) continue;
+            return {
+              x: camera.x,
+              y: camera.y,
+              zoom: camera.zoom ?? 1,
+              visualOffsetX: camera.visualOffsetX ?? 0,
+              visualOffsetY: camera.visualOffsetY ?? 0
+            };
+          }
+          return null;
         },
         getPlayerHealth: () => {
           const w = game.getWorld();

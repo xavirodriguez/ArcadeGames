@@ -11,7 +11,13 @@
  * registered drawers and a matrix-tracking mock surface, then assert the
  * final draw-space origin of an enemy spawned through HitRunEnemyPool.
  */
-import { World, buildRenderPlan, type CoreComponentRegistry } from "@tiny-aster/core";
+import {
+  World,
+  buildRenderPlan,
+  type CoreComponentRegistry,
+  type RenderContext,
+  type ShapeDrawer
+} from "@tiny-aster/core";
 import { CanvasRenderer, resetSpriteDrawFailures } from "@tiny-aster/renderer-canvas";
 import { SkiaRenderer } from "@tiny-aster/renderer-skia";
 import { HitRunEnemyPool } from "../../waves/HitRunEnemyPool";
@@ -85,6 +91,8 @@ class MatrixTracker {
   public drawOrigins: Array<{ x: number; y: number }> = [];
   /** Translation component captured specifically at fillRect operations. */
   public fillRectOrigins: Array<{ x: number; y: number }> = [];
+  /** X-scale (matrix `a`) captured at each draw operation, with its origin. */
+  public scaledDrawOrigins: Array<{ a: number; x: number; y: number }> = [];
 
   public save(): void {
     this.stack.push([this.a, this.b, this.c, this.d, this.e, this.f]);
@@ -128,6 +136,7 @@ class MatrixTracker {
 
   public recordDraw(): void {
     this.drawOrigins.push({ x: this.e, y: this.f });
+    this.scaledDrawOrigins.push({ a: this.a, x: this.e, y: this.f });
   }
 
   public recordFillRect(): void {
@@ -138,6 +147,30 @@ class MatrixTracker {
     return this.drawOrigins.some(
       (origin) => Math.abs(origin.x - x) <= tolerance && Math.abs(origin.y - y) <= tolerance
     );
+  }
+
+  /**
+   * Draws at (x, y) with a negative X scale (mirrored once). The ground shadow
+   * never applies facing, so a mirrored actor mirrors BOTH shadow and body;
+   * counting a single draw would let the shadow mask a body double flip.
+   */
+  public mirroredDrawCountAt(x: number, y: number, tolerance = 0.001): number {
+    return this.scaledDrawOrigins.filter(
+      (draw) =>
+        draw.a < -0.5 &&
+        Math.abs(draw.x - x) <= tolerance &&
+        Math.abs(draw.y - y) <= tolerance
+    ).length;
+  }
+
+  /** Draws at (x, y) with a positive X scale (unmirrored, or mirrored twice). */
+  public unmirroredDrawCountAt(x: number, y: number, tolerance = 0.001): number {
+    return this.scaledDrawOrigins.filter(
+      (draw) =>
+        draw.a > 0.5 &&
+        Math.abs(draw.x - x) <= tolerance &&
+        Math.abs(draw.y - y) <= tolerance
+    ).length;
   }
 }
 
@@ -247,6 +280,22 @@ function createSkiaCanvasMock(tracker: MatrixTracker): Record<string, unknown> {
   };
 }
 
+/**
+ * Shared Skia composition harness. The two assertions needed to bridge the
+ * headless mock to `SkCanvas` live here once, so new Skia composition tests do
+ * not grow the per-file typecast count.
+ */
+function renderSkia(
+  world: World<CoreComponentRegistry>,
+  tracker: MatrixTracker,
+  shape: string,
+  drawer: ShapeDrawer<RenderContext, CoreComponentRegistry>
+): void {
+  const renderer = new SkiaRenderer();
+  renderer.registerShape(shape, drawer as never);
+  renderer.render(world, createSkiaCanvasMock(tracker) as never);
+}
+
 describe("Hit & Run renderer + drawer composition (draw-space contract)", () => {
   describe.each(["fantasy", "sumi-e"])("%s theme", (themeId) => {
     it("Canvas: pooled enemy enters the render plan", () => {
@@ -287,10 +336,7 @@ describe("Hit & Run renderer + drawer composition (draw-space contract)", () => 
     it("Skia: enemy body draws at world position minus camera, not at double position", () => {
       const { world } = createWorld(themeId);
       const tracker = new MatrixTracker();
-      const renderer = new SkiaRenderer();
-      renderer.registerShape("popcorn", drawHitRunPopcornSkia as never);
-
-      renderer.render(world, createSkiaCanvasMock(tracker) as never);
+      renderSkia(world, tracker, "popcorn", drawHitRunPopcornSkia);
 
       expect(tracker.hasOriginNear(EXPECTED_ORIGIN.x, EXPECTED_ORIGIN.y)).toBe(true);
       expect(tracker.hasOriginNear(DOUBLED_ORIGIN.x, DOUBLED_ORIGIN.y)).toBe(false);
@@ -303,13 +349,62 @@ describe("Hit & Run renderer + drawer composition (draw-space contract)", () => 
         render.size = 32;
       });
       const tracker = new MatrixTracker();
-      const renderer = new SkiaRenderer();
-      renderer.registerShape("samurai", drawHitRunSamuraiFallbackSkia as never);
-
-      renderer.render(world, createSkiaCanvasMock(tracker) as never);
+      renderSkia(world, tracker, "samurai", drawHitRunSamuraiFallbackSkia);
 
       expect(tracker.hasOriginNear(EXPECTED_ORIGIN.x, EXPECTED_ORIGIN.y)).toBe(true);
       expect(tracker.hasOriginNear(DOUBLED_ORIGIN.x, DOUBLED_ORIGIN.y)).toBe(false);
+    });
+  });
+
+  describe.each(["fantasy", "sumi-e"])("%s theme facing", (themeId) => {
+    function createFacingWorld(scaleX: number): World<CoreComponentRegistry> {
+      const { world, enemy } = createWorld(themeId);
+      // Simulate a HierarchySystem tick that synced the cached world transform,
+      // which is what the renderer actually consumes.
+      world.mutateComponent(enemy, "Transform", (transform) => {
+        transform.scaleX = scaleX;
+        transform.worldScaleX = scaleX;
+        transform.dirty = false;
+      });
+      return world;
+    }
+
+    it("Canvas: left-facing actor is mirrored exactly once", () => {
+      const world = createFacingWorld(-1);
+      const tracker = new MatrixTracker();
+      const renderer = new CanvasRenderer();
+      renderer.registerShape("popcorn", drawHitRunPopcorn);
+
+      renderer.render(world, createCanvasMock(tracker));
+
+      const mirrored = tracker.mirroredDrawCountAt(EXPECTED_ORIGIN.x, EXPECTED_ORIGIN.y);
+      const unmirrored = tracker.unmirroredDrawCountAt(EXPECTED_ORIGIN.x, EXPECTED_ORIGIN.y);
+      expect(mirrored).toBeGreaterThan(unmirrored);
+    });
+
+    it("Canvas: right-facing actor is not mirrored", () => {
+      const world = createFacingWorld(1);
+      const tracker = new MatrixTracker();
+      const renderer = new CanvasRenderer();
+      renderer.registerShape("popcorn", drawHitRunPopcorn);
+
+      renderer.render(world, createCanvasMock(tracker));
+
+      expect(tracker.mirroredDrawCountAt(EXPECTED_ORIGIN.x, EXPECTED_ORIGIN.y)).toBe(0);
+      expect(
+        tracker.unmirroredDrawCountAt(EXPECTED_ORIGIN.x, EXPECTED_ORIGIN.y)
+      ).toBeGreaterThan(0);
+    });
+
+    it("Skia: left-facing actor is mirrored exactly once", () => {
+      const world = createFacingWorld(-1);
+      const tracker = new MatrixTracker();
+
+      renderSkia(world, tracker, "popcorn", drawHitRunPopcornSkia);
+
+      const mirrored = tracker.mirroredDrawCountAt(EXPECTED_ORIGIN.x, EXPECTED_ORIGIN.y);
+      const unmirrored = tracker.unmirroredDrawCountAt(EXPECTED_ORIGIN.x, EXPECTED_ORIGIN.y);
+      expect(mirrored).toBeGreaterThan(unmirrored);
     });
   });
 

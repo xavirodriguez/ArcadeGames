@@ -101,9 +101,10 @@ export function drawGroundShadowEllipse(
 
 /**
  * Local-space contract: the renderer backend already translated to the
- * entity's world position (minus camera); drawing starts at the origin.
- * Translating by absolute snapshot coordinates doubles the position
- * (see docs/agents/hitrun-enemy-visibility-ledger.md).
+ * entity's world position (minus camera) and applied the entity `scaleX`
+ * (orientation). Themes must neither translate by absolute snapshot
+ * coordinates (doubles the position) nor re-apply `facing` (cancels the
+ * backend mirror). See docs/agents/hitrun-enemy-visibility-ledger.md.
  */
 export function drawThemeEntityContext(
   ctx: CanvasRenderingContext2D,
@@ -116,7 +117,6 @@ export function drawThemeEntityContext(
   renderShadow();
   ctx.save();
   ctx.translate(0, -snapshot.elevation);
-  ctx.scale(snapshot.facing, 1);
   renderBody();
   ctx.restore();
   ctx.restore();

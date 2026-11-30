@@ -490,8 +490,20 @@ export class TowerDefenseGame extends BaseGame<
       }
       if (inp && typeof inp === "object" && inp.axes && typeof inp.axes === "object") {
         const axes = inp.axes as Record<string, number>;
-        inputComp.cursorX = axes.cursorX ?? axes.moveX ?? inputComp.cursorX;
-        inputComp.cursorY = axes.cursorY ?? axes.moveY ?? inputComp.cursorY;
+        const axisCursorX = axes.cursorX ?? axes.moveX;
+        const axisCursorY = axes.cursorY ?? axes.moveY;
+        inputComp.cursorX = axisCursorX ?? inputComp.cursorX;
+        inputComp.cursorY = axisCursorY ?? inputComp.cursorY;
+
+        const cursorCol = typeof axes.cursorCol === "number" ? axes.cursorCol : inp.cursorCol;
+        const cursorRow = typeof axes.cursorRow === "number" ? axes.cursorRow : inp.cursorRow;
+        if (typeof cursorCol === "number" && typeof cursorRow === "number") {
+          inputComp.cursorCol = cursorCol;
+          inputComp.cursorRow = cursorRow;
+        } else if (axisCursorX !== undefined || axisCursorY !== undefined) {
+          inputComp.cursorCol = undefined;
+          inputComp.cursorRow = undefined;
+        }
         const actions = inp.actions as readonly CanonicalActionName[] | undefined;
         const has = (a: CanonicalActionName) => hasInputAction(actions, a);
         if (has("build")) inputComp.build = true;
@@ -501,6 +513,14 @@ export class TowerDefenseGame extends BaseGame<
       } else if (inp) {
         if (typeof inp.cursorX === "number") inputComp.cursorX = inp.cursorX;
         if (typeof inp.cursorY === "number") inputComp.cursorY = inp.cursorY;
+        if (typeof inp.cursorCol === "number" && typeof inp.cursorRow === "number") {
+          inputComp.cursorCol = inp.cursorCol;
+          inputComp.cursorRow = inp.cursorRow;
+        } else if (typeof inp.cursorX === "number" || typeof inp.cursorY === "number") {
+          // Older callers send world coordinates only; use BuildSystem's fallback.
+          inputComp.cursorCol = undefined;
+          inputComp.cursorRow = undefined;
+        }
         if (typeof inp.build === "boolean") inputComp.build = inp.build;
         if (typeof inp.sell === "boolean") inputComp.sell = inp.sell;
         if (typeof inp.upgrade === "boolean") inputComp.upgrade = inp.upgrade;

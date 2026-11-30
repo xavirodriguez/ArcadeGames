@@ -36,7 +36,7 @@ import { PlatformerGoalSystem, LevelGoalComponent } from "./systems/PlatformerGo
 import { PlatformerDamageSystem } from "./systems/PlatformerDamageSystem";
 import { PlatformerDashSystem } from "./systems/PlatformerDashSystem";
 import { PlatformerWallJumpSystem } from "./systems/PlatformerWallJumpSystem";
-import { PowerUpSystem, PowerUpRegistry, ArcadeEntityBuilder, registerPlatformerEnemyBlueprints, registerPlatformerEnvironmentBlueprints, mutatePlatformerInputState, registerCommonPlatformerSystems } from "@tiny-aster/gameplay-kit";
+import { PowerUpSystem, PowerUpRegistry, PowerUpComponent, ArcadeEntityBuilder, registerPlatformerEnemyBlueprints, registerPlatformerEnvironmentBlueprints, mutatePlatformerInputState, registerCommonPlatformerSystems } from "@tiny-aster/gameplay-kit";
 import { drawPlatformerPlayer, drawPlatformerGoal, drawPlatformerTilemap } from "./rendering/PlatformerCanvasVisuals";
 import { drawMemoryFragment, drawCheckpointNode, drawSentinel, drawHopper, drawCharger } from "../shared/rendering/PlatformerSharedVisuals";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";
@@ -79,7 +79,11 @@ export interface PlatformerBlueprintMap extends Record<string, BlueprintDefiniti
 
 export const PLATFORMER_CONFIG = DEFAULT_PLATFORMER_CONFIG;
 
-export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, PlatformerInput, CoreComponentRegistry, EventRegistry, PlatformerBlueprintMap, PlatformerConfigType> {
+export interface PlatformerComponentRegistry extends CoreComponentRegistry {
+  PowerUp: PowerUpComponent;
+}
+
+export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, PlatformerInput, PlatformerComponentRegistry, EventRegistry, PlatformerBlueprintMap, PlatformerConfigType> {
   public readonly gameId = "platformer";
   private gameOver = false;
   private levelPlan!: LevelPlan;
@@ -352,7 +356,7 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
     this.world.addSystem(new PlatformerGoalSystem(), { phase: SystemPhase.Simulation });
 
     // Game-specific collision systems
-    this.world.addSystem(new PowerUpSystem() as unknown as System<CoreComponentRegistry>, { phase: SystemPhase.Collision });
+    this.world.addSystem(new PowerUpSystem<PlatformerComponentRegistry>(), { phase: SystemPhase.Collision });
 
     // Game-specific presentation systems
     this.world.addSystem(new AnimationSystem(), { phase: SystemPhase.Presentation });

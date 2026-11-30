@@ -8,7 +8,9 @@ const __DEV__ = typeof process !== "undefined" && process.env?.NODE_ENV !== "pro
  * System that detects player collisions with power-up collectibles and applies associated effects.
  * @public
  */
-export class PowerUpSystem extends System<CoreComponentRegistry & { PowerUp: PowerUpComponent }> {
+type PowerUpComponents = CoreComponentRegistry & { PowerUp: PowerUpComponent };
+
+export class PowerUpSystem<TComponents extends PowerUpComponents = PowerUpComponents> extends System<TComponents> {
   /**
    * Processes player collision events with power-up entities and triggers registered effect callbacks.
    *

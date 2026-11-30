@@ -744,7 +744,13 @@ export class World<
     }
   }
 
-  /** Registers a system into the world schedule. */
+  /**
+   * Registers a system into the world schedule.
+   *
+   * A shared system may declare only its minimum component/event contract. The
+   * receiving World must satisfy that contract; missing requirements are a
+   * compile-time error rather than a caller-side cast.
+   */
   addSystem<
     SComponents extends ComponentRegistry = TComponents,
     SEvents extends EventRegistry = TEvents

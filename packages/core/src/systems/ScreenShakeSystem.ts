@@ -22,14 +22,15 @@ import { CoreComponentRegistry } from "../ecs/CoreComponents";
  *
  * @public
  */
-export class ScreenShakeSystem extends System<CoreComponentRegistry> {
+export class ScreenShakeSystem<TComponents extends CoreComponentRegistry = CoreComponentRegistry> extends System<TComponents> {
   /**
    * Updates screen shake remaining durations and applies calculated camera visual displacement.
    *
    * @param world - Target ECS world containing entities and components.
    * @param deltaTime - Time elapsed in seconds since last frame update.
    */
-  public update(world: World<CoreComponentRegistry>, deltaTime: number): void {
+  public update(genericWorld: World<TComponents>, deltaTime: number): void {
+    const world: World<CoreComponentRegistry> = genericWorld;
     if (world.isReSimulating) return;
 
     const entities = world.query("ScreenShake");

@@ -60,9 +60,12 @@ export type SceneState = typeof SceneState[keyof typeof SceneState];
  * Context payload required to execute a unified scene transition pipeline.
  * @public
  */
-export interface TransitionContext<TComponents extends ComponentRegistry = CoreComponentRegistry> {
+export interface TransitionContext<
+  TComponents extends ComponentRegistry = CoreComponentRegistry,
+  TEvents extends EventRegistry = EventRegistry
+> {
   /** Target scene for the transition operation. */
-  targetScene?: Scene<TComponents>;
+  targetScene?: Scene<TComponents, TEvents>;
   /** Action type of the transition operation. */
   type: "transitionTo" | "push" | "pop" | "replace";
   /** Visual transition configuration options. */
@@ -78,19 +81,22 @@ export interface TransitionContext<TComponents extends ComponentRegistry = CoreC
  *
  * @public
  */
-export class SceneManager<TComponents extends ComponentRegistry = CoreComponentRegistry> {
-  private sceneStack: Scene<TComponents>[] = [];
-  private currentScene: Scene<TComponents> | null = null;
+export class SceneManager<
+  TComponents extends ComponentRegistry = CoreComponentRegistry,
+  TEvents extends EventRegistry = EventRegistry
+> {
+  private sceneStack: Scene<TComponents, TEvents>[] = [];
+  private currentScene: Scene<TComponents, TEvents> | null = null;
   private state: SceneState = SceneState.IDLE;
   private transitionQueue: (() => Promise<void>)[] = [];
   private isProcessingTransition = false;
-  private world: World<TComponents, EventRegistry, BlueprintRegistryMap<TComponents>>;
+  private world: World<TComponents, TEvents, BlueprintRegistryMap<TComponents>>;
   private transitionToken = 0;
   private eventBus?: EventBus<SceneEventRegistry>;
 
   // Transition state tracking properties
-  private _transitionOldScene: Scene<TComponents> | null = null;
-  private _transitionNewScene: Scene<TComponents> | null = null;
+  private _transitionOldScene: Scene<TComponents, TEvents> | null = null;
+  private _transitionNewScene: Scene<TComponents, TEvents> | null = null;
   private _transitionOptions?: TransitionOptions;
   private _activeTransitionEffect: ITransitionEffect | null = null;
   private _transitionElapsed = 0;
@@ -111,15 +117,15 @@ export class SceneManager<TComponents extends ComponentRegistry = CoreComponentR
   /**
    * Optional hook executed whenever a new world context is established for a scene.
    */
-  public onWorldCreated?: (world: World<TComponents, EventRegistry, BlueprintRegistryMap<TComponents>>) => void | Promise<void>;
+  public onWorldCreated?: (world: World<TComponents, TEvents, BlueprintRegistryMap<TComponents>>) => void | Promise<void>;
 
-  constructor(world: World<TComponents, EventRegistry, BlueprintRegistryMap<TComponents>>, eventBus?: EventBus<SceneEventRegistry>) {
+  constructor(world: World<TComponents, TEvents, BlueprintRegistryMap<TComponents>>, eventBus?: EventBus<SceneEventRegistry>) {
     this.world = world;
     this.eventBus = eventBus ?? world.getResource<EventBus<SceneEventRegistry>>("EventBus");
   }
 
   /** Returns the currently active scene. */
-  public getCurrentScene(): Scene<TComponents> | null {
+  public getCurrentScene(): Scene<TComponents, TEvents> | null {
     return this.currentScene;
   }
 
@@ -139,12 +145,12 @@ export class SceneManager<TComponents extends ComponentRegistry = CoreComponentR
   }
 
   /** Returns the outgoing scene during transition. */
-  public getTransitionOldScene(): Scene<TComponents> | null {
+  public getTransitionOldScene(): Scene<TComponents, TEvents> | null {
     return this._transitionOldScene;
   }
 
   /** Returns the incoming scene during transition. */
-  public getTransitionNewScene(): Scene<TComponents> | null {
+  public getTransitionNewScene(): Scene<TComponents, TEvents> | null {
     return this._transitionNewScene;
   }
 
@@ -224,9 +230,9 @@ export class SceneManager<TComponents extends ComponentRegistry = CoreComponentR
     error: unknown,
     timeoutMsg: string,
     actionType: string,
-    scene?: Scene<TComponents>,
-    oldScene?: Scene<TComponents> | null,
-    oldStack?: Scene<TComponents>[],
+    scene?: Scene<TComponents, TEvents>,
+    oldScene?: Scene<TComponents, TEvents> | null,
+    oldStack?: Scene<TComponents, TEvents>[],
     oldState?: SceneState,
     cleanupTransition = false
   ): void {
@@ -291,10 +297,10 @@ export class SceneManager<TComponents extends ComponentRegistry = CoreComponentR
   /**
    * Helper encapsulating initial transition state setup and event emissions.
    */
-  private prepareTransitionState(scene?: Scene<TComponents>): {
+  private prepareTransitionState(scene?: Scene<TComponents, TEvents>): {
     myToken: number;
-    oldScene: Scene<TComponents> | null;
-    oldStack: Scene<TComponents>[];
+    oldScene: Scene<TComponents, TEvents> | null;
+    oldStack: Scene<TComponents, TEvents>[];
     oldState: SceneState;
   } {
     const eventBus = this.eventBus;
@@ -436,8 +442,8 @@ export class SceneManager<TComponents extends ComponentRegistry = CoreComponentR
    * Centralized scene swap helper that executes unloading, loading, and lifecycle hooks.
    */
   private async performSceneSwap(params: {
-    oldScene?: Scene<TComponents>;
-    newScene?: Scene<TComponents>;
+    oldScene?: Scene<TComponents, TEvents>;
+    newScene?: Scene<TComponents, TEvents>;
     token: number;
     skipExit?: boolean;
     skipEnter?: boolean;
@@ -487,7 +493,7 @@ export class SceneManager<TComponents extends ComponentRegistry = CoreComponentR
   /**
    * Transition to a new scene, resetting stack.
    */
-  public async transitionTo(scene: Scene<TComponents>, options?: TransitionOptions): Promise<void> {
+  public async transitionTo(scene: Scene<TComponents, TEvents>, options?: TransitionOptions): Promise<void> {
     return this.executeTransitionPipeline({
       targetScene: scene,
       type: "transitionTo",
@@ -509,7 +515,7 @@ export class SceneManager<TComponents extends ComponentRegistry = CoreComponentR
   /**
    * Pushes a new scene onto the stack, pausing current scene.
    */
-  public async push(scene: Scene<TComponents>, options?: TransitionOptions): Promise<void> {
+  public async push(scene: Scene<TComponents, TEvents>, options?: TransitionOptions): Promise<void> {
     return this.executeTransitionPipeline({
       targetScene: scene,
       type: "push",
@@ -567,7 +573,7 @@ export class SceneManager<TComponents extends ComponentRegistry = CoreComponentR
   /**
    * Replaces current top scene on stack with new scene.
    */
-  public async replace(scene: Scene<TComponents>, options?: TransitionOptions): Promise<void> {
+  public async replace(scene: Scene<TComponents, TEvents>, options?: TransitionOptions): Promise<void> {
     return this.executeTransitionPipeline({
       targetScene: scene,
       type: "replace",
@@ -723,7 +729,7 @@ export class SceneManager<TComponents extends ComponentRegistry = CoreComponentR
    */
   public bindStoryRuntime(
     runtime: StoryRuntime,
-    sceneFactory: (sceneName: string) => Scene<TComponents>
+    sceneFactory: (sceneName: string) => Scene<TComponents, TEvents>
   ): void {
     if (!this.eventBus) return;
 

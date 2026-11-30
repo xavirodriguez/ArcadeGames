@@ -52,7 +52,7 @@ import { KineticFlowSystem } from "../../shared/rendering/KineticFlowSystem";
 /**
  * Main gameplay scene for Space Invaders.
  */
-export class SpaceInvadersGameScene extends Scene<SpaceInvadersComponentRegistry> {
+export class SpaceInvadersGameScene extends Scene<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry> {
   private game: ISpaceInvadersGame;
   private playerBulletPool: PlayerBulletPool;
   private enemyBulletPool: EnemyBulletPool;
@@ -65,9 +65,9 @@ export class SpaceInvadersGameScene extends Scene<SpaceInvadersComponentRegistry
     enemyBulletPool: EnemyBulletPool,
     particlePool: ParticlePool,
     config?: SpaceInvadersConfig,
-    world?: World<SpaceInvadersComponentRegistry>
+    world?: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>
   ) {
-    const targetWorld = world || new World<SpaceInvadersComponentRegistry>();
+    const targetWorld = world || new World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>();
     super(targetWorld);
     this.game = game;
     this.playerBulletPool = playerBulletPool;
@@ -177,7 +177,7 @@ export class SpaceInvadersGameScene extends Scene<SpaceInvadersComponentRegistry
     const inputSys = new SpaceInvadersInputSystem(this.playerBulletPool);
     if (this.game.isMultiplayer) inputSys.setMultiplayerMode(true);
 
-    this.world.addSystem(new HitStopSystem() as any, { phase: SystemPhase.Simulation, priority: 100, group: "simulation" });
+    this.world.addSystem(new HitStopSystem(), { phase: SystemPhase.Simulation, priority: 100, group: "simulation" });
     this.world.addSystem(inputSys, { phase: SystemPhase.Simulation, group: "simulation" });
     this.world.addSystem(new MovementSystem(), { phase: SystemPhase.Simulation, group: "simulation" });
     this.world.addSystem(new BoundarySystem(), { phase: SystemPhase.Simulation, group: "simulation" });
@@ -191,13 +191,13 @@ export class SpaceInvadersGameScene extends Scene<SpaceInvadersComponentRegistry
     this.world.addSystem(new KamikazeSystem(), { phase: SystemPhase.Simulation, group: "simulation" });
     this.world.addSystem(new BossSystem(), { phase: SystemPhase.Simulation, group: "simulation" });
     this.world.addSystem(new ComboSystem(), { phase: SystemPhase.Simulation, group: "simulation" });
-    this.world.addSystem(new LootSystem() as unknown as System<SpaceInvadersComponentRegistry>, { phase: SystemPhase.GameRules, group: "simulation" });
-    this.world.addSystem(new PowerUpSystem() as unknown as System<SpaceInvadersComponentRegistry>, { phase: SystemPhase.Simulation, group: "simulation" });
+    this.world.addSystem(new LootSystem(), { phase: SystemPhase.GameRules, group: "simulation" });
+    this.world.addSystem(new PowerUpSystem(), { phase: SystemPhase.Simulation, group: "simulation" });
     this.world.addSystem(new TTLSystem(), { phase: SystemPhase.Simulation, group: "simulation" });
     this.world.addSystem(new SpaceInvadersGameStateSystem(this.game), { phase: SystemPhase.GameRules, group: "simulation" });
     this.world.addSystem(new DifficultyDirectorSystem(), { phase: SystemPhase.GameRules, group: "simulation" });
     this.world.addSystem(new AchievementSystem(), { phase: SystemPhase.Simulation, group: "simulation" });
-    this.world.addSystem(new KineticFlowSystem() as any, { phase: SystemPhase.Presentation, priority: 50, group: "simulation" });
+    this.world.addSystem(new KineticFlowSystem(), { phase: SystemPhase.Presentation, priority: 50, group: "simulation" });
 
     const mutators = gameInternal._config?.gameOptions?.mutators || gameInternal._config?.gameOptions?.activeMutators || [];
     this.world.addSystem(new MutatorSystem(mutators as unknown as Mutator<SpaceInvadersComponentRegistry>[]), { phase: SystemPhase.Simulation, group: "simulation" });

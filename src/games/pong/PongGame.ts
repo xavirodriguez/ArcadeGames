@@ -233,7 +233,7 @@ export class PongGame extends BaseGame<PongState, PongInput, PongComponentRegist
     this.world.addSystem(new PongVelocityGuardrailSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new TTLSystem(), { phase: SystemPhase.Simulation });
 
-    this.world.addSystem(new HitStopSystem() as never, { phase: SystemPhase.Simulation, priority: 100 });
+    this.world.addSystem(new HitStopSystem(), { phase: SystemPhase.Simulation, priority: 100 });
     this.world.addSystem(new CollisionSystem2D(), { phase: SystemPhase.Collision });
 
     this.world.addSystem(new PongCollisionSystem(this.config), { phase: SystemPhase.GameRules });

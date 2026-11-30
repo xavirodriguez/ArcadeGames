@@ -21,12 +21,12 @@ import { selectShmupEnemyArchetype } from "../EnemyArchetypes";
 import { createMainCamera2D } from "../../shared/componentBuilders";
 import { runWithUnlockedRandomAndMutators } from "../../shared/configHelper";
 
-export class ShmupGameScene extends Scene<ShmupComponentRegistry> {
+export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegistry> {
   constructor(
     private readonly config: ShmupConfig,
     private readonly playerPool: PlayerBulletPool,
     private readonly enemyPool: EnemyBulletPool,
-    world: World<ShmupComponentRegistry>,
+    world: World<ShmupComponentRegistry, ShmupEventRegistry>,
     private readonly gameOptions?: Record<string, unknown>,
     private readonly particlePool: ParticlePool = new ParticlePool()
   ) { super(world); }

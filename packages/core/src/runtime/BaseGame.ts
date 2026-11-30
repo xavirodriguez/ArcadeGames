@@ -98,7 +98,7 @@ export interface BaseGameConfig<
   /** Optional custom input system instance implementing `IInputSystem<TInput>`. Defaults to `NullInputSystem`. */
   inputSystem?: IInputSystem<TInput>;
   /** Factory callback to construct a custom `SceneManager` instance. */
-  sceneManagerFactory?: (world: World<TComponents, TEvents, TBlueprints>, eventBus: EventBus<TEvents>) => SceneManager<TComponents>;
+  sceneManagerFactory?: (world: World<TComponents, TEvents, TBlueprints>, eventBus: EventBus<TEvents>) => SceneManager<TComponents, TEvents>;
   /** Optional `ArcadeKernel` state machine instance. Defaults to a new `ArcadeKernel`. */
   arcadeKernel?: ArcadeKernel;
   /** Disables the automatic loop ticker when true, delegating frame updates to an external driver (such as `GameSession`). */
@@ -275,7 +275,7 @@ export abstract class BaseGame<
   private sessionStartTimeMs: number = Date.now();
 
   /** Scene manager for data-driven scene lifecycle and narrative transitions. */
-  public sceneManager: SceneManager<TComponents>;
+  public sceneManager: SceneManager<TComponents, TEvents>;
   /** Platform-agnostic audio player instance. */
   public audio: IAudioPlayer;
   /** Target HTML canvas element when running in browser environment. */
@@ -334,7 +334,7 @@ export abstract class BaseGame<
     this.unifiedInput = config.inputSystem || new NullInputSystem<TInput>();
     this.sceneManager = config.sceneManagerFactory
       ? config.sceneManagerFactory(this.world, this.eventBus)
-      : new SceneManager<TComponents>(this.world, this.eventBus);
+      : new SceneManager<TComponents, TEvents>(this.world, this.eventBus);
     this.audio = config.audio || new NullAudioPlayer();
     this.isHeadless = config.headless !== undefined ? config.headless : (typeof window === "undefined");
 
@@ -860,7 +860,7 @@ export abstract class BaseGame<
     this.world.gameplayRandom.lock();
     this.sceneManager = this._config.sceneManagerFactory
       ? this._config.sceneManagerFactory(this.world, this.eventBus)
-      : new SceneManager<TComponents>(this.world, this.eventBus);
+      : new SceneManager<TComponents, TEvents>(this.world, this.eventBus);
     this.registerInternalResources();
     this.registerEventBusListeners();
 

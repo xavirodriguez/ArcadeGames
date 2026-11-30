@@ -14,9 +14,10 @@ import { CoreComponentRegistry } from "../ecs/CoreComponents";
  * to avoid visual glitches in transient states.
  * @public
  */
-export class RenderUpdateSystem extends System<CoreComponentRegistry> {
+export class RenderUpdateSystem<TComponents extends CoreComponentRegistry = CoreComponentRegistry> extends System<TComponents> {
   /** Updates procedural rotation and hit-flash timers for render components prior to presentation. */
-  public update(world: World<CoreComponentRegistry>, deltaTime: number): void {
+  public update(genericWorld: World<TComponents>, deltaTime: number): void {
+    const world: World<CoreComponentRegistry> = genericWorld;
     if (world.isReSimulating) return;
 
     // Update procedural rotation for Render component

@@ -284,7 +284,7 @@ export class ArkanoidGame extends BaseGame<ArkanoidStateComponent, ArkanoidInput
     this.world.addSystem(new BrickRulesSystem(), { phase: SystemPhase.GameRules });
     this.world.addSystem(new ComboSystem(), { phase: SystemPhase.GameRules });
 
-    this.world.addSystem(new HitStopSystem() as System<ArkanoidComponentRegistry, ArkanoidEventRegistry>, { phase: SystemPhase.Simulation, priority: 100 });
+    this.world.addSystem(new HitStopSystem(), { phase: SystemPhase.Simulation, priority: 100 });
     registerPresentationSystems(this.world);
   }
 

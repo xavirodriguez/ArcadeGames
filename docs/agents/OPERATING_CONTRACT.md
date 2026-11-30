@@ -54,6 +54,23 @@ Run targeted tests while iterating, then run the relevant full checks before dec
 | `pnpm run test:games:ci` | Game unit and regression suites |
 | `pnpm run sprites:validate` | Sprite catalog paths and metadata |
 | `pnpm run sprites:build -- --check` | Generated sprite artifacts are up to date |
+| `pnpm run check:ci-ownership` | Regression tests for CI/Sentinel validation ownership, so duplicate PR work is not reintroduced. |
+
+### CI validation ownership
+
+| Validation | Pull request owner | Scheduled/manual Sentinel |
+| --- | --- | --- |
+| Sprite artifacts, catalog/metadata validation and root-owned sprite lint | `sprites:ci` (without Jest) | Same artifact and lint checks when CI runs |
+| Jest tests under `src/games/**` | `test:games:ci` | Full game regression remains in CI |
+| Core, Gameplay Kit and other workspace package tests | `turbo run test` | Sentinel also runs the complete Core Jest suite |
+| Workspace builds, including Core and Network | `turbo run build` | Sentinel also builds Core and Network |
+| Core/network boundaries, ratchets, duplication and StoryGraph lint | `check:agent-guardrails` | Sentinel repeats these checks |
+| Determinism scope and structural-mutation AST rules | ECS Sentinel | ECS Sentinel |
+| Runtime Core structural-mutation guard tests | Core Jest suite in CI | Sentinel repeats the Core Jest suite |
+
+`sprites:ci` must not run Jest tests already owned by the Core or game suites. It retains generated-artifact checks, sprite catalog validation and ESLint for root-owned source files that are outside workspace-package lint jobs. The Core-owned lint paths remain the responsibility of the Core workspace package.
+
+ECS Sentinel skips the complete Core Jest suite and Core/Network build on pull requests because CI already owns both. Its AST determinism linter and structural-mutation rules remain active on every PR. Scheduled and manual runs retain the full Sentinel validations, including the Core tests and Core/Network build.
 
 GitHub Actions must run repository guardrails, tests, and typechecks on pull requests. If the local environment prevents a command from running, report the exact command and reason. Never describe an unexecuted check as passing. Do not suppress a failing test or narrow coverage solely to obtain a green run.
 

@@ -535,9 +535,9 @@
   },
   "server/src/BaseRoom.ts": {
     "anyCount": 0,
-    "unknownCount": 3,
+    "unknownCount": 2,
     "neverCount": 0,
-    "total": 3
+    "total": 2
   },
   "server/src/SpaceInvadersRoom.ts": {
     "anyCount": 2,
@@ -1766,8 +1766,8 @@
   "src/games/vertical-shmup/rendering/ShmupRenderer.ts": {
     "anyCount": 0,
     "unknownCount": 0,
-    "neverCount": 13,
-    "total": 13
+    "neverCount": 12,
+    "total": 12
   },
   "src/games/vertical-shmup/rendering/SumiESkiaEntities.ts": {
     "anyCount": 0,

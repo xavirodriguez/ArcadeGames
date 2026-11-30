@@ -1,4 +1,4 @@
-import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, ShapeType, ColliderComponent, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry } from "@tiny-aster/core";
+import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, ShapeType, ColliderComponent, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, hasDrawMethod } from "@tiny-aster/core";
 import { CanvasCircleDrawer, CanvasBoxDrawer, CanvasPolygonDrawer } from "./CanvasShapeDrawers";
 import { CanvasSpriteDrawer } from "./CanvasSpriteDrawer";
 
@@ -74,6 +74,8 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
   private readonly worldEffects: Map<string, EffectDrawer<CanvasRenderingContext2D, TRegistry>> = new Map();
   private readonly foregroundEffects: Map<string, EffectDrawer<CanvasRenderingContext2D, TRegistry>> = new Map();
   private readonly postProcessEffects: Map<string, EffectDrawer<CanvasRenderingContext2D, TRegistry>> = new Map();
+  /** Drawer keys already reported as invalid, so the 60 fps loop logs once. */
+  private readonly warnedDrawerKeys = new Set<string>();
   private readonly frameTimeMeter = new FrameTimeMeter(300);
 
   private lastCanvas: HTMLCanvasElement | null = null;
@@ -166,11 +168,37 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
     }
   }
 
+  /**
+   * Reports an invalid drawer once per key and rejects it at the registration
+   * boundary. A truthy value without `draw()` used to crash every frame in
+   * `renderWorld`; logging here identifies the registrant instead.
+   */
+  private warnInvalidDrawer(kind: string, name: string, drawer: unknown): void {
+    const key = `${kind}:${name}`;
+    if (this.warnedDrawerKeys.has(key)) return;
+    this.warnedDrawerKeys.add(key);
+    console.error(
+      `[CanvasRenderer] Invalid ${kind} drawer "${name}": expected an object with a draw() method.`,
+      drawer
+    );
+    if (typeof console.trace === "function") {
+      console.trace();
+    }
+  }
+
   public registerShape(name: string, drawer: ShapeDrawer<CanvasRenderingContext2D, TRegistry>): void {
+    if (!hasDrawMethod(drawer)) {
+      this.warnInvalidDrawer("shape", name, drawer);
+      return;
+    }
     this.shapeDrawers.set(name, drawer);
   }
 
   public registerBackgroundEffect(name: string, drawer: EffectDrawer<CanvasRenderingContext2D, TRegistry>): void {
+    if (!hasDrawMethod(drawer)) {
+      this.warnInvalidDrawer("background effect", name, drawer);
+      return;
+    }
     this.backgroundEffects.set(name, drawer);
   }
 
@@ -180,15 +208,27 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
    * geometry (walkable floors, ground decals) that must align with entity positions.
    */
   public registerWorldEffect(name: string, drawer: EffectDrawer<CanvasRenderingContext2D, TRegistry>): void {
+    if (!hasDrawMethod(drawer)) {
+      this.warnInvalidDrawer("world effect", name, drawer);
+      return;
+    }
     this.worldEffects.set(name, drawer);
   }
 
   public registerForegroundEffect(name: string, drawer: EffectDrawer<CanvasRenderingContext2D, TRegistry>): void {
+    if (!hasDrawMethod(drawer)) {
+      this.warnInvalidDrawer("foreground effect", name, drawer);
+      return;
+    }
     this.foregroundEffects.set(name, drawer);
   }
 
   /** Screen-space pass after letterbox/camera restores (bloom, CRT, color grade). */
   public registerPostProcessEffect(name: string, drawer: EffectDrawer<CanvasRenderingContext2D, TRegistry>): void {
+    if (!hasDrawMethod(drawer)) {
+      this.warnInvalidDrawer("post-process effect", name, drawer);
+      return;
+    }
     this.postProcessEffects.set(name, drawer);
   }
 
@@ -340,7 +380,11 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
     ctx.rect(0, 0, viewportWidth, viewportHeight);
     ctx.clip();
 
-    for (const drawer of this.backgroundEffects.values()) {
+    for (const [name, drawer] of this.backgroundEffects) {
+      if (!hasDrawMethod(drawer)) {
+        this.warnInvalidDrawer("background effect", name, drawer);
+        continue;
+      }
       drawer.draw(ctx, world);
     }
 
@@ -372,7 +416,11 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
 
     // World-space effects share the exact camera transform applied to entities
     // and draw beneath them (walkable floors, ground decals).
-    for (const drawer of this.worldEffects.values()) {
+    for (const [name, drawer] of this.worldEffects) {
+      if (!hasDrawMethod(drawer)) {
+        this.warnInvalidDrawer("world effect", name, drawer);
+        continue;
+      }
       drawer.draw(ctx, world);
     }
 
@@ -421,15 +469,22 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
       }
 
       const customDrawer = render.shape ? this.shapeDrawers.get(render.shape) : undefined;
-      if (customDrawer) {
+      if (customDrawer && hasDrawMethod(customDrawer)) {
         customDrawer.draw(ctx, world, entity);
       } else {
+        if (customDrawer) {
+          this.warnInvalidDrawer("shape", render.shape ?? "<unknown>", customDrawer);
+        }
         const collider = world.getComponent(entity, colliderType) as ColliderComponent | undefined;
         if (collider && collider.enabled) {
           const shapeTypeStr = ShapeType[collider.shape.type];
           const drawer = this.shapeDrawers.get(shapeTypeStr);
           if (drawer) {
-            drawer.draw(ctx, world, entity);
+            if (hasDrawMethod(drawer)) {
+              drawer.draw(ctx, world, entity);
+            } else {
+              this.warnInvalidDrawer("shape", shapeTypeStr, drawer);
+            }
           }
         } else {
           ctx.beginPath();
@@ -441,7 +496,11 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
       ctx.restore();
     }
 
-    for (const drawer of this.foregroundEffects.values()) {
+    for (const [name, drawer] of this.foregroundEffects) {
+      if (!hasDrawMethod(drawer)) {
+        this.warnInvalidDrawer("foreground effect", name, drawer);
+        continue;
+      }
       drawer.draw(ctx, world);
     }
 
@@ -452,7 +511,11 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
     if (this.postProcessEffects.size > 0) {
       ctx.save();
       ctx.setTransform?.(1, 0, 0, 1, 0, 0);
-      for (const drawer of this.postProcessEffects.values()) {
+      for (const [name, drawer] of this.postProcessEffects) {
+        if (!hasDrawMethod(drawer)) {
+          this.warnInvalidDrawer("post-process effect", name, drawer);
+          continue;
+        }
         drawer.draw(ctx, world);
       }
       ctx.restore();

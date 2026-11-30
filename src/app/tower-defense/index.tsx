@@ -497,22 +497,19 @@ function TowerDefensePlay({
         }
         canvasSlot={
           <View style={styles.canvasContainer} onLayout={handleContainerLayout}>
-            <View
-              style={[
-                styles.canvasTouchArea,
-                { width: canvasLayout.width, height: canvasLayout.height },
-              ]}
+            <TouchableOpacity
+              activeOpacity={1}
+              onPress={Platform.OS === "web" ? handleCanvasPress : undefined}
+              onPointerMove={Platform.OS === "web" ? handleCanvasCoordinate : undefined}
               onTouchStart={Platform.OS === "web" ? undefined : handleTouchStart}
               onTouchMove={Platform.OS === "web" ? undefined : handleTouchMove}
               onTouchEnd={Platform.OS === "web" ? undefined : handleTouchEnd}
               onTouchCancel={Platform.OS === "web" ? undefined : handleTouchCancel}
+              style={[
+                styles.canvasTouchArea,
+                { width: canvasLayout.width, height: canvasLayout.height },
+              ]}
             >
-              <TouchableOpacity
-                activeOpacity={1}
-                onPress={Platform.OS === "web" ? handleCanvasPress : undefined}
-                onPointerMove={Platform.OS === "web" ? handleCanvasCoordinate : undefined}
-                style={{ flex: 1 }}
-              >
               {Platform.OS === "web" ? (
                 <CanvasRenderer
                   world={game.getWorld()}
@@ -534,8 +531,7 @@ function TowerDefensePlay({
                   }
                 />
               )}
-              </TouchableOpacity>
-            </View>
+            </TouchableOpacity>
           </View>
         }
         controlsSlot={

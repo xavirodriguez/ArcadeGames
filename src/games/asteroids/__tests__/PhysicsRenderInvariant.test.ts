@@ -40,7 +40,6 @@ describe("Physics and Render Cross-Invariant Test", () => {
       hasComponent: () => false,
       getResource: () => undefined,
       tick: 0,
-      presentationTick: 0,
       renderRandom: { next: () => 0.5 }
     };
 

@@ -109,10 +109,10 @@ export class BuildSystem extends System<TowerDefenseComponentRegistry, TowerDefe
     // Cursor coordinates drive preview only. Prefer the already-resolved grid
     // cell from the screen's isometric hit-test; keep world-coordinate fallback
     // for legacy callers and top-down integrations.
-    const cursorCol = input.cursorCol;
-    const cursorRow = input.cursorRow;
-    const cursorCell = typeof cursorCol === "number" && typeof cursorRow === "number"
-      ? { col: cursorCol, row: cursorRow }
+    const hasExplicitCursorCell =
+      typeof input.cursorCol === "number" && typeof input.cursorRow === "number";
+    const cursorCell = hasExplicitCursorCell
+      ? { col: input.cursorCol, row: input.cursorRow }
       : worldToCellCoords(input.cursorX, input.cursorY, layout);
     const cursorIsOnGrid = isCellInBounds(tileGrid, cursorCell.col, cursorCell.row);
 

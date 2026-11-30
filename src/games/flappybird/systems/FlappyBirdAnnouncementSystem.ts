@@ -1,10 +1,6 @@
 import { System, THEME_RESOURCE_KEY } from "@tiny-aster/core";
-import type {
-  World,
-  Theme,
-  TransformComponent,
-  TTLComponent
-} from "@tiny-aster/core";
+import type { World, Theme } from "@tiny-aster/core";
+import { createAnnouncementEntity } from "../EntityFactory";
 import { colors } from "../../../theme/colors";
 import type {
   FlappyBirdComponentRegistry,
@@ -101,18 +97,6 @@ export class FlappyBirdAnnouncementSystem extends System<
       timeLeft: 0.9
     };
 
-    const entity = world.isUpdating ? world.reserveEntityId() : world.createEntity();
-    if (world.isUpdating) {
-      const commands = world.getCommandBuffer();
-      commands.createEntity(entity);
-      commands.addComponent(entity, transform);
-      commands.addComponent(entity, render);
-      commands.addComponent(entity, ttl);
-      return;
-    }
-
-    world.addComponent(entity, transform);
-    world.addComponent(entity, render);
-    world.addComponent(entity, ttl);
+    createAnnouncementEntity({ world, transform, render, ttl });
   }
 }

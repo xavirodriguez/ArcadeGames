@@ -12,29 +12,9 @@ permissions:
 
 jobs:
   playwright:
-    name: Playwright E2E (${{ matrix.id }})
+    name: Playwright E2E
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - id: menu-smoke
-            spec: e2e/games.spec.ts
-          - id: game-routes-01
-            spec: e2e/game-routes-01.spec.ts
-          - id: game-routes-02
-            spec: e2e/game-routes-02.spec.ts
-          - id: game-routes-03
-            spec: e2e/game-routes-03.spec.ts
-          - id: frogger-baseline
-            spec: e2e/frogger-baseline.spec.ts
-          - id: hitandrun-gameplay
-            spec: e2e/hitandrun.spec.ts
-          - id: outrun-baseline
-            spec: e2e/outrun-baseline.spec.ts
-          - id: vfx-lab
-            spec: e2e/vfx-lab.spec.ts
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -54,14 +34,14 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install chromium
 
-      - name: Run isolated E2E group
-        run: pnpm exec playwright test "${{ matrix.spec }}"
+      - name: Run E2E suite
+        run: pnpm test:e2e
 
       - name: Upload Playwright diagnostics on failure
         if: ${{ failure() }}
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-diagnostics-${{ matrix.id }}
+          name: playwright-diagnostics
           path: |
             test-results/
             playwright-report/

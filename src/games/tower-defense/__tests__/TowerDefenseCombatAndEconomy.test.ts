@@ -30,7 +30,6 @@ describe("TowerDefense headless - Phase 3 (Combat & Economy)", () => {
     world.mutateComponent(player, "Input", (i) => {
       i.cursorX = cellX;
       i.cursorY = cellY;
-      i.selectCell = true;
       i.build = true;
     });
 
@@ -115,7 +114,6 @@ describe("TowerDefense headless - Phase 3 (Combat & Economy)", () => {
     world.mutateComponent(player, "Input", (i) => {
       i.cursorX = cellX;
       i.cursorY = cellY;
-      i.selectCell = true;
       i.build = true;
     });
 
@@ -171,7 +169,6 @@ describe("TowerDefense headless - Phase 3 (Combat & Economy)", () => {
     world.mutateComponent(player, "Input", (i) => {
       i.cursorX = cellX;
       i.cursorY = cellY;
-      i.selectCell = true;
       i.build = true;
     });
 

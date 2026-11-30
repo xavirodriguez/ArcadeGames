@@ -1,4 +1,3 @@
-import { ShapeType } from "@tiny-aster/core";
 import { FlappyBirdGame } from "../FlappyBirdGame";
 import { createPipe } from "../EntityFactory";
 import { FlappyBirdCollisionSystem } from "../systems/FlappyBirdCollisionSystem";
@@ -212,14 +211,14 @@ describe("Flappy Bird gameplay pass — near-miss glide recharge", () => {
     // not the 15px render radius. The pipe's left edge is x=100, so the
     // actual AABB separation is 100 - (80 + 11.05) = 8.95px.
     const birdCollider = world.getComponent(bird, "Collider");
-    if (birdCollider?.shape.type !== ShapeType.Circle) {
+    if (birdCollider?.shape.type !== "circle") {
       throw new Error("Expected the bird to use a circular collision shape.");
     }
     const birdRadius = birdCollider.shape.radius;
     const pipe = world.query("Pipe", "Transform", "Collider")[0];
     const pipeTransform = world.getComponent(pipe, "Transform");
     const pipeCollider = world.getComponent(pipe, "Collider");
-    if (!pipeTransform || pipeCollider?.shape.type !== ShapeType.Box) {
+    if (!pipeTransform || pipeCollider?.shape.type !== "box") {
       throw new Error("Expected the near-miss pipe to use a box collider.");
     }
     const horizontalSeparation =

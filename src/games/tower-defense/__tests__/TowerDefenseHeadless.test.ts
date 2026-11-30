@@ -73,7 +73,6 @@ describe("TowerDefense headless - Phase 2 (Playable Headless)", () => {
     game.getWorld().mutateComponent(player, "Input", (i) => {
       i.cursorX = cellX;
       i.cursorY = cellY;
-      i.selectCell = true;
       i.build = true;
     });
 

@@ -1,7 +1,8 @@
 import { Room as ColyseusRoom, type Client, CloseCode } from "@colyseus/core";
 import { Schema } from "@colyseus/schema";
 import { z } from "zod";
-import { InputFrame } from "./NetTypes";
+import { InputFrame, MAX_INPUT_ACTIONS, MAX_ACTION_KEY_LENGTH, MAX_AXIS_KEY_LENGTH } from "@tiny-aster/core/network";
+import { InputValidator, InputRingBuffer } from "@tiny-aster/network";
 import { ClientAckTracker, World, ComponentRegistry, EventRegistry } from "@tiny-aster/core";
 import { ReplicationStrategy } from "./replication/ReplicationStrategy";
 
@@ -16,13 +17,12 @@ export const BaseJoinOptionsSchema = z.object({
   name: z.string().max(32).optional()
 });
 
-export const BaseInputFrameSchema = z.object({
-  protocolVersion: z.number().optional(),
-  tick: z.number().int().nonnegative(),
-  timestamp: z.number().optional(),
-  actions: z.array(z.string().max(32)).max(16),
-  axes: z.record(z.string().max(32), z.number())
-});
+/**
+ * InputFrame schema composed from the canonical @tiny-aster/core/network InputFrameSchema,
+ * re-exporting the same length constraints so BaseRoom validation is identical to the
+ * core structural schema without duplicating the zod definitions.
+ */
+export const BaseInputFrameSchema = InputFrame;
 
 /**
  * Core interface representing properties expected on Colyseus room states.
@@ -67,7 +67,9 @@ export abstract class BaseRoom<
   TEvents extends EventRegistry = EventRegistry
 > extends GenericRoom<TState> {
   protected fixedTimeStep = 16.66;
-  protected inputBuffers = new Map<string, InputFrame[]>();
+  protected inputBuffers: Map<string, InputFrame[]> = new Map();
+  protected inputBuffer: InputRingBuffer = new InputRingBuffer(2048);
+  protected clientTickHistory: Map<string, number> = new Map();
   protected clientAcks = new Map<string, number>();
   protected newClients = new Set<string>();
   protected playerEntities = new Map<string, number>();
@@ -149,27 +151,31 @@ export abstract class BaseRoom<
   }
 
   protected handleInputMessage(client: Client, frame: unknown): void {
+    // 1. Structural validation via Zod schema
     const parsedFrame = BaseInputFrameSchema.safeParse(frame);
     if (!parsedFrame.success) {
       console.warn(`[${this.constructor.name}] Malformed input frame from ${client.sessionId}`);
       return;
     }
 
-    const validFrame = parsedFrame.data as unknown as InputFrame;
+    const rawFrame = parsedFrame.data as InputFrame;
     const currentServerTick = this.roomState?.serverTick ?? 0;
 
-    // Bounds check against tick manipulation or negative ticks
-    if (validFrame.tick < Math.max(0, currentServerTick - 120) || validFrame.tick > currentServerTick + 1000) {
+    // 2. Semantic validation via InputValidator (separate from structural Zod validation)
+    if (!InputValidator.validateFrame(rawFrame, currentServerTick, 10)) {
+      console.warn(`[${this.constructor.name}] Semantic validation failed for input from ${client.sessionId}`);
       return;
     }
 
+    // 3. Filter allowed actions
     const filteredActions = this.allowedActions.length > 0
-      ? validFrame.actions.filter(a => this.allowedActions.includes(a))
-      : validFrame.actions;
+      ? rawFrame.actions.filter(a => this.allowedActions.includes(a))
+      : rawFrame.actions;
 
+    // 4. Sanitize axes bounds
     const sanitizedAxes: Record<string, number> = {};
-    if (validFrame.axes) {
-      const axisEntries = Object.entries(validFrame.axes);
+    if (rawFrame.axes) {
+      const axisEntries = Object.entries(rawFrame.axes);
       if (axisEntries.length <= 16) {
         for (const [key, rawVal] of axisEntries) {
           const val = Number(rawVal);
@@ -180,30 +186,53 @@ export abstract class BaseRoom<
       }
     }
 
-    const protocolVer = typeof validFrame.protocolVersion === "number" && !isNaN(validFrame.protocolVersion) && validFrame.protocolVersion > 0
-      ? validFrame.protocolVersion
+    // 5. Construct sanitized frame
+    const protocolVer = typeof rawFrame.protocolVersion === "number" && !isNaN(rawFrame.protocolVersion) && rawFrame.protocolVersion > 0
+      ? rawFrame.protocolVersion
       : 1;
 
     const sanitizedFrame: InputFrame = {
       protocolVersion: protocolVer,
-      tick: validFrame.tick,
-      timestamp: (typeof validFrame.timestamp === "number" && !isNaN(validFrame.timestamp) && validFrame.timestamp > 0)
-        ? validFrame.timestamp
+      tick: rawFrame.tick,
+      timestamp: (typeof rawFrame.timestamp === "number" && !isNaN(rawFrame.timestamp) && rawFrame.timestamp > 0)
+        ? rawFrame.timestamp
         : Date.now(),
       actions: filteredActions,
       axes: sanitizedAxes
     };
 
-    const buffer = this.inputBuffers.get(client.sessionId) || [];
-    if (buffer.some(f => f.tick === sanitizedFrame.tick)) {
-      return;
+    // 6. Store via InputRingBuffer (new canonical storage; capacity 2048)
+    this.inputBuffer.set(sanitizedFrame);
+
+    // 7. Also maintain per-client inputBuffers map for backward compatibility
+    let clientBuffer = this.inputBuffers.get(client.sessionId);
+    if (!clientBuffer) {
+      clientBuffer = [];
+      this.inputBuffers.set(client.sessionId, clientBuffer);
+    }
+    // Dedup: only push if tick is new for this client
+    if (!clientBuffer.some(f => f.tick === sanitizedFrame.tick)) {
+      clientBuffer.push(sanitizedFrame);
+      // Keep buffer bounded (original limit was ~120, ring buffer is 2048)
+      if (clientBuffer.length > 120) {
+        clientBuffer.shift();
+      }
     }
 
-    buffer.push(sanitizedFrame);
-    if (buffer.length > 120) {
-      buffer.shift();
+    // 8. Per-client tick deduplication using ring buffer + history
+    const lastClientTick = this.clientTickHistory.get(client.sessionId) ?? -Infinity;
+    if (rawFrame.tick <= lastClientTick) {
+      return; // Duplicate or out-of-order tick from this client
     }
-    this.inputBuffers.set(client.sessionId, buffer);
+    this.clientTickHistory.set(client.sessionId, rawFrame.tick);
+
+    // 9. Keep client tick history bounded (max 120 entries)
+    if (this.clientTickHistory.size > 120) {
+      const keys = Array.from(this.clientTickHistory.keys());
+      for (let i = 0; i < this.clientTickHistory.size - 120; i++) {
+        this.clientTickHistory.delete(keys[i]);
+      }
+    }
   }
 
   protected handleSyncTickMessage(client: Client, data: SyncTickData): void {
@@ -319,6 +348,7 @@ export abstract class BaseRoom<
     const currentTick = this.roomState?.serverTick;
     if (currentTick === undefined) return;
 
+    // Per-client: keep frames with tick > current server tick
     this.inputBuffers.forEach((buffer, sessionId) => {
       this.inputBuffers.set(sessionId, buffer.filter(f => f.tick > currentTick));
     });
@@ -326,6 +356,7 @@ export abstract class BaseRoom<
 
   onDispose(): void {
     this.playerEntities.clear();
+    this.inputBuffer.clear();
     this.inputBuffers.clear();
     this.clientAcks.clear();
     this.newClients.clear();

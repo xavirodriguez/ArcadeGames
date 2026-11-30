@@ -12,6 +12,10 @@ const RoomOptionsSchema = z.object({
 
 export class SpaceInvadersRoom extends BaseRoom<SpaceInvadersState> {
   maxClients = 4;
+  // BaseRoom defaults to 16.66 (ms). SpaceInvadersGame passes 1/60 seconds to world.update,
+  // so the room must override its fixedTimeStep to match, otherwise the simulation ticks
+  // at 16.66 ms-as-seconds and advances the player position 1000× faster than intended.
+  protected override fixedTimeStep = 1 / 60;
   protected declare world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>;
   protected declare gameSimulation: SpaceInvadersGame;
 

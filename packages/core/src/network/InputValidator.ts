@@ -1,4 +1,5 @@
 import { CompactInputFrame } from "../input/InputFrame";
+import { MAX_INPUT_ACTIONS } from "./NetTypes";
 
 /**
  * Server-side security and sanitization layer for client-submitted simulation inputs.
@@ -10,7 +11,13 @@ import { CompactInputFrame } from "../input/InputFrame";
  */
 export class InputValidator {
   /**
-   * Validates a client input frame against the server's history.
+   * Set of semantically valid action names (populated during room initialization).
+   * Inputs containing actions not in this set are rejected.
+   */
+  public static validActions: Set<string> = new Set();
+
+  /**
+   * Validates a client input frame against the server's history and semantic rules.
    *
    * @param clientFrame - The CompactInputFrame received from the client.
    * @param lastProcessedTick - The tick index of the last processed frame from this client.
@@ -43,6 +50,19 @@ export class InputValidator {
       }
       if (Math.abs(x) > 1.1 || Math.abs(y) > 1.1) {
         return false; // Overflow of analog stick values (standard stick value is between -1.0 and 1.0)
+      }
+    }
+
+    // 4. Semantic validation: reject actions not in the allowed set
+    if (clientFrame.actions) {
+      for (const action of clientFrame.actions) {
+        if (!InputValidator.validActions.has(action)) {
+          return false; // Unknown action name
+        }
+        // Limit action list length to prevent exhaustion attacks
+        if (clientFrame.actions.length > MAX_INPUT_ACTIONS) {
+          return false; // Too many actions
+        }
       }
     }
 

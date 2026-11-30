@@ -1,4 +1,4 @@
-import { CompactInputFrame } from "../input/InputFrame";
+import { InputFrame } from "./NetTypes";
 import { MAX_INPUT_ACTIONS } from "./NetTypes";
 
 /**
@@ -18,38 +18,44 @@ export class InputValidator {
 
   /**
    * Validates a client input frame against the server's history and semantic rules.
+   * This validation is separate from structural Zod schema validation (e.g. BaseInputFrameSchema).
    *
-   * @param clientFrame - The CompactInputFrame received from the client.
+   * @param clientFrame - The InputFrame received from the client (post-Zod structural validation).
    * @param lastProcessedTick - The tick index of the last processed frame from this client.
    * @param maxTickDelta - The maximum allowed distance between ticks to prevent skipping. Defaults to 10.
    * @returns true if the frame is completely valid and secure, false if it should be rejected.
    */
   public static validateFrame(
-    clientFrame: CompactInputFrame,
+    clientFrame: InputFrame,
     lastProcessedTick: number,
     maxTickDelta = 10
   ): boolean {
     // 1. Tick must be strictly progressive
-    if (clientFrame.t <= lastProcessedTick) {
+    if (clientFrame.tick <= lastProcessedTick) {
       return false; // Out-of-order or duplicate tick
     }
 
     // 2. Prevent extreme tick skipping (rate limit check)
-    if (clientFrame.t - lastProcessedTick > maxTickDelta) {
+    if (clientFrame.tick - lastProcessedTick > maxTickDelta) {
       return false; // Extreme leap detected (potential speed hack or connection lag-out)
     }
 
     // 3. Validate analog axes bounds (ensure no overflow or NaN values are injected)
-    if (clientFrame.a) {
-      const [x, y] = clientFrame.a;
-      if (isNaN(x) || isNaN(y)) {
-        return false; // Injection of NaN
-      }
-      if (!isFinite(x) || !isFinite(y)) {
-        return false; // Injection of Infinity
-      }
-      if (Math.abs(x) > 1.1 || Math.abs(y) > 1.1) {
-        return false; // Overflow of analog stick values (standard stick value is between -1.0 and 1.0)
+    if (clientFrame.axes) {
+      const axisEntries = Object.entries(clientFrame.axes);
+      if (axisEntries.length <= 16) {
+        for (const [key, rawVal] of axisEntries) {
+          const val = Number(rawVal);
+          if (isNaN(val)) {
+            return false; // Injection of NaN
+          }
+          if (!isFinite(val)) {
+            return false; // Injection of Infinity
+          }
+          if (Math.abs(val) > 1.1) {
+            return false; // Overflow of analog axis values (standard value is between -1.0 and 1.0)
+          }
+        }
       }
     }
 
@@ -70,19 +76,26 @@ export class InputValidator {
   }
 
   /**
-   * Sanitizes axis coordinates in place to be strictly clamped within standard limits [-1.0, 1.0].
+   * Sanitizes axis coordinates in input frame to be strictly clamped within standard limits [-1.0, 1.0].
+   * @param clientFrame - The InputFrame whose axes will be sanitized.
+   * @returns A new InputFrame with sanitized axes.
    */
-  public static sanitizeFrame(clientFrame: CompactInputFrame): CompactInputFrame {
-    if (clientFrame.a) {
-      const rawX = clientFrame.a[0];
-      const rawY = clientFrame.a[1];
-      const safeX = (typeof rawX === "number" && !isNaN(rawX) && isFinite(rawX)) ? Math.max(-1.0, Math.min(1.0, rawX)) : 0;
-      const safeY = (typeof rawY === "number" && !isNaN(rawY) && isFinite(rawY)) ? Math.max(-1.0, Math.min(1.0, rawY)) : 0;
-      return {
-        ...clientFrame,
-        a: [safeX, safeY]
-      };
+  public static sanitizeFrame(clientFrame: InputFrame): InputFrame {
+    const sanitizedAxes: InputFrame['axes'] = {};
+    if (clientFrame.axes) {
+      const axisEntries = Object.entries(clientFrame.axes);
+      if (axisEntries.length <= 16) {
+        for (const [key, rawVal] of axisEntries) {
+          const val = Number(rawVal);
+          if (!isNaN(val) && isFinite(val)) {
+            sanitizedAxes[key] = Math.max(-1.0, Math.min(1.0, val));
+          }
+        }
+      }
     }
-    return clientFrame;
+    return {
+      ...clientFrame,
+      axes: sanitizedAxes
+    };
   }
 }

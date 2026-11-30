@@ -1,8 +1,10 @@
 import { Room as ColyseusRoom, type Client, CloseCode } from "@colyseus/core";
 import { Schema } from "@colyseus/schema";
 import { z } from "zod";
-import { InputFrame, MAX_INPUT_ACTIONS, MAX_ACTION_KEY_LENGTH, MAX_AXIS_KEY_LENGTH } from "@tiny-aster/core/network";
-import { InputValidator, InputRingBuffer } from "@tiny-aster/network";
+import { InputFrame } from "@tiny-aster/network";
+import { InputValidator } from "@tiny-aster/core";
+import { InputRingBuffer } from "@tiny-aster/network";
+import { MAX_INPUT_ACTIONS, MAX_ACTION_KEY_LENGTH, MAX_AXIS_KEY_LENGTH } from "@tiny-aster/core";
 import { ClientAckTracker, World, ComponentRegistry, EventRegistry } from "@tiny-aster/core";
 import { ReplicationStrategy } from "./replication/ReplicationStrategy";
 
@@ -22,7 +24,13 @@ export const BaseJoinOptionsSchema = z.object({
  * re-exporting the same length constraints so BaseRoom validation is identical to the
  * core structural schema without duplicating the zod definitions.
  */
-export const BaseInputFrameSchema = InputFrame;
+export const BaseInputFrameSchema = z.object({
+  protocolVersion: z.number().optional(),
+  tick: z.number().int().nonnegative(),
+  timestamp: z.number().optional(),
+  actions: z.array(z.string().max(32)).max(16),
+  axes: z.record(z.string().max(32), z.number())
+});
 
 /**
  * Core interface representing properties expected on Colyseus room states.

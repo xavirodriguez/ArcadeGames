@@ -15,6 +15,7 @@ const fixtures: Array<{ id: string; data: AuthoredLevel; signatureTiles: number[
 ];
 const FIXED_SEED = 41873;
 const VALID_TILES = new Set([0, 1, 2, 3, 4, 5, 6, 7]);
+const VALID_SPAWNS = new Set(["goal", "checkpoint_node", "collectible_fragment", "collectible_coin", "enemy_sentinel", "enemy_hopper"]);
 
 describe("Platformer authored campaign levels 02–04", () => {
   it.each(fixtures)("$id validates schema, grammar and authored variants", ({ data }) => {
@@ -49,6 +50,18 @@ describe("Platformer authored campaign levels 02–04", () => {
         longestGap = Math.max(longestGap, gap);
       }
       expect(longestGap).toBeLessThanOrEqual(5);
+      for (const spawn of template.spawnPoints) {
+        expect(VALID_SPAWNS.has(spawn.type)).toBe(true);
+        expect(spawn.x).toBeGreaterThanOrEqual(0);
+        expect(spawn.x).toBeLessThan(template.bounds.width);
+        expect(spawn.y).toBeGreaterThanOrEqual(0);
+        expect(spawn.y).toBeLessThan(template.bounds.height);
+      }
+      for (let x = 0; x < template.bounds.width; x++) {
+        if (template.tileData[11][x] === 4) {
+          expect(template.tileData.slice(0, 11).some((row) => row[x] === 5)).toBe(true);
+        }
+      }
     }
   });
 
@@ -60,6 +73,17 @@ describe("Platformer authored campaign levels 02–04", () => {
         .map((spawn) => spawn.args?.id).filter((id): id is string => typeof id === "string")
     );
     expect(new Set(collectibleIds).size).toBe(collectibleIds.length);
+    const authoredIds = data.templates.flatMap((template) =>
+      template.spawnPoints.map((spawn) => spawn.args?.id).filter((id): id is string => typeof id === "string")
+    );
+    expect(new Set(authoredIds).size).toBe(authoredIds.length);
+    const combatArenas = data.templates.filter((template) =>
+      template.tags.some((tag) => tag.includes("combat-arena"))
+    );
+    for (const arena of combatArenas) {
+      expect(arena.spawnPoints.filter((spawn) => spawn.type === "enemy_sentinel" || spawn.type === "enemy_hopper").length)
+        .toBeGreaterThanOrEqual(2);
+    }
     const elevatedRewards = data.templates.flatMap((template) =>
       template.spawnPoints.filter((spawn) =>
         (spawn.type === "collectible_coin" || spawn.type === "collectible_fragment") &&

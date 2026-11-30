@@ -31,8 +31,10 @@
 
 ## PR-A2 — Samurai Locomotion Quality
 
-**Status:** Implementation submitted for review; CI pending.
+**Status:** Integrated.
 **Branch:** `feat/a2-samurai-locomotion-quality`.
+**PR:** https://github.com/xavirodriguez/ArcadeGames/pull/1231.
+**Merge commit:** `d3411951778b55c6ae7b92c7b15028f2aee4bdf3`.
 **Base:** `master` at `81cdd91fe6ca473774734c32fd2321ccf445d146`.
 **Scope:** Hit & Run Samurai enemy only.
 
@@ -62,7 +64,7 @@
 ### Validation
 
 - Local test execution: not run; changes were authored through GitHub repository operations.
-- Targeted Jest suite and CI: pending GitHub Actions.
+- PR #1231 was merged on 2026-11-30. The available commit status exposes a successful Vercel deployment; no GitHub Actions workflow run or targeted Jest result is available through the repository status endpoint, so test success is not asserted.
 - No snapshots, golden baselines, gameplay movement, hitboxes, Juice or VFX changed.
 
 ### Deferred
@@ -72,4 +74,6 @@
 - C animation composition.
 - D Visual Lab integration.
 
-Do not begin the next unit until A2 is reviewed and integrated.
+### Closure
+
+A2 is integrated. Its implementation and regression coverage are present on `master`; the remaining validation limitation is recorded above. A3 may proceed as a separate unit.

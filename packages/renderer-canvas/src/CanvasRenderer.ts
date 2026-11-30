@@ -389,7 +389,6 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
     }
 
     const colliderType = "Collider" as Extract<keyof TRegistry, string>;
-    const visualOffsetType = "VisualOffset" as Extract<keyof TRegistry, string>;
 
     ctx.save();
 
@@ -444,7 +443,7 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
         ctx.translate(camX, camY);
       }
 
-      const visualOffset = world.getComponent(entity, visualOffsetType) as unknown as { offsetX: number; offsetY: number; scaleX?: number; scaleY?: number } | undefined;
+      const visualOffset = world.getComponent(entity, "VisualOffset");
       const voX = visualOffset?.offsetX ?? 0;
       const voY = visualOffset?.offsetY ?? 0;
       const visualScaleX = (visualOffset?.scaleX ?? 1) * (visualOffset?.juiceScaleX ?? 1);

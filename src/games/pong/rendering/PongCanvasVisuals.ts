@@ -75,7 +75,7 @@ export const drawPongPaddle: ShapeDrawer<CanvasRenderingContext2D, PongComponent
 
     drawNeonShape(
       ctx,
-      world.tick,
+      world.presentationTick,
       color,
       glowAlphaColor,
       (c, widthScale, heightScale) => drawCenteredScaledRoundRectPath(c, w, h, widthScale, heightScale, 4),
@@ -98,7 +98,7 @@ export const drawPongBackground: EffectDrawer<CanvasRenderingContext2D, PongComp
     const width = config.worldWidth;
     const height = config.worldHeight;
 
-    drawProceduralGrid(ctx, width, height, world.tick, 40, 0.3);
+    drawProceduralGrid(ctx, width, height, world.presentationTick, 40, 0.3);
 
     ctx.save();
     ctx.strokeStyle = "rgba(255, 0, 85, 0.3)";
@@ -131,7 +131,7 @@ export const drawPongBackground: EffectDrawer<CanvasRenderingContext2D, PongComp
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      const pulseFactor = 1.0 + 0.1 * Math.sin(world.tick / 4);
+      const pulseFactor = 1.0 + 0.1 * Math.sin(world.presentationTick / 4);
       ctx.font = `bold ${Math.round(48 * pulseFactor)}px monospace`;
 
       ctx.shadowColor = neonColor;
@@ -152,7 +152,7 @@ export const drawPongBackground: EffectDrawer<CanvasRenderingContext2D, PongComp
       ctx.shadowColor = colors.cyan;
       ctx.shadowBlur = 15;
       ctx.lineWidth = 4.0;
-      ctx.globalAlpha = 0.4 + 0.3 * Math.sin(world.tick / 5);
+      ctx.globalAlpha = 0.4 + 0.3 * Math.sin(world.presentationTick / 5);
 
       ctx.beginPath();
       ctx.arc(0, height / 2, height * 0.8, -Math.PI / 3, Math.PI / 3);

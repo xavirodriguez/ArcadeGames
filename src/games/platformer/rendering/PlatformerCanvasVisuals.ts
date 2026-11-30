@@ -12,7 +12,7 @@ export const drawPlatformerPlayer: ShapeDrawer<CanvasRenderingContext2D, CoreCom
     const whiteColor = resolveThemeColorWithFallback(world, "#ffffff", "restorationWhite");
 
     const health = world.getComponent(entity, "Health");
-    const invState = resolveInvulnerabilityPulse(health?.invulnerableRemaining, 1.0, { mode: "tick", tick: world.tick, pulseDivisor: 4, dimOpacity: 0 });
+    const invState = resolveInvulnerabilityPulse(health?.invulnerableRemaining, 1.0, { mode: "tick", tick: world.presentationTick, pulseDivisor: 4, dimOpacity: 0 });
     if (invState.isInvulnerable && invState.opacity === 0) {
       return;
     }
@@ -43,7 +43,7 @@ export const drawPlatformerPlayer: ShapeDrawer<CanvasRenderingContext2D, CoreCom
 };
 
 /**
- * Animated goal flag: gentle undulation driven by world.tick, pulsing glow,
+ * Animated goal flag: gentle undulation driven by world.presentationTick, pulsing glow,
  * and a subtle vertical light beam. Visual-only; no particles, no simulation impact.
  * Colors remain theme-token driven (same resolveThemeColorWithFallback calls as before).
  */
@@ -56,7 +56,7 @@ export const drawPlatformerGoal: ShapeDrawer<CanvasRenderingContext2D, CoreCompo
     const goalColor = resolveThemeColorWithFallback(world, "#fbbf24", "goal", "secondary");
     const whiteColor = resolveThemeColorWithFallback(world, "#ffffff", "restorationWhite");
 
-    const tick = world.tick;
+    const tick = world.presentationTick;
     // Deterministic pulse and wave phase (no Date/performance/Math.random)
     const pulse = 1.0 + 0.14 * Math.sin(tick * 0.07);
     const wavePhase = tick * 0.11;

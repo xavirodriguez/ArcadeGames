@@ -78,7 +78,7 @@ export function resolvePaperSkyVisualContext(world: GalaxianWorld): PaperSkyVisu
   const config = world.getResource<GalaxianConfig>("GameConfig");
   const w = config?.worldWidth ?? 480;
   const h = config?.worldHeight ?? 640;
-  const time = world.tick * (1 / 60);
+  const time = world.presentationTick * (1 / 60);
 
   const isLowQuality = config?.visual.quality === "low";
   const starCount = isLowQuality ? 25 : 55;

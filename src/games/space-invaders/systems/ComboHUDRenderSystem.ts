@@ -37,7 +37,7 @@ export function drawWaveEventBanner(ctx: CanvasRenderingContext2D, world: World<
 
   const event = gameState.activeWaveEvent;
   const category = EVENT_CATEGORY_CONFIG[event.type] || EVENT_CATEGORY_CONFIG.formation;
-  const tick = world.tick;
+  const tick = world.presentationTick;
 
   ctx.save();
 
@@ -414,7 +414,7 @@ export const drawSpaceInvadersComboHUD: ShapeDrawer<CanvasRenderingContext2D, Sp
         ctx.save();
 
         const scale = 1.0 + Math.min(0.5, (combo - 1) * 0.05);
-        const pulseOpacity = 0.7 + 0.3 * Math.sin(world.tick * 0.2);
+        const pulseOpacity = 0.7 + 0.3 * Math.sin(world.presentationTick * 0.2);
 
         ctx.translate(hudX, hudY);
         ctx.scale(scale, scale);

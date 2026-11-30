@@ -573,11 +573,13 @@ export abstract class BaseGame<
   }
 
   /**
-   * Idempotently pauses game loop execution and sets the `IsPaused` world resource to `true`.
+   * Pauses authoritative simulation and sets `IsPaused` without stopping the loop.
    *
    * @remarks
-   * Prevents duplicate ticker pauses or delta accumulator desynchronization.
-   * Synchronizes `kernel` state to `ArcadeState.PAUSED` if currently in `ArcadeState.PLAYING`.
+   * Fixed updates and Presentation systems continue so UI/animation remains live,
+   * but `World.tick`, gameplay phases and the GameplayFreeze countdown do not
+   * advance. Use `stop()` to suspend all update and render callbacks. For complete
+   * loop suspension without changing game lifecycle, use `getGameLoop().pause()`.
    */
   public pause(): void {
     if (this.isPaused) return;
@@ -592,11 +594,11 @@ export abstract class BaseGame<
   }
 
   /**
-   * Idempotently resumes game loop execution if currently paused and clears the `IsPaused` world resource.
+   * Resumes authoritative simulation after `pause()` and clears `IsPaused`.
    *
    * @remarks
-   * Mitigates extreme delta time spikes upon resuming physical simulation ticks.
-   * Synchronizes `kernel` state to `ArcadeState.PLAYING` if currently in `ArcadeState.PAUSED`.
+   * Normal fixed-tick progression resumes on the next scheduler update; the
+   * GameLoop accumulator policy is unchanged.
    */
   public resume(): void {
     if (!this.isPaused) return;
@@ -663,7 +665,8 @@ export abstract class BaseGame<
   }
 
   /**
-   * Stops game loop ticker execution and sets lifecycle state to `STOPPED`.
+   * Stops the complete game loop and sets lifecycle state to `STOPPED`.
+   * Neither fixed updates nor render callbacks run until `start()` is called.
    */
   public stop(): void {
     if (this.lifecycleState !== GameLifecycleState.RUNNING && this.lifecycleState !== GameLifecycleState.PAUSED) return;

@@ -246,7 +246,7 @@ export const drawSkiaFlappyBird: ShapeDrawer<RenderContext, FlappyBirdComponentR
     }
 
     if (isAlive) {
-      const { flameLength, flameWidth } = computeFlappyThrusterFlame(size, vy, world.tick);
+      const { flameLength, flameWidth } = computeFlappyThrusterFlame(size, vy, world.presentationTick);
 
       const flameShader = getCachedSkiaShader(`flame_${size}`, () =>
         Skia.Shader.MakeLinearGradient(
@@ -318,7 +318,7 @@ export const drawSkiaFlappyBird: ShapeDrawer<RenderContext, FlappyBirdComponentR
     skCanvas.drawCircle(size * 0.25, -size * 0.09, size * 0.06, paint);
 
     if (render.dangerPulseIntensity && render.dangerPulseIntensity > 0) {
-      const pulse = 0.5 + 0.5 * Math.sin(world.tick * 0.4);
+      const pulse = 0.5 + 0.5 * Math.sin(world.presentationTick * 0.4);
       const alpha = render.dangerPulseIntensity * pulse;
       const dangerPath = getArrowheadPath(size + 2);
       if (dangerPath) {
@@ -436,7 +436,7 @@ export const drawSkiaFlappyPipe: ShapeDrawer<RenderContext, FlappyBirdComponentR
 
     if (pipe.movementType === "laser_gate" && isTopPipe) {
       const laserActive = pipe.laserActive ?? true;
-      const laserPulse = 0.5 + 0.5 * Math.sin(world.tick * 0.3);
+      const laserPulse = 0.5 + 0.5 * Math.sin(world.presentationTick * 0.3);
       paint.reset();
       paint.setStyle(Skia.PaintStyle.Stroke);
       if (laserActive) {
@@ -483,7 +483,7 @@ export const drawSkiaFlappyGround: ShapeDrawer<RenderContext, FlappyBirdComponen
     if (baseShader) paint.setShader(baseShader);
     skCanvas.drawRect(Skia.XYWHRect(-width / 2, -height / 2, width, height), paint);
 
-    const hazardFlicker = calculateGroundHazardFlicker(world.tick);
+    const hazardFlicker = calculateGroundHazardFlicker(world.presentationTick);
 
     paint.reset();
     paint.setStyle(Skia.PaintStyle.Fill);
@@ -495,7 +495,7 @@ export const drawSkiaFlappyGround: ShapeDrawer<RenderContext, FlappyBirdComponen
     paint.setColor(Skia.Color(colors.surface));
     paint.setAlphaf(hazardFlicker);
     paint.setStrokeWidth(4);
-    const stripeOffset = (world.tick * 3) % 24;
+    const stripeOffset = (world.presentationTick * 3) % 24;
 
     for (let sx = -width / 2 - 24; sx < width / 2 + 24; sx += 20) {
       skCanvas.drawLine(sx + stripeOffset, -height / 2, sx + stripeOffset - 10, -height / 2 + 8, paint);
@@ -644,7 +644,7 @@ export const scrollingSkiaBackgroundEffect: EffectDrawer<RenderContext, FlappyBi
 
     for (let n = 0; n < nebulae.length; n++) {
       const neb = nebulae[n];
-      const { nx, ny } = computeFlappyNebulaPos(neb, world.tick, width, height, n);
+      const { nx, ny } = computeFlappyNebulaPos(neb, world.presentationTick, width, height, n);
       const nebShader = getCachedSkiaShader(`neb_${n}_${Math.round(nx)}_${Math.round(ny)}_${width}_${height}_${scenarioTheme.megaIndex}`, () =>
         Skia.Shader.MakeTwoPointConicalGradient(
           Skia.Point(nx, ny),
@@ -674,7 +674,7 @@ export const scrollingSkiaBackgroundEffect: EffectDrawer<RenderContext, FlappyBi
       staticStars = generateStarfield(width, height);
     }
 
-    const tick = world.tick;
+    const tick = world.presentationTick;
     paint.reset();
     paint.setStyle(Skia.PaintStyle.Fill);
 

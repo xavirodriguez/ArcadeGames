@@ -130,7 +130,7 @@ export const drawSkiaPlayerShip: ShapeDrawer<SkCanvas, GeometryWarsComponentRegi
 
     let visualOpacity = render.opacity ?? 1.0;
     // Invulnerability flashing blinking feedback in Skia
-    const invState = resolveInvulnerabilityPulse(player.invulnRemaining, visualOpacity, { mode: "tick", tick: world.tick, pulseDivisor: 4, dimOpacity: 0.3 });
+    const invState = resolveInvulnerabilityPulse(player.invulnRemaining, visualOpacity, { mode: "tick", tick: world.presentationTick, pulseDivisor: 4, dimOpacity: 0.3 });
     if (invState.isInvulnerable) {
       visualOpacity = invState.opacity;
     }

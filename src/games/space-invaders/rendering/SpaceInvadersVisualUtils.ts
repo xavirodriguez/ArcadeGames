@@ -193,7 +193,7 @@ export function resolveKamikazeAimVector(
   const kami = world.getComponent(entity, "Kamikaze");
   if (!kami) return null;
 
-  const tick = world.tick;
+  const tick = world.presentationTick;
   const pos = world.getComponent(entity, "Transform");
   const targetX = kami.targetX ?? (pos ? pos.x : 0);
   const targetY = kami.targetY ?? GAME_CONFIG.worldHeight;
@@ -245,7 +245,7 @@ export function resolveBulletTrailContext(
   const currentX = transform ? (transform.worldX ?? transform.x) : 0;
   const currentY = transform ? (transform.worldY ?? transform.y) : 0;
 
-  trailBuffer.pushPosition(currentX, currentY, transform?.rotation ?? 0, world.tick);
+  trailBuffer.pushPosition(currentX, currentY, transform?.rotation ?? 0, world.presentationTick);
 
   const points = trailBuffer.getPoints();
   const baseTrailAlpha = isPlayerBullet ? 0.25 : 0.25 + proximityFactor * 0.25;
@@ -377,7 +377,7 @@ export function resolveInvaderRenderSetup(
   }
 
   const flash = applyHitFlash(render, baseColor);
-  const tick = world.tick;
+  const tick = world.presentationTick;
 
   return {
     render,
@@ -408,7 +408,7 @@ export function resolveBossVisualState(
   const { phase, baseColor, accentColor, scaleMultiplier } = calculateBossPhase(hpRatio, theme);
 
   const scale = phase === 3 ? 1.3 : phase === 2 ? 1.15 : 1.0;
-  const tick = world.tick;
+  const tick = world.presentationTick;
 
   const shakeX = phase === 3 ? Math.sin(tick * 0.8) * 3 : 0;
   const shakeY = phase === 3 ? Math.cos(tick * 0.9) * 3 : 0;

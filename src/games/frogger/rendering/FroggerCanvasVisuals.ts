@@ -681,7 +681,7 @@ export const froggerBackgroundCanvasEffect: EffectDrawer<CanvasRenderingContext2
     ctx.fillStyle = riverGradient;
     ctx.fillRect(0, riverY, w, riverHeight);
 
-    const flowOffset = (world.tick * 0.35) % 96;
+    const flowOffset = (world.presentationTick * 0.35) % 96;
     ctx.strokeStyle = palette.waterFlow;
     ctx.lineWidth = 1.5;
     for (let lane = 0; lane < rows.riverRows; lane += 1) {

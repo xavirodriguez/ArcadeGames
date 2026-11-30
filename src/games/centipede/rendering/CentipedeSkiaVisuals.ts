@@ -28,7 +28,7 @@ export function renderSkiaCentipedeBackground(canvas: SkCanvas, world: Centipede
   canvas.drawRect(Skia.XYWHRect(0, 0, width, height), paint);
 
   if (config?.visual?.quality !== "low") {
-    const time = (world.tick * (1 / 60));
+    const time = (world.presentationTick * (1 / 60));
     const cx1 = width * 0.3 + Math.sin(time * 0.5) * 15;
     const cy1 = height * 0.3 + Math.cos(time * 0.4) * 15;
 
@@ -98,7 +98,7 @@ export function renderSkiaCentipedeHead(canvas: SkCanvas, world: CentipedeWorld,
   canvas.save();
   canvas.translate(offsetX, offsetY);
 
-  const legAngle = (world.tick * 0.2);
+  const legAngle = (world.presentationTick * 0.2);
   const legOffset = Math.sin(legAngle) * 3;
 
   const paint = getPaint();
@@ -154,7 +154,7 @@ export function renderSkiaCentipedeBody(canvas: SkCanvas, world: CentipedeWorld,
   canvas.save();
   canvas.translate(offsetX, offsetY);
 
-  const legAngle = (world.tick * 0.2) + idx * 0.5;
+  const legAngle = (world.presentationTick * 0.2) + idx * 0.5;
   const legOffset = Math.sin(legAngle) * 2.5;
 
   const paint = getPaint();
@@ -227,7 +227,7 @@ export function renderSkiaMushroom(canvas: SkCanvas, world: CentipedeWorld, enti
     paint.setColor(Skia.Color(c));
 
     if (isLit && isPoisoned) {
-      const pulse = Math.sin(world.tick * 0.1) * 0.2 + 0.8;
+      const pulse = Math.sin(world.presentationTick * 0.1) * 0.2 + 0.8;
       paint.setAlphaf(pulse);
     } else {
       paint.setAlphaf(1.0);
@@ -263,7 +263,7 @@ export function renderSkiaSpider(canvas: SkCanvas, world: CentipedeWorld, _entit
 
   canvas.drawOval(Skia.XYWHRect(-5, -3.5, 10, 7), paint);
 
-  const stride = Math.sin(world.tick * 0.2) * 2;
+  const stride = Math.sin(world.presentationTick * 0.2) * 2;
   paint.setStyle(Skia.PaintStyle.Stroke);
   paint.setStrokeWidth(1.2);
 

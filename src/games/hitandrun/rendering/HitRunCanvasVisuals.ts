@@ -46,7 +46,7 @@ function createFrame(world: World<CoreComponentRegistry>): PresentationFrame {
     readonly worldWidth?: number;
     readonly worldHeight?: number;
   }>("GameConfig");
-  const tick = world.tick ?? 0;
+  const tick = world.presentationTick ?? 0;
   return {
     frameId: tick,
     tick,

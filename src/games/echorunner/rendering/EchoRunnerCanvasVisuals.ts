@@ -294,7 +294,7 @@ export const drawEchoPlayer: ShapeDrawer<CanvasRenderingContext2D, CoreComponent
 
     const invState = resolveInvulnerabilityPulse(health?.invulnerableRemaining, 1.0, {
       mode: "tick",
-      tick: world.tick,
+      tick: world.presentationTick,
       pulseDivisor: 4,
       dimOpacity: 0.3,
     });
@@ -316,7 +316,7 @@ export const drawEchoPlayer: ShapeDrawer<CanvasRenderingContext2D, CoreComponent
     const transform = world.getComponent(entity, "Transform");
     const facingLeft = (transform?.scaleX ?? 1) < 0;
     const motion = resolveEchoRunnerSpriteMotion(vx, vy, isGrounded, isAttacking);
-    const frame = getEchoRunnerSpriteFrame(motion, world.tick);
+    const frame = getEchoRunnerSpriteFrame(motion, world.presentationTick);
     const pixelSize = size / 16;
     const originX = -size / 2;
     const originY = -size * 0.8;
@@ -346,7 +346,7 @@ export const drawEchoPlayer: ShapeDrawer<CanvasRenderingContext2D, CoreComponent
     // Motion streaks are only drawn while running to keep idle frames crisp.
     if (motion === "run") {
       const spriteAlpha = ctx.globalAlpha;
-      const trails = resolveEchoPlayerRunTrails(size, vx, world.tick, pixelSize, palette);
+      const trails = resolveEchoPlayerRunTrails(size, vx, world.presentationTick, pixelSize, palette);
       for (const t of trails) {
         ctx.globalAlpha = spriteAlpha * t.alphaFactor;
         ctx.strokeStyle = t.color;

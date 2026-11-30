@@ -526,7 +526,7 @@ export const drawShmupPlayerBullet: ShapeDrawer<CanvasRenderingContext2D, ShmupC
     ctx.shadowColor = color;
 
     // Moving pulse gives the laser a bright core and a softer separation halo.
-    const time = world.tick * 0.016;
+    const time = world.presentationTick * 0.016;
     const pulse = 0.9 + 0.1 * Math.sin(time * 26);
     ctx.shadowBlur = 16;
     ctx.shadowColor = color;

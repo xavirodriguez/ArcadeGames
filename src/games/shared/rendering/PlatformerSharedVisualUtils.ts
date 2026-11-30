@@ -344,7 +344,7 @@ export function resolveEchoMemoryFragmentDrawContext(
   const render = world.getComponent(entity, "Render") as RenderComponentLike | undefined;
   if (!render || !render.visible) return null;
   const size = render.size || 16;
-  const elapsed = world.tick * 0.016;
+  const elapsed = world.presentationTick * 0.016;
   const hoverOffset = Math.sin(elapsed * 6) * 4;
 
   const runState = world.getResource<RunStateResource>("RunState");
@@ -379,7 +379,7 @@ export function resolveEchoCollectibleDrawContext(
   const render = world.getComponent(entity, "Render") as RenderComponentLike | undefined;
   if (!render || !render.visible) return null;
   const size = render.size || defaultSize;
-  const elapsed = world.tick * 0.016;
+  const elapsed = world.presentationTick * 0.016;
   const hoverOffset = Math.sin(elapsed * 4) * 6;
   const palette = resolveEchoRunnerPalette(world);
 
@@ -431,7 +431,7 @@ export function resolveEchoBackgroundContext(world: World): EchoBackgroundContex
   const width = screenConfig.width;
   const height = screenConfig.height;
   const runState = world.getResource<RunStateResource>("RunState");
-  const elapsed = runState?.elapsedTime || (world.tick * 0.016);
+  const elapsed = runState?.elapsedTime || (world.presentationTick * 0.016);
   const palette = resolveEchoRunnerPalette(world);
 
   return { width, height, elapsed, palette };

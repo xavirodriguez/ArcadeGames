@@ -107,7 +107,7 @@ export const drawSpaceInvadersPlayer: ShapeDrawer<CanvasRenderingContext2D, Spac
       });
       ctx.restore();
       const health = world.getComponent(entity, "Health");
-      const shieldState = resolveShieldPulseState(health, size, world.tick);
+      const shieldState = resolveShieldPulseState(health, size, world.presentationTick);
       if (shieldState.isInvulnerable) {
         const { shieldAlpha, radius } = shieldState;
         ctx.save();
@@ -121,7 +121,7 @@ export const drawSpaceInvadersPlayer: ShapeDrawer<CanvasRenderingContext2D, Spac
       }
       return;
     }
-    const tick = world.tick;
+    const tick = world.presentationTick;
     if (role === "hunter") {
       const auraRadius = size * 1.8 + Math.sin(tick * 0.15) * 4;
       ctx.strokeStyle = "rgba(255, 0, 110, 0.4)";

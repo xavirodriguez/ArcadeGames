@@ -69,7 +69,7 @@ export const drawSkiaArkanoidPaddle: ShapeDrawer<SkCanvas, ArkanoidComponentRegi
 
     canvas.save();
 
-    const pulseFactor = computeNeonPulse(world.tick);
+    const pulseFactor = computeNeonPulse(world.presentationTick);
     const pw = w * pulseFactor;
     const ph = h;
 
@@ -122,7 +122,7 @@ export const drawSkiaArkanoidBrick: ShapeDrawer<SkCanvas, ArkanoidComponentRegis
     const { w, h, brickColor } = brickCtx;
     const paint = getPaint();
 
-    const pulse = 0.85 + 0.15 * (0.5 + 0.5 * Math.sin(world.tick * 0.08));
+    const pulse = 0.85 + 0.15 * (0.5 + 0.5 * Math.sin(world.presentationTick * 0.08));
     drawSkiaFilledRoundRect(canvas, w, h, brickColor, 3, 3);
 
     fillSkiaPaint(paint, "fill", `rgba(255,255,255,${0.3 * pulse})`);
@@ -150,7 +150,7 @@ export const drawSkiaArkanoidBackground: EffectDrawer<SkCanvas, ArkanoidComponen
     const height = config?.worldHeight ?? 600;
     const paint = getPaint();
 
-    drawSkiaBackgroundGrid(canvas, paint, width, height, world.tick, 50, 0.12, colors.border);
+    drawSkiaBackgroundGrid(canvas, paint, width, height, world.presentationTick, 50, 0.12, colors.border);
 
     fillSkiaPaint(paint, "stroke", "rgba(0,243,255,0.06)", 1);
     for (let y = 24; y < height; y += 72) {
@@ -197,7 +197,7 @@ export const drawSkiaArkanoidBackground: EffectDrawer<SkCanvas, ArkanoidComponen
         const dBall = Math.hypot(p.x - bx, p.y - by);
         const dPad = Math.hypot(p.x - px, p.y - py);
         const glow = Math.max(0, 1 - Math.min(dBall, dPad) / 120);
-        const flicker = 0.35 + 0.25 * Math.sin(world.tick * 0.05 + p.phase);
+        const flicker = 0.35 + 0.25 * Math.sin(world.presentationTick * 0.05 + p.phase);
         fillSkiaPaint(paint, "fill", colors.cyan);
         paint.setAlphaf?.(Math.min(1, flicker + glow * 0.5));
         canvas.drawCircle(p.x, p.y, p.radius * (1 + glow), paint);

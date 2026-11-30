@@ -74,7 +74,7 @@ export function resolvePlayerShipSetup(
   const theme = world.getResource<Theme>(THEME_RESOURCE_KEY);
   const customGeom = theme?.visualTheme?.shapeTokens?.playerGeometry;
   const size = render.size || 15;
-  const tick = Math.floor((world.tick * 5) / 12);
+  const tick = Math.floor((world.presentationTick * 5) / 12);
   const input = world.getComponent(entity, "Input");
   const isThrusting = hasInputAction(input?.actions, "thrust");
   return { render, customGeom, size, tick, isThrusting };

@@ -156,7 +156,7 @@ export function resolveFlappyPipeDrawContext(
   const capWidth = width + capExtraWidth;
   const capHalfWidth = capWidth / 2;
 
-  const beaconPulse = 0.35 + 0.65 * Math.abs(Math.sin(world.tick * 0.2));
+  const beaconPulse = 0.35 + 0.65 * Math.abs(Math.sin(world.presentationTick * 0.2));
 
   return {
     render,
@@ -199,7 +199,7 @@ export function maybeSpawnBackgroundDebris(
     angle: number
   ) => void
 ): void {
-  if (world.tick % 300 === 0 && world.renderRandom.next() > 0.3) {
+  if (world.presentationTick % 300 === 0 && world.renderRandom.next() > 0.3) {
     const dx = world.renderRandom.nextRange(20, width - 20);
     const dy = world.renderRandom.nextRange(40, height * 0.7);
     const angle = world.renderRandom.next() * Math.PI * 2;
@@ -390,7 +390,7 @@ export function maybeSpawnLaserGateSparks(
   posX: number,
   spawnParticleFn: typeof spawnVisualParticle
 ): void {
-  if (world.tick % 4 === 0) {
+  if (world.presentationTick % 4 === 0) {
     const sparkY = capYOffset + capHeight + world.renderRandom.next() * gapSize;
     const sparkAngle = world.renderRandom.next() * Math.PI * 2;
     const sparkSpeed = world.renderRandom.nextRange(20, 60);

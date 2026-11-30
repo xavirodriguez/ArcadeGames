@@ -110,7 +110,7 @@ describe.each([
     target.restore(snapshot);
 
     expect(target.getResource("RendererHandle")).toEqual({ id: "target" });
-    expect(snapshot.snapshotResourceKeys).toEqual(["GameplayFreeze"]);
+    expect(snapshot.snapshotResourceKeys).toEqual(["GameplayFreeze", "TimeScale"]);
     expect(snapshot.snapshotResources).toEqual({});
   });
 
@@ -121,7 +121,7 @@ describe.each([
 
     const delta = world.deltaSnapshot(0);
 
-    expect(delta.snapshotResourceKeys).toEqual(["GameplayFreeze"]);
+    expect(delta.snapshotResourceKeys).toEqual(["GameplayFreeze", "TimeScale"]);
     expect(delta.snapshotResources).toEqual({ GameplayFreeze: { remaining: 0.04 } });
   });
 });
@@ -158,7 +158,7 @@ describe("Snapshot resource delta replication", () => {
 
     NetworkReplicationUtils.applyDelta(base, delta);
 
-    expect(base.snapshotResourceKeys).toEqual(["GameplayFreeze"]);
+    expect(base.snapshotResourceKeys).toEqual(["GameplayFreeze", "TimeScale"]);
     expect(base.snapshotResources).toEqual({
       GameplayFreeze: { remaining: 0.025, owner: "combat" }
     });

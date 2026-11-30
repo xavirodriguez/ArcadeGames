@@ -102,7 +102,7 @@ export const drawSkiaSpaceInvadersPlayer: ShapeDrawer<SkCanvas, SpaceInvadersCom
       });
       canvas.restore();
       const health = world.getComponent(entity, "Health");
-      const shieldState = resolveShieldPulseState(health, size, world.tick);
+      const shieldState = resolveShieldPulseState(health, size, world.presentationTick);
       if (shieldState.isInvulnerable) {
         const { shieldAlpha, radius } = shieldState;
         const paint = getPaint();
@@ -116,7 +116,7 @@ export const drawSkiaSpaceInvadersPlayer: ShapeDrawer<SkCanvas, SpaceInvadersCom
       }
       return;
     }
-    const tick = world.tick;
+    const tick = world.presentationTick;
     const paint = getPaint();
     paint.reset();
     paint.setAntiAlias(true);

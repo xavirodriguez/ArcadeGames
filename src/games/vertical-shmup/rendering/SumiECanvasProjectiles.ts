@@ -8,7 +8,7 @@ export const drawSumiECanvasPlayerBullet: ShapeDrawer<CanvasRenderingContext2D, 
     const bullet = resolveShmupBulletDrawContext(world, entity, 6, SHMUP_SUMI_E_THEME.palette.player);
     if (!bullet) return;
     const { size } = bullet;
-    const time = world.tick * 0.016;
+    const time = world.presentationTick * 0.016;
     const palette = SHMUP_SUMI_E_THEME.palette;
     ctx.save();
     ctx.globalAlpha = 0.5;
@@ -37,7 +37,7 @@ export const drawSumiECanvasEnemyBullet: ShapeDrawer<CanvasRenderingContext2D, S
     if (!bullet) return;
     const { size, kind } = bullet;
     const palette = SHMUP_SUMI_E_THEME.palette;
-    const time = world.tick * 0.016;
+    const time = world.presentationTick * 0.016;
     const special = kind === "special";
     const scale = special ? 1.22 : kind === "hot" ? 0.82 : 1;
     ctx.save();

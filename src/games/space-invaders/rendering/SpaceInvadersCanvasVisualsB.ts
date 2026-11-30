@@ -102,7 +102,7 @@ export const drawSpaceInvadersBoss: ShapeDrawer<CanvasRenderingContext2D, SpaceI
       return;
     }
     if (phase === 3) {
-      const auraPulse = 1.0 + 0.25 * Math.sin(world.tick * 0.5);
+      const auraPulse = 1.0 + 0.25 * Math.sin(world.presentationTick * 0.5);
       ctx.shadowColor = "#FF4444";
       ctx.shadowBlur = 20 * auraPulse;
     } else if (phase === 2) {

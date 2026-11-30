@@ -34,7 +34,7 @@ describe("HitRun HUD snapshot projection", () => {
     ]);
 
     const world = {
-      tick: 120,
+      presentationTick: 120,
       query: <K extends keyof CoreComponentRegistry & string>(...tags: K[]): ReadonlyArray<number> => {
         if (tags.length === 1 && tags[0] === "Camera2D") return [2];
         if (tags.length === 2 && tags[0] === "BeltInput" && tags[1] === "Health") return [1];
@@ -96,7 +96,7 @@ describe("HitRun HUD snapshot projection", () => {
 
   test("falls back safely when optional world resources are missing", () => {
     const world = {
-      tick: 0,
+      presentationTick: 0,
       query: <K extends keyof CoreComponentRegistry & string>(..._tags: K[]): ReadonlyArray<number> => [],
       getComponent: <K extends keyof CoreComponentRegistry & string>(
         _entity: number,

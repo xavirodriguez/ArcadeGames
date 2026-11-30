@@ -43,13 +43,15 @@ export class SamuraiAnimationStateSystem extends System<CoreComponentRegistry> {
       const velocity = world.getComponent(entity, "Velocity");
       const health = world.getComponent(entity, "Health");
       const hitReaction = world.getComponent(entity, "HitReaction") as
-        | { hitstunRemaining?: number }
+        | { hitstunRemaining?: number; staggerRemaining?: number }
         | undefined;
       const currentAnimator = world.getComponent(entity, "SpriteAnimator");
       if (!machine || !currentAnimator) continue;
 
       const isDead = world.hasComponent(entity, "Dead") || (health !== undefined && health.current <= 0);
-      const isHurt = (hitReaction?.hitstunRemaining ?? 0) > 0;
+      const isHurt =
+        (hitReaction?.hitstunRemaining ?? 0) > 0 ||
+        (hitReaction?.staggerRemaining ?? 0) > 0;
       const moving = Math.abs(velocity?.vx ?? 0) + Math.abs(velocity?.vy ?? 0) > 5;
       const currentClip = currentAnimator.currentAnim;
       const currentClipFinished = currentAnimator.finished === true;
@@ -62,7 +64,7 @@ export class SamuraiAnimationStateSystem extends System<CoreComponentRegistry> {
       } else if (ATTACK_STATES.has(machine.currentState)) {
         nextClip = "attack";
       } else if (currentClip === "hurt" && !currentClipFinished) {
-        // HitReaction may expire before its six-frame clip finishes.
+        // Hitstun/stagger may expire before the six-frame clip finishes.
         nextClip = "hurt";
       } else if (machine.currentState === RECOVERY_STATE && currentClip === "attack" && !currentClipFinished) {
         // Preserve the whole eight-frame swing after the AI enters recovery.

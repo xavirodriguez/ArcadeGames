@@ -1,4 +1,4 @@
-import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, ShapeType, ColliderComponent, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, hasDrawMethod } from "@tiny-aster/core";
+import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, ShapeType, ColliderComponent, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, hasDrawMethod, isVisualOffsetComponent } from "@tiny-aster/core";
 import { CanvasCircleDrawer, CanvasBoxDrawer, CanvasPolygonDrawer } from "./CanvasShapeDrawers";
 import { CanvasSpriteDrawer } from "./CanvasSpriteDrawer";
 
@@ -443,7 +443,9 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
         ctx.translate(camX, camY);
       }
 
-      const visualOffset = world.getComponent(entity, "VisualOffset");
+      const visualOffsetType = "VisualOffset" as Extract<keyof TRegistry, string>;
+      const visualOffsetValue: unknown = world.getComponent(entity, visualOffsetType);
+      const visualOffset = isVisualOffsetComponent(visualOffsetValue) ? visualOffsetValue : undefined;
       const voX = visualOffset?.offsetX ?? 0;
       const voY = visualOffset?.offsetY ?? 0;
       const visualScaleX = (visualOffset?.scaleX ?? 1) * (visualOffset?.juiceScaleX ?? 1);

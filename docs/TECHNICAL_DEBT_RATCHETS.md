@@ -2,24 +2,37 @@
 
 This document defines the baseline semantics, no-regression rules and measurable reduction targets for the three debt ratchets included in `pnpm run check:agent-guardrails`.
 
-## Committed baseline snapshot
+## Current enforced baseline snapshot (2026-11-30)
 
-The following values come from the versioned baseline files on `master` at the start of this work (2026-11-04). The color baseline records its own generation time. They are baseline-file values, not claims that the scanners were executed during this documentation change. The color baseline was re-measured on 2026-11-29 (475→461 occurrences): the Hit & Run visibility fix moved the sprite-failure placeholder color into `packages/core/src/theme/VisualTheme.ts` and a duplication refactor shifted line numbers of pre-existing literals; no new literals were added outside the token layer (see `docs/agents/hitrun-enemy-visibility-ledger.md`).
+These values are calculated from the committed baseline JSON files on `master`; they describe the current ratchet inputs, not the historical starting point for the 90-day reduction programme.
 
-| Metric | Baseline | Source |
+| Metric | Current baseline | Source |
 | --- | ---: | --- |
-| `as any` type assertions | 637 | `scripts/typecast-baseline.json` |
-| `as unknown` type assertions | 195 | `scripts/typecast-baseline.json` |
-| Total `as any` / `as unknown` assertions | 832 | `scripts/typecast-baseline.json` after removing the ratchet's own unsafe cast |
-| Files with these type assertions | 196 | `scripts/typecast-baseline.json` |
+| Current `as any` type assertions | 624 | `scripts/typecast-baseline.json` |
+| Current `as unknown` type assertions | 181 | `scripts/typecast-baseline.json` |
+| Current `as never` type assertions | 415 | `scripts/typecast-baseline.json` |
+| Current `as any` / `as unknown` assertions | 805 | `scripts/typecast-baseline.json` |
+| Current `as any` / `as unknown` / `as never` total | 1,220 | Sum of the three per-file counters in `scripts/typecast-baseline.json` |
+| Files with current `as any` / `as unknown` assertions | 194 | `scripts/typecast-baseline.json` |
+| Files with current `as never` assertions | 116 | `scripts/typecast-baseline.json` |
 | Duplicated lines | 1,545 | `scripts/duplication-baseline.json` |
 | Duplicate clones | 193 | `scripts/duplication-baseline.json` |
 | Duplication ratio | 1.03% | `scripts/duplication-baseline.json` |
-| Lines scanned by jscpd | 147,867 | `scripts/duplication-baseline.json` |
+| Lines scanned by jscpd | 150,481 | `scripts/duplication-baseline.json` |
 | Color-literal occurrences | 461 | `scripts/color-literals-baseline.json`, generated 2026-11-29 |
 | Unique color-literal location keys | 460 | `scripts/color-literals-baseline.json` |
 
-The color baseline's `count` is the number of scanner hits; `keys` is a set of path/line/value keys, so the counts can differ when repeated hits share the same key.
+The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount` and `neverCount`. The two-category value (805) is reported separately so it is not confused with the full three-category total (1,220). The color baseline's `count` is the number of scanner hits; `keys` is a set of path/line/value keys, so the counts can differ when repeated hits share the same key.
+
+### Historical reduction baseline
+
+The 90-day reduction programme retains its original 2026-11-04 starting point. That historical cohort predates this current snapshot and intentionally does not get recomputed when the ratchet baseline changes. The `as never` category is enforced by the current ratchet but was not part of that historical two-category target.
+
+| Historical metric | Starting value |
+| --- | ---: |
+| `as any` assertions | 637 |
+| `as unknown` assertions | 195 |
+| Combined `as any` / `as unknown` assertions | 832 |
 
 ## What each ratchet actually checks
 
@@ -28,8 +41,9 @@ The color baseline's `count` is the number of scanner hits; `keys` is a set of p
 Command: `pnpm run check:ratchet`
 
 - Scans TypeScript files under `packages/`, `src/`, `server/` and `scripts/`, including tests.
-- Counts only type assertion expressions whose target is `any` or `unknown` (for example, `value as any` and `<unknown>value`). It does not count every type annotation such as `const value: any`.
-- Compares `as any` and `as unknown` counts independently per file. A reduction in one category cannot mask an increase in the other.
+- Counts only type assertion expressions whose target is `any`, `unknown` or `never` (for example, `value as any`, `value as unknown` and `value as never`). It does not count every type annotation such as `const value: any`.
+- Compares the three categories independently per file. A reduction in one category cannot mask an increase in another.
+- A file’s `total` field is the sum of all three categories; it must not be used as the two-category `as any` / `as unknown` total.
 - Reductions are reported; update the baseline only after reviewing the exact diff and confirming the assertions were removed rather than moved.
 
 ### Code duplication
@@ -59,11 +73,11 @@ Command: `pnpm run check:color-literals`
 5. For color exceptions, prefer moving a genuine palette/token into the theme system. Any new exception must have a specific path and reason; do not broaden the allowed directory prefixes.
 6. Report both the absolute count and ratio for duplication, because a changing source denominator can make percentages alone misleading.
 
-## 90-day reduction target
+## Historical 90-day reduction target
 
-Target date: **2027-02-02** (90 days after the baseline review on 2026-11-04).
+Target date: **2027-02-02** (90 days after the baseline review on 2026-11-04). The starting values in this table are historical and do not have to match the current enforced baseline above. The duplication-ratio starting point was 1.57% at that review; the current committed baseline is 1.03%.
 
-| Metric | Starting baseline | Target by 2027-02-02 | Minimum reduction |
+| Metric | Historical starting baseline | Target by 2027-02-02 | Minimum reduction |
 | --- | ---: | ---: | ---: |
 | Total `as any` / `as unknown` assertions | 832 | **748 or fewer** | At least 84 (10.1%) |
 | Duplicated lines | 1,545 | **1,390 or fewer** | At least 155 (10.0%) |

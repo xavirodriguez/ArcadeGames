@@ -37,6 +37,17 @@ test("structural mutation checks remain limited to systems and simulation", () =
   assert.equal(isStructuralMutationSensitiveSource("packages/gameplay-kit/src/spawn/BlueprintInterpreter.ts"), false);
 });
 
+test("announcement systems remain structurally checked while entity factories own creation", () => {
+  assert.equal(
+    isStructuralMutationSensitiveSource("src/games/flappybird/systems/FlappyBirdAnnouncementSystem.ts"),
+    true,
+  );
+  assert.equal(
+    isStructuralMutationSensitiveSource("src/games/flappybird/EntityFactory.ts"),
+    false,
+  );
+});
+
 test("all production game source requires injected randomness", () => {
   assert.equal(isGameRandomnessSensitiveSource("src/games/shared/rendering/ProceduralShapeUtils.ts"), true);
   assert.equal(isGameRandomnessSensitiveSource("src/games/hitandrun/presentation/ThemeRenderer.ts"), true);

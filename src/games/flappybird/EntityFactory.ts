@@ -1,6 +1,11 @@
-import { World, Entity, spawnBlueprintEntity } from "@tiny-aster/core";
+import { spawnBlueprintEntity } from "@tiny-aster/core";
+import type { Entity, TTLComponent, TransformComponent, World } from "@tiny-aster/core";
 import { getScenarioConfig, samplePipeFromRecipe } from "./ScenarioDefinitions";
-import { FlappyBirdComponentRegistry } from "./types/FlappyBirdTypes";
+import type {
+  FlappyBirdComponentRegistry,
+  FlappyBirdEventRegistry,
+  FlappyBirdRenderComponent,
+} from "./types/FlappyBirdTypes";
 
 /**
  * Entity factory for the Flappy Bird game domain.
@@ -37,6 +42,41 @@ export interface CreatePipeParams {
   isNarrowGap?: boolean;
   /** @deprecated Currently unused — spawnBlueprintEntity always spawns immediately. */
   deferred?: boolean;
+}
+
+/**
+ * Parameters for creating a transient presentation announcement entity.
+ */
+export interface CreateAnnouncementEntityParams {
+  world: World<FlappyBirdComponentRegistry, FlappyBirdEventRegistry>;
+  transform: TransformComponent;
+  render: FlappyBirdRenderComponent;
+  ttl: TTLComponent;
+}
+
+/**
+ * Creates an announcement entity using deferred structural commands during World.update.
+ *
+ * Entity/component construction lives in the factory boundary so systems do not
+ * perform direct structural mutations. Calls outside an update remain immediate.
+ */
+export function createAnnouncementEntity(options: CreateAnnouncementEntityParams): Entity {
+  const { world, transform, render, ttl } = options;
+  const entity = world.isUpdating ? world.reserveEntityId() : world.createEntity();
+
+  if (world.isUpdating) {
+    const commands = world.getCommandBuffer();
+    commands.createEntity(entity);
+    commands.addComponent(entity, transform);
+    commands.addComponent(entity, render);
+    commands.addComponent(entity, ttl);
+    return entity;
+  }
+
+  world.addComponent(entity, transform);
+  world.addComponent(entity, render);
+  world.addComponent(entity, ttl);
+  return entity;
 }
 
 /**

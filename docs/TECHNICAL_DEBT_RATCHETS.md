@@ -9,20 +9,20 @@ These values are calculated from the committed baseline JSON files on `master`; 
 | Metric | Current baseline | Source |
 | --- | ---: | --- |
 | Current `as any` type assertions | 624 | `scripts/typecast-baseline.json` |
-| Current `as unknown` type assertions | 181 | `scripts/typecast-baseline.json` |
-| Current `as never` type assertions | 415 | `scripts/typecast-baseline.json` |
-| Current `as any` / `as unknown` assertions | 805 | `scripts/typecast-baseline.json` |
-| Current `as any` / `as unknown` / `as never` total | 1,220 | Sum of the three per-file counters in `scripts/typecast-baseline.json` |
+| Current `as unknown` type assertions | 180 | `scripts/typecast-baseline.json` |
+| Current `as never` type assertions | 414 | `scripts/typecast-baseline.json` |
+| Current `as any` / `as unknown` assertions | 804 | `scripts/typecast-baseline.json` |
+| Current `as any` / `as unknown` / `as never` total | 1,218 | Sum of the three per-file counters in `scripts/typecast-baseline.json` |
 | Files with current `as any` / `as unknown` assertions | 194 | `scripts/typecast-baseline.json` |
 | Files with current `as never` assertions | 116 | `scripts/typecast-baseline.json` |
-| Duplicated lines | 1,545 | `scripts/duplication-baseline.json` |
-| Duplicate clones | 193 | `scripts/duplication-baseline.json` |
-| Duplication ratio | 1.03% | `scripts/duplication-baseline.json` |
-| Lines scanned by jscpd | 150,481 | `scripts/duplication-baseline.json` |
-| Color-literal occurrences | 461 | `scripts/color-literals-baseline.json`, generated 2026-11-29 |
-| Unique color-literal location keys | 460 | `scripts/color-literals-baseline.json` |
+| Duplicated lines | 1,511 | `scripts/duplication-baseline.json` |
+| Duplicate clones | 189 | `scripts/duplication-baseline.json` |
+| Duplication ratio | 0.99% | `scripts/duplication-baseline.json` |
+| Lines scanned by jscpd | 152,850 | `scripts/duplication-baseline.json` |
+| Color-literal occurrences | 456 | `scripts/color-literals-baseline.json`, generated 2026-11-30 |
+| Unique color-literal location keys | 455 | `scripts/color-literals-baseline.json` |
 
-The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount` and `neverCount`. The two-category value (805) is reported separately so it is not confused with the full three-category total (1,220). The color baseline's `count` is the number of scanner hits; `keys` is a set of path/line/value keys, so the counts can differ when repeated hits share the same key.
+The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount` and `neverCount`. The two-category value (804) is reported separately so it is not confused with the full three-category total (1,218). The color baseline's `count` is the number of scanner hits; `keys` is a set of path/line/value keys, so the counts can differ when repeated hits share the same key.
 
 ### Historical reduction baseline
 
@@ -75,7 +75,7 @@ Command: `pnpm run check:color-literals`
 
 ## Historical 90-day reduction target
 
-Target date: **2027-02-02** (90 days after the baseline review on 2026-11-04). The starting values in this table are historical and do not have to match the current enforced baseline above. The duplication-ratio starting point was 1.57% at that review; the current committed baseline is 1.03%.
+Target date: **2027-02-02** (90 days after the baseline review on 2026-11-04). The starting values in this table are historical and do not have to match the current enforced baseline above. The duplication-ratio starting point was 1.57% at that review; the current committed baseline is 0.99%.
 
 | Metric | Historical starting baseline | Target by 2027-02-02 | Minimum reduction |
 | --- | ---: | ---: | ---: |

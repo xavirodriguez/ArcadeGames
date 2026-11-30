@@ -16,7 +16,8 @@ import {
   drawThemeSkiaPlayerBullet,
   drawThemeSkiaEnemyBullet
 } from "./ShmupProjectileThemeRouting";
-import { drawCanvasParticle, drawSkiaParticle } from "./ShmupParticleVisuals";
+import { CanvasShmupParticleDrawer } from "./ShmupParticleVisuals";
+import { SkiaShmupParticleDrawer } from "./ShmupSkiaParticleVisuals";
 import { createShmupBloomPostProcess } from "./ShmupBloomPostProcess";
 import { createShmupDamageVignettePostProcess } from "./ShmupDamageVignettePostProcess";
 import {
@@ -44,7 +45,7 @@ export function initializeShmupRenderer(renderer: Renderer<ShmupComponentRegistr
       r.registerShape("shmup_enemy", drawShmupEnemy);
       r.registerShape("shmup_player_bullet", drawThemeCanvasPlayerBullet);
       r.registerShape("shmup_enemy_bullet", drawThemeCanvasEnemyBullet);
-      r.registerShape("particle", drawCanvasParticle as never);
+      r.registerShape("particle", CanvasShmupParticleDrawer);
       r.registerShape("floating_text", FloatingTextScoreEffect as never);
       r.registerPostProcessEffect?.("shmup_bloom", createShmupBloomPostProcess() as never);
       r.registerPostProcessEffect?.("shmup_damage_vignette", createShmupDamageVignettePostProcess() as never);
@@ -56,7 +57,7 @@ export function initializeShmupRenderer(renderer: Renderer<ShmupComponentRegistr
       r.registerShape("shmup_enemy", drawSkiaShmupEnemy as never);
       r.registerShape("shmup_player_bullet", drawThemeSkiaPlayerBullet as never);
       r.registerShape("shmup_enemy_bullet", drawThemeSkiaEnemyBullet as never);
-      r.registerShape("particle", drawSkiaParticle as never);
+      r.registerShape("particle", SkiaShmupParticleDrawer as never);
       r.registerShape("floating_text", SkiaFloatingTextScoreEffect as never);
       r.registerForegroundEffect?.("shmup_wave_announcement", drawShmupWaveAnnouncementSkia as never);
     }

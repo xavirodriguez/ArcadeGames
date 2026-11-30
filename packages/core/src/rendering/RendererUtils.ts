@@ -52,6 +52,20 @@ export class RendererUtils {
 }
 
 /**
+ * Returns true when a runtime value satisfies the renderer drawer contract
+ * (`{ draw(): void }`).
+ *
+ * Registration APIs are typed, but `as never`/`as any` casts at call sites can
+ * smuggle bare functions into the drawer maps. Validating at the registration
+ * and draw boundaries keeps that mismatch from surfacing as a per-frame
+ * `drawer.draw is not a function` crash.
+ * @public
+ */
+export function hasDrawMethod(drawer: unknown): boolean {
+  return typeof (drawer as { draw?: unknown } | null | undefined)?.draw === "function";
+}
+
+/**
  * Resolves effective viewport width and height from a GameConfig resource.
  * @public
  */

@@ -1,4 +1,4 @@
-import { World, Renderer, CoreComponentRegistry, ShapeType, ShapeDrawer, EffectDrawer, ColliderComponent, buildRenderPlan, RenderQueueEntry } from "@tiny-aster/core";
+import { World, Renderer, CoreComponentRegistry, ShapeType, ShapeDrawer, EffectDrawer, ColliderComponent, buildRenderPlan, RenderQueueEntry, hasDrawMethod } from "@tiny-aster/core";
 import { SkCanvas, SkPaint, Skia, PaintStyle, ClipOp } from "@shopify/react-native-skia";
 import { SkiaCircleDrawer, SkiaBoxDrawer, SkiaPolygonDrawer } from "./SkiaShapeDrawers";
 import { SkiaSpriteDrawer } from "./SkiaSpriteDrawer";
@@ -14,6 +14,8 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
   private readonly backgroundEffects: Map<string, EffectDrawer<SkCanvas, TRegistry>> = new Map();
   private readonly worldEffects: Map<string, EffectDrawer<SkCanvas, TRegistry>> = new Map();
   private readonly foregroundEffects: Map<string, EffectDrawer<SkCanvas, TRegistry>> = new Map();
+  /** Drawer keys already reported as invalid, so the 60 fps loop logs once. */
+  private readonly warnedDrawerKeys = new Set<string>();
 
   constructor(
     private readonly shapeDrawers: Map<string, ShapeDrawer<SkCanvas, TRegistry>> = new Map()
@@ -45,11 +47,36 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
     }
   }
 
+  /**
+   * Reports an invalid drawer once per key and rejects it at the registration
+   * boundary. A truthy value without `draw()` used to crash every frame.
+   */
+  private warnInvalidDrawer(kind: string, name: string, drawer: unknown): void {
+    const key = `${kind}:${name}`;
+    if (this.warnedDrawerKeys.has(key)) return;
+    this.warnedDrawerKeys.add(key);
+    console.error(
+      `[SkiaRenderer] Invalid ${kind} drawer "${name}": expected an object with a draw() method.`,
+      drawer
+    );
+    if (typeof console.trace === "function") {
+      console.trace();
+    }
+  }
+
   public registerShape(name: string, drawer: ShapeDrawer<SkCanvas, TRegistry>): void {
+    if (!hasDrawMethod(drawer)) {
+      this.warnInvalidDrawer("shape", name, drawer);
+      return;
+    }
     this.shapeDrawers.set(name, drawer);
   }
 
   public registerBackgroundEffect(name: string, drawer: EffectDrawer<SkCanvas, TRegistry>): void {
+    if (!hasDrawMethod(drawer)) {
+      this.warnInvalidDrawer("background effect", name, drawer);
+      return;
+    }
     this.backgroundEffects.set(name, drawer);
   }
 
@@ -59,10 +86,18 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
    * geometry (walkable floors, ground decals) that must align with entity positions.
    */
   public registerWorldEffect(name: string, drawer: EffectDrawer<SkCanvas, TRegistry>): void {
+    if (!hasDrawMethod(drawer)) {
+      this.warnInvalidDrawer("world effect", name, drawer);
+      return;
+    }
     this.worldEffects.set(name, drawer);
   }
 
   public registerForegroundEffect(name: string, drawer: EffectDrawer<SkCanvas, TRegistry>): void {
+    if (!hasDrawMethod(drawer)) {
+      this.warnInvalidDrawer("foreground effect", name, drawer);
+      return;
+    }
     this.foregroundEffects.set(name, drawer);
   }
 
@@ -104,7 +139,11 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
     canvas.clipRect(Skia.XYWHRect(0, 0, viewportWidth, viewportHeight), ClipOp.Intersect, true);
 
     // Draw background effects first (e.g. scrolling starfield, retro CRT)
-    for (const drawer of this.backgroundEffects.values()) {
+    for (const [name, drawer] of this.backgroundEffects) {
+      if (!hasDrawMethod(drawer)) {
+        this.warnInvalidDrawer("background effect", name, drawer);
+        continue;
+      }
       drawer.draw(canvas, world);
     }
 
@@ -136,7 +175,11 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
 
     // World-space effects share the exact camera transform applied to entities
     // and draw beneath them (walkable floors, ground decals).
-    for (const drawer of this.worldEffects.values()) {
+    for (const [name, drawer] of this.worldEffects) {
+      if (!hasDrawMethod(drawer)) {
+        this.warnInvalidDrawer("world effect", name, drawer);
+        continue;
+      }
       drawer.draw(canvas, world);
     }
 
@@ -179,16 +222,23 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
 
       // 1. Try custom registered shape drawer
       const customDrawer = render.shape ? this.shapeDrawers.get(render.shape) : undefined;
-      if (customDrawer) {
+      if (customDrawer && hasDrawMethod(customDrawer)) {
         customDrawer.draw(canvas, world, entity);
       } else {
+        if (customDrawer) {
+          this.warnInvalidDrawer("shape", render.shape ?? "<unknown>", customDrawer);
+        }
         // 2. Try default physical collider shape drawer
         const collider = world.getComponent(entity, colliderType) as ColliderComponent | undefined;
         if (collider && collider.enabled) {
           const shapeTypeStr = ShapeType[collider.shape.type];
           const drawer = this.shapeDrawers.get(shapeTypeStr);
           if (drawer) {
-            drawer.draw(canvas, world, entity);
+            if (hasDrawMethod(drawer)) {
+              drawer.draw(canvas, world, entity);
+            } else {
+              this.warnInvalidDrawer("shape", shapeTypeStr, drawer);
+            }
           }
         } else {
           // 3. Draw fallback circle
@@ -200,7 +250,11 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
     }
 
     // Foreground effects share the active camera transform and draw above entities.
-    for (const drawer of this.foregroundEffects.values()) {
+    for (const [name, drawer] of this.foregroundEffects) {
+      if (!hasDrawMethod(drawer)) {
+        this.warnInvalidDrawer("foreground effect", name, drawer);
+        continue;
+      }
       drawer.draw(canvas, world);
     }
 

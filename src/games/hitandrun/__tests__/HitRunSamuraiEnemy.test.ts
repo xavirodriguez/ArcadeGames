@@ -275,7 +275,7 @@ describe("Hit & Run samurai enemy", () => {
 
     world.addComponent(entity, {
       type: "HitReaction",
-      hitstunRemaining: 0,
+      hitstunRemaining: 0.12,
       staggerRemaining: 0.3,
       blinkElapsed: 0
     } as never);

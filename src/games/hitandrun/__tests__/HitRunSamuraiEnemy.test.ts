@@ -284,16 +284,24 @@ describe("Hit & Run samurai enemy", () => {
     expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("hurt");
 
     // Stagger remains an active combat lock after hitstun expires.
-    world.mutateComponent(entity, "HitReaction", (reaction) => {
-      (reaction as { staggerRemaining?: number }).staggerRemaining = 0.12;
-    });
+    world.removeComponent(entity, "HitReaction");
+    world.addComponent(entity, {
+      type: "HitReaction",
+      hitstunRemaining: 0,
+      staggerRemaining: 0.12,
+      blinkElapsed: 0
+    } as never);
     stateSystem.update(world, 1 / 60);
     expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("hurt");
 
     // Once both locks expire, retain hurt through its final frame duration.
-    world.mutateComponent(entity, "HitReaction", (reaction) => {
-      (reaction as { staggerRemaining?: number }).staggerRemaining = 0;
-    });
+    world.removeComponent(entity, "HitReaction");
+    world.addComponent(entity, {
+      type: "HitReaction",
+      hitstunRemaining: 0,
+      staggerRemaining: 0,
+      blinkElapsed: 0
+    } as never);
     playbackSystem.update(world, hurtClip.frameDuration * (hurtClip.frames.length - 1));
     stateSystem.update(world, 1 / 60);
     expect(world.getComponent(entity, "SpriteAnimator")).toMatchObject({

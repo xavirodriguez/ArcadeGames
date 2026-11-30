@@ -49,11 +49,9 @@ export class BeltDepthScaleSystem extends System<CoreComponentRegistry> {
           offsetY: 0,
           scaleX: scaleVal,
           scaleY: scaleVal
-        } as any);
+        });
       } else {
-        const offset = world.getMutableComponent(entity, "VisualOffset") as
-          | { scaleX?: number; scaleY?: number }
-          | undefined;
+        const offset = world.getMutableComponent(entity, "VisualOffset");
         if (offset) {
           offset.scaleX = scaleVal;
           offset.scaleY = scaleVal;

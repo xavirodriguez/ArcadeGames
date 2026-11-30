@@ -129,6 +129,7 @@ A2 is integrated. Its implementation and regression coverage are present on `mas
 
 ### Validation
 
-- GitHub Actions validation pending for this branch. No local `pnpm run ci` or Jest execution is claimed.
+- First CI attempt (`46536123411`) exposed a generic-registry typing error in both renderers; the issue was corrected with a checked `VisualOffset` type guard rather than an unchecked cast. The same run completed all game regressions: 324 suites, 1,804 tests and 4 snapshots passed. E2E run `46536124178` completed successfully across all 8 jobs; Documentation CI and ECS Core Sentinel also succeeded.
+- CI, E2E and Documentation CI were re-triggered for head `10f65ce50e0a23229b4d308581ecf422a288060e`; the new runs were queued at the time of this ledger update. No local `pnpm run ci` or Jest execution is claimed.
 - No gameplay, physics, hitboxes, locomotion, clip timing, hit-stop or screen-shake behavior is intentionally changed.
 - No new ECS component, animation runtime, renderer pass, or per-frame helper allocation is introduced.

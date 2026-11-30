@@ -62,6 +62,13 @@ export const DEFAULT_AUDIO_PRESETS: Record<string, AudioPlayOptions> = {
   wall_slide: { volume: 0.6 },
   glide_loop: { volume: 0.5 },
 
+  // Racing
+  engine_idle: { volume: 0.4, playbackRate: 1.0 },
+  engine_rev: { pitchRange: 0.08, volume: 0.7, cooldownMs: 200 },
+  skid_loop: { volume: 0.5 },
+  nitro_boost: { pitchRange: 0.05, volume: 0.85 },
+  gear_shift: { pitchRange: 0.04, volume: 0.8, cooldownMs: 150 },
+
   // Progression
   score: { pitchRange: 0.03, cooldownMs: 50, volume: 0.75 },
   collectible_pickup: { pitchRange: 0.04, volume: 0.85 },
@@ -76,7 +83,15 @@ export const DEFAULT_AUDIO_PRESETS: Record<string, AudioPlayOptions> = {
   menu_confirm: { volume: 0.7 },
   wave_start: { volume: 0.85 },
   boss_incoming: { volume: 0.9 },
-  game_over: { volume: 0.9 }
+  game_over: { volume: 0.9 },
+
+  // Racing
+  car_crash: { pitchRange: 0.06, volume: 1.0, cooldownMs: 300 },
+  car_scrape: { pitchRange: 0.05, volume: 0.7, cooldownMs: 100 },
+  car_explosion: { pitchRange: 0.03, volume: 1.0, cooldownMs: 500 },
+  race_countdown: { volume: 0.9 },
+  race_go: { volume: 1.0 },
+  checkpoint: { pitchRange: 0.03, volume: 0.85 }
 };
 
 /**
@@ -104,53 +119,70 @@ export function resolveAudioOptions(
  */
 export const SHARED_AUDIO_MANIFEST: AudioAssetDefinition[] = [
   // Combat
-  { id: "shoot", path: "/public/assets/audio/combat/shoot.wav" },
-  { id: "shoot_enemy", path: "/public/assets/audio/combat/shoot_enemy.wav" },
-  { id: "hit", path: "/public/assets/audio/combat/hit.wav" },
-  { id: "hit_critical", path: "/public/assets/audio/combat/hit_critical.wav" },
-  { id: "explosion_small", path: "/public/assets/audio/combat/explosion_small.wav" },
-  { id: "explosion_large", path: "/public/assets/audio/combat/explosion_large.wav" },
-  { id: "explosion", path: "/public/assets/audio/combat/explosion_small.wav" },
-  { id: "explosion2", path: "/public/assets/audio/combat/explosion_large.wav" },
-  { id: "shield_hit", path: "/public/assets/audio/combat/shield_hit.wav" },
-  { id: "shield_break", path: "/public/assets/audio/combat/shield_break.wav" },
-  { id: "parry", path: "/public/assets/audio/combat/parry.wav" },
-  { id: "reload", path: "/public/assets/audio/combat/reload.wav" },
-  { id: "cooldown_ready", path: "/public/assets/audio/combat/cooldown_ready.wav" },
+  { id: "shoot", path: "/assets/audio/combat/shoot.wav" },
+  { id: "shoot_enemy", path: "/assets/audio/combat/shoot_enemy.wav" },
+  { id: "hit", path: "/assets/audio/combat/hit.wav" },
+  { id: "hit_critical", path: "/assets/audio/combat/hit_critical.wav" },
+  { id: "explosion_small", path: "/assets/audio/combat/explosion_small.wav" },
+  { id: "explosion_large", path: "/assets/audio/combat/explosion_large.wav" },
+  { id: "explosion", path: "/assets/audio/combat/explosion_small.wav" },
+  { id: "explosion2", path: "/assets/audio/combat/explosion_large.wav" },
+  { id: "shield_hit", path: "/assets/audio/combat/shield_hit.wav" },
+  { id: "shield_break", path: "/assets/audio/combat/shield_break.wav" },
+  { id: "parry", path: "/assets/audio/combat/parry.wav" },
+  { id: "reload", path: "/assets/audio/combat/reload.wav" },
+  { id: "cooldown_ready", path: "/assets/audio/combat/cooldown_ready.wav" },
+
+  // Racing
+  { id: "car_crash", path: "/assets/audio/combat/car_crash.wav" },
+  { id: "car_scrape", path: "/assets/audio/combat/car_scrape.wav" },
+  { id: "car_explosion", path: "/assets/audio/combat/car_explosion.wav" },
 
   // Movement
-  { id: "thrust_loop", path: "/public/assets/audio/movement/thrust_loop.wav" },
-  { id: "dash", path: "/public/assets/audio/movement/dash.wav" },
-  { id: "jump", path: "/public/assets/audio/movement/jump.wav" },
-  { id: "land", path: "/public/assets/audio/movement/land.wav" },
-  { id: "land_heavy", path: "/public/assets/audio/movement/land_heavy.wav" },
-  { id: "flap", path: "/public/assets/audio/movement/flap.wav" },
-  { id: "bounce", path: "/public/assets/audio/movement/bounce.wav" },
-  { id: "wrap", path: "/public/assets/audio/movement/wrap.wav" },
-  { id: "spin_charge", path: "/public/assets/audio/movement/spin_charge.wav" },
-  { id: "wall_slide", path: "/public/assets/audio/movement/wall_slide.wav" },
-  { id: "glide_loop", path: "/public/assets/audio/movement/glide_loop.wav" },
+  { id: "thrust_loop", path: "/assets/audio/movement/thrust_loop.wav" },
+  { id: "dash", path: "/assets/audio/movement/dash.wav" },
+  { id: "jump", path: "/assets/audio/movement/jump.wav" },
+  { id: "land", path: "/assets/audio/movement/land.wav" },
+  { id: "land_heavy", path: "/assets/audio/movement/land_heavy.wav" },
+  { id: "flap", path: "/assets/audio/movement/flap.wav" },
+  { id: "bounce", path: "/assets/audio/movement/bounce.wav" },
+  { id: "wrap", path: "/assets/audio/movement/wrap.wav" },
+  { id: "spin_charge", path: "/assets/audio/movement/spin_charge.wav" },
+  { id: "wall_slide", path: "/assets/audio/movement/wall_slide.wav" },
+  { id: "glide_loop", path: "/assets/audio/movement/glide_loop.wav" },
+
+  // Racing
+  { id: "engine_idle", path: "/assets/audio/movement/engine_idle.wav" },
+  { id: "engine_rev", path: "/assets/audio/movement/engine_rev.wav" },
+  { id: "skid_loop", path: "/assets/audio/movement/skid_loop.wav" },
+  { id: "nitro_boost", path: "/assets/audio/movement/nitro_boost.wav" },
+  { id: "gear_shift", path: "/assets/audio/movement/gear_shift.wav" },
 
   // Progression
-  { id: "score", path: "/public/assets/audio/progression/score.wav" },
-  { id: "collectible_pickup", path: "/public/assets/audio/progression/collectible_pickup.wav" },
-  { id: "powerup_pickup", path: "/public/assets/audio/progression/powerup_pickup.wav" },
-  { id: "powerup_expire", path: "/public/assets/audio/progression/powerup_expire.wav" },
-  { id: "combo_up", path: "/public/assets/audio/progression/combo_up.wav" },
-  { id: "combo_break", path: "/public/assets/audio/progression/combo_break.wav" },
-  { id: "achievement_unlock", path: "/public/assets/audio/progression/achievement_unlock.wav" },
+  { id: "score", path: "/assets/audio/progression/score.wav" },
+  { id: "collectible_pickup", path: "/assets/audio/progression/collectible_pickup.wav" },
+  { id: "powerup_pickup", path: "/assets/audio/progression/powerup_pickup.wav" },
+  { id: "powerup_expire", path: "/assets/audio/progression/powerup_expire.wav" },
+  { id: "combo_up", path: "/assets/audio/progression/combo_up.wav" },
+  { id: "combo_break", path: "/assets/audio/progression/combo_break.wav" },
+  { id: "achievement_unlock", path: "/assets/audio/progression/achievement_unlock.wav" },
 
   // UI
-  { id: "menu_select", path: "/public/assets/audio/ui/menu_select.wav" },
-  { id: "menu_confirm", path: "/public/assets/audio/ui/menu_confirm.wav" },
-  { id: "wave_start", path: "/public/assets/audio/ui/wave_start.wav" },
-  { id: "boss_incoming", path: "/public/assets/audio/ui/boss_incoming.wav" },
-  { id: "game_over", path: "/public/assets/audio/ui/game_over.wav" },
+  { id: "menu_select", path: "/assets/audio/ui/menu_select.wav" },
+  { id: "menu_confirm", path: "/assets/audio/ui/menu_confirm.wav" },
+  { id: "wave_start", path: "/assets/audio/ui/wave_start.wav" },
+  { id: "boss_incoming", path: "/assets/audio/ui/boss_incoming.wav" },
+  { id: "game_over", path: "/assets/audio/ui/game_over.wav" },
+
+  // Racing
+  { id: "race_countdown", path: "/assets/audio/ui/race_countdown.wav" },
+  { id: "race_go", path: "/assets/audio/ui/race_go.wav" },
+  { id: "checkpoint", path: "/assets/audio/ui/checkpoint.wav" },
 
   // Atmosphere / BGM
-  { id: "dark_atmosphere", path: "/public/assets/audio/dark-atmosphere.wav" },
-  { id: "ambient_loop", path: "/public/assets/audio/ambient_loop.wav" },
-  { id: "pad_chords", path: "/public/assets/audio/pad-chords.wav" }
+  { id: "dark_atmosphere", path: "/assets/audio/dark-atmosphere.wav" },
+  { id: "ambient_loop", path: "/assets/audio/ambient_loop.wav" },
+  { id: "pad_chords", path: "/assets/audio/pad-chords.wav" }
 ];
 
 /**

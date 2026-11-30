@@ -15,6 +15,8 @@ export class WebAudioPlayer implements IAudioPlayer {
   private sfxCache = new Map<string, AudioBuffer>();
   private bufferCache = new Map<string, AudioBuffer>();
   private sfxLastPlayTime = new Map<string, number>();
+  private loopSources = new Map<string, AudioBufferSourceNode>();
+  private loopGainNodes = new Map<string, GainNode>();
   private bgmAudio: HTMLAudioElement | null = null;
   private currentBgmUrl: string | null = null;
 
@@ -269,6 +271,101 @@ export class WebAudioPlayer implements IAudioPlayer {
   }
 
   /**
+   * Starts a looping sound effect using a looping AudioBufferSourceNode.
+   */
+  public playLoop(id: string, options?: unknown): void {
+    this.resumeContext();
+    if (!this.ctx || this.ctx.state === "closed" || !this.sfxVolumeNode) return;
+
+    // Don't restart if already looping
+    if (this.loopSources.has(id)) return;
+
+    const buffer = this.sfxCache.get(id);
+    if (!buffer) return;
+
+    const opts = (typeof options === "object" && options !== null ? options : {}) as {
+      volume?: number;
+      playbackRate?: number;
+    };
+
+    try {
+      const source = this.ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+
+      const rate = opts.playbackRate ?? 1.0;
+      if (source.playbackRate) {
+        source.playbackRate.setValueAtTime(rate, this.ctx.currentTime);
+      }
+
+      const gainNode = this.ctx.createGain();
+      const vol = opts.volume !== undefined ? Math.max(0, Math.min(1, opts.volume)) : 1.0;
+      gainNode.gain.setValueAtTime(vol, this.ctx.currentTime);
+
+      source.connect(gainNode);
+      gainNode.connect(this.sfxVolumeNode);
+
+      source.start();
+
+      this.loopSources.set(id, source);
+      this.loopGainNodes.set(id, gainNode);
+
+      source.onended = () => {
+        this.loopSources.delete(id);
+        this.loopGainNodes.delete(id);
+      };
+    } catch (e) {
+      console.warn(`[WebAudioPlayer] Error starting loop "${id}":`, e);
+    }
+  }
+
+  /**
+   * Stops a looping sound effect.
+   */
+  public stopLoop(id: string): void {
+    const source = this.loopSources.get(id);
+    if (source) {
+      try {
+        source.stop();
+      } catch (e) {
+        // Safe catch for already-stopped sources
+      }
+      this.loopSources.delete(id);
+    }
+    this.loopGainNodes.delete(id);
+  }
+
+  /**
+   * Updates a running loop's playback rate and/or volume.
+   */
+  public updateLoop(id: string, options?: unknown): void {
+    if (!this.ctx || this.ctx.state === "closed") return;
+
+    const opts = (typeof options === "object" && options !== null ? options : {}) as {
+      volume?: number;
+      playbackRate?: number;
+    };
+
+    const source = this.loopSources.get(id);
+    if (source && opts.playbackRate !== undefined && source.playbackRate) {
+      try {
+        source.playbackRate.setValueAtTime(opts.playbackRate, this.ctx.currentTime);
+      } catch (e) {
+        // Safe catch
+      }
+    }
+
+    const gainNode = this.loopGainNodes.get(id);
+    if (gainNode && opts.volume !== undefined) {
+      try {
+        gainNode.gain.setValueAtTime(Math.max(0, Math.min(1, opts.volume)), this.ctx.currentTime);
+      } catch (e) {
+        // Safe catch
+      }
+    }
+  }
+
+  /**
    * Plays background music. Uses HTMLAudioElement for efficient streaming.
    */
   public playBGM(id: string, options?: unknown): void {
@@ -433,6 +530,10 @@ export class WebAudioPlayer implements IAudioPlayer {
     if (this.ctx && this.ctx.state !== "closed") {
       this.ctx.close().catch(() => {});
       this.ctx = null;
+    }
+    // Stop all loops
+    for (const id of this.loopSources.keys()) {
+      this.stopLoop(id);
     }
     this.sfxCache.clear();
     this.sfxLastPlayTime.clear();

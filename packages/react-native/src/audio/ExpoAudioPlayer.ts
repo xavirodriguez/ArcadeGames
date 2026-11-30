@@ -51,6 +51,7 @@ export class ExpoAudioPlayer implements IAudioPlayer {
   private sfxPoolIndices = new Map<string, number>();
   private sfxSources = new Map<string, unknown>();
   private sfxLastPlayTime = new Map<string, number>();
+  private loopPlayers = new Map<string, AudioPlayer>();
 
   private bgmPlayer: AudioPlayer | null = null;
   private currentBgmUrl: string | null = null;
@@ -419,6 +420,97 @@ export class ExpoAudioPlayer implements IAudioPlayer {
   }
 
   /**
+   * Starts a looping sound effect using a dedicated AudioPlayer with loop enabled.
+   */
+  public playLoop(id: string, options?: unknown): void {
+    if (this.loopPlayers.has(id)) return;
+
+    const opts = (typeof options === "object" && options !== null ? options : {}) as { volume?: number; playbackRate?: number };
+
+    try {
+      const rawSource = this.sfxSources.get(id);
+      let sourceToLoad: AudioSource = null;
+      if (typeof rawSource === "number") {
+        sourceToLoad = rawSource;
+      } else if (typeof rawSource === "string") {
+        sourceToLoad = { uri: rawSource };
+      } else if (typeof rawSource === "object" && rawSource !== null) {
+        sourceToLoad = rawSource as AudioSource;
+      } else {
+        // Try to resolve from manifest
+        const manifestEntry = SHARED_AUDIO_MANIFEST.find((a) => a.id === id);
+        if (manifestEntry) {
+          const resolved = resolveNativeAudioSource(manifestEntry.path);
+          if (typeof resolved === "number") sourceToLoad = resolved;
+          else if (typeof resolved === "string") sourceToLoad = { uri: resolved };
+          else if (typeof resolved === "object" && resolved !== null) sourceToLoad = resolved as AudioSource;
+        }
+      }
+
+      const player = createAudioPlayer(sourceToLoad);
+      if (player) {
+        player.loop = true;
+        const vol = opts.volume !== undefined ? Math.max(0, Math.min(1, this.masterVolume * this.sfxVolume * opts.volume)) : Math.max(0, Math.min(1, this.masterVolume * this.sfxVolume));
+        player.volume = vol;
+        if (opts.playbackRate !== undefined) {
+          if (typeof player.setPlaybackRate === "function") {
+            player.setPlaybackRate(opts.playbackRate);
+          } else {
+            player.playbackRate = opts.playbackRate;
+          }
+        }
+        player.play();
+        this.loopPlayers.set(id, player);
+      }
+    } catch (e) {
+      console.warn(`[ExpoAudioPlayer] Failed to start loop "${id}":`, e);
+    }
+  }
+
+  /**
+   * Stops a looping sound effect.
+   */
+  public stopLoop(id: string): void {
+    const player = this.loopPlayers.get(id);
+    if (player) {
+      try {
+        player.pause();
+        if (typeof player.remove === "function") {
+          player.remove();
+        }
+      } catch (_e) {
+        // Defensive
+      }
+      this.loopPlayers.delete(id);
+    }
+  }
+
+  /**
+   * Updates a running loop's playback rate and/or volume.
+   */
+  public updateLoop(id: string, options?: unknown): void {
+    const player = this.loopPlayers.get(id);
+    if (!player) return;
+
+    const opts = (typeof options === "object" && options !== null ? options : {}) as { volume?: number; playbackRate?: number };
+
+    try {
+      if (opts.volume !== undefined) {
+        player.volume = Math.max(0, Math.min(1, this.masterVolume * this.sfxVolume * opts.volume));
+      }
+      if (opts.playbackRate !== undefined) {
+        if (typeof player.setPlaybackRate === "function") {
+          player.setPlaybackRate(opts.playbackRate);
+        } else {
+          player.playbackRate = opts.playbackRate;
+        }
+      }
+    } catch (_e) {
+      // Defensive
+    }
+  }
+
+  /**
    * Disposes all active audio players (SFX pools and BGM) and cleans up native resources.
    *
    * @public
@@ -428,6 +520,10 @@ export class ExpoAudioPlayer implements IAudioPlayer {
     this.appStateSubscription = null;
 
     this.stopBGM();
+
+    for (const id of this.loopPlayers.keys()) {
+      this.stopLoop(id);
+    }
 
     for (const pool of this.sfxPools.values()) {
       for (const player of pool) {

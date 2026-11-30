@@ -28,6 +28,7 @@ import { RoadAdvanceSystem } from "./systems/RoadAdvanceSystem";
 import { TrafficSystem } from "./systems/TrafficSystem";
 import { ColorScriptSystem } from "./systems/ColorScriptSystem";
 import { ParallaxSystem } from "./systems/ParallaxSystem";
+import { OutrunAudioSystem } from "./systems/OutrunAudioSystem";
 import { scenarioHash } from "./rendering/OutrunPalettes";
 import { expandStretch, type StretchDescriptor } from "./rendering/RoadStretch";
 import { applyVisualMod } from "./mods/applyVisualMod";
@@ -51,6 +52,7 @@ export class OutrunGame extends BaseGame<
   public readonly gameId = "outrun";
   private config: OutrunConfig;
   private baseConfig: OutrunConfig;
+  private audioSystem: OutrunAudioSystem | null = null;
 
   constructor(
     options: {
@@ -127,6 +129,16 @@ export class OutrunGame extends BaseGame<
     this.world.addSystem(new TrafficSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new ColorScriptSystem(), { phase: SystemPhase.Presentation });
     this.world.addSystem(new ParallaxSystem(), { phase: SystemPhase.Presentation });
+
+    this.audioSystem = new OutrunAudioSystem(this.audio);
+    this.world.addSystem(this.audioSystem, { phase: SystemPhase.Presentation });
+
+    // Listen for collision events
+    this.world.getEventBus().on("outrun:collision", () => {
+      if (this.audio) {
+        this.audio.playSFX("car_crash");
+      }
+    });
   }
 
   protected override async onInitializeEntities(): Promise<void> {
@@ -351,6 +363,27 @@ export class OutrunGame extends BaseGame<
 
   public override update(dt: number): void {
     this.world.update(dt);
+  }
+
+  protected override onPause(): void {
+    super.onPause();
+    if (this.audioSystem) {
+      this.audioSystem.onPause();
+    }
+  }
+
+  protected override onResume(): void {
+    super.onResume();
+    if (this.audioSystem) {
+      const state = this.world.getSingleton("RaceState") as any;
+      this.audioSystem.onResume(state);
+    }
+  }
+
+  protected override async onBeforeRestart(): Promise<void> {
+    if (this.audioSystem) {
+      this.audioSystem.onRestart();
+    }
   }
 
   /* eslint-disable-next-line @typescript-eslint/no-explicit-any */

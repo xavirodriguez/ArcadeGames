@@ -64,6 +64,16 @@ export const NATIVE_AUDIO_MAP: Record<string, number | string> = {
   cooldown_ready: safeRequireAsset(() => require("../../../../public/assets/audio/combat/cooldown_ready.wav"), "/assets/audio/combat/cooldown_ready.wav"),
   "/assets/audio/combat/cooldown_ready.wav": safeRequireAsset(() => require("../../../../public/assets/audio/combat/cooldown_ready.wav"), "/assets/audio/combat/cooldown_ready.wav"),
 
+  // Racing
+  car_crash: safeRequireAsset(() => require("../../../../public/assets/audio/combat/car_crash.wav"), "/assets/audio/combat/car_crash.wav"),
+  "/assets/audio/combat/car_crash.wav": safeRequireAsset(() => require("../../../../public/assets/audio/combat/car_crash.wav"), "/assets/audio/combat/car_crash.wav"),
+
+  car_scrape: safeRequireAsset(() => require("../../../../public/assets/audio/combat/car_scrape.wav"), "/assets/audio/combat/car_scrape.wav"),
+  "/assets/audio/combat/car_scrape.wav": safeRequireAsset(() => require("../../../../public/assets/audio/combat/car_scrape.wav"), "/assets/audio/combat/car_scrape.wav"),
+
+  car_explosion: safeRequireAsset(() => require("../../../../public/assets/audio/combat/car_explosion.wav"), "/assets/audio/combat/car_explosion.wav"),
+  "/assets/audio/combat/car_explosion.wav": safeRequireAsset(() => require("../../../../public/assets/audio/combat/car_explosion.wav"), "/assets/audio/combat/car_explosion.wav"),
+
   // Movement
   thrust_loop: safeRequireAsset(() => require("../../../../public/assets/audio/movement/thrust_loop.wav"), "/assets/audio/movement/thrust_loop.wav"),
   "/assets/audio/movement/thrust_loop.wav": safeRequireAsset(() => require("../../../../public/assets/audio/movement/thrust_loop.wav"), "/assets/audio/movement/thrust_loop.wav"),
@@ -99,6 +109,22 @@ export const NATIVE_AUDIO_MAP: Record<string, number | string> = {
 
   glide_loop: safeRequireAsset(() => require("../../../../public/assets/audio/movement/glide_loop.wav"), "/assets/audio/movement/glide_loop.wav"),
   "/assets/audio/movement/glide_loop.wav": safeRequireAsset(() => require("../../../../public/assets/audio/movement/glide_loop.wav"), "/assets/audio/movement/glide_loop.wav"),
+
+  // Racing
+  engine_idle: safeRequireAsset(() => require("../../../../public/assets/audio/movement/engine_idle.wav"), "/assets/audio/movement/engine_idle.wav"),
+  "/assets/audio/movement/engine_idle.wav": safeRequireAsset(() => require("../../../../public/assets/audio/movement/engine_idle.wav"), "/assets/audio/movement/engine_idle.wav"),
+
+  engine_rev: safeRequireAsset(() => require("../../../../public/assets/audio/movement/engine_rev.wav"), "/assets/audio/movement/engine_rev.wav"),
+  "/assets/audio/movement/engine_rev.wav": safeRequireAsset(() => require("../../../../public/assets/audio/movement/engine_rev.wav"), "/assets/audio/movement/engine_rev.wav"),
+
+  skid_loop: safeRequireAsset(() => require("../../../../public/assets/audio/movement/skid_loop.wav"), "/assets/audio/movement/skid_loop.wav"),
+  "/assets/audio/movement/skid_loop.wav": safeRequireAsset(() => require("../../../../public/assets/audio/movement/skid_loop.wav"), "/assets/audio/movement/skid_loop.wav"),
+
+  nitro_boost: safeRequireAsset(() => require("../../../../public/assets/audio/movement/nitro_boost.wav"), "/assets/audio/movement/nitro_boost.wav"),
+  "/assets/audio/movement/nitro_boost.wav": safeRequireAsset(() => require("../../../../public/assets/audio/movement/nitro_boost.wav"), "/assets/audio/movement/nitro_boost.wav"),
+
+  gear_shift: safeRequireAsset(() => require("../../../../public/assets/audio/movement/gear_shift.wav"), "/assets/audio/movement/gear_shift.wav"),
+  "/assets/audio/movement/gear_shift.wav": safeRequireAsset(() => require("../../../../public/assets/audio/movement/gear_shift.wav"), "/assets/audio/movement/gear_shift.wav"),
 
   // Progression
   score: safeRequireAsset(() => require("../../../../public/assets/audio/progression/score.wav"), "/assets/audio/progression/score.wav"),
@@ -139,6 +165,16 @@ export const NATIVE_AUDIO_MAP: Record<string, number | string> = {
 
   game_over: safeRequireAsset(() => require("../../../../public/assets/audio/ui/game_over.wav"), "/assets/audio/ui/game_over.wav"),
   "/assets/audio/ui/game_over.wav": safeRequireAsset(() => require("../../../../public/assets/audio/ui/game_over.wav"), "/assets/audio/ui/game_over.wav"),
+
+  // Racing
+  race_countdown: safeRequireAsset(() => require("../../../../public/assets/audio/ui/race_countdown.wav"), "/assets/audio/ui/race_countdown.wav"),
+  "/assets/audio/ui/race_countdown.wav": safeRequireAsset(() => require("../../../../public/assets/audio/ui/race_countdown.wav"), "/assets/audio/ui/race_countdown.wav"),
+
+  race_go: safeRequireAsset(() => require("../../../../public/assets/audio/ui/race_go.wav"), "/assets/audio/ui/race_go.wav"),
+  "/assets/audio/ui/race_go.wav": safeRequireAsset(() => require("../../../../public/assets/audio/ui/race_go.wav"), "/assets/audio/ui/race_go.wav"),
+
+  checkpoint: safeRequireAsset(() => require("../../../../public/assets/audio/ui/checkpoint.wav"), "/assets/audio/ui/checkpoint.wav"),
+  "/assets/audio/ui/checkpoint.wav": safeRequireAsset(() => require("../../../../public/assets/audio/ui/checkpoint.wav"), "/assets/audio/ui/checkpoint.wav"),
   "/assets/audio/game_over.mp3": safeRequireAsset(() => require("../../../../public/assets/audio/game_over.mp3"), "/assets/audio/game_over.mp3"),
   "/audio/game_over.mp3": safeRequireAsset(() => require("../../../../public/assets/audio/game_over.mp3"), "/assets/audio/game_over.mp3"),
 

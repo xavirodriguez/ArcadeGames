@@ -157,6 +157,26 @@ export interface IAudioPlayer {
    * Optional teardown method alias to release native or web audio resources.
    */
   releaseAll?(): void;
+
+  /**
+   * Optional method to start a looping sound effect (e.g., engine idle, skid).
+   * @param id - Sound effect identifier.
+   * @param options - Playback options including volume and playbackRate.
+   */
+  playLoop?(id: string, options?: unknown): void;
+
+  /**
+   * Optional method to stop a looping sound effect.
+   * @param id - Sound effect identifier.
+   */
+  stopLoop?(id: string): void;
+
+  /**
+   * Optional method to update a running loop's playback rate and/or volume.
+   * @param id - Sound effect identifier.
+   * @param options - Updated playback options.
+   */
+  updateLoop?(id: string, options?: unknown): void;
 }
 
 /**
@@ -304,4 +324,8 @@ export class NullAudioPlayer implements IAudioPlayer {
     _listenerY: number,
     _maxDistance: number
   ): void {}
+
+  public playLoop(_id: string, _options?: unknown): void {}
+  public stopLoop(_id: string): void {}
+  public updateLoop(_id: string, _options?: unknown): void {}
 }

@@ -1,4 +1,4 @@
-import { World, Renderer, CoreComponentRegistry, ShapeType, ShapeDrawer, EffectDrawer, ColliderComponent, buildRenderPlan, RenderQueueEntry, hasDrawMethod } from "@tiny-aster/core";
+import { World, Renderer, CoreComponentRegistry, ShapeType, ShapeDrawer, EffectDrawer, ColliderComponent, buildRenderPlan, RenderQueueEntry, hasDrawMethod, isVisualOffsetComponent } from "@tiny-aster/core";
 import { SkCanvas, SkPaint, Skia, PaintStyle, ClipOp } from "@shopify/react-native-skia";
 import { SkiaCircleDrawer, SkiaBoxDrawer, SkiaPolygonDrawer } from "./SkiaShapeDrawers";
 import { SkiaSpriteDrawer } from "./SkiaSpriteDrawer";
@@ -148,7 +148,6 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
     }
 
     const colliderType = "Collider" as Extract<keyof TRegistry, string>;
-    const visualOffsetType = "VisualOffset" as Extract<keyof TRegistry, string>;
 
     canvas.save();
 
@@ -201,11 +200,13 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
         canvas.translate(camX, camY);
       }
 
-      const visualOffset = world.getComponent(entity, visualOffsetType) as unknown as { offsetX: number; offsetY: number; scaleX?: number; scaleY?: number } | undefined;
+      const visualOffsetType = "VisualOffset" as Extract<keyof TRegistry, string>;
+      const visualOffsetValue: unknown = world.getComponent(entity, visualOffsetType);
+      const visualOffset = isVisualOffsetComponent(visualOffsetValue) ? visualOffsetValue : undefined;
       const voX = visualOffset?.offsetX ?? 0;
       const voY = visualOffset?.offsetY ?? 0;
-      const visualScaleX = visualOffset?.scaleX ?? 1;
-      const visualScaleY = visualOffset?.scaleY ?? 1;
+      const visualScaleX = (visualOffset?.scaleX ?? 1) * (visualOffset?.juiceScaleX ?? 1);
+      const visualScaleY = (visualOffset?.scaleY ?? 1) * (visualOffset?.juiceScaleY ?? 1);
 
       const x = transform.worldX ?? transform.x;
       const y = transform.worldY ?? transform.y;

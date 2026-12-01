@@ -52,6 +52,23 @@ export class RendererUtils {
 }
 
 /**
+ * Narrows a generic registry lookup to the core VisualOffset component without
+ * relying on an unchecked cast in renderer implementations.
+ */
+export function isVisualOffsetComponent(value: unknown): value is VisualOffsetComponent {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "type" in value &&
+    value.type === "VisualOffset" &&
+    "offsetX" in value &&
+    typeof value.offsetX === "number" &&
+    "offsetY" in value &&
+    typeof value.offsetY === "number"
+  );
+}
+
+/**
  * Returns true when a runtime value satisfies the renderer drawer contract
  * (`{ draw(): void }`).
  *

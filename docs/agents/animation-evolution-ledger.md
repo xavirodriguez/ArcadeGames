@@ -70,7 +70,9 @@
 
 ## PR-A3 — Samurai Impact and Recovery Quality
 
-**Status:** Implemented; PR validation pending.
+**Status:** Integrated.
+**PR:** https://github.com/xavirodriguez/ArcadeGames/pull/1243.
+**Merge commit:** `cea7526b7d3ed73988f69d13dcdd01cc736b9b5c`.
 **Scope:** Hit & Run Samurai enemy only.
 
 ### Evidence and change
@@ -89,16 +91,45 @@
 
 ### Validation
 
-- Tests authored in `HitRunSamuraiEnemy.test.ts`; execution and CI are pending.
+- Regression coverage added in `HitRunSamuraiEnemy.test.ts` for stagger-only reactions, stagger outliving hitstun, and full hurt-clip completion. PR #1243 is merged; its merge is not a claim that every repository-wide check passed.
 - No snapshots or golden baselines changed.
 
 ### Deferred
 
 - Additional impact polish beyond stagger-aware hurt/recovery is deferred.
-- B shared procedural motion helpers.
-- C animation composition.
-- D Visual Lab integration.
+- B3 — Shared Procedural Motion Helpers (next; extract only equivalent operations with at least two real consumers).
+- D — Visual Lab integration.
 
 ### Closure
 
 A2 is integrated. Its implementation and regression coverage are present on `master`; the remaining validation limitation is recorded above. A3 may proceed as a separate unit.
+
+
+## B2 — Animation Composition
+
+**Status:** Implemented; PR validation pending.
+**Branch:** `quality/b2-animation-composition`.
+**Scope:** Shared visual channel ownership and the demonstrated scale-writer conflict.
+
+### Evidence
+
+- `BeltDepthScaleSystem` writes perspective baseline values to `VisualOffset.scaleX/scaleY`.
+- `JuiceSystem` previously wrote Juice scale animations to those same properties, so squash/stretch could overwrite the depth baseline for the presentation frame.
+- Canvas and Skia both read `VisualOffset.scaleX/scaleY` and multiply those values by the entity transform scale.
+- `VisualOffsetComponent` previously omitted the scale fields from its type, leading to unsafe casts in the renderer and a pre-existing `as any` in the depth-scale system.
+
+### Change
+
+- Formalize `VisualOffset.scaleX/scaleY` as base visual scale and add optional `juiceScaleX/juiceScaleY` multipliers to the existing component (no new ECS component).
+- Route Juice `scaleX/scaleY` animations to the multiplier fields, defaulting each multiplier to 1.
+- Compose base and Juice scales multiplicatively in both Canvas and Skia.
+- Remove the depth-scale system's `as any` and its mutable-component cast now that the channel is typed.
+- Add `ANIMATION_COMPOSITION.md` documenting channel ownership, clip priority, and deterministic constraints.
+- Add core regression coverage in `JuiceScaleComposition.test.ts`.
+
+### Validation
+
+- First CI attempt (`46536123411`) exposed a generic-registry typing error in both renderers; the issue was corrected with a checked `VisualOffset` type guard rather than an unchecked cast. The same run completed all game regressions: 324 suites, 1,804 tests and 4 snapshots passed. E2E run `46536124178` completed successfully across all 8 jobs; Documentation CI and ECS Core Sentinel also succeeded.
+- CI, E2E and Documentation CI were re-triggered for head `10f65ce50e0a23229b4d308581ecf422a288060e`; the new runs were queued at the time of this ledger update. No local `pnpm run ci` or Jest execution is claimed.
+- No gameplay, physics, hitboxes, locomotion, clip timing, hit-stop or screen-shake behavior is intentionally changed.
+- No new ECS component, animation runtime, renderer pass, or per-frame helper allocation is introduced.

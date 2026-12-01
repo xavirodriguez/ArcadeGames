@@ -128,6 +128,12 @@ export class JuiceSystem<TComponents extends CoreComponentRegistry = CoreCompone
         }
 
         if (offset && (prop === "offsetX" || prop === "offsetY" || prop === "x" || prop === "y" || prop === "scaleX" || prop === "scaleY")) {
+            if (prop === "scaleX") {
+                return offset.juiceScaleX ?? 1;
+            }
+            if (prop === "scaleY") {
+                return offset.juiceScaleY ?? 1;
+            }
             const key = (prop === "x" || prop === "y") ? (prop === "x" ? "offsetX" : "offsetY") : prop;
             return getNumericProperty(offset, key);
         }
@@ -160,11 +166,18 @@ export class JuiceSystem<TComponents extends CoreComponentRegistry = CoreCompone
         }
 
         if (prop === "scaleX" || prop === "scaleY" || prop === "x" || prop === "y" || prop === "offsetX" || prop === "offsetY") {
-            const key = (prop === "x" || prop === "y") ? (prop === "x" ? "offsetX" : "offsetY") : prop;
+            const key = prop === "scaleX"
+                ? "juiceScaleX"
+                : prop === "scaleY"
+                    ? "juiceScaleY"
+                    : (prop === "x" || prop === "y")
+                        ? (prop === "x" ? "offsetX" : "offsetY")
+                        : prop;
             const currentOffset = world.getComponent(entity, "VisualOffset");
             if (currentOffset) {
                 const currentVal = getNumericProperty(currentOffset, key);
-                if (Math.abs(currentVal - value) > 0.0001) {
+                const defaultValue = key === "juiceScaleX" || key === "juiceScaleY" ? 1 : 0;
+                if (Math.abs((key in currentOffset ? currentVal : defaultValue) - value) > 0.0001) {
                     const mutOffset = world.getMutableComponent(entity, "VisualOffset");
                     if (mutOffset) {
                         setNumericProperty(mutOffset, key, value);

@@ -29,6 +29,8 @@ describe("Juice visual scale composition", () => {
       scaleX: 0.92,
       scaleY: 0.96
     });
+    world.addComponent(entity, { type: "Juice", active: true, animations: [] });
+    world.flush();
 
     Juice.add(world, entity, {
       property: "scaleX",
@@ -60,6 +62,8 @@ describe("Juice visual scale composition", () => {
       scaleX: 0.92,
       scaleY: 1
     });
+    world.addComponent(entity, { type: "Juice", active: true, animations: [] });
+    world.flush();
 
     Juice.add(world, entity, {
       property: "scaleX",

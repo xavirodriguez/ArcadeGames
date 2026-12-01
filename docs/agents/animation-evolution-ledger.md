@@ -97,7 +97,7 @@
 ### Deferred
 
 - Additional impact polish beyond stagger-aware hurt/recovery is deferred.
-- B3 — Shared Procedural Motion Helpers (next; extract only equivalent operations with at least two real consumers).
+- B4 — Game Feel integration (next, after CI corrections are merged).
 - D — Visual Lab integration.
 
 ### Closure
@@ -107,7 +107,9 @@ A2 is integrated. Its implementation and regression coverage are present on `mas
 
 ## B2 — Animation Composition
 
-**Status:** Implemented; PR validation pending.
+**Status:** Integrated; CI follow-up open.
+**PR:** https://github.com/xavirodriguez/ArcadeGames/pull/1245.
+**Merge commit:** `7a5d2c84d09be70dae1b68fa75636a25b7e943f4`.
 **Branch:** `quality/b2-animation-composition`.
 **Scope:** Shared visual channel ownership and the demonstrated scale-writer conflict.
 
@@ -130,6 +132,38 @@ A2 is integrated. Its implementation and regression coverage are present on `mas
 ### Validation
 
 - First CI attempt (`46536123411`) exposed a generic-registry typing error in both renderers; the issue was corrected with a checked `VisualOffset` type guard rather than an unchecked cast. The same run completed all game regressions: 324 suites, 1,804 tests and 4 snapshots passed. E2E run `46536124178` completed successfully across all 8 jobs; Documentation CI and ECS Core Sentinel also succeeded.
-- CI, E2E and Documentation CI were re-triggered for head `10f65ce50e0a23229b4d308581ecf422a288060e`; the new runs were queued at the time of this ledger update. No local `pnpm run ci` or Jest execution is claimed.
+- The merged PR's CI run failed in the two new `JuiceScaleComposition` tests because their fixture did not materialize deferred ECS component writes; the full game regression job passed (324 suites, 1,804 tests, 4 snapshots). E2E (8/8), Documentation CI and ECS Core Sentinel passed.
+- Follow-up PR #1247 fixes the fixture by flushing the initial component writes and pre-creating the Juice component before calling `Juice.add`. No local `pnpm run ci` or Jest execution is claimed.
 - No gameplay, physics, hitboxes, locomotion, clip timing, hit-stop or screen-shake behavior is intentionally changed.
 - No new ECS component, animation runtime, renderer pass, or per-frame helper allocation is introduced.
+
+
+## B3 — Shared Procedural Motion Helpers
+
+**Status:** Integrated; CI follow-up open.
+**PR:** https://github.com/xavirodriguez/ArcadeGames/pull/1246.
+**Merge commit:** `237f3d96b1fd2f558b785125b8fc3af40ca12e3e`.
+**Scope:** Pure normalized scalar easing shared by Out Run and Vertical Shmup.
+
+### Evidence and change
+
+- Out Run fog intensity and Vertical Shmup enemy hover-entry easing independently implemented the same clamped cubic smoothstep polynomial.
+- Extracted the operation to `src/games/shared/motion/easing.ts` as `smoothstep01`.
+- Both production consumers now use the shared pure, deterministic, allocation-free helper.
+- Out Run retains its public `smoothstep` export as an alias, preserving existing consumers.
+
+### Regression coverage
+
+- Endpoints 0 and 1, midpoint 0.5, clamping outside [0, 1], and NaN propagation are covered by `src/games/shared/motion/__tests__/easing.test.ts`.
+
+### Validation
+
+- Merged PR E2E passed all 8 jobs; API documentation build passed.
+- The game regression suite passed: 325 suites, 1,807 tests and 4 snapshots.
+- The full CI job remained failed because the shared Core test job included the two B2 fixture failures. The helper's own test passed.
+- The initial pre-merge CI also identified typecast-ratchet regressions in the Samurai test fixture and Out Run's RaceState singleton access. PR #1247 removes the six test `as never` assertions using a local typed registry and removes the `as any` by relying on registry inference. No baseline is changed.
+- No local `pnpm run ci` or Jest execution is claimed.
+
+### Non-goals
+
+- No easing catalogue, tween framework, ECS component, animation runtime, scheduler phase, renderer dependency or gameplay timing change.

@@ -1,13 +1,11 @@
 import { LayerSpec } from '../types';
 import { LayerRendererContext } from './types';
-import { computeEnvelope } from '../dsp/envelope';
-import { evalWave } from '../dsp/oscillators';
+import { resolveEnvelope } from './envelopeDefaults';
+import { renderVoice } from '../dsp/voice';
 
 function dbToLinear(db: number): number {
   return Math.pow(10, db / 20);
 }
-
-import { renderVoice } from '../dsp/voice';
 
 export function renderChordLayer(
   samples: Float32Array,
@@ -24,10 +22,7 @@ export function renderChordLayer(
   const freqs = (l.frequencies ?? []).map((hz) => hz * pitchJitter);
   if (freqs.length === 0) return;
 
-  const attack = l.envelope?.attack ?? 0.005;
-  const decay = l.envelope?.decay ?? 0.08;
-  const sustain = l.envelope?.sustain ?? 0;
-  const release = l.envelope?.release ?? 0.01;
+  const { attack, decay, sustain, release } = resolveEnvelope(l);
 
   const sampleStart = Math.floor(at * sampleRate);
   const sampleEnd = Math.min(

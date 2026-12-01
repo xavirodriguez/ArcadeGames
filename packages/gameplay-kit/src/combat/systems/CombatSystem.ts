@@ -50,17 +50,7 @@ export class CombatSystem<
         for (let j = 0; j < cLen; j++) {
           const collision = colComp.collisions[j];
           const entityB = collision.otherEntity;
-
-          // Double Security A: Process each pair exactly once
-          if (entityA >= entityB) continue;
-
-          // Double Security B: Ensure both entities still exist and aren't already queued for destruction
-          if (!WorldUtils.isEntityActive(world, entityA) || !WorldUtils.isEntityActive(world, entityB)) continue;
-          if (this.destroyedEntities.has(entityA) || this.destroyedEntities.has(entityB)) continue;
-
-          // Resolve damage in both directions (A damages B, and B damages A)
-          this.resolveDamageDirection(world, entityA, entityB, this.destroyedEntities);
-          this.resolveDamageDirection(world, entityB, entityA, this.destroyedEntities);
+          this.processCollisionPair(world, entityA, entityB);
         }
       }
 
@@ -69,16 +59,7 @@ export class CombatSystem<
         const tLen = colComp.triggersEntered.length;
         for (let j = 0; j < tLen; j++) {
           const entityB = colComp.triggersEntered[j];
-          // Double Security A: Process each pair exactly once
-          if (entityA >= entityB) continue;
-
-          // Double Security B: Ensure both entities still exist and aren't already queued for destruction
-          if (!WorldUtils.isEntityActive(world, entityA) || !WorldUtils.isEntityActive(world, entityB)) continue;
-          if (this.destroyedEntities.has(entityA) || this.destroyedEntities.has(entityB)) continue;
-
-          // Resolve damage in both directions (A damages B, and B damages A)
-          this.resolveDamageDirection(world, entityA, entityB, this.destroyedEntities);
-          this.resolveDamageDirection(world, entityB, entityA, this.destroyedEntities);
+          this.processCollisionPair(world, entityA, entityB);
         }
       }
     }
@@ -187,5 +168,26 @@ export class CombatSystem<
    */
   private entityExists(world: World<TComponents, TEvents>, entity: Entity): boolean {
     return WorldUtils.isEntityActive(world, entity);
+  }
+
+  /**
+   * Process a collision pair with double-security checks and bidirectional damage resolution.
+   * Extracted to avoid duplication between physical collisions and trigger overlaps.
+   */
+  private processCollisionPair(
+    world: World<TComponents, TEvents>,
+    entityA: Entity,
+    entityB: Entity
+  ): void {
+    // Double Security A: Process each pair exactly once
+    if (entityA >= entityB) return;
+
+    // Double Security B: Ensure both entities still exist and aren't already queued for destruction
+    if (!WorldUtils.isEntityActive(world, entityA) || !WorldUtils.isEntityActive(world, entityB)) return;
+    if (this.destroyedEntities.has(entityA) || this.destroyedEntities.has(entityB)) return;
+
+    // Resolve damage in both directions (A damages B, and B damages A)
+    this.resolveDamageDirection(world, entityA, entityB, this.destroyedEntities);
+    this.resolveDamageDirection(world, entityB, entityA, this.destroyedEntities);
   }
 }

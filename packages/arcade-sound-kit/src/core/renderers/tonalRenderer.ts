@@ -2,6 +2,7 @@ import { LayerSpec } from '../types';
 import { LayerRendererContext } from './types';
 import { renderVoice } from '../dsp/voice';
 import { computeEnvelope } from '../dsp/envelope';
+import { resolveEnvelope } from './envelopeDefaults';
 
 function dbToLinear(db: number): number {
   return Math.pow(10, db / 20);
@@ -21,10 +22,7 @@ export function renderTonalLayer(
   const dur = Math.max(0.01, (l.duration ?? 0.1) * durJitter);
   const gainLinear = dbToLinear(levelVal);
 
-  const attack = l.envelope?.attack ?? (l.kind === 'click' ? 0.001 : 0.005);
-  const decay = l.envelope?.decay ?? 0.08;
-  const sustain = l.envelope?.sustain ?? 0;
-  const release = l.envelope?.release ?? 0.01;
+  const { attack, decay, sustain, release } = resolveEnvelope(l);
 
   const sampleStart = Math.floor(at * sampleRate);
   const sampleEnd = Math.min(

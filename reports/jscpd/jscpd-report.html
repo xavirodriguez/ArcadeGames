@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Copy/Paste Detector Report</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f7fafc; color: #2d3748; }
+    a { color: #3182ce; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .header { background: #fff; box-shadow: 0 1px 3px 0 rgba(0,0,0,.1), 0 1px 2px 0 rgba(0,0,0,.06); padding: 1rem 0; }
+    .header-inner { max-width: 80rem; margin: 0 auto; padding: 0 1rem; }
+    .header h1 { font-size: 1.875rem; font-weight: 600; color: #2d3748; margin: 0; }
+    .main { max-width: 80rem; margin: 2rem auto; padding: 0 1rem; }
+    .card { background: #fff; box-shadow: 0 1px 3px 0 rgba(0,0,0,.1), 0 1px 2px 0 rgba(0,0,0,.06); border-radius: 0.25rem; padding: 1.5rem; margin-bottom: 2rem; }
+    h2 { font-size: 1.5rem; font-weight: 600; color: #4a5568; margin: 0 0 1rem 0; }
+    .dashboard { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .stat-card { padding: 1rem; border-radius: 0.25rem; text-align: center; }
+    .stat-card h3 { font-size: 1.125rem; font-weight: 600; margin: 0 0 0.5rem 0; }
+    .stat-card .val { font-size: 2.25rem; font-weight: 700; }
+    .stat-blue { background: #bee3f8; color: #2a4365; }
+    .stat-green { background: #c6f6d5; color: #276749; }
+    .stat-yellow { background: #fefcbf; color: #975a16; }
+    .stat-red { background: #fed7d7; color: #9b2c2c; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th { background: #edf2f7; color: #718096; text-transform: uppercase; font-size: 0.75rem; font-weight: 600; padding: 0.75rem 1.5rem; text-align: left; }
+    tbody td { padding: 0.75rem 1.5rem; border-bottom: 1px solid #edf2f7; font-size: 0.875rem; }
+    tbody tr:hover { background: #f7fafc; }
+    .clone-section { margin-bottom: 2rem; }
+    .clone-section h2 { border-bottom: 2px solid #edf2f7; padding-bottom: 0.5rem; }
+    .clone-item { padding: 1rem 0; border-bottom: 1px solid #edf2f7; }
+    .clone-item:last-child { border-bottom: none; }
+    .clone-info { color: #718096; font-size: 0.875rem; margin-bottom: 0.25rem; }
+    .toggle-btn { background: #a0aec0; color: #fff; border: none; padding: 0.125rem 0.5rem; font-size: 0.75rem; border-radius: 0.25rem; cursor: pointer; margin-left: 0.5rem; }
+    .toggle-btn:focus { outline: none; }
+    .code-block { background: #f7fafc; border: 1px solid #edf2f7; border-radius: 0.25rem; padding: 1rem; margin-top: 0.5rem; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 0.875rem; color: #2d3748; white-space: pre-wrap; overflow-x: auto; display: none; }
+    .code-block.visible { display: block; }
+    .no-dupes { color: #27ae60; font-weight: 700; font-size: 1.125rem; }
+    .footer { margin-top: 3rem; padding: 2rem 0; border-top: 1px solid #e0e0e0; text-align: center; font-family: -apple-system, sans-serif; color: #666; }
+    .footer p { margin: 0.5rem 0; font-size: 0.875rem; }
+    .footer a { color: #0066cc; }
+    .footer .small { font-size: 0.75rem; color: #999; }
+    @media (max-width: 768px) { .dashboard { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <h1>jscpd - copy/paste report</h1>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="card">
+      <section>
+        <h2>Dashboard</h2>
+        <div class="dashboard">
+          <div class="stat-card stat-blue">
+            <h3>Total Files</h3>
+            <div class="val">337</div>
+          </div>
+          <div class="stat-card stat-green">
+            <h3>Total Lines of Code</h3>
+            <div class="val">52496</div>
+          </div>
+          <div class="stat-card stat-yellow">
+            <h3>Number of Clones</h3>
+            <div class="val">12</div>
+          </div>
+          <div class="stat-card stat-red">
+            <h3>Duplicated Lines</h3>
+            <div class="val">177 (0.34%)</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="card">
+      <section>
+        <h2>Formats with Duplications</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Format</th>
+              <th>Files</th>
+              <th>Lines</th>
+              <th>Clones</th>
+              <th>Duplicated Lines</th>
+              <th>Duplicated Tokens</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td><a href="#typescript-clones">typescript</a></td>
+              <td>337</td>
+              <td>52496</td>
+              <td>12</td>
+              <td>177 (0.34%)</td>
+              <td>1192 (0.47%)</td>
+            </tr>
+            
+            <tr style="font-weight: 700;">
+              <td>Total</td>
+              <td>337</td>
+              <td>52496</td>
+              <td>12</td>
+              <td>177 (0.34%)</td>
+              <td>1192 (0.47%)</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    
+    
+    <div class="card">
+      <section class="clone-section">
+        <a name="typescript-clones"></a>
+        <h2>typescript</h2>
+        <div>
+          
+          <div class="clone-item">
+            <div class="clone-info">
+              arcade-sound-kit/src/core/renderers/noiseRenderer.ts (Line 20:27 - Line 35:8),
+              arcade-sound-kit/src/core/renderers/tonalRenderer.ts (Line 18:27 - Line 33:8)
+            </div>
+            <div>
+              <button class="toggle-btn" onclick="toggle('code-typescript-1')">Show code</button>
+            </div>
+            <pre id="code-typescript-1" class="code-block">  const defaultLevel = -12;
+  const levelVal = (l.level ?? defaultLevel) + levelJitter;
+
+  const at = l.start ?? 0;
+  const dur = Math.max(0.01, (l.duration ?? 0.1) * durJitter);
+  const gainLinear = dbToLinear(levelVal);
+
+  const { attack, decay, sustain, release } = resolveEnvelope(l);
+
+  const sampleStart = Math.floor(at * sampleRate);
+  const sampleEnd = Math.min(
+    samples.length,
+    Math.floor((at + dur + release) * sampleRate)
+  );
+
+  const hpFilter = new BiquadFilter();</pre>
+          </div>
+          
+          <div class="clone-item">
+            <div class="clone-info">
+              arcade-sound-kit/src/design/pack.ts (Line 15:1 - Line 34:16),
+              arcade-sound-kit/src/design/racingPack.ts (Line 11:1 - Line 30:16)
+            </div>
+            <div>
+              <button class="toggle-btn" onclick="toggle('code-typescript-2')">Show code</button>
+            </div>
+            <pre id="code-typescript-2" class="code-block">const d = (
+  name: string,
+  category: SoundRecipe[&#39;category&#39;],
+  duration: number,
+  layers: SoundRecipe[&#39;layers&#39;],
+  extra: Partial&#60;SoundRecipe&#62; = {}
+): SoundRecipe =&#62;
+  defineSound(name, {
+    category,
+    duration,
+    layers,
+    variation: { pitch: 0.025, levelDb: 0.7, duration: 0.06 },
+    ...extra,
+  });
+
+/**
+ * Full arcade pack – one-shots + loop-oriented recipes.
+ * Designed for Asteroids / Space Invaders / Flappy / Pong style games.
+ */
+export function arcadePack(): SoundRecipe[] {</pre>
+          </div>
+          
+          <div class="clone-item">
+            <div class="clone-info">
+              gameplay-kit/src/arcade/ParticlePool.ts (Line 33:23 - Line 56:16),
+              gameplay-kit/src/pooling/ProjectilePoolConfig.ts (Line 47:45 - Line 65:16)
+            </div>
+            <div>
+              <button class="toggle-btn" onclick="toggle('code-typescript-3')">Show code</button>
+            </div>
+            <pre id="code-typescript-3" class="code-block">      factory: () =&#62; ({
+        position: {
+          type: &#34;Transform&#34;,
+          x: 0,
+          y: 0,
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          worldX: 0,
+          worldY: 0,
+          worldRotation: 0,
+          worldScaleX: 1,
+          worldScaleY: 1,
+          dirty: false
+        } as TransformComponent,
+        velocity: {
+          type: &#34;Velocity&#34;,
+          vx: 0,
+          vy: 0,
+          angularVelocity: 0
+        } as VelocityComponent,
+        render: {
+          type: &#34;Render&#34;,
+          shape,</pre>
+          </div>
+          
+          <div class="clone-item">
+            <div class="clone-info">
+              gameplay-kit/src/arcade/ParticlePool.ts (Line 119:9 - Line 131:14),
+              gameplay-kit/src/pooling/ProjectilePoolConfig.ts (Line 182:7 - Line 193:12)
+            </div>
+            <div>
+              <button class="toggle-btn" onclick="toggle('code-typescript-4')">Show code</button>
+            </div>
+            <pre id="code-typescript-4" class="code-block">        data.position.x = p.x;
+        data.position.y = p.y;
+        data.position.worldX = p.x;
+        data.position.worldY = p.y;
+        data.position.dirty = true;
+
+        data.velocity.vx = p.dx;
+        data.velocity.vy = p.dy;
+
+        data.render.size = p.size;
+        data.render.color = p.color;
+
+        data.ttl.remaining = p.ttl;</pre>
+          </div>
+          
+          <div class="clone-item">
+            <div class="clone-info">
+              renderer-canvas/src/CanvasRenderer.ts (Line 350:71 - Line 368:6),
+              renderer-skia/src/SkiaRenderer.ts (Line 105:93 - Line 123:6)
+            </div>
+            <div>
+              <button class="toggle-btn" onclick="toggle('code-typescript-5')">Show code</button>
+            </div>
+            <pre id="code-typescript-5" class="code-block">    const logicalHeight = screenConfig?.height ?? (canvas.height / dpr);
+
+    const plan = buildRenderPlan(world, this.entriesBuffer);
+    this.entriesBuffer = plan.entries;
+
+    const { viewportWidth, viewportHeight, entries, mainCamera } = plan;
+
+    let scale = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    if (screenConfig &#38;&#38; screenConfig.width &#62; 0 &#38;&#38; screenConfig.height &#62; 0) {
+      scale = Math.min(
+        screenConfig.width / viewportWidth,
+        screenConfig.height / viewportHeight
+      );
+      offsetX = (screenConfig.width - viewportWidth * scale) / 2;
+      offsetY = (screenConfig.height - viewportHeight * scale) / 2;
+    }</pre>
+          </div>
+          
+          <div class="clone-item">
+            <div class="clone-info">
+              renderer-canvas/src/CanvasRenderer.ts (Line 393:8 - Line 408:41),
+              renderer-skia/src/SkiaRenderer.ts (Line 152:11 - Line 167:41)
+            </div>
+            <div>
+              <button class="toggle-btn" onclick="toggle('code-typescript-6')">Show code</button>
+            </div>
+            <pre id="code-typescript-6" class="code-block">    ctx.save();
+
+    let camX = 0;
+    let camY = 0;
+    let camZoom = 1;
+    let camVoX = 0;
+    let camVoY = 0;
+    let hasMainCamera = false;
+
+    if (mainCamera) {
+      hasMainCamera = true;
+      camX = mainCamera.x;
+      camY = mainCamera.y;
+      camZoom = mainCamera.zoom;
+      camVoX = mainCamera.visualOffsetX;
+      camVoY = mainCamera.visualOffsetY;</pre>
+          </div>
+          
+          <div class="clone-item">
+            <div class="clone-info">
+              renderer-canvas/src/CanvasRenderer.ts (Line 443:12 - Line 458:69),
+              renderer-skia/src/SkiaRenderer.ts (Line 200:15 - Line 215:69)
+            </div>
+            <div>
+              <button class="toggle-btn" onclick="toggle('code-typescript-7')">Show code</button>
+            </div>
+            <pre id="code-typescript-7" class="code-block">        ctx.translate(camX, camY);
+      }
+
+      const visualOffsetType = &#34;VisualOffset&#34; as Extract&#60;keyof TRegistry, string&#62;;
+      const visualOffsetValue: unknown = world.getComponent(entity, visualOffsetType);
+      const visualOffset = isVisualOffsetComponent(visualOffsetValue) ? visualOffsetValue : undefined;
+      const voX = visualOffset?.offsetX ?? 0;
+      const voY = visualOffset?.offsetY ?? 0;
+      const visualScaleX = (visualOffset?.scaleX ?? 1) * (visualOffset?.juiceScaleX ?? 1);
+      const visualScaleY = (visualOffset?.scaleY ?? 1) * (visualOffset?.juiceScaleY ?? 1);
+
+      const x = transform.worldX ?? transform.x;
+      const y = transform.worldY ?? transform.y;
+      const rotation = (transform.worldRotation ?? transform.rotation ?? 0) + (render.rotation ?? 0);
+      const scaleX = transform.worldScaleX ?? transform.scaleX ?? 1;
+      const scaleY = transform.worldScaleY ?? transform.scaleY ?? 1;</pre>
+          </div>
+          
+          <div class="clone-item">
+            <div class="clone-info">
+              renderer-canvas/src/CanvasRenderer.ts (Line 474:30 - Line 485:27),
+              renderer-skia/src/SkiaRenderer.ts (Line 227:33 - Line 239:27)
+            </div>
+            <div>
+              <button class="toggle-btn" onclick="toggle('code-typescript-8')">Show code</button>
+            </div>
+            <pre id="code-typescript-8" class="code-block">        customDrawer.draw(ctx, world, entity);
+      } else {
+        if (customDrawer) {
+          this.warnInvalidDrawer(&#34;shape&#34;, render.shape ?? &#34;&#60;unknown&#62;&#34;, customDrawer);
+        }
+        const collider = world.getComponent(entity, colliderType) as ColliderComponent | undefined;
+        if (collider &#38;&#38; collider.enabled) {
+          const shapeTypeStr = ShapeType[collider.shape.type];
+          const drawer = this.shapeDrawers.get(shapeTypeStr);
+          if (drawer) {
+            if (hasDrawMethod(drawer)) {
+              drawer.draw(ctx, world, entity);</pre>
+          </div>
+          
+          <div class="clone-item">
+            <div class="clone-info">
+              renderer-canvas/src/CanvasShapeDrawers.ts (Line 80:55 - Line 99:52),
+              renderer-skia/src/SkiaShapeDrawers.ts (Line 59:62 - Line 78:52)
+            </div>
+            <div>
+              <button class="toggle-btn" onclick="toggle('code-typescript-9')">Show code</button>
+            </div>
+            <pre id="code-typescript-9" class="code-block">      const renderWithVertices = render as unknown as { vertices?: Array&#60;{ x: number; y: number }&#62; };
+      if (renderWithVertices.vertices) {
+        vertices = renderWithVertices.vertices;
+      }
+    }
+
+    let offsetX = 0;
+    let offsetY = 0;
+
+    if (!vertices) {
+      const colliderType = &#34;Collider&#34; as Extract&#60;keyof TRegistry, string&#62;;
+      const collider = world.getComponent(entity, colliderType) as ColliderComponent | undefined;
+      if (collider &#38;&#38; collider.enabled &#38;&#38; collider.shape.type === ShapeType.Polygon) {
+        vertices = (collider.shape as ConvexPolygonShape).vertices;
+        offsetX = collider.offsetX ?? 0;
+        offsetY = collider.offsetY ?? 0;
+      }
+    }
+
+    if (!vertices || vertices.length === 0) return;</pre>
+          </div>
+          
+          <div class="clone-item">
+            <div class="clone-info">
+              renderer-canvas/src/CanvasSpriteDrawer.ts (Line 189:8 - Line 199:40),
+              renderer-skia/src/SkiaSpriteDrawer.ts (Line 100:11 - Line 110:40)
+            </div>
+            <div>
+              <button class="toggle-btn" onclick="toggle('code-typescript-10')">Show code</button>
+            </div>
+            <pre id="code-typescript-10" class="code-block">    ctx.save();
+
+    // Anchor
+    const anchorX = sprite.anchor?.x ?? 0.5;
+    const anchorY = sprite.anchor?.y ?? 0.5;
+    const spriteScale = sprite.scale ?? 1;
+
+    // Apply flip
+    const flipX = sprite.flipX ? -1 : 1;
+    const flipY = sprite.flipY ? -1 : 1;
+    if (sprite.flipX || sprite.flipY) {</pre>
+          </div>
+          
+          <div class="clone-item">
+            <div class="clone-info">
+              renderer-canvas/src/CanvasSpriteDrawer.ts (Line 258:34 - Line 268:20),
+              renderer-skia/src/SkiaSpriteDrawer.ts (Line 185:21 - Line 195:20)
+            </div>
+            <div>
+              <button class="toggle-btn" onclick="toggle('code-typescript-11')">Show code</button>
+            </div>
+            <pre id="code-typescript-11" class="code-block">    ctx: CanvasRenderingContext2D,
+    world: World&#60;TRegistry&#62;,
+    entity: Entity,
+    reason: string
+  ): void {
+    const frames = (spriteDrawFailures.get(entity) ?? 0) + 1;
+    spriteDrawFailures.set(entity, frames);
+    if (frames &#60; SPRITE_FALLBACK_AFTER_FRAMES) return;
+
+    if (isDev &#38;&#38; (frames === SPRITE_FALLBACK_AFTER_FRAMES || frames % SPRITE_WARN_EVERY_FRAMES === 0)) {
+      console.warn(</pre>
+          </div>
+          
+          <div class="clone-item">
+            <div class="clone-info">
+              src/schema/GameState.ts (Line 29:29 - Line 39:15),
+              src/schema/SpaceInvadersState.ts (Line 30:33 - Line 41:15)
+            </div>
+            <div>
+              <button class="toggle-btn" onclick="toggle('code-typescript-12')">Show code</button>
+            </div>
+            <pre id="code-typescript-12" class="code-block">export class AsteroidsState extends Schema {
+  @type(&#34;number&#34;) seed: number;
+  @type(&#34;number&#34;) gameWidth: number;
+  @type(&#34;number&#34;) gameHeight: number;
+  @type(&#34;boolean&#34;) gameStarted: boolean;
+  @type(&#34;boolean&#34;) gameOver: boolean;
+  @type(&#34;number&#34;) serverTick: number;
+  @type(&#34;number&#34;) lastProcessedTick: number;
+  @type(&#34;number&#34;) score: number;
+  @type(&#34;number&#34;) protocolVersion: number = 1;
+  @type({ map: Player }) players = new MapSchema&#60;Player&#62;();</pre>
+          </div>
+          
+        </div>
+      </section>
+    </div>
+    
+    
+  </div>
+
+  <div class="footer">
+    <p>Generated by <a href="https://jscpd.dev" target="_blank">jscpd</a> v5.1.2 by <a href="https://github.com/kucherenko" target="_blank">Andrey Kucherenko</a></p>
+    <p><a href="https://www.npmjs.com/package/jscpd" target="_blank"><img src="https://img.shields.io/npm/dw/jscpd.svg?style=flat-square" alt="npm weekly downloads" style="vertical-align: middle;"></a></p>
+  </div>
+
+  <script>
+    function toggle(id) {
+      var el = document.getElementById(id);
+      if (el) { el.classList.toggle('visible'); }
+    }
+  </script>
+</body>
+</html>

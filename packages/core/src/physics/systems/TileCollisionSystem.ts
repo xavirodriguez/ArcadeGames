@@ -264,29 +264,15 @@ export class TileCollisionSystem<TRegistry extends ComponentRegistry = CoreCompo
               const wasAbove = prevPlayerBottom <= tileTop + 1.0;
 
               if (isDescending && wasAbove) {
-                const landing = this.applyLandingOnTile(world, entity, trans, vel, tileTop, halfH, offsetY, oldVy, tileDef);
-                const contact = this.createContact(tilemapEntity, tilemap, _tx, ty, tileDef,
-                  { x: currentX + offsetX, y: tileTop }, { x: 0, y: -1 });
-                contacts.push(contact);
+                const landing = this.handleLandingOnTileTop(world, entity, trans, vel, contacts, tilemapEntity, tilemap, _tx, ty, tileDef, currentX, offsetX, tileTop, halfH, offsetY, oldVy);
                 isGrounded = landing.isGrounded;
-                if (contact.material && contact.material.restitution > 0) {
-                  vel.vy = -Math.max(0, oldVy) * Math.min(1, Math.max(0, contact.material.restitution));
-                  isGrounded = false;
-                }
                 if (landing.onIce) onIce = true;
                 return true;
               }
             } else {
               if (oldVy > 0) {
-                const landing = this.applyLandingOnTile(world, entity, trans, vel, tileTop, halfH, offsetY, oldVy, tileDef);
-                const contact = this.createContact(tilemapEntity, tilemap, _tx, ty, tileDef,
-                  { x: currentX + offsetX, y: tileTop }, { x: 0, y: -1 });
-                contacts.push(contact);
+                const landing = this.handleLandingOnTileTop(world, entity, trans, vel, contacts, tilemapEntity, tilemap, _tx, ty, tileDef, currentX, offsetX, tileTop, halfH, offsetY, oldVy);
                 isGrounded = landing.isGrounded;
-                if (contact.material && contact.material.restitution > 0) {
-                  vel.vy = -Math.max(0, oldVy) * Math.min(1, Math.max(0, contact.material.restitution));
-                  isGrounded = false;
-                }
                 if (landing.onIce) onIce = true;
                 return true;
               } else if (oldVy < 0) {
@@ -549,5 +535,38 @@ export class TileCollisionSystem<TRegistry extends ComponentRegistry = CoreCompo
       return target;
     }
     return current + Math.sign(target - current) * maxDelta;
+  }
+
+  /**
+   * Handle landing on top of a solid tile (y+ direction collision).
+   * Extracted to avoid duplication between one-way and regular solid tiles.
+   * @returns landing result with isGrounded and onIce flags
+   */
+  private handleLandingOnTileTop(
+    world: World<TRegistry>,
+    entity: Entity,
+    trans: TransformComponent,
+    vel: VelocityComponent,
+    contacts: PhysicsContact[],
+    tilemapEntity: Entity,
+    tilemap: TilemapComponent,
+    tx: number,
+    ty: number,
+    tileDef: TileDefinition,
+    currentX: number,
+    offsetX: number,
+    tileTop: number,
+    halfH: number,
+    offsetY: number,
+    oldVy: number
+  ): { isGrounded: boolean; onIce: boolean } {
+    const landing = this.applyLandingOnTile(world, entity, trans, vel, tileTop, halfH, offsetY, oldVy, tileDef);
+    const contact = this.createContact(tilemapEntity, tilemap, tx, ty, tileDef,
+      { x: currentX + offsetX, y: tileTop }, { x: 0, y: -1 });
+    contacts.push(contact);
+    if (contact.material && contact.material.restitution > 0) {
+      vel.vy = -Math.max(0, oldVy) * Math.min(1, Math.max(0, contact.material.restitution));
+    }
+    return landing;
   }
 }

@@ -4,6 +4,7 @@ import { BiquadFilter } from '../dsp/biquad';
 import { computeEnvelope } from '../dsp/envelope';
 import { applyBitcrushSample } from '../dsp/bitcrushSample';
 import { LfsrNoise } from '../dsp/oscillators';
+import { resolveEnvelope } from './envelopeDefaults';
 
 function dbToLinear(db: number): number {
   return Math.pow(10, db / 20);
@@ -23,10 +24,7 @@ export function renderNoiseLayer(
   const dur = Math.max(0.01, (l.duration ?? 0.1) * durJitter);
   const gainLinear = dbToLinear(levelVal);
 
-  const attack = l.envelope?.attack ?? (isWhoosh ? 0.005 : 0.001);
-  const decay = l.envelope?.decay ?? 0.08;
-  const sustain = l.envelope?.sustain ?? 0;
-  const release = l.envelope?.release ?? 0.01;
+  const { attack, decay, sustain, release } = resolveEnvelope(l);
 
   const sampleStart = Math.floor(at * sampleRate);
   const sampleEnd = Math.min(

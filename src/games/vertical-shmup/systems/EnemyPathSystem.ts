@@ -1,10 +1,6 @@
 import { System, World } from "@tiny-aster/core";
 import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes";
-
-function smoothstep(progress: number): number {
-  const clamped = Math.max(0, Math.min(1, progress));
-  return clamped * clamped * (3 - 2 * clamped);
-}
+import { smoothstep01 } from "../../shared/motion/easing";
 
 export class EnemyPathSystem extends System<ShmupComponentRegistry, ShmupEventRegistry> {
   update(world: World<ShmupComponentRegistry, ShmupEventRegistry>, deltaTime: number): void {
@@ -25,7 +21,7 @@ export class EnemyPathSystem extends System<ShmupComponentRegistry, ShmupEventRe
         // simulation time, so they are frame-rate independent and replay-safe.
         const entryProgress = path.duration > 0 ? t / path.duration : 1;
         const hoverY = path.hoverY ?? path.originY;
-        const eased = smoothstep(entryProgress);
+        const eased = smoothstep01(entryProgress);
         const bobTime = Math.max(0, t - path.duration);
         const bob = entryProgress >= 1
           ? Math.sin(bobTime * (path.bobFrequency ?? 0)) * (path.bobAmplitude ?? 0)

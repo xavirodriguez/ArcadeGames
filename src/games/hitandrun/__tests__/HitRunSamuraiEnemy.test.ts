@@ -1,4 +1,5 @@
 import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import type { HitReactionComponent } from "../hurt/HitReactionTypes";
 import { getEnemyArchetype } from "../waves/HitRunEnemyArchetypes";
 import { HitRunEnemyPool } from "../waves/HitRunEnemyPool";
 import { SECTION_WAVE_SCRIPTS } from "../waves/sectionWaves";
@@ -16,6 +17,16 @@ import {
 } from "../rendering/SamuraiAnimationSystems";
 import { SpriteRegistry } from "../../shared/sprites";
 import { getHitRunCharacterSpriteSheet, HIT_RUN_SUMI_E_SAMURAI_SHEET_ID } from "../rendering/HitRunSpriteAtlas";
+
+
+type SamuraiTestComponentRegistry = CoreComponentRegistry & {
+  HitReaction: HitReactionComponent;
+  EnemyDeathState: {
+    type: "EnemyDeathState";
+    timer: number;
+    phase: "dying" | "samurai-animation";
+  };
+};
 
 describe("Hit & Run samurai enemy", () => {
   beforeEach(() => {
@@ -61,7 +72,7 @@ describe("Hit & Run samurai enemy", () => {
   });
 
   it("spawns the enemy with SpriteAnimator and the standard AI state machine", () => {
-    const world = new World<CoreComponentRegistry>();
+    const world = new World<SamuraiTestComponentRegistry>();
     world.setResource(SAMURAI_SPRITE_READY_RESOURCE, true);
 
     const entity = new HitRunEnemyPool().acquireEnemy(world, {
@@ -88,7 +99,7 @@ describe("Hit & Run samurai enemy", () => {
   });
 
   it("switches between idle, walk and telegraphed katana attack without changing the pivot", () => {
-    const world = new World<CoreComponentRegistry>();
+    const world = new World<SamuraiTestComponentRegistry>();
     world.setResource(SAMURAI_SPRITE_READY_RESOURCE, true);
     const entity = new HitRunEnemyPool().acquireEnemy(world, {
       x: 480,
@@ -123,7 +134,7 @@ describe("Hit & Run samurai enemy", () => {
   });
 
   it("faces the direction of locomotion, preserves facing at rest, and does not restart walk", () => {
-    const world = new World<CoreComponentRegistry>();
+    const world = new World<SamuraiTestComponentRegistry>();
     world.setResource(SAMURAI_SPRITE_READY_RESOURCE, true);
     const entity = new HitRunEnemyPool().acquireEnemy(world, {
       x: 480,
@@ -188,7 +199,7 @@ describe("Hit & Run samurai enemy", () => {
   });
 
   it("advances the canonical clip in elapsed seconds and updates the atlas source rect", () => {
-    const world = new World<CoreComponentRegistry>();
+    const world = new World<SamuraiTestComponentRegistry>();
     world.setResource(SAMURAI_SPRITE_READY_RESOURCE, true);
     const entity = new HitRunEnemyPool().acquireEnemy(world, {
       x: 480,
@@ -210,7 +221,7 @@ describe("Hit & Run samurai enemy", () => {
   });
 
   it("keeps the final hurt frame for its full duration after hitstun expires", () => {
-    const world = new World<CoreComponentRegistry>();
+    const world = new World<SamuraiTestComponentRegistry>();
     world.setResource(SAMURAI_SPRITE_READY_RESOURCE, true);
     const entity = new HitRunEnemyPool().acquireEnemy(world, {
       x: 480,
@@ -226,7 +237,7 @@ describe("Hit & Run samurai enemy", () => {
       type: "HitReaction",
       hitstunRemaining: 0.12,
       blinkElapsed: 0
-    } as never);
+    });
 
     stateSystem.update(world, 1 / 60);
     expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("hurt");
@@ -261,7 +272,7 @@ describe("Hit & Run samurai enemy", () => {
 
 
   it("keeps the Samurai in hurt through stagger and completes recovery after the hurt clip", () => {
-    const world = new World<CoreComponentRegistry>();
+    const world = new World<SamuraiTestComponentRegistry>();
     world.setResource(SAMURAI_SPRITE_READY_RESOURCE, true);
     const entity = new HitRunEnemyPool().acquireEnemy(world, {
       x: 480,
@@ -278,7 +289,7 @@ describe("Hit & Run samurai enemy", () => {
       hitstunRemaining: 0.12,
       staggerRemaining: 0.3,
       blinkElapsed: 0
-    } as never);
+    });
 
     stateSystem.update(world, 1 / 60);
     expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("hurt");
@@ -290,7 +301,7 @@ describe("Hit & Run samurai enemy", () => {
       hitstunRemaining: 0,
       staggerRemaining: 0.12,
       blinkElapsed: 0
-    } as never);
+    });
     stateSystem.update(world, 1 / 60);
     expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("hurt");
 
@@ -301,7 +312,7 @@ describe("Hit & Run samurai enemy", () => {
       hitstunRemaining: 0,
       staggerRemaining: 0,
       blinkElapsed: 0
-    } as never);
+    });
     playbackSystem.update(world, hurtClip.frameDuration * (hurtClip.frames.length - 1));
     stateSystem.update(world, 1 / 60);
     expect(world.getComponent(entity, "SpriteAnimator")).toMatchObject({
@@ -316,7 +327,7 @@ describe("Hit & Run samurai enemy", () => {
   });
 
   it("preserves an attack through Recovery until its final frame completes", () => {
-    const world = new World<CoreComponentRegistry>();
+    const world = new World<SamuraiTestComponentRegistry>();
     world.setResource(SAMURAI_SPRITE_READY_RESOURCE, true);
     const entity = new HitRunEnemyPool().acquireEnemy(world, {
       x: 480,
@@ -365,7 +376,7 @@ describe("Hit & Run samurai enemy", () => {
   });
 
   it("returns to locomotion after hitstun expires even when HitReaction remains attached", () => {
-    const world = new World<CoreComponentRegistry>();
+    const world = new World<SamuraiTestComponentRegistry>();
     world.setResource(SAMURAI_SPRITE_READY_RESOURCE, true);
     const entity = new HitRunEnemyPool().acquireEnemy(world, {
       x: 480,
@@ -377,7 +388,7 @@ describe("Hit & Run samurai enemy", () => {
       type: "HitReaction",
       hitstunRemaining: 0,
       blinkElapsed: 0
-    } as never);
+    });
     world.mutateComponent(entity, "SpriteAnimator", (animator) => {
       animator.currentAnim = "hurt";
       animator.frameIndex = 5;
@@ -390,7 +401,7 @@ describe("Hit & Run samurai enemy", () => {
   });
 
   it("plays death as a terminal non-looping clip", () => {
-    const world = new World<CoreComponentRegistry>();
+    const world = new World<SamuraiTestComponentRegistry>();
     world.setResource(SAMURAI_SPRITE_READY_RESOURCE, true);
     const entity = new HitRunEnemyPool().acquireEnemy(world, {
       x: 480,
@@ -404,7 +415,7 @@ describe("Hit & Run samurai enemy", () => {
       type: "EnemyDeathState",
       timer: 0.35,
       phase: "dying"
-    } as never);
+    });
 
     new SamuraiAnimationStateSystem().update(world, 1 / 60);
     expect(world.getComponent(entity, "SpriteAnimator")?.currentAnim).toBe("death");

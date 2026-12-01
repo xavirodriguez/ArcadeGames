@@ -376,7 +376,9 @@ export class OutrunGame extends BaseGame<
     super.onResume();
     if (this.audioSystem) {
       const state = this.world.getSingleton("RaceState");
-      this.audioSystem.onResume(state);
+      if (state) {
+        this.audioSystem.onResume(state);
+      }
     }
   }
 

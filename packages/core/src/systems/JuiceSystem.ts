@@ -180,7 +180,13 @@ export class JuiceSystem<TComponents extends CoreComponentRegistry = CoreCompone
                 if (Math.abs((key in currentOffset ? currentVal : defaultValue) - value) > 0.0001) {
                     const mutOffset = world.getMutableComponent(entity, "VisualOffset");
                     if (mutOffset) {
-                        setNumericProperty(mutOffset, key, value);
+                        if (key === "juiceScaleX") {
+                            mutOffset.juiceScaleX = value;
+                        } else if (key === "juiceScaleY") {
+                            mutOffset.juiceScaleY = value;
+                        } else {
+                            setNumericProperty(mutOffset, key, value);
+                        }
                     }
                 }
             }

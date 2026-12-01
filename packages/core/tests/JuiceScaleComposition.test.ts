@@ -76,4 +76,39 @@ describe("Juice visual scale composition", () => {
     expect(offset?.scaleX).toBeCloseTo(0.92, 8);
     expect(offset?.juiceScaleX).toBeCloseTo(1.1, 8);
   });
+
+  it("continues composing both Juice axes across repeated updates without changing base scale", () => {
+    const world = new World<CoreComponentRegistry>();
+    const entity = world.createEntity();
+    world.addComponent(entity, {
+      type: "VisualOffset",
+      offsetX: 0,
+      offsetY: 0,
+      scaleX: 0.8,
+      scaleY: 1.5
+    });
+    world.addComponent(entity, { type: "Juice", active: true, animations: [] });
+    world.flush();
+
+    Juice.add(world, entity, {
+      property: "scaleX",
+      target: 1.2,
+      duration: 100
+    });
+    Juice.add(world, entity, {
+      property: "scaleY",
+      target: 0.7,
+      duration: 100
+    });
+
+    const system = new JuiceSystem();
+    system.update(world, 0.025);
+    system.update(world, 0.025);
+
+    const offset = world.getComponent(entity, "VisualOffset");
+    expect(offset?.scaleX).toBe(0.8);
+    expect(offset?.scaleY).toBe(1.5);
+    expect(offset?.juiceScaleX).toBeCloseTo(1.1, 8);
+    expect(offset?.juiceScaleY).toBeCloseTo(0.85, 8);
+  });
 });

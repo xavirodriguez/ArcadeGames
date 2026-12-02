@@ -172,7 +172,7 @@ export class SkiaSpriteDrawer<TRegistry extends CoreComponentRegistry = CoreComp
     entity: Entity,
     reason: string
   ): void {
-    const frames = recordSpriteFailure(entity);
+    recordSpriteFailure(entity);
     if (!shouldDrawSpritePlaceholder(entity)) return;
 
     if (shouldWarnSpriteFailure(entity, isDev)) {

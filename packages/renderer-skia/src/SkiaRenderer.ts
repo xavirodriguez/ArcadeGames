@@ -1,5 +1,5 @@
-import { World, Renderer, CoreComponentRegistry, ShapeType, ShapeDrawer, EffectDrawer, ColliderComponent, buildRenderPlan, RenderQueueEntry, hasDrawMethod, isVisualOffsetComponent, RenderComponent, TransformComponent, RenderCameraState, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, computeVisualOffset, drawWithFallback } from "@tiny-aster/core";
-import { SkCanvas, SkPaint, Skia, PaintStyle, ClipOp } from "@shopify/react-native-skia";
+import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, buildRenderPlan, RenderQueueEntry, hasDrawMethod, isVisualOffsetComponent, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback } from "@tiny-aster/core";
+import { SkCanvas, SkPaint, Skia, PaintStyle } from "@shopify/react-native-skia";
 import { SkiaCircleDrawer, SkiaBoxDrawer, SkiaPolygonDrawer } from "./SkiaShapeDrawers";
 import { SkiaSpriteDrawer } from "./SkiaSpriteDrawer";
 import { skiaCameraAdapter, skiaEntityAdapter, skiaViewportAdapter } from "./SkiaAdapter";
@@ -173,7 +173,6 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
       const visualOffsetType = "VisualOffset" as Extract<keyof TRegistry, string>;
       const visualOffsetValue: unknown = world.getComponent(entity, visualOffsetType);
       const visualOffset = isVisualOffsetComponent(visualOffsetValue) ? visualOffsetValue : undefined;
-      const computedVisualOffset = computeVisualOffset(visualOffset);
 
       // Compute entity transform using shared utility
       const entityTransform = computeEntityTransform(transform, render, visualOffset);

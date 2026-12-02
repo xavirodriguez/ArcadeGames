@@ -1,4 +1,4 @@
-import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, ShapeType, ColliderComponent, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, hasDrawMethod, isVisualOffsetComponent, Camera2DComponent, RenderComponent, TransformComponent, VisualOffsetComponent, RenderCameraState, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, computeVisualOffset, drawWithFallback, getPolygonVertices, getCircleRadius, getBoxDimensions } from "@tiny-aster/core";
+import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, hasDrawMethod, isVisualOffsetComponent, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback } from "@tiny-aster/core";
 import { CanvasCircleDrawer, CanvasBoxDrawer, CanvasPolygonDrawer } from "./CanvasShapeDrawers";
 import { CanvasSpriteDrawer } from "./CanvasSpriteDrawer";
 import { canvasCameraAdapter, canvasEntityAdapter, canvasViewportAdapter } from "./CanvasAdapter";
@@ -413,7 +413,6 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
       const visualOffsetType = "VisualOffset" as Extract<keyof TRegistry, string>;
       const visualOffsetValue: unknown = world.getComponent(entity, visualOffsetType);
       const visualOffset = isVisualOffsetComponent(visualOffsetValue) ? visualOffsetValue : undefined;
-      const computedVisualOffset = computeVisualOffset(visualOffset);
 
       // Compute entity transform using shared utility
       const entityTransform = computeEntityTransform(transform, render, visualOffset);

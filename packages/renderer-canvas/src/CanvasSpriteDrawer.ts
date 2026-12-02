@@ -245,7 +245,7 @@ export class CanvasSpriteDrawer<TRegistry extends CoreComponentRegistry = CoreCo
     entity: Entity,
     reason: string
   ): void {
-    const frames = recordSpriteFailure(entity);
+    recordSpriteFailure(entity);
     if (!shouldDrawSpritePlaceholder(entity)) return;
 
     if (shouldWarnSpriteFailure(entity, isDev)) {

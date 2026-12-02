@@ -1,4 +1,4 @@
-import { World, ShapeDrawer, CoreComponentRegistry, ShapeType, CircleShape, BoxShape, ColliderComponent, RenderComponent, ConvexPolygonShape, getPolygonVertices } from "@tiny-aster/core";
+import { World, ShapeDrawer, CoreComponentRegistry, ShapeType, CircleShape, BoxShape, ColliderComponent, RenderComponent, getPolygonVertices } from "@tiny-aster/core";
 import { SkCanvas, SkPaint, Skia } from "@shopify/react-native-skia";
 
 /**

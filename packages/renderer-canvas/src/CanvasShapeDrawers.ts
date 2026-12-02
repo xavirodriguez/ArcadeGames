@@ -1,4 +1,4 @@
-import { World, ShapeDrawer, CoreComponentRegistry, ShapeType, CircleShape, BoxShape, ColliderComponent, RenderComponent, ConvexPolygonShape, getPolygonVertices, getCircleRadius, getBoxDimensions } from "@tiny-aster/core";
+import { World, ShapeDrawer, CoreComponentRegistry, ShapeType, CircleShape, BoxShape, ColliderComponent, RenderComponent, getPolygonVertices } from "@tiny-aster/core";
 
 /**
  * Drawer for circle shapes in HTML5 Canvas.

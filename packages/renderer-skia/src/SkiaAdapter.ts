@@ -3,7 +3,7 @@
  * Implements the platform-specific drawing operations for @shopify/react-native-skia.
  */
 
-import { SkCanvas, Skia, ClipOp, SkRect, SkPaint, PaintStyle } from "@shopify/react-native-skia";
+import { SkCanvas, Skia, ClipOp, SkPaint, PaintStyle } from "@shopify/react-native-skia";
 
 /**
  * Camera transform adapter for SkCanvas
@@ -37,7 +37,7 @@ export const skiaEntityAdapter = {
   restore: (canvas: SkCanvas): void => {
     canvas.restore();
   },
-  setGlobalAlpha: (canvas: SkCanvas, alpha: number): void => {
+  setGlobalAlpha: (_canvas: SkCanvas, _alpha: number): void => {
     // Alpha is handled via paint.setAlphaf in SkiaSpriteDrawer
     // This is a no-op for the entity adapter since we use paint for alpha
   },

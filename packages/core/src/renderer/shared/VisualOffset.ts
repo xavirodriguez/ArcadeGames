@@ -1,0 +1,32 @@
+/**
+ * VisualOffset component utilities.
+ * Pure functions for computing visual offset and scale from the VisualOffset component.
+ */
+
+import { VisualOffsetComponent } from "@tiny-aster/core";
+
+export interface ComputedVisualOffset {
+  voX: number;
+  voY: number;
+  visualScaleX: number;
+  visualScaleY: number;
+}
+
+/**
+ * Computes the resolved visual offset and scale from a VisualOffset component.
+ * Combines base scale with juice (hit-stop/squash-stretch) scale.
+ */
+export function computeVisualOffset(
+  visualOffset: VisualOffsetComponent | undefined
+): ComputedVisualOffset {
+  if (!visualOffset) {
+    return { voX: 0, voY: 0, visualScaleX: 1, visualScaleY: 1 };
+  }
+
+  return {
+    voX: visualOffset.offsetX ?? 0,
+    voY: visualOffset.offsetY ?? 0,
+    visualScaleX: (visualOffset.scaleX ?? 1) * (visualOffset.juiceScaleX ?? 1),
+    visualScaleY: (visualOffset.scaleY ?? 1) * (visualOffset.juiceScaleY ?? 1),
+  };
+}

@@ -1,4 +1,4 @@
-import { World, ShapeDrawer, CoreComponentRegistry, ShapeType, CircleShape, BoxShape, ColliderComponent, RenderComponent, ConvexPolygonShape } from "@tiny-aster/core";
+import { World, ShapeDrawer, CoreComponentRegistry, ShapeType, CircleShape, BoxShape, ColliderComponent, RenderComponent, ConvexPolygonShape, getPolygonVertices, getCircleRadius, getBoxDimensions } from "@tiny-aster/core";
 
 /**
  * Drawer for circle shapes in HTML5 Canvas.
@@ -74,27 +74,9 @@ export class CanvasPolygonDrawer<TRegistry extends CoreComponentRegistry = CoreC
   public draw(ctx: CanvasRenderingContext2D, world: World<TRegistry>, entity: number): void {
     const renderType = "Render" as Extract<keyof TRegistry, string>;
     const render = world.getComponent(entity, renderType) as RenderComponent | undefined;
+    const colliderType = "Collider" as Extract<keyof TRegistry, string>;
 
-    let vertices: Array<{ x: number; y: number }> | undefined;
-    if (render) {
-      const renderWithVertices = render as unknown as { vertices?: Array<{ x: number; y: number }> };
-      if (renderWithVertices.vertices) {
-        vertices = renderWithVertices.vertices;
-      }
-    }
-
-    let offsetX = 0;
-    let offsetY = 0;
-
-    if (!vertices) {
-      const colliderType = "Collider" as Extract<keyof TRegistry, string>;
-      const collider = world.getComponent(entity, colliderType) as ColliderComponent | undefined;
-      if (collider && collider.enabled && collider.shape.type === ShapeType.Polygon) {
-        vertices = (collider.shape as ConvexPolygonShape).vertices;
-        offsetX = collider.offsetX ?? 0;
-        offsetY = collider.offsetY ?? 0;
-      }
-    }
+    const { vertices, offsetX, offsetY } = getPolygonVertices(world, entity, render, colliderType);
 
     if (!vertices || vertices.length === 0) return;
 

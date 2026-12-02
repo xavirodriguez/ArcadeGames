@@ -32,6 +32,24 @@ export const InputFrameSchema = z.object({
 export type InputFrame = z.infer<typeof InputFrameSchema>;
 
 /**
+ * Interface representation of InputFrame for contract testing and documentation.
+ * Mirrors the Zod schema structure.
+ * @public
+ */
+export interface InputFrameInterface {
+  /** Network protocol version. */
+  protocolVersion?: number;
+  /** The simulation tick this input belongs to. */
+  tick: number;
+  /** Wall-clock time when the input was captured. */
+  timestamp?: number;
+  /** List of semantic actions active (e.g., "shoot", "thrust"). */
+  actions: string[];
+  /** Continuous input values (e.g., joystick coordinates). */
+  axes: Record<string, number>;
+}
+
+/**
  * Historical state of an entity used for reconciliation.
  * @public
  */

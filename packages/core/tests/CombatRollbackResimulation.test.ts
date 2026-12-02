@@ -8,6 +8,7 @@ import { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, GameStateCo
 import { DivergenceDetector } from "../src/replay/DivergenceDetector";
 import { Simulation } from "../src/runtime/Simulation";
 import { CompactInputFrame } from "../src/input/InputFrame";
+import { registerSharedJuiceSystems } from "../../../src/games/shared/rendering/registerSharedJuiceSystems";
 
 class TestSimulationAdapter implements Simulation {
   public world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>;
@@ -76,6 +77,7 @@ describe("Combat Death Rollback Determinism & Side Effects (Regression)", () => 
 
     const eventBus = new EventBus<SpaceInvadersEventRegistry>();
     world.setResource("EventBus", eventBus);
+    registerSharedJuiceSystems(world, { hitStop: true, kineticFlow: false });
 
     const mockConfig = {
       KEYS: { LEFT: "ArrowLeft", RIGHT: "ArrowRight", SHOOT: "Space" },
@@ -261,6 +263,7 @@ describe("Combat Death Rollback Determinism & Side Effects (Regression)", () => 
     freshWorld.setResource("GameConfig", world.getResource("GameConfig"));
     freshWorld.setResource("ParticlePool", particlePool);
     freshWorld.setResource("PlayerBulletPool", playerBulletPool);
+    registerSharedJuiceSystems(freshWorld, { hitStop: true, kineticFlow: false });
     freshWorld.addSystem(new CombatSystem(), { phase: SystemPhase.Collision });
     freshWorld.addSystem(new SpaceInvadersCollisionSystem(particlePool), { phase: SystemPhase.GameRules });
 

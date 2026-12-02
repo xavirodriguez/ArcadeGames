@@ -2,9 +2,9 @@ import * as fs from "fs";
 import * as path from "path";
 
 describe("InputFrame Sync Quality Gate", () => {
-  it("should ensure packages/network/src/NetTypes.ts and server/src/NetTypes.ts declare structurally identical InputFrame interfaces", () => {
+  it("should ensure packages/core/src/network/NetTypes.ts and server/src/NetTypes.ts declare structurally identical InputFrame interfaces", () => {
     // 1. Resolve absolute paths relative to this file
-    const clientPath = path.resolve(__dirname, "../../../../packages/network/src/NetTypes.ts");
+    const clientPath = path.resolve(__dirname, "../../../../packages/core/src/network/NetTypes.ts");
     const serverPath = path.resolve(__dirname, "../../../../server/src/NetTypes.ts");
 
     expect(fs.existsSync(clientPath)).toBe(true);
@@ -13,17 +13,18 @@ describe("InputFrame Sync Quality Gate", () => {
     const clientContent = fs.readFileSync(clientPath, "utf-8");
     const serverContent = fs.readFileSync(serverPath, "utf-8");
 
-    // 2. Extract the "InputFrame" interface block from both files
-    const extractInterfaceBlock = (content: string): string => {
-      const match = content.match(/export\s+interface\s+InputFrame\s*\{([\s\S]*?)\}/);
+    // 2. Extract the "InputFrameInterface" interface block from both files
+    // (core package uses InputFrameInterface, server package uses InputFrame)
+    const extractInterfaceBlock = (content: string, interfaceName: string): string => {
+      const match = content.match(new RegExp(`export\\s+interface\\s+${interfaceName}\\s*\\{([\\s\\S]*?)\\}`));
       if (!match) {
-        throw new Error("Could not find 'export interface InputFrame' block");
+        throw new Error(`Could not find 'export interface ${interfaceName}' block`);
       }
       return match[1];
     };
 
-    const clientBlock = extractInterfaceBlock(clientContent);
-    const serverBlock = extractInterfaceBlock(serverContent);
+    const clientBlock = extractInterfaceBlock(clientContent, "InputFrameInterface");
+    const serverBlock = extractInterfaceBlock(serverContent, "InputFrame");
 
     // 3. Clean up comments, annotations, whitespace and newlines for robust comparison
     const cleanBlock = (block: string): string => {

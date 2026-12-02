@@ -2,6 +2,7 @@ import { World, computeShipPhysics, TTLSystem, InvulnerabilitySystem } from "@ti
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 import { createAsteroid, fragmentAsteroid, createShip, registerAsteroidsBlueprints } from "../EntityFactory";
 import { AsteroidCollisionSystem } from "../systems/AsteroidCollisionSystem";
+import { registerSharedJuiceSystems } from "../../shared/rendering/registerSharedJuiceSystems";
 
 describe("Phase 1-3 New Corrections Unit Tests", () => {
   describe("1. fragmentAsteroid during World update (isUpdating = true)", () => {
@@ -9,6 +10,7 @@ describe("Phase 1-3 New Corrections Unit Tests", () => {
       const world = new World<AsteroidsComponentRegistry, AsteroidsEventRegistry>();
       world.gameplayRandom.unlock();
       registerAsteroidsBlueprints(world);
+      registerSharedJuiceSystems(world, { hitStop: true, kineticFlow: false });
 
       // Create a large parent asteroid
       const parent = createAsteroid({ world, x: 100, y: 100, size: "large" });
@@ -92,6 +94,7 @@ describe("Phase 1-3 New Corrections Unit Tests", () => {
       const world = new World<AsteroidsComponentRegistry, AsteroidsEventRegistry>();
       world.gameplayRandom.unlock(); // Unlock random for the test!
       registerAsteroidsBlueprints(world);
+      registerSharedJuiceSystems(world, { hitStop: true, kineticFlow: false });
 
       const collisionSystem = new AsteroidCollisionSystem();
       const ttlSystem = new TTLSystem();

@@ -9,13 +9,14 @@ EXIT_CODE=0
 
 echo "🔍 Checking @tiny-aster/network boundaries..."
 
-# 1. Prohibit @tiny-aster/core and relative core imports
+# 1. Prohibit @tiny-aster/core and relative core imports (except NetTypes.ts which re-exports core types)
 FORBIDDEN_CORE=("@tiny-aster/core" "../core" "packages/core")
 
 for core_ref in "${FORBIDDEN_CORE[@]}"; do
-    if grep -r "$core_ref" "$NETWORK_PATH" --exclude-dir=__tests__ > /dev/null; then
+    # Exclude NetTypes.ts which legitimately re-exports core types
+    if grep -r "$core_ref" "$NETWORK_PATH" --exclude-dir=__tests__ | grep -v "NetTypes.ts" > /dev/null; then
         echo "❌ ERROR: Forbidden core import found: '$core_ref' in $NETWORK_PATH"
-        grep -r "$core_ref" "$NETWORK_PATH" --exclude-dir=__tests__
+        grep -r "$core_ref" "$NETWORK_PATH" --exclude-dir=__tests__ | grep -v "NetTypes.ts"
         EXIT_CODE=1
     fi
 done

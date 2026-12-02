@@ -332,8 +332,9 @@ describe("JuiceOrchestrator Unit Tests & Golden Replays", () => {
   });
 
   describe("Acceptance Criteria 5 & 6: Golden Replay Determinism Across 3 Minigames", () => {
-    it("Golden Replay 1: Asteroids simulation step determinism with JuiceOrchestrator triggers", () => {
+    it("Golden Replay 1: Asteroids simulation step determinism with JuiceOrchestrator triggers", async () => {
       const game = new AsteroidsGame({ gameOptions: { seed: 12345 } });
+      await game.init();
       const activeWorld = game.getWorld();
       const orchestrator = new JuiceOrchestrator(activeWorld);
 
@@ -345,6 +346,7 @@ describe("JuiceOrchestrator Unit Tests & Golden Replays", () => {
 
       // Verify gameplay Random stream was completely unaffected by JuiceOrchestrator calls
       const game2 = new AsteroidsGame({ gameOptions: { seed: 12345 } });
+      await game2.init();
       for (let i = 0; i < 60; i++) {
         game2.runSimulationStep(0.016, false);
       }
@@ -352,8 +354,9 @@ describe("JuiceOrchestrator Unit Tests & Golden Replays", () => {
       expect(activeWorld.gameplayRandom.getSeed()).toBe(game2.getWorld().gameplayRandom.getSeed());
     });
 
-    it("Golden Replay 2: Geometry Wars simulation step determinism with JuiceOrchestrator triggers", () => {
+    it("Golden Replay 2: Geometry Wars simulation step determinism with JuiceOrchestrator triggers", async () => {
       const game = new GeometryWarsGame({ gameOptions: { seed: 99999 }, headless: true });
+      await game.init();
       const activeWorld = game.getWorld();
       const orchestrator = new JuiceOrchestrator(activeWorld);
 
@@ -363,6 +366,7 @@ describe("JuiceOrchestrator Unit Tests & Golden Replays", () => {
       }
 
       const game2 = new GeometryWarsGame({ gameOptions: { seed: 99999 }, headless: true });
+      await game2.init();
       for (let i = 0; i < 60; i++) {
         game2.runSimulationStep(0.016, false);
       }
@@ -370,8 +374,9 @@ describe("JuiceOrchestrator Unit Tests & Golden Replays", () => {
       expect(activeWorld.gameplayRandom.getSeed()).toBe(game2.getWorld().gameplayRandom.getSeed());
     });
 
-    it("Golden Replay 3: Space Invaders simulation step determinism with JuiceOrchestrator triggers", () => {
+    it("Golden Replay 3: Space Invaders simulation step determinism with JuiceOrchestrator triggers", async () => {
       const game = new SpaceInvadersGame({ gameOptions: { seed: 77777 }, headless: true });
+      await game.init();
       const activeWorld = game.getWorld();
       const orchestrator = new JuiceOrchestrator(activeWorld);
 
@@ -381,6 +386,7 @@ describe("JuiceOrchestrator Unit Tests & Golden Replays", () => {
       }
 
       const game2 = new SpaceInvadersGame({ gameOptions: { seed: 77777 }, headless: true });
+      await game2.init();
       for (let i = 0; i < 60; i++) {
         game2.runSimulationStep(0.016, false);
       }

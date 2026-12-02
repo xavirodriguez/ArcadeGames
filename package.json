@@ -138,6 +138,7 @@
     "@microsoft/api-extractor": "^7.56.3",
     "@microsoft/tsdoc": "^0.16.0",
     "@microsoft/tsdoc-config": "^0.18.1",
+    "@mnemoverse/mcp-memory-server": "^0.18.1",
     "@playwright/test": "^1.48.0",
     "@types/jest": "^29.5.14",
     "@types/node": "^25.9.3",

@@ -6,6 +6,7 @@ import { PlayerBulletPool, ParticlePool } from "../EntityPool";
 import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
 import { EnemyFactory } from "../EnemyFactory";
 import { CollisionLayers } from "@tiny-aster/gameplay-kit";
+import { registerSharedJuiceSystems } from "../../shared/rendering/registerSharedJuiceSystems";
 
 describe("Space Invaders Shooting & Collision Integration", () => {
   let world: World<SpaceInvadersComponentRegistry>;
@@ -17,6 +18,7 @@ describe("Space Invaders Shooting & Collision Integration", () => {
     world = new World<SpaceInvadersComponentRegistry>();
     const eventBus = new EventBus<any>();
     world.setResource("EventBus", eventBus);
+    registerSharedJuiceSystems(world, { hitStop: true, kineticFlow: false });
 
     const mockConfig = {
       KEYS: { LEFT: "ArrowLeft", RIGHT: "ArrowRight", SHOOT: "Space" },

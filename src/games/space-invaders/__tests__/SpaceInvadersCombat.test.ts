@@ -2,6 +2,7 @@ import { World, SystemPhase, CollisionEventsComponent, HealthComponent, EventBus
 import { SpaceInvadersCollisionSystem } from "../systems/SpaceInvadersCollisionSystem";
 import { KamikazeSystem } from "../systems/KamikazeSystem";
 import { CombatSystem } from "@tiny-aster/gameplay-kit";
+import { HitStopSystem } from "../../shared/rendering/HitStopSystem";
 import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
 import { ParticlePool, EnemyBulletPool, PlayerBulletPool } from "../EntityPool";
 
@@ -39,6 +40,9 @@ describe("Space Invaders Pilot Combat Integration", () => {
     world.setResource("ParticlePool", particlePool);
     world.setResource("PlayerBulletPool", playerBulletPool);
     world.setResource("EnemyBulletPool", enemyBulletPool);
+
+    // Register HitStopSystem (required for hit-stop requests from collision system)
+    world.addSystem(new HitStopSystem(), { phase: SystemPhase.Simulation, priority: 100 });
 
     // Register systems
     world.addSystem(new CombatSystem(), { phase: SystemPhase.Collision });

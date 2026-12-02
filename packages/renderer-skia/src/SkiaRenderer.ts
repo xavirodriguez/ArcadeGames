@@ -1,7 +1,8 @@
-import { World, Renderer, CoreComponentRegistry, ShapeType, ShapeDrawer, EffectDrawer, ColliderComponent, buildRenderPlan, RenderQueueEntry, hasDrawMethod, isVisualOffsetComponent } from "@tiny-aster/core";
-import { SkCanvas, SkPaint, Skia, PaintStyle, ClipOp } from "@shopify/react-native-skia";
+import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, buildRenderPlan, RenderQueueEntry, hasDrawMethod, isVisualOffsetComponent, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback } from "@tiny-aster/core";
+import { SkCanvas, SkPaint, Skia, PaintStyle } from "@shopify/react-native-skia";
 import { SkiaCircleDrawer, SkiaBoxDrawer, SkiaPolygonDrawer } from "./SkiaShapeDrawers";
 import { SkiaSpriteDrawer } from "./SkiaSpriteDrawer";
+import { skiaCameraAdapter, skiaEntityAdapter, skiaViewportAdapter } from "./SkiaAdapter";
 
 /**
  * Skia renderer implementation for TinyAster using @shopify/react-native-skia.
@@ -109,20 +110,10 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
 
     const { viewportWidth, viewportHeight, entries, mainCamera } = plan;
 
-    let scale = 1;
-    let offsetX = 0;
-    let offsetY = 0;
+    const viewportFit = computeViewportFit(screenConfig, viewportWidth, viewportHeight);
+    const { scale, offsetX, offsetY } = viewportFit;
 
-    if (screenConfig && screenConfig.width > 0 && screenConfig.height > 0) {
-      scale = Math.min(
-        screenConfig.width / viewportWidth,
-        screenConfig.height / viewportHeight
-      );
-      offsetX = (screenConfig.width - viewportWidth * scale) / 2;
-      offsetY = (screenConfig.height - viewportHeight * scale) / 2;
-    }
-
-    canvas.save();
+    skiaViewportAdapter.save(canvas);
 
     // Always clear to black to prevent smearing / ghosting, matching CanvasRenderer behaviour.
     this.paint.reset();
@@ -134,9 +125,9 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
       canvas.drawRect(Skia.XYWHRect(0, 0, viewportWidth, viewportHeight), this.paint);
     }
 
-    canvas.translate(offsetX, offsetY);
-    canvas.scale(scale, scale);
-    canvas.clipRect(Skia.XYWHRect(0, 0, viewportWidth, viewportHeight), ClipOp.Intersect, true);
+    skiaViewportAdapter.translate(canvas, offsetX, offsetY);
+    skiaViewportAdapter.scale(canvas, scale, scale);
+    skiaViewportAdapter.clipRect(canvas, 0, 0, viewportWidth, viewportHeight);
 
     // Draw background effects first (e.g. scrolling starfield, retro CRT)
     for (const [name, drawer] of this.backgroundEffects) {
@@ -149,28 +140,13 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
 
     const colliderType = "Collider" as Extract<keyof TRegistry, string>;
 
-    canvas.save();
+    // Extract camera state using shared utility
+    const camera = extractCameraState(mainCamera);
 
-    let camX = 0;
-    let camY = 0;
-    let camZoom = 1;
-    let camVoX = 0;
-    let camVoY = 0;
-    let hasMainCamera = false;
+    skiaEntityAdapter.save(canvas);
 
-    if (mainCamera) {
-      hasMainCamera = true;
-      camX = mainCamera.x;
-      camY = mainCamera.y;
-      camZoom = mainCamera.zoom;
-      camVoX = mainCamera.visualOffsetX;
-      camVoY = mainCamera.visualOffsetY;
-      canvas.translate(-camX, -camY);
-      canvas.scale(camZoom, camZoom);
-      if (camVoX !== 0 || camVoY !== 0) {
-        canvas.translate(-camVoX, -camVoY);
-      }
-    }
+    // Apply camera transform using shared utility
+    applyCameraTransform(canvas, camera, skiaCameraAdapter);
 
     // World-space effects share the exact camera transform applied to entities
     // and draw beneath them (walkable floors, ground decals).
@@ -188,66 +164,37 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
       const transform = entry.transform;
       const render = entry.render;
 
-      canvas.save();
+      skiaEntityAdapter.save(canvas);
 
-      if (hasMainCamera && render.ignoreCamera) {
-        if (camVoX !== 0 || camVoY !== 0) {
-          canvas.translate(camVoX, camVoY);
-        }
-        if (camZoom !== 0 && camZoom !== 1) {
-          canvas.scale(1 / camZoom, 1 / camZoom);
-        }
-        canvas.translate(camX, camY);
-      }
+      // Unwind camera for ignoreCamera entities
+      unwindCameraTransform(canvas, camera, render.ignoreCamera ?? false, skiaCameraAdapter);
 
+      // Compute visual offset using shared utility
       const visualOffsetType = "VisualOffset" as Extract<keyof TRegistry, string>;
       const visualOffsetValue: unknown = world.getComponent(entity, visualOffsetType);
       const visualOffset = isVisualOffsetComponent(visualOffsetValue) ? visualOffsetValue : undefined;
-      const voX = visualOffset?.offsetX ?? 0;
-      const voY = visualOffset?.offsetY ?? 0;
-      const visualScaleX = (visualOffset?.scaleX ?? 1) * (visualOffset?.juiceScaleX ?? 1);
-      const visualScaleY = (visualOffset?.scaleY ?? 1) * (visualOffset?.juiceScaleY ?? 1);
 
-      const x = transform.worldX ?? transform.x;
-      const y = transform.worldY ?? transform.y;
-      const rotation = (transform.worldRotation ?? transform.rotation ?? 0) + (render.rotation ?? 0);
-      const scaleX = transform.worldScaleX ?? transform.scaleX ?? 1;
-      const scaleY = transform.worldScaleY ?? transform.scaleY ?? 1;
+      // Compute entity transform using shared utility
+      const entityTransform = computeEntityTransform(transform, render, visualOffset);
 
-      canvas.translate(x + voX, y + voY);
-      canvas.rotate((rotation * 180) / Math.PI, 0, 0);
-      canvas.scale(scaleX * visualScaleX, scaleY * visualScaleY);
+      // Apply entity transform using shared utility
+      applyEntityTransform(canvas, entityTransform, render.opacity ?? 1, skiaEntityAdapter);
 
+      // Set color and alpha on paint (Skia-specific)
       this.paint.setColor(Skia.Color(render.color || "white"));
       this.paint.setAlphaf(render.opacity ?? 1);
 
-      // 1. Try custom registered shape drawer
-      const customDrawer = render.shape ? this.shapeDrawers.get(render.shape) : undefined;
-      if (customDrawer && hasDrawMethod(customDrawer)) {
-        customDrawer.draw(canvas, world, entity);
-      } else {
-        if (customDrawer) {
-          this.warnInvalidDrawer("shape", render.shape ?? "<unknown>", customDrawer);
-        }
-        // 2. Try default physical collider shape drawer
-        const collider = world.getComponent(entity, colliderType) as ColliderComponent | undefined;
-        if (collider && collider.enabled) {
-          const shapeTypeStr = ShapeType[collider.shape.type];
-          const drawer = this.shapeDrawers.get(shapeTypeStr);
-          if (drawer) {
-            if (hasDrawMethod(drawer)) {
-              drawer.draw(canvas, world, entity);
-            } else {
-              this.warnInvalidDrawer("shape", shapeTypeStr, drawer);
-            }
-          }
-        } else {
-          // 3. Draw fallback circle
-          canvas.drawCircle(0, 0, 5, this.paint);
-        }
-      }
+      // Draw with fallback chain using shared utility
+      drawWithFallback(canvas, world, entity, render, this.shapeDrawers, colliderType, {
+        drawCustom: (canvas, world, entity, drawer) => drawer.draw(canvas, world, entity),
+        drawDefault: (canvas, world, entity, shapeTypeStr, drawer) => drawer.draw(canvas, world, entity),
+        drawPlaceholder: (canvas, size) => {
+          canvas.drawCircle(0, 0, size / 2, this.paint);
+        },
+        warnInvalidDrawer: this.warnInvalidDrawer.bind(this),
+      });
 
-      canvas.restore();
+      skiaEntityAdapter.restore(canvas);
     }
 
     // Foreground effects share the active camera transform and draw above entities.

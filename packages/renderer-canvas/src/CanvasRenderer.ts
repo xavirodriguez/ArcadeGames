@@ -1,6 +1,7 @@
-import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, ShapeType, ColliderComponent, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, hasDrawMethod, isVisualOffsetComponent } from "@tiny-aster/core";
+import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, hasDrawMethod, isVisualOffsetComponent, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback } from "@tiny-aster/core";
 import { CanvasCircleDrawer, CanvasBoxDrawer, CanvasPolygonDrawer } from "./CanvasShapeDrawers";
 import { CanvasSpriteDrawer } from "./CanvasSpriteDrawer";
+import { canvasCameraAdapter, canvasEntityAdapter, canvasViewportAdapter } from "./CanvasAdapter";
 
 declare global {
   var __ARCADE_PERF__: boolean | undefined;
@@ -354,31 +355,18 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
 
     const { viewportWidth, viewportHeight, entries, mainCamera } = plan;
 
-    let scale = 1;
-    let offsetX = 0;
-    let offsetY = 0;
+    const viewportFit = computeViewportFit(screenConfig, viewportWidth, viewportHeight);
+    const { scale, offsetX, offsetY } = viewportFit;
 
-    if (screenConfig && screenConfig.width > 0 && screenConfig.height > 0) {
-      scale = Math.min(
-        screenConfig.width / viewportWidth,
-        screenConfig.height / viewportHeight
-      );
-      offsetX = (screenConfig.width - viewportWidth * scale) / 2;
-      offsetY = (screenConfig.height - viewportHeight * scale) / 2;
-    }
+    canvasViewportAdapter.setTransform(ctx, dpr, 0, 0, dpr, 0, 0);
 
-    ctx.setTransform?.(dpr, 0, 0, dpr, 0, 0);
+    canvasViewportAdapter.fillRect(ctx, 0, 0, logicalWidth, logicalHeight, "#000000");
 
-    ctx.fillStyle = "#000000";
-    ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+    canvasViewportAdapter.save(ctx);
+    canvasViewportAdapter.translate(ctx, offsetX, offsetY);
+    canvasViewportAdapter.scale(ctx, scale, scale);
 
-    ctx.save();
-    ctx.translate(offsetX, offsetY);
-    ctx.scale(scale, scale);
-
-    ctx.beginPath();
-    ctx.rect(0, 0, viewportWidth, viewportHeight);
-    ctx.clip();
+    canvasViewportAdapter.clipRect(ctx, 0, 0, viewportWidth, viewportHeight);
 
     for (const [name, drawer] of this.backgroundEffects) {
       if (!hasDrawMethod(drawer)) {
@@ -390,28 +378,13 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
 
     const colliderType = "Collider" as Extract<keyof TRegistry, string>;
 
+    // Extract camera state using shared utility
+    const camera = extractCameraState(mainCamera);
+
     ctx.save();
 
-    let camX = 0;
-    let camY = 0;
-    let camZoom = 1;
-    let camVoX = 0;
-    let camVoY = 0;
-    let hasMainCamera = false;
-
-    if (mainCamera) {
-      hasMainCamera = true;
-      camX = mainCamera.x;
-      camY = mainCamera.y;
-      camZoom = mainCamera.zoom;
-      camVoX = mainCamera.visualOffsetX;
-      camVoY = mainCamera.visualOffsetY;
-      ctx.translate(-camX, -camY);
-      ctx.scale(camZoom, camZoom);
-      if (camVoX !== 0 || camVoY !== 0) {
-        ctx.translate(-camVoX, -camVoY);
-      }
-    }
+    // Apply camera transform using shared utility
+    applyCameraTransform(ctx, camera, canvasCameraAdapter);
 
     // World-space effects share the exact camera transform applied to entities
     // and draw beneath them (walkable floors, ground decals).
@@ -433,34 +406,22 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
 
       ctx.save();
 
-      if (hasMainCamera && render.ignoreCamera) {
-        if (camVoX !== 0 || camVoY !== 0) {
-          ctx.translate(camVoX, camVoY);
-        }
-        if (camZoom !== 0 && camZoom !== 1) {
-          ctx.scale(1 / camZoom, 1 / camZoom);
-        }
-        ctx.translate(camX, camY);
-      }
+      // Unwind camera for ignoreCamera entities
+      unwindCameraTransform(ctx, camera, render.ignoreCamera ?? false, canvasCameraAdapter);
 
+      // Compute visual offset using shared utility
       const visualOffsetType = "VisualOffset" as Extract<keyof TRegistry, string>;
       const visualOffsetValue: unknown = world.getComponent(entity, visualOffsetType);
       const visualOffset = isVisualOffsetComponent(visualOffsetValue) ? visualOffsetValue : undefined;
-      const voX = visualOffset?.offsetX ?? 0;
-      const voY = visualOffset?.offsetY ?? 0;
-      const visualScaleX = (visualOffset?.scaleX ?? 1) * (visualOffset?.juiceScaleX ?? 1);
-      const visualScaleY = (visualOffset?.scaleY ?? 1) * (visualOffset?.juiceScaleY ?? 1);
 
-      const x = transform.worldX ?? transform.x;
-      const y = transform.worldY ?? transform.y;
-      const rotation = (transform.worldRotation ?? transform.rotation ?? 0) + (render.rotation ?? 0);
-      const scaleX = transform.worldScaleX ?? transform.scaleX ?? 1;
-      const scaleY = transform.worldScaleY ?? transform.scaleY ?? 1;
+      // Compute entity transform using shared utility
+      const entityTransform = computeEntityTransform(transform, render, visualOffset);
 
-      ctx.translate(x + voX, y + voY);
-      ctx.rotate(rotation);
-      ctx.scale(scaleX * visualScaleX, scaleY * visualScaleY);
-      ctx.globalAlpha = render.opacity;
+      // Apply entity transform using shared utility
+      applyEntityTransform(ctx, entityTransform, render.opacity, {
+        ...canvasEntityAdapter,
+        setGlobalAlpha: (ctx, alpha) => { ctx.globalAlpha = alpha; },
+      });
 
       const drawColor = render.color || "white";
       if (drawColor !== lastColor) {
@@ -469,30 +430,17 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
         lastColor = drawColor;
       }
 
-      const customDrawer = render.shape ? this.shapeDrawers.get(render.shape) : undefined;
-      if (customDrawer && hasDrawMethod(customDrawer)) {
-        customDrawer.draw(ctx, world, entity);
-      } else {
-        if (customDrawer) {
-          this.warnInvalidDrawer("shape", render.shape ?? "<unknown>", customDrawer);
-        }
-        const collider = world.getComponent(entity, colliderType) as ColliderComponent | undefined;
-        if (collider && collider.enabled) {
-          const shapeTypeStr = ShapeType[collider.shape.type];
-          const drawer = this.shapeDrawers.get(shapeTypeStr);
-          if (drawer) {
-            if (hasDrawMethod(drawer)) {
-              drawer.draw(ctx, world, entity);
-            } else {
-              this.warnInvalidDrawer("shape", shapeTypeStr, drawer);
-            }
-          }
-        } else {
+      // Draw with fallback chain using shared utility
+      drawWithFallback(ctx, world, entity, render, this.shapeDrawers, colliderType, {
+        drawCustom: (ctx, world, entity, drawer) => drawer.draw(ctx, world, entity),
+        drawDefault: (ctx, world, entity, shapeTypeStr, drawer) => drawer.draw(ctx, world, entity),
+        drawPlaceholder: (ctx, size) => {
           ctx.beginPath();
-          ctx.arc(0, 0, 5, 0, Math.PI * 2);
+          ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
           ctx.fill();
-        }
-      }
+        },
+        warnInvalidDrawer: this.warnInvalidDrawer.bind(this),
+      });
 
       ctx.restore();
     }

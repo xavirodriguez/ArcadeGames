@@ -1,4 +1,4 @@
-import { calculateSpriteDestinationRect, World, Entity, SpriteComponent, AssetLoader, ShapeDrawer, CoreComponentRegistry, SPRITE_FAILURE_PLACEHOLDER_COLOR } from "@tiny-aster/core";
+import { calculateSpriteDestinationRect, World, Entity, SpriteComponent, AssetLoader, ShapeDrawer, CoreComponentRegistry, SPRITE_FAILURE_PLACEHOLDER_COLOR, computeSpriteTransform, applySpriteTransform, recordSpriteFailure, clearSpriteFailure, shouldDrawSpritePlaceholder, shouldWarnSpriteFailure, getSpritePlaceholderSize } from "@tiny-aster/core";
 
 export type ImageLoadStatus = "loading" | "ready" | "error";
 
@@ -121,20 +121,8 @@ const isDev = typeof __DEV__ !== "undefined"
   ? __DEV__
   : (typeof process !== "undefined" ? process.env.NODE_ENV !== "production" : true);
 
-/**
- * Consecutive frames an entity failed to draw its sprite. Render-only
- * diagnostic state (never gameplay): after the threshold the drawer renders a
- * visible magenta placeholder so a broken sprite is never silently invisible.
- * Keys are entity ids; pooled worlds reuse ids so the map stays bounded.
- */
-const spriteDrawFailures = new Map<Entity, number>();
-const SPRITE_FALLBACK_AFTER_FRAMES = 30;
-const SPRITE_WARN_EVERY_FRAMES = 600;
-
-/** Test hook: clears per-entity sprite failure counters. */
-export function resetSpriteDrawFailures(): void {
-  spriteDrawFailures.clear();
-}
+/** Test hook: clears per-entity sprite failure counters (delegates to shared). */
+export { resetSpriteDrawFailures } from "@tiny-aster/core";
 
 /**
  * Drawer for rendering SpriteComponent in HTML5 Canvas.
@@ -188,17 +176,14 @@ export class CanvasSpriteDrawer<TRegistry extends CoreComponentRegistry = CoreCo
 
     ctx.save();
 
-    // Anchor
-    const anchorX = sprite.anchor?.x ?? 0.5;
-    const anchorY = sprite.anchor?.y ?? 0.5;
-    const spriteScale = sprite.scale ?? 1;
+    // Use shared sprite transform utilities
+    const spriteTransform = computeSpriteTransform(sprite);
+    applySpriteTransform(ctx, spriteTransform, {
+      scale: (ctx, x, y) => ctx.scale(x, y),
+    });
 
-    // Apply flip
-    const flipX = sprite.flipX ? -1 : 1;
-    const flipY = sprite.flipY ? -1 : 1;
-    if (sprite.flipX || sprite.flipY) {
-      ctx.scale(flipX, flipY);
-    }
+    // Destructure for destination rect calculation
+    const { anchorX, anchorY, spriteScale } = spriteTransform;
 
     // Source rect vs full image drawing
     const htmlImg = img as unknown as HTMLImageElement;
@@ -245,7 +230,7 @@ export class CanvasSpriteDrawer<TRegistry extends CoreComponentRegistry = CoreCo
       );
     }
 
-    spriteDrawFailures.delete(entity);
+    clearSpriteFailure(entity);
     ctx.restore();
   }
 
@@ -260,20 +245,16 @@ export class CanvasSpriteDrawer<TRegistry extends CoreComponentRegistry = CoreCo
     entity: Entity,
     reason: string
   ): void {
-    const frames = (spriteDrawFailures.get(entity) ?? 0) + 1;
-    spriteDrawFailures.set(entity, frames);
-    if (frames < SPRITE_FALLBACK_AFTER_FRAMES) return;
+    recordSpriteFailure(entity);
+    if (!shouldDrawSpritePlaceholder(entity)) return;
 
-    if (isDev && (frames === SPRITE_FALLBACK_AFTER_FRAMES || frames % SPRITE_WARN_EVERY_FRAMES === 0)) {
+    if (shouldWarnSpriteFailure(entity, isDev)) {
       console.warn(
         `[CanvasSpriteDrawer] Sprite for entity ${entity} is not drawable (${reason}); drawing a visible placeholder.`
       );
     }
 
-    const render = world.getComponent(entity, "Render" as Extract<keyof TRegistry, string>) as
-      | { size?: number }
-      | undefined;
-    const size = Math.max(4, render?.size ?? 12);
+    const size = getSpritePlaceholderSize(world, entity);
     ctx.save();
     ctx.fillStyle = SPRITE_FAILURE_PLACEHOLDER_COLOR;
     ctx.fillRect(-size * 0.5, -size, size, size);

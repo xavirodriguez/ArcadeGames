@@ -5,6 +5,7 @@ import { WeaponSystem } from "../systems/WeaponSystem";
 import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../types/GeometryWarsRegistry";
 import { DEFAULT_CONFIG, GeometryWarsConfig } from "../config/GeometryWarsConfig";
 import { registerGeometryWarsBlueprints, GeometryWarsEntityFactory } from "../entities/GeometryWarsEntities";
+import { registerSharedJuiceSystems } from "../../shared/rendering/registerSharedJuiceSystems";
 
 describe("KineticAccumulatorSystem Unit Tests", () => {
   let world: World<GeometryWarsComponentRegistry, GeometryWarsEventRegistry>;
@@ -19,6 +20,7 @@ describe("KineticAccumulatorSystem Unit Tests", () => {
     world.setResource(THEME_RESOURCE_KEY, createThemeFromGameAccents("geometrywars"));
 
     registerGeometryWarsBlueprints(world);
+    registerSharedJuiceSystems(world, { hitStop: true, kineticFlow: false });
 
     world.addSystem(new KineticAccumulatorSystem(), { phase: SystemPhase.Simulation });
     world.addSystem(new WeaponSystem(), { phase: SystemPhase.Simulation });

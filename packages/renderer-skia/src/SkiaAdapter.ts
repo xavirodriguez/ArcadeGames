@@ -3,7 +3,7 @@
  * Implements the platform-specific drawing operations for @shopify/react-native-skia.
  */
 
-import { SkCanvas, Skia, ClipOp, SkRect } from "@shopify/react-native-skia";
+import { SkCanvas, Skia, ClipOp, SkRect, SkPaint, PaintStyle } from "@shopify/react-native-skia";
 
 /**
  * Camera transform adapter for SkCanvas
@@ -83,15 +83,15 @@ export const skiaViewportAdapter = {
     y: number,
     w: number,
     h: number,
-    paint: { setStyle: (style: any) => void; setColor: (color: any) => void }
+    paint: SkPaint
   ): void => {
-    paint.setStyle(paint.setStyle ? "fill" : "fill"); // This is a bit awkward - we'll use paint directly
+    paint.setStyle(PaintStyle.Fill);
     canvas.drawRect(Skia.XYWHRect(x, y, w, h), paint);
   },
   clearRect: (canvas: SkCanvas, x: number, y: number, w: number, h: number): void => {
     // Clear by drawing transparent black
     const clearPaint = Skia.Paint();
-    clearPaint.setStyle("fill");
+    clearPaint.setStyle(PaintStyle.Fill);
     clearPaint.setColor(Skia.Color("#00000000"));
     canvas.drawRect(Skia.XYWHRect(x, y, w, h), clearPaint);
   },

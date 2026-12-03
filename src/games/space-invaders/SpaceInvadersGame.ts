@@ -541,8 +541,7 @@ export class SpaceInvadersGame
     // Read already-resolved resources (set in onRegisterSystems) instead of re-resolving.
     const activeThemeModule =
       this.world.getResource<SpaceInvadersThemeModule>("SpaceInvadersThemeModule") ??
-      (this._config?.theme as SpaceInvadersThemeModule) ??
-      { id: "classic", displayName: "Classic Space Invaders" };
+      resolveSpaceInvadersTheme(this._config?.theme);
 
     // Preload theme-specific assets (sprite sheets, etc.) before registering drawers.
     await activeThemeModule.preload?.();

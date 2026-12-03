@@ -8,7 +8,7 @@ import { subscribeRenderFrames } from "@/src/games/shared/rendering/subscribeRen
 interface CanvasRendererProps<TRegistry extends CoreComponentRegistry> {
   world: World<TRegistry> | (() => World<TRegistry>);
   gameLoop?: GameLoop;
-  onInitialize?: (renderer: EngineCanvasRenderer<TRegistry>) => void;
+  onInitialize?: (renderer: EngineCanvasRenderer<TRegistry>) => void | Promise<void>;
   /**
    * Optional callback for custom game wheel input mechanics.
    */
@@ -79,7 +79,7 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
 
     if (rendererRef.current) {
       const initResult = onInitializeRef.current?.(rendererRef.current);
-      if (initResult instanceof Promise) {
+      if (initResult) {
         // Fire-and-forget: preload starts in background, first frames may use fallbacks
         initResult.catch((err) => console.error("[CanvasRenderer] onInitialize failed:", err));
       }

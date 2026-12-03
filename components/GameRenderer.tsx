@@ -12,7 +12,7 @@ type SkiaPicture = React.ComponentProps<SkiaModule["Picture"]>["picture"];
 interface GameRendererProps<TRegistry extends CoreComponentRegistry> {
   world: World<TRegistry>;
   gameLoop?: GameLoop;
-  onInitialize?: (renderer: SkiaRenderer<TRegistry>) => void;
+  onInitialize?: (renderer: SkiaRenderer<TRegistry>) => void | Promise<void>;
 }
 
 /**
@@ -62,7 +62,10 @@ export const GameRenderer = <TRegistry extends CoreComponentRegistry>({
 
     if (!rendererRef.current) {
       rendererRef.current = new SkiaRenderer<TRegistry>();
-      onInitializeRef.current?.(rendererRef.current);
+      const initResult = onInitializeRef.current?.(rendererRef.current);
+      if (initResult) {
+        initResult.catch((err) => console.error("[GameRenderer] onInitialize failed:", err));
+      }
     }
 
     gameLoop.stopInternalLoop();

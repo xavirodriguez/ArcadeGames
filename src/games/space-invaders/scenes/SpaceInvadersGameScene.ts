@@ -27,7 +27,7 @@ import { SpaceInvadersGameStateSystem } from "../systems/SpaceInvadersGameStateS
 import { SpaceInvadersRenderSystem } from "../systems/SpaceInvadersRenderSystem";
 import { ComboHUDRenderSystem } from "../systems/ComboHUDRenderSystem";
 import { THEME_RESOURCE_KEY, Theme } from "@tiny-aster/core";
-import type { SpaceInvadersGameplayMod } from "../mods";
+import type { SpaceInvadersGameplayMod, SpaceInvadersThemeModule } from "../mods";
 import { InvulnerabilitySystem } from "../systems/InvulnerabilitySystem";
 import { CombatSystem } from "@tiny-aster/gameplay-kit";
 import { WaveTransitionSystem } from "../systems/WaveTransitionSystem";

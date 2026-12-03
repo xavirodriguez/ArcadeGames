@@ -10,7 +10,7 @@ import {
   isNauticalChartTheme,
 } from "../NauticalThemeShared";
 
-export { isNauticalChartTheme, NAUTICAL_CHART_THEME_IDS } from "../NauticalThemeShared";
+export { isNauticalChartTheme } from "../NauticalThemeShared";
 
 export interface NauticalBackdropOptions {
   wind?: NauticalWindState | null;

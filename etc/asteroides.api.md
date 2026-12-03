@@ -1119,11 +1119,12 @@ export type ComponentRegistry = Record<string, Component>;
 
 // @public
 export class ComponentSetPool<T extends Record<string, Component>> {
-    constructor(factory: () => T, reset: (data: T) => void, initialSize?: number);
+    constructor(factory: () => T, reset: (data: T) => void, initialSize?: number, maxSize?: number);
     acquire(world: World): {
         entity: Entity;
         components: T;
     };
+    get capacity(): number | undefined;
     clear(): void;
     release(context: ComponentSetReleaseContext<T>): void;
     get size(): number;
@@ -2681,7 +2682,7 @@ export function hashChunkSeed(baseSeed: number, layerIndex: number, chunkX: numb
 export function hashSoA(snapshot: SoAWorldSnapshot): string;
 
 // @public
-export function hasInputAction(actions: readonly CanonicalActionName[] | null | undefined, name: CanonicalActionName): boolean;
+export function hasInputAction(actions: readonly CanonicalActionName[] | ReadonlySet<CanonicalActionName> | Record<string, boolean> | null | undefined, name: CanonicalActionName): boolean;
 
 // @public
 export interface HealthComponent extends Component {
@@ -3984,8 +3985,9 @@ export interface ObjectiveNodeBuilder extends CommonNodeBuilderMethods<Objective
 
 // @public
 export class ObjectPool<T> {
-    constructor(factory: () => T, reset?: (obj: T) => void, initialSize?: number);
+    constructor(factory: () => T, reset?: (obj: T) => void, initialSize?: number, maxSize?: number);
     acquire(): T;
+    get capacity(): number | undefined;
     clear(): void;
     release(obj: T): void;
     get size(): number;
@@ -4420,6 +4422,7 @@ export interface PrefabConfig<T extends Record<string, Component>, I> {
     factory: () => T;
     initializer: (components: T, params: I, world: World, entity: Entity) => void;
     initialSize?: number;
+    maxSize?: number;
     reset: (data: T) => void;
 }
 
@@ -4427,6 +4430,7 @@ export interface PrefabConfig<T extends Record<string, Component>, I> {
 export class PrefabPool<T extends Record<string, Component>, I> {
     constructor(config: PrefabConfig<T, I>);
     acquire(world: World, params: I): Entity;
+    get capacity(): number | undefined;
     clear(): void;
     release(context: ReleaseContext): void;
     get size(): number;

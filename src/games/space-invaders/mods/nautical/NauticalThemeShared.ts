@@ -1,11 +1,9 @@
 import { Theme } from "@tiny-aster/core";
-
-/** Concept pack ids that enable parchment chart + wind + island erosion. */
-export const NAUTICAL_CHART_THEME_IDS = new Set(["aqui_hay_dragones", "nautical-chart"]);
+import { NAUTICAL_CONCEPT_PACK_IDS } from "../registry";
 
 export function isNauticalChartTheme(theme: Theme | undefined | null): boolean {
   const id = theme?.conceptPack?.id;
-  return typeof id === "string" && NAUTICAL_CHART_THEME_IDS.has(id);
+  return typeof id === "string" && NAUTICAL_CONCEPT_PACK_IDS.has(id);
 }
 
 /**

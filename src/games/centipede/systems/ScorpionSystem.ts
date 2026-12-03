@@ -2,21 +2,43 @@ import { System, World } from "@tiny-aster/core";
 import { CentipedeComponentRegistry, CentipedeEventRegistry } from "../types/CentipedeTypes";
 import { CentipedeConfig, DEFAULT_CENTIPEDE_CONFIG } from "../types/CentipedeConfigSchema";
 import { CentipedeEntityFactory } from "../EntityFactory";
+import { cellKey } from "../utils/CentipedeHelpers";
+import {
+  arcadePxPerFrameToPxPerSec,
+  resolveScorpionSpeedPxPerFrame,
+  shouldSpawnScorpion,
+} from "../utils/CentipedeArcadeRules";
 
+/**
+ * Scorpion (arcade SCORP):
+ * - Shares the flea's spawn slot: only one of them is on screen at a time.
+ * - May appear only while the wave's main chain is at most 10 segments.
+ * - Spawn attempt every 256 frames with a 25% chance, in the upper half of the field.
+ * - Crosses horizontally at 1 px/frame (75% chance of 2 at 20k+) and poisons
+ *   every mushroom it touches. Worth 1000 points.
+ * The attempt timer lives in CentipedeState.scorpionCheckTimerFrames (deterministic).
+ */
 export class ScorpionSystem extends System<CentipedeComponentRegistry, CentipedeEventRegistry> {
-  private spawnTimerMs = 6000;
-
   public update(world: World<CentipedeComponentRegistry, CentipedeEventRegistry>, dt: number): void {
     const config = world.getResource<CentipedeConfig>("GameConfig") || DEFAULT_CENTIPEDE_CONFIG;
+    const stateEntity = world.query("CentipedeState")[0];
+    const state = stateEntity !== undefined ? world.getMutableComponent(stateEntity, "CentipedeState") : undefined;
     const scorpions = world.query("Scorpion", "Transform", "GridPos");
+    const fleas = world.query("Flea");
 
-    if (scorpions.length === 0) {
-      this.spawnTimerMs -= dt * 1000;
-      if (this.spawnTimerMs <= 0) {
-        this.spawnTimerMs = config.SCORPION_SPAWN_INTERVAL_MS;
-        const dirX = world.gameplayRandom.next() > 0.5 ? 1 : -1;
-        const row = Math.floor(world.gameplayRandom.next() * (config.GRID_ROWS - config.PLAYER_ZONE_ROWS - 5)) + 3;
-        CentipedeEntityFactory.createScorpion(world, row, dirX as 1 | -1);
+    if (scorpions.length === 0 && fleas.length === 0 && state && state.status === "playing") {
+      state.scorpionCheckTimerFrames -= dt * 60;
+      if (state.scorpionCheckTimerFrames <= 0) {
+        state.scorpionCheckTimerFrames = config.SCORPION_CHECK_FRAMES;
+        if (shouldSpawnScorpion(state.waveChainLength) && world.gameplayRandom.next() < config.SCORPION_SPAWN_CHANCE) {
+          const dirX: 1 | -1 = world.gameplayRandom.next() < 0.5 ? 1 : -1;
+          const maxRow = Math.max(3, Math.floor(config.GRID_ROWS / 2));
+          const row = 2 + Math.floor(world.gameplayRandom.next() * (maxRow - 2));
+          const rngByte = Math.floor(world.gameplayRandom.next() * 256);
+          const pxPerFrame = resolveScorpionSpeedPxPerFrame(state.score, rngByte);
+          const speedPx = arcadePxPerFrameToPxPerSec(pxPerFrame, config.CELL_SIZE);
+          CentipedeEntityFactory.createScorpion(world, row, dirX, speedPx);
+        }
       }
     }
 
@@ -26,17 +48,22 @@ export class ScorpionSystem extends System<CentipedeComponentRegistry, Centipede
       const gridPos = world.getMutableComponent(entity, "GridPos");
 
       if (!scorpion || !transform || !gridPos) continue;
+      if (state && state.status !== "playing") continue; // freeze frame
 
-      transform.x += scorpion.dirX * config.SCORPION_SPEED * dt;
+      const velocity = world.getMutableComponent(entity, "Velocity");
+      if (velocity) velocity.vx = scorpion.dirX * scorpion.speedPx;
+
+      transform.x += scorpion.dirX * scorpion.speedPx * dt;
       transform.dirty = true;
 
-      const currentCol = Math.min(config.GRID_COLS - 1, Math.max(0, Math.floor(transform.x / config.CELL_SIZE)));
-      gridPos.col = currentCol;
+      gridPos.col = Math.min(config.GRID_COLS - 1, Math.max(0, Math.floor(transform.x / config.CELL_SIZE)));
+      gridPos.row = Math.min(config.GRID_ROWS - 1, Math.max(0, Math.floor(transform.y / config.CELL_SIZE)));
 
-      const mushrooms = world.query("Mushroom");
-      for (const mEntity of mushrooms) {
+      // Poisons every mushroom in the cell it crosses.
+      const key = cellKey(gridPos.row, gridPos.col);
+      for (const mEntity of world.query("Mushroom")) {
         const m = world.getMutableComponent(mEntity, "Mushroom");
-        if (m && m.row === gridPos.row && m.col === gridPos.col) {
+        if (m && cellKey(m.row, m.col) === key) {
           m.isPoisoned = true;
         }
       }

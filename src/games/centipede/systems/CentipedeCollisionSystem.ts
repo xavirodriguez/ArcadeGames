@@ -2,6 +2,7 @@ import { System, World } from "@tiny-aster/core";
 import { CentipedeComponentRegistry, CentipedeEventRegistry } from "../types/CentipedeTypes";
 import { CentipedeConfig, DEFAULT_CENTIPEDE_CONFIG } from "../types/CentipedeConfigSchema";
 import { CentipedeEntityFactory } from "../EntityFactory";
+import { resolveSpiderScoreBand } from "../utils/CentipedeArcadeRules";
 
 export class CentipedeCollisionSystem extends System<CentipedeComponentRegistry, CentipedeEventRegistry> {
   public update(world: World<CentipedeComponentRegistry, CentipedeEventRegistry>, _dt: number): void {
@@ -94,10 +95,14 @@ export class CentipedeCollisionSystem extends System<CentipedeComponentRegistry,
               follower.seg.chainId = newChainId;
               follower.seg.segmentIndex = i;
               follower.seg.totalInChain = splitFollowers.length;
+              // The new head keeps the chain's speed (arcade: the split inherits DH/DV).
+              follower.seg.speedCps = seg.speedCps;
 
               if (i === 0) {
                 follower.seg.isHead = true;
                 follower.seg.isDiving = false;
+                // The new head keeps its horizontal direction (ROM keeps MOBJDH).
+                follower.seg.dirX = seg.dirX;
                 const render = world.getMutableComponent(follower.entity, "Render");
                 if (render) {
                   render.shape = "centipede_head";
@@ -168,15 +173,22 @@ export class CentipedeCollisionSystem extends System<CentipedeComponentRegistry,
           dartConsumed = true;
           world.commands.removeEntity(spEntity);
 
+          // Arcade scores the spider by vertical distance in cells from the player.
           let pScore = config.SPIDER_SCORE_FAR;
           if (players.length > 0) {
             const playerTransform = world.getComponent(players[0], "Transform")!;
-            const pDist = Math.hypot(spTransform.x - playerTransform.x, spTransform.y - playerTransform.y);
-            if (pDist < 30) pScore = config.SPIDER_SCORE_CLOSE;
-            else if (pDist < 70) pScore = config.SPIDER_SCORE_MID;
+            const dyCells = Math.abs(
+              Math.floor(spTransform.y / config.CELL_SIZE) - Math.floor(playerTransform.y / config.CELL_SIZE)
+            );
+            const band = resolveSpiderScoreBand(dyCells, config.SPIDER_SCORE_CLOSE_CELLS, config.SPIDER_SCORE_MID_CELLS);
+            pScore = band === "close" ? config.SPIDER_SCORE_CLOSE : band === "mid" ? config.SPIDER_SCORE_MID : config.SPIDER_SCORE_FAR;
           }
 
-          if (state) state.score += pScore;
+          if (state) {
+            state.score += pScore;
+            // Next spider is delayed (arcade BUGOFF sets the respawn cooldown).
+            state.spiderCooldownFrames = config.SPIDER_RESPAWN_FRAMES;
+          }
           const spiderVisEntity = world.reserveEntityId();
           world.commands.createEntity(spiderVisEntity);
           world.commands.addComponent(spiderVisEntity, {
@@ -208,6 +220,7 @@ export class CentipedeCollisionSystem extends System<CentipedeComponentRegistry,
           const flea = world.getMutableComponent(fEntity, "Flea");
           if (flea) {
             flea.hp -= 1;
+            flea.hits += 1; // first hit doubles the descent speed (arcade 2 -> 4 px/frame)
 
             if (flea.hp <= 0) {
               world.commands.removeEntity(fEntity);
@@ -304,7 +317,8 @@ export class CentipedeCollisionSystem extends System<CentipedeComponentRegistry,
       if (playerHit) {
         state.lives -= 1;
         state.status = state.lives <= 0 ? "game_over" : "dying";
-        state.respawnTimerMs = 1500;
+        // Arcade DELAY = 48 frames (~0.8 s) freeze before the respawn sequence.
+        state.respawnTimerMs = (config.DEATH_DELAY_FRAMES / 60) * 1000;
         eventBus?.emit("player:hit", {});
       }
     }

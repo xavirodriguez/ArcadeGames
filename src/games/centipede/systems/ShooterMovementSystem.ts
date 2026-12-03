@@ -1,7 +1,14 @@
 import { System, World, TouchInputState, IInputSystem } from "@tiny-aster/core";
 import { CentipedeComponentRegistry, CentipedeEventRegistry, CentipedeInput } from "../types/CentipedeTypes";
 import { CentipedeConfig, DEFAULT_CENTIPEDE_CONFIG } from "../types/CentipedeConfigSchema";
+import { cellColOf, cellKey, cellRowOf } from "../utils/CentipedeHelpers";
 
+/**
+ * Player movement. The arcade lets the player move freely in 8 directions
+ * inside the bottom player zone, BUT a mushroom blocks the destination cell:
+ * each axis is checked independently (ROM OBSTAC), so the player slides
+ * along the mushroom instead of stopping dead.
+ */
 export class ShooterMovementSystem extends System<CentipedeComponentRegistry, CentipedeEventRegistry> {
   public update(world: World<CentipedeComponentRegistry, CentipedeEventRegistry>, dt: number): void {
     const config = world.getResource<CentipedeConfig>("GameConfig") || DEFAULT_CENTIPEDE_CONFIG;
@@ -41,6 +48,13 @@ export class ShooterMovementSystem extends System<CentipedeComponentRegistry, Ce
       dy *= 0.7071;
     }
 
+    // Per-tick mushroom occupancy map (destination-cell lookup, like the ROM's OBSTAC).
+    const occupied = new Set<string>();
+    for (const mEntity of world.query("Mushroom")) {
+      const mushroom = world.getComponent(mEntity, "Mushroom");
+      if (mushroom) occupied.add(cellKey(mushroom.row, mushroom.col));
+    }
+
     const minX = config.CELL_SIZE / 2;
     const maxX = config.worldWidth - config.CELL_SIZE / 2;
     const playerZoneMinY = (config.GRID_ROWS - config.PLAYER_ZONE_ROWS) * config.CELL_SIZE + config.CELL_SIZE / 2;
@@ -64,15 +78,25 @@ export class ShooterMovementSystem extends System<CentipedeComponentRegistry, Ce
       if (newY < playerZoneMinY) newY = playerZoneMinY;
       if (newY > maxY) newY = maxY;
 
-      if (newX !== transform.x || newY !== transform.y) {
+      // Horizontal move is blocked if the destination cell (current row, target column) has a mushroom.
+      const currentRow = cellRowOf(transform.y, config);
+      const targetColX = cellColOf(newX, config);
+      if (!occupied.has(cellKey(currentRow, targetColX))) {
         transform.x = newX;
-        transform.y = newY;
-        transform.dirty = true;
       }
 
+      // Vertical move is checked against the target column after any horizontal update.
+      const targetColY = cellColOf(transform.x, config);
+      const targetRow = cellRowOf(newY, config);
+      if (!occupied.has(cellKey(targetRow, targetColY))) {
+        transform.y = newY;
+      }
+
+      transform.dirty = true;
+
       if (gridPos) {
-        gridPos.col = Math.min(config.GRID_COLS - 1, Math.max(0, Math.floor(newX / config.CELL_SIZE)));
-        gridPos.row = Math.min(config.GRID_ROWS - 1, Math.max(0, Math.floor(newY / config.CELL_SIZE)));
+        gridPos.col = cellColOf(transform.x, config);
+        gridPos.row = Math.min(config.GRID_ROWS - 1, Math.max(0, Math.floor(transform.y / config.CELL_SIZE)));
       }
     }
   }

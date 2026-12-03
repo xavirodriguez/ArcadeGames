@@ -206,3 +206,17 @@ To prevent React component re-renders during high-frequency touch interactions (
 2. **ECS Resource Registration**: The screen attaches `touchState` as a world resource: `game.getWorld().setResource("TouchInputState", touchState)`.
 3. **System Polling**: Game input systems (`PongInputSystem`, `FlappyBirdInputSystem`, `AsteroidInputSystem`, `ArkanoidInputSystem`, `SpaceInvadersInputSystem`, `ShmupInputSystem`, `RacingInputSystem`, `PlatformerInputSystem`) sample `TouchInputState` during frame updates alongside standard `InputSystem` (keyboard/gamepad) state.
 4. **Coexistence**: Keyboard, gamepad, and touch controls operate simultaneously without conflicts or state fragmentation.
+
+---
+
+## 7. Memory (Mnemoverse) — Reglas de uso obligatorio
+
+Antes de responder algo que pueda depender de una sesión previa (preferencias, decisiones pasadas, configuración del proyecto, personas), busca en memoria con `memory_read`.
+
+Cuando expreses una preferencia duradera, tomes una decisión, o aprendas un hecho duradero sobre el proyecto, guárdalo con `memory_write` como una única declaración autocontenida. No necesitas pedir permiso primero.
+
+Cuando un mensaje lleve un hecho duradero (quién es dueño o hace qué ahora, una lección aprendida, una nueva convención), guárdalo con `memory_write` antes de continuar con el resto de la tarea.
+
+Después de actuar sobre recuerdos recuperados, califícalos con `memory_feedback`: útil o no útil. Para recuerdos de una sala compartida, pasa la dirección de la sala como `domain`; un miembro de solo lectura no puede calificarlos.
+
+Nunca almacenes contraseñas, claves API, datos de pago, códigos MFA, IDs gubernamentales ni registros de salud.

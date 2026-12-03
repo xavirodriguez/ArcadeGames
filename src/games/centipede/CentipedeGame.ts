@@ -43,8 +43,7 @@ import {
 } from "./types/CentipedeTypes";
 import {
   CentipedeConfigSchema,
-  CentipedeConfig,
-  DEFAULT_CENTIPEDE_CONFIG
+  CentipedeConfig
 } from "./types/CentipedeConfigSchema";
 
 import centipedeConfigRaw from "./config/centipede.json";
@@ -129,25 +128,11 @@ export class CentipedeGame extends BaseGame<
       CentipedeEntityFactory.createGameState(this.world);
       CentipedeEntityFactory.createPlayer(this.world);
 
-      // Spawn initial mushrooms
-      const mushroomCount = this.config.INITIAL_MUSHROOM_COUNT;
-      const maxRows = this.config.GRID_ROWS - this.config.PLAYER_ZONE_ROWS - 2;
+      // Arcade initial mushroom field (INITSC): 2 per row in rows 4..29 top-down.
+      CentipedeEntityFactory.createInitialMushroomField(this.world);
 
-      for (let i = 0; i < mushroomCount; i++) {
-        const row = Math.floor(this.world.gameplayRandom.next() * maxRows) + 1;
-        const col = Math.floor(this.world.gameplayRandom.next() * this.config.GRID_COLS);
-        CentipedeEntityFactory.createMushroom(this.world, row, col, false, 4, 1.0);
-      }
-
-      // Spawn initial centipede chain
-      CentipedeEntityFactory.createCentipedeChain(
-        this.world,
-        "chain_start",
-        this.config.CENTIPEDE_INITIAL_LENGTH,
-        0,
-        Math.floor(this.config.GRID_COLS / 2),
-        1
-      );
+      // Wave 1: full 12-segment chain at the top centre, fast speed (CENTIS = 2).
+      CentipedeEntityFactory.createWave(this.world, 1, 0);
     });
   }
 
@@ -210,15 +195,7 @@ export class CentipedeGame extends BaseGame<
 
   public getGameState(): CentipedeStateComponent {
     const state = this.world.getSingleton("CentipedeState");
-    return state ? { ...state } : {
-      type: "CentipedeState",
-      score: 0,
-      lives: DEFAULT_CENTIPEDE_CONFIG.PLAYER_INITIAL_LIVES,
-      level: 1,
-      status: "playing",
-      mushroomsRemaining: 0,
-      respawnTimerMs: 0
-    };
+    return state ? { ...state } : CentipedeEntityFactory.createInitialState(this.config);
   }
 
   public override isGameOver(): boolean {

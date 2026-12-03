@@ -78,7 +78,11 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
     }
 
     if (rendererRef.current) {
-      onInitializeRef.current?.(rendererRef.current);
+      const initResult = onInitializeRef.current?.(rendererRef.current);
+      if (initResult instanceof Promise) {
+        // Fire-and-forget: preload starts in background, first frames may use fallbacks
+        initResult.catch((err) => console.error("[CanvasRenderer] onInitialize failed:", err));
+      }
     }
 
     const unsub = gameLoop

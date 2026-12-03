@@ -76,4 +76,55 @@ describe("Schedule Unit Tests", () => {
     expect(flushSpy).toHaveBeenCalledTimes(1);
     flushSpy.mockRestore();
   });
+
+  it("Test de Deduplicación: addSystem does NOT deduplicate - registering the same system instance twice adds two entries", () => {
+    const executed: string[] = [];
+    const schedule = new Schedule();
+    const customWorld = new World(schedule);
+
+    class CountingSystem extends System {
+      update(world: World, deltaTime: number): void {
+        executed.push("tick");
+      }
+    }
+
+    const systemInstance = new CountingSystem();
+    customWorld.addSystem(systemInstance, { phase: SystemPhase.Simulation });
+    customWorld.addSystem(systemInstance, { phase: SystemPhase.Simulation });
+
+    const systems = schedule.getSystems();
+    expect(systems.length).toBe(2);
+    expect(systems[0]).toBe(systemInstance);
+    expect(systems[1]).toBe(systemInstance);
+
+    // Both instances run on update
+    customWorld.update(1 / 60);
+    expect(executed.length).toBe(2);
+  });
+
+  it("Test de Deduplicación: addSystem does NOT deduplicate - registering two different instances of the same class adds two entries", () => {
+    const executed: string[] = [];
+    const schedule = new Schedule();
+    const customWorld = new World(schedule);
+
+    class CountingSystem extends System {
+      private id: string;
+      constructor(id: string) {
+        super();
+        this.id = id;
+      }
+      update(world: World, deltaTime: number): void {
+        executed.push(this.id);
+      }
+    }
+
+    customWorld.addSystem(new CountingSystem("A"), { phase: SystemPhase.Simulation });
+    customWorld.addSystem(new CountingSystem("B"), { phase: SystemPhase.Simulation });
+
+    const systems = schedule.getSystems();
+    expect(systems.length).toBe(2);
+
+    customWorld.update(1 / 60);
+    expect(executed).toEqual(["A", "B"]);
+  });
 });

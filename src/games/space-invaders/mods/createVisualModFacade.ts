@@ -8,7 +8,6 @@ export function createSpaceInvadersModFacade(
   return {
     id: theme.id,
     displayName: theme.displayName,
-    ...(theme.createTheme ? { createTheme: theme.createTheme } : {}),
     ...(theme.registerDrawers ? { registerDrawers: theme.registerDrawers } : {}),
     ...(theme.registerBackgroundEffects ? { registerBackgroundEffects: theme.registerBackgroundEffects } : {}),
     ...(gameplay.registerSystems ? { registerSystems: gameplay.registerSystems } : {}),

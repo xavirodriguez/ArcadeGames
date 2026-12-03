@@ -2,19 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useGame } from "@tiny-aster/react-native";
 import type { Theme } from "@tiny-aster/core";
 import { useHighScore } from "./useHighScore";
-import { CentipedeGame, CentipedeStateComponent, CentipedeInput, DEFAULT_CENTIPEDE_CONFIG } from "../games/centipede";
+import { CentipedeGame, CentipedeEntityFactory, CentipedeStateComponent, CentipedeInput, DEFAULT_CENTIPEDE_CONFIG } from "../games/centipede";
 import { MutatorService } from "../services/MutatorService";
 import type { Mutator } from "../config/MutatorConfig";
 
-const INITIAL_CENTIPEDE_STATE: CentipedeStateComponent = {
-  type: "CentipedeState",
-  score: 0,
-  lives: DEFAULT_CENTIPEDE_CONFIG.PLAYER_INITIAL_LIVES,
-  level: 1,
-  status: "playing",
-  mushroomsRemaining: 0,
-  respawnTimerMs: 0,
-};
+// Single source of truth: the same factory the game itself uses.
+const INITIAL_CENTIPEDE_STATE: CentipedeStateComponent = CentipedeEntityFactory.createInitialState(DEFAULT_CENTIPEDE_CONFIG);
 
 /**
  * Custom hook to manage the lifecycle of the Centipede game engine.

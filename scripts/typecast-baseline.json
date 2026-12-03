@@ -493,9 +493,9 @@
   },
   "packages/renderer-canvas/src/CanvasRenderer.ts": {
     "anyCount": 0,
-    "unknownCount": 7,
+    "unknownCount": 6,
     "neverCount": 0,
-    "total": 7
+    "total": 6
   },
   "packages/renderer-canvas/src/CanvasShapeDrawers.ts": {
     "anyCount": 0,
@@ -520,12 +520,6 @@
     "unknownCount": 9,
     "neverCount": 0,
     "total": 9
-  },
-  "packages/renderer-skia/src/SkiaRenderer.ts": {
-    "anyCount": 0,
-    "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
   },
   "packages/renderer-skia/src/SkiaSpriteDrawer.ts": {
     "anyCount": 0,
@@ -977,12 +971,6 @@
     "neverCount": 6,
     "total": 6
   },
-  "src/games/hitandrun/__tests__/HitRunSamuraiEnemy.test.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 3,
-    "total": 3
-  },
   "src/games/hitandrun/__tests__/HitRunWaveIntegrity.test.ts": {
     "anyCount": 0,
     "unknownCount": 0,
@@ -999,12 +987,6 @@
     "anyCount": 0,
     "unknownCount": 0,
     "neverCount": 1,
-    "total": 1
-  },
-  "src/games/hitandrun/belt/BeltDepthScaleSystem.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
     "total": 1
   },
   "src/games/hitandrun/belt/BeltMovementSystem.ts": {
@@ -1547,12 +1529,6 @@
     "neverCount": 0,
     "total": 1
   },
-  "src/games/space-invaders/SpaceInvadersGame.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 2,
-    "total": 2
-  },
   "src/games/space-invaders/__tests__/AchievementAndBossReactivity.test.ts": {
     "anyCount": 10,
     "unknownCount": 0,
@@ -1624,12 +1600,6 @@
     "unknownCount": 0,
     "neverCount": 0,
     "total": 33
-  },
-  "src/games/space-invaders/mods/nautical/NauticalTheme.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 2,
-    "total": 2
   },
   "src/games/space-invaders/rendering/GhostGalleonVisuals.ts": {
     "anyCount": 0,

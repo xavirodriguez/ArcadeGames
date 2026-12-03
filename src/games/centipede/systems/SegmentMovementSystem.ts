@@ -15,6 +15,11 @@ export class SegmentMovementSystem extends System<CentipedeComponentRegistry, Ce
     const allSegments = world.query("CentipedeSegment", "GridPos", "Transform");
     if (allSegments.length === 0) return;
 
+    // Arcade freeze frame: while DELAY is counting (player death / wave transition) no mob moves.
+    const stateEntity = world.query("CentipedeState")[0];
+    const gameState = stateEntity !== undefined ? world.getComponent(stateEntity, "CentipedeState") : undefined;
+    if (gameState && gameState.status !== "playing") return;
+
     const mushroomMap = new Map<string, MushroomComponent>();
     const mushrooms = world.query("Mushroom");
     for (const mEntity of mushrooms) {
@@ -42,7 +47,9 @@ export class SegmentMovementSystem extends System<CentipedeComponentRegistry, Ce
       const headItem = chain[0];
       if (!headItem || !headItem.seg.isHead) continue;
 
-      const speed = chain.length === 1 ? config.HEAD_SPEED : config.BODY_SPEED;
+      // Arcade: every segment of a chain shares the chain's speed (1 or 2 px/frame),
+      // stored per-segment so split chains keep their speed (deterministic, serializable).
+      const speed = headItem.seg.speedCps > 0 ? headItem.seg.speedCps : config.CENTIPEDE_SPEED_FAST;
       const progressDelta = dt * speed;
 
       headItem.seg.moveProgress += progressDelta;

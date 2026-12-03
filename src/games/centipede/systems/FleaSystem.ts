@@ -2,29 +2,41 @@ import { System, World } from "@tiny-aster/core";
 import { CentipedeComponentRegistry, CentipedeEventRegistry } from "../types/CentipedeTypes";
 import { CentipedeConfig, DEFAULT_CENTIPEDE_CONFIG } from "../types/CentipedeConfigSchema";
 import { CentipedeEntityFactory } from "../EntityFactory";
+import { cellColOf, cellKey } from "../utils/CentipedeHelpers";
+import {
+  arcadePxPerFrameToPxPerSec,
+  resolveFleaSpeedPxPerFrame,
+  resolveFleaThreshold,
+} from "../utils/CentipedeArcadeRules";
 
+/**
+ * Flea (arcade "ant", ANTMV / ANTPC):
+ * - Spawns at the top as soon as (a) no flea and no scorpion is on screen,
+ *   (b) the wave's main chain is shorter than 12 segments (never on wave 1),
+ *   and (c) the mushrooms in the lower band are below the score-based threshold.
+ * - Descends at 2 px/frame (3 at 60k+), jumping to 4 after its first hit; 2 hits kill it.
+ * - Drops a mushroom with 25% chance every 4 frames in the cell it passes.
+ * The spawn/timing state lives in CentipedeState / Flea components — no system fields.
+ */
 export class FleaSystem extends System<CentipedeComponentRegistry, CentipedeEventRegistry> {
-  private checkTimerMs = 0;
-
   public update(world: World<CentipedeComponentRegistry, CentipedeEventRegistry>, dt: number): void {
     const config = world.getResource<CentipedeConfig>("GameConfig") || DEFAULT_CENTIPEDE_CONFIG;
+    const stateEntity = world.query("CentipedeState")[0];
+    const state = stateEntity !== undefined ? world.getMutableComponent(stateEntity, "CentipedeState") : undefined;
     const fleas = world.query("Flea", "Transform", "GridPos");
+    const scorpions = world.query("Scorpion");
 
-    if (fleas.length === 0) {
-      this.checkTimerMs += dt * 1000;
-      if (this.checkTimerMs > 3000) {
-        this.checkTimerMs = 0;
-
-        let playerZoneMushrooms = 0;
-        const mushrooms = world.query("Mushroom");
-        for (const mEntity of mushrooms) {
-          const mushroom = world.getComponent(mEntity, "Mushroom")!;
-          if (mushroom.row >= config.GRID_ROWS - config.PLAYER_ZONE_ROWS) {
-            playerZoneMushrooms++;
-          }
+    // ANTPC: the flea and the scorpion share the same spawn slot.
+    if (fleas.length === 0 && scorpions.length === 0 && state && state.status === "playing") {
+      if (state.waveChainLength < config.CENTIPEDE_TOTAL_SEGMENTS) {
+        const threshold = resolveFleaThreshold(state.score);
+        const minRow = config.GRID_ROWS - config.FLEA_COUNT_ROWS_FROM_BOTTOM;
+        let lowerMushrooms = 0;
+        for (const mEntity of world.query("Mushroom")) {
+          const mushroom = world.getComponent(mEntity, "Mushroom");
+          if (mushroom && mushroom.row >= minRow) lowerMushrooms += 1;
         }
-
-        if (playerZoneMushrooms < config.FLEA_MUSHROOM_THRESHOLD) {
+        if (lowerMushrooms < threshold) {
           const col = Math.floor(world.gameplayRandom.next() * config.GRID_COLS);
           CentipedeEntityFactory.createFlea(world, col);
         }
@@ -38,26 +50,39 @@ export class FleaSystem extends System<CentipedeComponentRegistry, CentipedeEven
 
       if (!flea || !transform || !gridPos) continue;
 
-      transform.y += config.FLEA_SPEED * dt;
+      const score = state?.score ?? 0;
+      const pxPerFrame = resolveFleaSpeedPxPerFrame(flea.hits, score);
+      const speed = arcadePxPerFrameToPxPerSec(pxPerFrame, config.CELL_SIZE);
+      const velocity = world.getMutableComponent(entity, "Velocity");
+      if (velocity) {
+        velocity.vx = 0;
+        velocity.vy = speed;
+      }
+
+      transform.y += speed * dt;
       transform.dirty = true;
 
-      const currentRow = Math.floor(transform.y / config.CELL_SIZE);
-      gridPos.row = currentRow;
+      const row = Math.min(config.GRID_ROWS - 1, Math.max(0, Math.floor(transform.y / config.CELL_SIZE)));
+      gridPos.row = row;
+      gridPos.col = cellColOf(transform.x, config);
 
-      if (currentRow > flea.lastMushroomRow && currentRow < config.GRID_ROWS - 1) {
-        flea.lastMushroomRow = currentRow;
-        if (world.gameplayRandom.next() < 0.25) {
+      // Mushroom drop: checked every N frames (arcade: FRAME & 3 == 0) with 25% chance.
+      flea.frameCounter += dt * 60;
+      if (flea.frameCounter >= config.FLEA_DROP_CHECK_FRAMES) {
+        flea.frameCounter -= config.FLEA_DROP_CHECK_FRAMES;
+        if (row < config.GRID_ROWS - 1 && world.gameplayRandom.next() < config.FLEA_MUSHROOM_DROP_CHANCE) {
+          const key = cellKey(row, gridPos.col);
           let cellEmpty = true;
-          const mushrooms = world.query("Mushroom");
-          for (const mEntity of mushrooms) {
-            const m = world.getComponent(mEntity, "Mushroom")!;
-            if (m.row === currentRow && m.col === gridPos.col) {
+          for (const mEntity of world.query("Mushroom")) {
+            const m = world.getComponent(mEntity, "Mushroom");
+            if (m && cellKey(m.row, m.col) === key) {
               cellEmpty = false;
               break;
             }
           }
           if (cellEmpty) {
-            CentipedeEntityFactory.createMushroom(world, currentRow, gridPos.col);
+            CentipedeEntityFactory.createMushroom(world, row, gridPos.col);
+            flea.lastMushroomRow = row;
           }
         }
       }

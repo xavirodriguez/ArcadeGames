@@ -4,6 +4,8 @@
 /.agents/
 skills-lock.json
 
+/.githooks/
+/.opencode/
 # Native directories (CNG)
 /ios/
 /android/

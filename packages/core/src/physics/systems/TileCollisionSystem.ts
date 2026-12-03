@@ -564,8 +564,13 @@ export class TileCollisionSystem<TRegistry extends ComponentRegistry = CoreCompo
     const contact = this.createContact(tilemapEntity, tilemap, tx, ty, tileDef,
       { x: currentX + offsetX, y: tileTop }, { x: 0, y: -1 });
     contacts.push(contact);
-    if (contact.material && contact.material.restitution > 0) {
-      vel.vy = -Math.max(0, oldVy) * Math.min(1, Math.max(0, contact.material.restitution));
+
+    // If material restitution applies, the landing produces a separating normal velocity.
+    // In that case the contact is not a grounded support for this tick.
+    if (oldVy > 0 && contact.material !== undefined && contact.material.restitution > 0) {
+      const restitution = Math.min(1, Math.max(0, contact.material.restitution));
+      vel.vy = -Math.max(0, oldVy) * restitution;
+      landing.isGrounded = false;
     }
     return landing;
   }

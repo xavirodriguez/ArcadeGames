@@ -4,7 +4,8 @@ import { createSpaceInvadersModFacade } from "./createVisualModFacade";
 import { classicMod } from "./classic/ClassicMod";
 import { nauticalMod } from "./nautical/NauticalMod";
 
-const NAUTICAL_THEME_IDS = new Set(["aqui_hay_dragones", "nautical-chart"]);
+/** Canonical set of concept pack IDs that enable the nautical theme. */
+export const NAUTICAL_CONCEPT_PACK_IDS = new Set(["aqui_hay_dragones", "nautical-chart"]);
 
 /** Single canonical registry: each ID owns one bundle with independent theme/gameplay modules. */
 const MODS: Record<SpaceInvadersModId, SpaceInvadersMod> = {
@@ -14,10 +15,25 @@ const MODS: Record<SpaceInvadersModId, SpaceInvadersMod> = {
 
 function resolveId(themeOrId?: Theme | string | null): SpaceInvadersModId {
   if (typeof themeOrId === "string") {
-    return themeOrId === "nautical" || NAUTICAL_THEME_IDS.has(themeOrId) ? "nautical" : "classic";
+    const id = themeOrId;
+    if (id === "nautical" || NAUTICAL_CONCEPT_PACK_IDS.has(id)) {
+      return "nautical";
+    }
+    if (id !== "classic") {
+      console.warn(`[SpaceInvaders] Unknown mod/concept-pack ID: "${id}". Falling back to "classic".`);
+    }
+    return "classic";
   }
   const conceptId = themeOrId?.conceptPack?.id;
-  return typeof conceptId === "string" && NAUTICAL_THEME_IDS.has(conceptId) ? "nautical" : "classic";
+  if (typeof conceptId === "string") {
+    if (NAUTICAL_CONCEPT_PACK_IDS.has(conceptId)) {
+      return "nautical";
+    }
+    if (conceptId !== "classic") {
+      console.warn(`[SpaceInvaders] Unknown conceptPack.id: "${conceptId}". Falling back to "classic".`);
+    }
+  }
+  return "classic";
 }
 
 /** Resolve presentation from the one bundle registry, preserving legacy concept-pack aliases. */
@@ -37,11 +53,4 @@ export function resolveSpaceInvadersMod(themeOrId?: Theme | string | null): Spac
   return MODS[resolveId(themeOrId)];
 }
 
-/** Register a paired bundle or normalize a legacy flat mod in the same registry. */
-export function registerSpaceInvadersMod(mod: SpaceInvadersMod): void {
-  const theme = mod.theme ?? mod;
-  const gameplay = mod.gameplay ?? mod;
-  MODS[mod.id] = mod.theme && mod.gameplay ? mod : createSpaceInvadersModFacade(theme, gameplay);
-}
-
-export { MODS, classicMod, nauticalMod };
+export { classicMod, nauticalMod };

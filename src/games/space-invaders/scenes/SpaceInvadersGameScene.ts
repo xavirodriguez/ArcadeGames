@@ -26,8 +26,8 @@ import { SpaceInvadersCollisionSystem } from "../systems/SpaceInvadersCollisionS
 import { SpaceInvadersGameStateSystem } from "../systems/SpaceInvadersGameStateSystem";
 import { SpaceInvadersRenderSystem } from "../systems/SpaceInvadersRenderSystem";
 import { ComboHUDRenderSystem } from "../systems/ComboHUDRenderSystem";
-import { resolveSpaceInvadersMod } from "../mods";
 import { THEME_RESOURCE_KEY, Theme } from "@tiny-aster/core";
+import type { SpaceInvadersGameplayMod, SpaceInvadersThemeModule } from "../mods";
 import { InvulnerabilitySystem } from "../systems/InvulnerabilitySystem";
 import { CombatSystem } from "@tiny-aster/gameplay-kit";
 import { WaveTransitionSystem } from "../systems/WaveTransitionSystem";
@@ -210,10 +210,14 @@ export class SpaceInvadersGameScene extends Scene<SpaceInvadersComponentRegistry
     this.world.addSystem(new SpaceInvadersRenderSystem(), { phase: SystemPhase.Presentation, group: "presentation" });
     this.world.addSystem(new ComboHUDRenderSystem(), { phase: SystemPhase.Presentation, group: "presentation" });
 
-    // Mod-specific systems (dynamically declared by active mod based on World Theme)
-    const activeTheme = this.world.getResource<Theme>(THEME_RESOURCE_KEY);
-    const activeMod = resolveSpaceInvadersMod(activeTheme);
-    activeMod.registerSystems?.(this.world);
+    // Mod-specific systems are registered by SpaceInvadersGame.onRegisterSystems (single owner).
+    // Read the already-resolved GameplayMod resource instead of re-resolving from Theme.
+    const gameplayMod = this.world.getResource<SpaceInvadersGameplayMod>("GameplayMod");
+    gameplayMod?.registerSystems?.(this.world);
+
+    // Theme-specific presentation systems (visual-only, don't affect gameplay determinism).
+    const themeModule = this.world.getResource<SpaceInvadersThemeModule>("SpaceInvadersThemeModule");
+    themeModule?.registerPresentationSystems?.(this.world);
 
     // 2. Initial entities
     if (this.game.isMultiplayer) return; // Wait for server state

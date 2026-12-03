@@ -490,7 +490,7 @@ export abstract class BaseGame<TState = unknown, TInput extends object = Record<
     restore(snapshot: WorldSnapshot): void;
     resume(): void;
     protected runDeterministicStep(deltaTime: number, targetWorld?: World<TComponents, TEvents, TBlueprints>): void;
-    sceneManager: SceneManager<TComponents>;
+    sceneManager: SceneManager<TComponents, TEvents>;
     // (undocumented)
     readonly sessionId: string;
     setInputState(input: Partial<TInput>): void;
@@ -530,7 +530,7 @@ export interface BaseGameConfig<TComponents extends ComponentRegistry = Componen
     manualLoop?: boolean;
     pauseKey?: string;
     restartKey?: string;
-    sceneManagerFactory?: (world: World<TComponents, TEvents, TBlueprints>, eventBus: EventBus<TEvents>) => SceneManager<TComponents>;
+    sceneManagerFactory?: (world: World<TComponents, TEvents, TBlueprints>, eventBus: EventBus<TEvents>) => SceneManager<TComponents, TEvents>;
     schedule?: Schedule<TComponents, TEvents, TBlueprints>;
     seed?: number;
     theme?: Theme;
@@ -1119,11 +1119,12 @@ export type ComponentRegistry = Record<string, Component>;
 
 // @public
 export class ComponentSetPool<T extends Record<string, Component>> {
-    constructor(factory: () => T, reset: (data: T) => void, initialSize?: number);
+    constructor(factory: () => T, reset: (data: T) => void, initialSize?: number, maxSize?: number);
     acquire(world: World): {
         entity: Entity;
         components: T;
     };
+    get capacity(): number | undefined;
     clear(): void;
     release(context: ComponentSetReleaseContext<T>): void;
     get size(): number;
@@ -2093,7 +2094,7 @@ export class EnemySensorSystem extends System<CoreComponentRegistry> {
 export const ENGINE_VERSION = "1.0.0";
 
 // @public
-export function enterGameplayFreeze(world: World, duration?: number): void;
+export function enterGameplayFreeze<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends EventRegistry = EventRegistry>(world: World<TComponents, TEvents>, duration?: number): void;
 
 // @public
 export type Entity = number;
@@ -2202,7 +2203,7 @@ export interface EvidenceDefinition {
 }
 
 // @public
-export function exitGameplayFreeze(world: World): void;
+export function exitGameplayFreeze<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends EventRegistry = EventRegistry>(world: World<TComponents, TEvents>): void;
 
 // @public
 export class ExponentialSmoothingModel<TRegistry extends MultiplayerRegistry = MultiplayerRegistry> implements IInterpolationModel<TRegistry> {
@@ -2600,7 +2601,7 @@ export function getForwardVector(rotation: number): {
 };
 
 // @public
-export function getGameplayFreezeRemaining(world: World): number | undefined;
+export function getGameplayFreezeRemaining<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends EventRegistry = EventRegistry>(world: World<TComponents, TEvents>): number | undefined;
 
 // @public
 export function getGameplaySystemContext<TRegistry extends CoreComponentRegistry = CoreComponentRegistry>(world: World<TRegistry>): GameplaySystemContext | null;
@@ -2663,6 +2664,9 @@ export interface HapticRequestComponent<TPattern extends string = string> extend
 }
 
 // @public
+export function hasDrawMethod(drawer: unknown): boolean;
+
+// @public
 export function hashAoS(snapshot: {
     tick: number;
     entities: number[];
@@ -2681,7 +2685,10 @@ export function hashChunkSeed(baseSeed: number, layerIndex: number, chunkX: numb
 export function hashSoA(snapshot: SoAWorldSnapshot): string;
 
 // @public
-export function hasInputAction(actions: readonly CanonicalActionName[] | null | undefined, name: CanonicalActionName): boolean;
+export function hashWorldSnapshot(snapshot: WorldSnapshot): string;
+
+// @public
+export function hasInputAction(actions: readonly CanonicalActionName[] | ReadonlySet<CanonicalActionName> | Record<string, boolean> | null | undefined, name: CanonicalActionName): boolean;
 
 // @public
 export interface HealthComponent extends Component {
@@ -2738,6 +2745,7 @@ export interface IAudioPlayer {
     loadSFX(id: string, options: unknown): Promise<void>;
     pauseBGM(): void;
     playBGM(id: string, options?: unknown): void;
+    playLoop?(id: string, options?: unknown): void;
     playSFX(id: string, options?: unknown): void;
     playSpatialSFX(id: string, x: number, y: number, listenerX: number, listenerY: number, maxDistance: number): void;
     releaseAll?(): void;
@@ -2745,6 +2753,8 @@ export interface IAudioPlayer {
     setMasterVolume(v: number): void;
     setSFXVolume(v: number): void;
     stopBGM(): void;
+    stopLoop?(id: string): void;
+    updateLoop?(id: string, options?: unknown): void;
 }
 
 // @public
@@ -2899,8 +2909,9 @@ export type InputSystem = IInputSystem<Record<string, unknown>>;
 
 // @public
 export class InputValidator {
-    static sanitizeFrame(clientFrame: CompactInputFrame): CompactInputFrame;
-    static validateFrame(clientFrame: CompactInputFrame, lastProcessedTick: number, maxTickDelta?: number): boolean;
+    static sanitizeFrame(clientFrame: InputFrame): InputFrame;
+    static validActions: Set<string>;
+    static validateFrame(clientFrame: InputFrame, lastProcessedTick: number, maxTickDelta?: number): boolean;
 }
 
 // @public
@@ -2975,7 +2986,16 @@ export class IrisTransition extends BaseTransitionEffect {
 export function isCanonicalActionName(value: unknown): value is CanonicalActionName;
 
 // @public
-export function isGameplayFrozen(world: World): boolean;
+export function isDefined<T>(value: T | null | undefined): value is T;
+
+// @public
+export function isGameplayFrozen<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends EventRegistry = EventRegistry>(world: World<TComponents, TEvents>): boolean;
+
+// @public
+export function isRecord(value: unknown): value is Record<string, unknown>;
+
+// @public
+export function isString(value: unknown): value is string;
 
 // @public
 export interface IStateReplicator<TComponents extends ComponentRegistry = ComponentRegistry> {
@@ -2985,6 +3005,9 @@ export interface IStateReplicator<TComponents extends ComponentRegistry = Compon
     replicate(world: WorldLike<TComponents>, snapshot: WorldSnapshot): void;
     resolveEntity(serverId: string, world: WorldLike<TComponents>, serverComponents?: Record<string, Record<string, unknown>>): number;
 }
+
+// @public
+export function isVisualOffsetComponent(value: unknown): value is VisualOffsetComponent;
 
 // @public
 export function iterateGridBlocks(width: number, height: number, blockSize: number, callback: (col: number, row: number, cellX: number, cellY: number, cols: number, rows: number) => void): void;
@@ -3058,10 +3081,10 @@ export interface JuiceComponent extends Component {
 }
 
 // @public
-export class JuiceSystem extends System<CoreComponentRegistry> {
+export class JuiceSystem<TComponents extends CoreComponentRegistry = CoreComponentRegistry> extends System<TComponents> {
     // (undocumented)
     runsWhileFrozen: boolean;
-    update(world: World<CoreComponentRegistry>, deltaTime: number): void;
+    update(genericWorld: World<TComponents>, deltaTime: number): void;
 }
 
 // @public
@@ -3275,7 +3298,16 @@ export class MapStorage<T> implements ComponentStorage<T> {
 export function maskOf(...layers: number[]): number;
 
 // @public
+export const MAX_ACTION_KEY_LENGTH = 32;
+
+// @public
+export const MAX_AXIS_KEY_LENGTH = 32;
+
+// @public
 export const MAX_ENTITIES_PER_TICK = 20;
+
+// @public
+export const MAX_INPUT_ACTIONS = 16;
 
 // @public
 export class MemoryStorageProvider implements IMetaStorageProvider {
@@ -3909,12 +3941,18 @@ export class NullAudioPlayer implements IAudioPlayer {
     loadSFX(_id: string, _options: unknown): Promise<void>;
     pauseBGM(): void;
     playBGM(_id: string, _options?: unknown): void;
+    // (undocumented)
+    playLoop(_id: string, _options?: unknown): void;
     playSFX(_id: string, _options?: unknown): void;
     playSpatialSFX(_id: string, _x: number, _y: number, _listenerX: number, _listenerY: number, _maxDistance: number): void;
     setBGMVolume(_v: number): void;
     setMasterVolume(_v: number): void;
     setSFXVolume(_v: number): void;
     stopBGM(): void;
+    // (undocumented)
+    stopLoop(_id: string): void;
+    // (undocumented)
+    updateLoop(_id: string, _options?: unknown): void;
 }
 
 // @public
@@ -3984,8 +4022,9 @@ export interface ObjectiveNodeBuilder extends CommonNodeBuilderMethods<Objective
 
 // @public
 export class ObjectPool<T> {
-    constructor(factory: () => T, reset?: (obj: T) => void, initialSize?: number);
+    constructor(factory: () => T, reset?: (obj: T) => void, initialSize?: number, maxSize?: number);
     acquire(): T;
+    get capacity(): number | undefined;
     clear(): void;
     release(obj: T): void;
     get size(): number;
@@ -4420,6 +4459,7 @@ export interface PrefabConfig<T extends Record<string, Component>, I> {
     factory: () => T;
     initializer: (components: T, params: I, world: World, entity: Entity) => void;
     initialSize?: number;
+    maxSize?: number;
     reset: (data: T) => void;
 }
 
@@ -4427,6 +4467,7 @@ export interface PrefabConfig<T extends Record<string, Component>, I> {
 export class PrefabPool<T extends Record<string, Component>, I> {
     constructor(config: PrefabConfig<T, I>);
     acquire(world: World, params: I): Entity;
+    get capacity(): number | undefined;
     clear(): void;
     release(context: ReleaseContext): void;
     get size(): number;
@@ -4730,6 +4771,7 @@ export interface Renderer<TRegistry extends ComponentRegistry = ComponentRegistr
     registerPostProcessEffect?(name: string, drawer: EffectDrawer<TContext, TRegistry>): void;
     // (undocumented)
     registerShape(name: string, drawer: ShapeDrawer<TContext, TRegistry>): void;
+    registerWorldEffect?(name: string, drawer: EffectDrawer<TContext, TRegistry>): void;
     render(world: World<TRegistry>, ctx: TContext, interpolation?: number): void;
     // (undocumented)
     readonly type: string;
@@ -4793,8 +4835,8 @@ export interface RenderSnapshot {
 }
 
 // @public
-export class RenderUpdateSystem extends System<CoreComponentRegistry> {
-    update(world: World<CoreComponentRegistry>, deltaTime: number): void;
+export class RenderUpdateSystem<TComponents extends CoreComponentRegistry = CoreComponentRegistry> extends System<TComponents> {
+    update(genericWorld: World<TComponents>, deltaTime: number): void;
 }
 
 // @public
@@ -5002,20 +5044,20 @@ export class ScanlineWipeTransition extends BaseTransitionEffect {
 }
 
 // @public
-export abstract class Scene<TComponents extends ComponentRegistry = CoreComponentRegistry> {
-    constructor(world: World<TComponents, EventRegistry, BlueprintRegistryMap<TComponents>>);
-    getWorld(): World<TComponents, EventRegistry, BlueprintRegistryMap<TComponents>>;
-    init(_world: World<TComponents, EventRegistry, BlueprintRegistryMap<TComponents>>): Promise<void>;
+export abstract class Scene<TComponents extends ComponentRegistry = CoreComponentRegistry, TEvents extends EventRegistry = EventRegistry> {
+    constructor(world: World<TComponents, TEvents, BlueprintRegistryMap<TComponents>>);
+    getWorld(): World<TComponents, TEvents, BlueprintRegistryMap<TComponents>>;
+    init(_world: World<TComponents, TEvents, BlueprintRegistryMap<TComponents>>): Promise<void>;
     name: string;
-    onEnter(_world: World<TComponents, EventRegistry, BlueprintRegistryMap<TComponents>>): void | Promise<void>;
-    onExit(_world: World<TComponents, EventRegistry, BlueprintRegistryMap<TComponents>>): void | Promise<void>;
+    onEnter(_world: World<TComponents, TEvents, BlueprintRegistryMap<TComponents>>): void | Promise<void>;
+    onExit(_world: World<TComponents, TEvents, BlueprintRegistryMap<TComponents>>): void | Promise<void>;
     onPause(): void;
     onRender(_alpha: number): void;
     onRestartCleanup(): void;
     onResume(): void;
-    onUpdate(dt: number, world: World<TComponents, EventRegistry, BlueprintRegistryMap<TComponents>>): void;
+    onUpdate(dt: number, world: World<TComponents, TEvents, BlueprintRegistryMap<TComponents>>): void;
     restart(): Promise<void>;
-    protected world: World<TComponents, EventRegistry, BlueprintRegistryMap<TComponents>>;
+    protected world: World<TComponents, TEvents, BlueprintRegistryMap<TComponents>>;
 }
 
 // @public
@@ -5047,28 +5089,28 @@ export interface SceneEventRegistry extends Record<string, unknown> {
 }
 
 // @public
-export class SceneManager<TComponents extends ComponentRegistry = CoreComponentRegistry> {
-    constructor(world: World<TComponents, EventRegistry, BlueprintRegistryMap<TComponents>>, eventBus?: EventBus<SceneEventRegistry>);
+export class SceneManager<TComponents extends ComponentRegistry = CoreComponentRegistry, TEvents extends EventRegistry = EventRegistry> {
+    constructor(world: World<TComponents, TEvents, BlueprintRegistryMap<TComponents>>, eventBus?: EventBus<SceneEventRegistry>);
     // @deprecated
-    bindStoryRuntime(runtime: StoryRuntime, sceneFactory: (sceneName: string) => Scene<TComponents>): void;
+    bindStoryRuntime(runtime: StoryRuntime, sceneFactory: (sceneName: string) => Scene<TComponents, TEvents>): void;
     destroy(): void;
     getActiveTransitionEffect(): ITransitionEffect | null;
-    getCurrentScene(): Scene<TComponents> | null;
+    getCurrentScene(): Scene<TComponents, TEvents> | null;
     getState(): SceneState;
-    getTransitionNewScene(): Scene<TComponents> | null;
-    getTransitionOldScene(): Scene<TComponents> | null;
+    getTransitionNewScene(): Scene<TComponents, TEvents> | null;
+    getTransitionOldScene(): Scene<TComponents, TEvents> | null;
     getTransitionOptions(): TransitionOptions | undefined;
-    onWorldCreated?: (world: World<TComponents, EventRegistry, BlueprintRegistryMap<TComponents>>) => void | Promise<void>;
+    onWorldCreated?: (world: World<TComponents, TEvents, BlueprintRegistryMap<TComponents>>) => void | Promise<void>;
     pause(): void;
     pop(options?: TransitionOptions): Promise<void>;
-    push(scene: Scene<TComponents>, options?: TransitionOptions): Promise<void>;
+    push(scene: Scene<TComponents, TEvents>, options?: TransitionOptions): Promise<void>;
     render(alpha: number): void;
-    replace(scene: Scene<TComponents>, options?: TransitionOptions): Promise<void>;
+    replace(scene: Scene<TComponents, TEvents>, options?: TransitionOptions): Promise<void>;
     restartCurrentScene(): Promise<void>;
     resume(): void;
     transitionProgress: number;
     transitionTimeout: number;
-    transitionTo(scene: Scene<TComponents>, options?: TransitionOptions): Promise<void>;
+    transitionTo(scene: Scene<TComponents, TEvents>, options?: TransitionOptions): Promise<void>;
     update(deltaTime: number): void;
 }
 
@@ -5094,8 +5136,7 @@ export class Schedule<TComponents extends ComponentRegistry = ComponentRegistry,
     getSystems(): System<TComponents, TEvents>[];
     // (undocumented)
     setErrorReporter(reporter: GameErrorReporter, context?: ScheduleErrorContext): void;
-    // (undocumented)
-    update(world: World<TComponents, TEvents, TBlueprints>, deltaTime: number): void;
+    update(world: World<TComponents, TEvents, TBlueprints>, deltaTime: number, onSimulationTick?: () => void): boolean;
 }
 
 // @public
@@ -5121,8 +5162,8 @@ export interface ScreenShakeComponent extends Component {
 }
 
 // @public
-export class ScreenShakeSystem extends System<CoreComponentRegistry> {
-    update(world: World<CoreComponentRegistry>, deltaTime: number): void;
+export class ScreenShakeSystem<TComponents extends CoreComponentRegistry = CoreComponentRegistry> extends System<TComponents> {
+    update(genericWorld: World<TComponents>, deltaTime: number): void;
 }
 
 // @public
@@ -5489,6 +5530,9 @@ export interface SpringJointOptions {
     restLength: number;
     stiffness: number;
 }
+
+// @public
+export const SPRITE_FAILURE_PLACEHOLDER_COLOR = "#ff00ff";
 
 // @public
 export interface SpriteAnchor {
@@ -6326,8 +6370,8 @@ export function timedTransition(durationKey: string, nextState: string): {
     onUpdate: (world: World, entity: Entity, data: Record<string, unknown>, elapsed: number) => string | undefined;
 };
 
-// @public
-export class TimeScale {
+// @public (undocumented)
+export class TimeScale implements TimeScaleState {
     constructor(scale?: number, remainingDuration?: number);
     pause(): void;
     // (undocumented)
@@ -6336,6 +6380,14 @@ export class TimeScale {
     // (undocumented)
     scale: number;
     setTemporary(scale: number, durationSeconds: number): void;
+}
+
+// @public
+export interface TimeScaleState {
+    // (undocumented)
+    remainingDuration?: number;
+    // (undocumented)
+    scale: number;
 }
 
 // @public
@@ -6450,10 +6502,10 @@ export interface TransformLike {
 }
 
 // @public
-export interface TransitionContext<TComponents extends ComponentRegistry = CoreComponentRegistry> {
+export interface TransitionContext<TComponents extends ComponentRegistry = CoreComponentRegistry, TEvents extends EventRegistry = EventRegistry> {
     executeLifecycle: (token: number) => Promise<void>;
     options?: TransitionOptions;
-    targetScene?: Scene<TComponents>;
+    targetScene?: Scene<TComponents, TEvents>;
     type: "transitionTo" | "push" | "pop" | "replace";
     updateStack: () => void;
 }
@@ -6645,8 +6697,12 @@ export class VisualNovelPresenter implements NarrativePresenter {
 
 // @public
 export interface VisualOffsetComponent extends Component {
+    juiceScaleX?: number;
+    juiceScaleY?: number;
     offsetX: number;
     offsetY: number;
+    scaleX?: number;
+    scaleY?: number;
     type: "VisualOffset";
 }
 
@@ -6726,6 +6782,7 @@ export class WebAudioPlayer implements IAudioPlayer {
         gain?: number;
         rate?: number;
     }): void;
+    playLoop(id: string, options?: unknown): void;
     // (undocumented)
     playSFX(id: string, options?: unknown): void;
     playSpatialSFX(id: string, x: number, y: number, listenerX: number, listenerY: number, maxDistance: number): void;
@@ -6734,6 +6791,8 @@ export class WebAudioPlayer implements IAudioPlayer {
     setMasterVolume(v: number): void;
     setSFXVolume(v: number): void;
     stopBGM(): void;
+    stopLoop(id: string): void;
+    updateLoop(id: string, options?: unknown): void;
 }
 
 // @public
@@ -6743,7 +6802,13 @@ export class World<TComponents extends ComponentRegistry = CoreComponentRegistry
     addComponent<K extends ComponentType<TComponents>>(entity: Entity, component: TComponents[K] & {
         type: K;
     }): void;
-    addSystem(system: System<TComponents, TEvents>, config?: SystemConfig): void;
+    addSystem<SComponents extends ComponentRegistry = TComponents, SEvents extends EventRegistry = TEvents>(system: System<SComponents, SEvents> & ([
+    TComponents
+    ] extends [SComponents] ? [TEvents] extends [SEvents] ? unknown : {
+        __eventMismatch: "World events do not satisfy system event requirements";
+    } : {
+        __componentMismatch: "World components do not satisfy system component requirements";
+    }), config?: SystemConfig): void;
     advanceTick(): void;
     clear(): void;
     clearSystems(): void;
@@ -6781,6 +6846,7 @@ export class World<TComponents extends ComponentRegistry = CoreComponentRegistry
     isUpdating: boolean;
     mutateComponent<K extends ComponentType<TComponents>>(entity: Entity, type: K, updater: (component: TComponents[K]) => void): boolean;
     mutateSingleton<K extends ComponentType<TComponents>>(type: K, mutator: (component: TComponents[K]) => void): void;
+    get presentationTick(): number;
     query<K extends ComponentType<TComponents>>(...componentTypes: K[]): ReadonlyArray<Entity>;
     // (undocumented)
     readComponent<K extends ComponentType<TComponents>>(entity: Entity, type: K): DeepReadonly<TComponents[K]> | undefined;

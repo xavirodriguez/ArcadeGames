@@ -1,8 +1,9 @@
 import { World, ShapeType, CircleShape, BoxShape, VelocityComponent, RenderComponent, ColliderComponent, Component, createTransformComponent } from "@tiny-aster/core";
 import { CollisionLayers } from "@tiny-aster/gameplay-kit";
 import { CentipedeConfig, DEFAULT_CENTIPEDE_CONFIG } from "./types/CentipedeConfigSchema";
-import { CentipedeComponentRegistry, CentipedeEventRegistry } from "./types/CentipedeTypes";
-import { gridToWorldCenter, hashCellSeed } from "./utils/CentipedeHelpers";
+import { CentipedeComponentRegistry, CentipedeEventRegistry, CentipedeStateComponent } from "./types/CentipedeTypes";
+import { gridToWorldCenter, hashCellSeed, cellKey } from "./utils/CentipedeHelpers";
+import { resolveWaveComposition, resolveLooseHeadDelayFrames } from "./utils/CentipedeArcadeRules";
 
 type CentipedeWorld = World<CentipedeComponentRegistry, CentipedeEventRegistry>;
 
@@ -215,7 +216,8 @@ export class CentipedeEntityFactory {
     row: number,
     col: number,
     dirX: 1 | -1 = 1,
-    dirY: 1 | -1 = 1
+    dirY: 1 | -1 = 1,
+    speedCps: number = (world.getResource<CentipedeConfig>("GameConfig") || DEFAULT_CENTIPEDE_CONFIG).CENTIPEDE_SPEED_FAST
   ) {
     const config = world.getResource<CentipedeConfig>("GameConfig") || DEFAULT_CENTIPEDE_CONFIG;
     const pos = gridToWorldCenter(config, row, col);
@@ -269,6 +271,7 @@ export class CentipedeEntityFactory {
       targetCol: col,
       moveProgress: 1.0,
       isDiving: false,
+      speedCps,
     });
     attachComponent(world, entity, {
       type: "GridPos",
@@ -295,9 +298,11 @@ export class CentipedeEntityFactory {
     length: number,
     startRow = 0,
     startCol = 0,
-    dirX: 1 | -1 = 1
+    dirX: 1 | -1 = 1,
+    speedCps?: number
   ): void {
     const config = world.getResource<CentipedeConfig>("GameConfig") || DEFAULT_CENTIPEDE_CONFIG;
+    const chainSpeed = speedCps ?? config.CENTIPEDE_SPEED_FAST;
 
     for (let i = 0; i < length; i++) {
       let col = startCol - i * dirX;
@@ -319,19 +324,120 @@ export class CentipedeEntityFactory {
         row,
         col,
         dirX,
-        1
+        1,
+        chainSpeed
       );
     }
   }
 
-  public static createSpider(world: CentipedeWorld, x: number, y: number): void {
+  /**
+   * A single independent head (arcade NEWHD / CENTPC loose head).
+   * Independent heads always move at the fast speed (2 px/frame).
+   */
+  public static createLooseHead(
+    world: CentipedeWorld,
+    row: number,
+    col: number,
+    dirX: 1 | -1,
+    speedCps?: number
+  ): number {
+    const config = world.getResource<CentipedeConfig>("GameConfig") || DEFAULT_CENTIPEDE_CONFIG;
+    const chainId = `head_loose_${row}_${col}_${Math.floor(world.gameplayRandom.next() * 1000000)}`;
+    return this.createCentipedeSegment(
+      world,
+      chainId,
+      0,
+      1,
+      true,
+      row,
+      col,
+      dirX,
+      1,
+      speedCps ?? config.CENTIPEDE_SPEED_FAST
+    );
+  }
+
+  /**
+   * Spawn a full wave composition for `level` (1-based) at the current score,
+   * exactly like the arcade CENTPC routine: main chain at the top centre plus
+   * the composition's independent heads entering from the top at random columns.
+   * Also resets the per-wave fields on the CentipedeState component.
+   */
+  public static createWave(world: CentipedeWorld, level: number, score: number): void {
+    const config = world.getResource<CentipedeConfig>("GameConfig") || DEFAULT_CENTIPEDE_CONFIG;
+    const composition = resolveWaveComposition(level, score);
+    const speedCps = composition.speed === 2 ? config.CENTIPEDE_SPEED_FAST : config.CENTIPEDE_SPEED_SLOW;
+    const dirX: 1 | -1 = world.gameplayRandom.next() < 0.5 ? -1 : 1;
+
+    this.createCentipedeChain(
+      world,
+      `chain_wave_${level}_0`,
+      composition.chainLength,
+      0,
+      Math.floor(config.GRID_COLS / 2),
+      dirX,
+      speedCps
+    );
+
+    for (let h = 0; h < composition.looseHeads; h++) {
+      const col = Math.floor(world.gameplayRandom.next() * config.GRID_COLS);
+      const headDirX: 1 | -1 = world.gameplayRandom.next() < 0.5 ? -1 : 1;
+      this.createLooseHead(world, 0, col, headDirX, speedCps);
+    }
+
+    const stateEntity = world.query("CentipedeState")[0];
+    const state = stateEntity !== undefined ? world.getMutableComponent(stateEntity, "CentipedeState") : undefined;
+    if (state) {
+      state.waveChainLength = composition.chainLength;
+      state.waveSpeed = composition.speed;
+      state.looseHeadsActive = false;
+      state.headsSpawnedThisWave = 0;
+      state.looseHeadTimerFrames = resolveLooseHeadDelayFrames(0, score, config);
+      state.spiderCooldownFrames = config.SPIDER_FIRST_SPAWN_FRAMES;
+      world.getEventBus()?.emit("wave:started", {
+        level,
+        chainLength: composition.chainLength,
+        looseHeads: composition.looseHeads,
+        speed: composition.speed,
+      });
+    }
+  }
+
+  /**
+   * Arcade initial mushroom field (INITSC): `perRow` mushrooms in each row
+   * from `firstRow` to `lastRow` (top-down coordinates), skipping occupied cells.
+   */
+  public static createInitialMushroomField(world: CentipedeWorld): void {
+    const config = world.getResource<CentipedeConfig>("GameConfig") || DEFAULT_CENTIPEDE_CONFIG;
+    const occupied = new Set<string>();
+    for (const mEntity of world.query("Mushroom")) {
+      const m = world.getComponent(mEntity, "Mushroom");
+      if (m) occupied.add(cellKey(m.row, m.col));
+    }
+
+    const firstRow = Math.max(0, Math.min(config.INITIAL_MUSHROOM_FIRST_ROW, config.INITIAL_MUSHROOM_LAST_ROW));
+    const lastRow = Math.min(config.GRID_ROWS - 1, Math.max(config.INITIAL_MUSHROOM_FIRST_ROW, config.INITIAL_MUSHROOM_LAST_ROW));
+
+    for (let row = firstRow; row <= lastRow; row++) {
+      for (let k = 0; k < config.INITIAL_MUSHROOMS_PER_ROW; k++) {
+        const col = Math.floor(world.gameplayRandom.next() * config.GRID_COLS);
+        const key = cellKey(row, col);
+        if (occupied.has(key)) continue;
+        occupied.add(key);
+        this.createMushroom(world, row, col, false, config.MUSHROOM_HP, 1.0);
+      }
+    }
+  }
+
+  public static createSpider(world: CentipedeWorld, x: number, y: number, entryDirX: 1 | -1 = 1, dirY: 1 | -1 = 1): void {
     const config = world.getResource<CentipedeConfig>("GameConfig") || DEFAULT_CENTIPEDE_CONFIG;
     const entity = spawnEntity(world);
 
+    // The SpiderSystem drives the transform directly; velocity is kept in sync for consumers.
     const velocity: VelocityComponent = {
       type: "Velocity",
-      vx: config.SPIDER_SPEED * 0.707,
-      vy: config.SPIDER_SPEED * 0.707,
+      vx: 0,
+      vy: 0,
       angularVelocity: 0,
     };
 
@@ -346,9 +452,10 @@ export class CentipedeEntityFactory {
 
     attachComponent(world, entity, {
       type: "Spider",
-      dirX: 1,
-      dirY: 1,
+      dirX: entryDirX,
+      dirY,
       changeTimer: 0,
+      entryDirX,
     });
     attachComponent(world, entity, { type: "Tag", tags: ["Spider", "Enemy"] });
   }
@@ -358,10 +465,11 @@ export class CentipedeEntityFactory {
     const pos = gridToWorldCenter(config, 0, col);
     const entity = spawnEntity(world);
 
+    // The FleaSystem computes the speed from hits/score every tick.
     const velocity: VelocityComponent = {
       type: "Velocity",
       vx: 0,
-      vy: config.FLEA_SPEED,
+      vy: 0,
       angularVelocity: 0,
     };
 
@@ -398,6 +506,8 @@ export class CentipedeEntityFactory {
       hp: config.FLEA_HP,
       maxHp: config.FLEA_HP,
       lastMushroomRow: -1,
+      hits: 0,
+      frameCounter: 0,
     });
     attachComponent(world, entity, {
       type: "GridPos",
@@ -407,16 +517,17 @@ export class CentipedeEntityFactory {
     attachComponent(world, entity, { type: "Tag", tags: ["Flea", "Enemy"] });
   }
 
-  public static createScorpion(world: CentipedeWorld, row: number, dirX: 1 | -1): void {
+  public static createScorpion(world: CentipedeWorld, row: number, dirX: 1 | -1, speedPx?: number): void {
     const config = world.getResource<CentipedeConfig>("GameConfig") || DEFAULT_CENTIPEDE_CONFIG;
     const startCol = dirX === 1 ? 0 : config.GRID_COLS - 1;
     const pos = gridToWorldCenter(config, row, startCol);
+    const speed = speedPx ?? config.CENTIPEDE_SPEED_FAST * config.CELL_SIZE;
 
     const entity = spawnEntity(world);
 
     const velocity: VelocityComponent = {
       type: "Velocity",
-      vx: dirX * config.SCORPION_SPEED,
+      vx: dirX * speed,
       vy: 0,
       angularVelocity: 0,
     };
@@ -433,6 +544,7 @@ export class CentipedeEntityFactory {
     attachComponent(world, entity, {
       type: "Scorpion",
       dirX,
+      speedPx: speed,
     });
     attachComponent(world, entity, {
       type: "GridPos",
@@ -442,11 +554,12 @@ export class CentipedeEntityFactory {
     attachComponent(world, entity, { type: "Tag", tags: ["Scorpion", "Enemy"] });
   }
 
-  public static createGameState(world: CentipedeWorld): void {
-    const config = world.getResource<CentipedeConfig>("GameConfig") || DEFAULT_CENTIPEDE_CONFIG;
-    const stateEntity = spawnEntity(world);
-
-    attachComponent(world, stateEntity, {
+  /**
+   * Canonical initial CentipedeState — single source of truth shared by the
+   * game (getGameState fallback) and the React hook (initialState).
+   */
+  public static createInitialState(config: CentipedeConfig): CentipedeStateComponent {
+    return {
       type: "CentipedeState",
       score: 0,
       lives: config.PLAYER_INITIAL_LIVES,
@@ -454,6 +567,21 @@ export class CentipedeEntityFactory {
       status: "playing",
       mushroomsRemaining: 0,
       respawnTimerMs: 0,
-    });
+      // Wave 1 starts fast (arcade INITSC sets CENTIS = 2) with a full 12-segment chain.
+      waveChainLength: config.CENTIPEDE_TOTAL_SEGMENTS,
+      waveSpeed: 2,
+      looseHeadsActive: false,
+      looseHeadTimerFrames: resolveLooseHeadDelayFrames(0, 0, config),
+      headsSpawnedThisWave: 0,
+      nextBonusLifeAt: config.BONUS_LIFE_THRESHOLD,
+      spiderCooldownFrames: config.SPIDER_FIRST_SPAWN_FRAMES,
+      scorpionCheckTimerFrames: config.SCORPION_CHECK_FRAMES,
+    };
+  }
+
+  public static createGameState(world: CentipedeWorld): void {
+    const config = world.getResource<CentipedeConfig>("GameConfig") || DEFAULT_CENTIPEDE_CONFIG;
+    const stateEntity = spawnEntity(world);
+    attachComponent(world, stateEntity, this.createInitialState(config));
   }
 }

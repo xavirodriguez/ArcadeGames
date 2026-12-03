@@ -8,7 +8,6 @@ export type SpaceInvadersModId = "classic" | "nautical";
 /** Presentation contract: Theme, Canvas/Skia drawers and background effects only. */
 export interface SpaceInvadersThemeModule extends ThemeModuleDescriptor {
   readonly id: SpaceInvadersModId;
-  createTheme?: (baseTheme: Theme) => Theme;
   registerDrawers?: (
     register: (
       backend: "canvas" | "skia",
@@ -20,9 +19,13 @@ export interface SpaceInvadersThemeModule extends ThemeModuleDescriptor {
     register: (
       backend: "canvas" | "skia",
       name: string,
-      effect: EffectDrawer<unknown, SpaceInvadersComponentRegistry> | ((ctx: unknown, ...args: unknown[]) => void)
+      effect: EffectDrawer<unknown, SpaceInvadersComponentRegistry>
     ) => void
   ) => void;
+  /** Optional: register presentation-only systems (visual effects that don't affect gameplay determinism). */
+  registerPresentationSystems?: (world: World<SpaceInvadersComponentRegistry>) => void;
+  /** Optional: preload theme-specific assets (e.g., sprite sheets) before first render. */
+  preload?: () => Promise<void>;
 }
 
 /** Runtime hooks required by a selected game configuration; no renderer imports. */

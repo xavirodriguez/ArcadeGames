@@ -19,7 +19,7 @@ import { SpaceInvadersConfigSchema, SpaceInvadersConfig } from "./types/SpaceInv
 import { ISpaceInvadersGame } from "./types/GameInterfaces";
 import { PlayerBulletPool, EnemyBulletPool, ParticlePool } from "./EntityPool";
 import { SpaceInvadersGameScene } from "./scenes/SpaceInvadersGameScene";
-import { resolveSpaceInvadersMod, resolveSpaceInvadersTheme, resolveSpaceInvadersGameplayMod } from "./mods";
+import { resolveSpaceInvadersTheme, resolveSpaceInvadersGameplayMod } from "./mods";
 import type { SpaceInvadersMod, SpaceInvadersThemeModule } from "./mods";
 import * as SharedVFX from "../shared/rendering/SharedVFX";
 import { markLocalPlayerEntity, NO_OP_SYNC, applyServerSnapshot, queryPlayerEntity } from "../shared/networkUtils";
@@ -534,16 +534,17 @@ export class SpaceInvadersGame
     }
   }
 
-  public initializeRenderer(
+  public async initializeRenderer(
     renderer: Renderer<SpaceInvadersComponentRegistry>,
-    mod?: SpaceInvadersMod
-  ): void {
-    const activeTheme = this.world.getResource<Theme>(THEME_RESOURCE_KEY) ?? this._config?.theme;
-    const activeMod = mod ?? resolveSpaceInvadersMod(activeTheme);
-    const activeThemeModule = mod?.theme
-      ?? this.world.getResource<SpaceInvadersThemeModule>("SpaceInvadersThemeModule")
-      ?? activeMod.theme
-      ?? activeMod;
+    _mod?: SpaceInvadersMod
+  ): Promise<void> {
+    // Read already-resolved resources (set in onRegisterSystems) instead of re-resolving.
+    const activeThemeModule =
+      this.world.getResource<SpaceInvadersThemeModule>("SpaceInvadersThemeModule") ??
+      resolveSpaceInvadersTheme(this._config?.theme);
+
+    // Preload theme-specific assets (sprite sheets, etc.) before registering drawers.
+    await activeThemeModule.preload?.();
 
     RendererUtils.registerAssets(renderer, {
       canvas: (r) => {
@@ -575,7 +576,7 @@ export class SpaceInvadersGame
         });
         activeThemeModule.registerBackgroundEffects?.((backend, name, effect) => {
           if (backend === "canvas") {
-            r.registerBackgroundEffect(name, effect as never);
+            r.registerBackgroundEffect(name, effect);
           }
         });
       },
@@ -605,7 +606,7 @@ export class SpaceInvadersGame
         });
         activeThemeModule.registerBackgroundEffects?.((backend, name, effect) => {
           if (backend === "skia") {
-            r.registerBackgroundEffect(name, effect as never);
+            r.registerBackgroundEffect(name, effect);
           }
         });
       }

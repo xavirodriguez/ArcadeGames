@@ -1,4 +1,6 @@
 import type { SpaceInvadersThemeModule } from "../types";
+import { SystemPhase } from "@tiny-aster/core";
+import type { EffectDrawer } from "@tiny-aster/core";
 import { preloadAllSpriteSheets } from "../../../shared/sprites";
 import { registerNauticalChartCanvasEffects, registerNauticalChartSkiaEffects } from "./rendering/registerNauticalChartEffects";
 import { drawSeaDragonSpriteCanvas, drawSkiaSeaDragonSprite, SEA_DRAGON_SHAPE } from "../../rendering/SeaDragonVisuals";
@@ -7,6 +9,7 @@ import {
   drawSkiaGhostGalleonSprite,
   GHOST_GALLEON_SHAPE
 } from "../../rendering/GhostGalleonVisuals";
+import { NauticalSpriteAnimationSystem } from "./NauticalSpriteAnimationSystem";
 
 /** Aquí hay dragones presentation module: parchment chart, nautical HUD and sprite drawers. */
 export const nauticalTheme: SpaceInvadersThemeModule = {
@@ -15,10 +18,10 @@ export const nauticalTheme: SpaceInvadersThemeModule = {
 
   registerBackgroundEffects(register) {
     registerNauticalChartCanvasEffects({
-      registerBackgroundEffect: (name, effect) => register("canvas", name, effect as never)
+      registerBackgroundEffect: (name, effect) => register("canvas", name, effect as EffectDrawer)
     });
     registerNauticalChartSkiaEffects({
-      registerBackgroundEffect: (name, effect) => register("skia", name, effect as never)
+      registerBackgroundEffect: (name, effect) => register("skia", name, effect as EffectDrawer)
     });
   },
 
@@ -30,5 +33,13 @@ export const nauticalTheme: SpaceInvadersThemeModule = {
     register("skia", GHOST_GALLEON_SHAPE, drawSkiaGhostGalleonSprite);
     register("canvas", "ufo", drawGhostGalleonSpriteCanvas);
     register("skia", "ufo", drawSkiaGhostGalleonSprite);
+  },
+
+  registerPresentationSystems(world) {
+    world.addSystem(new NauticalSpriteAnimationSystem(), { phase: SystemPhase.Presentation, group: "presentation" });
+  },
+
+  async preload() {
+    await preloadAllSpriteSheets(["sea_dragon", "ghost_galleon"]);
   }
 };

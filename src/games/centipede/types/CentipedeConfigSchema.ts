@@ -98,31 +98,79 @@ export const CentipedeConfigSchema = BaseConfigSchema.extend({
   PLAYER_ZONE_ROWS: z.number().int().default(5),
 
   PLAYER_SPEED: z.number().default(180),
-  PLAYER_INITIAL_LIVES: z.number().int().min(1).default(3),
+  /** DIP SW1 D2-D3: 2-5 lives, default 3. */
+  PLAYER_INITIAL_LIVES: z.number().int().min(1).max(6).default(3),
 
   DART_SPEED: z.number().default(500),
   DART_COOLDOWN_MS: z.number().default(120),
   MAX_ACTIVE_DARTS: z.number().int().min(1).default(1),
 
   MUSHROOM_HP: z.number().int().min(1).default(4),
-  INITIAL_MUSHROOM_COUNT: z.number().int().min(0).default(30),
+  /** Points awarded per restored (damaged/poisoned) mushroom on respawn (arcade RESTOR). */
+  MUSHROOM_RESTORE_BONUS: z.number().int().min(0).default(5),
 
-  CENTIPEDE_INITIAL_LENGTH: z.number().int().min(1).default(12),
-  HEAD_SPEED: z.number().default(14),
-  BODY_SPEED: z.number().default(10),
+  // --- Arcade wave model (rev4 ROM) ---
+  /** Total centipede segments per wave (NCENT). */
+  CENTIPEDE_TOTAL_SEGMENTS: z.number().int().min(1).max(12).default(12),
+  /** Chain speed in cells/s: 1 px/frame on 8px tiles @60Hz = 7.5 cells/s. */
+  CENTIPEDE_SPEED_SLOW: z.number().default(7.5),
+  /** 2 px/frame = 15 cells/s. */
+  CENTIPEDE_SPEED_FAST: z.number().default(15),
+  /** Frames between "wave cleared" and the next wave spawning (arcade DELAY=0x40). */
+  WAVE_TRANSITION_FRAMES: z.number().default(64),
+  /** Frames the player explosion/freeze lasts before respawn (arcade DELAY=0x30). */
+  DEATH_DELAY_FRAMES: z.number().default(48),
+  /** NEWHD: initial loose-head delay in frames (192), min (96), per-head decrement (8), per-10k-points decrement (2). */
+  LOOSE_HEAD_INITIAL_DELAY_FRAMES: z.number().default(192),
+  LOOSE_HEAD_MIN_DELAY_FRAMES: z.number().default(96),
+  LOOSE_HEAD_DELAY_DECREMENT_FRAMES: z.number().default(8),
+  LOOSE_HEAD_SCORE_STEP: z.number().default(10000),
+  LOOSE_HEAD_SCORE_DECREMENT_FRAMES: z.number().default(2),
 
-  SPIDER_SPAWN_INTERVAL_MS: z.number().default(8000),
-  SPIDER_SPEED: z.number().default(120),
+  // --- Scoring / bonus life (DIP SW1 D4-D5: 10000/12000/15000/20000, default 12000; max 6 lives) ---
+  BONUS_LIFE_THRESHOLD: z.number().int().min(0).default(12000),
+  MAX_LIVES: z.number().int().min(1).default(6),
+
+  // --- Initial mushroom field (arcade INITSC: 2 per row, rows 2..27 from bottom = rows 4..29 top-down) ---
+  INITIAL_MUSHROOM_FIRST_ROW: z.number().int().min(0).default(4),
+  INITIAL_MUSHROOM_LAST_ROW: z.number().int().default(29),
+  INITIAL_MUSHROOMS_PER_ROW: z.number().int().min(0).default(2),
+
+  // --- Spider (arcade BUGMV/BUGOFF) ---
+  /** First spider appears this many frames after a wave starts (96 ≈ 1.6s). */
+  SPIDER_FIRST_SPAWN_FRAMES: z.number().default(96),
+  /** Cooldown after a spider is killed (128 ≈ 2.1s). */
+  SPIDER_RESPAWN_FRAMES: z.number().default(128),
+  /** Frames between direction changes (48); probability configurable. */
+  SPIDER_DIRECTION_CHANGE_FRAMES: z.number().default(48),
+  SPIDER_DIRECTION_CHANGE_CHANCE: z.number().min(0).max(1).default(0.5),
+  /** Spider speed: 1 px/frame until this score (5000 easy / 1000 hard), then 2 px/frame. */
+  SPIDER_SPEED_THRESHOLD_SCORE: z.number().default(5000),
+  SPIDER_HARD_MODE: z.boolean().default(false),
+  /** Score by vertical distance in cells: >= MID cells -> FAR, >= CLOSE cells -> MID, else CLOSE. */
+  SPIDER_SCORE_CLOSE_CELLS: z.number().int().min(0).default(2),
+  SPIDER_SCORE_MID_CELLS: z.number().int().min(0).default(5),
   SPIDER_SCORE_FAR: z.number().default(300),
   SPIDER_SCORE_MID: z.number().default(600),
   SPIDER_SCORE_CLOSE: z.number().default(900),
 
-  FLEA_SPEED: z.number().default(160),
+  // --- Flea (arcade ANTMV/ANTPC) ---
   FLEA_HP: z.number().int().min(1).default(2),
-  FLEA_MUSHROOM_THRESHOLD: z.number().int().default(5),
+  /** Mushrooms counted in the lower N rows (from bottom) for the spawn threshold (arcade rows 1..11). */
+  FLEA_COUNT_ROWS_FROM_BOTTOM: z.number().int().min(1).default(12),
+  /** Mushroom-drop check runs every N frames with this chance (arcade: every 4 frames, 25%). */
+  FLEA_DROP_CHECK_FRAMES: z.number().int().min(1).default(4),
+  FLEA_MUSHROOM_DROP_CHANCE: z.number().min(0).max(1).default(0.25),
+  /** At/above this score the flea base speed rises 2 -> 3 px/frame (arcade 60k). */
+  FLEA_SPEED_SCORE_THRESHOLD: z.number().default(60000),
 
-  SCORPION_SPAWN_INTERVAL_MS: z.number().default(12000),
-  SCORPION_SPEED: z.number().default(100),
+  // --- Scorpion (arcade SCORP) ---
+  /** Spawn attempt every N frames (arcade FRAME==0, i.e. every 256) with this chance. */
+  SCORPION_CHECK_FRAMES: z.number().default(256),
+  SCORPION_SPAWN_CHANCE: z.number().min(0).max(1).default(0.25),
+  /** At/above this score there is a 75% chance of the fast speed (arcade 20k). */
+  SCORPION_SPEED_SCORE_THRESHOLD: z.number().default(20000),
+  SCORPION_FAST_CHANCE: z.number().min(0).max(1).default(0.75),
 
   visual: CentipedeVisualConfigSchema.default({
     quality: "high",

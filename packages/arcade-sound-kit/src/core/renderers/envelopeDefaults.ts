@@ -21,6 +21,7 @@ export const DEFAULT_ENVELOPE = {
  */
 export const ATTACK_OVERRIDES: Partial<Record<LayerSpec['kind'], number>> = {
   click: 0.001,
+  noise: 0.001,
   whoosh: 0.005,
   // 'tone' and 'chord' use default 0.005
 };

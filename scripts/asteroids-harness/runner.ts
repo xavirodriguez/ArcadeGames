@@ -135,6 +135,14 @@ export async function runSimulation(config: RunConfig): Promise<RunMetrics> {
       deathCause: null as DeathCause | null,
       maxComboMultiplier: 1,
       waveTransitionTimesSec: [] as number[],
+      shotsFired: 0,
+      shotsHit: 0,
+      killsBySize: { large: 0, medium: 0, small: 0 },
+      liveAsteroidsSamples: [] as Array<{ tSec: number; count: number }>,
+      shipDistanceTraveled: 0,
+      lastShipX: null as number | null,
+      lastShipY: null as number | null,
+      lastShootInput: false,
     };
 
     // Subscribe to events
@@ -153,6 +161,14 @@ export async function runSimulation(config: RunConfig): Promise<RunMetrics> {
 
     eventBus.on("ufo:destroyed", () => {
       metrics.ufosKilled++;
+    });
+
+    eventBus.on("asteroid:destroyed", (e: unknown) => {
+      const ev = e as { size?: "large" | "medium" | "small" };
+      metrics.shotsHit++;
+      if (ev.size === "large") metrics.killsBySize.large++;
+      else if (ev.size === "medium") metrics.killsBySize.medium++;
+      else if (ev.size === "small") metrics.killsBySize.small++;
     });
 
     // Wait for player entity to exist
@@ -197,6 +213,24 @@ export async function runSimulation(config: RunConfig): Promise<RunMetrics> {
       // Get bot input (includes reaction delay)
       const botInput = config.bot(obs);
 
+      // Track shots fired via shoot input edges
+      if (botInput.shoot && !metrics.lastShootInput) {
+        metrics.shotsFired++;
+      }
+      metrics.lastShootInput = botInput.shoot;
+
+      // Track ship distance traveled (toroidal-aware)
+      if (obs.ship) {
+        const w = obs.config.worldWidth ?? 800;
+        const h = obs.config.worldHeight ?? 600;
+        if (metrics.lastShipX !== null && metrics.lastShipY !== null) {
+          const { dx, dy } = toroidalDelta(metrics.lastShipX, metrics.lastShipY, obs.ship.x, obs.ship.y, w, h);
+          metrics.shipDistanceTraveled += Math.sqrt(dx * dx + dy * dy);
+        }
+        metrics.lastShipX = obs.ship.x;
+        metrics.lastShipY = obs.ship.y;
+      }
+
       // Inject input - convert BotInput to the format expected by setInputState
       game.setInputState({
         rotateLeft: botInput.rotateLeft,
@@ -239,11 +273,12 @@ export async function runSimulation(config: RunConfig): Promise<RunMetrics> {
         }
       }
 
-      // Sample minerals every 5 simulated seconds (300 ticks)
+      // Sample minerals and live asteroid count every 5 simulated seconds (300 ticks)
       if (tick % 300 === 0 && tick > 0) {
         const inv = world.getComponent(currentPlayerEntity, "PlayerInventory") as { minerals: number } | undefined;
         const minerals = inv?.minerals ?? 0;
         metrics.mineralSamples.push({ tSec: tick / 60, minerals });
+        metrics.liveAsteroidsSamples.push({ tSec: tick / 60, count: world.query("Asteroid").length });
       }
 
       // Purchase logic: once per simulated second (60 ticks)
@@ -330,6 +365,11 @@ export async function runSimulation(config: RunConfig): Promise<RunMetrics> {
       mineralSamples: metrics.mineralSamples,
       deathCause: metrics.deathCause,
       maxComboMultiplier: metrics.maxComboMultiplier,
+      shotsFired: metrics.shotsFired,
+      shotsHit: metrics.shotsHit,
+      killsBySize: metrics.killsBySize,
+      liveAsteroidsSamples: metrics.liveAsteroidsSamples,
+      shipDistanceTraveled: metrics.shipDistanceTraveled,
       timeBetweenWavesSec,
       survivalAfterFirstPurchaseSec,
       structuralZeros: {

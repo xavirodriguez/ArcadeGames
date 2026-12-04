@@ -155,6 +155,16 @@ export interface RunMetrics {
   deathCause: DeathCause | null;
   /** Highest combo multiplier reached during the run (starts at 1×). */
   maxComboMultiplier: number;
+  /** Number of shoot inputs that transitioned false→true (proxy for shots fired). */
+  shotsFired: number;
+  /** Number of asteroids destroyed (proxy for shots that hit). */
+  shotsHit: number;
+  /** Kills broken down by asteroid size. */
+  killsBySize: { large: number; medium: number; small: number };
+  /** Live asteroid count sampled every 5 simulated seconds. */
+  liveAsteroidsSamples: Array<{ tSec: number; count: number }>;
+  /** Total distance traveled by the ship (toroidal-aware). */
+  shipDistanceTraveled: number;
   /** Deltas between consecutive `GameState.level` transitions; empty with fewer than two transitions. */
   timeBetweenWavesSec: number[];
   /** Simulated seconds survived after the first purchase; `null` when nothing was purchased. */

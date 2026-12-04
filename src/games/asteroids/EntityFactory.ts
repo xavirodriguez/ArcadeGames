@@ -693,9 +693,9 @@ export const spawnAsteroidWave = (world: World<AsteroidsComponentRegistry, Aster
     const config = world.getResource<AsteroidConfig>("GameConfig") || {
         worldWidth: 800,
         worldHeight: 600,
-        INITIAL_ASTEROID_COUNT: 3
+        INITIAL_ASTEROID_COUNT: 5
     };
-    const count = (config.INITIAL_ASTEROID_COUNT ?? 3) + (level - 1);
+    const count = (config.INITIAL_ASTEROID_COUNT ?? 5) + (level - 1);
     const worldWidth = config.worldWidth ?? 800;
     const worldHeight = config.worldHeight ?? 600;
 

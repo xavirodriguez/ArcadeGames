@@ -409,6 +409,9 @@ export class World<
    * @param entity - The entity ID to reclaim.
    */
   public reclaimEntity(entity: Entity): void {
+    if (this.reclaimedThisTick.has(entity)) return;
+    this.reclaimedThisTick.add(entity);
+
     const reclaimable = this.getComponent(entity, "Reclaimable" as Extract<keyof TComponents, string>) as {
       onReclaim?: (ctx: { world: World<TComponents, TEvents, TBlueprints>; entity: Entity }) => void;
       poolId?: string;
@@ -799,11 +802,21 @@ export class World<
    * that do not use stable queries. It is recommended to use `WorldCommandBuffer`
    * to defer these changes until the end of the update to help preserve simulation stability.
    */
+  // Tracks entities reclaimed during the current tick so reclaimEntity is idempotent
+  // across systems (CombatSystem, BoundarySystem, TTL, ...) within one update.
+  private reclaimedThisTick = new Set<number>();
+
   update(deltaTime: number): void {
+    this.reclaimedThisTick.clear();
     this._presentationTick++;
     this.defaultSchedule.update(this, deltaTime, () => {
       this._tick++;
     });
+  }
+
+  /** Returns true if the entity was already reclaimed this tick. */
+  public isReclaimedThisTick(entity: Entity): boolean {
+    return this.reclaimedThisTick.has(entity);
   }
 
   /** Flushes deferred structural commands from WorldCommandBuffer onto the world. */

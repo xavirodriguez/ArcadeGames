@@ -25,8 +25,8 @@ module.exports = {
     path.resolve(__dirname, '../../../src/app/arkanoid')
   ],
   moduleNameMapper: {
-    '^react-native-safe-area-context$': path.resolve(__dirname, "__tests__/__mocks__/react-native-safe-area-context.js"),
-    '^expo-screen-orientation$': path.resolve(__dirname, "__tests__/__mocks__/expo-screen-orientation.js"),
+    '^react-native-safe-area-context$': path.resolve(__dirname, "jest-mocks/react-native-safe-area-context.js"),
+    '^expo-screen-orientation$': path.resolve(__dirname, "jest-mocks/expo-screen-orientation.js"),
     '^@tiny-aster/core$': path.resolve(__dirname, "../../../packages/core/src/index.ts"),
     '^@tiny-aster/renderer-canvas$': path.resolve(__dirname, "../../../packages/renderer-canvas/src/index.ts"),
     '^@tiny-aster/react-native$': path.resolve(__dirname, "../../../packages/react-native/src/index.ts"),

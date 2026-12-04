@@ -102,7 +102,7 @@ export function getSpritePlaceholderSize<TRegistry extends CoreComponentRegistry
   world: import("@tiny-aster/core").World<TRegistry>,
   entity: Entity
 ): number {
-  const render = world.getComponent(entity, "Render" as keyof TRegistry & string) as RenderComponent | undefined;
+  const render = world.getComponent(entity, "Render" as Extract<keyof TRegistry, string>) as RenderComponent | undefined;
   return Math.max(4, render?.size ?? 12);
 }
 

@@ -12,6 +12,7 @@ import { GestureActionButton } from "@/components/controls/GestureActionButton";
 import { useOutrunGame } from "@/hooks/useOutrunGame";
 import { useOutrunKeyboardControls } from "./useOutrunKeyboardControls";
 import { useOutrunTouchControls } from "./useOutrunTouchControls";
+import { useOutrunGamepadControls } from "./useOutrunGamepadControls";
 import {
   GameLayoutShell,
   GameScreen,
@@ -69,6 +70,13 @@ export default function OutrunScreen() {
   // - No flings for steer (VirtualJoystick handles continuous input)
   // - No frame-callback decay (moved to tick-fixed system in DRIVING-04)
   useOutrunTouchControls(game, handleInput, isReady, isPaused);
+
+  // OutRun-specific gamepad adapter (web):
+  // - Left stick X → steer axis [-1, 1] (deadzone 0.15, curve x*|x|)
+  // - RT → throttle positive (accelerate), LT → throttle negative (brake)
+  // - D-pad left/right → steer fallback, A/B → accel/brake
+  // - Lifecycle: disconnect, blur, visibility, pause, unmount → neutral state
+  useOutrunGamepadControls(game, handleInput, isReady, isPaused);
 
   useEffect(() => {
     if (!isE2E || !game || !isReady) return;

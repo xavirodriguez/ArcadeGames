@@ -85,7 +85,7 @@ grant permanent mutators. Pure loop: **Move → Shoot → Salvage → Upgrade �
 | Bullet speed | 300 px/s | |
 | Shoot cooldown | 0.25s | 4 shots/sec |
 | Hyperspace cooldown | 5.0s | Prep time 0.5s |
-| Initial asteroids | 3 | Wave 1; wave count = value + (level − 1) |
+| Initial asteroids | 5 | |
 | Max asteroids | 50 | Pool cap |
 | Combo timeout | 2000ms | Multiplier resets |
 | Max multiplier | 10× | Combo cap |
@@ -120,12 +120,8 @@ grant permanent mutators. Pure loop: **Move → Shoot → Salvage → Upgrade �
 - **Safe spawn zone** (`SafeSpawn.ts`): no spawns within 120px of player at wave start
 
 #### Waves
-- `INITIAL_ASTEROID_COUNT: 3` large asteroids on wave 1 (config)
-- Wave count increases with level via `spawnAsteroidWave(world, level)`:
-  `count = INITIAL_ASTEROID_COUNT + (level − 1)`
-- Because the count is derived from the same constant, this is a whole-curve
-  change: every wave spawns 2 fewer large asteroids than before, not only wave 1.
-  Wave 1 is 3 large → 6 medium → 12 small = **21 kills** after fragmentation.
+- `INITIAL_ASTEROID_COUNT: 5` per wave (config)
+- Wave count increases with level via `spawnAsteroidWave(world, level)`
 - `MAX_ASTEROIDS: 50` hard cap (pool)
 
 ### 3.2 Player Ship System (GDD-ASTEROIDS-03.2)

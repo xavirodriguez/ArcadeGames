@@ -30,8 +30,16 @@
 ### RacerInputSystem (`src/games/outrun/systems/RacerInputSystem.ts`)
 | Parameter | Current | Range Tested | Notes |
 |-----------|---------|--------------|-------|
-| Steer deadzone | 0.05 | [0.0, 0.1] | Analog axis deadzone |
+| Steer deadzone | 0.05 | [0.0, 0.1] | Analog axis deadzone (noise floor) |
 | Throttle deadzone | 0.1 | [0.05, 0.15] | Analog throttle deadzone |
+
+### Gamepad Controls (`src/app/outrun/useOutrunGamepadControls.ts`)
+| Parameter | Current | Range Tested | Notes |
+|-----------|---------|--------------|-------|
+| Left stick radial deadzone | 0.15 | [0.1, 0.2] | Applied before curve |
+| Left stick curve | `x*|x|` (quadratic) | linear, quadratic, cubic | Feel at low deflection |
+| Trigger deadzone | 0.05 | [0.0, 0.1] | Applied to RT-LT delta |
+| D-pad boolean threshold | ±0.2 | [0.15, 0.3] | Left/right from analog fallback |
 
 ---
 
@@ -66,6 +74,13 @@
 - **Track**: Full 3-checkpoint loop
 - **Measure**: Total time, checkpoint times, consistency
 - **Target**: ~25s (raceTimeLimit), consistent sub-20s expert runs
+
+### Scenario F: Gamepad Input Validation
+- **Seed**: 42
+- **Track**: Full 3-checkpoint loop
+- **Input**: Gamepad left stick (sweeping), RT/LT (throttle/brake), D-pad (discrete fallback)
+- **Measure**: Steering smoothness, trigger response, D-pad fallback correctness
+- **Target**: Smooth proportional steering, immediate trigger response, D-pad overrides analog when both active
 
 ---
 
@@ -110,6 +125,10 @@ For each parameter, test 3 values while holding others constant:
 | Boolean threshold | — | **0.2** (current) | Maps well to steer deadzone (0.05) with 4x margin for discrete fallback. |
 | Steer deadzone | — | **0.05** (current) | Filters noise without perceptible lag. Verified: 0.03→no steer, 0.06→steer. |
 | Throttle deadzone | — | **0.1** (current) | Prevents accidental accel/brake from noise. Verified: 0.05→coast, 0.15→accel. |
+| Gamepad left stick deadzone | 0.1, 0.15, 0.2 | **0.15** (current) | Radial deadzone before curve. 0.15 balances noise filtering with responsiveness. |
+| Gamepad trigger deadzone | 0.0, 0.05, 0.1 | **0.05** (current) | Applied to RT-LT delta. 0.05 prevents accidental accel/brake. |
+| Gamepad steering curve | linear, quadratic, cubic | **Quadratic** (current) | Same as touch: `x*|x|`. Applied in hook before sending to CurrentInputFrame. |
+| D-pad boolean threshold | — | **0.2** (current) | Maps to analog steer threshold. D-pad overrides analog when both active. |
 
 ---
 

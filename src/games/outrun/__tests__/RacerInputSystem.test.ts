@@ -369,4 +369,135 @@ describe("RacerInputSystem", () => {
       expect(newX).toBe(initialX); // No change when finished
     });
   });
+
+  describe("Gamepad-style input mapping", () => {
+    it("left stick X axis maps to steer (proportional)", () => {
+      const initialX = getRaceState().playerX;
+      
+      // Simulate gamepad left stick at 0.5 (right) - pre-curved value sent by hook
+      setCurrentInputFrame({}, { steer: 0.5 });
+      world.update(deltaTime);
+      
+      const newX = getRaceState().playerX;
+      expect(newX).toBeGreaterThan(initialX);
+    });
+
+    it("left stick X negative maps to steer left", () => {
+      const initialX = getRaceState().playerX;
+      
+      // Simulate gamepad left stick at -0.5 (left)
+      setCurrentInputFrame({}, { steer: -0.5 });
+      world.update(deltaTime);
+      
+      const newX = getRaceState().playerX;
+      expect(newX).toBeLessThan(initialX);
+    });
+
+    it("right trigger (positive throttle) maps to accelerate", () => {
+      const initialSpeed = getRaceState().speed;
+      
+      // Simulate RT pressed (throttle = 0.5)
+      setCurrentInputFrame({}, { throttle: 0.5 });
+      world.update(deltaTime);
+      
+      const newSpeed = getRaceState().speed;
+      expect(newSpeed).toBeGreaterThan(initialSpeed);
+    });
+
+    it("left trigger (negative throttle) maps to brake", () => {
+      const initialSpeed = getRaceState().speed;
+      
+      // Simulate LT pressed (throttle = -0.5)
+      setCurrentInputFrame({}, { throttle: -0.5 });
+      world.update(deltaTime);
+      
+      const newSpeed = getRaceState().speed;
+      expect(newSpeed).toBeLessThan(initialSpeed);
+    });
+
+    it("RacerInputSystem deadzone: steer < 0.05 produces no steering (noise filter)", () => {
+      const initialX = getRaceState().playerX;
+      
+      // Within RacerInputSystem noise deadzone (0.05)
+      // Gamepad hook applies 0.15 deadzone before sending, so this is a noise floor
+      setCurrentInputFrame({}, { steer: 0.03 });
+      world.update(deltaTime);
+      
+      const newX = getRaceState().playerX;
+      expect(newX).toBe(initialX);
+    });
+
+    it("RacerInputSystem throttle deadzone: |throttle| < 0.1 produces no accel/brake", () => {
+      const initialSpeed = getRaceState().speed;
+      
+      // Within throttle noise deadzone
+      setCurrentInputFrame({}, { throttle: 0.05 });
+      world.update(deltaTime);
+      
+      // Should decelerate naturally
+      const newSpeed = getRaceState().speed;
+      expect(newSpeed).toBeLessThan(initialSpeed);
+    });
+
+    it("pre-curved analog steer: quadratic response at low deflection", () => {
+      // Gamepad hook applies curve: x * |x| before sending to CurrentInputFrame
+      // So 0.5 stick → 0.25 curved, 1.0 stick → 1.0 curved
+      // This test verifies RacerInputSystem correctly uses pre-curved values
+      const initialX = getRaceState().playerX;
+      
+      // Simulate pre-curved 0.5 stick (0.25 curved)
+      setCurrentInputFrame({}, { steer: 0.25 });
+      world.update(deltaTime);
+      
+      const x1 = getRaceState().playerX;
+      const delta1 = x1 - initialX;
+      
+      // Full deflection (1.0 curved)
+      world.clear();
+      world = createTestWorld();
+      system = new RacerInputSystem();
+      world.addSystem(system, { phase: SystemPhase.Input });
+      
+      setCurrentInputFrame({}, { steer: 1.0 });
+      world.update(deltaTime);
+      
+      const x2 = getRaceState().playerX;
+      const delta2 = x2;
+      
+      // Full deflection should be 4x half deflection (quadratic curve)
+      expect(Math.abs(delta2)).toBeGreaterThan(3.5 * Math.abs(delta1));
+    });
+
+    it("D-pad left/right boolean fallback works alongside analog", () => {
+      // Analog right (0.5) + D-pad left (boolean)
+      // Analog should win (priority)
+      setCurrentInputFrame({ left: true }, { steer: 0.5 });
+      world.update(deltaTime);
+      
+      const newX = getRaceState().playerX;
+      expect(newX).toBeGreaterThan(0); // Analog right wins over boolean left
+    });
+
+    it("A button (accelerate) + RT (throttle) both set accelerate", () => {
+      const initialSpeed = getRaceState().speed;
+      
+      // Both A button pressed AND RT pressed
+      setCurrentInputFrame({ accelerate: true }, { throttle: 0.5 });
+      world.update(deltaTime);
+      
+      const newSpeed = getRaceState().speed;
+      expect(newSpeed).toBeGreaterThan(initialSpeed);
+    });
+
+    it("B button (brake) + LT (negative throttle) both set brake", () => {
+      const initialSpeed = getRaceState().speed;
+      
+      // Both B button pressed AND LT pressed
+      setCurrentInputFrame({ brake: true }, { throttle: -0.5 });
+      world.update(deltaTime);
+      
+      const newSpeed = getRaceState().speed;
+      expect(newSpeed).toBeLessThan(initialSpeed);
+    });
+  });
 });

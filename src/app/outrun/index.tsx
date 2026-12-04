@@ -13,6 +13,7 @@ import { useOutrunGame } from "@/hooks/useOutrunGame";
 import { useOutrunKeyboardControls } from "./useOutrunKeyboardControls";
 import { useOutrunTouchControls } from "./useOutrunTouchControls";
 import { useOutrunGamepadControls } from "./useOutrunGamepadControls";
+import { useOutrunHaptics } from "./useOutrunHaptics";
 import {
   GameLayoutShell,
   GameScreen,
@@ -77,6 +78,14 @@ export default function OutrunScreen() {
   // - D-pad left/right → steer fallback, A/B → accel/brake
   // - Lifecycle: disconnect, blur, visibility, pause, unmount → neutral state
   useOutrunGamepadControls(game, handleInput, isReady, isPaused);
+
+  // OutRun-specific haptic feedback:
+  // - Steering: light impact on direction change
+  // - GAS: medium impact, BRAKE: heavy impact
+  // - Off-road: continuous light vibration
+  // - Collision: heavy impact, Checkpoint: success
+  // - Respects prefers-reduced-motion, throttled
+  useOutrunHaptics(game, isReady, isPaused);
 
   useEffect(() => {
     if (!isE2E || !game || !isReady) return;

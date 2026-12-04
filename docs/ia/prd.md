@@ -70,7 +70,7 @@ antes de fiarte de ella.
 | tower-defense         | No carga                                                                                                                                            | Análisis de causa raíz         | Carga y se juega                                     |
 | racing (Micro Racers) | No aparece el coche y nada se mueve                                                                                                                 | Análisis de causa raíz         | Coche visible y carrera funcional                    |
 | outrun                | ⚠                                                                                                                                                   | ⚠                              | ⚠                                                    |
-| vertical-shmup        | Error `RandomService` "Gameplay context is locked"; existe `VerticalShmupInit.test.ts`                                                              | Corregir el acceso al RNG      | Arranca sin ese error                                |
+| vertical-shmup        | No reproducible en el path headless: `VerticalShmupInit.test.ts` y la suite shmup pasan (99 tests). ⚠ Pendiente verificar arranque real en dispositivo | Verificar en dispositivo       | Arranca sin el error `RandomService`                 |
 
 Un juego roto no es diseño intencional. Si encuentras un fallo en un juego de esta
 tabla, es un defecto a corregir.

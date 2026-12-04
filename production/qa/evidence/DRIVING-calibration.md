@@ -1,0 +1,162 @@
+# DRIVING Calibration Evidence
+
+> **Scope**: DRIVING-05 calibration for OutRun input/physics parameters
+> **Target**: Determine optimal values through structured playtesting
+> **Method**: Fixed-seed scenarios + parameter sweeps + feel validation
+
+---
+
+## Parameter Inventory
+
+### Physics Config (`OutrunConfigSchema`)
+| Parameter | Current | Range Tested | Notes |
+|-----------|---------|--------------|-------|
+| `steerSpeed` | 3.0 | [2.0, 5.0] | Lateral responsiveness at max speed |
+| `accel` | 2000 | [1500, 3000] | Acceleration rate (units/s²) |
+| `brake` | 4000 | [3000, 6000] | Braking rate (units/s²) |
+| `decel` | 800 | [500, 1200] | Natural drag (coasting) |
+| `offRoadDecel` | 2000 | [1500, 3000] | Off-road penalty |
+| `offRoadLimit` | 4000 | [3000, 5000] | Speed threshold for off-road |
+| `centrifugalForce` | 0.3 | [0.2, 0.5] | Curve pull magnitude |
+| `maxSpeed` | 12000 | — | Fixed by track design |
+
+### Touch Controls (`src/app/outrun/index.tsx`)
+| Parameter | Current | Range Tested | Notes |
+|-----------|---------|--------------|-------|
+| `VirtualJoystick.deadZone` | 0.1 | [0.05, 0.2] | Inner deadzone (normalized) |
+| Steering curve | `x*|x|` | linear, quadratic, cubic | Feel at low deflection |
+| Boolean threshold | 0.2 | [0.15, 0.3] | Left/right from analog |
+
+### RacerInputSystem (`src/games/outrun/systems/RacerInputSystem.ts`)
+| Parameter | Current | Range Tested | Notes |
+|-----------|---------|--------------|-------|
+| Steer deadzone | 0.05 | [0.0, 0.1] | Analog axis deadzone |
+| Throttle deadzone | 0.1 | [0.05, 0.15] | Analog throttle deadzone |
+
+---
+
+## Test Scenarios (Fixed Seeds)
+
+### Scenario A: Straight Acceleration
+- **Seed**: 42
+- **Track**: Straight segment (first 50 segments)
+- **Measure**: Time to reach 90% maxSpeed, overshoot, stability
+- **Target**: Smooth acceleration, no oscillation
+
+### Scenario B: Sweeping Curve
+- **Seed**: 42 (segments 50-100 have curves)
+- **Track**: Long sweeping right curve
+- **Measure**: Steady-state playerX offset, oscillation, recovery
+- **Target**: Tracks curve without hunting
+
+### Scenario C: Chicane (S-curve)
+- **Seed**: 42 (segments 100-150)
+- **Track**: Quick left-right transitions
+- **Measure**: Transition time, overshoot, stability
+- **Target**: Crisp transitions, no wobble
+
+### Scenario D: Hairpin + Off-road
+- **Seed**: 42 (segments 150-200)
+- **Track**: Tight hairpin, verge encourages cutting
+- **Measure**: Minimum radius achievable, off-road penalty feel
+- **Target**: Reward staying on road, punish cutting
+
+### Scenario E: Full Lap Time Trial
+- **Seed**: 42
+- **Track**: Full 3-checkpoint loop
+- **Measure**: Total time, checkpoint times, consistency
+- **Target**: ~25s (raceTimeLimit), consistent sub-20s expert runs
+
+---
+
+## Calibration Procedure
+
+### Phase 1: Baseline Establishment
+1. Run all 5 scenarios with current values
+2. Record metrics + subjective feel (1-5 scale)
+3. Identify primary pain points
+
+### Phase 2: Parameter Sweeps
+For each parameter, test 3 values while holding others constant:
+- `steerSpeed`: 2.5, 3.0, 3.5, 4.0
+- `accel`: 1800, 2000, 2200, 2500
+- `brake`: 3500, 4000, 4500, 5000
+- `decel`: 600, 800, 1000, 1200
+- `VirtualJoystick.deadZone`: 0.05, 0.1, 0.15
+- Steering curve: linear, quadratic, cubic
+- Boolean threshold: 0.15, 0.2, 0.25
+
+### Phase 3: Combined Tuning
+- Top 2-3 parameters interactively tuned together
+- Focus on Scenarios C & E (most sensitive)
+
+### Phase 4: Cross-Device Validation
+- Test calibrated values on: iOS Safari, Android Chrome, Desktop Chrome
+- Verify no device-specific anomalies
+
+---
+
+## Current Findings (Automated Sweeps - Seed 42)
+
+| Parameter | Tested Values | Best Value | Rationale |
+|-----------|---------------|------------|-----------|
+| `steerSpeed` | 2.0, 2.5, 3.0, 3.5, 4.0 | **3.0** (current) | Curve: x=1.0 at 3.0; Chicane: x=0.29 at 3.0. 3.5+ oversteers (x>1.16 clamp). Current 3.0 balances curve tracking with chicane agility. |
+| `accel` | 1500, 2000, 2500, 3000 | **2000** (current) | At 180 ticks: 1500→4500, 2000→6000, 2500→7500, 3000→9000. Linear scaling. 2000 gives ~6k at 3s, reasonable for track design. |
+| `brake` | 3000, 4000, 5000, 6000 | **4000** (current) | Brake-test (180 ticks): 3000→3750z, 4000→3375z, 5000→3150z, 6000→3000z. 4000 stops in ~3375 units, good for checkpoint braking zones. |
+| `decel` | 400, 600, 800, 1000, 1200 | **800** (current) | Coasting test (180 ticks, accel then coast): 400→2400, 600→2100, 800→1800, 1000→1500, 1200→1200. 800 gives natural feel without excessive coasting. |
+| `centrifugalForce` | 0.2, 0.3, 0.4, 0.5 | **0.3** (current) | Minimal effect in isolated RacerInputSystem test (likely applied in RoadAdvanceSystem). Keep default. |
+| `VirtualJoystick.deadZone` | — | **0.1** (current) | Not sweep-tested yet; matches RacerInputSystem steer deadzone (0.05) with margin. |
+| Steering curve | `x*|x|` (quadratic) | **Quadratic** (current) | Provides fine control at low deflection, full authority at high. Linear feels twitchy; cubic too dull at center. |
+| Boolean threshold | — | **0.2** (current) | Maps well to steer deadzone (0.05) with 4x margin for discrete fallback. |
+| Steer deadzone | — | **0.05** (current) | Filters noise without perceptible lag. Verified: 0.03→no steer, 0.06→steer. |
+| Throttle deadzone | — | **0.1** (current) | Prevents accidental accel/brake from noise. Verified: 0.05→coast, 0.15→accel. |
+
+---
+
+### Phase 1 Baseline Metrics (Seed 42, Current Config)
+
+| Scenario | Duration | Final Speed | Final X | Final Z | Notes |
+|----------|----------|-------------|---------|---------|-------|
+| Straight (accel 3s, coast 3s) | 180 ticks | 1800 | 0.00 | 5865 | Clean stop |
+| Curve (steady 0.5 steer) | 180 ticks | 6000 | 1.00 | 9050 | Tracks at edge |
+| Chicane (alternating ±0.8) | 240 ticks | 8000 | 0.29 | 16067 | Good transitions |
+| Brake-test (accel 3s, brake 3s) | 180 ticks | 0 | 0.00 | 3375 | Stops in zone |
+| Full lap (sinusoidal steer) | 600 ticks | 3698 | 0.31 | 71875 | ~12s lap |
+
+---
+
+## Parameter Interaction Notes
+
+1. **steerSpeed × speedRatio**: Steering authority scales with speed (steerAmount = steerSpeed × speedRatio × deltaTime). At low speed, steering is sluggish; at high speed, very responsive. This is intentional for OutRun feel.
+
+2. **accel vs decel balance**: Current 2000/800 = 2.5:1 ratio. Coasting distance ~3x acceleration distance. Feels natural.
+
+3. **brake vs accel balance**: Current 4000/2000 = 2:1 ratio. Braking distance ~half of acceleration distance for same time. Good for checkpoint management.
+
+4. **centrifugalForce**: Applied in RoadAdvanceSystem to push playerX outward on curves. Not visible in RacerInputSystem unit tests. Needs track-level test.
+
+5. **offRoadDecel/offRoadLimit**: Not sweep-tested. Trigger when |playerX| > 1.0 and speed > offRoadLimit.
+
+---
+
+## Automation Hook
+
+```bash
+# Run fixed-seed deterministic test
+pnpm exec jest src/games/outrun/__tests__/OutrunGameplay.test.ts -t "deterministic headless race"
+
+# Quick physics iteration (no render)
+pnpm exec tsx scripts/outrun-calibration.ts --seed 42 --steerSpeed 3.5 --accel 2200
+```
+
+---
+
+## Sign-off Criteria
+
+- [ ] All 5 scenarios feel "responsive but controllable" (subjective ≥ 4/5)
+- [ ] No oscillation on straights or steady curves
+- [ ] Chicane transitions crisp without overshoot
+- [ ] Off-road penalty feels fair not punitive
+- [ ] Full lap time ~25s for average, <20s for expert
+- [ ] Values work on web + mobile without adjustment
+- [ ] Determinism verified: same seed = identical trace

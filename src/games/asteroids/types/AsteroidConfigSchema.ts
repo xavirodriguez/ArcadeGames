@@ -19,7 +19,7 @@ export type AsteroidTier = z.infer<typeof AsteroidTierSchema>;
 export const AsteroidConfigSchema = BaseConfigSchema.extend({
   USE_SPRITES: z.boolean().default(true),
   ...ScreenDimensionsSchema.shape,
-  INITIAL_ASTEROID_COUNT: z.number().default(5),
+  INITIAL_ASTEROID_COUNT: z.number().default(3),
   TRAIL_MAX_LENGTH: z.number().default(10),
   // Paso 2: Ship physical parameters extracted and unified
   SHIP_THRUST: z.number().default(150), // Ship thrust force (default 150)

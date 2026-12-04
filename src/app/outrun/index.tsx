@@ -197,16 +197,38 @@ const styles = StyleSheet.create({
  * 
  * No LongPress, no flings, no frame-callback decay.
  * Lifecycle handled by useOutrunTouchControls hook.
+ * 
+ * Input routing:
+ * - Boolean actions (accelerate, brake, left, right) → handleInput → BaseGame.setInputState → unified input system
+ * - Analog axes (steer, throttle) → CurrentInputFrame resource on World (bypasses boolean coercion)
  */
 function OutrunTouchControls() {
   const { game, handleInput, isReady, isPaused } = useOutrunGame(true);
 
   // Stable refs for callbacks to avoid re-renders
   const steerInput = useSharedValue(0);
-  const lastSentRef = useRef({ steer: 0, left: false, right: false, accelerate: false, brake: false });
+  const lastSentRef = useRef({ 
+    steer: 0, 
+    left: false, 
+    right: false, 
+    accelerate: false, 
+    brake: false,
+    throttle: 0
+  });
+
+  // Update CurrentInputFrame resource for analog axes (bypasses boolean coercion in setInputState)
+  const updateCurrentInputFrame = useCallback((
+    axesPatch: Partial<{ steer: number; throttle: number }>
+  ) => {
+    if (!game || !isReady || isPaused) return;
+    const world = game.getWorld();
+    const currentFrame = world.getResource<{ actions?: Record<string, boolean>; axes?: Record<string, number> }>("CurrentInputFrame") ?? { actions: {}, axes: {} };
+    const nextAxes = { ...currentFrame.axes, ...axesPatch };
+    world.setResource("CurrentInputFrame", { actions: currentFrame.actions, axes: nextAxes });
+  }, [game, isReady, isPaused]);
 
   const sendInput = useCallback((
-    patch: Partial<{ accelerate: boolean; brake: boolean; left: boolean; right: boolean; steer?: number }>
+    patch: Partial<{ accelerate: boolean; brake: boolean; left: boolean; right: boolean; steer?: number; throttle?: number }>
   ) => {
     if (!isReady || isPaused) return;
     const next = { ...lastSentRef.current, ...patch };
@@ -215,12 +237,26 @@ function OutrunTouchControls() {
       next.brake !== lastSentRef.current.brake ||
       next.left !== lastSentRef.current.left ||
       next.right !== lastSentRef.current.right ||
-      (patch.steer !== undefined && next.steer !== lastSentRef.current.steer);
+      (patch.steer !== undefined && next.steer !== lastSentRef.current.steer) ||
+      (patch.throttle !== undefined && next.throttle !== lastSentRef.current.throttle);
     if (changed) {
-      handleInput(next);
+      // Boolean actions → handleInput → unified input system
+      handleInput({ 
+        accelerate: next.accelerate, 
+        brake: next.brake, 
+        left: next.left, 
+        right: next.right 
+      });
+      // Analog axes → CurrentInputFrame resource (direct, no boolean coercion)
+      if (patch.steer !== undefined) {
+        updateCurrentInputFrame({ steer: next.steer });
+      }
+      if (patch.throttle !== undefined) {
+        updateCurrentInputFrame({ throttle: next.throttle });
+      }
       lastSentRef.current = next;
     }
-  }, [handleInput, isReady, isPaused]);
+  }, [handleInput, isReady, isPaused, updateCurrentInputFrame]);
 
   const onSteerMove = useCallback((x: number) => {
     // VirtualJoystick provides x in [-1, 1] (normalized, deadzone applied internally)
@@ -240,11 +276,11 @@ function OutrunTouchControls() {
   }, [sendInput]);
 
   const onGasPress = useCallback((pressed: boolean) => {
-    sendInput({ accelerate: pressed });
+    sendInput({ accelerate: pressed, throttle: pressed ? 1 : 0 });
   }, [sendInput]);
 
   const onBrakePress = useCallback((pressed: boolean) => {
-    sendInput({ brake: pressed });
+    sendInput({ brake: pressed, throttle: pressed ? -1 : 0 });
   }, [sendInput]);
 
   return (

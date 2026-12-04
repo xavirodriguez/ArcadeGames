@@ -1,4 +1,4 @@
-import type { RunMetrics, SummaryMetrics } from "./types";
+import type { HarnessExecution, HarnessSummary, RunFailure, RunMetrics, SummaryMetrics } from "./types";
 
 /** Computes quantile (p10, p50, p90) from sorted array. */
 function quantile(sorted: number[], q: number): number {
@@ -66,6 +66,20 @@ export function summarizeRuns(runs: RunMetrics[]): SummaryMetrics[] {
     const timedOutCount = group.filter(r => r.timedOut).length;
     const timedOutRate = timedOutCount / n;
 
+    // Decision-quality distributions
+    const maxComboMultipliers = group.map(r => r.maxComboMultiplier).sort((a, b) => a - b);
+    const waveDeltas = group.flatMap(r => r.timeBetweenWavesSec).sort((a, b) => a - b);
+    const survivalAfterPurchase = group
+      .map(r => r.survivalAfterFirstPurchaseSec)
+      .filter((value): value is number => value !== null)
+      .sort((a, b) => a - b);
+
+    const deathCauseCounts: Record<string, number> = {};
+    for (const run of group) {
+      const cause = run.deathCause ?? "survived";
+      deathCauseCounts[cause] = (deathCauseCounts[cause] ?? 0) + 1;
+    }
+
     summaries.push({
       bot,
       buyPolicy: buyPolicy as "none" | "cheapest-affordable",
@@ -86,32 +100,99 @@ export function summarizeRuns(runs: RunMetrics[]): SummaryMetrics[] {
       componentDistribution: componentDist,
       missionCompletionRate,
       timedOutRate,
+      deathCauseCounts,
+      maxComboMultiplier: {
+        p10: quantile(maxComboMultipliers, 0.1),
+        p50: median(maxComboMultipliers),
+        p90: quantile(maxComboMultipliers, 0.9),
+      },
+      timeBetweenWavesSec: {
+        count: waveDeltas.length,
+        p10: quantile(waveDeltas, 0.1),
+        p50: median(waveDeltas),
+        p90: quantile(waveDeltas, 0.9),
+      },
+      survivalAfterFirstPurchaseSec: {
+        count: survivalAfterPurchase.length,
+        p10: quantile(survivalAfterPurchase, 0.1),
+        p50: median(survivalAfterPurchase),
+        p90: quantile(survivalAfterPurchase, 0.9),
+      },
     });
   }
 
   return summaries;
 }
 
+/** Builds the complete summary payload, keeping failures outside every aggregate. */
+export function summarizeExecution(execution: HarnessExecution): HarnessSummary {
+  return {
+    totals: {
+      total: execution.runs.length + execution.failures.length,
+      succeeded: execution.runs.length,
+      failed: execution.failures.length,
+    },
+    groups: summarizeRuns(execution.runs),
+    failures: execution.failures,
+  };
+}
+
+function formatFailure(failure: RunFailure): string[] {
+  const lines: string[] = [];
+  lines.push(`### seed=${failure.seed} | bot=${failure.bot} | buy=${failure.buyPolicy} | magnet=${failure.magnetPolicy}`);
+  lines.push("");
+  lines.push(`Error: ${failure.error}`);
+  if (failure.stack !== null) {
+    lines.push("");
+    lines.push("```");
+    lines.push(failure.stack);
+    lines.push("```");
+  }
+  lines.push("");
+  return lines;
+}
+
 /** Formats summary as human-readable text. */
-export function formatSummary(summaries: SummaryMetrics[]): string {
+export function formatSummary(summary: HarnessSummary): string {
   const lines: string[] = [];
   lines.push("# Asteroids Harness Summary");
   lines.push("");
-  for (const s of summaries) {
+  lines.push(
+    `Totals: ${summary.totals.total} runs — ${summary.totals.succeeded} succeeded, ${summary.totals.failed} failed`
+  );
+  lines.push("");
+
+  for (const s of summary.groups) {
     lines.push(`## ${s.bot} | buy=${s.buyPolicy} | magnet=${s.magnetPolicy} (n=${s.n})`);
     lines.push("");
     lines.push(`| Metric | p10 | p50 | p90 |`);
     lines.push(`|--------|-----|-----|-----|`);
     lines.push(`| durationSec | ${s.durationSec.p10.toFixed(2)} | ${s.durationSec.p50.toFixed(2)} | ${s.durationSec.p90.toFixed(2)} |`);
     lines.push(`| waveReached | ${s.waveReached.p10.toFixed(1)} | ${s.waveReached.p50.toFixed(1)} | ${s.waveReached.p90.toFixed(1)} |`);
+    lines.push(`| maxComboMultiplier | ${s.maxComboMultiplier.p10.toFixed(2)} | ${s.maxComboMultiplier.p50.toFixed(2)} | ${s.maxComboMultiplier.p90.toFixed(2)} |`);
     lines.push("");
     lines.push(`- Purchase rate: ${(s.purchaseRate * 100).toFixed(1)}%`);
     lines.push(`- Median firstPurchaseFrac (purchasers): ${(s.firstPurchaseFrac.p50 * 100).toFixed(1)}%`);
     lines.push(`- Timed out rate: ${(s.timedOutRate * 100).toFixed(1)}%`);
+    lines.push(`- Death causes: ${JSON.stringify(s.deathCauseCounts)}`);
+    lines.push(`- Wave transition deltas (count=${s.timeBetweenWavesSec.count}): p10=${s.timeBetweenWavesSec.p10.toFixed(2)}s p50=${s.timeBetweenWavesSec.p50.toFixed(2)}s p90=${s.timeBetweenWavesSec.p90.toFixed(2)}s`);
+    lines.push(`- Survival after first purchase (count=${s.survivalAfterFirstPurchaseSec.count}): p10=${s.survivalAfterFirstPurchaseSec.p10.toFixed(2)}s p50=${s.survivalAfterFirstPurchaseSec.p50.toFixed(2)}s p90=${s.survivalAfterFirstPurchaseSec.p90.toFixed(2)}s`);
     lines.push(`- Component distribution: ${JSON.stringify(s.componentDistribution)}`);
     lines.push(`- Mission completion: ${JSON.stringify(s.missionCompletionRate)}`);
     lines.push("");
   }
+
+  lines.push(`## Failures (${summary.failures.length})`);
+  lines.push("");
+  if (summary.failures.length === 0) {
+    lines.push("None.");
+    lines.push("");
+  } else {
+    for (const failure of summary.failures) {
+      lines.push(...formatFailure(failure));
+    }
+  }
+
   return lines.join("\n");
 }
 

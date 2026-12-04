@@ -27,6 +27,10 @@ export class CombatSystem<
   // Safe for determinism/rollback. Reusable Set avoids per-tick heap allocations during combat resolution.
   private destroyedEntities = new Set<number>();
 
+  // Tracks entities already reclaimed this tick so reclaimEntity is never called twice
+  // on the same entity (which would double-release its ComponentSetPool slot).
+  private reclaimedEntities = new Set<number>();
+
   constructor() {
     super();
   }
@@ -35,6 +39,7 @@ export class CombatSystem<
     if (world.getResource("IsPaused") === true) return;
     const entitiesWithEvents = world.query("CollisionEvents" as Extract<keyof TComponents, string>);
     this.destroyedEntities.clear();
+    this.reclaimedEntities.clear();
 
     // Step 1: Iterate over collision pairs (both physical collisions and trigger entry overlaps)
     const len = entitiesWithEvents.length;
@@ -160,6 +165,9 @@ export class CombatSystem<
    * Safe reclamation and removal of an entity.
    */
   private reclaimAndDestroy(world: World<TComponents, TEvents>, entity: Entity): void {
+    if (this.reclaimedEntities.has(entity)) return;
+    if (!WorldUtils.isEntityActive(world, entity)) return;
+    this.reclaimedEntities.add(entity);
     world.reclaimEntity(entity);
   }
 

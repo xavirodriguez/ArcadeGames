@@ -381,9 +381,11 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
       const state = game.getGameState();
       expect(state.level).toBe(2);
 
+      const config = world.getResource<AsteroidConfig>("GameConfig");
+      const expectedWaveSize = (config?.INITIAL_ASTEROID_COUNT ?? 0) + (2 - 1);
       const newAsteroids = world.query("Asteroid");
-      // Initial asteroid count is 5. For level 2, it should spawn (5 + (2 - 1)) = 6 asteroids.
-      expect(newAsteroids.length).toBe(6);
+      // Level 2 spawns INITIAL_ASTEROID_COUNT + (level - 1) large asteroids.
+      expect(newAsteroids.length).toBe(expectedWaveSize);
     });
   });
 

@@ -3,7 +3,7 @@
  * Shared anchor/flip transform computation and draw failure tracking.
  */
 
-import { Entity, SpriteComponent } from "@tiny-aster/core";
+import { Entity, SpriteComponent, CoreComponentRegistry, RenderComponent } from "@tiny-aster/core";
 
 export interface SpriteTransform {
   anchorX: number;
@@ -98,11 +98,11 @@ export function shouldWarnSpriteFailure(entity: Entity, isDev: boolean): boolean
 }
 
 /** Gets the placeholder size based on render component or default. */
-export function getSpritePlaceholderSize(
-  world: import("@tiny-aster/core").World<any>,
+export function getSpritePlaceholderSize<TRegistry extends CoreComponentRegistry>(
+  world: import("@tiny-aster/core").World<TRegistry>,
   entity: Entity
 ): number {
-  const render = world.getComponent(entity, "Render" as any) as { size?: number } | undefined;
+  const render = world.getComponent(entity, "Render" as Extract<keyof TRegistry, string>) as RenderComponent | undefined;
   return Math.max(4, render?.size ?? 12);
 }
 

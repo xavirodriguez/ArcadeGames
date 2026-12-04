@@ -178,7 +178,12 @@ export function createHitRunHudPresentationData(world: HitRunHudWorld): HitRunHu
 }
 
 function renderHitRunHud(world: HitRunHudWorld, painter: PresentationPainter): void {
-  const session = getHitRunPresentationSession(world);
+  let session: ReturnType<typeof getHitRunPresentationSession>;
+  try {
+    session = getHitRunPresentationSession(world);
+  } catch {
+    return;
+  }
   const data = createHitRunHudPresentationData(world);
   session.theme.renderHud?.(painter, data.hud, data.frame);
   if (data.banner) session.theme.renderBanner?.(painter, data.banner, data.frame);

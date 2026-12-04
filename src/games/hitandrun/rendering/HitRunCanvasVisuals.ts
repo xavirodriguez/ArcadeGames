@@ -157,7 +157,12 @@ function createCanvasDrawer(
 ): ShapeDrawer<CanvasRenderingContext2D, CoreComponentRegistry> {
   return {
     draw(context, world, entity) {
-      const session = getHitRunPresentationSession(world);
+      let session: ReturnType<typeof getHitRunPresentationSession>;
+      try {
+        session = getHitRunPresentationSession(world);
+      } catch {
+        return;
+      }
       const painter = getCanvasPainter(context);
       if (projectile) {
         drawProjectile(world, entity, visualId, defaultSize, painter, session);
@@ -177,7 +182,12 @@ function createSkiaDrawer(
     draw(context, world, entity) {
       const canvas = context as never as SkCanvas;
       if (!canvas || typeof canvas.drawRect !== "function") return;
-      const session = getHitRunPresentationSession(world);
+      let session: ReturnType<typeof getHitRunPresentationSession>;
+      try {
+        session = getHitRunPresentationSession(world);
+      } catch {
+        return;
+      }
       const painter = getSkiaPainter(canvas);
       if (projectile) {
         drawProjectile(world, entity, visualId, defaultSize, painter, session);

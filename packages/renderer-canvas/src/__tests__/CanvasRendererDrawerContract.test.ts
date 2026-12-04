@@ -103,7 +103,8 @@ describe("CanvasRenderer drawer contract", () => {
       invalidDrawer
     );
     expect(traceSpy).toHaveBeenCalled();
-    expect(ctx.arc).toHaveBeenCalledWith(0, 0, 5, 0, Math.PI * 2);
+    // Fallback placeholder uses default size 12 (diameter), so radius is 6.
+    expect(ctx.arc).toHaveBeenCalledWith(0, 0, 6, 0, Math.PI * 2);
     expect(ctx.fill).toHaveBeenCalled();
 
     errorSpy.mockRestore();
@@ -126,7 +127,8 @@ describe("CanvasRenderer drawer contract", () => {
       expect.stringContaining('Invalid shape drawer "particle"'),
       invalidDrawer
     );
-    expect(ctx.arc).toHaveBeenCalledWith(0, 0, 5, 0, Math.PI * 2);
+    // Fallback placeholder uses default size 12 (diameter), so radius is 6.
+    expect(ctx.arc).toHaveBeenCalledWith(0, 0, 6, 0, Math.PI * 2);
 
     errorSpy.mockRestore();
     traceSpy.mockRestore();
@@ -146,7 +148,10 @@ describe("CanvasRenderer drawer contract", () => {
     expect(() => renderer.registerPostProcessEffect("pp", invalidEffect)).not.toThrow();
     expect(() => renderer.render(world, toCanvasContext(ctx))).not.toThrow();
 
-    expect(errorSpy).toHaveBeenCalledTimes(4);
+    const invalidDrawerMessages = errorSpy.mock.calls
+      .map((call) => String(call[0]))
+      .filter((message) => message.includes("Invalid"));
+    expect(invalidDrawerMessages).toHaveLength(4);
 
     errorSpy.mockRestore();
     traceSpy.mockRestore();

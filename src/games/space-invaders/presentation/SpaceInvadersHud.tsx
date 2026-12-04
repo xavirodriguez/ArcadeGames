@@ -4,6 +4,7 @@ import { HudScore, HudLives, HudCombo, HudProgress, HudNotification } from "@/co
 import { useGameTheme, useHudProfile } from "@/hooks";
 import { useMissionHud } from "@/hooks/useMissionHud";
 import { World } from "@tiny-aster/core";
+import type { GameStateComponent } from "../types/SpaceInvadersTypes";
 
 interface SpaceInvadersHudProps {
   world: World<any>;
@@ -18,7 +19,7 @@ interface SpaceInvadersHudProps {
   activeWaveEvent?: {
     name: string;
     type: string;
-    phase: "incoming" | "active";
+    phase: "incoming" | "active" | "cleared";
   } | null;
   playerRoles?: Array<{ playerIndex: number; role: string }>;
   kamikazeCounts?: { standard: number; splitter: number; trail: number };
@@ -152,7 +153,7 @@ export const SpaceInvadersHud: React.FC<SpaceInvadersHudProps> = ({
 
 /** Extract HUD data from world */
 export function extractSpaceInvadersHudData(world: World<any>) {
-  const gameState = world.getSingleton("GameState") as any;
+  const gameState = world.getSingleton("GameState") as GameStateComponent | undefined;
   const comboEntities = world.query("Combo");
   const comboComp = comboEntities.length > 0 ? world.getComponent(comboEntities[0], "Combo") : undefined;
 
@@ -190,7 +191,7 @@ export function extractSpaceInvadersHudData(world: World<any>) {
 
   return {
     score: gameState?.score ?? 0,
-    highScore: gameState?.highScore ?? 0,
+    highScore: gameState?.highScoreCandidate ?? 0,
     lives: gameState?.lives ?? 3,
     level: gameState?.level ?? 1,
     multiplier: comboComp?.multiplier ?? 1,

@@ -79,7 +79,7 @@ export const FroggerHudCenter: FC<Pick<FroggerHudProps, "score" | "level" | "occ
 
   if (profile === "compact") {
     return (
-      <View style={[styles.compactCenterRow, { gap: tokens.hud.spacing[profile] }]}>
+      <View testID="frogger-hud" style={[styles.compactCenterRow, { gap: tokens.hud.spacing[profile] }]}>
         <HudScore score={score} format={formatFroggerScore} />
         <HudProgress
           value={progress * 100}
@@ -95,7 +95,7 @@ export const FroggerHudCenter: FC<Pick<FroggerHudProps, "score" | "level" | "occ
   }
 
   return (
-    <View style={[styles.regularCenterColumn, { gap: 4 }]}>
+    <View testID="frogger-hud" style={[styles.regularCenterColumn, { gap: 4 }]}>
       <HudScore score={score} format={formatFroggerScore} showHighScore={false} />
       <View style={styles.levelRow}>
         <Text style={styles.levelLabel}>NIVEL {level} · ATARDECER</Text>

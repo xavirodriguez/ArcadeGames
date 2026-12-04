@@ -211,6 +211,7 @@ pnpm --filter=@tiny-aster/gameplay-kit build
 pnpm run check:agent-guardrails
 pnpm run docs:check
 pnpm run typecheck:app
+pnpm run bench:asteroids:smoke
 ```
 
 `check:agent-guardrails` expands to these checks:
@@ -246,6 +247,8 @@ pnpm run sprites:validate
 pnpm run typecheck:core
 pnpm run typecheck:app
 pnpm run architecture:check
+pnpm run bench:asteroids:smoke
+pnpm run bench:asteroids:test
 ```
 
 The three debt ratchets measure type assertions, code duplication and color literals. Their committed baselines, exact enforcement rules and 90-day reduction targets are documented in [Technical-debt ratchets](docs/TECHNICAL_DEBT_RATCHETS.md). Update baselines only in a pull request that explains and verifies the corresponding remediation.

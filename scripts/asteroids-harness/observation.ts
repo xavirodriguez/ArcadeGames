@@ -2,7 +2,7 @@ import { World } from "@tiny-aster/core";
 import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../../src/games/asteroids/types/AsteroidRegistry";
 import type { AsteroidConfig } from "../../src/games/asteroids/types/AsteroidConfigSchema";
 import type { ShipComponent } from "../../src/games/asteroids/types/AsteroidTypes";
-import type { PlayerInventoryComponent, MagneticCollectorComponent } from "../../src/games/asteroids/types/EconomyTypes";
+import type { PlayerInventoryComponent } from "../../src/games/asteroids/types/EconomyTypes";
 import type { UfoComponent } from "../../src/games/asteroids/types/AsteroidTypes";
 import type { CollectibleResourceComponent } from "../../src/games/asteroids/types/EconomyTypes";
 import type { ActiveMissionState } from "../../src/games/shared/missions/MissionTypes";
@@ -22,7 +22,7 @@ export function buildObservation(
 ): Observation {
   const tick = world.tick;
   const config = world.getResource<AsteroidConfig>("GameConfig");
-  const gameState = game.getGameState();
+  game.getGameState(); // ensure game state is accessible
 
   // Ship / LocalPlayer
   const shipEntities = world.query("LocalPlayer", "Transform", "Velocity", "Ship");

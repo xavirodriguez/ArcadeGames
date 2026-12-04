@@ -1,10 +1,9 @@
 import { World } from "@tiny-aster/core";
 import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../../src/games/asteroids/types/AsteroidRegistry";
-import type { AsteroidConfig } from "../../src/games/asteroids/types/AsteroidConfigSchema";
 import type { RogueliteUpgradeDefinition, MagneticCollectorComponent } from "../../src/games/asteroids/types/EconomyTypes";
 import { ROGUELITE_UPGRADES } from "../../src/games/asteroids/economy/UpgradeCatalog";
 import { purchaseRogueliteUpgrade } from "../../src/games/asteroids/economy/UpgradeApplier";
-import type { BuyPolicy, MagnetPolicy, Observation, RunConfig } from "./types";
+import type { BuyPolicy, MagnetPolicy, Observation } from "./types";
 
 /**
  * Purchase policies.
@@ -17,7 +16,7 @@ export function createBuyPolicy(policy: BuyPolicy): (obs: Observation, world: Wo
       return () => null;
 
     case "cheapest-affordable":
-      return (obs, world, playerEntity) => {
+      return (obs, _world, _playerEntity) => {
         if (!obs.inventory) return null;
 
         // Filter upgrades that don't require components and aren't already owned
@@ -58,13 +57,15 @@ export function applyMagnetPolicy(
   if (!collector) return;
 
   switch (policy) {
-    case "off":
+    case "off": {
       collector.mode = "off";
       break;
-    case "always-active":
+    }
+    case "always-active": {
       collector.mode = "active";
       break;
-    case "bot-decides":
+    }
+    case "bot-decides": {
       // Active if any drop within 2x baseRadius ahead of ship; else off
       if (!obs.ship || obs.drops.length === 0) {
         collector.mode = "off";
@@ -84,6 +85,7 @@ export function applyMagnetPolicy(
       }
       collector.mode = activate ? "active" : "off";
       break;
+    }
   }
 }
 

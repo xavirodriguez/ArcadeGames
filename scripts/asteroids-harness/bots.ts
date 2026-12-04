@@ -180,7 +180,7 @@ export class DodgeBot extends BaseBot {
     let threatAngle: number | null = null;
     for (const a of asteroids) {
       // Relative position at t=0
-      const { dx, dy, dist } = toroidalDelta(ship.x, ship.y, a.x, a.y, worldWidth, worldHeight);
+      const { dx, dy } = toroidalDelta(ship.x, ship.y, a.x, a.y, worldWidth, worldHeight);
       // Relative velocity
       const rvx = a.vx - ship.vx;
       const rvy = a.vy - ship.vy;

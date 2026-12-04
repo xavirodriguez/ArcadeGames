@@ -1,5 +1,3 @@
-import type { World } from "@tiny-aster/core";
-import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../../src/games/asteroids/types/AsteroidRegistry";
 import type { AsteroidConfig } from "../../src/games/asteroids/types/AsteroidConfigSchema";
 
 /** Input that the bot injects each tick via `game.setInputState`. */

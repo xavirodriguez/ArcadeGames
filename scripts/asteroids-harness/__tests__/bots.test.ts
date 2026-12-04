@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createBot } from "../bots";
-import type { Observation, BotInput } from "../types";
+import type { Observation } from "../types";
 
 function makeObs(overrides: Partial<Observation> = {}): Observation {
   return {
@@ -48,7 +48,7 @@ function makeObs(overrides: Partial<Observation> = {}): Observation {
         { size: "medium", radius: 20, score: 50, splitsInto: "small", splitCount: 2, speedRange: [-50, 50] },
         { size: "small", radius: 10, score: 100, splitsInto: null, splitCount: 0, speedRange: [-50, 50] },
       ],
-    } as any, // Cast to avoid strict config schema in test
+    } as unknown as Observation["config"], // Cast to avoid strict config schema in test
     ...overrides,
   };
 }

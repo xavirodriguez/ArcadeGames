@@ -1,7 +1,7 @@
 # ST-009: Duplication Ratchet Baseline (jscpd)
 
 > **Epic:** EP-001 (Core ECS & Determinism)
-> **Status:** TODO
+> **Status:** IN_PROGRESS
 > **Type:** tech-debt
 > **Estimate:** 1 day
 > **Assignee:** tools-programmer

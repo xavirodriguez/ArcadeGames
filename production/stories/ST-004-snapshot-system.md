@@ -1,7 +1,7 @@
 # ST-004: Snapshot System + FNV-1a Hash
 
 > **Epic:** EP-001 (Core ECS & Determinism)
-> **Status:** TODO
+> **Status:** IN_PROGRESS
 > **Type:** feature
 > **Estimate:** 3 days
 > **Assignee:** engine-programmer

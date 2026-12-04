@@ -36,15 +36,15 @@ Each story contains:
 
 | ID | Title | Type | Est. | Status | Assignee |
 |----|-------|------|------|--------|----------|
-| **ST-001** | ECS Core: World, Schedule, Systems | feature | 5d | TODO | engine-programmer |
-| **ST-002** | Fixed Timestep GameLoop + FrameScheduler | feature | 3d | TODO | engine-programmer |
-| **ST-003** | Deterministic Random (gameplay/render split) | feature | 2d | TODO | engine-programmer |
-| **ST-004** | Snapshot System + FNV-1a Hash | feature | 3d | TODO | engine-programmer |
-| **ST-005** | Input Contract: InputFrame + Serializer | feature | 3d | TODO | engine-programmer |
-| **ST-006** | Touch Input Components (Joystick, Buttons, Drag) | feature | 3d | TODO | ui-programmer |
-| **ST-007** | Module Boundaries Linting Setup | tech-debt | 2d | TODO | tools-programmer |
-| **ST-008** | Type Safety Ratchet Baseline | tech-debt | 1d | TODO | tools-programmer |
-| **ST-009** | Duplication Ratchet Baseline (jscpd) | tech-debt | 1d | TODO | tools-programmer |
+| **ST-001** | ECS Core: World, Schedule, Systems | feature | 5d | IN_PROGRESS | engine-programmer |
+| **ST-002** | Fixed Timestep GameLoop + FrameScheduler | feature | 3d | IN_PROGRESS | engine-programmer |
+| **ST-003** | Deterministic Random (gameplay/render split) | feature | 2d | IN_PROGRESS | engine-programmer |
+| **ST-004** | Snapshot System + FNV-1a Hash | feature | 3d | IN_PROGRESS | engine-programmer |
+| **ST-005** | Input Contract: InputFrame + Serializer | feature | 3d | IN_PROGRESS | engine-programmer |
+| **ST-006** | Touch Input Components (Joystick, Buttons, Drag) | feature | 3d | IN_PROGRESS | ui-programmer |
+| **ST-007** | Module Boundaries Linting Setup | tech-debt | 2d | DONE | tools-programmer |
+| **ST-008** | Type Safety Ratchet Baseline | tech-debt | 1d | IN_PROGRESS | tools-programmer |
+| **ST-009** | Duplication Ratchet Baseline (jscpd) | tech-debt | 1d | IN_PROGRESS | tools-programmer |
 
 **Total EP-001:** 22 days
 

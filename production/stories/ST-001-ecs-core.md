@@ -1,7 +1,7 @@
 # ST-001: ECS Core — World, Schedule, Systems
 
 > **Epic:** EP-001 (Core ECS & Determinism)
-> **Status:** TODO
+> **Status:** IN_PROGRESS
 > **Type:** feature
 > **Estimate:** 5 days
 > **Assignee:** engine-programmer

@@ -1,7 +1,7 @@
 # ST-006: Touch Input Components (Joystick, Buttons, Drag)
 
 > **Epic:** EP-001 (Core ECS & Determinism)
-> **Status:** TODO
+> **Status:** IN_PROGRESS
 > **Type:** feature
 > **Estimate:** 3 days
 > **Assignee:** ui-programmer

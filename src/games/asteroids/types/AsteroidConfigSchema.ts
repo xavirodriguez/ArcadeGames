@@ -27,7 +27,7 @@ export const AsteroidConfigSchema = BaseConfigSchema.extend({
   SHIP_FRICTION: z.number().default(0.99), // Ship-specific friction coefficient (default 0.99)
   SHIP_ROTATION_SPEED: z.number().default(Math.PI), // Ship rotation speed (default PI rad/sec)
   BULLET_TTL: z.number().default(2.0),
-  SHIP_SHOOT_COOLDOWN: z.number().default(0.25),
+  SHIP_SHOOT_COOLDOWN: z.number().default(0.20),
   BULLET_SPEED: z.number().default(300),
   BULLET_BOUNDARY_BEHAVIOR: z.enum(["destroy", "wrap", "bounce"]).optional(),
   ...ComboConfigSchema.shape,

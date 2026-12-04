@@ -89,7 +89,7 @@ describe("CombatSystem pooled bullet reclaim (regression)", () => {
     } as CollisionEventsComponent);
 
     // Bullet lists both targets.
-    const bulletCollisions = world.getMutableComponent(bullet, "CollisionEvents" as "CollisionEvents") as CollisionEventsComponent;
+    const bulletCollisions = world.getMutableComponent(bullet, "CollisionEvents" as const) as CollisionEventsComponent;
     bulletCollisions.collisions = [
       { otherEntity: targetA, normalX: 0, normalY: 0, depth: 0, contactPoints: [] },
       { otherEntity: targetB, normalX: 0, normalY: 0, depth: 0, contactPoints: [] },

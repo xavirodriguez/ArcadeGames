@@ -173,7 +173,7 @@ export async function runSimulation(config: RunConfig): Promise<RunMetrics> {
 
   return {
     seed: config.seed,
-    bot: config.bot.name ?? "custom",
+    bot: config.botName,
     buyPolicy: config.buyPolicy,
     magnetPolicy: config.magnetPolicy,
     durationSec,

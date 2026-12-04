@@ -1,8 +1,8 @@
-import { useState, useCallback, useEffect } from "react";
-import { StyleSheet, View, Text, TouchableOpacity, Platform } from "react-native";
+import { useState, useCallback, useEffect, useRef } from "react";
+import { StyleSheet, View, Text, TouchableOpacity, Platform, AppState } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GestureDetector, Gesture, Directions } from "react-native-gesture-handler";
-import { useSharedValue, useFrameCallback, runOnJS } from "react-native-reanimated";
+import { useSharedValue, runOnJS } from "react-native-reanimated";
 import { router } from "expo-router";
 import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { GameErrorBoundary } from "@/components/GameErrorBoundary";
@@ -10,7 +10,8 @@ import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { VirtualJoystick } from "@/components/controls/VirtualJoystick";
 import { GestureActionButton } from "@/components/controls/GestureActionButton";
 import { useOutrunGame } from "@/hooks/useOutrunGame";
-import { useKeyboardControls } from "@/hooks/useKeyboardControls";
+import { useOutrunKeyboardControls } from "./useOutrunKeyboardControls";
+import { useOutrunTouchControls } from "./useOutrunTouchControls";
 import {
   GameLayoutShell,
   GameScreen,
@@ -54,7 +55,20 @@ export default function OutrunScreen() {
   const { game, gameState, handleInput, isReady, togglePause, isPaused } =
     useOutrunGame(started || isE2E, debugSeed);
 
-  useKeyboardControls(game, isReady);
+  // OutRun-specific keyboard adapter translates generic keys to OutRun actions
+  // (accelerate/brake/left/right) and handles lifecycle (blur, visibilitychange, unmount)
+  // with scroll prevention for game keys.
+  useOutrunKeyboardControls(game, isReady, handleInput);
+
+  // OutRun-specific unified touch controls:
+  // - VirtualJoystick for continuous analog steering (steer axis)
+  // - GAS button for accelerate (discrete)
+  // - BRAKE button for brake (discrete)
+  // - Lifecycle: pause, background, unmount → sends neutral state
+  // - No LongPress (eliminates duplicate accelerate producer)
+  // - No flings for steer (VirtualJoystick handles continuous input)
+  // - No frame-callback decay (moved to tick-fixed system in DRIVING-04)
+  useOutrunTouchControls(game, handleInput, isReady, isPaused);
 
   useEffect(() => {
     if (!isE2E || !game || !isReady) return;
@@ -64,14 +78,6 @@ export default function OutrunScreen() {
     };
   }, [isE2E, game, isReady]);
 
-  const input = useCallback(
-    (patch: Partial<{ accelerate: boolean; brake: boolean; left: boolean; right: boolean }>) => {
-      handleInput(patch);
-      game?.setInputState?.(patch);
-    },
-    [handleInput, game]
-  );
-
   if (!started && !isE2E) {
     return (
       <GameScreen>
@@ -80,7 +86,7 @@ export default function OutrunScreen() {
         <GameInstructions>
           {Platform.OS === "web"
             ? "↑ / W / Space accelerate · ↓ / S brake · ←→ steer"
-            : "Joystick to steer · Hold accelerate"}
+            : "Joystick to steer · Gas/Brake buttons"}
         </GameInstructions>
         <View style={styles.blurb}>
           <Text style={styles.blurbText}>
@@ -136,9 +142,7 @@ export default function OutrunScreen() {
               onInitialize={(renderer) => game.initializeRenderer(renderer)}
             />
           }
-          controlsSlot={
-            <OutrunTouchControls game={game} input={input} />
-          }
+          controlsSlot={<OutrunTouchControls />}
           debugSlot={<DebugOverlay game={game} />}
         />
       </SafeAreaProvider>
@@ -183,112 +187,99 @@ const styles = StyleSheet.create({
   btnText: { color: "#fff", fontWeight: "700", fontSize: 14 }
 });
 
-function OutrunTouchControls({
-  game,
-  input,
-}: {
-  game: any;
-  input: (patch: Partial<{ accelerate: boolean; brake: boolean; left: boolean; right: boolean }>) => void;
-}) {
-  const throttle = useSharedValue(0);
+/**
+ * OutRun Touch Controls Component
+ * 
+ * Unified touch input for OutRun:
+ * - VirtualJoystick (left): continuous analog steering → steer axis [-1, 1]
+ * - GAS button (right): accelerate
+ * - BRAKE button (right): brake
+ * 
+ * No LongPress, no flings, no frame-callback decay.
+ * Lifecycle handled by useOutrunTouchControls hook.
+ */
+function OutrunTouchControls() {
+  const { game, handleInput, isReady, isPaused } = useOutrunGame(true);
+
+  // Stable refs for callbacks to avoid re-renders
   const steerInput = useSharedValue(0);
+  const lastSentRef = useRef({ steer: 0, left: false, right: false, accelerate: false, brake: false });
 
-  const longPress = Gesture.LongPress()
-    .minDuration(0)
-    .runOnJS(false)
-    .onStart(() => {
-      throttle.value = 1;
-    })
-    .onFinalize(() => {
-      throttle.value = 0;
-    });
-
-  const flingLeft = Gesture.Fling()
-    .direction(Directions.LEFT)
-    .runOnJS(false)
-    .onEnd(() => {
-      steerInput.value = -1;
-    });
-
-  const flingRight = Gesture.Fling()
-    .direction(Directions.RIGHT)
-    .runOnJS(false)
-    .onEnd(() => {
-      steerInput.value = 1;
-    });
-
-  const combinedGestures = Gesture.Simultaneous(
-    longPress,
-    Gesture.Exclusive(flingLeft, flingRight)
-  );
-
-  const lastStateKey = useSharedValue<string>("");
-
-  useFrameCallback(() => {
-    if (!game) return;
-
-    const isAccel = throttle.value > 0;
-    const isLeft = steerInput.value < -0.2;
-    const isRight = steerInput.value > 0.2;
-
-    const key = `${isAccel ? "A" : ""}_${isLeft ? "L" : ""}_${isRight ? "R" : ""}`;
-    if (key !== lastStateKey.value) {
-      lastStateKey.value = key;
-      runOnJS(input)({
-        accelerate: isAccel,
-        left: isLeft,
-        right: isRight,
-      });
+  const sendInput = useCallback((
+    patch: Partial<{ accelerate: boolean; brake: boolean; left: boolean; right: boolean; steer?: number }>
+  ) => {
+    if (!isReady || isPaused) return;
+    const next = { ...lastSentRef.current, ...patch };
+    const changed = 
+      next.accelerate !== lastSentRef.current.accelerate ||
+      next.brake !== lastSentRef.current.brake ||
+      next.left !== lastSentRef.current.left ||
+      next.right !== lastSentRef.current.right ||
+      (patch.steer !== undefined && next.steer !== lastSentRef.current.steer);
+    if (changed) {
+      handleInput(next);
+      lastSentRef.current = next;
     }
+  }, [handleInput, isReady, isPaused]);
 
-    if (steerInput.value !== 0) {
-      steerInput.value = steerInput.value * 0.85;
-      if (Math.abs(steerInput.value) < 0.05) {
-        steerInput.value = 0;
-      }
-    }
-  });
+  const onSteerMove = useCallback((x: number) => {
+    // VirtualJoystick provides x in [-1, 1] (normalized, deadzone applied internally)
+    // Apply curve: x * |x| for better feel at low speeds
+    const curvedX = x * Math.abs(x);
+    const clamped = Math.max(-1, Math.min(1, curvedX));
+    steerInput.value = clamped;
+    // Send steer as analog value; also derive left/right for backward compatibility
+    const left = clamped < -0.2;
+    const right = clamped > 0.2;
+    sendInput({ steer: clamped, left, right });
+  }, [sendInput]);
+
+  const onSteerRelease = useCallback(() => {
+    steerInput.value = 0;
+    sendInput({ steer: 0, left: false, right: false });
+  }, [sendInput]);
+
+  const onGasPress = useCallback((pressed: boolean) => {
+    sendInput({ accelerate: pressed });
+  }, [sendInput]);
+
+  const onBrakePress = useCallback((pressed: boolean) => {
+    sendInput({ brake: pressed });
+  }, [sendInput]);
 
   return (
-    <GestureDetector gesture={combinedGestures}>
-      <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-        <View style={styles.controls} pointerEvents="box-none">
-          <View style={styles.leftControlArea} pointerEvents="box-none">
-            <VirtualJoystick
-              joystickId="outrun_steer"
-              type="movement"
-              floating={false}
-              onMove={(x) => {
-                const curvedX = x * Math.abs(x);
-                steerInput.value = curvedX;
-              }}
-              onRelease={() => {
-                steerInput.value = 0;
-              }}
-            />
-          </View>
-          <View style={styles.rightControlArea} pointerEvents="box-none">
-            <GestureActionButton
-              label="GAS"
-              accessibilityLabel="Accelerate pedal"
-              onPressIn={() => input({ accelerate: true })}
-              onPressOut={() => input({ accelerate: false })}
-              haptic="medium"
-              color="rgba(22,163,74,0.3)"
-              borderColor="#16a34a"
-            />
-            <GestureActionButton
-              label="BRAKE"
-              accessibilityLabel="Brake pedal"
-              onPressIn={() => input({ brake: true })}
-              onPressOut={() => input({ brake: false })}
-              haptic="heavy"
-              color="rgba(220,38,38,0.3)"
-              borderColor="#dc2626"
-            />
-          </View>
-        </View>
+    <View style={styles.controls} pointerEvents="box-none">
+      <View style={styles.leftControlArea} pointerEvents="box-none">
+        <VirtualJoystick
+          joystickId="outrun_steer"
+          type="movement"
+          floating={false}
+          deadZone={0.1}
+          onMove={onSteerMove}
+          onRelease={onSteerRelease}
+        />
       </View>
-    </GestureDetector>
+      <View style={styles.rightControlArea} pointerEvents="box-none">
+        <GestureActionButton
+          label="GAS"
+          accessibilityLabel="Accelerate pedal"
+          onPressIn={() => onGasPress(true)}
+          onPressOut={() => onGasPress(false)}
+          haptic="medium"
+          color="rgba(22,163,74,0.3)"
+          borderColor="#16a34a"
+        />
+        <GestureActionButton
+          label="BRAKE"
+          accessibilityLabel="Brake pedal"
+          onPressIn={() => onBrakePress(true)}
+          onPressOut={() => onBrakePress(false)}
+          haptic="heavy"
+          color="rgba(220,38,38,0.3)"
+          borderColor="#dc2626"
+        />
+      </View>
+    </View>
   );
 }
+

@@ -33,10 +33,7 @@ import {
   GameLayoutShell,
 } from "../../components/ui";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import {
-  ArkanoidHud,
-  LevelProgressBar,
-} from "./components/ArkanoidHud";
+import { ArkanoidHud } from "../../games/arkanoid/presentation/ArkanoidHud";
 
 export default function ArkanoidScreen() {
   return (
@@ -142,6 +139,11 @@ function ArkanoidContent() {
     }
   };
 
+  const handlePause = () => {
+    hapticSelection();
+    togglePause();
+  };
+
   return (
     <SafeAreaProvider>
       <GameLayoutShell
@@ -159,15 +161,14 @@ function ArkanoidContent() {
           </TouchableOpacity>
         }
         centerHudSlot={
-          <View style={styles.hudWrap}>
-            <LevelProgressBar progress={progress} />
-            <ArkanoidHud
-              score={gameState?.score ?? 0}
-              highScore={highScore ?? 0}
-              lives={gameState?.lives ?? 3}
-              level={gameState?.level ?? 1}
-            />
-          </View>
+          <ArkanoidHud
+            score={gameState?.score ?? 0}
+            highScore={highScore ?? 0}
+            lives={gameState?.lives ?? 3}
+            level={gameState?.level ?? 1}
+            progress={progress}
+            onPause={handlePause}
+          />
         }
         canvasSlot={
           <CanvasRenderer

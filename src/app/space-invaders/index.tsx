@@ -11,8 +11,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { TouchVirtualJoystick, TouchActionButton } from "@/components/controls";
 import { TouchInputState } from "@tiny-aster/core";
 import { CanvasRenderer } from "@/components/CanvasRenderer";
-import { ComboDisplay } from "@/components/ComboDisplay";
-import { SpaceInvadersUI } from "@/components/SpaceInvadersUI";
+import { SpaceInvadersHud, extractSpaceInvadersHudData } from "../../games/space-invaders/presentation/SpaceInvadersHud";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { useSpaceInvadersGame } from "@/hooks/useSpaceInvadersGame";
 import { useMultiplayerGame } from "@/hooks/useMultiplayerGame";
@@ -244,6 +243,8 @@ export default function SpaceInvadersScreen() {
 
   if (!game || !isReady) return null;
 
+  const hudData = extractSpaceInvadersHudData(game.getWorld());
+
   return (
     <GameErrorBoundary gameId="space-invaders">
       <SafeAreaProvider>
@@ -252,31 +253,32 @@ export default function SpaceInvadersScreen() {
             style={sharedScreenStyles.container}
             backgroundSlot={<RadialBackground />}
             topLeftSlot={<BackButton label={t.common.menu} />}
-            hudSlot={
-              <>
-                <ComboDisplay
-                  multiplier={gameState?.multiplier || 1}
-                  isActive={true}
-                />
-                <SpaceInvadersUI
-                  gameState={gameState}
-                  onRestart={() =>
-                    isMulti ? room?.send("start_game") : game.restart()
-                  }
-                  onPause={() => togglePause()}
-                  isPaused={isPaused}
-                  highScore={highScore}
-                  seed={seed}
-                  onSetSeed={restartWithSeed}
-                  onContinue={() => {
-                    game.getEventBus().emit("player:continue", {});
-                  }}
-                />
-              </>
+            centerHudSlot={
+              <SpaceInvadersHud
+                world={game.getWorld()}
+                score={hudData.score}
+                highScore={hudData.highScore}
+                lives={hudData.lives}
+                level={hudData.level}
+                multiplier={hudData.multiplier}
+                timerRemaining={hudData.timerRemaining}
+                timerDuration={hudData.timerDuration}
+                activeMutators={hudData.activeMutators}
+                activeWaveEvent={hudData.activeWaveEvent}
+                playerRoles={hudData.playerRoles}
+                kamikazeCounts={hudData.kamikazeCounts}
+                empCharge={hudData.empCharge}
+              />
+            }
+            topRightSlot={
+              <View style={styles.topRightHud}>
+                <Text style={styles.topRightLabel}>NIVEL</Text>
+                <Text style={styles.topRightValue}>{hudData.level}</Text>
+              </View>
             }
             canvasSlot={
               <CanvasRenderer
-                world={() => game.getWorld()}
+                world={game.getWorld()}
                 gameLoop={game.getGameLoop()}
                 onInitialize={(renderer) => game.initializeRenderer(renderer)}
               />
@@ -603,5 +605,23 @@ const styles = StyleSheet.create({
   themeOptionTextSelected: {
     color: colors.gold,
     fontWeight: "bold",
+  },
+  topRightHud: {
+    flexDirection: "column",
+    alignItems: "flex-end",
+    gap: 2,
+  },
+  topRightLabel: {
+    color: colors.cyan,
+    fontSize: 10,
+    fontFamily: "monospace",
+    fontWeight: "700",
+    letterSpacing: 1,
+  },
+  topRightValue: {
+    color: colors.gold,
+    fontSize: 18,
+    fontFamily: "monospace",
+    fontWeight: "800",
   },
 });

@@ -16,7 +16,7 @@ import { MutatorService } from "@/services/MutatorService";
 import { MutatorBadge } from "@/components/MutatorBadge";
 import { Mutator } from "@/config/MutatorConfig";
 import { FroggerInput } from "../../games/frogger";
-import { FroggerHud } from "../../games/frogger/presentation/FroggerHud";
+import { FroggerHudLives, FroggerHudCenter, FroggerHudPause } from "../../games/frogger/presentation/FroggerHud";
 import { FROGGER_VISUAL_TOKENS } from "../../games/frogger/rendering/FroggerVisualTokens";
 import {
   createFroggerE2EDebugApi,
@@ -30,11 +30,8 @@ import { useGameSession } from "@/hooks/useGameSession";
 import { useKeyboardControls } from "../../hooks/useKeyboardControls";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { neonTextGlow } from "../../theme/effects";
-import {
-  FROGGER_CONTROLS_RESERVED_HEIGHT,
-  FROGGER_LAYOUT_TOKENS
-} from "../../games/frogger/presentation/FroggerLayout";
 import { hapticSelection } from "../../utils/haptics";
+import { FROGGER_LAYOUT_TOKENS } from "../../games/frogger/presentation/FroggerLayout";
 import { useTranslation } from "../../hooks/useTranslation";
 import {
   GameScreen,
@@ -78,14 +75,6 @@ export default function FroggerScreen() {
   };
 
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const canvasHeight = Math.max(
-    1,
-    Math.floor(
-      windowHeight -
-        FROGGER_LAYOUT_TOKENS.hudReservedBottom -
-        FROGGER_CONTROLS_RESERVED_HEIGHT
-    )
-  );
 
   const [started, setStarted] = useState(false);
   const [isDaily, setIsDaily] = useState(false);
@@ -100,19 +89,6 @@ export default function FroggerScreen() {
       delete window.__froggerDebug;
     };
   }, [isE2E, game, isReady]);
-
-
-  // The canvas occupies only the space between the HUD and the D-pad. ScreenConfig
-  // must describe that same rect, otherwise the renderer letterboxes against the
-  // full window and its backdrop is stretched when the canvas element is inset.
-  useEffect(() => {
-    if (!game || !isReady) return;
-    game.getWorld().setResource("ScreenConfig", {
-      width: windowWidth,
-      height: canvasHeight,
-      pixelRatio: typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1
-    });
-  }, [game, isReady, windowWidth, canvasHeight]);
 
   useEffect(() => {
     if (params.seed && params.isDaily === "true" && !started) {
@@ -199,28 +175,32 @@ export default function FroggerScreen() {
         <GameLayoutShell
           style={sharedScreenStyles.container}
           topLeftSlot={
-            <TouchableOpacity
-              style={sharedScreenStyles.backButton}
-              onPress={() => {
-                hapticSelection();
-                if (router.canGoBack()) {
-                  router.back();
-                } else {
-                  router.replace("/");
-                }
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={t?.common?.back || "Back"}
-              accessibilityHint="Regresa a la pantalla principal"
-            >
-              <Text style={sharedScreenStyles.backButtonText}>← {t?.common?.menu || "Menu"}</Text>
-            </TouchableOpacity>
+            <>
+              <TouchableOpacity
+                style={sharedScreenStyles.backButton}
+                onPress={() => {
+                  hapticSelection();
+                  if (router.canGoBack()) {
+                    router.back();
+                  } else {
+                    router.replace("/");
+                  }
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={t?.common?.back || "Back"}
+                accessibilityHint="Regresa a la pantalla principal"
+              >
+                <Text style={sharedScreenStyles.backButtonText}>← {t?.common?.menu || "Menu"}</Text>
+              </TouchableOpacity>
+              <FroggerHudLives
+                lives={gameState.lives}
+                lifeSlots={gameConfig.INITIAL_LIVES}
+              />
+            </>
           }
-          hudSlot={
-            <FroggerHud
+          centerHudSlot={
+            <FroggerHudCenter
               score={gameState.score}
-              lives={gameState.lives}
-              lifeSlots={gameConfig.INITIAL_LIVES}
               level={gameState.level}
               occupiedLilyPads={gameState.occupiedLilyPads}
               totalLilyPads={gameState.totalLilyPads}
@@ -228,22 +208,15 @@ export default function FroggerScreen() {
               timeLimit={timeLimit}
             />
           }
+          topRightSlot={
+            <FroggerHudPause />
+          }
           canvasSlot={
-            <View
-              style={[
-                styles.canvasViewport,
-                {
-                  marginTop: FROGGER_LAYOUT_TOKENS.hudReservedBottom,
-                  marginBottom: FROGGER_CONTROLS_RESERVED_HEIGHT
-                }
-              ]}
-            >
-              <CanvasRenderer
-                world={game.getWorld()}
-                gameLoop={game.getGameLoop()}
-                onInitialize={(renderer) => game.initializeRenderer(renderer)}
-              />
-            </View>
+            <CanvasRenderer
+              world={game.getWorld()}
+              gameLoop={game.getGameLoop()}
+              onInitialize={(renderer) => game.initializeRenderer(renderer)}
+            />
           }
           controlsSlot={
             <FroggerTouchControls

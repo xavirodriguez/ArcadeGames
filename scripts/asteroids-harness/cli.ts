@@ -186,6 +186,7 @@ Options:
   const configs: RunConfig[] = seeds.map(seed => ({
     seed,
     bot: botFactory(seed),
+    botName: opts.bot,
     buyPolicy: opts.buyPolicy,
     magnetPolicy: opts.magnetPolicy,
     maxSimSeconds: opts.maxSimSeconds,

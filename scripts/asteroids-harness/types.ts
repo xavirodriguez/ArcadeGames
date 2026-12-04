@@ -116,6 +116,7 @@ export type MagnetPolicy = "off" | "always-active" | "bot-decides";
 export interface RunConfig {
   seed: number;
   bot: BotPolicy;
+  botName: string;
   buyPolicy: BuyPolicy;
   magnetPolicy: MagnetPolicy;
   maxSimSeconds: number;

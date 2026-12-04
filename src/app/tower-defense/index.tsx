@@ -40,6 +40,7 @@ import {
   GameLayoutShell,
 } from "../../components/ui";
 import { TowerDefenseControls } from "@/components/TowerDefenseControls";
+import { TowerDefenseHud } from "../../games/tower-defense/presentation/TowerDefenseHud";
 
 type CanvasCoordinateEvent = {
   nativeEvent: {
@@ -440,8 +441,9 @@ function TowerDefensePlay({
     );
   }
 
-  const aliveEnemies =
-    game.getWorld().getResource<ThreatInfo>("ThreatInfo")?.alive ?? 0;
+  const threatInfo = game.getWorld().getResource<ThreatInfo>("ThreatInfo");
+  const aliveEnemies = threatInfo?.alive ?? 0;
+  const remainingInWave = threatInfo?.remainingInWave ?? aliveEnemies;
   const phaseText =
     gameState?.phase === "build"
       ? "CONSTRUCCIÓN"
@@ -459,41 +461,16 @@ function TowerDefensePlay({
         style={styles.container}
         topLeftSlot={<BackButton label={t.common.menu} />}
         centerHudSlot={
-          <View
-            style={[
-              styles.hudBoard,
-              (gameState?.lives ?? 0) <= 5 && styles.hudBoardCritical,
-              gameState?.phase === "victory" && styles.hudBoardVictory,
-              gameState?.phase === "game_over" && styles.hudBoardCritical,
-            ]}
-            accessibilityLabel="Estado de la partida"
-          >
-            <Text style={styles.hudTextGold}>🪙 {gameState?.gold ?? 0}</Text>
-            <Text
-              style={[
-                styles.hudTextLives,
-                (gameState?.lives ?? 0) <= 5 && styles.hudTextCritical,
-              ]}
-            >
-              ❤️ {gameState?.lives ?? 0}
-            </Text>
-            <Text style={styles.hudTextEnemies}>👾 {aliveEnemies}</Text>
-            <Text style={styles.hudTextWave}>
-              🌊 Wave {(gameState?.wave ?? 0) + 1}
-            </Text>
-            <Text
-              style={[
-                styles.hudTextPhase,
-                gameState?.phase === "wave" && styles.hudTextPhaseActive,
-                gameState?.phase === "intermission" &&
-                  styles.hudTextPhaseIntermission,
-                gameState?.phase === "victory" && styles.hudTextPhaseVictory,
-                gameState?.phase === "game_over" && styles.hudTextPhaseDanger,
-              ]}
-            >
-              {phaseText}
-            </Text>
-          </View>
+          <TowerDefenseHud
+            gold={gameState?.gold ?? 0}
+            lives={gameState?.lives ?? 0}
+            maxLives={20}
+            aliveEnemies={aliveEnemies}
+            remainingInWave={remainingInWave}
+            wave={gameState?.wave ?? 0}
+            phase={gameState?.phase}
+            intermissionRemaining={gameState?.intermissionRemaining}
+          />
         }
         canvasSlot={
           <View style={styles.canvasContainer} onLayout={handleContainerLayout}>

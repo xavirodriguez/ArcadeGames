@@ -4,6 +4,7 @@ import { World, GameLoop, CoreComponentRegistry } from "@tiny-aster/core";
 import { CanvasRenderer as EngineCanvasRenderer } from "@tiny-aster/renderer-canvas";
 import { useGameWheel } from "@/src/hooks/useGameWheel";
 import { subscribeRenderFrames } from "@/src/games/shared/rendering/subscribeRenderFrames";
+import { useFieldRect } from "@/components/ui/GameLayoutShell";
 
 interface CanvasRendererProps<TRegistry extends CoreComponentRegistry> {
   world: World<TRegistry> | (() => World<TRegistry>);
@@ -32,6 +33,9 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
   const onInitializeRef = useRef(onInitialize);
   onInitializeRef.current = onInitialize;
   const [dpr, setDpr] = useState(() => (typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1));
+
+  // Get fieldRect from GameLayoutShell (single source of truth for geometry)
+  const fieldRect = useFieldRect();
 
   // Scoped wheel event listener to handle scroll blocking and custom wheel mechanics
   useGameWheel(canvasRef, {
@@ -104,14 +108,30 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
     return null;
   }
 
-  // Get screen config to resize the outer view container dynamically if needed
-  const activeWorld = typeof world === "function" ? world() : world;
-  const screenConfig = activeWorld.getResource<{ width: number; height: number }>("ScreenConfig") || { width: 800, height: 600 };
-  const physicalWidth = Math.round(screenConfig.width * dpr);
-  const physicalHeight = Math.round(screenConfig.height * dpr);
+  // Sync ScreenConfig resource for backward compatibility with renderers that still read it
+  useEffect(() => {
+    const activeWorld = typeof world === "function" ? world() : world;
+    activeWorld.setResource("ScreenConfig", {
+      width: fieldRect.width,
+      height: fieldRect.height,
+      pixelRatio: dpr,
+    });
+  }, [world, fieldRect, dpr]);
+
+  const physicalWidth = Math.round(fieldRect.width * dpr);
+  const physicalHeight = Math.round(fieldRect.height * dpr);
+
+  // Position canvas at fieldRect position within the inset container
+  const containerStyle = {
+    position: "absolute" as const,
+    left: fieldRect.x,
+    top: fieldRect.y,
+    width: fieldRect.width,
+    height: fieldRect.height,
+  };
 
   return (
-    <View style={styles.container}>
+    <View style={containerStyle}>
       <canvas
         ref={canvasRef}
         width={physicalWidth}

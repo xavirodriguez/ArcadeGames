@@ -1,5 +1,7 @@
 import { FROGGER_BACKGROUND_ROWS } from "../rendering/FroggerVisualTokens";
 
+export type HudProfile = "compact" | "regular";
+
 /**
  * Screen-space reservations shared by the HUD, touch controls and canvas fit.
  * Keeping them in one module lets the renderer reserve the same area that the
@@ -17,6 +19,16 @@ export const FROGGER_CONTROLS_RESERVED_HEIGHT =
   FROGGER_LAYOUT_TOKENS.controlsBottom +
   FROGGER_LAYOUT_TOKENS.dpadButtonSize * 3 +
   FROGGER_LAYOUT_TOKENS.dpadRowGap * 2;
+
+/** HUD reserved bottom height per profile (used by shell for fieldRect computation) */
+export function getHudReservedBottom(profile: HudProfile): number {
+  return profile === "compact" ? 52 : 130;
+}
+
+/** Controls reserved height (same for both profiles) */
+export function getControlsReservedHeight(): number {
+  return FROGGER_CONTROLS_RESERVED_HEIGHT;
+}
 
 /** Axis-aligned rectangle in CSS pixels, as returned by `getBoundingClientRect()`. */
 export interface FroggerRect {

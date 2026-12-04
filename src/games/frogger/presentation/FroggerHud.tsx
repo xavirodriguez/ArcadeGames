@@ -1,11 +1,14 @@
 import React, { FC } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { View, Text, StyleSheet, Platform } from "react-native";
 import { FROGGER_VISUAL_TOKENS } from "../rendering/FroggerVisualTokens";
 import { FROGGER_LAYOUT_TOKENS } from "./FroggerLayout";
 import {
   formatFroggerScore,
   getFroggerTimeProgress,
 } from "./FroggerHudModel";
+import { HudLives, HudScore, HudProgress } from "@/components/ui/hud";
+import { useGameTheme, useHudProfile } from "@/hooks";
+
 export interface FroggerHudProps {
   score: number;
   lives: number;
@@ -17,8 +20,124 @@ export interface FroggerHudProps {
   timeLimit: number;
 }
 
-const MAX_VISIBLE_LIFE_SLOTS = 5;
+/** Maximum visible life icons before showing overflow count */
+const MAX_VISIBLE_LIFE_SLOTS = 3;
 
+/** Frog life icon component matching original design */
+const FrogLifeIcon: FC<{ active: boolean }> = ({ active }) => (
+  <View style={[styles.lifeIcon, !active && styles.lifeIconInactive]}>
+    <View style={styles.lifeBody} />
+    <View style={[styles.lifeEye, styles.lifeEyeLeft]} />
+    <View style={[styles.lifeEye, styles.lifeEyeRight]} />
+  </View>
+);
+
+/**
+ * Top-left slot: Lives display
+ * Compact: icon row with overflow
+ * Regular: icon row with label
+ */
+export const FroggerHudLives: FC<Pick<FroggerHudProps, "lives" | "lifeSlots">> = ({
+  lives,
+  lifeSlots,
+}) => {
+  const { tokens, accentColors } = useGameTheme();
+  const profile = useHudProfile();
+
+  return (
+    <HudLives
+      lives={lives}
+      maxLives={lifeSlots}
+      maxVisible={tokens.hud.maxVisibleIcons}
+      icon={<FrogLifeIcon active={true} />}
+      accessibilityLabel={`Vidas restantes: ${lives}`}
+    />
+  );
+};
+
+/**
+ * Center slot: Score and timer
+ * Compact: single row (score | timer bar)
+ * Regular: stacked (score, level/pads, timer bar)
+ */
+export const FroggerHudCenter: FC<Pick<FroggerHudProps, "score" | "level" | "occupiedLilyPads" | "totalLilyPads" | "timeRemaining" | "timeLimit">> = ({
+  score,
+  level,
+  occupiedLilyPads,
+  totalLilyPads,
+  timeRemaining,
+  timeLimit,
+}) => {
+  const { tokens, accentColors } = useGameTheme();
+  const profile = useHudProfile();
+
+  const progress = getFroggerTimeProgress(timeRemaining, timeLimit);
+  const seconds = Math.max(0, Math.ceil(Number.isFinite(timeRemaining) ? timeRemaining : 0));
+  const timerColor = progress <= 0.25
+    ? FROGGER_VISUAL_TOKENS.crocodile.eyes
+    : FROGGER_VISUAL_TOKENS.surfaces.riverShallow;
+
+  if (profile === "compact") {
+    return (
+      <View style={[styles.compactCenterRow, { gap: tokens.hud.spacing[profile] }]}>
+        <HudScore score={score} format={formatFroggerScore} />
+        <HudProgress
+          value={progress * 100}
+          max={100}
+          variant="linear"
+          color={timerColor}
+          label={`${seconds}s`}
+          width={80}
+          criticalThreshold={0.25}
+        />
+      </View>
+    );
+  }
+
+  return (
+    <View style={[styles.regularCenterColumn, { gap: 4 }]}>
+      <HudScore score={score} format={formatFroggerScore} showHighScore={false} />
+      <View style={styles.levelRow}>
+        <Text style={styles.levelLabel}>NIVEL {level} · ATARDECER</Text>
+        <Text style={styles.padsLabel}>METAS {occupiedLilyPads}/{totalLilyPads}</Text>
+      </View>
+      <HudProgress
+        value={progress * 100}
+        max={100}
+        variant="linear"
+        color={timerColor}
+        label={`TIEMPO ${seconds}s`}
+        criticalThreshold={0.25}
+      />
+    </View>
+  );
+};
+
+/**
+ * Top-right slot: Pause button (placeholder for now)
+ * Will be replaced with HudIconButton in Phase 4
+ */
+export const FroggerHudPause: FC<{ onPress?: () => void }> = ({ onPress }) => {
+  const { tokens } = useGameTheme();
+  return (
+    <View
+      style={[
+        styles.pauseButton,
+        { width: tokens.hud.interaction.minimumHitTarget, height: tokens.hud.interaction.minimumHitTarget },
+      ]}
+      accessibilityRole="button"
+      accessibilityLabel="Pausa"
+      onTouchStart={onPress}
+    >
+      <Text style={styles.pauseText}>⏸</Text>
+    </View>
+  );
+};
+
+/**
+ * Combined HUD for backward compatibility (uses hudSlot)
+ * @deprecated Use slot components (FroggerHudLives, FroggerHudCenter, FroggerHudPause) with GameLayoutShell
+ */
 export const FroggerHud: FC<FroggerHudProps> = ({
   score,
   lives,
@@ -29,87 +148,105 @@ export const FroggerHud: FC<FroggerHudProps> = ({
   timeRemaining,
   timeLimit,
 }) => {
-  const visibleLifeSlots = Math.max(
-    1,
-    Math.min(MAX_VISIBLE_LIFE_SLOTS, Math.max(lifeSlots, Math.min(lives, MAX_VISIBLE_LIFE_SLOTS)))
-  );
+  const { tokens } = useGameTheme();
+  const profile = useHudProfile();
+
   const progress = getFroggerTimeProgress(timeRemaining, timeLimit);
   const seconds = Math.max(0, Math.ceil(Number.isFinite(timeRemaining) ? timeRemaining : 0));
   const timerColor = progress <= 0.25
     ? FROGGER_VISUAL_TOKENS.crocodile.eyes
     : FROGGER_VISUAL_TOKENS.surfaces.riverShallow;
 
-  return (
-    <View style={styles.overlay} pointerEvents="none" testID="frogger-hud">
-      <View style={styles.panel}>
-        <View style={styles.topRow}>
-          <View style={styles.scoreGroup}>
-            <Text style={styles.eyebrow}>PUNTOS</Text>
-            <Text style={styles.score} numberOfLines={1} adjustsFontSizeToFit>
-              {formatFroggerScore(score)}
-            </Text>
-          </View>
-
-          <View
-            style={styles.livesGroup}
-            accessible
-            accessibilityRole="text"
-            accessibilityLabel={`Vidas restantes: ${lives}`}
-          >
-            <Text style={styles.eyebrow}>VIDAS</Text>
-            <View style={styles.lifeIcons}>
-              {Array.from({ length: visibleLifeSlots }, (_, index) => (
-                <FrogLifeIcon key={index} active={index < lives} />
-              ))}
-              {lives > MAX_VISIBLE_LIFE_SLOTS && (
-                <Text style={styles.extraLives}>×{lives}</Text>
-              )}
-            </View>
-          </View>
-        </View>
-
-        <View style={styles.levelRow}>
-          <Text style={styles.levelLabel} numberOfLines={1}>
-            NIVEL {level} · ATARDECER
-          </Text>
-          <Text style={styles.padsLabel} numberOfLines={1}>
-            METAS {occupiedLilyPads}/{totalLilyPads}
-          </Text>
-        </View>
-
-        <View style={styles.timerRow}>
-          <Text style={styles.timerLabel}>TIEMPO {seconds}s</Text>
-          <View
-            style={styles.timerTrack}
-            accessibilityRole="progressbar"
-            accessibilityLabel="Tiempo disponible"
-            accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}
-          >
-            <View
-              style={[
-                styles.timerFill,
-                { width: `${Math.round(progress * 100)}%`, backgroundColor: timerColor },
-              ]}
+  if (profile === "compact") {
+    return (
+      <View style={styles.compactOverlay} pointerEvents="none" testID="frogger-hud">
+        <View style={styles.compactPanel}>
+          <View style={styles.compactTopRow}>
+            <FroggerHudLives lives={lives} lifeSlots={lifeSlots} />
+            <FroggerHudCenter
+              score={score}
+              level={level}
+              occupiedLilyPads={occupiedLilyPads}
+              totalLilyPads={totalLilyPads}
+              timeRemaining={timeRemaining}
+              timeLimit={timeLimit}
             />
           </View>
         </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.regularOverlay} pointerEvents="none" testID="frogger-hud">
+      <View style={styles.panel}>
+        <View style={styles.topRow}>
+          <View style={styles.scoreGroup}>
+            <HudScore score={score} format={formatFroggerScore} showHighScore={false} />
+          </View>
+          <FroggerHudLives lives={lives} lifeSlots={lifeSlots} />
+        </View>
+        <View style={styles.levelRow}>
+          <Text style={styles.levelLabel}>NIVEL {level} · ATARDECER</Text>
+          <Text style={styles.padsLabel}>METAS {occupiedLilyPads}/{totalLilyPads}</Text>
+        </View>
+        <HudProgress
+          value={progress * 100}
+          max={100}
+          variant="linear"
+          color={timerColor}
+          label={`TIEMPO ${seconds}s`}
+          criticalThreshold={0.25}
+        />
       </View>
     </View>
   );
 };
 
-const FrogLifeIcon: FC<{ active: boolean }> = ({ active }) => (
-  <View style={[styles.lifeIcon, !active && styles.lifeIconInactive]}>
-    <View style={styles.lifeBody} />
-    <View style={[styles.lifeEye, styles.lifeEyeLeft]} />
-    <View style={[styles.lifeEye, styles.lifeEyeRight]} />
-  </View>
-);
-
 const styles = StyleSheet.create({
-  overlay: {
+  // Compact profile (single row)
+  compactOverlay: {
     position: "absolute",
-    top: FROGGER_LAYOUT_TOKENS.hudTop,
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 20,
+    alignItems: "center",
+  },
+  compactPanel: {
+    width: "100%",
+    maxWidth: 380,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    backgroundColor: FROGGER_VISUAL_TOKENS.surfaces.hud,
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: "rgba(233, 185, 73, 0.38)",
+    ...(Platform.OS === "web"
+      ? { boxShadow: "0px 3px 5px rgba(35, 35, 56, 0.154)" }
+      : {
+          shadowColor: FROGGER_VISUAL_TOKENS.shadows.color,
+          shadowOffset: { width: 0, height: 3 },
+          shadowOpacity: 0.55,
+          shadowRadius: 5,
+          elevation: 4,
+        }),
+  },
+  compactTopRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    minHeight: 30,
+  },
+  compactCenterRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  // Regular profile (multi-row)
+  regularOverlay: {
+    position: "absolute",
+    top: 0,
     left: 10,
     right: 10,
     zIndex: 20,
@@ -144,34 +281,33 @@ const styles = StyleSheet.create({
   scoreGroup: {
     flexShrink: 1,
   },
-  eyebrow: {
-    color: FROGGER_VISUAL_TOKENS.ui.eyebrow,
-    fontSize: 8,
-    lineHeight: 10,
-    fontWeight: "700",
-    letterSpacing: 1.2,
+  regularCenterColumn: {
+    alignItems: "center",
   },
-  score: {
-    color: FROGGER_VISUAL_TOKENS.frog.body,
-    fontFamily: "monospace",
-    fontSize: 19,
-    lineHeight: 22,
+  levelRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 8,
+    minHeight: 14,
+  },
+  levelLabel: {
+    color: FROGGER_VISUAL_TOKENS.surfaces.bankHighlight,
+    fontSize: 10,
+    lineHeight: 13,
     fontWeight: "800",
-    letterSpacing: 0.6,
-    fontVariant: ["tabular-nums"],
+    letterSpacing: 0.45,
+    flexShrink: 1,
   },
-  livesGroup: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    marginLeft: 8,
+  padsLabel: {
+    color: FROGGER_VISUAL_TOKENS.ui.label,
+    fontSize: 9,
+    lineHeight: 12,
+    fontWeight: "700",
+    letterSpacing: 0.25,
   },
-  lifeIcons: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-    minHeight: 18,
-  },
+
+  // Life icon styles (matching original)
   lifeIcon: {
     position: "relative",
     width: 17,
@@ -205,57 +341,15 @@ const styles = StyleSheet.create({
   lifeEyeRight: {
     right: 3,
   },
-  extraLives: {
-    color: FROGGER_VISUAL_TOKENS.frog.body,
-    fontSize: 10,
-    fontWeight: "700",
-    marginLeft: 2,
-  },
-  levelRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+
+  // Pause button
+  pauseButton: {
+    justifyContent: "center",
     alignItems: "center",
-    gap: 8,
-    minHeight: 14,
+    backgroundColor: "rgba(0,0,0,0.3)",
+    borderRadius: 8,
   },
-  levelLabel: {
-    color: FROGGER_VISUAL_TOKENS.surfaces.bankHighlight,
-    fontSize: 10,
-    lineHeight: 13,
-    fontWeight: "800",
-    letterSpacing: 0.45,
-    flexShrink: 1,
-  },
-  padsLabel: {
-    color: FROGGER_VISUAL_TOKENS.ui.label,
-    fontSize: 9,
-    lineHeight: 12,
-    fontWeight: "700",
-    letterSpacing: 0.25,
-  },
-  timerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    minHeight: 9,
-  },
-  timerLabel: {
-    width: 61,
-    color: FROGGER_VISUAL_TOKENS.ui.label,
-    fontSize: 8,
-    lineHeight: 10,
-    fontWeight: "700",
-    letterSpacing: 0.25,
-  },
-  timerTrack: {
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: "rgba(242, 238, 227, 0.14)",
-    overflow: "hidden",
-    flex: 1,
-  },
-  timerFill: {
-    height: "100%",
-    borderRadius: 2,
+  pauseText: {
+    fontSize: 16,
   },
 });

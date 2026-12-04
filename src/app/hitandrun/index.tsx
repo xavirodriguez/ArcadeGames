@@ -23,7 +23,9 @@ import {
   PlayerNameInput,
   HighScoreText,
   NeonButton,
+  GameLayoutShell,
 } from "../../components/ui";
+import { HitRunHud, extractHitRunHudData } from "../../games/hitandrun/presentation/HitRunHud";
 import { DEATH_FLOW_RESOURCE } from "../../games/hitandrun/systems/HitRunDeathFlowSystem";
 import type { HitRunDeathFlowState } from "../../games/hitandrun/systems/HitRunDeathFlowSystem";
 import {
@@ -552,173 +554,176 @@ function HitAndRunContent() {
     );
   }
 
+  const hudData = extractHitRunHudData(game.getWorld());
+
   return (
     <GameThemeProvider presentationTokens={game.getPresentationSession()?.tokens ?? null}>
       <SafeAreaProvider>
-      <View style={sharedScreenStyles.container}>
-        <RadialBackground />
-        <BackButton label={t.common.menu} />
-        <View style={styles.hudContainer}>
-          <View style={styles.hudItem}>
-            <Text style={styles.hudLabel}>{t.echorunner.attempts}</Text>
-            <Text style={styles.hudValue}>{gameState.attempts.toString().padStart(2, "0")}</Text>
-          </View>
-          <View style={styles.hudItem}>
-            <Text style={styles.hudLabel}>HP</Text>
-            <Text style={[styles.hudValue, styles.pinkGlow]}>
-              {gameState.health ?? 3}/{gameState.maxHealth ?? 3}
-            </Text>
-          </View>
-          <View style={styles.hudItem}>
-            <Text style={styles.hudLabel}>{t.echorunner.fragments}</Text>
-            <Text style={[styles.hudValue, styles.violetGlow]}>◆ {gameState.fragments}</Text>
-          </View>
-          <View style={styles.hudItem}>
-            <Text style={styles.hudLabel}>{t.echorunner.chrono}</Text>
-            <Text style={styles.hudValue}>{formatTime(gameState.elapsedTime)}</Text>
-          </View>
-        </View>
-
-        <CanvasRenderer
-          world={() => game.getWorld()}
-          gameLoop={game.getGameLoop()}
-          onInitialize={(renderer) => game.initializeRenderer(renderer)}
+        <GameLayoutShell
+          style={sharedScreenStyles.container}
+          backgroundSlot={<RadialBackground />}
+          topLeftSlot={
+            <BackButton label={t.common.menu} />
+          }
+          centerHudSlot={
+            <HitRunHud
+              world={game.getWorld()}
+              score={hudData.score}
+              health={hudData.health}
+              combo={hudData.combo}
+              wave={hudData.wave}
+              weapon={hudData.weapon}
+            />
+          }
+          topRightSlot={
+            <View style={styles.topRightHud}>
+              <Text style={styles.hudLabel}>{t.echorunner.attempts}</Text>
+              <Text style={styles.hudValue}>{gameState.attempts.toString().padStart(2, "0")}</Text>
+              <Text style={styles.hudLabel}>{t.echorunner.fragments}</Text>
+              <Text style={[styles.hudValue, styles.violetGlow]}>◆ {gameState.fragments}</Text>
+              <Text style={styles.hudLabel}>{t.echorunner.chrono}</Text>
+              <Text style={styles.hudValue}>{formatTime(gameState.elapsedTime)}</Text>
+            </View>
+          }
+          canvasSlot={
+            <CanvasRenderer
+              world={game.getWorld()}
+              gameLoop={game.getGameLoop()}
+              onInitialize={(renderer) => game.initializeRenderer(renderer)}
+            />
+          }
+          controlsSlot={isTouchDevice && (
+            <View style={styles.touchControlsContainer} pointerEvents="box-none">
+              <View style={styles.leftZone} pointerEvents="box-none">
+                <TouchVirtualJoystick
+                  floating={true}
+                  onMove={(x, y) => {
+                    pushTouch({
+                      moveLeft: x < -0.2,
+                      moveRight: x > 0.2,
+                      moveUp: y < -0.2,
+                      moveDown: y > 0.2,
+                      aimUp: y < -0.2,
+                      aimDown: y > 0.2,
+                      axisX: x,
+                      axisY: y,
+                    });
+                  }}
+                  onRelease={() => {
+                    pushTouch({
+                      moveLeft: false,
+                      moveRight: false,
+                      moveUp: false,
+                      moveDown: false,
+                      aimUp: false,
+                      aimDown: false,
+                      axisX: 0,
+                      axisY: 0,
+                    });
+                  }}
+                  accessibilityLabel="Movement Joystick"
+                />
+              </View>
+              <View style={styles.actions} pointerEvents="box-none">
+                <TouchActionButton
+                  label="MELEE"
+                  size={56}
+                  color="rgba(30, 41, 59, 0.7)"
+                  borderColor={colors.pink}
+                  pressedColor="rgba(30, 41, 59, 0.9)"
+                  pressedBorderColor={colors.white}
+                  haptic="medium"
+                  onPressIn={() => handleTouchPulse()}
+                  onPressOut={() => {}}
+                  accessibilityLabel="Melee"
+                  style={{ marginHorizontal: spacing.xs }}
+                />
+                <TouchActionButton
+                  label="SPCL"
+                  size={48}
+                  color="rgba(30, 41, 59, 0.7)"
+                  borderColor={colors.violet}
+                  pressedColor="rgba(30, 41, 59, 0.9)"
+                  pressedBorderColor={colors.white}
+                  haptic="heavy"
+                  onPressIn={() => handleTouchSpecial()}
+                  onPressOut={() => {}}
+                  accessibilityLabel="Special"
+                  style={{ marginHorizontal: spacing.xs }}
+                />
+                <TouchActionButton
+                  label="FIRE"
+                  size={60}
+                  color="rgba(30, 41, 59, 0.7)"
+                  borderColor={colors.gold}
+                  pressedColor="rgba(30, 41, 59, 0.9)"
+                  pressedBorderColor={colors.white}
+                  haptic="light"
+                  onPressIn={() => handleTouchFire(true)}
+                  onPressOut={() => handleTouchFire(false)}
+                  accessibilityLabel="Hold to fire"
+                  style={{ marginHorizontal: spacing.xs }}
+                />
+                <TouchActionButton
+                  label="GUARD"
+                  size={48}
+                  color="rgba(30, 41, 59, 0.7)"
+                  borderColor={colors.cyan}
+                  pressedColor="rgba(30, 41, 59, 0.9)"
+                  pressedBorderColor={colors.white}
+                  haptic="light"
+                  onPressIn={() => handleTouchGuard(true)}
+                  onPressOut={() => handleTouchGuard(false)}
+                  accessibilityLabel="Hold to guard"
+                  style={{ marginHorizontal: spacing.xs }}
+                />
+                <TouchActionButton
+                  label="JUMP"
+                  size={60}
+                  color="rgba(30, 41, 59, 0.7)"
+                  borderColor={colors.cyan}
+                  pressedColor="rgba(30, 41, 59, 0.9)"
+                  pressedBorderColor={colors.white}
+                  haptic="medium"
+                  onPressIn={() => handleTouchJump(true)}
+                  onPressOut={() => handleTouchJump(false)}
+                  accessibilityLabel="Jump"
+                  style={{ marginHorizontal: spacing.xs }}
+                />
+              </View>
+            </View>
+          )}
+          overlaySlot={gameState.isGameOver && (
+            <View style={styles.gameOverOverlay}>
+              <Text style={styles.gameOverTitle}>RUN COMPLETE</Text>
+              <Text style={styles.gameOverSubtitle}>Core secured</Text>
+              <Text style={styles.gameOverStat}>Score: {gameState.score}</Text>
+              <Text style={styles.gameOverStat}>{t.echorunner.deaths}: {gameState.deaths}</Text>
+              <Text style={styles.gameOverStat}>{t.echorunner.elapsed_time}: {formatTime(gameState.elapsedTime)}</Text>
+              <TouchableOpacity
+                style={styles.menuButton}
+                onPress={() => {
+                  hapticSelection();
+                  restartWithSeed?.();
+                }}
+                accessibilityRole="button"
+              >
+                <Text style={styles.menuButtonText}>AGAIN</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.menuButton, { marginTop: spacing.md, borderColor: colors.cyan }]}
+                onPress={() => {
+                  hapticSelection();
+                  router.replace("/");
+                }}
+                accessibilityRole="button"
+              >
+                <Text style={[styles.menuButtonText, { color: colors.cyan }]}>{t.common.menu}</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+          debugSlot={<DebugOverlay game={game} />}
         />
-
-        {isTouchDevice && (
-          <View style={styles.touchControlsContainer} pointerEvents="box-none">
-            <View style={styles.leftZone} pointerEvents="box-none">
-              <TouchVirtualJoystick
-                floating={true}
-                onMove={(x, y) => {
-                  pushTouch({
-                    moveLeft: x < -0.2,
-                    moveRight: x > 0.2,
-                    moveUp: y < -0.2,
-                    moveDown: y > 0.2,
-                    aimUp: y < -0.2,
-                    aimDown: y > 0.2,
-                    axisX: x,
-                    axisY: y,
-                  });
-                }}
-                onRelease={() => {
-                  pushTouch({
-                    moveLeft: false,
-                    moveRight: false,
-                    moveUp: false,
-                    moveDown: false,
-                    aimUp: false,
-                    aimDown: false,
-                    axisX: 0,
-                    axisY: 0,
-                  });
-                }}
-                accessibilityLabel="Movement Joystick"
-              />
-            </View>
-            <View style={styles.actions} pointerEvents="box-none">
-              <TouchActionButton
-                label="MELEE"
-                size={56}
-                color="rgba(30, 41, 59, 0.7)"
-                borderColor={colors.pink}
-                pressedColor="rgba(30, 41, 59, 0.9)"
-                pressedBorderColor={colors.white}
-                haptic="medium"
-                onPressIn={() => handleTouchPulse()}
-                onPressOut={() => {}}
-                accessibilityLabel="Melee"
-                style={{ marginHorizontal: spacing.xs }}
-              />
-              <TouchActionButton
-                label="SPCL"
-                size={48}
-                color="rgba(30, 41, 59, 0.7)"
-                borderColor={colors.violet}
-                pressedColor="rgba(30, 41, 59, 0.9)"
-                pressedBorderColor={colors.white}
-                haptic="heavy"
-                onPressIn={() => handleTouchSpecial()}
-                onPressOut={() => {}}
-                accessibilityLabel="Special"
-                style={{ marginHorizontal: spacing.xs }}
-              />
-              <TouchActionButton
-                label="FIRE"
-                size={60}
-                color="rgba(30, 41, 59, 0.7)"
-                borderColor={colors.gold}
-                pressedColor="rgba(30, 41, 59, 0.9)"
-                pressedBorderColor={colors.white}
-                haptic="light"
-                onPressIn={() => handleTouchFire(true)}
-                onPressOut={() => handleTouchFire(false)}
-                accessibilityLabel="Hold to fire"
-                style={{ marginHorizontal: spacing.xs }}
-              />
-              <TouchActionButton
-                label="GUARD"
-                size={48}
-                color="rgba(30, 41, 59, 0.7)"
-                borderColor={colors.cyan}
-                pressedColor="rgba(30, 41, 59, 0.9)"
-                pressedBorderColor={colors.white}
-                haptic="light"
-                onPressIn={() => handleTouchGuard(true)}
-                onPressOut={() => handleTouchGuard(false)}
-                accessibilityLabel="Hold to guard"
-                style={{ marginHorizontal: spacing.xs }}
-              />
-              <TouchActionButton
-                label="JUMP"
-                size={60}
-                color="rgba(30, 41, 59, 0.7)"
-                borderColor={colors.cyan}
-                pressedColor="rgba(30, 41, 59, 0.9)"
-                pressedBorderColor={colors.white}
-                haptic="medium"
-                onPressIn={() => handleTouchJump(true)}
-                onPressOut={() => handleTouchJump(false)}
-                accessibilityLabel="Jump"
-                style={{ marginHorizontal: spacing.xs }}
-              />
-            </View>
-          </View>
-        )}
-
-        {gameState.isGameOver && (
-          <View style={styles.gameOverOverlay}>
-            <Text style={styles.gameOverTitle}>RUN COMPLETE</Text>
-            <Text style={styles.gameOverSubtitle}>Core secured</Text>
-            <Text style={styles.gameOverStat}>Score: {gameState.score}</Text>
-            <Text style={styles.gameOverStat}>{t.echorunner.deaths}: {gameState.deaths}</Text>
-            <Text style={styles.gameOverStat}>{t.echorunner.elapsed_time}: {formatTime(gameState.elapsedTime)}</Text>
-            <TouchableOpacity
-              style={styles.menuButton}
-              onPress={() => {
-                hapticSelection();
-                restartWithSeed?.();
-              }}
-              accessibilityRole="button"
-            >
-              <Text style={styles.menuButtonText}>AGAIN</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.menuButton, { marginTop: spacing.md, borderColor: colors.cyan }]}
-              onPress={() => {
-                hapticSelection();
-                router.replace("/");
-              }}
-              accessibilityRole="button"
-            >
-              <Text style={[styles.menuButtonText, { color: colors.cyan }]}>{t.common.menu}</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
-        <DebugOverlay game={game} />
-      </View>
       </SafeAreaProvider>
     </GameThemeProvider>
   );
@@ -783,6 +788,13 @@ const styles = StyleSheet.create({
   },
   leftZone: { width: 140, height: 140 },
   actions: { flexDirection: "row", alignItems: "flex-end" },
+  topRightHud: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+  },
   gameOverOverlay: {
     ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(10, 10, 20, 0.95)",

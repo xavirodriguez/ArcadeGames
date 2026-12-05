@@ -13,3 +13,5 @@
 
 # No exceptions: documentation and operational instruction files are also excluded
 # so that Devin/DeepWiki knowledge is derived solely from source code.
+# Exclude Devin/DeepWiki configuration and notes (text) from the code index.
+.devin/

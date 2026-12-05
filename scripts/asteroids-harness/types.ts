@@ -225,4 +225,9 @@ export interface SummaryMetrics {
   maxComboMultiplier: { p10: number; p50: number; p90: number };
   timeBetweenWavesSec: { count: number; p10: number; p50: number; p90: number };
   survivalAfterFirstPurchaseSec: { count: number; p10: number; p50: number; p90: number };
+  shotsFired: { p10: number; p50: number; p90: number };
+  shotsHit: { p10: number; p50: number; p90: number };
+  hitRate: { p10: number; p50: number; p90: number };
+  killsBySize: { large: number; medium: number; small: number };
+  shipDistanceTraveled: { p10: number; p50: number; p90: number };
 }

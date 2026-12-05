@@ -1,4 +1,4 @@
-import { World, ComponentRegistry, CoreComponentRegistry, RenderComponent, RandomService, Theme, THEME_RESOURCE_KEY } from "@tiny-aster/core";
+import { World, ComponentRegistry, CoreComponentRegistry, RenderComponent, SeededRandom, Theme, THEME_RESOURCE_KEY } from "@tiny-aster/core";
 import type { SkColor, SkPath, SkShader } from "@shopify/react-native-skia";
 import { Skia } from "./SkiaContext";
 import { computeAsteroidSilhouette } from "./ProceduralShapeUtils";
@@ -419,7 +419,7 @@ export function advanceTwinkle(
   return base + amplitude * Math.sin(obj.twinklePhase);
 }
 
-export function pickColor(rng: RandomService, colors: string[]): { color: string; skColor: SkColor | null } {
+export function pickColor(rng: SeededRandom, colors: string[]): { color: string; skColor: SkColor | null } {
   const color = colors[rng.nextInt(0, colors.length)];
   return { color, skColor: Skia ? Skia.Color(color) : null };
 }

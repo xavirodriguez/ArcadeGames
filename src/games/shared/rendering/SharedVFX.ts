@@ -1,4 +1,4 @@
-import { World, EffectDrawer, ShapeDrawer, ComponentRegistry, CoreComponentRegistry, RenderComponent, Renderer, RendererUtils, RenderContext, EventRegistry, BlueprintRegistryMap, Entity, RandomService, Juice } from "@tiny-aster/core";
+import { World, EffectDrawer, ShapeDrawer, ComponentRegistry, CoreComponentRegistry, RenderComponent, Renderer, RendererUtils, RenderContext, EventRegistry, BlueprintRegistryMap, Entity, SeededRandom, Juice } from "@tiny-aster/core";
 import { Skia } from "./SkiaContext";
 import { COSMIC_ARCADE_PALETTE } from "./CosmicPalette";
 import { getGlowStyle, renderCanvasGlow, renderSkiaGlow } from "./GlowSystem";
@@ -163,7 +163,7 @@ function prepareEffectRender(
   return { render, progress, alpha };
 }
 
-function updateSpeedLine(line: SpeedLine, maxRadius: number, rng: RandomService): void {
+function updateSpeedLine(line: SpeedLine, maxRadius: number, rng: SeededRandom): void {
   line.radius += line.speed;
   if (line.radius > maxRadius) {
     line.radius = 0;
@@ -205,7 +205,7 @@ function initializeLines(world: World<CoreComponentRegistry>, state: VFXWorldSta
   state.warpLinesInitialized = true;
 }
 
-function initializeMatrixColumns(width: number, height: number, rng: RandomService): MatrixColumn[] {
+function initializeMatrixColumns(width: number, height: number, rng: SeededRandom): MatrixColumn[] {
   const cols: MatrixColumn[] = [];
   const colWidth = 14;
   const count = Math.floor(width / colWidth);
@@ -243,7 +243,7 @@ function forEachMatrixChar(
   }
 }
 
-function updateAccretionParticle(p: AccretionParticle, baseSize: number, rng: RandomService): void {
+function updateAccretionParticle(p: AccretionParticle, baseSize: number, rng: SeededRandom): void {
   p.angle += p.speed;
   p.radius -= 0.2;
   if (p.radius < 5) {
@@ -632,7 +632,7 @@ export const SkiaEnergyShieldBubbleEffect: ShapeDrawer<RenderContext, CoreCompon
 // 4. DebrisShockwaveEffect (Canvas & Skia)
 // -------------------------------------------------------------
 function drawShockwaveSparks(
-  rng: RandomService,
+  rng: SeededRandom,
   currentRadius: number,
   color: string,
   drawSpark: (sparkX: number, sparkY: number, sparkSize: number) => void

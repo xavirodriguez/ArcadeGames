@@ -76,6 +76,9 @@ export function buildSnapshotMetadata<TComponents extends ComponentRegistry>(
     seed: world.gameplayRandom.getSeed(),
     rngState: world.gameplayRandom.getSeed(),
     renderRngState: world.renderRandom.getSeed(),
+    rngVersion: 1,
+    gameplayRngState: Array.from(world.gameplayRandom.getState()),
+    renderRngStateV2: Array.from(world.renderRandom.getState()),
     tick: world.tick,
     ...captureSnapshotResources(internal)
   };

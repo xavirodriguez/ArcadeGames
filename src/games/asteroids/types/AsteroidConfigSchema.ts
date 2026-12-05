@@ -37,8 +37,8 @@ export const AsteroidConfigSchema = BaseConfigSchema.extend({
   ASTEROID_SCORE_MEDIUM: z.number().default(50),
   ASTEROID_SCORE_SMALL: z.number().default(100),
   ASTEROID_TIERS: z.array(AsteroidTierSchema).default([
-    { size: "large", radius: 40, score: 20, splitsInto: "medium", splitCount: 1, speedRange: [-50, 50] },
-    { size: "medium", radius: 20, score: 50, splitsInto: "small", splitCount: 1, speedRange: [-50, 50] },
+    { size: "large", radius: 40, score: 20, splitsInto: "medium", splitCount: 2, speedRange: [-50, 50] },
+    { size: "medium", radius: 20, score: 50, splitsInto: "small", splitCount: 2, speedRange: [-50, 50] },
     { size: "small", radius: 10, score: 100, splitsInto: null, splitCount: 0, speedRange: [-50, 50] }
   ]),
   UFO_SCORE_LARGE: z.number().default(200),

@@ -109,8 +109,8 @@ grant permanent mutators. Pure loop: **Move → Shoot → Salvage → Upgrade �
 #### Properties
 | Size | Score | Fragments | Fragment impulse | Spawn |
 |------|-------|-----------|------------------|-------|
-| **Large** | 20 | 1× Medium | 80 px/s | Wave spawn |
-| **Medium** | 50 | 1× Small | 80 px/s | From large |
+| **Large** | 20 | 2× Medium | 80 px/s | Wave spawn |
+| **Medium** | 50 | 2× Small | 80 px/s | From large |
 | **Small** | 100 | — | — | From medium |
 
 #### Behavior

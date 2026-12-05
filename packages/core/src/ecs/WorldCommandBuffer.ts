@@ -191,10 +191,7 @@ export class WorldCommandBuffer<
    */
   public removeEntity(entity: number): void {
     this.commands.push({
-      execute: (world) => {
-        if (typeof world.isAlive === "function" && !world.isAlive(entity)) return;
-        world.removeEntity(entity);
-      }
+      execute: (world) => world.removeEntity(entity)
     });
   }
 

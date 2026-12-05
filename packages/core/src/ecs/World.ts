@@ -823,6 +823,11 @@ export class World<
     });
   }
 
+  /** Returns true if the entity was already reclaimed this tick. */
+  public isReclaimedThisTick(entity: Entity): boolean {
+    return this.reclaimedThisTick.has(entity);
+  }
+
   /** Flushes deferred structural commands from WorldCommandBuffer onto the world. */
   public flush(): void {
     const random = this.gameplayRandom;
@@ -967,6 +972,10 @@ export class World<
    * @param state - Snapshot origen del cual se obtendrán los datos.
    */
   public restore(state: WorldSnapshot): void {
+    // A restore represents a jump to a previous instant: any per-tick reclaim
+    // bookkeeping from the current (discarded) tick must not leak into the
+    // restored timeline.
+    this.reclaimedThisTick.clear();
     if (state.isSoA) {
       SnapshotRestoreSoA.restore(this, state);
       return;

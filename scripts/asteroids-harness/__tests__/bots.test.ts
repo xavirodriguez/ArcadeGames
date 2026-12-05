@@ -1,9 +1,46 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createBot } from "../bots";
+import { AsteroidConfigSchema } from "../../../src/games/asteroids/types/AsteroidConfigSchema";
 import type { Observation } from "../types";
 
 function makeObs(overrides: Partial<Observation> = {}): Observation {
+  const config = AsteroidConfigSchema.parse({
+    worldWidth: 800,
+    worldHeight: 600,
+    SHIP_THRUST: 150,
+    SHIP_ROTATION_SPEED: Math.PI,
+    SHIP_FRICTION: 0.99,
+    FRICTION: 0.99,
+    SHIP_SHOOT_COOLDOWN: 0.25,
+    BULLET_SPEED: 300,
+    BULLET_TTL: 2,
+    ASTEROID_SCORE_LARGE: 20,
+    ASTEROID_SCORE_MEDIUM: 50,
+    ASTEROID_SCORE_SMALL: 100,
+    UFO_SCORE_LARGE: 200,
+    UFO_SCORE_SMALL: 1000,
+    HYPERSPACE_COOLDOWN: 5,
+    HYPERSPACE_PREP_TIME: 0.5,
+    INITIAL_ASTEROID_COUNT: 5,
+    MAX_ASTEROIDS: 50,
+    COMBO_TIMEOUT: 2000,
+    MAX_MULTIPLIER: 10,
+    TRAIL_MAX_LENGTH: 10,
+    USE_SPRITES: true,
+    VISUAL_MOD: "classic",
+    SHIP_DEATH_PARTICLE_COUNT: 24,
+    FRAGMENT_IMPULSE_SPEED: 80,
+    RESOURCE_LIFETIME_TICKS: 600,
+    MAGNETIC_BASE_RADIUS: 120,
+    MAGNETIC_BASE_FORCE: 180,
+    ASTEROID_TIERS: [
+      { size: "large", radius: 40, score: 20, splitsInto: "medium", splitCount: 2, speedRange: [-50, 50] },
+      { size: "medium", radius: 20, score: 50, splitsInto: "small", splitCount: 2, speedRange: [-50, 50] },
+      { size: "small", radius: 10, score: 100, splitsInto: null, splitCount: 0, speedRange: [-50, 50] },
+    ],
+  });
+
   return {
     tick: 0,
     simTimeSec: 0,
@@ -14,41 +51,7 @@ function makeObs(overrides: Partial<Observation> = {}): Observation {
     drops: [],
     inventory: undefined,
     activeMission: undefined,
-    config: {
-      worldWidth: 800,
-      worldHeight: 600,
-      SHIP_THRUST: 150,
-      SHIP_ROTATION_SPEED: Math.PI,
-      SHIP_FRICTION: 0.99,
-      FRICTION: 0.99,
-      SHIP_SHOOT_COOLDOWN: 0.25,
-      BULLET_SPEED: 300,
-      BULLET_TTL: 2,
-      ASTEROID_SCORE_LARGE: 20,
-      ASTEROID_SCORE_MEDIUM: 50,
-      ASTEROID_SCORE_SMALL: 100,
-      UFO_SCORE_LARGE: 200,
-      UFO_SCORE_SMALL: 1000,
-      HYPERSPACE_COOLDOWN: 5,
-      HYPERSPACE_PREP_TIME: 0.5,
-      INITIAL_ASTEROID_COUNT: 5,
-      MAX_ASTEROIDS: 50,
-      COMBO_TIMEOUT: 2000,
-      MAX_MULTIPLIER: 10,
-      TRAIL_MAX_LENGTH: 10,
-      USE_SPRITES: true,
-      VISUAL_MOD: "classic",
-      SHIP_DEATH_PARTICLE_COUNT: 24,
-      FRAGMENT_IMPULSE_SPEED: 80,
-      RESOURCE_LIFETIME_TICKS: 600,
-      MAGNETIC_BASE_RADIUS: 120,
-      MAGNETIC_BASE_FORCE: 180,
-      ASTEROID_TIERS: [
-        { size: "large", radius: 40, score: 20, splitsInto: "medium", splitCount: 2, speedRange: [-50, 50] },
-        { size: "medium", radius: 20, score: 50, splitsInto: "small", splitCount: 2, speedRange: [-50, 50] },
-        { size: "small", radius: 10, score: 100, splitsInto: null, splitCount: 0, speedRange: [-50, 50] },
-      ],
-    } as unknown as Observation["config"], // Cast to avoid strict config schema in test
+    config,
     ...overrides,
   };
 }

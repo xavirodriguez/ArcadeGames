@@ -21,7 +21,7 @@ Cada ítem debe tener evidencia verificable (documento firmado, resultado de tes
 | M0-06 | Arquitectura | ADR-011 y ADR-012 aprobados | ❌ Pendiente | `docs/architecture/ADR-011-*.md`, `ADR-012-*.md` (sin firma) | |
 | M0-07 | Test Plan | Pruebas identificadas y ejecutables | ❌ Pendiente | `production/qa/test-plans/vshmup-v1.md` (sin firma) | |
 | M0-08 | CI | Sin regresiones atribuibles a M0 | ⚠️ Parcial | `test:ci` exit 1 (5 suites fallando; 2 preexistentes + 3 a confirmar) | 2026-12-05 |
-| M0-09 | Guardrails | Checks aprobados | ⚠️ Parcial | `check:agent-guardrails` exit 1 en ratchet (2 archivos ajenos) | 2026-12-05 |
+| M0-09 | Guardrails | Checks aprobados | ⚠️ Parcial | Ratchet ✅ PASS (2026-12-05). Duplication ❌ y color-literals ❌ (no vshmup) — waiver draft: `M0-WAIVER-DRAFT-2026-12-05.md` | 2026-12-05 |
 | M0-10 | Documentation | Docs check aprobado | ✅ PASS | `pnpm run docs:check` → exit 0 (2026-12-05). 9 baselines stale corregidos | 2026-12-05 |
 | M0-11 | Runtime | RandomService verificado en dispositivo | ❌ Pendiente | Solo headless PASS; dispositivo no verificado | |
 

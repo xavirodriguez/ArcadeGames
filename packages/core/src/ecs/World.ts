@@ -185,6 +185,19 @@ export class World<
 
   /** @internal */
   private _structureVersion = 0;
+
+  /**
+   * Tracks entities reclaimed during the current tick so `reclaimEntity` is
+   * idempotent across systems (CombatSystem, BoundarySystem, TTL, ...) within
+   * a single `update()`.
+   *
+   * Contract (temporal state, NOT part of the serialized snapshot):
+   *  - Cleared deterministically at the start of every `update()`.
+   *  - Cleared on `restore()` so a rollback/resimulation starts with a clean
+   *    per-tick reclaim set (the resimulated tick repopulates it).
+   *  - Must never be consulted across tick boundaries or after a restore.
+   */
+  private reclaimedThisTick = new Set<number>();
   /** @internal */
   private _stateVersion = 0;
 
@@ -802,10 +815,6 @@ export class World<
    * that do not use stable queries. It is recommended to use `WorldCommandBuffer`
    * to defer these changes until the end of the update to help preserve simulation stability.
    */
-  // Tracks entities reclaimed during the current tick so reclaimEntity is idempotent
-  // across systems (CombatSystem, BoundarySystem, TTL, ...) within one update.
-  private reclaimedThisTick = new Set<number>();
-
   update(deltaTime: number): void {
     this.reclaimedThisTick.clear();
     this._presentationTick++;
@@ -963,6 +972,10 @@ export class World<
    * @param state - Snapshot origen del cual se obtendrán los datos.
    */
   public restore(state: WorldSnapshot): void {
+    // A restore represents a jump to a previous instant: any per-tick reclaim
+    // bookkeeping from the current (discarded) tick must not leak into the
+    // restored timeline.
+    this.reclaimedThisTick.clear();
     if (state.isSoA) {
       SnapshotRestoreSoA.restore(this, state);
       return;

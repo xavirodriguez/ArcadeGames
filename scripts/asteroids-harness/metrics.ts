@@ -80,6 +80,15 @@ export function summarizeRuns(runs: RunMetrics[]): SummaryMetrics[] {
       deathCauseCounts[cause] = (deathCauseCounts[cause] ?? 0) + 1;
     }
 
+    const shotsFiredVals = group.map(r => r.shotsFired).sort((a, b) => a - b);
+    const shotsHitVals = group.map(r => r.shotsHit).sort((a, b) => a - b);
+    const hitRates = group.map(r => r.shotsFired > 0 ? r.shotsHit / r.shotsFired : 0).sort((a, b) => a - b);
+    const killsBySize = group.reduce(
+      (acc, r) => ({ large: acc.large + r.killsBySize.large, medium: acc.medium + r.killsBySize.medium, small: acc.small + r.killsBySize.small }),
+      { large: 0, medium: 0, small: 0 }
+    );
+    const shipDistVals = group.map(r => r.shipDistanceTraveled).sort((a, b) => a - b);
+
     summaries.push({
       bot,
       buyPolicy: buyPolicy as "none" | "cheapest-affordable",
@@ -117,6 +126,27 @@ export function summarizeRuns(runs: RunMetrics[]): SummaryMetrics[] {
         p10: quantile(survivalAfterPurchase, 0.1),
         p50: median(survivalAfterPurchase),
         p90: quantile(survivalAfterPurchase, 0.9),
+      },
+      shotsFired: {
+        p10: quantile(shotsFiredVals, 0.1),
+        p50: median(shotsFiredVals),
+        p90: quantile(shotsFiredVals, 0.9),
+      },
+      shotsHit: {
+        p10: quantile(shotsHitVals, 0.1),
+        p50: median(shotsHitVals),
+        p90: quantile(shotsHitVals, 0.9),
+      },
+      hitRate: {
+        p10: quantile(hitRates, 0.1),
+        p50: median(hitRates),
+        p90: quantile(hitRates, 0.9),
+      },
+      killsBySize,
+      shipDistanceTraveled: {
+        p10: quantile(shipDistVals, 0.1),
+        p50: median(shipDistVals),
+        p90: quantile(shipDistVals, 0.9),
       },
     });
   }
@@ -170,11 +200,16 @@ export function formatSummary(summary: HarnessSummary): string {
     lines.push(`| durationSec | ${s.durationSec.p10.toFixed(2)} | ${s.durationSec.p50.toFixed(2)} | ${s.durationSec.p90.toFixed(2)} |`);
     lines.push(`| waveReached | ${s.waveReached.p10.toFixed(1)} | ${s.waveReached.p50.toFixed(1)} | ${s.waveReached.p90.toFixed(1)} |`);
     lines.push(`| maxComboMultiplier | ${s.maxComboMultiplier.p10.toFixed(2)} | ${s.maxComboMultiplier.p50.toFixed(2)} | ${s.maxComboMultiplier.p90.toFixed(2)} |`);
+    lines.push(`| shotsFired | ${s.shotsFired.p10.toFixed(0)} | ${s.shotsFired.p50.toFixed(0)} | ${s.shotsFired.p90.toFixed(0)} |`);
+    lines.push(`| shotsHit | ${s.shotsHit.p10.toFixed(0)} | ${s.shotsHit.p50.toFixed(0)} | ${s.shotsHit.p90.toFixed(0)} |`);
+    lines.push(`| hitRate | ${s.hitRate.p10.toFixed(3)} | ${s.hitRate.p50.toFixed(3)} | ${s.hitRate.p90.toFixed(3)} |`);
+    lines.push(`| shipDistanceTraveled | ${s.shipDistanceTraveled.p10.toFixed(0)} | ${s.shipDistanceTraveled.p50.toFixed(0)} | ${s.shipDistanceTraveled.p90.toFixed(0)} |`);
     lines.push("");
     lines.push(`- Purchase rate: ${(s.purchaseRate * 100).toFixed(1)}%`);
     lines.push(`- Median firstPurchaseFrac (purchasers): ${(s.firstPurchaseFrac.p50 * 100).toFixed(1)}%`);
     lines.push(`- Timed out rate: ${(s.timedOutRate * 100).toFixed(1)}%`);
     lines.push(`- Death causes: ${JSON.stringify(s.deathCauseCounts)}`);
+    lines.push(`- Kills by size (totals): ${JSON.stringify(s.killsBySize)}`);
     lines.push(`- Wave transition deltas (count=${s.timeBetweenWavesSec.count}): p10=${s.timeBetweenWavesSec.p10.toFixed(2)}s p50=${s.timeBetweenWavesSec.p50.toFixed(2)}s p90=${s.timeBetweenWavesSec.p90.toFixed(2)}s`);
     lines.push(`- Survival after first purchase (count=${s.survivalAfterFirstPurchaseSec.count}): p10=${s.survivalAfterFirstPurchaseSec.p10.toFixed(2)}s p50=${s.survivalAfterFirstPurchaseSec.p50.toFixed(2)}s p90=${s.survivalAfterFirstPurchaseSec.p90.toFixed(2)}s`);
     lines.push(`- Component distribution: ${JSON.stringify(s.componentDistribution)}`);

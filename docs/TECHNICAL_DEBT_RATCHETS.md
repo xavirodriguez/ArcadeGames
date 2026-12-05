@@ -8,17 +8,17 @@ These values are calculated from the committed baseline JSON files on `master`; 
 
 | Metric | Current baseline | Source |
 | --- | ---: | --- |
-| Current `as any` type assertions | 624 | `scripts/typecast-baseline.json` |
-| Current `as unknown` type assertions | 180 | `scripts/typecast-baseline.json` |
-| Current `as never` type assertions | 414 | `scripts/typecast-baseline.json` |
-| Current `as any` / `as unknown` assertions | 804 | `scripts/typecast-baseline.json` |
-| Current `as any` / `as unknown` / `as never` total | 1,218 | Sum of the three per-file counters in `scripts/typecast-baseline.json` |
-| Files with current `as any` / `as unknown` assertions | 194 | `scripts/typecast-baseline.json` |
-| Files with current `as never` assertions | 116 | `scripts/typecast-baseline.json` |
-| Duplicated lines | 1,511 | `scripts/duplication-baseline.json` |
+| Current `as any` type assertions | 623 | `scripts/typecast-baseline.json` |
+| Current `as unknown` type assertions | 174 | `scripts/typecast-baseline.json` |
+| Current `as never` type assertions | 407 | `scripts/typecast-baseline.json` |
+| Current `as any` / `as unknown` assertions | 797 | `scripts/typecast-baseline.json` |
+| Current `as any` / `as unknown` / `as never` total | 1,204 | Sum of the three per-file counters in `scripts/typecast-baseline.json` |
+| Files with current `as any` / `as unknown` assertions | 191 | `scripts/typecast-baseline.json` |
+| Files with current `as never` assertions | 113 | `scripts/typecast-baseline.json` |
+| Duplicated lines | 1,518 | `scripts/duplication-baseline.json` |
 | Duplicate clones | 189 | `scripts/duplication-baseline.json` |
 | Duplication ratio | 0.99% | `scripts/duplication-baseline.json` |
-| Lines scanned by jscpd | 152,850 | `scripts/duplication-baseline.json` |
+| Lines scanned by jscpd | 153,656 | `scripts/duplication-baseline.json` |
 | Color-literal occurrences | 456 | `scripts/color-literals-baseline.json`, generated 2026-11-30 |
 | Unique color-literal location keys | 455 | `scripts/color-literals-baseline.json` |
 

@@ -1,11 +1,17 @@
 # Keep Devin's code index focused on executable source and configuration.
-# Exclude Markdown documentation, historical audits and planning files from
-# Devin Desktop Context Awareness, Tab suggestions and DeepWiki.
+# Exclude ALL text/documentation files from Devin Desktop Context Awareness,
+# Tab suggestions and DeepWiki. Knowledge source must be 100% code-based.
 *.md
 *.mdx
 *.markdown
+*.txt
+*.rst
+*.adoc
+*.log
+*.csv
+*.tsv
 
-# These are operational instructions for coding agents, not project documentation.
-# Keep the canonical repository instructions and the contract they require.
-!AGENTS.md
-!docs/agents/OPERATING_CONTRACT.md
+# No exceptions: documentation and operational instruction files are also excluded
+# so that Devin/DeepWiki knowledge is derived solely from source code.
+# Exclude Devin/DeepWiki configuration and notes (text) from the code index.
+.devin/

@@ -1,7 +1,7 @@
 # ST-007: Module Boundaries Linting Setup
 
 > **Epic:** EP-001 (Core ECS & Determinism)
-> **Status:** TODO
+> **Status:** DONE
 > **Type:** tech-debt
 > **Estimate:** 2 days
 > **Assignee:** tools-programmer

@@ -1,7 +1,7 @@
 # ST-005: Input Contract — InputFrame + Serializer
 
 > **Epic:** EP-001 (Core ECS & Determinism)
-> **Status:** TODO
+> **Status:** IN_PROGRESS
 > **Type:** feature
 > **Estimate:** 3 days
 > **Assignee:** engine-programmer

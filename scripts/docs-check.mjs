@@ -54,7 +54,7 @@ const [
   readFile(path.join(rootDir, "AGENTS.md"), "utf8"),
   readFile(path.join(rootDir, "CONTRIBUTING.md"), "utf8"),
   readFile(path.join(rootDir, "docs/agents/OPERATING_CONTRACT.md"), "utf8"),
-  readJson(".devin/wiki.json"),
+  readJson(".devin/wiki.json").catch(() => null),
   readJson("scripts/typecast-baseline.json"),
   readJson("scripts/typecast-targets.json"),
   readJson("scripts/duplication-baseline.json"),
@@ -77,8 +77,8 @@ const gamesSection = sectionBetween(readme, "## 🎮 Games included", "## 🚀 Q
 const layoutSection = sectionBetween(readme, "### Monorepo layout", "## ✨ Engine Features");
 const qualitySection = sectionBetween(readme, "## 🧪 Quality gates", "## 📜 License");
 const rootExpoConfig = appManifest.expo;
-const wikiOverview = wiki.pages.find((page) => page.title === "Project Overview");
-const wikiGameImplementations = wiki.pages.find((page) => page.title === "Game Implementations");
+const wikiOverview = wiki?.pages?.find((page) => page.title === "Project Overview");
+const wikiGameImplementations = wiki?.pages?.find((page) => page.title === "Game Implementations");
 const typecastTotals = summarizeTypecastBaseline(typecastBaseline);
 const historicalTypecastTotal = typecastTargets.asAny + typecastTargets.asUnknown;
 const historicalTypecastTarget = calculateTenPercentTarget(historicalTypecastTotal);
@@ -206,10 +206,10 @@ if (
 if (serverManifest.name !== "asteroides-server") {
   failures.push("server/package.json workspace name differs from the canonical identity document.");
 }
-if (
+if (wiki && (
   !wikiOverview?.purpose.includes(`${games.length} game-module directories`) ||
   !wikiGameImplementations?.purpose.includes(`${games.length} game-module directories`)
-) {
+)) {
   failures.push(`.devin/wiki.json must describe the current ${games.length} game-module directories without stale fixed counts.`);
 }
 

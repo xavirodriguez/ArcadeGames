@@ -326,6 +326,7 @@ export async function runSimulation(config: RunConfig): Promise<RunMetrics> {
         if (inv) finalMinerals = inv.minerals;
       }
       metrics.mineralSamples.push({ tSec: durationSec, minerals: finalMinerals });
+      metrics.liveAsteroidsSamples.push({ tSec: durationSec, count: world.query("Asteroid").length });
     }
 
     const timeBetweenWavesSec: number[] = [];

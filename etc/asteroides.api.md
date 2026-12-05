@@ -86,6 +86,9 @@ export interface AoSWorldSnapshot extends BaseWorldSnapshot {
 }
 
 // @public
+export function applyCameraTransform<TContext>(ctx: TContext, camera: ExtractedCameraState, adapter: CameraTransformAdapter<TContext>): void;
+
+// @public
 export function applyDeadzone(value: number, deadzone: number): number;
 
 // @public
@@ -93,6 +96,9 @@ export function applyDeadzone2D(x: number, y: number, deadzone: number): {
     x: number;
     y: number;
 };
+
+// @public (undocumented)
+export function applyEntityTransform<TContext>(ctx: TContext, entityTransform: EntityTransform, renderOpacity: number, adapter: EntityTransformAdapter<TContext>): void;
 
 // @public
 export function applyFramerateIndependentDrag(velocity: number, dragFactor: number, dt: number): number;
@@ -105,6 +111,9 @@ export function applyPowerResponseCurve(value: number, exponent?: number): numbe
 
 // @public
 export function applyServerState<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends Record<string, unknown> = Record<string, unknown>, TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>>(world: World<TComponents, TEvents, TBlueprints>, networkManager: NetworkManager<TComponents>, descriptors: EntitySyncDescriptor<Record<string, unknown>, unknown, TComponents, any, any>[], state: Record<string, unknown>, entries: InterpolationSnapshotEntry[], localSessionId?: string): void;
+
+// @public (undocumented)
+export function applySpriteTransform<TContext>(ctx: TContext, transform: SpriteTransform, adapter: SpriteTransformAdapter<TContext>): void;
 
 // @public
 export function applyWaypointSteering(world: World<any>, entity: number, waypointsComp: VehicleWaypointComponent, vehicle: VehicleSteeringComponent, steerRes: SteerWaypointResult): void;
@@ -793,6 +802,14 @@ export class Camera2DSystem extends System<CoreComponentRegistry> {
 }
 
 // @public
+export interface CameraTransformAdapter<TContext> {
+    // (undocumented)
+    scale: (ctx: TContext, x: number, y: number) => void;
+    // (undocumented)
+    translate: (ctx: TContext, x: number, y: number) => void;
+}
+
+// @public
 export type CampaignGameFactory = (options?: Record<string, unknown>) => BaseGame;
 
 // @public
@@ -918,6 +935,9 @@ export interface CircleShape extends BaseShape {
 
 // @public
 export function clamp(value: number, min: number, max: number): number;
+
+// @public
+export function clearSpriteFailure(entity: Entity): void;
 
 // @public
 export class ClientAckTracker {
@@ -1181,6 +1201,27 @@ export function computeDebugManager<TComponents extends ComponentRegistry = Comp
 }>): DebugManager;
 
 // @public
+export interface ComputedVisualOffset {
+    // (undocumented)
+    visualScaleX: number;
+    // (undocumented)
+    visualScaleY: number;
+    // (undocumented)
+    voX: number;
+    // (undocumented)
+    voY: number;
+}
+
+// @public
+export function computeEntityTransform(transform: TransformComponentLike, render: RenderComponentLike, visualOffset: VisualOffsetLike | undefined): EntityTransform;
+
+// @public
+export function computeLogicalDimensions(canvasWidth: number, canvasHeight: number, dpr: number): {
+    logicalWidth: number;
+    logicalHeight: number;
+};
+
+// @public
 export function computeShipPhysics(transform: {
     rotation: number;
 }, velocity: {
@@ -1203,6 +1244,18 @@ export function computeShipPhysics(transform: {
     vy: number;
     rotation: number;
 };
+
+// @public
+export function computeSpriteTransform(sprite: SpriteComponent): SpriteTransform;
+
+// @public
+export function computeViewportFit(screenConfig: {
+    width: number;
+    height: number;
+} | undefined, viewportWidth: number, viewportHeight: number): ViewportFitResult;
+
+// @public
+export function computeVisualOffset(visualOffset: VisualOffsetComponent | undefined): ComputedVisualOffset;
 
 // @public
 export interface ConceptPackConfig {
@@ -2011,6 +2064,14 @@ export interface DrawCirclePayload {
 }
 
 // @public
+export interface DrawFallbackCallbacks<TRegistry extends CoreComponentRegistry, TContext> {
+    drawCustom: (ctx: TContext, world: World<TRegistry>, entity: Entity, drawer: ShapeDrawer<TContext, TRegistry>) => void;
+    drawDefault: (ctx: TContext, world: World<TRegistry>, entity: Entity, shapeTypeStr: string, drawer: ShapeDrawer<TContext, TRegistry>) => void;
+    drawPlaceholder: (ctx: TContext, size: number) => void;
+    warnInvalidDrawer: (kind: string, name: string, drawer: unknown) => void;
+}
+
+// @public
 export interface DrawLinePayload {
     color: string;
     x1: number;
@@ -2036,6 +2097,9 @@ export interface DrawTextPayload {
     x: number;
     y: number;
 }
+
+// @public (undocumented)
+export function drawWithFallback<TRegistry extends CoreComponentRegistry, TContext>(ctx: TContext, world: World<TRegistry>, entity: Entity, render: RenderComponent, shapeDrawers: Map<string, ShapeDrawer<TContext, TRegistry>>, colliderType: Extract<keyof TRegistry, string>, callbacks: DrawFallbackCallbacks<TRegistry, TContext>): void;
 
 // @public
 export const DSL_SCHEMA_VERSION = 1;
@@ -2173,6 +2237,44 @@ export interface EntitySyncDescriptor<TServerState = Record<string, unknown>, TI
 }
 
 // @public
+export interface EntityTransform {
+    // (undocumented)
+    rotation: number;
+    // (undocumented)
+    scaleX: number;
+    // (undocumented)
+    scaleY: number;
+    // (undocumented)
+    visualScaleX: number;
+    // (undocumented)
+    visualScaleY: number;
+    // (undocumented)
+    voX: number;
+    // (undocumented)
+    voY: number;
+    // (undocumented)
+    x: number;
+    // (undocumented)
+    y: number;
+}
+
+// @public
+export interface EntityTransformAdapter<TContext> {
+    // (undocumented)
+    restore: (ctx: TContext) => void;
+    // (undocumented)
+    rotate: (ctx: TContext, rad: number) => void;
+    // (undocumented)
+    save: (ctx: TContext) => void;
+    // (undocumented)
+    scale: (ctx: TContext, x: number, y: number) => void;
+    // (undocumented)
+    setGlobalAlpha?: (ctx: TContext, alpha: number) => void;
+    // (undocumented)
+    translate: (ctx: TContext, x: number, y: number) => void;
+}
+
+// @public
 export class EventBus<TEvents extends EventRegistry = EventRegistry> {
     constructor(config?: {
         maxRecursion?: number;
@@ -2214,6 +2316,25 @@ export class ExponentialSmoothingModel<TRegistry extends MultiplayerRegistry = M
         targetRotation?: number;
     }, deltaTime: number): void;
     queryComponents?: Extract<keyof TRegistry, string>[];
+}
+
+// @public
+export function extractCameraState(mainCamera: RenderCameraState | null | undefined): ExtractedCameraState;
+
+// @public
+export interface ExtractedCameraState {
+    // (undocumented)
+    camVoX: number;
+    // (undocumented)
+    camVoY: number;
+    // (undocumented)
+    camX: number;
+    // (undocumented)
+    camY: number;
+    // (undocumented)
+    camZoom: number;
+    // (undocumented)
+    hasMainCamera: boolean;
 }
 
 // @public
@@ -2577,6 +2698,21 @@ export interface GeometrySubPath {
 export type GeometryWarsRoleKey = CommonRoleKey | "chaser" | "evader" | "grunt" | "seeker" | "fast_seeker";
 
 // @public
+export function getBoxDimensions<TRegistry extends CoreComponentRegistry>(world: World<TRegistry>, entity: Entity, render: RenderComponent | undefined, colliderType: Extract<keyof TRegistry, string>): {
+    width: number;
+    height: number;
+    offsetX: number;
+    offsetY: number;
+};
+
+// @public
+export function getCircleRadius<TRegistry extends CoreComponentRegistry>(world: World<TRegistry>, entity: Entity, render: RenderComponent | undefined, colliderType: Extract<keyof TRegistry, string>): {
+    radius: number;
+    offsetX: number;
+    offsetY: number;
+};
+
+// @public
 export function getColliderWorldBounds(transform: PhysicsTransformLike, collider: ColliderLike): AABB;
 
 // @public
@@ -2624,7 +2760,13 @@ export function getMissionTitle(theme: Theme | undefined, missionId: string, fal
 export function getOrCreateStateMachineRegistry(world: World<CoreComponentRegistry>): Record<string, StateMachineDefinition>;
 
 // @public (undocumented)
+export function getPolygonVertices<TRegistry extends CoreComponentRegistry>(world: World<TRegistry>, entity: Entity, render: RenderComponent | undefined, colliderType: Extract<keyof TRegistry, string>): PolygonVerticesResult;
+
+// @public (undocumented)
 export function getSharedSoundBank(): SoundBank;
+
+// @public
+export function getSpritePlaceholderSize<TRegistry extends CoreComponentRegistry>(world: World<TRegistry>, entity: Entity): number;
 
 // @public
 export interface GridPassabilityMap {
@@ -2851,6 +2993,15 @@ export type InputBinding<TExtra extends string = never> = AxisBinding | ActionBi
 
 // @public
 export type InputFrame = z.infer<typeof InputFrameSchema>;
+
+// @public
+export interface InputFrameInterface {
+    actions: string[];
+    axes: Record<string, number>;
+    protocolVersion?: number;
+    tick: number;
+    timestamp?: number;
+}
 
 // @public
 export const InputFrameSchema: z.ZodObject<{
@@ -4438,6 +4589,19 @@ export interface Point2D {
 }
 
 // @public
+export interface PolygonVerticesResult {
+    // (undocumented)
+    offsetX: number;
+    // (undocumented)
+    offsetY: number;
+    // (undocumented)
+    vertices: Array<{
+        x: number;
+        y: number;
+    }> | undefined;
+}
+
+// @public
 export type PongRoleKey = CommonRoleKey | "ball" | "paddle" | "left" | "right";
 
 // @public
@@ -4607,6 +4771,9 @@ export interface ReconciledInput<TInput = InputPayload> {
 }
 
 // @public
+export function recordSpriteFailure(entity: Entity): number;
+
+// @public
 export interface RegisteredGraphEntry {
     encounters?: unknown[];
     getGraph: () => StoryGraph;
@@ -4757,6 +4924,45 @@ export interface RenderComponent extends Component {
     visible: boolean;
 }
 
+// @public (undocumented)
+export interface RenderComponentLike {
+    // (undocumented)
+    anchor?: {
+        x: number;
+        y: number;
+    };
+    // (undocumented)
+    color?: string;
+    // (undocumented)
+    flipX?: boolean;
+    // (undocumented)
+    flipY?: boolean;
+    // (undocumented)
+    ignoreCamera?: boolean;
+    // (undocumented)
+    opacity?: number;
+    // (undocumented)
+    rotation?: number;
+    // (undocumented)
+    scale?: number;
+    // (undocumented)
+    shape?: string;
+    // (undocumented)
+    size?: number;
+    // (undocumented)
+    srcRect?: {
+        x: number;
+        y: number;
+        w: number;
+        h: number;
+    };
+    // (undocumented)
+    vertices?: Array<{
+        x: number;
+        y: number;
+    }>;
+}
+
 // @public
 export type RenderContext = CanvasRenderingContext2D | {
     canvas?: HTMLCanvasElement;
@@ -4898,6 +5104,9 @@ export class ReplicationStateTracker {
 // @public
 export class Replicator<TComponents extends ComponentRegistry = ComponentRegistry> extends NetworkReplicator<TComponents> {
 }
+
+// @public
+export function resetSpriteDrawFailures(): void;
 
 // @public
 export function resolveAudioOptions(eventName: string, payloadOptions?: Record<string, unknown>): AudioPlayOptions;
@@ -5303,6 +5512,12 @@ export interface ShootJuiceConfig {
 export function shortestAngleDifference(fromAngle: number, toAngle: number): number;
 
 // @public
+export function shouldDrawSpritePlaceholder(entity: Entity): boolean;
+
+// @public
+export function shouldWarnSpriteFailure(entity: Entity, isDev: boolean): boolean;
+
+// @public
 export interface Simulation {
     applyServerStateUpdate?(update: WorldSnapshot | {
         resources?: Record<string, unknown>;
@@ -5532,6 +5747,13 @@ export interface SpringJointOptions {
 }
 
 // @public
+export const SPRITE_FAILURE_CONSTANTS: {
+    readonly FALLBACK_AFTER_FRAMES: 30;
+    readonly WARN_EVERY_FRAMES: 600;
+    readonly PLACEHOLDER_COLOR: "#ff00ff";
+};
+
+// @public
 export const SPRITE_FAILURE_PLACEHOLDER_COLOR = "#ff00ff";
 
 // @public
@@ -5652,6 +5874,28 @@ export interface SpriteSheetDefinition {
 
 // @public
 export type SpriteSheetLookup = (sheetId: string) => SpriteSheetDefinition | undefined;
+
+// @public (undocumented)
+export interface SpriteTransform {
+    // (undocumented)
+    anchorX: number;
+    // (undocumented)
+    anchorY: number;
+    // (undocumented)
+    flipX: number;
+    // (undocumented)
+    flipY: number;
+    // (undocumented)
+    spriteScale: number;
+}
+
+// @public
+export interface SpriteTransformAdapter<TContext> {
+    // (undocumented)
+    scale: (ctx: TContext, x: number, y: number) => void;
+    // (undocumented)
+    translate?: (ctx: TContext, x: number, y: number) => void;
+}
 
 // @public
 export interface StateDefinition {
@@ -6491,6 +6735,30 @@ export interface TransformComponent extends Component {
     y: number;
 }
 
+// @public (undocumented)
+export interface TransformComponentLike {
+    // (undocumented)
+    rotation?: number;
+    // (undocumented)
+    scaleX?: number;
+    // (undocumented)
+    scaleY?: number;
+    // (undocumented)
+    worldRotation?: number;
+    // (undocumented)
+    worldScaleX?: number;
+    // (undocumented)
+    worldScaleY?: number;
+    // (undocumented)
+    worldX?: number;
+    // (undocumented)
+    worldY?: number;
+    // (undocumented)
+    x: number;
+    // (undocumented)
+    y: number;
+}
+
 // @public
 export interface TransformLike {
     // (undocumented)
@@ -6583,6 +6851,9 @@ export function unpackEntityGeneration(entity: Entity): number;
 export function unpackEntityIndex(entity: Entity): number;
 
 // @public
+export function unwindCameraTransform<TContext>(ctx: TContext, camera: ExtractedCameraState, ignoreCamera: boolean, adapter: CameraTransformAdapter<TContext>): void;
+
+// @public
 export type UpdateCallback = (dt: number) => void;
 
 // @public
@@ -6673,6 +6944,13 @@ export interface VelocityLike {
 }
 
 // @public
+export interface ViewportFitResult {
+    offsetX: number;
+    offsetY: number;
+    scale: number;
+}
+
+// @public
 export interface VirtualJoystickOptions {
     fireThreshold?: number;
 }
@@ -6704,6 +6982,22 @@ export interface VisualOffsetComponent extends Component {
     scaleX?: number;
     scaleY?: number;
     type: "VisualOffset";
+}
+
+// @public
+export interface VisualOffsetLike {
+    // (undocumented)
+    juiceScaleX?: number;
+    // (undocumented)
+    juiceScaleY?: number;
+    // (undocumented)
+    offsetX?: number;
+    // (undocumented)
+    offsetY?: number;
+    // (undocumented)
+    scaleX?: number;
+    // (undocumented)
+    scaleY?: number;
 }
 
 // @public
@@ -6841,6 +7135,7 @@ export class World<TComponents extends ComponentRegistry = CoreComponentRegistry
     hasComponent<K extends ComponentType<TComponents>>(entity: Entity, type: K): boolean;
     hasEntity(entity: Entity): boolean;
     isAlive(entity: Entity): boolean;
+    isReclaimedThisTick(entity: Entity): boolean;
     isReSimulating: boolean;
     isSnapshotResourceRegistered(name: string): boolean;
     isUpdating: boolean;

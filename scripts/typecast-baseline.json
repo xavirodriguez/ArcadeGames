@@ -211,9 +211,9 @@
   },
   "packages/core/src/utils/ComponentSetPool.ts": {
     "anyCount": 0,
-    "unknownCount": 4,
+    "unknownCount": 1,
     "neverCount": 0,
-    "total": 4
+    "total": 1
   },
   "packages/core/src/utils/Juice.ts": {
     "anyCount": 0,
@@ -496,12 +496,6 @@
     "unknownCount": 6,
     "neverCount": 0,
     "total": 6
-  },
-  "packages/renderer-canvas/src/CanvasShapeDrawers.ts": {
-    "anyCount": 0,
-    "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
   },
   "packages/renderer-canvas/src/CanvasSpriteDrawer.ts": {
     "anyCount": 0,

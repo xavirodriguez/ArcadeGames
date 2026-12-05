@@ -94,7 +94,7 @@ Durante la sesión anterior se aplicaron cambios que se perdieron por un cambio 
 |---|---|---|
 | M0-01..M0-07 | Scope/GDD/Scoring/Economía/ACs/ADRs/TestPlan | ❌ Pendiente de firma (Game Designer, Producer, TD, LP) |
 | M0-08 | CI (test:ci) | ⚠️ Parcial (3 fallos preexistentes verificados en HEAD) |
-| M0-09 | Guardrails (ratchet) | ⚠️ Parcial (ratchet + duplication preexistentes; color-literals ✅) |
+| M0-09 | Guardrails (ratchet) | ✅ Ratchet PASS (2026-12-06); duplication sigue en W-001; color-literals ✅ |
 | M0-10 | Documentation (docs:check) | ✅ PASS |
 | M0-11 | RandomService (dispositivo) | ❌ Pendiente |
 
@@ -103,7 +103,7 @@ Durante la sesión anterior se aplicaron cambios que se perdieron por un cambio 
 ## 5. Siguiente paso recomendado
 
 1. **Lead Programmer:** commitear World.ts fix + verificar TTLSystemPool y HitRunBackdropDepth.
-2. **Lead Programmer o dueños:** resolver ratchet de `asteroids/index.tsx` y `outrun-calibration.ts`.
+2. **Lead Programmer o dueños:** ratchet ✅ resuelto (2026-12-06); queda decidir W-001 (duplication).
 3. **QA Lead:** rerun `test:ci` completo post-fix para confirmar estado.
 4. **Game Designer / TD / LP:** firmar M0-APPROVAL.md (secciones 2–8).
 5. **QA Tester:** verificar RandomService en dispositivo real (protocolo en M0-APPROVAL.md §9).

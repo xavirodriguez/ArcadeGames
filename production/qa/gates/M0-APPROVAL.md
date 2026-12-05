@@ -171,16 +171,18 @@ Plan de pruebas en `production/qa/test-plans/vshmup-v1.md`.
   - `src/games/hitandrun/rendering/__tests__/HitRunBackdropDepth.test.ts` — backdrop no invoca `renderBackdrop`.
 - `TTLSystemPool`, `utilsAndNetwork` y `ComponentRoundTripAudit` **ahora pasan**.
 
-### check:agent-guardrails (última corrida: 2026-12-05)
-- **Exit 1** en `check:ratchet`.
-- Pasaron: core/gameplay-kit/network boundaries + input-contract.
-- Ratchet rojo por 2 archivos ajenos (preexistentes):
-  - `scripts/outrun-calibration.ts` (+3 `as any`, baseline 0)
-  - `src/app/asteroids/index.tsx` (+3 `as any` sobre baseline 1; HEAD ya tenía 3, el diff no añade)
+### check:agent-guardrails (última corrida: 2026-12-06)
+- `check:ratchet` ✅ **PASS** — sin `as any` añadidos; baseline reducido (se eliminó la entrada de `src/app/asteroids/index.tsx`).
+  - `scripts/outrun-calibration.ts`: parser tipado con guards, sin casts.
+  - `src/app/asteroids/index.tsx`: eliminado el bloque muerto de `ContinueOverlay` (campos inexistentes en `GameStateComponent` de Asteroids) y el cast de `comboMultiplier`.
 - Ejecutados aislados:
   - `check:duplication` ❌ 1527 vs baseline 1518 (+9 preexistente; 0 clones en archivos de color-literals).
   - `check:color-literals` ✅ **PASS** 432/456.
   - `check:game-patterns` ✅ y `story:lint` ✅.
+
+### typecheck:app (última corrida: 2026-12-06)
+- Los 4 archivos que fallaban ya tipan: `scripts/outrun-calibration.ts`, `src/app/outrun/useOutrunHaptics.ts`, `src/games/outrun/__tests__/RacerInputSystem.test.ts`, `src/components/ui/hud/GameHudTop.tsx`.
+- Restan 12 errores de `SeededRandom` vs `RandomService` (`packages/core/src/random/`), trabajo en curso de M0-11.
 
 ### check:color-literals
 - **PASS** (2026-12-05): `Color literals: 432 (baseline 456)`, `Files above baseline occurrence count: 0`.

@@ -162,23 +162,29 @@ Plan de pruebas en `production/qa/test-plans/vshmup-v1.md`.
 
 ## 9. Baseline de calidad CI
 
-### test:ci (última corrida: 2026-12-05)
-- **Exit 1** — 5 suites fallando / 509 pasando / 514 total.
-- **Tests:** 8 fallando / 2838 pasando / 2846 total.
-- Fallos:
-  - `packages/core/tests/TTLSystemPool.test.ts` — preexistente, no atribuible a M0.
-  - `src/games/hitandrun/rendering/__tests__/HitRunBackdropDepth.test.ts` — preexistente, no atribuible a M0.
-  - `packages/core/tests/CombatRollbackResimulation.test.ts` — hash determinista distinto (a confirmar si preexistente).
-  - `packages/core/tests/utilsAndNetwork.test.ts` — `ComponentSetPool.onReclaim` undefined (a confirmar si preexistente).
-  - `packages/core/src/snapshots/__tests__/ComponentRoundTripAudit.test.ts` — test `.failing` ahora pasa (a confirmar si preexistente).
+### test:ci (última corrida: 2026-12-05, post-remediación color-literals)
+- **Exit 1** — 3 suites fallando / 512 pasando / 515 total.
+- **Tests:** 3 fallando / 2850 pasando / 2853 total.
+- Fallos (todos **verificados preexistentes en HEAD** con `git stash -u`):
+  - `packages/core/tests/CombatRollbackResimulation.test.ts` — hash determinista distinto (`c1362cfd` vs `7bd1209b`). **No waivable** (determinismo/rollback).
+  - `src/games/asteroids/__tests__/AsteroidsGameplay.test.ts` — `shootCooldownRemaining` 0.2 vs `> 0.2`.
+  - `src/games/hitandrun/rendering/__tests__/HitRunBackdropDepth.test.ts` — backdrop no invoca `renderBackdrop`.
+- `TTLSystemPool`, `utilsAndNetwork` y `ComponentRoundTripAudit` **ahora pasan**.
 
 ### check:agent-guardrails (última corrida: 2026-12-05)
 - **Exit 1** en `check:ratchet`.
 - Pasaron: core/gameplay-kit/network boundaries + input-contract.
-- Ratchet rojo por 2 archivos ajenos del working tree:
+- Ratchet rojo por 2 archivos ajenos (preexistentes):
   - `scripts/outrun-calibration.ts` (+3 `as any`, baseline 0)
-  - `src/app/asteroids/index.tsx` (+3 `as any` sobre baseline 1)
-- No ejecutados (bloqueados por `&&`): duplication, color-literals, game-patterns, story:lint.
+  - `src/app/asteroids/index.tsx` (+3 `as any` sobre baseline 1; HEAD ya tenía 3, el diff no añade)
+- Ejecutados aislados:
+  - `check:duplication` ❌ 1527 vs baseline 1518 (+9 preexistente; 0 clones en archivos de color-literals).
+  - `check:color-literals` ✅ **PASS** 432/456.
+  - `check:game-patterns` ✅ y `story:lint` ✅.
+
+### check:color-literals
+- **PASS** (2026-12-05): `Color literals: 432 (baseline 456)`, `Files above baseline occurrence count: 0`.
+- Baseline y allowlist **sin cambios**; W-002 cerrado (ver `M0-WAIVER-DRAFT-2026-12-05.md`).
 
 ### docs:check
 - **PASS** (2026-12-05). 9 baselines stale corregidos en `docs/TECHNICAL_DEBT_RATCHETS.md` (7 typecast + 2 duplication). Verificado: `pnpm run docs:check` → exit 0.

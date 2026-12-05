@@ -93,8 +93,8 @@ Durante la sesión anterior se aplicaron cambios que se perdieron por un cambio 
 | ID | Entregable | Estado |
 |---|---|---|
 | M0-01..M0-07 | Scope/GDD/Scoring/Economía/ACs/ADRs/TestPlan | ❌ Pendiente de firma (Game Designer, Producer, TD, LP) |
-| M0-08 | CI (test:ci) | ⚠️ Parcial (2 fallos preexistentes pendientes de confirmar) |
-| M0-09 | Guardrails (ratchet) | ⚠️ Parcial (2 archivos ajenos) |
+| M0-08 | CI (test:ci) | ⚠️ Parcial (3 fallos preexistentes verificados en HEAD) |
+| M0-09 | Guardrails (ratchet) | ⚠️ Parcial (ratchet + duplication preexistentes; color-literals ✅) |
 | M0-10 | Documentation (docs:check) | ✅ PASS |
 | M0-11 | RandomService (dispositivo) | ❌ Pendiente |
 
@@ -107,5 +107,10 @@ Durante la sesión anterior se aplicaron cambios que se perdieron por un cambio 
 3. **QA Lead:** rerun `test:ci` completo post-fix para confirmar estado.
 4. **Game Designer / TD / LP:** firmar M0-APPROVAL.md (secciones 2–8).
 5. **QA Tester:** verificar RandomService en dispositivo real (protocolo en M0-APPROVAL.md §9).
+
+> **Actualización 2026-12-05:** `check:color-literals` ✅ PASS 432/456 (W-002
+> cerrado). TTLSystemPool/utilsAndNetwork/ComponentRoundTripAudit ya pasan.
+> Persisten: ratchet (paso 2), las 3 fallas de `test:ci` (CombatRollback,
+> AsteroidsGameplay cooldown, HitRunBackdropDepth) y `typecheck:app` de outrun.
 
 **M0 no pasa a PASS hasta que M0-01..M0-11 estén en ✅ o con waiver formal.**

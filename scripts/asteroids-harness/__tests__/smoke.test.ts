@@ -82,6 +82,14 @@ test("AimBot produces deterministic metrics for same seed", async () => {
   assert.strictEqual(run1.ufosKilled, run2.ufosKilled, "ufosKilled should be deterministic");
   assert.strictEqual(run1.hyperspaceUses, run2.hyperspaceUses, "hyperspaceUses should be deterministic");
   assert.deepStrictEqual(run1.mineralSamples, run2.mineralSamples, "mineralSamples should be deterministic");
+  assert.strictEqual(run1.deathCause, run2.deathCause, "deathCause should be deterministic");
+  assert.strictEqual(run1.maxComboMultiplier, run2.maxComboMultiplier, "maxComboMultiplier should be deterministic");
+  assert.deepStrictEqual(run1.timeBetweenWavesSec, run2.timeBetweenWavesSec, "timeBetweenWavesSec should be deterministic");
+  assert.strictEqual(
+    run1.survivalAfterFirstPurchaseSec,
+    run2.survivalAfterFirstPurchaseSec,
+    "survivalAfterFirstPurchaseSec should be deterministic"
+  );
   assert.deepStrictEqual(run1.structuralZeros, run2.structuralZeros, "structuralZeros should be deterministic");
 });
 
@@ -103,6 +111,14 @@ test("DodgeBot produces deterministic metrics for same seed", async () => {
   assert.strictEqual(run1.durationSec, run2.durationSec, "durationSec should be deterministic");
   assert.strictEqual(run1.score, run2.score, "score should be deterministic");
   assert.strictEqual(run1.mineralsCollectedTotal, run2.mineralsCollectedTotal, "mineralsCollectedTotal should be deterministic");
+  assert.strictEqual(run1.deathCause, run2.deathCause, "deathCause should be deterministic");
+  assert.strictEqual(run1.maxComboMultiplier, run2.maxComboMultiplier, "maxComboMultiplier should be deterministic");
+  assert.deepStrictEqual(run1.timeBetweenWavesSec, run2.timeBetweenWavesSec, "timeBetweenWavesSec should be deterministic");
+  assert.strictEqual(
+    run1.survivalAfterFirstPurchaseSec,
+    run2.survivalAfterFirstPurchaseSec,
+    "survivalAfterFirstPurchaseSec should be deterministic"
+  );
 });
 
 test("toroidal distance correctness for known vectors", () => {

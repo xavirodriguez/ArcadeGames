@@ -4,7 +4,8 @@ import { Skia } from "../../shared/rendering/SkiaContext";
 import { resolveElapsed, resolveMainCameraX } from "./HitRunBackdropCanvas";
 import {
   getHitRunTheme,
-  resizeHitRunPresentationSession
+  resizeHitRunPresentationSession,
+  HIT_RUN_PRESENTATION_SESSION_RESOURCE
 } from "./theme/HitRunPresentationSession";
 import {
   drawAmbientParticlesSkia,
@@ -20,6 +21,8 @@ export const drawHitRunProceduralBackdropSkia: EffectDrawer<RenderContext, CoreC
   draw(context, world) {
     const canvas = context as never as SkCanvas;
     if (!canvas || typeof canvas.drawRect !== "function" || !Skia) return;
+
+    if (!world.getResource(HIT_RUN_PRESENTATION_SESSION_RESOURCE)) return;
 
     const gameConfig = world.getResource<{ viewportWidth?: number; viewportHeight?: number }>("GameConfig");
     const width = gameConfig?.viewportWidth ?? 800;

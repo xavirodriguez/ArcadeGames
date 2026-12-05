@@ -4,8 +4,9 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PlayerProfileService } from "../../services/PlayerProfileService";
 import { router, useLocalSearchParams } from "expo-router";
 import { CanvasRenderer } from "@/components/CanvasRenderer";
-import { ComboDisplay } from "@/components/ComboDisplay";
-import { GameUI } from "@/components/GameUI";
+import { GameHudTop, formatLevel } from "@/components/ui/hud/GameHudTop";
+import { ReadyOverlay, IntermissionOverlay, ContinueOverlay, GameOverOverlay, DialogueOverlay, LevelUpOverlay } from "@/components/ui/overlays";
+import { HudCombo } from "@/components/ui/hud";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { useAsteroidsGame } from "@/hooks/useAsteroidsGame";
 import { useMultiplayerGame } from "@/hooks/useMultiplayerGame";
@@ -322,43 +323,49 @@ function AsteroidsGameContent({
           style={sharedScreenStyles.container}
           backgroundSlot={<RadialBackground />}
           topLeftSlot={
-            <TouchableOpacity
-              style={sharedScreenStyles.backButton}
-              onPress={() => {
-                hapticSelection();
-                if (router.canGoBack()) {
-                  router.back();
-                } else {
-                  router.replace("/");
-                }
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={t.common.back}
-              accessibilityHint="Regresa a la pantalla principal"
-            >
-              <Text style={sharedScreenStyles.backButtonText}>← {t.common.menu}</Text>
-            </TouchableOpacity>
-          }
-          hudSlot={
             <>
-              <ComboDisplay
-                multiplier={
-                  (gameState as { comboMultiplier?: number; multiplier?: number })?.comboMultiplier ||
-                  (gameState as { comboMultiplier?: number; multiplier?: number })?.multiplier ||
-                  1
-                }
-                isActive={true}
-              />
-              <GameUI
-                gameState={gameState as any}
-                onRestart={() => (isMulti ? room?.send("start_game") : game.restart())}
-                onPause={() => togglePause()}
+              <TouchableOpacity
+                style={sharedScreenStyles.backButton}
+                onPress={() => {
+                  hapticSelection();
+                  if (router.canGoBack()) {
+                    router.back();
+                  } else {
+                    router.replace("/");
+                  }
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={t.common.back}
+                accessibilityHint="Regresa a la pantalla principal"
+              >
+                <Text style={sharedScreenStyles.backButtonText}>← {t.common.menu}</Text>
+              </TouchableOpacity>
+              <GameHudTop
+                lives={gameState?.lives ?? 0}
+                score={gameState?.score ?? 0}
+                level={gameState?.level ?? 1}
+                highScore={highScore ?? 0}
+                isGameOver={gameState?.isGameOver ?? false}
                 isPaused={isPaused}
-                highScore={highScore}
-                seed={seed}
-                onSetSeed={restartWithSeed}
+                onPause={togglePause}
+                theme={{
+                  title: "ODISEA-7",
+                  subTitle: "PILOT LINK // ACTIVE",
+                  sectorLabel: "KEPLER-791",
+                  scoreLabel: "SCORE_MATCH",
+                }}
               />
             </>
+          }
+          centerHudSlot={
+            <HudCombo
+              multiplier={
+                (gameState as { comboMultiplier?: number; multiplier?: number })?.comboMultiplier ||
+                (gameState as { comboMultiplier?: number; multiplier?: number })?.multiplier ||
+                1
+              }
+              tiers={[2, 4, 8, 16, 32]}
+            />
           }
           canvasSlot={
             <CanvasRenderer
@@ -436,6 +443,55 @@ function AsteroidsGameContent({
                 blurRadius={canvasBlur}
                 overlayOpacity={pauseOverlayOpacity}
               />
+              {gameState?.readyRemaining && gameState?.readyRemaining > 0 && (
+                <ReadyOverlay
+                  remaining={gameState.readyRemaining}
+                  level={gameState.level}
+                  message={gameState.storyBeatText}
+                />
+              )}
+              {gameState?.intermissionRemaining && gameState?.intermissionRemaining > 0 && (
+                <IntermissionOverlay
+                  remaining={gameState.intermissionRemaining}
+                  level={gameState.level}
+                  title={gameState.chapterTitle}
+                  message={gameState.storyBeatText}
+                />
+              )}
+              {(gameState as any)?.continueCountdownRemaining && (gameState as any).continueCountdownRemaining > 0 && (
+                <ContinueOverlay
+                  continueCountdownRemaining={(gameState as any).continueCountdownRemaining}
+                  continuesRemaining={(gameState as any).continuesRemaining ?? 0}
+                  onContinue={() => {
+                    game.getEventBus().emit("player:continue", {});
+                  }}
+                  onRestart={() => {
+                    isMulti ? room?.send("start_game") : game.restart();
+                  }}
+                />
+              )}
+              {gameState?.isGameOver && (
+                <GameOverOverlay
+                  score={gameState.score}
+                  highScore={highScore}
+                  onRestart={() => {
+                    isMulti ? room?.send("start_game") : game.restart();
+                  }}
+                  mode={gameState.mode}
+                  level={gameState.level}
+                />
+              )}
+              {gameState?.isDialogueActive && gameState?.dialogueText && (
+                <DialogueOverlay
+                  dialogueText={gameState.dialogueText}
+                  onAdvanceDialogue={() => {
+                    game.getEventBus().emit("dialogue:advance", {});
+                  }}
+                />
+              )}
+              {gameState?.storyBeatText && gameState.level && gameState.level > 1 && (
+                <LevelUpOverlay text={`SECTOR ${formatLevel(gameState.level)}`} />
+              )}
               {showDailyResults && seed !== undefined && (
                 <View style={sharedScreenStyles.overlay}>
                   <DailyResultsOverlay

@@ -117,7 +117,8 @@ describe("Arcade Minigame Config Schemas", () => {
       if (parsed.success) {
         expect(parsed.data.worldWidth).toBe(800);
         expect(parsed.data.worldHeight).toBe(600);
-        expect(parsed.data.INITIAL_ASTEROID_COUNT).toBe(5);
+        // Canonical tuning lives in src/games/asteroids/config/asteroids.json.
+        expect(parsed.data.INITIAL_ASTEROID_COUNT).toBe(DEFAULT_ASTEROID_CONFIG.INITIAL_ASTEROID_COUNT);
         expect(parsed.data.SHIP_THRUST).toBe(150);
         expect(parsed.data.FRICTION).toBe(0.99);
         expect(parsed.data.BULLET_SPEED).toBe(300);

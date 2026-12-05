@@ -13,6 +13,9 @@ module.exports = {
       }
     }],
   },
+  transformIgnorePatterns: [
+    'node_modules/(?!(react-native-safe-area-context)/)'
+  ],
   extensionsToTreatAsEsm: ['.ts', '.tsx'],
   roots: [
     '<rootDir>',

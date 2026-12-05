@@ -83,7 +83,7 @@ grant permanent mutators. Pure loop: **Move → Shoot → Salvage → Upgrade �
 | Rotation speed | π rad/s | 180° per second |
 | Bullet TTL | 2.0s | |
 | Bullet speed | 300 px/s | |
-| Shoot cooldown | 0.25s | 4 shots/sec |
+| Shoot cooldown | 0.20s | 5 shots/sec | (A3 experiment) |
 | Hyperspace cooldown | 5.0s | Prep time 0.5s |
 | Initial asteroids | 5 | |
 | Max asteroids | 50 | Pool cap |

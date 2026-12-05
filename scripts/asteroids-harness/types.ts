@@ -112,6 +112,12 @@ export type BuyPolicy = "none" | "cheapest-affordable";
 /** Magnet policy. */
 export type MagnetPolicy = "off" | "always-active" | "bot-decides";
 
+/**
+ * Collision source that removed the ship's final life.
+ * `null` in `RunMetrics.deathCause` means the run did not end in a ship death.
+ */
+export type DeathCause = "asteroid-large" | "asteroid-medium" | "asteroid-small" | "ufo" | "unknown";
+
 /** Configuration for a single run. */
 export interface RunConfig {
   seed: number;
@@ -145,12 +151,60 @@ export interface RunMetrics {
   ufosKilled: number;
   hyperspaceUses: number;
   mineralSamples: Array<{ tSec: number; minerals: number }>;
+  /** Collision source of the fatal hit; `null` when the run did not end in a ship death. */
+  deathCause: DeathCause | null;
+  /** Highest combo multiplier reached during the run (starts at 1×). */
+  maxComboMultiplier: number;
+  /** Number of shoot inputs that transitioned false→true (proxy for shots fired). */
+  shotsFired: number;
+  /** Number of asteroids destroyed (proxy for shots that hit). */
+  shotsHit: number;
+  /** Kills broken down by asteroid size. */
+  killsBySize: { large: number; medium: number; small: number };
+  /** Live asteroid count sampled every 5 simulated seconds. */
+  liveAsteroidsSamples: Array<{ tSec: number; count: number }>;
+  /** Total distance traveled by the ship (toroidal-aware). */
+  shipDistanceTraveled: number;
+  /** Deltas between consecutive `GameState.level` transitions; empty with fewer than two transitions. */
+  timeBetweenWavesSec: number[];
+  /** Simulated seconds survived after the first purchase; `null` when nothing was purchased. */
+  survivalAfterFirstPurchaseSec: number | null;
   structuralZeros: {
     missions: readonly string[];
     ufosKilled: boolean;
     componentsCollectedTotal: boolean;
   };
   wallClockMs: number;
+}
+
+/** A seed that threw before it could produce trustworthy metrics. */
+export interface RunFailure {
+  seed: number;
+  bot: string;
+  buyPolicy: BuyPolicy;
+  magnetPolicy: MagnetPolicy;
+  error: string;
+  stack: string | null;
+}
+
+/** Result of executing a batch of run configs: successes and failures are never mixed. */
+export interface HarnessExecution {
+  runs: RunMetrics[];
+  failures: RunFailure[];
+}
+
+/** Totals for an execution batch. */
+export interface HarnessTotals {
+  total: number;
+  succeeded: number;
+  failed: number;
+}
+
+/** Complete summary payload written as JSON and formatted as text. */
+export interface HarnessSummary {
+  totals: HarnessTotals;
+  groups: SummaryMetrics[];
+  failures: RunFailure[];
 }
 
 /** Summary across runs sharing (bot, buyPolicy, magnetPolicy). */
@@ -166,4 +220,9 @@ export interface SummaryMetrics {
   componentDistribution: Record<string, number>;
   missionCompletionRate: Record<string, number>;
   timedOutRate: number;
+  /** Counts keyed by `DeathCause` or `"survived"` when the run ended without a ship death. */
+  deathCauseCounts: Record<string, number>;
+  maxComboMultiplier: { p10: number; p50: number; p90: number };
+  timeBetweenWavesSec: { count: number; p10: number; p50: number; p90: number };
+  survivalAfterFirstPurchaseSec: { count: number; p10: number; p50: number; p90: number };
 }

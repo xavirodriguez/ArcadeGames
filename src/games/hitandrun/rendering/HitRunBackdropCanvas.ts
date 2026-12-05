@@ -10,7 +10,8 @@ import type {
 } from "@tiny-aster/core";
 import {
   getHitRunTheme,
-  resizeHitRunPresentationSession
+  resizeHitRunPresentationSession,
+  HIT_RUN_PRESENTATION_SESSION_RESOURCE
 } from "./theme/HitRunPresentationSession";
 import {
   drawAmbientParticlesCanvas,
@@ -52,6 +53,9 @@ export const drawHitRunProceduralBackdrop: EffectDrawer<
   CoreComponentRegistry
 > = {
   draw(ctx, world) {
+    const session = world.getResource(HIT_RUN_PRESENTATION_SESSION_RESOURCE);
+    if (!session) return;
+
     const gameConfig = world.getResource<{ viewportWidth?: number; viewportHeight?: number }>("GameConfig");
     const w = gameConfig?.viewportWidth ?? 800;
     const h = gameConfig?.viewportHeight ?? 600;

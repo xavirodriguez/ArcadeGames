@@ -21,6 +21,9 @@ export class ComponentSetPool<T extends Record<string, Component>> {
   private pool: ObjectPool<T>;
   private keyToType: Record<string, string>;
   private readonly activeEntities = new Set<Entity>();
+  // Tracks entities that have been released but not yet re-acquired, so a second
+  // release (from another system in the same tick) is an idempotent no-op.
+  private readonly releasedEntities = new Set<Entity>();
 
   /**
    * @param factory - Creates a new set of component objects.
@@ -56,23 +59,14 @@ export class ComponentSetPool<T extends Record<string, Component>> {
   public acquire(world: World): { entity: Entity; components: T } {
     const components = this.pool.acquire();
 
-    // Clean up _released flag upon reuse/acquisition
-    for (const key in components) {
-      const comp = components[key];
-      if (comp.type === "Reclaimable") {
-        delete (comp as unknown as ReclaimableComponent & { _released?: boolean })._released;
-      }
-    }
-
     const { entity, add } = createDeferredEntity(world);
     this.activeEntities.add(entity);
+    this.releasedEntities.delete(entity);
 
     for (const key in components) {
       const comp = components[key];
-      // Automatically wire up Reclaimable components to return to this pool
-      if (comp.type === "Reclaimable") {
-        (comp as unknown as ReclaimableComponent).onReclaim = (context: ReleaseContext) => this.release(context);
-      }
+      // Reclaimable components are resolved via poolId in World.reclaimEntity;
+      // no onReclaim mutation is needed (and the pooled component may be frozen).
       add(comp as T[keyof T] & { type: keyof T & string });
     }
 
@@ -100,11 +94,15 @@ export class ComponentSetPool<T extends Record<string, Component>> {
     const { world, entity, container } = context;
 
     if (!this.activeEntities.has(entity)) {
+      if (this.releasedEntities.has(entity)) {
+        // Already released: idempotent no-op.
+        return;
+      }
       const reclaimable = world && typeof world.getComponent === "function"
-        ? (world.getComponent(entity, "Reclaimable" as Extract<keyof import("../ecs/CoreComponents").CoreComponentRegistry, string>) as unknown as ReclaimableComponent & { _released?: boolean } | undefined)
+        ? (world.getComponent(entity, "Reclaimable" as Extract<keyof import("../ecs/CoreComponents").CoreComponentRegistry, string>) as unknown as ReclaimableComponent | undefined)
         : undefined;
 
-      if (reclaimable && !reclaimable._released && typeof world.isAlive === "function" && world.isAlive(entity)) {
+      if (reclaimable && typeof world.isAlive === "function" && world.isAlive(entity)) {
         // Entity was restored from snapshot during resimulation/rollback
         this.activeEntities.add(entity);
       } else {
@@ -114,6 +112,7 @@ export class ComponentSetPool<T extends Record<string, Component>> {
     }
 
     this.activeEntities.delete(entity);
+    this.releasedEntities.add(entity);
 
     const components = container || ({} as T);
     let allFound = true;
@@ -131,10 +130,6 @@ export class ComponentSetPool<T extends Record<string, Component>> {
     }
 
     if (allFound) {
-      const reclaimableComp = world.getMutableComponent(entity, "Reclaimable") as unknown as ReclaimableComponent & { _released?: boolean } | undefined;
-      if (reclaimableComp) {
-        reclaimableComp._released = true;
-      }
       this.pool.release(components);
     }
   }

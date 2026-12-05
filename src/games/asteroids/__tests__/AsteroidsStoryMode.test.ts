@@ -2,6 +2,7 @@ import { World } from "@tiny-aster/core";
 import { AsteroidsGame } from "../AsteroidsGame";
 import { getStoryEnding } from "../story/StoryBeats";
 import { keplersGhostStoryGraph } from "../story/KeplersGhostGraph";
+import type { AsteroidConfig } from "../types/AsteroidConfigSchema";
 
 describe("Asteroids Story Mode Tests", () => {
   let game: AsteroidsGame;
@@ -87,9 +88,11 @@ describe("Asteroids Story Mode Tests", () => {
     expect(nextState.intermissionRemaining).toBe(0);
     expect(nextState.storyBeatText).toBe("ODISEA-7 A LA DERIVA"); // Beat readyText for level 2
 
-    // Should have spawned wave for level 2: 5 + (2 - 1) = 6 asteroids
+    // Level 2 spawns INITIAL_ASTEROID_COUNT + (level - 1) large asteroids.
+    const config = world.getResource<AsteroidConfig>("GameConfig");
+    const expectedWaveSize = (config?.INITIAL_ASTEROID_COUNT ?? 0) + (2 - 1);
     const newAsteroids = world.query("Asteroid");
-    expect(newAsteroids.length).toBe(6);
+    expect(newAsteroids.length).toBe(expectedWaveSize);
   });
 
   it("should return alternative story ending strings correctly", () => {

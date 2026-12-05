@@ -4,9 +4,9 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createBot } from "./bots";
-import { runSimulation } from "./runner";
-import { summarizeRuns, formatSummary, writeJsonl } from "./metrics";
-import type { RunConfig, RunMetrics } from "./types";
+import { runConfigs } from "./execute";
+import { summarizeExecution, formatSummary, writeJsonl } from "./metrics";
+import type { RunConfig } from "./types";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -32,64 +32,6 @@ function parseSeeds(spec: string): number[] {
     return Array.from({ length: end - start + 1 }, (_, i) => start + i);
   }
   return spec.split(",").map(s => Number(s.trim())).filter(n => !Number.isNaN(n));
-}
-
-async function runSingle(config: RunConfig): Promise<RunMetrics> {
-  return runSimulation(config);
-}
-
-async function runParallel(configs: RunConfig[], jobs: number): Promise<RunMetrics[]> {
-  if (jobs <= 1) {
-    const results: RunMetrics[] = [];
-    for (const c of configs) {
-      results.push(await runSingle(c));
-    }
-    return results;
-  }
-
-  const results: RunMetrics[] = [];
-  const queue = [...configs];
-  const workers = Array.from({ length: Math.min(jobs, configs.length) }, async () => {
-    while (queue.length > 0) {
-      const config = queue.shift()!;
-      try {
-        results.push(await runSingle(config));
-      } catch (err) {
-        console.error(`Seed ${config.seed} failed:`, err);
-        // Push a failed run marker
-        results.push({
-          seed: config.seed,
-          bot: config.bot.name ?? "custom",
-          buyPolicy: config.buyPolicy,
-          magnetPolicy: config.magnetPolicy,
-          durationSec: 0,
-          waveReached: 0,
-          score: 0,
-          timedOut: true,
-          mineralsCollectedTotal: 0,
-          mineralsSpentTotal: 0,
-          mineralsUnspentAtEnd: 0,
-          componentsCollectedTotal: 0,
-          upgradesBought: [],
-          firstPurchaseSec: null,
-          firstPurchaseFrac: null,
-          allAffordablePurchasesSec: null,
-          missionsCompleted: [],
-          ufosKilled: 0,
-          hyperspaceUses: 0,
-          mineralSamples: [],
-          structuralZeros: {
-            missions: [],
-            ufosKilled: false,
-            componentsCollectedTotal: false,
-          },
-          wallClockMs: 0,
-        });
-      }
-    }
-  });
-  await Promise.all(workers);
-  return results;
 }
 
 async function main() {
@@ -195,36 +137,38 @@ Options:
 
   // Run simulations
   const startAll = performance.now();
-  const runs = await runParallel(configs, opts.jobs);
+  const execution = await runConfigs(configs, opts.jobs);
   const totalWallMs = Math.round(performance.now() - startAll);
+  const summary = summarizeExecution(execution);
 
-  console.log(`[done] ${runs.length} runs in ${(totalWallMs / 1000).toFixed(1)}s wall time`);
+  console.log(
+    `[done] ${execution.runs.length} succeeded, ${execution.failures.length} failed in ${(totalWallMs / 1000).toFixed(1)}s wall time`
+  );
 
   // Output
   if (opts.jsonl) {
-    console.log(writeJsonl(runs));
+    console.log(writeJsonl(execution.runs));
   } else {
     const outDir = resolve(opts.out);
     mkdirSync(outDir, { recursive: true });
 
-    // JSONL per run
+    // JSONL per successful run
     const jsonlPath = resolve(outDir, `runs_${opts.bot}_${opts.buyPolicy}_${opts.magnetPolicy}.jsonl`);
-    writeFileSync(jsonlPath, writeJsonl(runs) + "\n");
+    writeFileSync(jsonlPath, writeJsonl(execution.runs) + "\n");
     console.log(`[write] ${jsonlPath}`);
 
-    // Summary
-    const summaries = summarizeRuns(runs);
+    // Summary (groups + failures)
     const summaryPath = resolve(outDir, `summary_${opts.bot}_${opts.buyPolicy}_${opts.magnetPolicy}.txt`);
-    writeFileSync(summaryPath, formatSummary(summaries));
+    writeFileSync(summaryPath, formatSummary(summary));
     console.log(`[write] ${summaryPath}`);
 
     // Also write summary JSON for programmatic use
     const summaryJsonPath = resolve(outDir, `summary_${opts.bot}_${opts.buyPolicy}_${opts.magnetPolicy}.json`);
-    writeFileSync(summaryJsonPath, JSON.stringify(summaries, null, 2));
+    writeFileSync(summaryJsonPath, JSON.stringify(summary, null, 2));
     console.log(`[write] ${summaryJsonPath}`);
 
     // Print summary to console
-    console.log("\n" + formatSummary(summaries));
+    console.log("\n" + formatSummary(summary));
   }
 }
 

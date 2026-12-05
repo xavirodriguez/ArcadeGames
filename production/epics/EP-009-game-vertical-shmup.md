@@ -1,5 +1,9 @@
 # Epic: EP-009 — Game: Vertical Shmup
 
+> **⚠️ Re-baselined (2026-12-04):** v1.0 scope lives in **EP-009A**; 1.x scope
+> lives in **EP-009B**. This file is kept for history. Do not implement from
+> this 25d/46d estimate.
+>
 > **Status:** PLANNING
 > **Priority:** P1 (showcase: bullet hell, graze economy, deterministic patterns)
 > **Estimated:** 25 dev-days

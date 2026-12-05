@@ -3,6 +3,7 @@ import { View, StyleSheet } from "react-native";
 import { HudScore, HudLives, HudProgress, HudIconButton } from "@/components/ui/hud";
 import { useGameTheme, useHudProfile, useReduceMotion } from "@/hooks";
 import { Animated } from "react-native";
+import { colors } from "@/theme";
 
 interface ArkanoidHudProps {
   score: number;
@@ -129,8 +130,8 @@ const styles = StyleSheet.create({
     width: 24,
     height: 8,
     borderRadius: 2,
-    backgroundColor: "#00D9FF",
-    shadowColor: "#00D9FF",
+    backgroundColor: colors.cyan,
+    shadowColor: colors.cyan,
     shadowOpacity: 0.9,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 0 },
@@ -145,7 +146,7 @@ const styles = StyleSheet.create({
   pauseBar: {
     width: 4,
     height: 16,
-    backgroundColor: "#00D9FF",
+    backgroundColor: colors.cyan,
     borderRadius: 1,
   },
 });

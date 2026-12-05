@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet, Animated } from "react-native";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameTheme, useReduceMotion } from "@/hooks";
+import { colors, semanticColors, HUD_SURFACE_TOKENS, OVERLAY_TOKENS } from "@/theme";
 import { formatLevel } from "../hud/GameHudTop";
 
 interface IntermissionOverlayProps {
@@ -104,7 +105,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "rgba(0, 6, 6, 0.56)",
+    backgroundColor: OVERLAY_TOKENS.shellScrim56,
   },
   cinematicLetterboxTop: {
     position: "absolute",
@@ -112,9 +113,9 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: "8%",
-    backgroundColor: "rgba(0, 5, 5, 0.72)",
+    backgroundColor: OVERLAY_TOKENS.shellScrim72,
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(243, 247, 246, 0.08)",
+    borderBottomColor: OVERLAY_TOKENS.dividerSoft08,
   },
   cinematicLetterboxBottom: {
     position: "absolute",
@@ -122,9 +123,9 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: "8%",
-    backgroundColor: "rgba(0, 5, 5, 0.72)",
+    backgroundColor: OVERLAY_TOKENS.shellScrim72,
     borderTopWidth: 1,
-    borderTopColor: "rgba(243, 247, 246, 0.08)",
+    borderTopColor: OVERLAY_TOKENS.dividerSoft08,
   },
   technicalRail: {
     position: "absolute",
@@ -166,9 +167,9 @@ const styles = StyleSheet.create({
     minHeight: 300,
     paddingHorizontal: 30,
     paddingVertical: 26,
-    backgroundColor: "rgba(10, 14, 39, 0.92)",
+    backgroundColor: HUD_SURFACE_TOKENS.notificationBackground,
     borderWidth: 1,
-    borderColor: "rgba(103, 247, 167, 0.3)",
+    borderColor: OVERLAY_TOKENS.successBorder30,
     overflow: "hidden",
   },
   intermissionTopRow: {
@@ -177,14 +178,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   intermissionSystemLabel: {
-    color: "#CCCCCC",
+    color: HUD_SURFACE_TOKENS.textSecondary,
     fontFamily: "monospace",
     fontSize: 9,
     fontWeight: "800",
     letterSpacing: 1.4,
   },
   intermissionStatus: {
-    color: "#67F7A7",
+    color: semanticColors.success,
     fontFamily: "monospace",
     fontSize: 8,
     fontWeight: "900",
@@ -193,12 +194,12 @@ const styles = StyleSheet.create({
   intermissionSuccessRule: {
     width: "100%",
     height: 1,
-    backgroundColor: "rgba(103, 247, 167, 0.32)",
+    backgroundColor: OVERLAY_TOKENS.successSurface32,
     marginTop: 13,
     marginBottom: 20,
   },
   intermissionKicker: {
-    color: "#67F7A7",
+    color: semanticColors.success,
     fontFamily: "sans-serif-condensed",
     fontSize: 9,
     fontWeight: "900",
@@ -207,7 +208,7 @@ const styles = StyleSheet.create({
     marginBottom: 7,
   },
   intermissionTitle: {
-    color: "#67F7A7",
+    color: semanticColors.success,
     fontFamily: "sans-serif-condensed",
     fontSize: 42,
     fontWeight: "900",
@@ -215,7 +216,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   intermissionSub: {
-    color: "#CCCCCC",
+    color: HUD_SURFACE_TOKENS.textSecondary,
     fontFamily: "monospace",
     fontSize: 12,
     letterSpacing: 1.4,
@@ -233,25 +234,25 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: "#67F7A7",
+    backgroundColor: semanticColors.success,
   },
   routeNodePending: {
     width: 7,
     height: 7,
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: "#00E8D2",
-    backgroundColor: "rgba(0, 232, 210, 0.08)",
+    borderColor: semanticColors.system,
+    backgroundColor: OVERLAY_TOKENS.accentSurface08,
   },
   routeLine: {
     flex: 1,
     height: 1,
-    backgroundColor: "rgba(103, 247, 167, 0.5)",
+    backgroundColor: OVERLAY_TOKENS.successBar50,
   },
   routeLineMuted: {
     flex: 1,
     height: 1,
-    backgroundColor: "rgba(0, 232, 210, 0.18)",
+    backgroundColor: OVERLAY_TOKENS.accentSurface18,
   },
   intermissionFooterRow: {
     width: "100%",
@@ -261,17 +262,17 @@ const styles = StyleSheet.create({
     marginTop: 22,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "rgba(243, 247, 246, 0.08)",
+    borderTopColor: OVERLAY_TOKENS.dividerSoft08,
   },
   intermissionFooterText: {
-    color: "#CCCCCC",
+    color: HUD_SURFACE_TOKENS.textSecondary,
     fontFamily: "monospace",
     fontSize: 8,
     fontWeight: "800",
     letterSpacing: 1.3,
   },
   intermissionCountdown: {
-    color: "#00E8D2",
+    color: semanticColors.system,
     fontFamily: "monospace",
     fontSize: 16,
     fontWeight: "900",

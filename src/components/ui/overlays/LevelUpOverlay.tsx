@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet, Animated } from "react-native";
 import { useGameTheme } from "@/hooks";
+import { semanticColors, HUD_SURFACE_TOKENS } from "@/theme";
 
 interface LevelUpOverlayProps {
   text: string;
@@ -25,7 +26,7 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
   levelUpKicker: {
-    color: "#CCCCCC",
+    color: HUD_SURFACE_TOKENS.textSecondary,
     fontFamily: "monospace",
     fontSize: 10,
     fontWeight: "700",
@@ -33,7 +34,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   levelUpText: {
-    color: "#00E8D2",
+    color: semanticColors.system,
     fontFamily: "sans-serif-condensed",
     fontSize: 48,
     fontWeight: "900",

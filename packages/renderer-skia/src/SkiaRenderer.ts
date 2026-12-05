@@ -1,4 +1,4 @@
-import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, buildRenderPlan, RenderQueueEntry, hasDrawMethod, isVisualOffsetComponent, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback } from "@tiny-aster/core";
+import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, buildRenderPlan, RenderQueueEntry, hasDrawMethod, isVisualOffsetComponent, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS } from "@tiny-aster/core";
 import { SkCanvas, SkPaint, Skia, PaintStyle } from "@shopify/react-native-skia";
 import { SkiaCircleDrawer, SkiaBoxDrawer, SkiaPolygonDrawer } from "./SkiaShapeDrawers";
 import { SkiaSpriteDrawer } from "./SkiaSpriteDrawer";
@@ -118,7 +118,7 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
     // Always clear to black to prevent smearing / ghosting, matching CanvasRenderer behaviour.
     this.paint.reset();
     this.paint.setStyle(PaintStyle.Fill);
-    this.paint.setColor(Skia.Color("#000000"));
+    this.paint.setColor(Skia.Color(RENDERER_COLOR_TOKENS.clear));
     if (screenConfig && screenConfig.width > 0 && screenConfig.height > 0) {
       canvas.drawRect(Skia.XYWHRect(0, 0, screenConfig.width, screenConfig.height), this.paint);
     } else {

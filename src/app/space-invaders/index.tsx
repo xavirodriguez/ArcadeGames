@@ -31,7 +31,7 @@ import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { AttractModeController } from "@tiny-aster/gameplay-kit";
 import { useTranslation } from "@/hooks/useTranslation";
 import { hapticSelection } from "@/utils/haptics";
-import { colors, neonTextGlow, availableConceptPacks } from "../../theme";
+import { colors, neonTextGlow, availableConceptPacks, HUD_ACCENT_TOKENS, HUD_SURFACE_TOKENS } from "../../theme";
 import { GameThemeProvider } from "@/context/GameThemeProvider";
 import {
   GameScreen,
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "rgba(0, 0, 0, 0.4)",
+    backgroundColor: HUD_SURFACE_TOKENS.scrim40,
     zIndex: 2000,
   },
   attractTitle: {
@@ -591,11 +591,11 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     borderWidth: 1,
     borderColor: colors.neutral,
-    backgroundColor: "rgba(0, 0, 0, 0.3)",
+    backgroundColor: HUD_SURFACE_TOKENS.scrim30,
   },
   themeOptionSelected: {
     borderColor: colors.gold,
-    backgroundColor: "rgba(230, 184, 0, 0.2)",
+    backgroundColor: HUD_ACCENT_TOKENS.amberSoft20,
   },
   themeOptionText: {
     color: colors.white,

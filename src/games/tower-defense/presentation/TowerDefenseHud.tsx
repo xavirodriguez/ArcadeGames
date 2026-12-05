@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { HudLives, HudScore, HudProgress } from "@/components/ui/hud";
 import { useGameTheme, useHudProfile } from "@/hooks";
+import { colors } from "@/theme";
 
 type TDPhase = "build" | "wave" | "intermission" | "victory" | "game_over";
 
@@ -150,9 +151,9 @@ const styles = StyleSheet.create({
   heartIcon: {
     width: 16,
     height: 14,
-    backgroundColor: "#FF006E",
+    backgroundColor: colors.pink,
     borderRadius: 2,
-    shadowColor: "#FF006E",
+    shadowColor: colors.pink,
     shadowOpacity: 0.9,
     shadowRadius: 3,
     shadowOffset: { width: 0, height: 0 },

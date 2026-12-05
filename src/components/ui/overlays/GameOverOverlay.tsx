@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameTheme } from "@/hooks";
+import { colors, semanticColors, HUD_SURFACE_TOKENS, OVERLAY_TOKENS } from "@/theme";
 import { formatScore, formatLevel } from "../hud/GameHudTop";
 
 interface GameOverOverlayProps {
@@ -84,7 +85,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "rgba(0, 0, 0, 0.7)",
+    backgroundColor: OVERLAY_TOKENS.scrim70,
     pointerEvents: "auto",
     paddingHorizontal: 20,
   },
@@ -94,14 +95,14 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 1,
-    backgroundColor: "rgba(255, 49, 91, 0.34)",
+    backgroundColor: OVERLAY_TOKENS.dangerBorder34,
   },
   gameOverTerminal: {
     width: "100%",
     maxWidth: 700,
-    backgroundColor: "rgba(10, 14, 39, 0.95)",
+    backgroundColor: OVERLAY_TOKENS.panelStrong95,
     borderWidth: 1,
-    borderColor: "rgba(255, 49, 91, 0.34)",
+    borderColor: OVERLAY_TOKENS.dangerBorder34,
     paddingHorizontal: 28,
     paddingVertical: 24,
   },
@@ -111,14 +112,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   gameOverSystemLabel: {
-    color: "#CCCCCC",
+    color: HUD_SURFACE_TOKENS.textSecondary,
     fontFamily: "monospace",
     fontSize: 9,
     fontWeight: "700",
     letterSpacing: 1.5,
   },
   gameOverErrorCode: {
-    color: "#FF315B",
+    color: semanticColors.danger,
     fontFamily: "monospace",
     fontSize: 9,
     fontWeight: "900",
@@ -126,11 +127,11 @@ const styles = StyleSheet.create({
   },
   gameOverDivider: {
     height: 1,
-    backgroundColor: "rgba(255, 49, 91, 0.3)",
+    backgroundColor: OVERLAY_TOKENS.dangerSurface30,
     marginVertical: 14,
   },
   signalLostTitle: {
-    color: "#FF315B",
+    color: semanticColors.danger,
     fontFamily: "sans-serif-condensed",
     fontSize: 58,
     fontWeight: "900",
@@ -138,7 +139,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   gameOverSubhead: {
-    color: "#CCCCCC",
+    color: HUD_SURFACE_TOKENS.textSecondary,
     fontFamily: "monospace",
     fontSize: 10,
     fontWeight: "700",
@@ -147,7 +148,7 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   gameOverEndingText: {
-    color: "#FFFFFF",
+    color: colors.white,
     fontFamily: "monospace",
     fontSize: 13,
     letterSpacing: 0.5,
@@ -162,37 +163,37 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   gameOverScoreLabel: {
-    color: "#CCCCCC",
+    color: HUD_SURFACE_TOKENS.textSecondary,
     fontFamily: "monospace",
     fontSize: 11,
     fontWeight: "700",
     letterSpacing: 1,
   },
   gameOverScoreValue: {
-    color: "#00E8D2",
+    color: semanticColors.system,
     fontFamily: "monospace",
     fontSize: 22,
     fontWeight: "900",
     letterSpacing: 2,
   },
   newRecordBanner: {
-    backgroundColor: "rgba(255, 215, 0, 0.15)",
+    backgroundColor: OVERLAY_TOKENS.goldSurface15,
     borderWidth: 1,
-    borderColor: "#FFD700",
+    borderColor: semanticColors.boss,
     borderRadius: 4,
     padding: 12,
     marginVertical: 16,
     alignItems: "center",
   },
   newRecordText: {
-    color: "#FFD700",
+    color: semanticColors.boss,
     fontFamily: "monospace",
     fontSize: 14,
     fontWeight: "900",
     letterSpacing: 2,
   },
   restartButton: {
-    backgroundColor: "#FF315B",
+    backgroundColor: semanticColors.danger,
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 6,
@@ -200,7 +201,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   restartButtonText: {
-    color: "#FFFFFF",
+    color: colors.white,
     fontWeight: "bold",
     fontFamily: "monospace",
     fontSize: 16,

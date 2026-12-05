@@ -1,5 +1,9 @@
 import { createContext, useContext } from 'react';
 import type { GameKey } from '../theme/gameAccents';
+import { DEFAULT_HUD_TOKENS } from '../theme/hudTokens';
+import type { HudDesignTokens, HudProfile } from '../theme/hudTokens';
+
+export type { HudDesignTokens, HudProfile } from '../theme/hudTokens';
 import { colors, semanticColors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { spacing } from '../theme/spacing';
@@ -8,34 +12,6 @@ import { effects } from '../theme/effects';
 import { LAYER_ELEVATION } from '../theme/layers';
 import type { AestheticThemeConfig } from '../games/shared/rendering/sumi-e/AestheticTheme';
 import type { PresentationThemeTokens } from '../games/shared/presentation/PresentationContracts';
-
-export type HudProfile = "compact" | "regular";
-
-export interface HudDesignTokens {
-  spacing: { compact: number; regular: number };
-  typography: {
-    primary: { compact: number; regular: number };
-    secondary: { compact: number; regular: number };
-    micro: { compact: number; regular: number };
-  };
-  surfaces: {
-    hudBackground: string;
-    overlayBackground: string;
-    criticalBackground: string;
-  };
-  interaction: {
-    minimumHitTarget: number;
-    minimumHitTargetSecondary: number;
-  };
-  criticalThreshold: number;
-  maxVisibleIcons: number;
-  iconSizes: { compact: number; regular: number };
-  glow: {
-    score: string;
-    alert: string;
-    warning: string;
-  };
-}
 
 export interface ThemeTokens {
   colors: typeof colors;
@@ -71,32 +47,6 @@ export interface GameThemeContextType {
 }
 
 export const GameThemeContext = createContext<GameThemeContextType | null>(null);
-
-const DEFAULT_HUD_TOKENS: HudDesignTokens = {
-  spacing: { compact: 8, regular: 12 },
-  typography: {
-    primary: { compact: 18, regular: 22 },
-    secondary: { compact: 12, regular: 14 },
-    micro: { compact: 10, regular: 11 },
-  },
-  surfaces: {
-    hudBackground: "rgba(10, 14, 39, 0.85)",
-    overlayBackground: "rgba(0, 0, 0, 0.75)",
-    criticalBackground: "rgba(255, 49, 91, 0.15)",
-  },
-  interaction: {
-    minimumHitTarget: 44,
-    minimumHitTargetSecondary: 28,
-  },
-  criticalThreshold: 0.25,
-  maxVisibleIcons: 3,
-  iconSizes: { compact: 16, regular: 20 },
-  glow: {
-    score: "rgba(0, 232, 210, 0.5)",
-    alert: "rgba(255, 49, 91, 0.5)",
-    warning: "rgba(246, 200, 95, 0.5)",
-  },
-};
 
 const DEFAULT_GAME_THEME: GameThemeContextType = {
   gameKey: 'space-invaders',

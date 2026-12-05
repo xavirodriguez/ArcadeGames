@@ -32,7 +32,7 @@ import { useKeyboardControls } from "../../hooks/useKeyboardControls";
 import { RadialBackground } from "@/components/RadialBackground";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { hapticSelection } from "@/utils/haptics";
-import { colors } from "../../theme";
+import { colors, HUD_ACCENT_TOKENS } from "../../theme";
 import { ArcadeProvider } from "@/context/ArcadeProvider";
 import { GameThemeProvider } from "@/context/GameThemeProvider";
 import { useArcadeTransition } from "@/hooks/useArcadeTransition";
@@ -416,7 +416,7 @@ function AsteroidsGameContent({
                     onPressIn={handleHyperspacePress}
                     onPressOut={handleHyperspaceRelease}
                     haptic="heavy"
-                    color="rgba(80,80,255,0.25)"
+                    color={HUD_ACCENT_TOKENS.playerBlueSurface25}
                   />
                   <View style={styles.spacer20} />
                   <GestureActionButton
@@ -425,7 +425,7 @@ function AsteroidsGameContent({
                     onPressIn={handleShootPress}
                     onPressOut={handleShootRelease}
                     haptic="light"
-                    color="rgba(255,80,80,0.25)"
+                    color={HUD_ACCENT_TOKENS.playerRedSurface25}
                   />
                 </View>
               </View>
@@ -560,7 +560,7 @@ const StartScreen: FC<{
           style={[
             sharedScreenStyles.startButton,
             {
-              backgroundColor: selectedMode === "deathmatch" ? colors.cyan : "rgba(0, 240, 255, 0.2)",
+              backgroundColor: selectedMode === "deathmatch" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
               flex: 1,
               maxWidth: 160,
               paddingVertical: 12,
@@ -583,7 +583,7 @@ const StartScreen: FC<{
           style={[
             sharedScreenStyles.startButton,
             {
-              backgroundColor: selectedMode === "story" ? colors.cyan : "rgba(0, 240, 255, 0.2)",
+              backgroundColor: selectedMode === "story" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
               flex: 1,
               maxWidth: 160,
               paddingVertical: 12,
@@ -610,7 +610,7 @@ const StartScreen: FC<{
           style={[
             sharedScreenStyles.startButton,
             {
-              backgroundColor: selectedVisualMod === "classic" ? colors.cyan : "rgba(0, 240, 255, 0.2)",
+              backgroundColor: selectedVisualMod === "classic" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
               flex: 1,
               maxWidth: 160,
               paddingVertical: 12,
@@ -633,7 +633,7 @@ const StartScreen: FC<{
           style={[
             sharedScreenStyles.startButton,
             {
-              backgroundColor: selectedVisualMod === "iceberg" ? colors.cyan : "rgba(0, 240, 255, 0.2)",
+              backgroundColor: selectedVisualMod === "iceberg" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
               flex: 1,
               maxWidth: 160,
               paddingVertical: 12,

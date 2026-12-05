@@ -4,6 +4,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useGameTheme, useHudProfile, useReduceMotion } from "@/hooks";
 import { HudLives, HudScore, HudIconButton } from "./index";
 import { useAnimatedStyle, useSharedValue, withTiming, withSequence } from "react-native-reanimated";
+import { colors, semanticColors, DEFAULT_HUD_TOKENS, HUD_SURFACE_TOKENS } from "@/theme";
 
 export function formatScore(score: number): string {
   const safeScore = Number.isFinite(score) ? Math.max(0, Math.floor(score)) : 0;
@@ -105,7 +106,7 @@ export const GameHudTop: React.FC<GameHudTopProps> = ({
 
   const animatedLifeStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: lifeShake.value }, { scale: criticalPulse.value }],
-    backgroundColor: lifeFlash.value > 0.1 ? "rgba(255, 49, 91, 0.35)" : "transparent",
+    backgroundColor: lifeFlash.value > 0.1 ? HUD_SURFACE_TOKENS.dangerFlash35 : "transparent",
   }));
 
   // Memoize visible icons array (max 2 icons) for instant readability at 5+ lives
@@ -229,7 +230,7 @@ export const GameHudTop: React.FC<GameHudTopProps> = ({
 // Internal Components
 // ============================================================================
 
-const ShipLifeIcon: React.FC<{ color?: string }> = ({ color = "#00E8D2" }) => (
+const ShipLifeIcon: React.FC<{ color?: string }> = ({ color = semanticColors.system }) => (
   <View style={styles.shipLifeIcon}>
     <View style={[styles.shipNose, { borderBottomColor: color }]} />
     <View style={[styles.shipBody, { backgroundColor: color }]} />
@@ -275,8 +276,8 @@ const HudPanel: React.FC<HudPanelProps> = ({
       ? tokens.semantic.danger
       : tokens.semantic.system;
 
-  const panelBg = themeColors?.panel ?? "rgba(10, 14, 39, 0.85)";
-  const borderColor = themeColors?.border ?? "rgba(0, 232, 210, 0.32)";
+  const panelBg = themeColors?.panel ?? DEFAULT_HUD_TOKENS.surfaces.hudBackground;
+  const borderColor = themeColors?.border ?? colors.border;
 
   return (
     <View
@@ -319,9 +320,9 @@ const styles = StyleSheet.create({
   },
   hudPanel: {
     minHeight: 68,
-    backgroundColor: "rgba(10, 14, 39, 0.85)",
+    backgroundColor: DEFAULT_HUD_TOKENS.surfaces.hudBackground,
     borderWidth: 1,
-    borderColor: "rgba(0, 232, 210, 0.32)",
+    borderColor: colors.border,
     paddingHorizontal: 12,
     paddingVertical: 8,
     marginHorizontal: 3,
@@ -359,21 +360,21 @@ const styles = StyleSheet.create({
   panelAccentTop: { position: "absolute", top: 0, left: 0, width: 26, height: 2 },
   panelAccentBottom: { position: "absolute", right: 0, bottom: 0, width: 26, height: 2 },
   hudKicker: {
-    color: "#FFFFFF",
+    color: colors.white,
     fontFamily: "sans-serif-condensed",
     fontSize: 15,
     fontWeight: "800",
     letterSpacing: 2.1,
   },
   hudLabel: {
-    color: "#CCCCCC",
+    color: HUD_SURFACE_TOKENS.textSecondary,
     fontFamily: "sans-serif-condensed",
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 1.5,
   },
   hudMicro: {
-    color: "#CCCCCC",
+    color: HUD_SURFACE_TOKENS.textSecondary,
     fontFamily: "monospace",
     fontSize: 8,
     fontWeight: "700",
@@ -382,7 +383,7 @@ const styles = StyleSheet.create({
   },
   lifeRow: { minHeight: 20, marginTop: 3, flexDirection: "row", alignItems: "center" },
   signalLostMini: {
-    color: "#FF315B",
+    color: semanticColors.danger,
     fontFamily: "monospace",
     fontSize: 10,
     fontWeight: "800",
@@ -398,7 +399,7 @@ const styles = StyleSheet.create({
   },
   expandedIconsGroup: { flexDirection: "row", alignItems: "center" },
   hudScoreValue: {
-    color: "#00E8D2",
+    color: semanticColors.system,
     fontFamily: "monospace",
     fontSize: 25,
     fontWeight: "800",
@@ -406,7 +407,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   sectorValue: {
-    color: "#F6C85F",
+    color: semanticColors.warning,
     fontFamily: "monospace",
     fontSize: 16,
     fontWeight: "800",
@@ -415,17 +416,17 @@ const styles = StyleSheet.create({
   },
   threatRow: { flexDirection: "row", alignItems: "center", marginTop: 4 },
   threatBars: { flexDirection: "row", marginLeft: 6 },
-  threatBarOn: { width: 8, height: 3, backgroundColor: "#F6C85F", marginLeft: 2 },
-  threatBarOff: { width: 8, height: 3, backgroundColor: "rgba(246, 200, 95, 0.18)", marginLeft: 2 },
+  threatBarOn: { width: 8, height: 3, backgroundColor: semanticColors.warning, marginLeft: 2 },
+  threatBarOff: { width: 8, height: 3, backgroundColor: HUD_SURFACE_TOKENS.warningSurface18, marginLeft: 2 },
 
   // Compact layout
   compactBar: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "rgba(10, 14, 39, 0.85)",
+    backgroundColor: DEFAULT_HUD_TOKENS.surfaces.hudBackground,
     borderWidth: 1,
-    borderColor: "rgba(0, 232, 210, 0.32)",
+    borderColor: colors.border,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
@@ -442,8 +443,8 @@ const styles = StyleSheet.create({
   compactIconsGroup: { flexDirection: "row", alignItems: "center" },
   criticalPulseContainer: {
     borderWidth: 1,
-    borderColor: "rgba(246, 200, 95, 0.4)",
-    backgroundColor: "rgba(246, 200, 95, 0.08)",
+    borderColor: HUD_SURFACE_TOKENS.warningBorder40,
+    backgroundColor: HUD_SURFACE_TOKENS.warningSurface08,
   },
   compactScoreBlock: { flex: 1, alignItems: "center", justifyContent: "center" },
   compactScoreValue: {
@@ -466,7 +467,7 @@ const styles = StyleSheet.create({
   pauseBar: {
     width: 4,
     height: 16,
-    backgroundColor: "#00E8D2",
+    backgroundColor: semanticColors.system,
     borderRadius: 1,
   },
 
@@ -485,18 +486,18 @@ const styles = StyleSheet.create({
     borderBottomWidth: 8,
     borderLeftColor: "transparent",
     borderRightColor: "transparent",
-    borderBottomColor: "#00E8D2",
+    borderBottomColor: semanticColors.system,
   },
   shipBody: {
     width: 6,
     height: 10,
-    backgroundColor: "#00E8D2",
+    backgroundColor: semanticColors.system,
     marginTop: -2,
   },
   shipWingLeft: {
     width: 10,
     height: 2,
-    backgroundColor: "#00E8D2",
+    backgroundColor: semanticColors.system,
     marginTop: 2,
     transform: [{ rotate: "-25deg" }],
     marginLeft: -2,
@@ -504,7 +505,7 @@ const styles = StyleSheet.create({
   shipWingRight: {
     width: 10,
     height: 2,
-    backgroundColor: "#00E8D2",
+    backgroundColor: semanticColors.system,
     marginTop: -2,
     transform: [{ rotate: "25deg" }],
     marginRight: -2,

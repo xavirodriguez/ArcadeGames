@@ -815,10 +815,6 @@ export class World<
    * that do not use stable queries. It is recommended to use `WorldCommandBuffer`
    * to defer these changes until the end of the update to help preserve simulation stability.
    */
-  // Tracks entities reclaimed during the current tick so reclaimEntity is idempotent
-  // across systems (CombatSystem, BoundarySystem, TTL, ...) within one update.
-  private reclaimedThisTick = new Set<number>();
-
   update(deltaTime: number): void {
     this.reclaimedThisTick.clear();
     this._presentationTick++;

@@ -376,7 +376,9 @@ describe("ComponentSetPool", () => {
     const { entity, components } = pool.acquire(world);
     expect(components.position.value).toBe(0); // since it was reset in the pool
     components.position.value = 10;
-    expect(components.reclaimable.onReclaim).toBeDefined();
+    // Reclaimable components are resolved via poolId in World.reclaimEntity;
+    // the pool must not install a per-component onReclaim callback.
+    expect(components.reclaimable.onReclaim).toBeUndefined();
 
     // Releasing components
     expect(pool.size).toBe(2);
@@ -386,7 +388,7 @@ describe("ComponentSetPool", () => {
     // Acquire when world is updating
     world.isUpdating = true;
     const { entity: _deferredEntity, components: deferredComponents } = pool.acquire(world);
-    expect(deferredComponents.reclaimable.onReclaim).toBeDefined();
+    expect(deferredComponents.reclaimable.onReclaim).toBeUndefined();
 
     world.isUpdating = false;
   });

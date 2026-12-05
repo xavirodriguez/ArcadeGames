@@ -62,8 +62,8 @@ const ALL_PROFILES: readonly FixtureProfile[] = [
 const ROUTES: readonly RoundTripRoute[] = ["AoS", "SoA", "JSON"];
 
 function profilesFor(componentType: AuditedComponentType): readonly FixtureProfile[] {
-  // ComponentSetPool installs onReclaim at acquire time, so its realistic fixture
-  // always represents the populated callback path; it has no configurable optionals.
+  // The Reclaimable fixture is produced by a ComponentSetPool and carries no
+  // configurable optionals, so a single profile is enough.
   return componentType === "Reclaimable" ? ["filled-optionals"] : ALL_PROFILES;
 }
 
@@ -158,7 +158,7 @@ function createReclaimableWorld(): FixtureWorld {
     0
   );
 
-  // acquire() is the real factory path that attaches the onReclaim callback.
+  // acquire() is the real factory path; Reclaimable is resolved via poolId.
   const { entity } = pool.acquire(world);
   world.flush();
   return { world, entityId: entity };
@@ -206,11 +206,6 @@ function caseKey(testCase: RoundTripCase): string {
 }
 
 function expectedFieldLosses(testCase: RoundTripCase): readonly ExpectedFieldLoss[] {
-  if (testCase.componentType === "Reclaimable") {
-    // Snapshot serializers intentionally skip function-valued fields.
-    return [{ field: "onReclaim", mode: "omitted" }];
-  }
-
   if (testCase.profile !== "default-optionals" || testCase.route === "AoS" || testCase.route === "SoA") {
     return [];
   }

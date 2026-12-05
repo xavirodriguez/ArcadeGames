@@ -108,7 +108,7 @@ describe("TTLSystem and Pool interactions", () => {
     expect(pos2.x).toBe(100);
   });
 
-  it("throws on double release in development", () => {
+  it("treats a second release as an idempotent no-op", () => {
     const factory = () => ({
       position: { type: "Transform", x: 0, y: 0 } as any,
       ttl: { type: "TTL", remaining: 1.0, timeLeft: 1.0 } as any,
@@ -123,16 +123,16 @@ describe("TTLSystem and Pool interactions", () => {
     });
 
     const entity = pool.acquire(world, {});
-    const initialSize = pool.size;
+    const sizeAfterFirstRelease = pool.size + 1;
 
-    // Release once
+    // First release returns the component set to the pool.
     expect(() => pool.release({ world, entity })).not.toThrow();
-    expect(pool.size).toBe(initialSize + 1);
+    expect(pool.size).toBe(sizeAfterFirstRelease);
 
-    // Release second time (should throw double release error in dev/test)
-    expect(() => {
-      pool.release({ world, entity });
-    }).toThrow(/double release/i);
+    // A second release (e.g. TTLSystem + CombatSystem in the same tick) must not
+    // release the same component set twice or throw.
+    expect(() => pool.release({ world, entity })).not.toThrow();
+    expect(pool.size).toBe(sizeAfterFirstRelease);
   });
 
   it("should handle partially released or destroyed entities gracefully", () => {

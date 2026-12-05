@@ -25,31 +25,56 @@ interface CliArgs {
   centrifugalForce?: number;
   maxSpeed?: number;
   sweep?: string; // e.g. "steerSpeed:2.5,3.0,3.5,4.0"
-  ticks?: number;
+  ticks: number;
   scenario?: "straight" | "curve" | "chicane" | "full";
+}
+
+const NUMERIC_ARG_KEYS = [
+  "seed",
+  "steerSpeed",
+  "accel",
+  "brake",
+  "decel",
+  "offRoadDecel",
+  "offRoadLimit",
+  "centrifugalForce",
+  "maxSpeed",
+  "ticks",
+] as const;
+type NumericArgKey = (typeof NUMERIC_ARG_KEYS)[number];
+
+const SCENARIO_VALUES = ["straight", "curve", "chicane", "full"] as const;
+type Scenario = (typeof SCENARIO_VALUES)[number];
+
+function isNumericArgKey(key: string): key is NumericArgKey {
+  return (NUMERIC_ARG_KEYS as readonly string[]).includes(key);
+}
+
+function isScenario(value: string | undefined): value is Scenario {
+  return value !== undefined && (SCENARIO_VALUES as readonly string[]).includes(value);
 }
 
 function parseArgs(): CliArgs {
   const args: CliArgs = { seed: 42, ticks: 600 };
   const argv = process.argv.slice(2);
-  const stringKeys = ["scenario", "sweep"];
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg.startsWith("--")) {
-      const key = arg.slice(2);
-      const nextArg = argv[i + 1];
-      if (key === "sweep") {
-        args.sweep = nextArg;
+    if (!arg.startsWith("--")) continue;
+
+    const key = arg.slice(2);
+    const nextArg = argv[i + 1];
+
+    if (key === "sweep" && nextArg !== undefined) {
+      args.sweep = nextArg;
+      i++;
+    } else if (key === "scenario") {
+      if (isScenario(nextArg)) {
+        args.scenario = nextArg;
         i++;
-      } else if (stringKeys.includes(key)) {
-        (args as any)[key] = nextArg;
-        i++;
-      } else if (nextArg && !nextArg.startsWith("--")) {
-        (args as any)[key] = parseFloat(nextArg);
-        i++;
-      } else {
-        (args as any)[key] = true;
       }
+    } else if (isNumericArgKey(key) && nextArg !== undefined && !nextArg.startsWith("--")) {
+      args[key] = parseFloat(nextArg);
+      i++;
     }
   }
   return args;
@@ -64,7 +89,6 @@ function buildConfig(overrides: Partial<OutrunConfig>): OutrunConfig {
   return {
     ...DEFAULT_OUTRUN_CONFIG,
     ...filteredOverrides,
-    gameOptions: { ...DEFAULT_OUTRUN_CONFIG.gameOptions, startCountdown: false, ...filteredOverrides },
   };
 }
 

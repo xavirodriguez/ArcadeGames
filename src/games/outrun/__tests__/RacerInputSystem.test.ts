@@ -10,12 +10,12 @@
 
 import { World, SystemPhase } from "@tiny-aster/core";
 import { RacerInputSystem } from "../systems/RacerInputSystem";
-import type { OutrunComponentRegistry, RaceStateComponent } from "../types/OutrunTypes";
+import type { OutrunComponentRegistry, OutrunEventRegistry, RaceStateComponent } from "../types/OutrunTypes";
 import { DEFAULT_OUTRUN_CONFIG } from "../types/OutrunConfigSchema";
 
 // Helper to create a minimal world with RaceState and config
-function createTestWorld(): World<OutrunComponentRegistry> {
-  const world = new World<OutrunComponentRegistry>();
+function createTestWorld(): World<OutrunComponentRegistry, OutrunEventRegistry> {
+  const world = new World<OutrunComponentRegistry, OutrunEventRegistry>();
   
   // Create RaceState singleton entity
   const stateEntity = world.createEntity();
@@ -41,7 +41,7 @@ function createTestWorld(): World<OutrunComponentRegistry> {
 }
 
 describe("RacerInputSystem", () => {
-  let world: World<OutrunComponentRegistry>;
+  let world: World<OutrunComponentRegistry, OutrunEventRegistry>;
   let system: RacerInputSystem;
   const deltaTime = 1 / 60; // Fixed timestep
 
@@ -58,7 +58,9 @@ describe("RacerInputSystem", () => {
   function getRaceState(): RaceStateComponent {
     const entities = world.query("RaceState");
     if (entities.length === 0) throw new Error("RaceState not found");
-    return world.getComponent(entities[0], "RaceState");
+    const state = world.getComponent(entities[0], "RaceState");
+    if (!state) throw new Error("RaceState component not found");
+    return state;
   }
 
   function setCurrentInputFrame(actions?: Record<string, boolean>, axes?: Record<string, number>) {

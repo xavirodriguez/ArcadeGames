@@ -5,7 +5,7 @@ import { PlayerProfileService } from "../../services/PlayerProfileService";
 import { router, useLocalSearchParams } from "expo-router";
 import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { GameHudTop, formatLevel } from "@/components/ui/hud/GameHudTop";
-import { ReadyOverlay, IntermissionOverlay, ContinueOverlay, GameOverOverlay, DialogueOverlay, LevelUpOverlay } from "@/components/ui/overlays";
+import { ReadyOverlay, IntermissionOverlay, GameOverOverlay, DialogueOverlay, LevelUpOverlay } from "@/components/ui/overlays";
 import { HudCombo } from "@/components/ui/hud";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { useAsteroidsGame } from "@/hooks/useAsteroidsGame";
@@ -359,11 +359,7 @@ function AsteroidsGameContent({
           }
           centerHudSlot={
             <HudCombo
-              multiplier={
-                (gameState as { comboMultiplier?: number; multiplier?: number })?.comboMultiplier ||
-                (gameState as { comboMultiplier?: number; multiplier?: number })?.multiplier ||
-                1
-              }
+              multiplier={gameState?.multiplier || 1}
               tiers={[2, 4, 8, 16, 32]}
             />
           }
@@ -456,18 +452,6 @@ function AsteroidsGameContent({
                   level={gameState.level}
                   title={gameState.chapterTitle}
                   message={gameState.storyBeatText}
-                />
-              )}
-              {(gameState as any)?.continueCountdownRemaining && (gameState as any).continueCountdownRemaining > 0 && (
-                <ContinueOverlay
-                  continueCountdownRemaining={(gameState as any).continueCountdownRemaining}
-                  continuesRemaining={(gameState as any).continuesRemaining ?? 0}
-                  onContinue={() => {
-                    game.getEventBus().emit("player:continue", {});
-                  }}
-                  onRestart={() => {
-                    isMulti ? room?.send("start_game") : game.restart();
-                  }}
                 />
               )}
               {gameState?.isGameOver && (

@@ -1,9 +1,9 @@
 import React, { useEffect } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Animated, Platform } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Platform } from "react-native";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameTheme, useHudProfile, useReduceMotion } from "@/hooks";
 import { HudLives, HudScore, HudIconButton } from "./index";
-import { useAnimatedStyle, useSharedValue, withTiming, withSequence } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming, withSequence } from "react-native-reanimated";
 import { colors, semanticColors, DEFAULT_HUD_TOKENS, HUD_SURFACE_TOKENS } from "@/theme";
 
 export function formatScore(score: number): string {

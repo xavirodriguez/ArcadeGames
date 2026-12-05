@@ -8,12 +8,12 @@ These values are calculated from the committed baseline JSON files on `master`; 
 
 | Metric | Current baseline | Source |
 | --- | ---: | --- |
-| Current `as any` type assertions | 623 | `scripts/typecast-baseline.json` |
+| Current `as any` type assertions | 622 | `scripts/typecast-baseline.json` |
 | Current `as unknown` type assertions | 174 | `scripts/typecast-baseline.json` |
 | Current `as never` type assertions | 407 | `scripts/typecast-baseline.json` |
-| Current `as any` / `as unknown` assertions | 797 | `scripts/typecast-baseline.json` |
-| Current `as any` / `as unknown` / `as never` total | 1,204 | Sum of the three per-file counters in `scripts/typecast-baseline.json` |
-| Files with current `as any` / `as unknown` assertions | 191 | `scripts/typecast-baseline.json` |
+| Current `as any` / `as unknown` assertions | 796 | `scripts/typecast-baseline.json` |
+| Current `as any` / `as unknown` / `as never` total | 1,203 | Sum of the three per-file counters in `scripts/typecast-baseline.json` |
+| Files with current `as any` / `as unknown` assertions | 190 | `scripts/typecast-baseline.json` |
 | Files with current `as never` assertions | 113 | `scripts/typecast-baseline.json` |
 | Duplicated lines | 1,518 | `scripts/duplication-baseline.json` |
 | Duplicate clones | 189 | `scripts/duplication-baseline.json` |
@@ -22,7 +22,7 @@ These values are calculated from the committed baseline JSON files on `master`; 
 | Color-literal occurrences | 456 | `scripts/color-literals-baseline.json`, generated 2026-11-30 |
 | Unique color-literal location keys | 455 | `scripts/color-literals-baseline.json` |
 
-The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount` and `neverCount`. The two-category value (804) is reported separately so it is not confused with the full three-category total (1,218). The color baseline's `count` is the number of scanner hits; `keys` is a set of path/line/value keys, so the counts can differ when repeated hits share the same key.
+The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount` and `neverCount`. The two-category value (796) is reported separately so it is not confused with the full three-category total (1,203). The color baseline's `count` is the number of scanner hits; `keys` is a set of path/line/value keys, so the counts can differ when repeated hits share the same key.
 
 ### Historical reduction baseline
 

@@ -185,6 +185,19 @@ export class World<
 
   /** @internal */
   private _structureVersion = 0;
+
+  /**
+   * Tracks entities reclaimed during the current tick so `reclaimEntity` is
+   * idempotent across systems (CombatSystem, BoundarySystem, TTL, ...) within
+   * a single `update()`.
+   *
+   * Contract (temporal state, NOT part of the serialized snapshot):
+   *  - Cleared deterministically at the start of every `update()`.
+   *  - Cleared on `restore()` so a rollback/resimulation starts with a clean
+   *    per-tick reclaim set (the resimulated tick repopulates it).
+   *  - Must never be consulted across tick boundaries or after a restore.
+   */
+  private reclaimedThisTick = new Set<number>();
   /** @internal */
   private _stateVersion = 0;
 
@@ -409,6 +422,9 @@ export class World<
    * @param entity - The entity ID to reclaim.
    */
   public reclaimEntity(entity: Entity): void {
+    if (this.reclaimedThisTick.has(entity)) return;
+    this.reclaimedThisTick.add(entity);
+
     const reclaimable = this.getComponent(entity, "Reclaimable" as Extract<keyof TComponents, string>) as {
       onReclaim?: (ctx: { world: World<TComponents, TEvents, TBlueprints>; entity: Entity }) => void;
       poolId?: string;
@@ -800,6 +816,7 @@ export class World<
    * to defer these changes until the end of the update to help preserve simulation stability.
    */
   update(deltaTime: number): void {
+    this.reclaimedThisTick.clear();
     this._presentationTick++;
     this.defaultSchedule.update(this, deltaTime, () => {
       this._tick++;

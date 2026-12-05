@@ -2,7 +2,7 @@
 
 **Proyecto:** Tiny Aster / Vertical Shmup
 **Fecha de emisión:** 2026-12-05
-**QA Lead:** (pendiente de firma)
+**QA Lead:** Xavi (firmado 2026-12-05)
 **Estado M0:** CONCERNS
 
 ---

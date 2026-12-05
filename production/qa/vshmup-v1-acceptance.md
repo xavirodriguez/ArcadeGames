@@ -88,7 +88,7 @@
 
 | Rol | Nombre | Fecha | Estado |
 |---|---|---|---|
-| qa-lead | — | — | PENDIENTE |
+| qa-lead | Xavi | 2026-12-05 | FIRMADO |
 | technical-director | — | — | PENDIENTE |
 | producer | — | — | PENDIENTE |
 

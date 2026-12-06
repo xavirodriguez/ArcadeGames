@@ -90,6 +90,8 @@ export class GeometryWarsGameStateSystem extends System<GeometryWarsComponentReg
           h.current = h.max;
           h.invulnerableRemaining = 2.0; // 2s invulnerability
         });
+        // Respawn in simulation world coordinates (GameConfig) rather than viewport
+        // pixels (ScreenConfig), which window resize listeners can overwrite.
         // Teleport back to center safely
         const worldSize = getWorldSize(world);
         world.mutateComponent(deadEntity, "Transform", (t) => {

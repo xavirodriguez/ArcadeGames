@@ -35,7 +35,7 @@ describe("GeometryWarsGameStateSystem respawn world-size isolation", () => {
     world.addComponent(player, createTransformComponent(120, 85));
     world.addComponent(player, { type: "Velocity", vx: 0, vy: 0, angularVelocity: 0 } satisfies VelocityComponent);
     world.addComponent(player, { type: "Health", current: 0, max: 1 } satisfies HealthComponent);
-    world.addComponent(player, { type: "Dead", timeOfDeath: 1.0 });
+    world.addComponent(player, { type: "Dead" });
 
     eventBus.emit("combat:death", { entity: player });
     world.flush();

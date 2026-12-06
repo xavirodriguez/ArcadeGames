@@ -35,6 +35,8 @@ jobs:
             spec: e2e/outrun-baseline.spec.ts
           - id: vfx-lab
             spec: e2e/vfx-lab.spec.ts
+          - id: shell-geometry
+            spec: e2e/shell-geometry.spec.ts
     steps:
       - name: Checkout
         uses: actions/checkout@v7

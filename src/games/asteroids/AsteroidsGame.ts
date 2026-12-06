@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 import {
   World,
+  getWorldSize,
   GameLoop,
   BaseGame,
   BaseGameConfig,
@@ -345,11 +346,11 @@ export class AsteroidsGame
         storyBeatText: beat ? beat.readyText : undefined
       } as GameStateComponent);
 
-      const screen = this.world.getResource<{ width: number; height: number }>("ScreenConfig") || { width: 800, height: 600 };
+      const worldSize = getWorldSize(this.world);
       const ship = createShip({
         world: this.world,
-        x: screen.width / 2,
-        y: screen.height / 2
+        x: worldSize.width / 2,
+        y: worldSize.height / 2
       });
 
       this.world.addComponent(ship, { type: "LocalPlayer" });

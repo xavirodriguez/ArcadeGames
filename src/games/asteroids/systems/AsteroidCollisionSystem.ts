@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { World, System, resolveThemeColorWithFallback, Juice } from "@tiny-aster/core";
+import { World, System, resolveThemeColorWithFallback, Juice, getWorldSize } from "@tiny-aster/core";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 import { CombatDeathEvent, CombatHitEvent } from "@tiny-aster/gameplay-kit";
 import { fragmentAsteroid, createResourcePickup } from "../EntityFactory";
@@ -315,10 +315,10 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
 
     if (lives > 0) {
       // Respawn ship at center with invulnerability
-      const screen = world.getResource<{ width: number; height: number }>("ScreenConfig") || { width: 800, height: 600 };
+      const worldSize = getWorldSize(world);
       world.mutateComponent(ship, "Transform", (t) => {
-        t.x = screen.width / 2;
-        t.y = screen.height / 2;
+        t.x = worldSize.width / 2;
+        t.y = worldSize.height / 2;
         t.rotation = 0;
         t.dirty = true;
       });

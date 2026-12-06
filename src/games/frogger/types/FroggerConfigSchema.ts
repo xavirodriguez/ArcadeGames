@@ -13,20 +13,20 @@ export const FroggerConfigSchema = BaseConfigSchema.extend({
   GOAL_POINTS: z.number().default(500),
   LEVEL_BONUS: z.number().default(1000),
   /** Multiplier applied to vehicle speeds each time a level is cleared. */
-  TRAFFIC_SPEED_MULTIPLIER: z.number().default(1.15),
+  TRAFFIC_SPEED_MULTIPLIER: z.number().default(1.08),
   /** Multiplier applied to log/turtle speeds each time a level is cleared. */
-  RIVER_SPEED_MULTIPLIER: z.number().default(1.12),
+  RIVER_SPEED_MULTIPLIER: z.number().default(1.06),
   /** Hard cap on the cumulative speed multiplier so the game stays playable. */
   MAX_SPEED_MULTIPLIER: z.number().default(2.5),
   INPUT_COOLDOWN_TICKS: z.number().default(3),
   LILY_PAD_CATCH_THRESHOLD: z.number().default(0.88),
   LOG_OVERLAP_RATIO: z.number().default(0.65),
   /** Seconds the frog has to reach a home before timeout death. */
-  FROG_TIME_LIMIT: z.number().default(30),
+  FROG_TIME_LIMIT: z.number().default(35),
   /** Points awarded per remaining second when a frog reaches home. */
   TIME_BONUS_PER_SECOND: z.number().default(10),
   /** Optional reduction of time limit per level (seconds). */
-  TIME_LIMIT_REDUCTION_PER_LEVEL: z.number().default(0),
+  TIME_LIMIT_REDUCTION_PER_LEVEL: z.number().default(1),
   /** Minimum time limit after reductions. */
   MIN_TIME_LIMIT: z.number().default(15),
   /** Score threshold for an extra life (awarded once per threshold). */

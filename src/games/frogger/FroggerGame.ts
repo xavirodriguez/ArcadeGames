@@ -183,37 +183,38 @@ export class FroggerGame extends BaseGame<
     ]);
 
     // Spawn Road Vehicles (rows 7..11)
-    const trafficMult = config.TRAFFIC_SPEED_MULTIPLIER || 1.0;
+    // Base speeds are stored without multipliers; progression is applied
+    // exclusively via trafficSpeedScale in FroggerGameStateSystem.
 
     // Row 7: Cars (left)
     this.spawnRowEntities("vehicle", 7, config, [
-      { x: 150, speed: 100 * trafficMult, dir: -1, vType: "car" },
-      { x: 450, speed: 100 * trafficMult, dir: -1, vType: "car" },
-      { x: 700, speed: 100 * trafficMult, dir: -1, vType: "car" },
+      { x: 150, speed: 100, dir: -1, vType: "car" },
+      { x: 450, speed: 100, dir: -1, vType: "car" },
+      { x: 700, speed: 100, dir: -1, vType: "car" },
     ]);
 
     // Row 8: Trucks (right)
     this.spawnRowEntities("vehicle", 8, config, [
-      { x: 200, speed: 80 * trafficMult, dir: 1, vType: "truck" },
-      { x: 600, speed: 80 * trafficMult, dir: 1, vType: "truck" },
+      { x: 200, speed: 80, dir: 1, vType: "truck" },
+      { x: 600, speed: 80, dir: 1, vType: "truck" },
     ]);
 
     // Row 9: Fast Cars (left)
     this.spawnRowEntities("vehicle", 9, config, [
-      { x: 100, speed: 160 * trafficMult, dir: -1, vType: "car" },
-      { x: 500, speed: 160 * trafficMult, dir: -1, vType: "car" },
+      { x: 100, speed: 160, dir: -1, vType: "car" },
+      { x: 500, speed: 160, dir: -1, vType: "car" },
     ]);
 
     // Row 10: Race Cars (right)
     this.spawnRowEntities("vehicle", 10, config, [
-      { x: 250, speed: 180 * trafficMult, dir: 1, vType: "car" },
-      { x: 650, speed: 180 * trafficMult, dir: 1, vType: "car" },
+      { x: 250, speed: 180, dir: 1, vType: "car" },
+      { x: 650, speed: 180, dir: 1, vType: "car" },
     ]);
 
     // Row 11: Trucks (left)
     this.spawnRowEntities("vehicle", 11, config, [
-      { x: 180, speed: 90 * trafficMult, dir: -1, vType: "truck" },
-      { x: 550, speed: 90 * trafficMult, dir: -1, vType: "truck" },
+      { x: 180, speed: 90, dir: -1, vType: "truck" },
+      { x: 550, speed: 90, dir: -1, vType: "truck" },
     ]);
 
     // Spawn Frogger Player
@@ -317,7 +318,7 @@ export class FroggerGame extends BaseGame<
       isWin: false,
       occupiedLilyPads: 0,
       totalLilyPads: this.config.TOTAL_LILY_PADS,
-      timeRemaining: this.config.FROG_TIME_LIMIT ?? 30,
+      timeRemaining: this.config.FROG_TIME_LIMIT ?? 35,
     };
   }
 

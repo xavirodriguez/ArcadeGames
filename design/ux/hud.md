@@ -44,9 +44,9 @@
 | 8 | Temporizador / Fase / Progreso | TD (`HudProgress`), Frogger, OutRun | **Must Show** | Fijo cuando rige la partida; alerta `< 10s` o `< 25%`. |
 | 9 | Enemigos restantes | TD (`ThreatInfo`) | **Must Show** (TD) | Fijo en TD. |
 | 10 | Nivel / Sector / Oleada / Stage / Capítulo | Asteroids (`Sector`), TD (`Oleada`), GDDs | **Contextual** (Asteroids `Sector`) / **Must Show** (TD `Oleada`) | **Decisión de producto en Asteroids:** `Sector` pasa al carril `HudAlertRail` en transición de nivel/sector; desaparece el panel fijo `NAV//03`. |
-| 11 | Widget de Misión (`ActiveMission`) | Asteroids | **Contextual** | Pasa de canvas a DOM dentro de `HudAlertRail` (F1c). |
+| 11 | Widget de Misión (`ActiveMission`) | Asteroids | **Contextual** (efímero `2–3s`) | Pasa de canvas a DOM dentro de `HudAlertRail` (F1c); aparece solo `2–3s` al activarse, completarse o fallar y permanece oculto durante el resto del vuelo. |
 | 12 | Toasts de acción | TD (`toastContainer`) | **Contextual** | Pasa de `bottom: 90` absoluto a `HudAlertRail` (F1c). |
-| 13 | Códigos `moduleCode` (`LIFE//01`, `SCR//02`, `NAV//03`), `PILOT LINK` y `THREAT` estático | Asteroids (`GameHudTop`) | **Hidden (Eliminados)** | **Suprimidos en vez de recolocados:** resuelve el solape interno `LIFE//01 × ODISEA-7` por eliminación y simplifica el panel. |
+| 13 | Códigos `moduleCode` (`LIFE//01`, `SCR//02`, `NAV//03`), `ODISEA-7`, `PILOT LINK` y `THREAT` estático | Asteroids (`GameHudTop`) | **Hidden (Eliminados)** | **Suprimidos en vez de recolocados:** resuelve el solape interno `LIFE//01 × ODISEA-7` por eliminación y deja `topLeft` con vidas puras. |
 | 14 | Consumibles (`Bombas`/`Power`/`Técnica`), `Boss HP`, `Hiperespacio` | V-Shmup, Hit&Run, Asteroids (GDDs) | **Backlog F6+** | Referencia GDD; fuera de alcance F1–F2. |
 | 15 | Navegación/Flujo (`Velocímetro`/`Marcha`/`Desvío`/`Minimapa`/`Flow`/`Echo`) | OutRun, Hit&Run, EchoRunner (GDDs) | **Backlog F6+** | No inventariados en runtime; fuera de alcance F1–F2. |
 | 16 | Diálogos narrativos (`DialogueOverlay`) | Story Mode | **Contextual** (`MODAL_OVERLAY`) | Mantiene su overlay actual sin cambios en F1–F2. |

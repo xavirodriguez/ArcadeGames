@@ -1,4 +1,4 @@
-import { RandomService } from "@tiny-aster/core";
+import { SeededRandom } from "@tiny-aster/core";
 import { ScenarioConfig, PipeRecipe, PipeVariantOption, PipeMovementOption } from "./types/ScenarioConfig";
 import { ScenarioId } from "./types/FlappyBirdTypes";
 import { FlappyBirdConfig } from "./types/FlappyBirdConfigSchema";
@@ -135,12 +135,12 @@ export interface SampledPipeProps {
 
 export function samplePipeFromRecipe(
   recipe: PipeRecipe,
-  random: RandomService
+  random: SeededRandom
 ): SampledPipeProps {
-  const variantOpt = sampleWeightedOption(recipe.variants, () => random.next());
-  const moveOpt = sampleWeightedOption(recipe.movementTypes, () => random.next());
+  const variantOpt = sampleWeightedOption(recipe.variants, () => random.nextFloat());
+  const moveOpt = sampleWeightedOption(recipe.movementTypes, () => random.nextFloat());
   const isNarrowGap = recipe.narrowGapProbability !== undefined
-    ? random.next() < recipe.narrowGapProbability
+    ? random.nextFloat() < recipe.narrowGapProbability
     : false;
 
   return {

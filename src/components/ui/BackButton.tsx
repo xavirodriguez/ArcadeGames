@@ -44,6 +44,7 @@ export const BackButton: React.FC<BackButtonProps> = ({
   return (
     <TouchableOpacity
       {...pressProps}
+      dataSet={{ hudItem: "back-button" }}
       style={[styles.backButton, pressedStyle, style]}
       onPress={handlePress}
       activeOpacity={0.7}

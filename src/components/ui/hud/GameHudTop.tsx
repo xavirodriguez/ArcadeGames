@@ -121,7 +121,10 @@ export const GameHudTop: React.FC<GameHudTopProps> = ({
   if (profile === "compact") {
     return (
       <Animated.View style={[styles.topBar, { paddingTop }]}>
-        <View style={[styles.compactBar, showPauseButton && styles.compactBarWithPause]}>
+        <View
+          dataSet={{ hudItem: "hud-compact-bar" }}
+          style={[styles.compactBar, showPauseButton && styles.compactBarWithPause]}
+        >
           <Animated.View
             style={[
               styles.compactLifeContainer,
@@ -174,7 +177,7 @@ export const GameHudTop: React.FC<GameHudTopProps> = ({
           accessibilityRole="text"
           accessibilityLabel={t.accessibility?.lives_remaining_label?.replace("{lives}", String(lives)) ?? `${lives} lives remaining`}
         >
-          <Text style={[styles.hudKicker, theme?.colors?.system ? { color: theme.colors.system } : null]}>{titleText}</Text>
+          <Text testID="hud-kicker" style={[styles.hudKicker, theme?.colors?.system ? { color: theme.colors.system } : null]}>{titleText}</Text>
           <Animated.View style={[styles.lifeRow, animatedLifeStyle]}>
             {lives > 0 ? (
               <View style={styles.expandedLifeGroup}>
@@ -281,6 +284,7 @@ const HudPanel: React.FC<HudPanelProps> = ({
 
   return (
     <View
+      dataSet={{ hudItem: moduleCode ?? "hud-panel" }}
       style={[styles.hudPanel, { backgroundColor: panelBg, borderColor }, style]}
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
@@ -288,7 +292,11 @@ const HudPanel: React.FC<HudPanelProps> = ({
       <TechnicalCorners color={accentColor} compact />
       <View style={[styles.panelAccentTop, { backgroundColor: accentColor }]} />
       <View style={[styles.panelAccentBottom, { backgroundColor: accentColor }]} />
-      {moduleCode && <Text style={[styles.moduleCode, { color: accentColor }]}>{moduleCode}</Text>}
+      {moduleCode && (
+        <Text testID={`hud-module-${moduleCode}`} style={[styles.moduleCode, { color: accentColor }]}>
+          {moduleCode}
+        </Text>
+      )}
       {children}
     </View>
   );

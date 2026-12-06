@@ -325,6 +325,7 @@ function AsteroidsGameContent({
           topLeftSlot={
             <>
               <TouchableOpacity
+                dataSet={{ hudItem: "back-button" }}
                 style={sharedScreenStyles.backButton}
                 onPress={() => {
                   hapticSelection();

@@ -209,19 +209,24 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
         {backgroundSlot}
 
         {/* Apply insets ONCE - single container for all slots */}
-        <View style={[
-          styles.insetContainer,
-          {
-            top: insets.top,
-            left: insets.left,
-            right: insets.right,
-            bottom: insets.bottom,
-          } as ViewStyle,
-        ]}>
+        <View
+          testID="shell-inset-container"
+          style={[
+            styles.insetContainer,
+            {
+              top: insets.top,
+              left: insets.left,
+              right: insets.right,
+              bottom: insets.bottom,
+            } as ViewStyle,
+          ]}
+        >
           {/* Canvas rendering layer - fills fieldRect */}
           {canvasSlot && (
-            <Layer level="CANVAS" style={styles.layerFill} pointerEvents="auto">
-              {canvasSlot}
+            <Layer testID="shell-canvas-layer" level="CANVAS" style={styles.layerFill} pointerEvents="auto">
+              <View testID="slot-canvas" style={styles.layerFill} pointerEvents="box-none">
+                {canvasSlot}
+              </View>
             </Layer>
           )}
 
@@ -234,17 +239,22 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
 
           {/* Standard top slots (top-left, center, top-right) */}
           {(topLeftSlot || topRightSlot || centerHudSlot) && (
-            <Layer level="HUD_INTERACTIVES" style={[
-              styles.headerSlotsLayer,
-              { height: topSlotHeight },
-            ]} pointerEvents="box-none">
-              <View style={styles.topLeftSlotContainer} pointerEvents="box-none">
+            <Layer
+              testID="shell-header-layer"
+              level="HUD_INTERACTIVES"
+              style={[
+                styles.headerSlotsLayer,
+                { height: topSlotHeight },
+              ]}
+              pointerEvents="box-none"
+            >
+              <View testID="slot-top-left" style={styles.topLeftSlotContainer} pointerEvents="box-none">
                 {topLeftSlot}
               </View>
-              <View style={styles.centerSlotContainer} pointerEvents="none">
+              <View testID="slot-center" style={styles.centerSlotContainer} pointerEvents="none">
                 {centerHudSlot}
               </View>
-              <View style={styles.topRightSlotContainer} pointerEvents="box-none">
+              <View testID="slot-top-right" style={styles.topRightSlotContainer} pointerEvents="box-none">
                 {topRightSlot}
               </View>
             </Layer>
@@ -252,21 +262,35 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
 
           {/* Mission notification slot - below top slots */}
           {missionSlot && (
-            <Layer level="HUD_INTERACTIVES" style={[
-              styles.missionSlotLayer,
-              { top: topSlotHeight + 8 },
-            ]} pointerEvents="box-none">
-              {missionSlot}
+            <Layer
+              testID="shell-mission-layer"
+              level="HUD_INTERACTIVES"
+              style={[
+                styles.missionSlotLayer,
+                { top: topSlotHeight + 8 },
+              ]}
+              pointerEvents="box-none"
+            >
+              <View testID="slot-mission" pointerEvents="box-none">
+                {missionSlot}
+              </View>
             </Layer>
           )}
 
           {/* Touch controls layer - anchored to bottom of fieldRect */}
           {controlsSlot && (
-            <Layer level="CONTROLS" style={[
-              styles.controlsLayer,
-              { height: bottomSlotHeight },
-            ]} pointerEvents="box-none">
-              {controlsSlot}
+            <Layer
+              testID="shell-controls-layer"
+              level="CONTROLS"
+              style={[
+                styles.controlsLayer,
+                { height: bottomSlotHeight },
+              ]}
+              pointerEvents="box-none"
+            >
+              <View testID="slot-controls" style={styles.layerFill} pointerEvents="box-none">
+                {controlsSlot}
+              </View>
             </Layer>
           )}
 

@@ -41,6 +41,7 @@ export const HudCombo: React.FC<HudComboProps> = ({
 
   return (
     <Animated.View
+      dataSet={{ hudItem: "hud-combo" }}
       style={{ transform: [{ scale }] }}
       accessibilityRole="text"
       accessibilityLabel={accessibilityLabel ?? `${multiplier}x combo`}

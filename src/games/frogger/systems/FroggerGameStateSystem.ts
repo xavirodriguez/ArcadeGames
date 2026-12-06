@@ -182,11 +182,11 @@ export class FroggerGameStateSystem extends System<FroggerComponentRegistry> {
             const maxScale = config.MAX_SPEED_MULTIPLIER ?? 2.5;
             state.trafficSpeedScale = Math.min(
               maxScale,
-              state.trafficSpeedScale * (config.TRAFFIC_SPEED_MULTIPLIER ?? 1.15)
+              state.trafficSpeedScale * (config.TRAFFIC_SPEED_MULTIPLIER ?? 1.08)
             );
             state.riverSpeedScale = Math.min(
               maxScale,
-              state.riverSpeedScale * (config.RIVER_SPEED_MULTIPLIER ?? 1.12)
+              state.riverSpeedScale * (config.RIVER_SPEED_MULTIPLIER ?? 1.06)
             );
             this.applySpeedScales(world, state);
             for (let i = 0; i < lilyPads.length; i++) {
@@ -318,7 +318,7 @@ export class FroggerGameStateSystem extends System<FroggerComponentRegistry> {
       });
     }
     if (level >= 2) {
-      const chance = Math.min(0.35, (config.CROCODILE_PAD_BASE_CHANCE ?? 0.08) * level);
+      const chance = Math.min(0.35, (config.CROCODILE_PAD_BASE_CHANCE ?? 0.08) * (level - 1));
       if (rand() < chance) {
         const candidates = freePads.filter((e) => {
           const p = world.getComponent(e, "GoalLilyPad");
@@ -439,7 +439,7 @@ export class FroggerGameStateSystem extends System<FroggerComponentRegistry> {
         s.isWin = false;
         s.occupiedLilyPads = 0;
         s.respawnTimer = 0;
-        s.timeRemaining = config.FROG_TIME_LIMIT ?? 30;
+        s.timeRemaining = config.FROG_TIME_LIMIT ?? 35;
         s.trafficSpeedScale = 1;
         s.riverSpeedScale = 1;
         s.extraLivesAwarded = 0;

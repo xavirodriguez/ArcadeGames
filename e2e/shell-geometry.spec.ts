@@ -326,14 +326,11 @@ for (const game of GAMES) {
         });
 
         test("ship spawns inside world bounds", async () => {
-          // Known failure F3: ship spawns from ScreenConfig outside 800x600 world bounds at 2560x1080.
-          test.fail(
-            viewport.name === "2560x1080",
-            "F3: Asteroids ship spawns outside 800x600 world bounds at 2560x1080"
-          );
           expect(geo.shipPosition).not.toBeNull();
           if (!geo.shipPosition) return;
           expect(geo.shipPosition.inBounds).toBe(true);
+          expect(geo.shipPosition.worldX).toBe(geo.shipPosition.worldWidth / 2);
+          expect(geo.shipPosition.worldY).toBe(geo.shipPosition.worldHeight / 2);
         });
       }
 

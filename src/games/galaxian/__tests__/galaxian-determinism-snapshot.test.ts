@@ -24,7 +24,7 @@ describe("Galaxian snapshot determinism", () => {
       inDive: false,
     };
     const snapshot = game.snapshot();
-    const initialRenderRngState = world.renderRandom.getSeed();
+    const initialRenderRngState = world.renderRandom.getState();
     const eventBus = world.getEventBus();
     if (!eventBus) throw new Error("Galaxian event bus was not initialized");
 
@@ -43,11 +43,11 @@ describe("Galaxian snapshot determinism", () => {
     };
 
     continueSimulation();
-    expect(world.renderRandom.getSeed()).not.toBe(initialRenderRngState);
+    expect(world.renderRandom.getState()).not.toEqual(initialRenderRngState);
     const expectedHash = game.hash();
 
     game.restore(snapshot);
-    expect(world.renderRandom.getSeed()).toBe(initialRenderRngState);
+    expect(world.renderRandom.getState()).toEqual(initialRenderRngState);
     continueSimulation();
 
     expect(game.hash()).toBe(expectedHash);

@@ -95,7 +95,6 @@ describe("Deterministic Zero-Allocation Shared VFX (All 19 Effects)", () => {
   // -----------------------------------------------------------
   it("should draw RetroCRTScanlinesEffect deterministically and without Math.random", () => {
     const { ctx, drawCalls } = createMockContext();
-    const initialSeed = world.renderRandom.getSeed();
 
     SharedVFX.RetroCRTScanlinesEffect.draw(ctx, world);
 
@@ -108,13 +107,13 @@ describe("Deterministic Zero-Allocation Shared VFX (All 19 Effects)", () => {
   // -----------------------------------------------------------
   it("should draw ScrollingStarfieldEffect deterministically", () => {
     const { ctx, drawCalls } = createMockContext();
-    const seed1 = world.renderRandom.getSeed();
+    const state1 = world.renderRandom.getState();
 
     SharedVFX.ScrollingStarfieldEffect.draw(ctx, world);
-    const seed2 = world.renderRandom.getSeed();
+    const state2 = world.renderRandom.getState();
 
     expect(drawCalls.length).toBeGreaterThan(0);
-    expect(seed2).not.toEqual(seed1);
+    expect(state2).not.toEqual(state1);
 
     const { ctx: ctx2, drawCalls: drawCalls2 } = createMockContext();
     SharedVFX.ScrollingStarfieldEffect.draw(ctx2, world);
@@ -360,13 +359,13 @@ describe("Deterministic Zero-Allocation Shared VFX (All 19 Effects)", () => {
   // -----------------------------------------------------------
   it("should draw RingingPlanetBackgroundEffect deterministically and without Math.random", () => {
     const { ctx, drawCalls } = createMockContext();
-    const initialSeed = world.renderRandom.getSeed();
+    const initialState = world.renderRandom.getState();
 
     SharedVFX.RingingPlanetBackgroundEffect.draw(ctx, world);
 
     expect(drawCalls.length).toBeGreaterThan(0);
     expect(drawCalls).toContain("createRadialGradient");
-    expect(world.renderRandom.getSeed()).not.toEqual(initialSeed);
+    expect(world.renderRandom.getState()).not.toEqual(initialState);
   });
 
   // -----------------------------------------------------------
@@ -374,7 +373,7 @@ describe("Deterministic Zero-Allocation Shared VFX (All 19 Effects)", () => {
   // -----------------------------------------------------------
   it("should draw DistantAsteroidBeltBackgroundEffect deterministically and without Math.random", () => {
     const { ctx, drawCalls } = createMockContext();
-    const initialSeed = world.renderRandom.getSeed();
+    const initialState = world.renderRandom.getState();
 
     SharedVFX.DistantAsteroidBeltBackgroundEffect.draw(ctx, world);
 
@@ -382,7 +381,7 @@ describe("Deterministic Zero-Allocation Shared VFX (All 19 Effects)", () => {
     expect(drawCalls).toContain("beginPath");
     expect(drawCalls).toContain("fill");
     expect(drawCalls).toContain("stroke");
-    expect(world.renderRandom.getSeed()).not.toEqual(initialSeed);
+    expect(world.renderRandom.getState()).not.toEqual(initialState);
   });
 
   // -----------------------------------------------------------
@@ -390,14 +389,14 @@ describe("Deterministic Zero-Allocation Shared VFX (All 19 Effects)", () => {
   // -----------------------------------------------------------
   it("should draw DiffuseMilkyWayBackgroundEffect deterministically and without Math.random", () => {
     const { ctx, drawCalls } = createMockContext();
-    const initialSeed = world.renderRandom.getSeed();
+    const initialState = world.renderRandom.getState();
 
     SharedVFX.DiffuseMilkyWayBackgroundEffect.draw(ctx, world);
 
     expect(drawCalls.length).toBeGreaterThan(0);
     expect(drawCalls).toContain("createLinearGradient");
     expect(drawCalls).toContain("fillRect:-800,-110,1600,220");
-    expect(world.renderRandom.getSeed()).not.toEqual(initialSeed);
+    expect(world.renderRandom.getState()).not.toEqual(initialState);
   });
 
   // -----------------------------------------------------------
@@ -405,7 +404,7 @@ describe("Deterministic Zero-Allocation Shared VFX (All 19 Effects)", () => {
   // -----------------------------------------------------------
   it("should draw DistantSpaceStationBackgroundEffect deterministically and without Math.random", () => {
     const { ctx, drawCalls } = createMockContext();
-    const initialSeed = world.renderRandom.getSeed();
+    const initialState = world.renderRandom.getState();
 
     SharedVFX.DistantSpaceStationBackgroundEffect.draw(ctx, world);
 
@@ -414,7 +413,7 @@ describe("Deterministic Zero-Allocation Shared VFX (All 19 Effects)", () => {
     expect(drawCalls).toContain("beginPath");
     expect(drawCalls).toContain("fill");
     expect(drawCalls).toContain("stroke");
-    expect(world.renderRandom.getSeed()).not.toEqual(initialSeed);
+    expect(world.renderRandom.getState()).not.toEqual(initialState);
   });
 
   // -----------------------------------------------------------

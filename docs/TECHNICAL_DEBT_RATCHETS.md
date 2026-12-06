@@ -2,7 +2,7 @@
 
 This document defines the baseline semantics, no-regression rules and measurable reduction targets for the three debt ratchets included in `pnpm run check:agent-guardrails`.
 
-## Current enforced baseline snapshot (2026-11-30)
+## Current enforced baseline snapshot (2026-12-06)
 
 These values are calculated from the committed baseline JSON files on `master`; they describe the current ratchet inputs, not the historical starting point for the 90-day reduction programme.
 
@@ -15,10 +15,10 @@ These values are calculated from the committed baseline JSON files on `master`; 
 | Current `as any` / `as unknown` / `as never` total | 1,203 | Sum of the three per-file counters in `scripts/typecast-baseline.json` |
 | Files with current `as any` / `as unknown` assertions | 190 | `scripts/typecast-baseline.json` |
 | Files with current `as never` assertions | 113 | `scripts/typecast-baseline.json` |
-| Duplicated lines | 1,518 | `scripts/duplication-baseline.json` |
-| Duplicate clones | 189 | `scripts/duplication-baseline.json` |
-| Duplication ratio | 0.99% | `scripts/duplication-baseline.json` |
-| Lines scanned by jscpd | 153,656 | `scripts/duplication-baseline.json` |
+| Duplicated lines | 1,414 | `scripts/duplication-baseline.json` |
+| Duplicate clones | 181 | `scripts/duplication-baseline.json` |
+| Duplication ratio | 0.91% | `scripts/duplication-baseline.json` |
+| Lines scanned by jscpd | 155,231 | `scripts/duplication-baseline.json` |
 | Color-literal occurrences | 456 | `scripts/color-literals-baseline.json`, generated 2026-11-30 |
 | Unique color-literal location keys | 455 | `scripts/color-literals-baseline.json` |
 
@@ -75,7 +75,7 @@ Command: `pnpm run check:color-literals`
 
 ## Historical 90-day reduction target
 
-Target date: **2027-02-02** (90 days after the baseline review on 2026-11-04). The starting values in this table are historical and do not have to match the current enforced baseline above. The duplication-ratio starting point was 1.57% at that review; the current committed baseline is 0.99%.
+Target date: **2027-02-02** (90 days after the baseline review on 2026-11-04). The starting values in this table are historical and do not have to match the current enforced baseline above. The duplication-ratio starting point was 1.57% at that review; the current committed baseline is 0.91%.
 
 | Metric | Historical starting baseline | Target by 2027-02-02 | Minimum reduction |
 | --- | ---: | ---: | ---: |

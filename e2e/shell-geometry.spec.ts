@@ -1,4 +1,4 @@
-import { test, expect, type BrowserContext, type Page } from "@playwright/test";
+import { test, expect, type BrowserContext, type CDPSession, type Page } from "@playwright/test";
 import type {
   HudBorderDebugInfo,
   HudDebugRect,
@@ -388,6 +388,17 @@ for (const game of GAMES) {
   }
 }
 
+type SafeAreaInsetsCdpSession = CDPSession & {
+  send(
+    method: "Emulation.setSafeAreaInsetsOverride",
+    params: { insets: { top: number; bottom: number; left: number; right: number } }
+  ): Promise<void>;
+};
+
+function supportsSafeAreaOverride(cdp: CDPSession): cdp is SafeAreaInsetsCdpSession {
+  return typeof cdp.send === "function";
+}
+
 test("CDP safe-area insets (47/34) baseline diagnostic on asteroids @ 1440x900", async ({
   page,
   browserName,
@@ -396,6 +407,10 @@ test("CDP safe-area insets (47/34) baseline diagnostic on asteroids @ 1440x900",
   test.setTimeout(120000);
 
   const cdp = await page.context().newCDPSession(page);
+  if (!supportsSafeAreaOverride(cdp)) {
+    test.skip(true, "CDP session does not expose send()");
+    return;
+  }
   try {
     await cdp.send("Emulation.setSafeAreaInsetsOverride", {
       insets: { top: 47, bottom: 34, left: 0, right: 0 },

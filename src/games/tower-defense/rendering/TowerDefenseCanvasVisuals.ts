@@ -26,6 +26,7 @@ import {
   resolveCreepHealthBarGeometry,
   getBossContourPoints,
   resolveTdTileColors,
+  resolveTdAmbientStar,
 } from "./TowerDefenseVisualHelpers";
 
 type TDWorld = World<TowerDefenseComponentRegistry>;
@@ -683,24 +684,15 @@ function drawTdAmbientStarCanvas(
   isPaperDusk: boolean,
   isoEnabled = false
 ): void {
-  const seed = (row * 73 + col * 37 + 19) >>> 0;
-  if (seed % 3 !== 0) return;
-  const normalizedX = ((seed % 97) / 96) - 0.5;
-  const normalizedY = (((seed * 13) % 89) / 88) - 0.5;
-  const starX = isoEnabled
-    ? x + normalizedX * width * 0.5
-    : x + 5 + (seed % Math.max(1, Math.floor(width - 10)));
-  const starY = isoEnabled
-    ? y + normalizedY * height * 0.5
-    : y + 5 + ((seed * 13) % Math.max(1, Math.floor(height - 10)));
-  const pulse = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(elapsedSeconds * 2.6 + seed * 0.17));
+  const star = resolveTdAmbientStar(x, y, width, height, row, col, elapsedSeconds, isoEnabled);
+  if (!star) return;
   ctx.save();
-  ctx.globalAlpha = pulse;
+  ctx.globalAlpha = star.pulse;
   ctx.fillStyle = isPaperDusk ? "rgba(255,238,201,0.62)" : "rgba(117,222,255,0.8)";
-  ctx.fillRect(starX, starY, seed % 11 === 0 ? 2 : 1, 1);
-  if (seed % 13 === 0) {
-    ctx.fillRect(starX, starY - 2, 1, 5);
-    ctx.fillRect(starX - 2, starY, 5, 1);
+  ctx.fillRect(star.starX, star.starY, star.size, 1);
+  if (star.showCross) {
+    ctx.fillRect(star.starX, star.starY - 2, 1, 5);
+    ctx.fillRect(star.starX - 2, star.starY, 5, 1);
   }
   ctx.restore();
 }

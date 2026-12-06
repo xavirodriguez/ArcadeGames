@@ -67,7 +67,7 @@ export class SpaceInvadersCollisionSystem extends System<SpaceInvadersComponentR
     } else if (world.hasComponent(target, "Boss")) {
       this.onBossCombatHit(world, target);
     } else if (world.hasComponent(target, "Invader")) {
-      this.onInvaderCombatHit(world, target, event.sourceEntity);
+      this.onInvaderCombatHit(world, target, event.sourceEntity, event.sourceVelocity);
     }
   }
 
@@ -142,7 +142,12 @@ export class SpaceInvadersCollisionSystem extends System<SpaceInvadersComponentR
     }
   }
 
-  private onInvaderCombatHit(world: World<SpaceInvadersComponentRegistry>, target: Entity, sourceBullet?: Entity): void {
+  private onInvaderCombatHit(
+    world: World<SpaceInvadersComponentRegistry>,
+    target: Entity,
+    sourceBullet?: Entity,
+    sourceVelocity?: { vx: number; vy: number }
+  ): void {
     world.mutateComponent(target, "Render", (render) => {
       render.hitFlashFrames = 4;
     });
@@ -153,14 +158,18 @@ export class SpaceInvadersCollisionSystem extends System<SpaceInvadersComponentR
 
     const pos = world.getComponent(target, "Transform");
     if (pos) {
-      // Calculate bullet velocity/direction before particle burst for directional impact sparks
+      // Directional impact sparks come from the velocity sampled by CombatSystem at
+      // damage-resolution time. Deferred listeners run after the bullet's pooled
+      // component set may have been reset, so reading it here would be unreliable
+      // and non-deterministic across rollback resimulation.
       let sparkAngle: [number, number] = [0, 360];
-      if (sourceBullet && world.hasComponent(sourceBullet, "Velocity")) {
-        const vel = world.getComponent(sourceBullet, "Velocity");
-        if (vel && (vel.vx !== 0 || vel.vy !== 0)) {
-          const theta = (Math.atan2(vel.vy, vel.vx) * 180) / Math.PI;
-          sparkAngle = [theta - 30, theta + 30];
-        }
+      const vel = sourceVelocity ??
+        (sourceBullet && world.hasComponent(sourceBullet, "Velocity")
+          ? world.getComponent(sourceBullet, "Velocity")
+          : undefined);
+      if (vel && (vel.vx !== 0 || vel.vy !== 0)) {
+        const theta = (Math.atan2(vel.vy, vel.vx) * 180) / Math.PI;
+        sparkAngle = [theta - 30, theta + 30];
       }
 
       // Small directional spark burst emitter

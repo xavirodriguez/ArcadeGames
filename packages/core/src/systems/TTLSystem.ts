@@ -40,8 +40,8 @@ export class TTLSystem extends System<CoreComponentRegistry> {
       // Its removal is deferred until the command buffer flushes, so TTLSystem may still
       // see it in the current query. Do not release the same pooled entity twice.
       if (reclaimable?.poolId) {
-        const pool = world.getResource(reclaimable.poolId) as { releasedEntities?: Set<number> } | undefined;
-        if (pool?.releasedEntities?.has(entity)) continue;
+        const pool = world.getResource<IEntityPool>(reclaimable.poolId);
+        if (pool?.hasReleased?.(entity)) continue;
       }
 
       const ttl = world.getMutableComponent(entity, "TTL");

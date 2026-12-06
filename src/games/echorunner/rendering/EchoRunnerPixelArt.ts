@@ -84,6 +84,36 @@ export function getEchoRunnerSpriteFrame(
   return frames[frameIndex] ?? IDLE_FRAME;
 }
 
+export interface EchoRunnerSpriteGeometry {
+  facingLeft: boolean;
+  motion: EchoRunnerSpriteMotion;
+  frame: readonly string[];
+  pixelSize: number;
+  originX: number;
+  originY: number;
+}
+
+/** Shared player sprite orientation/frame geometry for Canvas and Skia. */
+export function resolveEchoRunnerSpriteGeometry(
+  scaleX: number | undefined,
+  tick: number,
+  vx: number,
+  vy: number,
+  isGrounded: boolean,
+  isAttacking: boolean,
+  size: number,
+): EchoRunnerSpriteGeometry {
+  const motion = resolveEchoRunnerSpriteMotion(vx, vy, isGrounded, isAttacking);
+  return {
+    facingLeft: (scaleX ?? 1) < 0,
+    motion,
+    frame: getEchoRunnerSpriteFrame(motion, tick),
+    pixelSize: size / 16,
+    originX: -size / 2,
+    originY: -size * 0.8,
+  };
+}
+
 /** Maps indexed colours to the active game theme. */
 /**
  * RLE-scans a sprite frame and invokes a callback for each contiguous color run.

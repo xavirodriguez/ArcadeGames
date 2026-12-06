@@ -4,6 +4,38 @@
 import type { ScenePrimitive, ProceduralScene } from "../types/ProceduralTypes";
 import type { SkCanvas, SkPaint } from "@shopify/react-native-skia";
 import { Skia } from "@shopify/react-native-skia";
+import { TRANSPARENT_FILL_COLOR } from "@tiny-aster/core";
+
+function buildPointPath(points: { x: number; y: number }[], close: boolean) {
+  const path = Skia.Path.Make();
+  path.moveTo(points[0].x, points[0].y);
+  for (let j = 1; j < points.length; j++) {
+    path.lineTo(points[j].x, points[j].y);
+  }
+  if (close) path.close();
+  return path;
+}
+
+function fillOrStrokePath(
+  skCanvas: SkCanvas,
+  paint: SkPaint,
+  path: ReturnType<typeof Skia.Path.Make>,
+  fill: string | undefined,
+  stroke: string | undefined,
+  strokeWidth: number | undefined
+): void {
+  if (fill && fill !== "none" && fill !== TRANSPARENT_FILL_COLOR) {
+    paint.setStyle(0); // Fill
+    paint.setColor(Skia.Color(fill));
+    skCanvas.drawPath(path, paint);
+  }
+  if (stroke && strokeWidth && strokeWidth > 0) {
+    paint.setStyle(1); // Stroke
+    paint.setStrokeWidth(strokeWidth);
+    paint.setColor(Skia.Color(stroke));
+    skCanvas.drawPath(path, paint);
+  }
+}
 
 export function drawProceduralPrimitivesSkia(
   skCanvas: SkCanvas,
@@ -24,40 +56,15 @@ export function drawProceduralPrimitivesSkia(
     switch (prim.type) {
       case "polygon": {
         if (prim.points.length > 0) {
-          const path = Skia.Path.Make();
-          path.moveTo(prim.points[0].x, prim.points[0].y);
-          for (let j = 1; j < prim.points.length; j++) {
-            path.lineTo(prim.points[j].x, prim.points[j].y);
-          }
-          path.close();
-
-          if (prim.fill && prim.fill !== "none" && prim.fill !== "rgba(0,0,0,0)") {
-            paint.setStyle(0); // Fill
-            paint.setColor(Skia.Color(prim.fill));
-            skCanvas.drawPath(path, paint);
-          }
-          if (prim.stroke && prim.strokeWidth && prim.strokeWidth > 0) {
-            paint.setStyle(1); // Stroke
-            paint.setStrokeWidth(prim.strokeWidth);
-            paint.setColor(Skia.Color(prim.stroke));
-            skCanvas.drawPath(path, paint);
-          }
+          const path = buildPointPath(prim.points, true);
+          fillOrStrokePath(skCanvas, paint, path, prim.fill, prim.stroke, prim.strokeWidth);
         }
         break;
       }
       case "polyline": {
         if (prim.points.length > 0) {
-          const path = Skia.Path.Make();
-          path.moveTo(prim.points[0].x, prim.points[0].y);
-          for (let j = 1; j < prim.points.length; j++) {
-            path.lineTo(prim.points[j].x, prim.points[j].y);
-          }
-          if (prim.stroke && prim.strokeWidth && prim.strokeWidth > 0) {
-            paint.setStyle(1);
-            paint.setStrokeWidth(prim.strokeWidth);
-            paint.setColor(Skia.Color(prim.stroke));
-            skCanvas.drawPath(path, paint);
-          }
+          const path = buildPointPath(prim.points, false);
+          fillOrStrokePath(skCanvas, paint, path, undefined, prim.stroke, prim.strokeWidth);
         }
         break;
       }

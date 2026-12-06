@@ -12,11 +12,14 @@ import {
   drawHitRunWalkableFloor,
   drawHitRunWalkableFloorSkia
 } from "../HitRunWalkableFloor";
-import { getHitRunTheme } from "../theme/HitRunPresentationSession";
+import { getHitRunTheme, HIT_RUN_PRESENTATION_SESSION_RESOURCE } from "../theme/HitRunPresentationSession";
 
 jest.mock("../theme/HitRunPresentationSession", () => ({
   getHitRunTheme: jest.fn(),
-  resizeHitRunPresentationSession: jest.fn()
+  resizeHitRunPresentationSession: jest.fn(),
+  // Kept in the mock so fixtures can provide the session gate without pulling the
+  // real presentation module (heavy theme registry) into this rendering contract test.
+  HIT_RUN_PRESENTATION_SESSION_RESOURCE: "HitRunPresentationSession"
 }));
 
 jest.mock("../../../shared/rendering/SkiaContext", () => ({
@@ -42,7 +45,7 @@ describe("Hit & Run walkable depth rendering contract", () => {
 
   const CAMERA_X = 300;
 
-  function createWorld(cameraZoom = 1) {
+  function createWorld(cameraZoom = 1, withPresentationSession = true) {
     const cameraEntity = 1;
     return {
       query: jest.fn((type: string) => (type === "Camera2D" ? [cameraEntity] : [])),
@@ -55,6 +58,11 @@ describe("Hit & Run walkable depth rendering contract", () => {
       getResource: jest.fn((key: string) => {
         if (key === "GameConfig") return { viewportWidth: 800, viewportHeight: 600 };
         if (key === "BeltMovementConfig") return movementConfig;
+        // The session resource is the drawer's gate. Tests that mock the theme
+        // accessors still need it present to exercise the drawing path.
+        if (key === HIT_RUN_PRESENTATION_SESSION_RESOURCE && withPresentationSession) {
+          return { dispose: jest.fn() };
+        }
         return undefined;
       }),
       tick: 60
@@ -127,5 +135,20 @@ describe("Hit & Run walkable depth rendering contract", () => {
     const canvas = { drawRect: jest.fn() };
     drawHitRunProceduralBackdropSkia.draw(canvas as never, world as never);
     expect(renderBackdropSkia).toHaveBeenCalledWith(canvas, 800, 600, CAMERA_X, 0, 1);
+  });
+
+  it("skips the screen-space backdrop when no presentation session exists", () => {
+    const renderBackdrop = jest.fn();
+    const renderBackdropSkia = jest.fn();
+    getTheme.mockReturnValue({ renderBackdrop, renderBackdropSkia } as never);
+
+    const world = createWorld(1, false);
+    drawHitRunProceduralBackdrop.draw({} as CanvasRenderingContext2D, world as never);
+    const canvas = { drawRect: jest.fn() };
+    drawHitRunProceduralBackdropSkia.draw(canvas as never, world as never);
+
+    // Missing session is a supported pre-init/no-theme state: degrade silently.
+    expect(renderBackdrop).not.toHaveBeenCalled();
+    expect(renderBackdropSkia).not.toHaveBeenCalled();
   });
 });

@@ -12,13 +12,13 @@ import {
   getSkiaImage,
   isCanvasSpriteReady,
   playAnimation,
-  preloadSpriteSheetCanvas,
   setSkiaImage,
   updateSpriteAnimator,
   type SpriteAnimatorComponent,
 } from "../../shared/sprites";
 import type { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
 import { AQUI_HAY_DRAGONES_PALETTE } from "../../../theme/conceptPacks/aquiHayDragonesConceptPack";
+import { createCanvasPreloadKicker, readVisibleRender } from "./RenderHelper";
 
 export const GHOST_GALLEON_SPRITE_ID = "ghost_galleon";
 export const GHOST_GALLEON_SHAPE = "ghost_galleon";
@@ -105,23 +105,7 @@ function drawFallbackCanvas(ctx: CanvasRenderingContext2D, render: RenderCompone
   ctx.globalAlpha = 1;
 }
 
-let canvasPreloadStarted = false;
-function kickOffCanvasPreload(): void {
-  if (canvasPreloadStarted || typeof Image === "undefined") return;
-  canvasPreloadStarted = true;
-  preloadSpriteSheetCanvas(GHOST_GALLEON_SPRITE_ID).catch(() => {
-    canvasPreloadStarted = false;
-  });
-}
-
-function readRender(
-  world: World<SpaceInvadersComponentRegistry>,
-  entity: number
-): RenderComponent | null {
-  const render = world.getComponent(entity, "Render");
-  if (!render || !render.visible) return null;
-  return render;
-}
+const kickOffCanvasPreload = createCanvasPreloadKicker(GHOST_GALLEON_SPRITE_ID);
 
 function resolveGhostGalleonEntityAnimator(
   world: World<SpaceInvadersComponentRegistry>,
@@ -139,7 +123,7 @@ export const drawGhostGalleonSpriteCanvas: ShapeDrawer<
   SpaceInvadersComponentRegistry
 > = {
   draw(ctx, world, entity) {
-    const render = readRender(world, entity);
+    const render = readVisibleRender(world, entity);
     if (!render) return;
     const animator = resolveGhostGalleonEntityAnimator(world, entity);
     if (isCanvasSpriteReady(GHOST_GALLEON_SPRITE_ID)) {
@@ -156,7 +140,7 @@ export const drawSkiaGhostGalleonSprite: ShapeDrawer<
   SpaceInvadersComponentRegistry
 > = {
   draw(canvas, world, entity) {
-    const render = readRender(world, entity);
+    const render = readVisibleRender(world, entity);
     if (!render) return;
     const animator = resolveGhostGalleonEntityAnimator(world, entity);
     void preloadGhostGalleonSkiaImage();

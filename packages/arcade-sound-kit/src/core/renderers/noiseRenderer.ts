@@ -4,33 +4,25 @@ import { BiquadFilter } from '../dsp/biquad';
 import { computeEnvelope } from '../dsp/envelope';
 import { applyBitcrushSample } from '../dsp/bitcrushSample';
 import { LfsrNoise } from '../dsp/oscillators';
-import { resolveEnvelope } from './envelopeDefaults';
-
-function dbToLinear(db: number): number {
-  return Math.pow(10, db / 20);
-}
+import { resolveLayerTiming } from './layerRenderDefaults';
 
 export function renderNoiseLayer(
   samples: Float32Array,
   l: LayerSpec,
   ctx: LayerRendererContext
 ): void {
-  const { sampleRate, pitchJitter, durJitter, levelJitter, layerRng } = ctx;
+  const { sampleRate, pitchJitter, layerRng } = ctx;
   const isWhoosh = l.kind === 'whoosh';
-  const defaultLevel = -12;
-  const levelVal = (l.level ?? defaultLevel) + levelJitter;
-
-  const at = l.start ?? 0;
-  const dur = Math.max(0.01, (l.duration ?? 0.1) * durJitter);
-  const gainLinear = dbToLinear(levelVal);
-
-  const { attack, decay, sustain, release } = resolveEnvelope(l);
-
-  const sampleStart = Math.floor(at * sampleRate);
-  const sampleEnd = Math.min(
-    samples.length,
-    Math.floor((at + dur + release) * sampleRate)
-  );
+  const {
+    dur,
+    gainLinear,
+    attack,
+    decay,
+    sustain,
+    release,
+    sampleStart,
+    sampleEnd,
+  } = resolveLayerTiming(samples, l, ctx, -12);
 
   const hpFilter = new BiquadFilter();
   const lpFilter = new BiquadFilter();

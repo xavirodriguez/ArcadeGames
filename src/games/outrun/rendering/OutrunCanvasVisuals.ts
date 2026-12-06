@@ -9,12 +9,13 @@ import {
   resolveOutrunCarContext,
   resolveOutrunRacerDrawContext,
   resolveOutrunHudContext,
-  resolveOffroadDustParams
+  resolveOffroadDustParams,
+  resolveOutrunRoadsideModOverride,
+  resolveOutrunBitmapSpriteAsset
 } from "./OutrunRenderShared";
 import {
   computeSpeedLines,
   computeOutrunPlayerArtworkScale,
-  resolveOutrunBitmapSpriteBounds,
   resolvePineTierGeometry,
   resolveRockGeometry,
   resolvePalmFrondGeometry,
@@ -62,14 +63,9 @@ function drawOutrunBitmapSpriteCanvas(
   clipY: number,
   world: import("@tiny-aster/core").World<OutrunComponentRegistry>
 ): boolean {
-  const assetLoader = world.getResource<import("@tiny-aster/core").AssetLoader>("AssetLoader");
-  if (!assetLoader) return false;
-
-  const rawImg = assetLoader.get<unknown>(spec.assetKey);
-  if (!rawImg) return false;
-
-  const bounds = resolveOutrunBitmapSpriteBounds(spec, sx, sy, sw, clipY);
-  if (!bounds) return false;
+  const asset = resolveOutrunBitmapSpriteAsset(world, spec, sx, sy, sw, clipY);
+  if (!asset) return false;
+  const { rawImg, bounds } = asset;
 
   ctx.save();
   if (typeof HTMLImageElement !== "undefined" && rawImg instanceof HTMLImageElement) {
@@ -100,26 +96,12 @@ function drawRoadSpriteCanvas(
 ): void {
   if (sy > clipY || sw < 2) return;
 
-  if (activeMod?.drawRoadsideSprite) {
-    const handled = activeMod.drawRoadsideSprite({
-      backend: "canvas",
-      ctx,
-      sprite: sp,
-      sx,
-      sy,
-      sw,
-      clipY,
-      visualPalette,
-      depth,
-      lightsOn,
-      world
-    });
-    if (handled) return;
-  }
-
-  if (activeMod?.spriteCatalog?.[sp.kind] && world) {
-    const spec = activeMod.spriteCatalog[sp.kind]!;
-    const drawn = drawOutrunBitmapSpriteCanvas(ctx, spec, sx, sy, sw, clipY, world);
+  const override = resolveOutrunRoadsideModOverride(
+    "canvas", ctx, sp, sx, sy, sw, clipY, visualPalette, depth, lightsOn, activeMod, world
+  );
+  if (override.handled) return;
+  if (override.catalogSpec && world) {
+    const drawn = drawOutrunBitmapSpriteCanvas(ctx, override.catalogSpec, sx, sy, sw, clipY, world);
     if (drawn) return;
   }
 

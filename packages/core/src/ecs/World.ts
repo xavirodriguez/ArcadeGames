@@ -978,9 +978,29 @@ export class World<
     this.reclaimedThisTick.clear();
     if (state.isSoA) {
       SnapshotRestoreSoA.restore(this, state);
-      return;
+    } else {
+      SnapshotRestore.restore(this, state);
     }
-    SnapshotRestore.restore(this, state);
+    this.notifyResourcesWorldRestored();
+  }
+
+  /**
+   * Invalidates transient per-timeline bookkeeping held by registered resources.
+   *
+   * @remarks
+   * Pools track leased/released entities in un-serialized memory. Without this
+   * notification, an entity released before a rollback would be treated as still
+   * released after restoring a snapshot where it is alive again, skipping its
+   * component reset and diverging from the normal simulation. Resources opt in by
+   * implementing the optional `onWorldRestore` hook declared on `IEntityPool`.
+   */
+  private notifyResourcesWorldRestored(): void {
+    for (const resource of this.resources.values()) {
+      const hook = (resource as { onWorldRestore?: unknown }).onWorldRestore;
+      if (typeof hook === "function") {
+        hook.call(resource);
+      }
+    }
   }
 
   /**

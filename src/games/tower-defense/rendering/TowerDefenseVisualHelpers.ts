@@ -398,6 +398,42 @@ export function resolveTdScreenPosition(isoCfg: IsoConfig, x: number, y: number)
   return isoCfg.enabled ? worldToIso(isoCfg, x, y) : { x, y };
 }
 
+export interface TdAmbientStar {
+  starX: number;
+  starY: number;
+  pulse: number;
+  size: number;
+  showCross: boolean;
+}
+
+/**
+ * Deterministic ambient star placement shared by the canvas and Skia renderers.
+ * Returns null when the cell has no star.
+ */
+export function resolveTdAmbientStar(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  row: number,
+  col: number,
+  elapsedSeconds: number,
+  isoEnabled = false
+): TdAmbientStar | null {
+  const seed = (row * 73 + col * 37 + 19) >>> 0;
+  if (seed % 3 !== 0) return null;
+  const normalizedX = ((seed % 97) / 96) - 0.5;
+  const normalizedY = (((seed * 13) % 89) / 88) - 0.5;
+  const starX = isoEnabled
+    ? x + normalizedX * width * 0.5
+    : x + 5 + (seed % Math.max(1, Math.floor(width - 10)));
+  const starY = isoEnabled
+    ? y + normalizedY * height * 0.5
+    : y + 5 + ((seed * 13) % Math.max(1, Math.floor(height - 10)));
+  const pulse = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(elapsedSeconds * 2.6 + seed * 0.17));
+  return { starX, starY, pulse, size: seed % 11 === 0 ? 2 : 1, showCross: seed % 13 === 0 };
+}
+
 /** Calculates the projected map bounds once for both rendering backends. */
 export function resolveTdProjectedBounds(
   layout: GridLayout,

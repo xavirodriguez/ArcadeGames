@@ -11,12 +11,13 @@ import {
   resolveOutrunCarContext,
   resolveOutrunRacerDrawContext,
   resolveOutrunHudContext,
-  resolveOffroadDustParams
+  resolveOffroadDustParams,
+  resolveOutrunRoadsideModOverride,
+  resolveOutrunBitmapSpriteAsset
 } from "./OutrunRenderShared";
 import {
   computeSpeedLines,
   computeOutrunPlayerArtworkScale,
-  resolveOutrunBitmapSpriteBounds,
   resolvePineTierGeometry,
   resolveRockGeometry,
   resolvePalmFrondGeometry,
@@ -69,14 +70,9 @@ function drawOutrunBitmapSpriteSkia(
   world: import("@tiny-aster/core").World<OutrunComponentRegistry>
 ): boolean {
   if (!Skia) return false;
-  const assetLoader = world.getResource<import("@tiny-aster/core").AssetLoader>("AssetLoader");
-  if (!assetLoader) return false;
-
-  const rawImg = assetLoader.get<unknown>(spec.assetKey);
-  if (!rawImg) return false;
-
-  const bounds = resolveOutrunBitmapSpriteBounds(spec, sx, sy, sw, clipY);
-  if (!bounds) return false;
+  const asset = resolveOutrunBitmapSpriteAsset(world, spec, sx, sy, sw, clipY);
+  if (!asset) return false;
+  const { rawImg, bounds } = asset;
 
   const skImg = rawImg as import("@shopify/react-native-skia").SkImage;
   if (skImg) {
@@ -108,26 +104,12 @@ function drawRoadSpriteSkia(
 ): void {
   if (!Skia || sy > clipY || sw < 2) return;
 
-  if (activeMod?.drawRoadsideSprite) {
-    const handled = activeMod.drawRoadsideSprite({
-      backend: "skia",
-      ctx: canvas,
-      sprite: sp,
-      sx,
-      sy,
-      sw,
-      clipY,
-      visualPalette,
-      depth,
-      lightsOn,
-      world
-    });
-    if (handled) return;
-  }
-
-  if (activeMod?.spriteCatalog?.[sp.kind] && world) {
-    const spec = activeMod.spriteCatalog[sp.kind]!;
-    const drawn = drawOutrunBitmapSpriteSkia(canvas, spec, sx, sy, sw, clipY, world);
+  const override = resolveOutrunRoadsideModOverride(
+    "skia", canvas, sp, sx, sy, sw, clipY, visualPalette, depth, lightsOn, activeMod, world
+  );
+  if (override.handled) return;
+  if (override.catalogSpec && world) {
+    const drawn = drawOutrunBitmapSpriteSkia(canvas, override.catalogSpec, sx, sy, sw, clipY, world);
     if (drawn) return;
   }
 

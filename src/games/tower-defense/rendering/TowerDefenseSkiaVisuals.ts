@@ -25,6 +25,7 @@ import {
   resolveCreepHealthBarGeometry,
   getBossContourPoints,
   resolveTdTileColors,
+  resolveTdAmbientStar,
 } from "./TowerDefenseVisualHelpers";
 import { projectCircleRadii, projectVector } from "./IsoProjection";
 
@@ -690,26 +691,17 @@ function drawTdAmbientStarSkia(
   if (!Skia) return;
   const paint = getPaint();
   if (!paint) return;
-  const seed = (row * 73 + col * 37 + 19) >>> 0;
-  if (seed % 3 !== 0) return;
-  const normalizedX = ((seed % 97) / 96) - 0.5;
-  const normalizedY = (((seed * 13) % 89) / 88) - 0.5;
-  const starX = isoEnabled
-    ? x + normalizedX * width * 0.5
-    : x + 5 + (seed % Math.max(1, Math.floor(width - 10)));
-  const starY = isoEnabled
-    ? y + normalizedY * height * 0.5
-    : y + 5 + ((seed * 13) % Math.max(1, Math.floor(height - 10)));
-  const pulse = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(elapsedSeconds * 2.6 + seed * 0.17));
+  const star = resolveTdAmbientStar(x, y, width, height, row, col, elapsedSeconds, isoEnabled);
+  if (!star) return;
   paint.reset();
   paint.setAntiAlias(true);
   paint.setStyle(Skia.PaintStyle.Fill);
   paint.setColor(Skia.Color(isPaperDusk ? "#fff0d0" : "#75deff"));
-  paint.setAlphaf(pulse * (isPaperDusk ? 0.62 : 0.8));
-  canvas.drawRect(Skia.XYWHRect(starX, starY, seed % 11 === 0 ? 2 : 1, 1), paint);
-  if (seed % 13 === 0) {
-    canvas.drawRect(Skia.XYWHRect(starX, starY - 2, 1, 5), paint);
-    canvas.drawRect(Skia.XYWHRect(starX - 2, starY, 5, 1), paint);
+  paint.setAlphaf(star.pulse * (isPaperDusk ? 0.62 : 0.8));
+  canvas.drawRect(Skia.XYWHRect(star.starX, star.starY, star.size, 1), paint);
+  if (star.showCross) {
+    canvas.drawRect(Skia.XYWHRect(star.starX, star.starY - 2, 1, 5), paint);
+    canvas.drawRect(Skia.XYWHRect(star.starX - 2, star.starY, 5, 1), paint);
   }
 }
 

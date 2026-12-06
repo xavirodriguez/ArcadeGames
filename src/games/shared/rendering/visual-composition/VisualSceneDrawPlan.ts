@@ -6,6 +6,7 @@ import type {
   VisualPoint
 } from "./VisualCompositionTypes";
 import { getVisibleRepeatedIndexRange, getVisualPosition, type VisualSceneCamera, type VisualSceneViewportOffset } from "./VisualSceneTransform";
+import type { SpriteAnimatorComponent } from "../../sprites/SpriteAnimator";
 
 export interface VisualSceneDrawItem {
   readonly assetId: string;
@@ -18,6 +19,19 @@ export interface VisualSceneDrawItem {
   readonly opacity: number;
 }
 export type VisualSceneDrawVisitor = (item: VisualSceneDrawItem) => boolean;
+
+/** Builds the shared sprite animator descriptor used by both Canvas and Skia scene renderers. */
+export function createVisualSceneAnimator(item: VisualSceneDrawItem): SpriteAnimatorComponent {
+  return {
+    type: "SpriteAnimator",
+    sheetId: item.assetId,
+    currentAnim: "idle",
+    frameIndex: 0,
+    timer: 0,
+    flipX: item.flipX,
+    scale: item.scaleX === item.scaleY ? item.scaleX : 1
+  };
+}
 
 function positiveModulo(value: number, modulus: number): number {
   return ((value % modulus) + modulus) % modulus;

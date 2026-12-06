@@ -129,12 +129,23 @@ export class CombatSystem<
 
     // Emit combat:hit deferred event
     if (eventBus) {
+      // Sample attacker velocity before the consumption policy reclaims/resets it.
+      // Deferred listeners run after the tick's systems, by which point the pooled
+      // component set may already be reset (e.g. destroy-entity bullets).
+      const attackerVelocity = world.getComponent(
+        attacker,
+        "Velocity" as Extract<keyof TComponents, string>
+      ) as { vx: number; vy: number } | undefined;
+
       eventBus.emitDeferred("combat:hit", {
         targetEntity: target,
         sourceEntity: attacker,
         amount: dmgAmount,
         remainingHealth: nextHealth,
-        category: damageComp.category
+        category: damageComp.category,
+        ...(attackerVelocity
+          ? { sourceVelocity: { vx: attackerVelocity.vx, vy: attackerVelocity.vy } }
+          : {})
       });
     }
 

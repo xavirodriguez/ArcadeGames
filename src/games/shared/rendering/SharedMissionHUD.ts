@@ -26,12 +26,14 @@ export interface MissionHudOptions {
   height?: number;
 }
 
-const DEFAULT_HUD_OPTIONS: Required<MissionHudOptions> = {
+export const DEFAULT_MISSION_HUD_OPTIONS: Required<MissionHudOptions> = {
   x: 20,
   y: 80,
   width: 280,
   height: 48,
 };
+
+const DEFAULT_HUD_OPTIONS: Required<MissionHudOptions> = DEFAULT_MISSION_HUD_OPTIONS;
 
 /**
  * Pure function that resolves active mission state into HUD view model parameters.

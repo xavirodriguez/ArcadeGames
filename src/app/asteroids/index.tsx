@@ -39,6 +39,7 @@ import { useArcadeTransition } from "@/hooks/useArcadeTransition";
 import { TransitionOverlay } from "@/components/TransitionOverlay";
 import { TouchInputState } from "@tiny-aster/core";
 import { ScorePulse } from "@/components/ScorePulse";
+import { createAsteroidsHudDebugApi } from "@/debug/HudE2EDebug";
 import {
   GameScreen,
   GameTitle,
@@ -108,6 +109,15 @@ export default function AsteroidsScreen() {
 
   // Activate keyboard controls for Web
   useKeyboardControls(game, isReady);
+
+  const isE2E = process.env.EXPO_PUBLIC_E2E_HOOKS === "true";
+  useEffect(() => {
+    if (!isE2E || !game || !isReady) return;
+    window.__hudDebug = createAsteroidsHudDebugApi(game.getWorld());
+    return () => {
+      delete window.__hudDebug;
+    };
+  }, [isE2E, game, isReady]);
 
   // Handle incoming daily challenge parameters
   useEffect(() => {

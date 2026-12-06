@@ -1,6 +1,6 @@
 import { useEffect, useRef, useCallback } from "react";
 import { Platform } from "react-native";
-import { IGame } from "@tiny-aster/core";
+import type { OutrunGame } from "@/games/outrun/OutrunGame";
 
 import {
   hapticImpactLight,
@@ -28,7 +28,7 @@ import {
  * @param isPaused - Whether the game is paused
  */
 export function useOutrunHaptics(
-  game: IGame<any, any> | null,
+  game: OutrunGame | null,
   isReady: boolean,
   isPaused: boolean
 ): void {

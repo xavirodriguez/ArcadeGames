@@ -89,10 +89,10 @@ export const skiaViewportAdapter = {
     canvas.drawRect(Skia.XYWHRect(x, y, w, h), paint);
   },
   clearRect: (canvas: SkCanvas, x: number, y: number, w: number, h: number): void => {
-    // Clear by drawing transparent black
+    // Clear by drawing transparent black (0x00000000 ARGB)
     const clearPaint = Skia.Paint();
     clearPaint.setStyle(PaintStyle.Fill);
-    clearPaint.setColor(Skia.Color("#00000000"));
+    clearPaint.setColor(Skia.Color(0x00000000));
     canvas.drawRect(Skia.XYWHRect(x, y, w, h), clearPaint);
   },
 };

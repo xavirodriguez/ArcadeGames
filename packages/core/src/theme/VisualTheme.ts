@@ -102,6 +102,30 @@ export interface VisualTheme {
 export const SPRITE_FAILURE_PLACEHOLDER_COLOR = "#ff00ff";
 
 /**
+ * Fully transparent fill sentinel used by procedural scene primitives to mean
+ * "no fill". Render-only token shared by the Canvas and Skia backends.
+ * @public
+ */
+export const TRANSPARENT_FILL_COLOR = "rgba(0,0,0,0)";
+
+/**
+ * Renderer-level colors shared by the Canvas and Skia backends.
+ * Includes the frame clear color and the optional performance HUD palette so
+ * backend implementations never inline raw color literals.
+ * @public
+ */
+export const RENDERER_COLOR_TOKENS = {
+  /** Clear color used before drawing each frame. */
+  clear: "#000000",
+  /** Performance HUD panel background. */
+  perfHudBackground: "rgba(0, 0, 0, 0.85)",
+  /** Performance HUD panel border. */
+  perfHudStroke: "rgba(0, 255, 200, 0.8)",
+  /** Performance HUD text. */
+  perfHudText: "#00ffc8",
+} as const;
+
+/**
  * Core Solar Garden / Neon Deep Space base color palette tokens.
  * @public
  */

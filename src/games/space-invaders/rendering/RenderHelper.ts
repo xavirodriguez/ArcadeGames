@@ -1,6 +1,8 @@
 import { World, Entity, RenderComponent } from "@tiny-aster/core";
+import type { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
 import { colors } from "../../../theme/colors";
 import { Skia } from "../../shared/rendering/SkiaContext";
+import { preloadSpriteSheetCanvas } from "../../shared/sprites/SpriteDrawer";
 
 /**
  * Safely extracts the RenderComponent for an entity if React Native Skia is available.
@@ -11,6 +13,31 @@ export function safeGetRenderComponent(
 ): RenderComponent | null {
   if (!Skia) return null;
   return (world.getComponent(entity, "Render") as RenderComponent | undefined) ?? null;
+}
+
+/** Reads an entity's visible RenderComponent, returning null while unusable. */
+export function readVisibleRender(
+  world: World<SpaceInvadersComponentRegistry>,
+  entity: number
+): RenderComponent | null {
+  const render = world.getComponent(entity, "Render");
+  if (!render || !render.visible) return null;
+  return render;
+}
+
+/**
+ * Creates an idempotent Canvas sprite preload kicker for a single sprite sheet.
+ * The shared drawer also retries on cache miss, so one attempt per session is enough.
+ */
+export function createCanvasPreloadKicker(spriteId: string): () => void {
+  let started = false;
+  return () => {
+    if (started || typeof Image === "undefined") return;
+    started = true;
+    preloadSpriteSheetCanvas(spriteId).catch(() => {
+      started = false;
+    });
+  };
 }
 
 /**

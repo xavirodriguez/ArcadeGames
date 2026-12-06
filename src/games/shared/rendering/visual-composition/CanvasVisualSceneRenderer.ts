@@ -5,8 +5,8 @@ import {
   getCanvasSpriteLoadState,
   preloadSpriteSheetCanvas
 } from "../../sprites/SpriteDrawer";
-import type { SpriteAnimatorComponent } from "../../sprites/SpriteAnimator";
 import {
+  createVisualSceneAnimator,
   forEachVisualSceneDrawItem,
   getVisualSceneAssetIds
 } from "./VisualSceneDrawPlan";
@@ -37,16 +37,7 @@ export function drawResolvedVisualSceneCanvas(
   return forEachVisualSceneDrawItem(
     scene, camera, viewportOffset, viewportSize.width, item => {
       if (!SpriteRegistry.has(item.assetId)) return false;
-      const scale = item.scaleX === item.scaleY ? item.scaleX : 1;
-      const animator: SpriteAnimatorComponent = {
-        type: "SpriteAnimator",
-        sheetId: item.assetId,
-        currentAnim: "idle",
-        frameIndex: 0,
-        timer: 0,
-        flipX: item.flipX,
-        scale
-      };
+      const animator = createVisualSceneAnimator(item);
       ctx.save();
       ctx.translate(item.position.x, item.position.y);
       if (item.rotation !== 0) ctx.rotate(item.rotation);

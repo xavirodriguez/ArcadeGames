@@ -4,6 +4,7 @@
  */
 
 import { Entity, SpriteComponent, CoreComponentRegistry, RenderComponent } from "@tiny-aster/core";
+import { SPRITE_FAILURE_PLACEHOLDER_COLOR } from "../../theme/VisualTheme";
 
 export interface SpriteTransform {
   anchorX: number;
@@ -110,5 +111,5 @@ export function getSpritePlaceholderSize<TRegistry extends CoreComponentRegistry
 export const SPRITE_FAILURE_CONSTANTS = {
   FALLBACK_AFTER_FRAMES: SPRITE_FALLBACK_AFTER_FRAMES,
   WARN_EVERY_FRAMES: SPRITE_WARN_EVERY_FRAMES,
-  PLACEHOLDER_COLOR: "#ff00ff", // Magenta - matches SPRITE_FAILURE_PLACEHOLDER_COLOR from core
+  PLACEHOLDER_COLOR: SPRITE_FAILURE_PLACEHOLDER_COLOR, // Magenta - canonical core placeholder color
 } as const;

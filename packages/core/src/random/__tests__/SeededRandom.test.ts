@@ -11,10 +11,10 @@ const REF_STATE_AFTER_JUMP = [0xbe29fc9f, 0xdbc8501b, 0x1016a4ab, 0x4fb8ec2c];
 const REF_NEXT_AFTER_JUMP = [0xb0b3fcb3, 0x3ff7beb3, 0xd169f7f8, 0x6ed119d6, 0xfb371e76];
 
 describe("SeededRandom (Xoshiro128**)", () => {
-  it("matches reference next() outputs for seed=1", () => {
+  it("matches reference nextUint32() outputs for seed=1", () => {
     const r = new SeededRandom(1);
     for (const expected of REF_NEXT_SEED1) {
-      expect(r.next()).toBe(expected);
+      expect(r.nextUint32()).toBe(expected);
     }
   });
 
@@ -28,7 +28,7 @@ describe("SeededRandom (Xoshiro128**)", () => {
     r.jump();
     expect(Array.from(r.getState())).toEqual(REF_STATE_AFTER_JUMP);
     for (const expected of REF_NEXT_AFTER_JUMP) {
-      expect(r.next()).toBe(expected);
+      expect(r.nextUint32()).toBe(expected);
     }
   });
 

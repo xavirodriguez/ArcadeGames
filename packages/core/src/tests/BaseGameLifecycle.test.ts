@@ -32,6 +32,7 @@ describe("BaseGame Lifecycle and Arcade Resources", () => {
       stateVersion: 1,
       structureVersion: 1,
       seed: 12345,
+      rngVersion: 1,
       nextEntityId: 2,
       freeEntities: []
     };

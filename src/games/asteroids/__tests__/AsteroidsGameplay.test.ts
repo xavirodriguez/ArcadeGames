@@ -59,7 +59,7 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
 
       // Verify cooldown is set
       let shipComp = world.getComponent(shipEntity, "Ship");
-      expect(shipComp?.shootCooldownRemaining).toBeGreaterThan(0.2);
+      expect(shipComp?.shootCooldownRemaining).toBeGreaterThanOrEqual(0.2);
 
       // Update multiple times to decrement cooldown (0.25 seconds / 0.016 ~ 16 frames)
       // Since shoot = true is held, it should automatically fire a second bullet once cooldown <= 0

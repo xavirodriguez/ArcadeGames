@@ -9,11 +9,14 @@ import { createDeferredEntity } from "../ecs/EntityHelpers";
  *
  * @remarks
  * **Reconstructible Cache Contract ("Reconstructible in 1 tick")**:
- * The internal `pool` (ObjectPool) and `activeEntities` tracking set are un-serialized transient memory structures
- * designed to minimize GC pressure during high-frequency entity lifecycle operations.
+ * The internal `pool` (ObjectPool), `activeEntities` and `releasedEntities` tracking sets are
+ * un-serialized transient memory structures designed to minimize GC pressure during
+ * high-frequency entity lifecycle operations.
  * Optional `maxSize` is forwarded to the underlying ObjectPool so idle sets cannot grow without bound.
- * Upon `world.restore(snapshot)`, active entities with `Reclaimable` components automatically re-register
- * into `activeEntities` during their next release cycle without throwing double-release errors or producing state hash divergence.
+ * `World.restore(snapshot)` invokes {@link onWorldRestore}, which clears the lease/release
+ * bookkeeping tied to the discarded timeline while preserving idle instances. Active entities
+ * with `Reclaimable` components then re-register into `activeEntities` during their next release
+ * cycle without throwing double-release errors or producing state hash divergence.
  *
  * @public
  */
@@ -135,11 +138,36 @@ export class ComponentSetPool<T extends Record<string, Component>> {
   }
 
   /**
+   * Returns true when this pool already released `entity` in the current timeline.
+   *
+   * @param entity - Entity to query.
+   */
+  public hasReleased(entity: Entity): boolean {
+    return this.releasedEntities.has(entity);
+  }
+
+  /**
+   * Clears lease/release bookkeeping for the discarded timeline.
+   *
+   * @remarks
+   * Invoked by `World.restore()`. Idle component sets are intentionally preserved:
+   * restored active entities re-register on their next release through the
+   * `Reclaimable` + `isAlive` path. Without this reset, an entity released before
+   * the rollback would be treated as already released and its components would not
+   * be reset, producing state hash divergence.
+   */
+  public onWorldRestore(): void {
+    this.activeEntities.clear();
+    this.releasedEntities.clear();
+  }
+
+  /**
    * Clears the underlying pool and active tracking.
    */
   public clear(): void {
     this.pool.clear();
     this.activeEntities.clear();
+    this.releasedEntities.clear();
   }
 
   /**

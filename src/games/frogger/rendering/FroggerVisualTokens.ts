@@ -21,6 +21,7 @@ export const FROGGER_VISUAL_TOKENS = {
     riverMid: "#16949C",
     riverShallow: "#17A3A3",
     hud: "#1B1B2E",
+    hudBorder: "rgba(233, 185, 73, 0.38)",
     bankShadow: "#C18D3A",
     bankHighlight: "#F5D478",
     bankTileLine: "rgba(113, 76, 38, 0.22)",
@@ -77,6 +78,7 @@ export const FROGGER_VISUAL_TOKENS = {
   },
   shadows: {
     color: "rgba(35, 35, 56, 0.28)",
+    hudWebShadow: "rgba(35, 35, 56, 0.154)",
     blur: 3,
     offsetY: 2,
   },
@@ -92,6 +94,7 @@ export const FROGGER_VISUAL_TOKENS = {
     textSecondary: "#C9D4D0",
     warmBorder: "#E9B949",
     gameOver: "#FF5A4F",
+    pauseButtonScrim: "rgba(0,0,0,0.3)",
     eyebrow: "#A6B9B7",
     label: "#C9D4D0",
   },

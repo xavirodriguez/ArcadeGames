@@ -209,6 +209,7 @@ export * from "./config/BaseConfigSchema";
 
 // Utils
 export * from "./utils/RandomService";
+export * from "./random";
 export * from "./utils/guards";
 export * from "./utils/Juice";
 export * from "./utils/ObjectPool";

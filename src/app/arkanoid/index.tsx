@@ -21,7 +21,7 @@ import { useKeyboardControls } from "../../hooks/useKeyboardControls";
 import { RadialBackground } from "@/components/RadialBackground";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { hapticSelection } from "@/utils/haptics";
-import { colors } from "../../theme";
+import { colors, HUD_ACCENT_TOKENS } from "../../theme";
 import {
   GameScreen,
   GameTitle,
@@ -190,9 +190,9 @@ function ArkanoidContent() {
                 buttonName="p1Launch"
                 touchState={touchStateRef.current ?? undefined}
                 size={88}
-                color="rgba(0, 243, 255, 0.18)"
+                color={HUD_ACCENT_TOKENS.cyanSurface18}
                 borderColor={colors.cyan}
-                pressedColor="rgba(0, 243, 255, 0.55)"
+                pressedColor={HUD_ACCENT_TOKENS.cyanPressed55}
                 pressedBorderColor={colors.white}
                 textColor={colors.cyan}
                 haptic="medium"
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.cyan,
     borderRadius: 6,
-    backgroundColor: "rgba(0,243,255,0.08)",
+    backgroundColor: HUD_ACCENT_TOKENS.cyanSurface08,
     padding: 10,
   },
   controls: {
@@ -301,9 +301,9 @@ const styles = StyleSheet.create({
   launchButton: {
     borderRadius: 12,
     borderBottomWidth: 5,
-    borderBottomColor: "rgba(0, 180, 200, 0.9)",
+    borderBottomColor: HUD_ACCENT_TOKENS.cyanBorder90,
     ...(Platform.OS === "web"
-      ? { boxShadow: "0px 4px 12px rgba(0, 240, 255, 0.85)" }
+      ? { boxShadow: `0px 4px 12px ${HUD_ACCENT_TOKENS.cyanGlow85}` }
       : {
           shadowColor: colors.cyan,
           shadowOpacity: 0.85,

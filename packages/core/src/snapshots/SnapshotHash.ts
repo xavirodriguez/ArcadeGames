@@ -9,6 +9,11 @@ interface SnapshotHeader {
   seed: number;
   rngState?: number;
   renderRngState?: number;
+  /**
+   * Authoritative PRNG state (Xoshiro128**). Hashing the full state (not only the
+   * constant legacy `seed`/`rngState`) is required to detect RNG divergence.
+   */
+  gameplayRngState?: readonly number[];
   entities: number[] | Int32Array;
   snapshotResourceKeys?: string[];
   snapshotResources?: Record<string, unknown>;
@@ -24,6 +29,12 @@ function hashSnapshotHeader(header: SnapshotHeader): number {
   }
   if (header.renderRngState !== undefined) {
     hash = hashInt32(hash, header.renderRngState);
+  }
+  if (header.gameplayRngState !== undefined) {
+    hash = hashInt32(hash, header.gameplayRngState.length);
+    for (let i = 0; i < header.gameplayRngState.length; i++) {
+      hash = hashInt32(hash, header.gameplayRngState[i]);
+    }
   }
 
   const entities = header.entities;
@@ -110,6 +121,7 @@ export function hashAoS(snapshot: {
   seed: number;
   rngState?: number;
   renderRngState?: number;
+  gameplayRngState?: readonly number[];
   snapshotResourceKeys?: string[];
   snapshotResources?: Record<string, unknown>;
 }): string {

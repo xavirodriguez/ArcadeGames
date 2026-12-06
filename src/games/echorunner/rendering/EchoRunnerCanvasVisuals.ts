@@ -6,8 +6,7 @@ import {
   resolveEchoRunnerPalette,
 } from "./EchoRunnerVisualUtils";
 import {
-  getEchoRunnerSpriteFrame,
-  resolveEchoRunnerSpriteMotion,
+  resolveEchoRunnerSpriteGeometry,
   drawRleSpriteFrame,
 } from "./EchoRunnerPixelArt";
 import {
@@ -314,12 +313,9 @@ export const drawEchoPlayer: ShapeDrawer<CanvasRenderingContext2D, CoreComponent
     }
 
     const transform = world.getComponent(entity, "Transform");
-    const facingLeft = (transform?.scaleX ?? 1) < 0;
-    const motion = resolveEchoRunnerSpriteMotion(vx, vy, isGrounded, isAttacking);
-    const frame = getEchoRunnerSpriteFrame(motion, world.presentationTick);
-    const pixelSize = size / 16;
-    const originX = -size / 2;
-    const originY = -size * 0.8;
+    const { facingLeft, motion, frame, pixelSize, originX, originY } = resolveEchoRunnerSpriteGeometry(
+      transform?.scaleX, world.presentationTick, vx, vy, isGrounded, isAttacking, size
+    );
 
     ctx.save();
     ctx.globalAlpha = invState.isInvulnerable ? invState.opacity : 1;

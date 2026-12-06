@@ -21,7 +21,7 @@ describe("VerticalShmup Initialization & RandomService", () => {
     const world = new World();
     expect(world.gameplayRandom.isLocked()).toBe(true);
     expect(() => world.gameplayRandom.next()).toThrow(
-      "RandomService: Gameplay context is locked. Random cannot be generated during this phase."
+      "SeededRandom: Gameplay context is locked. Random cannot be generated during this phase."
     );
   });
 });

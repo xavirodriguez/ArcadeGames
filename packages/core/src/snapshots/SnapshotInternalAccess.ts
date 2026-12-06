@@ -50,13 +50,23 @@ export function restoreWorldMetadata<TComponents extends ComponentRegistry>(
   world.registerSnapshotResource("GameplayFreeze");
   world.registerSnapshotResource("TimeScale");
 
-  if (state.rngState !== undefined) {
+  if (state.rngVersion === undefined) {
+    throw new Error("Snapshot restore: legacy LCG snapshot (missing rngVersion) is not supported; resimulate from seed.");
+  }
+  if (state.rngVersion !== 1) {
+    throw new Error(`Snapshot restore: unsupported rngVersion ${state.rngVersion}`);
+  }
+  if (state.gameplayRngState) {
+    world.gameplayRandom.setState(new Uint32Array(state.gameplayRngState));
+  } else if (state.rngState !== undefined) {
     world.gameplayRandom.setSeed(state.rngState);
   } else if (state.seed !== undefined) {
     world.gameplayRandom.setSeed(state.seed);
   }
 
-  if (state.renderRngState !== undefined) {
+  if (state.renderRngStateV2) {
+    world.renderRandom.setState(new Uint32Array(state.renderRngStateV2));
+  } else if (state.renderRngState !== undefined) {
     world.renderRandom.setSeed(state.renderRngState);
   }
 

@@ -5,7 +5,7 @@ import { PlayerProfileService } from "../../services/PlayerProfileService";
 import { router, useLocalSearchParams } from "expo-router";
 import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { GameHudTop, formatLevel } from "@/components/ui/hud/GameHudTop";
-import { ReadyOverlay, IntermissionOverlay, ContinueOverlay, GameOverOverlay, DialogueOverlay, LevelUpOverlay } from "@/components/ui/overlays";
+import { ReadyOverlay, IntermissionOverlay, GameOverOverlay, DialogueOverlay, LevelUpOverlay } from "@/components/ui/overlays";
 import { HudCombo } from "@/components/ui/hud";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { useAsteroidsGame } from "@/hooks/useAsteroidsGame";
@@ -32,7 +32,7 @@ import { useKeyboardControls } from "../../hooks/useKeyboardControls";
 import { RadialBackground } from "@/components/RadialBackground";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { hapticSelection } from "@/utils/haptics";
-import { colors } from "../../theme";
+import { colors, HUD_ACCENT_TOKENS } from "../../theme";
 import { ArcadeProvider } from "@/context/ArcadeProvider";
 import { GameThemeProvider } from "@/context/GameThemeProvider";
 import { useArcadeTransition } from "@/hooks/useArcadeTransition";
@@ -359,11 +359,7 @@ function AsteroidsGameContent({
           }
           centerHudSlot={
             <HudCombo
-              multiplier={
-                (gameState as { comboMultiplier?: number; multiplier?: number })?.comboMultiplier ||
-                (gameState as { comboMultiplier?: number; multiplier?: number })?.multiplier ||
-                1
-              }
+              multiplier={gameState?.multiplier || 1}
               tiers={[2, 4, 8, 16, 32]}
             />
           }
@@ -416,7 +412,7 @@ function AsteroidsGameContent({
                     onPressIn={handleHyperspacePress}
                     onPressOut={handleHyperspaceRelease}
                     haptic="heavy"
-                    color="rgba(80,80,255,0.25)"
+                    color={HUD_ACCENT_TOKENS.playerBlueSurface25}
                   />
                   <View style={styles.spacer20} />
                   <GestureActionButton
@@ -425,7 +421,7 @@ function AsteroidsGameContent({
                     onPressIn={handleShootPress}
                     onPressOut={handleShootRelease}
                     haptic="light"
-                    color="rgba(255,80,80,0.25)"
+                    color={HUD_ACCENT_TOKENS.playerRedSurface25}
                   />
                 </View>
               </View>
@@ -456,18 +452,6 @@ function AsteroidsGameContent({
                   level={gameState.level}
                   title={gameState.chapterTitle}
                   message={gameState.storyBeatText}
-                />
-              )}
-              {(gameState as any)?.continueCountdownRemaining && (gameState as any).continueCountdownRemaining > 0 && (
-                <ContinueOverlay
-                  continueCountdownRemaining={(gameState as any).continueCountdownRemaining}
-                  continuesRemaining={(gameState as any).continuesRemaining ?? 0}
-                  onContinue={() => {
-                    game.getEventBus().emit("player:continue", {});
-                  }}
-                  onRestart={() => {
-                    isMulti ? room?.send("start_game") : game.restart();
-                  }}
                 />
               )}
               {gameState?.isGameOver && (
@@ -560,7 +544,7 @@ const StartScreen: FC<{
           style={[
             sharedScreenStyles.startButton,
             {
-              backgroundColor: selectedMode === "deathmatch" ? colors.cyan : "rgba(0, 240, 255, 0.2)",
+              backgroundColor: selectedMode === "deathmatch" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
               flex: 1,
               maxWidth: 160,
               paddingVertical: 12,
@@ -583,7 +567,7 @@ const StartScreen: FC<{
           style={[
             sharedScreenStyles.startButton,
             {
-              backgroundColor: selectedMode === "story" ? colors.cyan : "rgba(0, 240, 255, 0.2)",
+              backgroundColor: selectedMode === "story" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
               flex: 1,
               maxWidth: 160,
               paddingVertical: 12,
@@ -610,7 +594,7 @@ const StartScreen: FC<{
           style={[
             sharedScreenStyles.startButton,
             {
-              backgroundColor: selectedVisualMod === "classic" ? colors.cyan : "rgba(0, 240, 255, 0.2)",
+              backgroundColor: selectedVisualMod === "classic" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
               flex: 1,
               maxWidth: 160,
               paddingVertical: 12,
@@ -633,7 +617,7 @@ const StartScreen: FC<{
           style={[
             sharedScreenStyles.startButton,
             {
-              backgroundColor: selectedVisualMod === "iceberg" ? colors.cyan : "rgba(0, 240, 255, 0.2)",
+              backgroundColor: selectedVisualMod === "iceberg" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
               flex: 1,
               maxWidth: 160,
               paddingVertical: 12,

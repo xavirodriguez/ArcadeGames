@@ -1,6 +1,7 @@
 import type { World, RenderComponent } from "@tiny-aster/core";
 import { resolveThemeColorWithFallback } from "@tiny-aster/core";
-import type { OutrunComponentRegistry, RoadData, ProjectedSegment, RaceStateComponent, RacerComponent } from "../types/OutrunTypes";
+import type { OutrunComponentRegistry, RoadData, ProjectedSegment, RaceStateComponent, RacerComponent, RoadSegmentSprite } from "../types/OutrunTypes";
+import type { OutrunVisualMod, OutrunBitmapSpriteSpec } from "../mods/types";
 import type { OutrunConfig } from "../types/OutrunConfigSchema";
 import { DEFAULT_OUTRUN_CONFIG } from "../types/OutrunConfigSchema";
 import { createProjectionBuffer, projectRoad } from "./RoadProjection";
@@ -11,6 +12,7 @@ import {
   computeOutrunCurvatureParallaxPx,
   computeCloudParams,
   computeHeatHazeLines,
+  resolveOutrunBitmapSpriteBounds,
   type CloudParam,
   type HeatHazeLine
 } from "./OutrunVisualHelpers";
@@ -25,6 +27,80 @@ export const PROJECTION_CAPACITY = 400;
 
 /** Module-level reusable buffer — avoids per-frame allocations. */
 export const projectionBuffer: ProjectedSegment[] = createProjectionBuffer(PROJECTION_CAPACITY);
+
+export interface OutrunBitmapSpriteAsset {
+  rawImg: unknown;
+  bounds: NonNullable<ReturnType<typeof resolveOutrunBitmapSpriteBounds>>;
+}
+
+/** Resolves the asset and destination bounds shared by the Canvas and Skia bitmap sprite drawers. */
+export function resolveOutrunBitmapSpriteAsset(
+  world: World<OutrunComponentRegistry>,
+  spec: OutrunBitmapSpriteSpec,
+  sx: number,
+  sy: number,
+  sw: number,
+  clipY: number
+): OutrunBitmapSpriteAsset | null {
+  const assetLoader = world.getResource<import("@tiny-aster/core").AssetLoader>("AssetLoader");
+  if (!assetLoader) return null;
+
+  const rawImg = assetLoader.get<unknown>(spec.assetKey);
+  if (!rawImg) return null;
+
+  const bounds = resolveOutrunBitmapSpriteBounds(spec, sx, sy, sw, clipY);
+  if (!bounds) return null;
+
+  return { rawImg, bounds };
+}
+
+export interface OutrunRoadsideModResolution {
+  /** True when the active mod rendered the sprite itself. */
+  handled: boolean;
+  /** Bitmap spec the shared renderer should draw when the mod only declared a catalog entry. */
+  catalogSpec?: OutrunBitmapSpriteSpec;
+}
+
+/**
+ * Shared roadside mod dispatch for both canvas and Skia renderers.
+ * Keeps backend-specific drawing in the callers while centralizing mod resolution.
+ */
+export function resolveOutrunRoadsideModOverride(
+  backend: "canvas" | "skia",
+  ctx: unknown,
+  sprite: RoadSegmentSprite,
+  sx: number,
+  sy: number,
+  sw: number,
+  clipY: number,
+  visualPalette: OutrunVisualPaletteResource,
+  depth: number,
+  lightsOn: boolean,
+  activeMod: OutrunVisualMod | undefined,
+  world: World<OutrunComponentRegistry> | undefined
+): OutrunRoadsideModResolution {
+  if (activeMod?.drawRoadsideSprite) {
+    const handled = activeMod.drawRoadsideSprite({
+      backend,
+      ctx,
+      sprite,
+      sx,
+      sy,
+      sw,
+      clipY,
+      visualPalette,
+      depth,
+      lightsOn,
+      world
+    });
+    if (handled) return { handled: true };
+  }
+
+  const catalogSpec = activeMod?.spriteCatalog?.[sprite.kind];
+  if (catalogSpec && world) return { handled: false, catalogSpec };
+
+  return { handled: false };
+}
 
 /** Calculates rumble strip color based on segment index and rumble length. */
 export function rumbleColor(index: number, rumbleLength: number, dark: string, light: string): string {

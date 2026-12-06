@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { View, Text, StyleSheet, Animated, Platform } from "react-native";
 import { MissionHudViewModel } from "@/games/shared/rendering/SharedMissionHUD";
 import { useGameTheme, useReduceMotion } from "@/hooks";
+import { HUD_SURFACE_TOKENS } from "@/theme";
 
 type Variant = "mission" | "record" | "level";
 
@@ -105,12 +106,12 @@ const styles = StyleSheet.create({
     // width handled by parent slot
   },
   card: {
-    backgroundColor: "rgba(10, 14, 39, 0.92)",
+    backgroundColor: HUD_SURFACE_TOKENS.notificationBackground,
     borderWidth: 1.5,
     borderRadius: 8,
     padding: 12,
     maxWidth: 320,
-    shadowColor: "#000",
+    shadowColor: HUD_SURFACE_TOKENS.shadow,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -138,12 +139,12 @@ const styles = StyleSheet.create({
   progressText: {
     fontFamily: "monospace",
     fontSize: 11,
-    color: "#CCC",
+    color: HUD_SURFACE_TOKENS.textSecondary,
   },
   progressTrack: {
     height: 4,
     borderRadius: 2,
-    backgroundColor: "rgba(255,255,255,0.1)",
+    backgroundColor: HUD_SURFACE_TOKENS.overlayWhite10,
     overflow: "hidden",
   },
   progressFill: {

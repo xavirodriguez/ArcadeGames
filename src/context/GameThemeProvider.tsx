@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { GameThemeContext } from './GameThemeContext';
-import type { GameThemeContextType, HudDesignTokens, HudProfile } from './GameThemeContext';
+import type { GameThemeContextType, HudProfile } from './GameThemeContext';
+import { DEFAULT_HUD_TOKENS } from '../theme/hudTokens';
 import { getGameAccentColors } from '../theme/gameAccents';
 import type { GameKey } from '../theme/gameAccents';
 import { colors, semanticColors } from '../theme/colors';
@@ -11,32 +12,6 @@ import { effects } from '../theme/effects';
 import { LAYER_ELEVATION } from '../theme/layers';
 import type { AestheticThemeConfig } from '../games/shared/rendering/sumi-e/AestheticTheme';
 import type { PresentationThemeTokens } from '../games/shared/presentation/PresentationContracts';
-
-const DEFAULT_HUD_TOKENS: HudDesignTokens = {
-  spacing: { compact: 8, regular: 12 },
-  typography: {
-    primary: { compact: 18, regular: 22 },
-    secondary: { compact: 12, regular: 14 },
-    micro: { compact: 10, regular: 11 },
-  },
-  surfaces: {
-    hudBackground: "rgba(10, 14, 39, 0.85)",
-    overlayBackground: "rgba(0, 0, 0, 0.75)",
-    criticalBackground: "rgba(255, 49, 91, 0.15)",
-  },
-  interaction: {
-    minimumHitTarget: 44,
-    minimumHitTargetSecondary: 28,
-  },
-  criticalThreshold: 0.25,
-  maxVisibleIcons: 3,
-  iconSizes: { compact: 16, regular: 20 },
-  glow: {
-    score: "rgba(0, 232, 210, 0.5)",
-    alert: "rgba(255, 49, 91, 0.5)",
-    warning: "rgba(246, 200, 95, 0.5)",
-  },
-};
 
 export interface GameThemeProviderProps {
   gameKey?: GameKey;

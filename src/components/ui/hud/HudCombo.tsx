@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { View, Text, StyleSheet, Animated } from "react-native";
 import { useGameTheme, useHudProfile, useReduceMotion } from "@/hooks";
 import { withSpring, withSequence } from "react-native-reanimated";
+import { HUD_COMBO_TIER_COLORS, HUD_SURFACE_TOKENS } from "@/theme";
 
 export interface HudComboProps {
   /** Current combo multiplier */
@@ -38,13 +39,6 @@ export const HudCombo: React.FC<HudComboProps> = ({
 
   if (multiplier <= 1) return null;
 
-  const getTierColor = (tier: number): string => {
-    if (tier >= 16) return "#FF006E"; // pink
-    if (tier >= 8) return "#FFD700";  // gold
-    if (tier >= 4) return "#F97316";  // orange
-    return "#00D9FF"; // cyan
-  };
-
   return (
     <Animated.View
       style={{ transform: [{ scale }] }}
@@ -72,7 +66,7 @@ function TierIndicator({ tiers, activeTier, maxTier }: { tiers: number[]; active
             styles.tierSegment,
             index < activeTier
               ? { backgroundColor: getTierColor(tier) }
-              : { backgroundColor: "rgba(255,255,255,0.1)" },
+              : { backgroundColor: HUD_SURFACE_TOKENS.overlayWhite10 },
           ]}
         />
       ))}
@@ -85,10 +79,10 @@ function TierIndicator({ tiers, activeTier, maxTier }: { tiers: number[]; active
 }
 
 function getTierColor(tier: number): string {
-  if (tier >= 16) return "#FF006E";
-  if (tier >= 8) return "#FFD700";
-  if (tier >= 4) return "#F97316";
-  return "#00D9FF";
+  if (tier >= 16) return HUD_COMBO_TIER_COLORS.max;
+  if (tier >= 8) return HUD_COMBO_TIER_COLORS.high;
+  if (tier >= 4) return HUD_COMBO_TIER_COLORS.mid;
+  return HUD_COMBO_TIER_COLORS.low;
 }
 
 const styles = StyleSheet.create({

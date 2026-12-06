@@ -5,6 +5,7 @@ import type { CoreComponentRegistry, World } from "@tiny-aster/core";
 import { SkiaRenderer } from "@tiny-aster/renderer-skia";
 import { useFrameCallback, runOnJS } from "react-native-reanimated";
 import { subscribeRenderFrames } from "@/src/games/shared/rendering/subscribeRenderFrames";
+import { HUD_SURFACE_TOKENS } from "@/src/theme";
 
 type SkiaModule = typeof import("@shopify/react-native-skia");
 type SkiaPicture = React.ComponentProps<SkiaModule["Picture"]>["picture"];
@@ -113,6 +114,6 @@ export const GameRenderer = <TRegistry extends CoreComponentRegistry>({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#000",
+    backgroundColor: HUD_SURFACE_TOKENS.shadow,
   },
 });

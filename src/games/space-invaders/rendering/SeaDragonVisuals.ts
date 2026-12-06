@@ -24,13 +24,13 @@ import {
   getSkiaImage,
   isCanvasSpriteReady,
   playAnimation,
-  preloadSpriteSheetCanvas,
   setSkiaImage,
   updateSpriteAnimator,
 } from "../../shared/sprites";
 import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
 
 import { AQUI_HAY_DRAGONES_PALETTE } from "../../../theme/conceptPacks/aquiHayDragonesConceptPack";
+import { createCanvasPreloadKicker, readVisibleRender } from "./RenderHelper";
 
 /** Sprite sheet id registered in the shared SpriteRegistry. */
 export const SEA_DRAGON_SPRITE_ID = "sea_dragon";
@@ -295,27 +295,12 @@ function drawSkiaSeaDragonFallback(canvas: SkCanvas, render: RenderComponent): v
 // reflexively retries on cache miss, so images always converge once decoded)
 // ---------------------------------------------------------------------------
 
-let canvasPreloadStarted = false;
-
-function kickOffCanvasPreload(): void {
-  if (canvasPreloadStarted || typeof Image === "undefined") return;
-  canvasPreloadStarted = true;
-  preloadSpriteSheetCanvas(SEA_DRAGON_SPRITE_ID).catch(() => {
-    canvasPreloadStarted = false;
-  });
-}
+const kickOffCanvasPreload = createCanvasPreloadKicker(SEA_DRAGON_SPRITE_ID);
 
 // ---------------------------------------------------------------------------
 // ShapeDrawer implementations (entity-local space: the renderer has already
 // translated to the entity transform, like every other Space Invaders drawer)
 // ---------------------------------------------------------------------------
-
-/** Reads the entity render flags used for drawing; null while unusable. */
-function readRender(world: World<SpaceInvadersComponentRegistry>, entity: number): RenderComponent | null {
-  const render = world.getComponent(entity, "Render");
-  if (!render || !render.visible) return null;
-  return render;
-}
 
 function resolveSeaDragonEntityAnimator(
   world: World<SpaceInvadersComponentRegistry>,
@@ -333,7 +318,7 @@ export const drawSeaDragonSpriteCanvas: ShapeDrawer<
   SpaceInvadersComponentRegistry
 > = {
   draw(ctx, world, entity) {
-    const render = readRender(world, entity);
+    const render = readVisibleRender(world, entity);
     if (!render) return;
     const animator = resolveSeaDragonEntityAnimator(world, entity);
     if (isCanvasSpriteReady(SEA_DRAGON_SPRITE_ID)) {
@@ -354,7 +339,7 @@ export const drawSkiaSeaDragonSprite: ShapeDrawer<
   SpaceInvadersComponentRegistry
 > = {
   draw(canvas, world, entity) {
-    const render = readRender(world, entity);
+    const render = readVisibleRender(world, entity);
     if (!render) return;
     const animator = resolveSeaDragonEntityAnimator(world, entity);
     void preloadSeaDragonSkiaImage();

@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from "react-native";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameTheme, useReduceMotion } from "@/hooks";
+import { colors, semanticColors, HUD_SURFACE_TOKENS, OVERLAY_TOKENS } from "@/theme";
 
 interface DialogueOverlayProps {
   dialogueText: string;
@@ -54,16 +55,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   dialogueBox: {
-    backgroundColor: "rgba(10, 14, 39, 0.95)",
+    backgroundColor: OVERLAY_TOKENS.panelStrong95,
     borderWidth: 1,
-    borderColor: "rgba(0, 232, 210, 0.3)",
+    borderColor: OVERLAY_TOKENS.accentBorder30,
     borderRadius: 8,
     padding: 20,
     maxWidth: "90%",
     width: "100%",
   },
   dialogueSpeaker: {
-    color: "#00E8D2",
+    color: semanticColors.system,
     fontFamily: "monospace",
     fontSize: 11,
     fontWeight: "800",
@@ -71,14 +72,14 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   dialogueContent: {
-    color: "#FFFFFF",
+    color: colors.white,
     fontFamily: "monospace",
     fontSize: 16,
     lineHeight: 24,
     marginBottom: 12,
   },
   dialoguePrompt: {
-    color: "#CCCCCC",
+    color: HUD_SURFACE_TOKENS.textSecondary,
     fontFamily: "monospace",
     fontSize: 10,
     fontWeight: "700",

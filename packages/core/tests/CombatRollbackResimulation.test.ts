@@ -55,7 +55,10 @@ class TestSimulationAdapter implements Simulation {
       entities: snap.entities,
       components: snap.isSoA ? snap.soaComponentData : snap.componentData,
       seed: snap.seed,
-      rngState: snap.rngState
+      rngState: snap.rngState,
+      // Full authoritative PRNG state: `seed`/`rngState` are constant and cannot
+      // detect RNG divergence on their own.
+      gameplayRngState: snap.gameplayRngState
     };
     const str = JSON.stringify(dataToHash);
     let hash = 2166136261;

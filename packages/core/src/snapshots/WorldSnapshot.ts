@@ -36,10 +36,17 @@ export interface BaseWorldSnapshot {
   seed: number;
   /**
    * Current serializable state integer/index of the gameplay LCG random generator.
+   * @deprecated Legacy LCG state. Use `gameplayRngState` with `rngVersion`.
    */
   rngState?: number;
   /** Current serializable state of the render-only random generator. */
   renderRngState?: number;
+  /** RNG format version. Absent = legacy LCG snapshot (rejected on restore). */
+  rngVersion?: number;
+  /** Full Xoshiro128** state (4× u32) of the gameplay RNG. */
+  gameplayRngState?: number[];
+  /** Full Xoshiro128** state (4× u32) of the render RNG. */
+  renderRngStateV2?: number[];
   /**
    * The current simulation frame/tick count.
    */

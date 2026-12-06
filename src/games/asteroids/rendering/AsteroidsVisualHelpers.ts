@@ -1,4 +1,4 @@
-import { ShapeType, CircleShape, ColliderComponent, RenderComponent, World, Theme, THEME_RESOURCE_KEY, EntityGeometryProfile, RandomService, hasInputAction } from "@tiny-aster/core";
+import { ShapeType, CircleShape, ColliderComponent, RenderComponent, World, Theme, THEME_RESOURCE_KEY, EntityGeometryProfile, SeededRandom, hasInputAction } from "@tiny-aster/core";
 import type { AsteroidsComponentRegistry } from "../types/AsteroidRegistry";
 import { computeMotionSecondaryEffect } from "../../shared/rendering/ProceduralShapeUtils";
 
@@ -85,7 +85,7 @@ export function resolveCustomMotionData(
   isThrusting: boolean,
   size: number,
   tick: number,
-  renderRandom: RandomService
+  renderRandom: SeededRandom
 ) {
   const motionEffect = customGeom.motionEffect || "flame";
   if (!isThrusting || motionEffect === "none") return null;

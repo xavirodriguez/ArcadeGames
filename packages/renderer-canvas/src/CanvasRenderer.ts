@@ -1,4 +1,4 @@
-import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, hasDrawMethod, isVisualOffsetComponent, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback } from "@tiny-aster/core";
+import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, hasDrawMethod, isVisualOffsetComponent, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS } from "@tiny-aster/core";
 import { CanvasCircleDrawer, CanvasBoxDrawer, CanvasPolygonDrawer } from "./CanvasShapeDrawers";
 import { CanvasSpriteDrawer } from "./CanvasSpriteDrawer";
 import { canvasCameraAdapter, canvasEntityAdapter, canvasViewportAdapter } from "./CanvasAdapter";
@@ -132,12 +132,12 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
     const metrics = ctx.measureText(text);
     const bgWidth = metrics.width + 12;
     const bgHeight = 18;
-    ctx.fillStyle = "rgba(0, 0, 0, 0.85)";
+    ctx.fillStyle = RENDERER_COLOR_TOKENS.perfHudBackground;
     ctx.fillRect(6, 6, bgWidth, bgHeight);
-    ctx.strokeStyle = "rgba(0, 255, 200, 0.8)";
+    ctx.strokeStyle = RENDERER_COLOR_TOKENS.perfHudStroke;
     ctx.lineWidth = 1;
     ctx.strokeRect(6, 6, bgWidth, bgHeight);
-    ctx.fillStyle = "#00ffc8";
+    ctx.fillStyle = RENDERER_COLOR_TOKENS.perfHudText;
     ctx.textBaseline = "middle";
     ctx.fillText(text, 12, 6 + bgHeight / 2);
     ctx.restore();
@@ -360,7 +360,7 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
 
     canvasViewportAdapter.setTransform(ctx, dpr, 0, 0, dpr, 0, 0);
 
-    canvasViewportAdapter.fillRect(ctx, 0, 0, logicalWidth, logicalHeight, "#000000");
+    canvasViewportAdapter.fillRect(ctx, 0, 0, logicalWidth, logicalHeight, RENDERER_COLOR_TOKENS.clear);
 
     canvasViewportAdapter.save(ctx);
     canvasViewportAdapter.translate(ctx, offsetX, offsetY);

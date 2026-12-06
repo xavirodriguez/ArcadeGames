@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { View, Text, StyleSheet, Animated } from "react-native";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameTheme, useReduceMotion } from "@/hooks";
+import { colors, semanticColors, HUD_SURFACE_TOKENS, OVERLAY_TOKENS } from "@/theme";
 import { formatLevel } from "../hud/GameHudTop";
 import { withSpring, withSequence } from "react-native-reanimated";
 
@@ -130,7 +131,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "rgba(0, 6, 6, 0.56)",
+    backgroundColor: OVERLAY_TOKENS.shellScrim56,
   },
   cinematicLetterboxTop: {
     position: "absolute",
@@ -138,9 +139,9 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: "8%",
-    backgroundColor: "rgba(0, 5, 5, 0.72)",
+    backgroundColor: OVERLAY_TOKENS.shellScrim72,
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(243, 247, 246, 0.08)",
+    borderBottomColor: OVERLAY_TOKENS.dividerSoft08,
   },
   cinematicLetterboxBottom: {
     position: "absolute",
@@ -148,9 +149,9 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: "8%",
-    backgroundColor: "rgba(0, 5, 5, 0.72)",
+    backgroundColor: OVERLAY_TOKENS.shellScrim72,
     borderTopWidth: 1,
-    borderTopColor: "rgba(243, 247, 246, 0.08)",
+    borderTopColor: OVERLAY_TOKENS.dividerSoft08,
   },
   technicalRail: {
     position: "absolute",
@@ -187,14 +188,14 @@ const styles = StyleSheet.create({
     height: 1,
   },
   systemEyebrow: {
-    color: "#CCCCCC",
+    color: HUD_SURFACE_TOKENS.textSecondary,
     fontFamily: "monospace",
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 1.6,
   },
   systemCode: {
-    color: "#F6C85F",
+    color: semanticColors.warning,
     fontFamily: "monospace",
     fontSize: 9,
     fontWeight: "800",
@@ -203,7 +204,7 @@ const styles = StyleSheet.create({
   systemDivider: {
     width: "100%",
     height: 1,
-    backgroundColor: "rgba(0, 232, 210, 0.32)",
+    backgroundColor: colors.border,
     marginVertical: 14,
   },
   readyFrame: {
@@ -212,10 +213,10 @@ const styles = StyleSheet.create({
     minHeight: 310,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "rgba(1, 12, 12, 0.8)",
+    backgroundColor: OVERLAY_TOKENS.shellPanel80,
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: "rgba(0, 232, 210, 0.32)",
+    borderColor: colors.border,
     paddingHorizontal: 28,
     paddingVertical: 24,
   },
@@ -233,21 +234,21 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   readySector: {
-    color: "#F6C85F",
+    color: semanticColors.warning,
     fontFamily: "monospace",
     fontSize: 12,
     fontWeight: "800",
     letterSpacing: 3,
   },
   readyAlert: {
-    color: "#F6C85F",
+    color: semanticColors.warning,
     fontFamily: "monospace",
     fontSize: 8,
     fontWeight: "900",
     letterSpacing: 1.1,
   },
   readyTitle: {
-    color: "#FFFFFF",
+    color: colors.white,
     fontFamily: "sans-serif-condensed",
     fontSize: 37,
     fontWeight: "900",
@@ -264,10 +265,10 @@ const styles = StyleSheet.create({
   countdownHairline: {
     flex: 1,
     height: 1,
-    backgroundColor: "rgba(0, 232, 210, 0.22)",
+    backgroundColor: OVERLAY_TOKENS.accentSurface22,
   },
   readyTimer: {
-    color: "#00E8D2",
+    color: semanticColors.system,
     fontFamily: "monospace",
     fontSize: 82,
     fontWeight: "900",
@@ -280,7 +281,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   readyFooter: {
-    color: "#CCCCCC",
+    color: HUD_SURFACE_TOKENS.textSecondary,
     fontFamily: "monospace",
     fontSize: 8,
     fontWeight: "700",
@@ -293,13 +294,13 @@ const styles = StyleSheet.create({
   statusBarOn: {
     width: 16,
     height: 3,
-    backgroundColor: "#00E8D2",
+    backgroundColor: semanticColors.system,
     marginHorizontal: 1,
   },
   statusBarOff: {
     width: 16,
     height: 3,
-    backgroundColor: "rgba(0, 232, 210, 0.08)",
+    backgroundColor: OVERLAY_TOKENS.accentSurface08,
     marginHorizontal: 1,
   },
   readySweepLine: {
@@ -308,15 +309,15 @@ const styles = StyleSheet.create({
     right: 28,
     bottom: 14,
     height: 1,
-    backgroundColor: "rgba(0, 232, 210, 0.16)",
+    backgroundColor: OVERLAY_TOKENS.accentSurface16,
   },
   readyPulseRing: {
     paddingHorizontal: 16,
     paddingVertical: 4,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "rgba(0, 232, 210, 0.4)",
-    backgroundColor: "rgba(0, 232, 210, 0.06)",
+    borderColor: OVERLAY_TOKENS.accentBorder40,
+    backgroundColor: OVERLAY_TOKENS.accentSurface06,
     alignItems: "center",
     justifyContent: "center",
   },

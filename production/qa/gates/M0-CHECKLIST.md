@@ -20,8 +20,8 @@ Cada ítem debe tener evidencia verificable (documento firmado, resultado de tes
 | M0-05 | Acceptance Criteria | AC vinculados a tests | ❌ Pendiente | `production/qa/vshmup-v1-acceptance.md` (sin firma) | |
 | M0-06 | Arquitectura | ADR-011 y ADR-012 aprobados | ❌ Pendiente | `docs/architecture/ADR-011-*.md`, `ADR-012-*.md` (sin firma) | |
 | M0-07 | Test Plan | Pruebas identificadas y ejecutables | ❌ Pendiente | `production/qa/test-plans/vshmup-v1.md` (sin firma) | |
-| M0-08 | CI | Sin regresiones atribuibles a M0 | ⚠️ Parcial | `test:ci` exit 1 (5 suites fallando; 2 preexistentes + 3 a confirmar) | 2026-12-05 |
-| M0-09 | Guardrails | Checks aprobados | ⚠️ Parcial | Ratchet ✅ PASS (2026-12-05). Duplication ❌ y color-literals ❌ (no vshmup) — waiver draft: `M0-WAIVER-DRAFT-2026-12-05.md` | 2026-12-05 |
+| M0-08 | CI | Sin regresiones atribuibles a M0 | ⚠️ Parcial | `test:ci` exit 1: 3 suites preexistentes (CombatRollbackResimulation, AsteroidsGameplay cooldown, HitRunBackdropDepth), verificadas con `git stash -u` en HEAD limpio; 512/515 suites y 2850/2853 tests pasan. `typecheck:app`: los 4 archivos que fallaban (outrun-calibration, useOutrunHaptics, RacerInputSystem.test, GameHudTop) ya tipan; quedan 12 errores del trabajo en curso de RandomService (`packages/core/random`) | 2026-12-06 |
+| M0-09 | Guardrails | Checks aprobados | ⚠️ Parcial | `color-literals` ✅ PASS 432/456 (W-002 cerrado). `ratchet` ✅ PASS (2026-12-06; baseline reducido, entrada `asteroids/index.tsx` eliminada). `duplication` ❌ +9 preexistente (W-001). `game-patterns`, `story:lint` ✅ | 2026-12-06 |
 | M0-10 | Documentation | Docs check aprobado | ✅ PASS | `pnpm run docs:check` → exit 0 (2026-12-05). 9 baselines stale corregidos | 2026-12-05 |
 | M0-11 | Runtime | RandomService verificado en dispositivo | ❌ Pendiente | Solo headless PASS; dispositivo no verificado | |
 
@@ -43,9 +43,10 @@ Cada ítem debe tener evidencia verificable (documento firmado, resultado de tes
 Ningún documento de diseño ha sido firmado formalmente. Las decisiones existen (en docs, scoring, economía, ADRs) pero no tienen aceptación explícita por rol.
 
 ### Bloqueos de CI (M0-08, M0-09)
-- `test:ci`: 5 suites fallando (2 preexistentes no atribuibles a M0 + 3 core a confirmar).
-- `check:agent-guardrails`: ratchet rojo por 2 archivos ajenos (`src/app/asteroids/index.tsx`, `scripts/outrun-calibration.ts`).
-- `docs:check`: no verificado.
+- `test:ci`: 3 suites fallando, **verificadas preexistentes en HEAD** con `git stash -u` (CombatRollbackResimulation, AsteroidsGameplay cooldown, HitRunBackdropDepth).
+- `check:agent-guardrails`: `ratchet` ✅ PASS (baseline reducido; sin `as any` en `asteroids/index.tsx` ni `outrun-calibration.ts`); duplication +9 preexistente (W-001).
+- `check:color-literals`: ✅ PASS (432/456) — W-002 cerrado, no requiere waiver.
+- `docs:check`: ✅ PASS.
 
 ### Bloqueos de runtime (M0-11)
 - `RandomService` no verificado en dispositivo real.
@@ -76,7 +77,7 @@ Los ítems ⚠️ o ❌ pueden aceptarse con **waiver formal** (ver sección 10 
 | Fecha | Actividad |
 |---|---|
 | 2026-12-05 | Congelar alcance y working tree; reproducir BUG-002/003/004; clasificar fallos propios vs preexistentes |
-| 2026-12-06 | Resolver regresión ComponentSetPool/TTLSystem; validar rollback y determinismo; investigar HitRunBackdropDepth; resolver typecast ratchet |
-| 2026-12-07 | Actualizar TECHNICAL_DEBT_RATCHETS.md; ejecutar test:ci + guardrails + docs:check; verificar RandomService en dispositivo |
+| 2026-12-06 | ComponentSetPool/TTL ya pasan; validar rollback y determinismo; corregir AsteroidsGameplay cooldown; investigar HitRunBackdropDepth; ratchet ✅ resuelto |
+| 2026-12-07 | Decidir W-001 (duplication) o refactor; re-ejecutar test:ci + guardrails + docs:check; verificar RandomService en dispositivo |
 | 2026-12-08 | Aprobar Scope Matrix, GDD v1.1, scoring, economía, AC Mapping, Test Plan, ADR-011, ADR-012 |
 | 2026-12-09 | Ejecutar CI desde working tree limpio; validar suites shmup; resolver/documentar excepciones; revisión technical director; decisión PASS/CONCERNS; autorizar/bloquear M1 |

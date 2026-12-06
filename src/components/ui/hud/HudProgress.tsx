@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, Animated } from "react-native";
 import { useGameTheme, useHudProfile, useReduceMotion } from "@/hooks";
+import { HUD_SURFACE_TOKENS } from "@/theme";
 
 export type HudProgressVariant = "linear" | "segmented";
 
@@ -117,8 +118,8 @@ export const HudProgress: React.FC<HudProgressProps> = ({
                 isFilled
                   ? { backgroundColor: color }
                   : isCriticalSegment
-                  ? { backgroundColor: "rgba(255,255,255,0.08)", borderColor: tokens.hud.glow.warning, borderWidth: 1 }
-                  : { backgroundColor: "rgba(255,255,255,0.1)" },
+                  ? { backgroundColor: HUD_SURFACE_TOKENS.overlayWhite08, borderColor: tokens.hud.glow.warning, borderWidth: 1 }
+                  : { backgroundColor: HUD_SURFACE_TOKENS.overlayWhite10 },
               ]}
             />
           );
@@ -173,7 +174,7 @@ const styles = StyleSheet.create({
   track: {
     height: 4,
     borderRadius: 2,
-    backgroundColor: "rgba(255,255,255,0.1)",
+    backgroundColor: HUD_SURFACE_TOKENS.overlayWhite10,
     overflow: "hidden",
   },
   fill: {

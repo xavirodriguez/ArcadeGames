@@ -76,6 +76,20 @@ export class PrefabPool<T extends Record<string, Component>, I> {
   }
 
   /**
+   * Returns true when the underlying pool already released `entity` in the current timeline.
+   */
+  public hasReleased(entity: Entity): boolean {
+    return this.pool.hasReleased(entity);
+  }
+
+  /**
+   * Forwards the world-restore lifecycle hook to the underlying component set pool.
+   */
+  public onWorldRestore(): void {
+    this.pool.onWorldRestore();
+  }
+
+  /**
    * Clears all pooled instances.
    */
   public clear(): void {

@@ -5,7 +5,7 @@ import { EventRegistry, EventBus } from "../events/EventBus";
 import { Query } from "./Query";
 import type { System, SystemConfig } from "./System";
 import { Schedule } from "./Schedule";
-import { RandomService } from "../utils/RandomService";
+import { SeededRandom } from "../random/SeededRandom";
 import { isRecord } from "../utils/guards";
 import type { WorldSnapshot } from "../snapshots/WorldSnapshot";
 import { SnapshotSerializer } from "../snapshots/SnapshotSerializer";
@@ -181,7 +181,7 @@ export class World<
    * RNG service for visual-only effects.
    * @internal
    */
-  public renderRandom = new RandomService();
+  public renderRandom = new SeededRandom();
 
   /** @internal */
   private _structureVersion = 0;
@@ -216,7 +216,7 @@ export class World<
   }
 
   /** @internal */
-  private _gameplayRandom = new RandomService();
+  private _gameplayRandom = new SeededRandom();
 
   /**
    * Internal debug flag.
@@ -239,7 +239,7 @@ export class World<
   /** Incremented on any state change (structural change or component mutation). */
   public get stateVersion(): number { return this._stateVersion; }
   /** Seeded RNG service intended for gameplay logic to support reproducibility. */
-  public get gameplayRandom(): RandomService { return this._gameplayRandom; }
+  public get gameplayRandom(): SeededRandom { return this._gameplayRandom; }
   /** Retrieves the central EventBus instance registered as a world resource. */
   public getEventBus(): EventBus<TEvents> { return this.getResource<EventBus<TEvents>>("EventBus")!; }
   /** Returns the structural command buffer instance. */
@@ -978,9 +978,29 @@ export class World<
     this.reclaimedThisTick.clear();
     if (state.isSoA) {
       SnapshotRestoreSoA.restore(this, state);
-      return;
+    } else {
+      SnapshotRestore.restore(this, state);
     }
-    SnapshotRestore.restore(this, state);
+    this.notifyResourcesWorldRestored();
+  }
+
+  /**
+   * Invalidates transient per-timeline bookkeeping held by registered resources.
+   *
+   * @remarks
+   * Pools track leased/released entities in un-serialized memory. Without this
+   * notification, an entity released before a rollback would be treated as still
+   * released after restoring a snapshot where it is alive again, skipping its
+   * component reset and diverging from the normal simulation. Resources opt in by
+   * implementing the optional `onWorldRestore` hook declared on `IEntityPool`.
+   */
+  private notifyResourcesWorldRestored(): void {
+    for (const resource of this.resources.values()) {
+      const hook = (resource as { onWorldRestore?: unknown }).onWorldRestore;
+      if (typeof hook === "function") {
+        hook.call(resource);
+      }
+    }
   }
 
   /**

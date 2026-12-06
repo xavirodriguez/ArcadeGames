@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from "react-native";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameTheme, useReduceMotion } from "@/hooks";
+import { colors, semanticColors, HUD_SURFACE_TOKENS, OVERLAY_TOKENS } from "@/theme";
 
 interface ContinueOverlayProps {
   continueCountdownRemaining: number;
@@ -89,11 +90,11 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "rgba(0, 5, 5, 0.9)",
+    backgroundColor: OVERLAY_TOKENS.continueBackdrop,
     pointerEvents: "auto",
   },
   systemEyebrow: {
-    color: "#CCCCCC",
+    color: HUD_SURFACE_TOKENS.textSecondary,
     fontFamily: "monospace",
     fontSize: 10,
     fontWeight: "700",
@@ -101,7 +102,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   continueText: {
-    color: "#FFFFFF",
+    color: colors.white,
     fontFamily: "sans-serif-condensed",
     fontSize: 38,
     fontWeight: "900",
@@ -109,7 +110,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   continueCountdown: {
-    color: "#FF315B",
+    color: semanticColors.danger,
     fontFamily: "monospace",
     fontSize: 74,
     fontWeight: "900",
@@ -120,9 +121,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   reconnectButton: {
-    backgroundColor: "#00E8D2",
+    backgroundColor: semanticColors.system,
     borderWidth: 2,
-    borderColor: "#00E8D2",
+    borderColor: semanticColors.system,
     borderRadius: 20,
     paddingHorizontal: 22,
     paddingVertical: 12,
@@ -136,28 +137,28 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: "#0A0E27",
+    backgroundColor: semanticColors.background.default,
     alignItems: "center",
     justifyContent: "center",
     marginRight: 8,
   },
   reconnectBadgeText: {
-    color: "#00E8D2",
+    color: semanticColors.system,
     fontSize: 10,
     fontWeight: "900",
   },
   reconnectButtonText: {
-    color: "#0A0E27",
+    color: semanticColors.background.default,
     fontFamily: "monospace",
     fontSize: 13,
     fontWeight: "900",
     letterSpacing: 1.2,
   },
   abortButton: {
-    backgroundColor: "rgba(255, 49, 91, 0.06)",
+    backgroundColor: OVERLAY_TOKENS.dangerSurface06,
     borderWidth: 2,
     borderStyle: "dashed",
-    borderColor: "#FF315B",
+    borderColor: semanticColors.danger,
     borderRadius: 4,
     paddingHorizontal: 20,
     paddingVertical: 12,
@@ -171,21 +172,21 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderWidth: 1,
-    borderColor: "#FF315B",
-    backgroundColor: "rgba(255, 49, 91, 0.2)",
+    borderColor: semanticColors.danger,
+    backgroundColor: OVERLAY_TOKENS.dangerSurface20,
     transform: [{ rotate: "45deg" }],
     alignItems: "center",
     justifyContent: "center",
     marginRight: 10,
   },
   abortIconText: {
-    color: "#FF315B",
+    color: semanticColors.danger,
     fontSize: 10,
     fontWeight: "900",
     transform: [{ rotate: "-45deg" }],
   },
   abortButtonText: {
-    color: "#FF315B",
+    color: semanticColors.danger,
     fontFamily: "monospace",
     fontSize: 13,
     fontWeight: "800",

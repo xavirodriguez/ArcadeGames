@@ -298,6 +298,28 @@ export interface IEntityPool {
    * @param context - The release context containing world and entity target.
    */
   release(context: ReleaseContext): void;
+
+  /**
+   * Returns true when this pool already released `entity` in the current timeline.
+   *
+   * @remarks
+   * Lets systems such as `TTLSystem` skip a second release of an entity that another
+   * system reclaimed earlier in the same tick. Implementations must return `false`
+   * again after `World.restore()` invalidates the discarded timeline.
+   *
+   * @param entity - Entity to query.
+   */
+  hasReleased?(entity: Entity): boolean;
+
+  /**
+   * Invalidates per-timeline bookkeeping after `World.restore()`.
+   *
+   * @remarks
+   * Called by `World.restore()` on every registered resource that implements it.
+   * Implementations must preserve idle pooled instances: only lease/release
+   * tracking tied to the discarded timeline is cleared.
+   */
+  onWorldRestore?(): void;
 }
 
 /**

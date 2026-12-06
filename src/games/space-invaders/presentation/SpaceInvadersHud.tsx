@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { HudScore, HudLives, HudCombo, HudProgress, HudNotification } from "@/components/ui/hud";
 import { useGameTheme, useHudProfile } from "@/hooks";
+import { colors, semanticColors, DEFAULT_HUD_TOKENS } from "@/theme";
 import { useMissionHud } from "@/hooks/useMissionHud";
 import { World } from "@tiny-aster/core";
 import type { GameStateComponent } from "../types/SpaceInvadersTypes";
@@ -129,9 +130,9 @@ export const SpaceInvadersHud: React.FC<SpaceInvadersHudProps> = ({
         {/* Kamikaze counts */}
         {kamikazeCounts && (kamikazeCounts.standard > 0 || kamikazeCounts.splitter > 0 || kamikazeCounts.trail > 0) && (
           <View style={styles.kamikazeContainer}>
-            {kamikazeCounts.standard > 0 && <Text style={[styles.kamikazeLine, { color: "#FF4444" }]}>🔴 Standard x{kamikazeCounts.standard}</Text>}
-            {kamikazeCounts.splitter > 0 && <Text style={[styles.kamikazeLine, { color: "#CC00FF" }]}>🟣 Splitter x{kamikazeCounts.splitter}</Text>}
-            {kamikazeCounts.trail > 0 && <Text style={[styles.kamikazeLine, { color: "#FFD700" }]}>⚡ Trail x{kamikazeCounts.trail}</Text>}
+            {kamikazeCounts.standard > 0 && <Text style={[styles.kamikazeLine, { color: semanticColors.danger }]}>🔴 Standard x{kamikazeCounts.standard}</Text>}
+            {kamikazeCounts.splitter > 0 && <Text style={[styles.kamikazeLine, { color: colors.magenta }]}>🟣 Splitter x{kamikazeCounts.splitter}</Text>}
+            {kamikazeCounts.trail > 0 && <Text style={[styles.kamikazeLine, { color: semanticColors.boss }]}>⚡ Trail x{kamikazeCounts.trail}</Text>}
           </View>
         )}
 
@@ -207,11 +208,11 @@ export function extractSpaceInvadersHudData(world: World<any>) {
 
 function getWaveEventColor(type?: string): string {
   switch (type) {
-    case "formation": return "#FFD700";
-    case "obstacle": return "#00D9FF";
-    case "kamikaze": return "#FF4444";
-    case "time": return "#00FF41";
-    default: return "#FFD700";
+    case "formation": return semanticColors.boss;
+    case "obstacle": return semanticColors.buff;
+    case "kamikaze": return semanticColors.danger;
+    case "time": return semanticColors.ally;
+    default: return semanticColors.boss;
   }
 }
 
@@ -236,12 +237,12 @@ const MutatorChip: React.FC<{ mutatorId: string }> = ({ mutatorId }) => {
 };
 
 const MUTATOR_VISUAL_CONFIG: Record<string, { icon: string; color: string; label: string }> = {
-  teleport: { icon: "⚡", color: "#00D9FF", label: "Teleport" },
-  friendly_fire: { icon: "🎯", color: "#FF006E", label: "Friendly Fire" },
-  double_wave: { icon: "⧳", color: "#FFD700", label: "Double Wave" },
-  inverse_gravity: { icon: "↓", color: "#00FF41", label: "Inverse Gravity" },
-  explosive_invaders: { icon: "▸", color: "#FF4444", label: "Explosive" },
-  slow_motion: { icon: "◉", color: "#00D9FF", label: "Slow Motion" },
+  teleport: { icon: "⚡", color: semanticColors.buff, label: "Teleport" },
+  friendly_fire: { icon: "🎯", color: semanticColors.enemy, label: "Friendly Fire" },
+  double_wave: { icon: "⧳", color: semanticColors.boss, label: "Double Wave" },
+  inverse_gravity: { icon: "↓", color: semanticColors.ally, label: "Inverse Gravity" },
+  explosive_invaders: { icon: "▸", color: semanticColors.danger, label: "Explosive" },
+  slow_motion: { icon: "◉", color: semanticColors.buff, label: "Slow Motion" },
 };
 
 const styles = StyleSheet.create({
@@ -301,7 +302,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 4,
     borderWidth: 1,
-    backgroundColor: "rgba(10, 14, 39, 0.85)",
+    backgroundColor: DEFAULT_HUD_TOKENS.surfaces.hudBackground,
   },
   mutatorText: {
     fontFamily: "monospace",
@@ -322,18 +323,18 @@ const styles = StyleSheet.create({
     borderBottomWidth: 8,
     borderLeftColor: "transparent",
     borderRightColor: "transparent",
-    borderBottomColor: "#00D9FF",
+    borderBottomColor: colors.cyan,
   },
   shipBody: {
     width: 6,
     height: 10,
-    backgroundColor: "#00D9FF",
+    backgroundColor: colors.cyan,
     marginTop: -2,
   },
   shipWingLeft: {
     width: 10,
     height: 2,
-    backgroundColor: "#00D9FF",
+    backgroundColor: colors.cyan,
     marginTop: 2,
     transform: [{ rotate: "-25deg" }],
     marginLeft: -2,
@@ -341,7 +342,7 @@ const styles = StyleSheet.create({
   shipWingRight: {
     width: 10,
     height: 2,
-    backgroundColor: "#00D9FF",
+    backgroundColor: colors.cyan,
     marginTop: -2,
     transform: [{ rotate: "25deg" }],
     marginRight: -2,

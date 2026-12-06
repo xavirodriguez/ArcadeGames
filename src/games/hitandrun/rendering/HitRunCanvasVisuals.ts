@@ -120,6 +120,17 @@ export function buildHitRunEntitySnapshot(
   };
 }
 
+function prepareEntityRender(
+  world: World<CoreComponentRegistry>,
+  entity: number,
+  visualId: string,
+  defaultSize: number
+) {
+  const snapshot = buildHitRunEntitySnapshot(world, entity, visualId, defaultSize);
+  if (!snapshot) return null;
+  return { snapshot, frame: createFrame(world) };
+}
+
 function drawEntity(
   world: World<CoreComponentRegistry>,
   entity: number,
@@ -128,11 +139,10 @@ function drawEntity(
   painter: PresentationPainter,
   session: HitRunPresentationSession
 ): void {
-  const snapshot = buildHitRunEntitySnapshot(world, entity, visualId, defaultSize);
-  if (!snapshot) return;
-  const frame = createFrame(world);
-  session.theme.renderGroundShadow?.(painter, snapshot, frame);
-  session.theme.renderEntity?.(painter, snapshot, frame);
+  const prepared = prepareEntityRender(world, entity, visualId, defaultSize);
+  if (!prepared) return;
+  session.theme.renderGroundShadow?.(painter, prepared.snapshot, prepared.frame);
+  session.theme.renderEntity?.(painter, prepared.snapshot, prepared.frame);
 }
 
 function drawProjectile(
@@ -143,11 +153,10 @@ function drawProjectile(
   painter: PresentationPainter,
   session: HitRunPresentationSession
 ): void {
-  const snapshot = buildHitRunEntitySnapshot(world, entity, visualId, defaultSize);
-  if (!snapshot) return;
-  const frame = createFrame(world);
-  session.theme.renderGroundShadow?.(painter, snapshot, frame);
-  session.theme.renderProjectile?.(painter, snapshot, frame);
+  const prepared = prepareEntityRender(world, entity, visualId, defaultSize);
+  if (!prepared) return;
+  session.theme.renderGroundShadow?.(painter, prepared.snapshot, prepared.frame);
+  session.theme.renderProjectile?.(painter, prepared.snapshot, prepared.frame);
 }
 
 function createCanvasDrawer(

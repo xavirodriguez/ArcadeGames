@@ -581,12 +581,6 @@
     "neverCount": 0,
     "total": 5
   },
-  "src/app/asteroids/index.tsx": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
   "src/app/blindstation/index.tsx": {
     "anyCount": 2,
     "unknownCount": 0,

@@ -25,23 +25,33 @@ function splitmix32(state: { v: number }): number {
 
 export class SeededRandom {
   private s: Uint32Array;
+  private lastSeed = 0;
+  private locked = false;
 
   constructor(seed: number | Uint32Array = 1) {
     if (seed instanceof Uint32Array) {
       if (seed.length !== 4) throw new Error("SeededRandom: state must be Uint32Array(4)");
       this.s = new Uint32Array(seed); // copy on entry
+      this.lastSeed = 0;
     } else {
-      const n = Number.isFinite(seed) ? Math.trunc(seed) >>> 0 : 0;
-      const st = { v: n };
-      this.s = new Uint32Array([splitmix32(st), splitmix32(st), splitmix32(st), splitmix32(st)]);
+      this.lastSeed = Number.isFinite(seed) ? Math.trunc(seed) >>> 0 : 0;
+      this.s = SeededRandom.expandSeed(this.lastSeed);
     }
     if (this.s[0] === 0 && this.s[1] === 0 && this.s[2] === 0 && this.s[3] === 0) {
       throw new Error("SeededRandom: all-zero state is invalid");
     }
   }
 
-  /** Next u32 output (unsigned). */
-  next(): number {
+  private static expandSeed(seed: number): Uint32Array {
+    const st = { v: seed >>> 0 };
+    return new Uint32Array([splitmix32(st), splitmix32(st), splitmix32(st), splitmix32(st)]);
+  }
+
+  /** Raw u32 output (unsigned). Reference-algorithm output. */
+  nextUint32(): number {
+    if (this.locked) {
+      throw new Error("SeededRandom: Gameplay context is locked. Random cannot be generated during this phase.");
+    }
     const s = this.s;
     const result = (rotl(Math.imul(s[0], 5) >>> 0, 7) * 9) >>> 0;
     const t = (s[1] << 9) >>> 0;
@@ -54,19 +64,54 @@ export class SeededRandom {
     return result >>> 0;
   }
 
-  /** Float in [0, 1) with 32-bit resolution (double). */
+  /** Float in [0, 1) — backward-compatible with RandomService.next(). */
+  next(): number {
+    return this.nextUint32() / 4294967296;
+  }
+
+  /** Float in [0, 1) with 32-bit resolution (double). Alias of next(). */
   nextFloat(): number {
-    return this.next() / 4294967296;
+    return this.next();
+  }
+
+  /** Float in [min, max). Backward-compatible with RandomService.range. */
+  range(min: number, max: number): number {
+    return min + this.next() * (max - min);
+  }
+
+  /** Alias of range(). */
+  nextRange(min: number, max: number): number {
+    return this.range(min, max);
   }
 
   /** Integer in [min, max) — exclusive max, matching RandomService.rangeInt. */
   nextInt(min: number, max: number): number {
-    return min + Math.floor(this.nextFloat() * (max - min));
+    return min + Math.floor(this.next() * (max - min));
+  }
+
+  /** Alias of nextInt(). */
+  rangeInt(min: number, max: number): number {
+    return this.nextInt(min, max);
   }
 
   /** Boolean with probability p (default 0.5). */
   nextBoolean(p = 0.5): boolean {
-    return this.nextFloat() < p;
+    return this.next() < p;
+  }
+
+  /** Lock gameplay RNG (throws on next()). */
+  lock(): void { this.locked = true; }
+  /** Unlock gameplay RNG. */
+  unlock(): void { this.locked = false; }
+  /** Whether locked. */
+  isLocked(): boolean { return this.locked; }
+
+  /** Last numeric seed used (compat with RandomService.getSeed). */
+  getSeed(): number { return this.lastSeed; }
+  /** Re-seed from a numeric seed via splitmix32 (compat with RandomService.setSeed). */
+  setSeed(seed: number): void {
+    this.lastSeed = Number.isFinite(seed) ? Math.trunc(seed) >>> 0 : 0;
+    this.s = SeededRandom.expandSeed(this.lastSeed);
   }
 
   /** Returns a copy of the internal state. */
@@ -107,7 +152,7 @@ export class SeededRandom {
           s2 = (s2 ^ s[2]) >>> 0;
           s3 = (s3 ^ s[3]) >>> 0;
         }
-        this.next();
+        this.nextUint32();
       }
     }
     this.s = new Uint32Array([s0, s1, s2, s3]);

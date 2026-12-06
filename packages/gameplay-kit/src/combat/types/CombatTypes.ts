@@ -10,6 +10,12 @@ export interface CombatHitEvent {
   amount: number;
   remainingHealth: number;
   category?: string;
+  /**
+   * Attacker velocity sampled at damage-resolution time, before any consumption
+   * policy reclaims or resets the attacker. Optional so hand-emitted events stay
+   * backward compatible; consumers should fall back to reading `Velocity`.
+   */
+  sourceVelocity?: { vx: number; vy: number };
 }
 
 /**

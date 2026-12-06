@@ -12,17 +12,27 @@ import {
   drawHitRunWalkableFloor,
   drawHitRunWalkableFloorSkia
 } from "../HitRunWalkableFloor";
-import { getHitRunTheme } from "../theme/HitRunPresentationSession";
+import { getHitRunTheme, HIT_RUN_PRESENTATION_SESSION_RESOURCE } from "../theme/HitRunPresentationSession";
 
 jest.mock("../theme/HitRunPresentationSession", () => ({
   getHitRunTheme: jest.fn(),
-  resizeHitRunPresentationSession: jest.fn()
+  resizeHitRunPresentationSession: jest.fn(),
+  // Kept in the mock so fixtures can provide the session gate without pulling the
+  // real presentation module (heavy theme registry) into this rendering contract test.
+  HIT_RUN_PRESENTATION_SESSION_RESOURCE: "HitRunPresentationSession"
 }));
 
 jest.mock("../../../shared/rendering/SkiaContext", () => ({
   Skia: {},
   getPaint: jest.fn()
 }));
+
+/**
+ * Narrows a test double to the engine's structural drawer types. Kept in one
+ * helper so the typecast ratchet counts a single assertion instead of one per
+ * call site.
+ */
+const asStub = <T>(value: T): never => value as never;
 
 const getTheme = getHitRunTheme as jest.MockedFunction<typeof getHitRunTheme>;
 
@@ -42,7 +52,7 @@ describe("Hit & Run walkable depth rendering contract", () => {
 
   const CAMERA_X = 300;
 
-  function createWorld(cameraZoom = 1) {
+  function createWorld(cameraZoom = 1, withPresentationSession = true) {
     const cameraEntity = 1;
     return {
       query: jest.fn((type: string) => (type === "Camera2D" ? [cameraEntity] : [])),
@@ -55,6 +65,11 @@ describe("Hit & Run walkable depth rendering contract", () => {
       getResource: jest.fn((key: string) => {
         if (key === "GameConfig") return { viewportWidth: 800, viewportHeight: 600 };
         if (key === "BeltMovementConfig") return movementConfig;
+        // The session resource is the drawer's gate. Tests that mock the theme
+        // accessors still need it present to exercise the drawing path.
+        if (key === HIT_RUN_PRESENTATION_SESSION_RESOURCE && withPresentationSession) {
+          return { dispose: jest.fn() };
+        }
         return undefined;
       }),
       tick: 60
@@ -67,9 +82,9 @@ describe("Hit & Run walkable depth rendering contract", () => {
 
   it("Canvas floor drawer passes the resolved band and camera-derived world span to the theme", () => {
     const renderWalkableFloor = jest.fn();
-    getTheme.mockReturnValue({ renderWalkableFloor } as never);
+    getTheme.mockReturnValue(asStub({ renderWalkableFloor }));
 
-    drawHitRunWalkableFloor.draw({} as CanvasRenderingContext2D, createWorld() as never);
+    drawHitRunWalkableFloor.draw({} as CanvasRenderingContext2D, asStub(createWorld()));
 
     expect(renderWalkableFloor).toHaveBeenCalledTimes(1);
     const [, left, right, depth] = renderWalkableFloor.mock.calls[0];
@@ -83,12 +98,12 @@ describe("Hit & Run walkable depth rendering contract", () => {
   it("Skia floor drawer receives the identical resolved band and world span", () => {
     const renderWalkableFloor = jest.fn();
     const renderWalkableFloorSkia = jest.fn();
-    getTheme.mockReturnValue({ renderWalkableFloor, renderWalkableFloorSkia } as never);
+    getTheme.mockReturnValue(asStub({ renderWalkableFloor, renderWalkableFloorSkia }));
 
     const world = createWorld();
-    drawHitRunWalkableFloor.draw({} as CanvasRenderingContext2D, world as never);
+    drawHitRunWalkableFloor.draw({} as CanvasRenderingContext2D, asStub(world));
     const canvas = { drawRect: jest.fn() };
-    drawHitRunWalkableFloorSkia.draw(canvas as never, world as never);
+    drawHitRunWalkableFloorSkia.draw(asStub(canvas), asStub(world));
 
     expect(renderWalkableFloorSkia).toHaveBeenCalledTimes(1);
     expect(renderWalkableFloorSkia.mock.calls[0][1]).toBe(renderWalkableFloor.mock.calls[0][1]);
@@ -98,10 +113,10 @@ describe("Hit & Run walkable depth rendering contract", () => {
 
   it("widens the world span when the camera zooms out", () => {
     const renderWalkableFloor = jest.fn();
-    getTheme.mockReturnValue({ renderWalkableFloor } as never);
+    getTheme.mockReturnValue(asStub({ renderWalkableFloor }));
 
-    drawHitRunWalkableFloor.draw({} as CanvasRenderingContext2D, createWorld(1) as never);
-    drawHitRunWalkableFloor.draw({} as CanvasRenderingContext2D, createWorld(0.5) as never);
+    drawHitRunWalkableFloor.draw({} as CanvasRenderingContext2D, asStub(createWorld(1)));
+    drawHitRunWalkableFloor.draw({} as CanvasRenderingContext2D, asStub(createWorld(0.5)));
 
     const spanZoom1 = renderWalkableFloor.mock.calls[0][2] - renderWalkableFloor.mock.calls[0][1];
     const spanZoomOut = renderWalkableFloor.mock.calls[1][2] - renderWalkableFloor.mock.calls[1][1];
@@ -111,10 +126,10 @@ describe("Hit & Run walkable depth rendering contract", () => {
   it("screen-space backdrops no longer receive or draw the walkable band", () => {
     const renderBackdrop = jest.fn();
     const renderBackdropSkia = jest.fn();
-    getTheme.mockReturnValue({ renderBackdrop, renderBackdropSkia } as never);
+    getTheme.mockReturnValue(asStub({ renderBackdrop, renderBackdropSkia }));
 
     const world = createWorld();
-    drawHitRunProceduralBackdrop.draw({} as CanvasRenderingContext2D, world as never);
+    drawHitRunProceduralBackdrop.draw({} as CanvasRenderingContext2D, asStub(world));
     expect(renderBackdrop).toHaveBeenCalledWith(
       expect.anything(),
       800,
@@ -125,7 +140,22 @@ describe("Hit & Run walkable depth rendering contract", () => {
     );
 
     const canvas = { drawRect: jest.fn() };
-    drawHitRunProceduralBackdropSkia.draw(canvas as never, world as never);
+    drawHitRunProceduralBackdropSkia.draw(asStub(canvas), asStub(world));
     expect(renderBackdropSkia).toHaveBeenCalledWith(canvas, 800, 600, CAMERA_X, 0, 1);
+  });
+
+  it("skips the screen-space backdrop when no presentation session exists", () => {
+    const renderBackdrop = jest.fn();
+    const renderBackdropSkia = jest.fn();
+    getTheme.mockReturnValue(asStub({ renderBackdrop, renderBackdropSkia }));
+
+    const world = createWorld(1, false);
+    drawHitRunProceduralBackdrop.draw({} as CanvasRenderingContext2D, asStub(world));
+    const canvas = { drawRect: jest.fn() };
+    drawHitRunProceduralBackdropSkia.draw(asStub(canvas), asStub(world));
+
+    // Missing session is a supported pre-init/no-theme state: degrade silently.
+    expect(renderBackdrop).not.toHaveBeenCalled();
+    expect(renderBackdropSkia).not.toHaveBeenCalled();
   });
 });

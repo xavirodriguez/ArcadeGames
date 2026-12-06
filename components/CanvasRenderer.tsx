@@ -5,6 +5,7 @@ import { CanvasRenderer as EngineCanvasRenderer } from "@tiny-aster/renderer-can
 import { useGameWheel } from "@/src/hooks/useGameWheel";
 import { subscribeRenderFrames } from "@/src/games/shared/rendering/subscribeRenderFrames";
 import { useFieldRect } from "@/components/ui/GameLayoutShell";
+import { HUD_SURFACE_TOKENS } from "@/src/theme";
 
 interface CanvasRendererProps<TRegistry extends CoreComponentRegistry> {
   world: World<TRegistry> | (() => World<TRegistry>);
@@ -150,6 +151,6 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#000",
+    backgroundColor: HUD_SURFACE_TOKENS.shadow,
   },
 });

@@ -270,9 +270,8 @@ export class RacingGame extends BaseGame<
     const cam = this.world.query("Camera2D")[0];
     if (cam !== undefined) {
       this.world.mutateComponent(cam, "Camera2D", (m) => {
-        m.followEntities = [car1, car2];
-        const initialX = (spawnPt1.x + spawnPt2.x) / 2;
-        const initialY = (spawnPt1.y + spawnPt2.y) / 2;
+        const initialX = spawnPt1.x;
+        const initialY = spawnPt1.y;
         m.x = initialX - 400;
         m.y = initialY - 300;
         m.targetX = m.x;

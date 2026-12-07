@@ -1,10 +1,11 @@
 import React, { useEffect } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Platform } from "react-native";
+import { View, Text, StyleSheet, Platform } from "react-native";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameTheme, useHudProfile, useReduceMotion } from "@/hooks";
-import { HudLives, HudScore, HudIconButton } from "./index";
+import { HudIconButton } from "./index";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, withSequence } from "react-native-reanimated";
-import { colors, semanticColors, DEFAULT_HUD_TOKENS, HUD_SURFACE_TOKENS } from "@/theme";
+import { colors, semanticColors, DEFAULT_HUD_TOKENS, HUD_SURFACE_TOKENS, typography } from "@/theme";
+import { useOptionalGameLayoutShell } from "../GameLayoutShell";
 
 export function formatScore(score: number): string {
   const safeScore = Number.isFinite(score) ? Math.max(0, Math.floor(score)) : 0;
@@ -30,12 +31,184 @@ interface GameHudTopProps {
     sectorLabel?: string;
     scoreLabel?: string;
     colors?: {
+      panel?: string;
+      border?: string;
       system?: string;
       warning?: string;
       danger?: string;
     };
   };
 }
+
+function useCriticalLifeFeedback(
+  lives: number,
+  reduceMotion: boolean,
+  defaultSystemColor: string,
+  warningColor: string,
+  dangerColor: string
+) {
+  const isCritical = lives >= 1 && lives <= 2;
+  const lifeAccentColor = lives === 1 ? dangerColor : isCritical ? warningColor : defaultSystemColor;
+
+  const lifeShake = useSharedValue(0);
+  const lifeFlash = useSharedValue(0);
+  const criticalPulse = useSharedValue(1);
+  const prevLivesRef = React.useRef(lives);
+
+  useEffect(() => {
+    if (lives < prevLivesRef.current && prevLivesRef.current > 0 && !reduceMotion) {
+      lifeFlash.value = withSequence(
+        withTiming(1, { duration: 50 }),
+        withTiming(0, { duration: 300 })
+      );
+      lifeShake.value = withSequence(
+        withTiming(6, { duration: 50 }),
+        withTiming(-6, { duration: 100 }),
+        withTiming(3, { duration: 100 }),
+        withTiming(0, { duration: 100 })
+      );
+    }
+    prevLivesRef.current = lives;
+  }, [lives, reduceMotion, lifeFlash, lifeShake]);
+
+  useEffect(() => {
+    if (isCritical && !reduceMotion) {
+      criticalPulse.value = withSequence(
+        withTiming(1.08, { duration: 100 }),
+        withTiming(0.96, { duration: 100 }),
+        withTiming(1, { duration: 100 })
+      );
+    } else {
+      criticalPulse.value = withTiming(1, { duration: 100 });
+    }
+  }, [isCritical, lives, reduceMotion, criticalPulse]);
+
+  const animatedLifeStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: lifeShake.value }, { scale: criticalPulse.value }],
+    backgroundColor: lifeFlash.value > 0.1 ? HUD_SURFACE_TOKENS.dangerFlash35 : "transparent",
+  }));
+
+  const visibleIconCount = Math.min(lives, 2);
+  const memoizedIcons = React.useMemo(() => {
+    if (lives <= 0) return null;
+    return Array.from({ length: visibleIconCount }).map((_, index) => (
+      <ShipLifeIcon key={`life-icon-${index}`} color={lifeAccentColor} />
+    ));
+  }, [lives, visibleIconCount, lifeAccentColor]);
+
+  return { isCritical, lifeAccentColor, animatedLifeStyle, memoizedIcons };
+}
+
+interface GameHudLivesProps {
+  lives: number;
+  isGameOver: boolean;
+  isPaused?: boolean;
+  onPause?: () => void;
+  theme?: GameHudTopProps["theme"];
+}
+
+/**
+ * Minimal top-left lives panel (P0) without decorative module codes or titles.
+ */
+export const GameHudLives: React.FC<GameHudLivesProps> = ({
+  lives,
+  isGameOver,
+  isPaused,
+  onPause,
+  theme,
+}) => {
+  const { t } = useTranslation();
+  const { tokens, reduceMotion: themeReduceMotion } = useGameTheme();
+  const profile = useHudProfile();
+  const shell = useOptionalGameLayoutShell();
+  const isCompact = Boolean(shell?.isCompact) || profile === "compact";
+  const reduceMotion = useReduceMotion() || themeReduceMotion;
+
+  const showPauseButton = Platform.OS !== "web" && !isGameOver;
+  const defaultSystemColor = theme?.colors?.system ?? tokens.semantic.system;
+  const warningColor = theme?.colors?.warning ?? tokens.semantic.warning;
+  const dangerColor = theme?.colors?.danger ?? tokens.semantic.danger;
+
+  const { isCritical, lifeAccentColor, animatedLifeStyle, memoizedIcons } =
+    useCriticalLifeFeedback(lives, reduceMotion, defaultSystemColor, warningColor, dangerColor);
+
+  const panelBg = theme?.colors?.panel ?? DEFAULT_HUD_TOKENS.surfaces.hudBackground;
+  const borderColor = theme?.colors?.border ?? lifeAccentColor;
+
+  return (
+    <View style={styles.slotGroup}>
+      <Animated.View
+        dataSet={{ hudItem: "hud-lives" }}
+        style={[
+          styles.minimalPanel,
+          isCompact && styles.minimalPanelCompact,
+          { backgroundColor: panelBg, borderColor },
+          animatedLifeStyle,
+          isCritical && styles.criticalPulseContainer,
+        ]}
+        accessibilityRole="text"
+        accessibilityLabel={t.accessibility?.lives_remaining_label?.replace("{lives}", String(lives)) ?? `${lives} lives remaining`}
+      >
+        {lives > 0 ? (
+          <View style={styles.expandedLifeGroup}>
+            <Text style={[isCompact ? styles.compactLivesNumber : styles.expandedLivesNumber, { color: lifeAccentColor }]}>
+              {lives}
+            </Text>
+            <View style={styles.expandedIconsGroup}>{memoizedIcons}</View>
+          </View>
+        ) : (
+          <Text style={styles.signalLostMini}>LOST</Text>
+        )}
+      </Animated.View>
+
+      {showPauseButton && onPause && (
+        <HudIconButton
+          icon={<PauseIcon />}
+          onPress={onPause}
+          accessibilityLabel={isPaused ? t.accessibility?.resume_game_label ?? "Resume" : t.accessibility?.pause_game_label ?? "Pause"}
+          accessibilityHint={t.accessibility?.pause_button_hint ?? "Pause game"}
+          variant="pause"
+        />
+      )}
+    </View>
+  );
+};
+
+interface GameHudScoreProps {
+  score: number;
+  theme?: GameHudTopProps["theme"];
+}
+
+/**
+ * Minimal centered score readout (P1) using tabular digits without decorative sublabels.
+ */
+export const GameHudScore: React.FC<GameHudScoreProps> = ({ score, theme }) => {
+  const { tokens } = useGameTheme();
+  const profile = useHudProfile();
+  const shell = useOptionalGameLayoutShell();
+  const isCompact = Boolean(shell?.isCompact) || profile === "compact";
+
+  const systemColor = theme?.colors?.system ?? tokens.semantic.system;
+  const panelBg = theme?.colors?.panel ?? DEFAULT_HUD_TOKENS.surfaces.hudBackground;
+  const borderColor = theme?.colors?.border ?? colors.border;
+
+  return (
+    <View
+      dataSet={{ hudItem: "hud-score" }}
+      style={[
+        styles.minimalPanel,
+        isCompact && styles.minimalPanelCompact,
+        { backgroundColor: panelBg, borderColor },
+      ]}
+      accessibilityRole="text"
+      accessibilityLabel={`Puntuación ${score}`}
+    >
+      <Text style={[styles.minimalScoreValue, isCompact && styles.minimalScoreValueCompact, { color: systemColor }]}>
+        {formatScore(score)}
+      </Text>
+    </View>
+  );
+};
 
 export const GameHudTop: React.FC<GameHudTopProps> = ({
   lives,
@@ -48,8 +221,10 @@ export const GameHudTop: React.FC<GameHudTopProps> = ({
   theme,
 }) => {
   const { t } = useTranslation();
-  const { tokens, accentColors, reduceMotion: themeReduceMotion } = useGameTheme();
-  const profile = useHudProfile();
+  const { tokens, reduceMotion: themeReduceMotion } = useGameTheme();
+  const themeProfile = useHudProfile();
+  const shell = useOptionalGameLayoutShell();
+  const profile = shell?.isCompact ? "compact" : themeProfile;
   const reduceMotion = useReduceMotion() || themeReduceMotion;
 
   const showPauseButton = Platform.OS !== "web" && !isGameOver;
@@ -64,59 +239,8 @@ export const GameHudTop: React.FC<GameHudTopProps> = ({
   const warningColor = theme?.colors?.warning ?? tokens.semantic.warning;
   const dangerColor = theme?.colors?.danger ?? tokens.semantic.danger;
 
-  // Critical status (1-2 lives) styling & pulse
-  const isCritical = lives >= 1 && lives <= 2;
-  const lifeAccentColor = lives === 1 ? dangerColor : isCritical ? warningColor : defaultSystemColor;
-
-  // Reanimated shared values for life lost feedback (flash + shake) and critical status pulse
-  const lifeShake = useSharedValue(0);
-  const lifeFlash = useSharedValue(0);
-  const criticalPulse = useSharedValue(1);
-  const prevLivesRef = React.useRef(lives);
-
-  useEffect(() => {
-    if (lives < prevLivesRef.current && prevLivesRef.current > 0) {
-      if (!reduceMotion) {
-        lifeFlash.value = withSequence(
-          withTiming(1, { duration: 50 }),
-          withTiming(0, { duration: 300 })
-        );
-        lifeShake.value = withSequence(
-          withTiming(6, { duration: 50 }),
-          withTiming(-6, { duration: 100 }),
-          withTiming(3, { duration: 100 }),
-          withTiming(0, { duration: 100 })
-        );
-      }
-    }
-    prevLivesRef.current = lives;
-  }, [lives, reduceMotion]);
-
-  useEffect(() => {
-    if (isCritical && !reduceMotion) {
-      criticalPulse.value = withSequence(
-        withTiming(1.08, { duration: 100 }),
-        withTiming(0.96, { duration: 100 }),
-        withTiming(1, { duration: 100 })
-      );
-    } else {
-      criticalPulse.value = withTiming(1, { duration: 100 });
-    }
-  }, [isCritical, lives, reduceMotion]);
-
-  const animatedLifeStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: lifeShake.value }, { scale: criticalPulse.value }],
-    backgroundColor: lifeFlash.value > 0.1 ? HUD_SURFACE_TOKENS.dangerFlash35 : "transparent",
-  }));
-
-  // Memoize visible icons array (max 2 icons) for instant readability at 5+ lives
-  const visibleIconCount = Math.min(lives, 2);
-  const memoizedIcons = React.useMemo(() => {
-    if (lives <= 0) return null;
-    return Array.from({ length: visibleIconCount }).map((_, index) => (
-      <ShipLifeIcon key={`life-icon-${index}`} color={lifeAccentColor} />
-    ));
-  }, [lives, visibleIconCount, lifeAccentColor]);
+  const { isCritical, lifeAccentColor, animatedLifeStyle, memoizedIcons } =
+    useCriticalLifeFeedback(lives, reduceMotion, defaultSystemColor, warningColor, dangerColor);
 
   if (profile === "compact") {
     return (
@@ -314,6 +438,37 @@ function TechnicalCorners({ color, compact }: { color: string; compact?: boolean
 }
 
 const styles = StyleSheet.create({
+  slotGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  minimalPanel: {
+    backgroundColor: DEFAULT_HUD_TOKENS.surfaces.hudBackground,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    minHeight: 40,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  minimalPanelCompact: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    minHeight: 36,
+  },
+  minimalScoreValue: {
+    fontFamily: typography.game,
+    fontSize: 22,
+    fontWeight: "800",
+    letterSpacing: 1.5,
+  },
+  minimalScoreValueCompact: {
+    fontSize: 18,
+    letterSpacing: 1,
+  },
   topBar: {
     paddingHorizontal: 10,
     paddingBottom: 8,

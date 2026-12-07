@@ -48,11 +48,11 @@ export const TowerDefenseHud: React.FC<TowerDefenseHudProps> = ({
     <View style={[styles.container, { gap: spacing }]}>
       {/* Top row: Gold + Lives */}
       <View style={[styles.topRow, { gap: spacing * 2 }]}>
-        <View style={styles.stat}>
+        <View dataSet={{ hudItem: "td-stat-gold" }} style={styles.stat}>
           <Text style={[styles.label, { fontSize: microSize, color: accentColors.secondary }]}>ORO</Text>
           <Text style={[styles.value, { fontSize: primarySize, color: accentColors.secondary }]}>{gold}</Text>
         </View>
-        <View style={styles.stat}>
+        <View dataSet={{ hudItem: "td-stat-lives" }} style={styles.stat}>
           <Text style={[styles.label, { fontSize: microSize, color: isCritical ? accentColors.accent : accentColors.primary }]}>VIDAS</Text>
           <HudLives
             lives={lives}
@@ -67,18 +67,18 @@ export const TowerDefenseHud: React.FC<TowerDefenseHudProps> = ({
 
       {/* Middle row: Enemies + Wave */}
       <View style={[styles.middleRow, { gap: spacing * 2 }]}>
-        <View style={styles.stat}>
+        <View dataSet={{ hudItem: "td-stat-enemies" }} style={styles.stat}>
           <Text style={[styles.label, { fontSize: microSize, color: accentColors.accent }]}>ENEMIGOS</Text>
           <Text style={[styles.value, { fontSize: primarySize, color: accentColors.accent }]}>{aliveEnemies}</Text>
         </View>
-        <View style={styles.stat}>
+        <View dataSet={{ hudItem: "td-stat-wave" }} style={styles.stat}>
           <Text style={[styles.label, { fontSize: microSize, color: accentColors.primary }]}>OLA</Text>
           <Text style={[styles.value, { fontSize: primarySize, color: accentColors.primary }]}>{wave + 1}</Text>
         </View>
       </View>
 
       {/* Phase + Progress */}
-      <View style={styles.bottomRow}>
+      <View dataSet={{ hudItem: "td-stat-phase" }} style={styles.bottomRow}>
         <HudProgress
           value={waveProgress * 100}
           max={100}

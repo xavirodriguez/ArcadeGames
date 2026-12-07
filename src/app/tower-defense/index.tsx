@@ -41,6 +41,10 @@ import {
 } from "../../components/ui";
 import { TowerDefenseControls } from "@/components/TowerDefenseControls";
 import { TowerDefenseHud } from "../../games/tower-defense/presentation/TowerDefenseHud";
+import {
+  createTowerDefenseHudDebugApi,
+  type HudTapInputSample,
+} from "@/debug/HudE2EDebug";
 
 type CanvasCoordinateEvent = {
   nativeEvent: {
@@ -188,9 +192,19 @@ function TowerDefensePlay({
   const [selectedTower, setSelectedTower] = useState<string>("basic");
   const [feedback, setFeedback] = useState<string | null>(null);
   const touchGestureRef = useRef<TouchGestureState | null>(null);
+  const lastTapRef = useRef<HudTapInputSample | null>(null);
+  const isE2E = process.env.EXPO_PUBLIC_E2E_HOOKS === "true";
 
   const { game, gameState, handleInput, isReady, restartWithSeed } =
     useTowerDefenseGame(true, initialSeed, theme);
+
+  useEffect(() => {
+    if (!isE2E || !game || !isReady) return;
+    window.__hudDebug = createTowerDefenseHudDebugApi(game.getWorld(), () => lastTapRef.current);
+    return () => {
+      delete window.__hudDebug;
+    };
+  }, [isE2E, game, isReady]);
 
   useEffect(() => {
     if (!game) return;
@@ -339,14 +353,22 @@ function TowerDefensePlay({
     );
     const cols = towerDefenseConfigRaw.GRID_COLS ?? 16;
     const rows = towerDefenseConfigRaw.GRID_ROWS ?? 12;
-    if (
-      !Number.isInteger(cell.col) ||
-      !Number.isInteger(cell.row) ||
-      cell.col < 0 ||
-      cell.col >= cols ||
-      cell.row < 0 ||
-      cell.row >= rows
-    ) {
+    const inBounds =
+      Number.isInteger(cell.col) &&
+      Number.isInteger(cell.row) &&
+      cell.col >= 0 &&
+      cell.col < cols &&
+      cell.row >= 0 &&
+      cell.row < rows;
+    if (isE2E && selectCell) {
+      lastTapRef.current = {
+        col: inBounds ? cell.col : -1,
+        row: inBounds ? cell.row : -1,
+        localX: locationX,
+        localY: locationY,
+      };
+    }
+    if (!inBounds) {
       handleInput({
         cursorX: -1,
         cursorY: -1,

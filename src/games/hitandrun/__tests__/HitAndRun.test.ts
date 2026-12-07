@@ -1,5 +1,7 @@
 import { World, CoreComponentRegistry, EventBus, AssetLoader } from "@tiny-aster/core";
+import { CanvasRenderer } from "@tiny-aster/renderer-canvas";
 import { HitAndRunGame } from "../HitAndRunGame";
+import { subscribeRenderFrames } from "../../shared/rendering/subscribeRenderFrames";
 import { spawnBeltPlayer } from "../belt/registerBeltPlayerBlueprint";
 import {
   SUMI_E_PLAYER_ASSET_KEY,
@@ -695,6 +697,99 @@ describe("Hit & Run Game Systems", () => {
       const enemyHealth = gameWorld.getComponent(enemy, "Health") as { current: number } | undefined;
       expect(enemyHealth?.current).toBeLessThan(10);
       game.destroy();
+    });
+
+    it("renders across restart() and survives rendering a destroyed world without session errors", async () => {
+      const game = new HitAndRunGame({ seed: 12345 });
+      await game.init();
+
+      const renderer = new CanvasRenderer<CoreComponentRegistry>();
+      game.initializeRenderer(renderer);
+
+      const noop = () => undefined;
+      const canvasBase: Record<string, unknown> = {
+        canvas: { width: 800, height: 600 },
+        globalAlpha: 1,
+        globalCompositeOperation: "source-over",
+        fillStyle: "",
+        strokeStyle: "",
+        lineWidth: 1,
+        lineCap: "butt",
+        lineJoin: "miter",
+        font: "",
+        textAlign: "left",
+        textBaseline: "alphabetic",
+        shadowBlur: 0,
+        shadowColor: "transparent",
+        shadowOffsetX: 0,
+        shadowOffsetY: 0,
+        save: noop,
+        restore: noop,
+        translate: noop,
+        scale: noop,
+        rotate: noop,
+        setTransform: noop,
+        setLineDash: noop,
+        beginPath: noop,
+        closePath: noop,
+        moveTo: noop,
+        lineTo: noop,
+        quadraticCurveTo: noop,
+        bezierCurveTo: noop,
+        rect: noop,
+        clip: noop,
+        arc: noop,
+        ellipse: noop,
+        fill: noop,
+        stroke: noop,
+        fillRect: noop,
+        strokeRect: noop,
+        clearRect: noop,
+        fillText: noop,
+        strokeText: noop,
+        drawImage: noop,
+        measureText: () => ({ width: 10 }),
+        createLinearGradient: () => ({ addColorStop: noop }),
+        createRadialGradient: () => ({ addColorStop: noop })
+      };
+      const ctx: CanvasRenderingContext2D = new Proxy(
+        Object.assign(Object.create(null), canvasBase),
+        {
+          get(target, prop) {
+            if (prop in target) return target[prop as string];
+            return noop;
+          }
+        }
+      );
+
+      const renderedWorlds: World<CoreComponentRegistry>[] = [];
+      const unsubscribe = subscribeRenderFrames(
+        game.getGameLoop(),
+        () => game.getWorld(),
+        (activeWorld) => {
+          renderedWorlds.push(activeWorld);
+          renderer.render(activeWorld, ctx);
+        }
+      );
+
+      const firstWorld = game.getWorld();
+      expect(() => game.getGameLoop().tick(performance.now() + 20)).not.toThrow();
+      expect(renderedWorlds[renderedWorlds.length - 1]).toBe(firstWorld);
+
+      await game.restart(54321);
+      const restartedWorld = game.getWorld();
+      expect(restartedWorld).not.toBe(firstWorld);
+
+      // Dynamic world getter must immediately render the restarted world, not the disposed old world.
+      expect(() => game.getGameLoop().tick(performance.now() + 40)).not.toThrow();
+      expect(renderedWorlds[renderedWorlds.length - 1]).toBe(restartedWorld);
+
+      // Even if a stale frame renders the disposed old world or post-destroy world directly, it must not throw.
+      expect(() => renderer.render(firstWorld, ctx)).not.toThrow();
+      game.destroy();
+      expect(() => renderer.render(restartedWorld, ctx)).not.toThrow();
+
+      unsubscribe();
     });
   });
 });

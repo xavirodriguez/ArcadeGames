@@ -17,6 +17,12 @@ import { getHitRunTheme, HIT_RUN_PRESENTATION_SESSION_RESOURCE } from "../theme/
 jest.mock("../theme/HitRunPresentationSession", () => ({
   getHitRunTheme: jest.fn(),
   resizeHitRunPresentationSession: jest.fn(),
+  hasActiveHitRunPresentationSession: jest.fn(
+    (world: { getResource: (key: string) => { disposed?: boolean } | undefined }) => {
+      const session = world.getResource("HitRunPresentationSession");
+      return Boolean(session && !session.disposed);
+    }
+  ),
   // Kept in the mock so fixtures can provide the session gate without pulling the
   // real presentation module (heavy theme registry) into this rendering contract test.
   HIT_RUN_PRESENTATION_SESSION_RESOURCE: "HitRunPresentationSession"
@@ -52,7 +58,10 @@ describe("Hit & Run walkable depth rendering contract", () => {
 
   const CAMERA_X = 300;
 
-  function createWorld(cameraZoom = 1, withPresentationSession = true) {
+  function createWorld(
+    cameraZoom = 1,
+    sessionState: boolean | { disposed: boolean } = true
+  ) {
     const cameraEntity = 1;
     return {
       query: jest.fn((type: string) => (type === "Camera2D" ? [cameraEntity] : [])),
@@ -67,8 +76,10 @@ describe("Hit & Run walkable depth rendering contract", () => {
         if (key === "BeltMovementConfig") return movementConfig;
         // The session resource is the drawer's gate. Tests that mock the theme
         // accessors still need it present to exercise the drawing path.
-        if (key === HIT_RUN_PRESENTATION_SESSION_RESOURCE && withPresentationSession) {
-          return { dispose: jest.fn() };
+        if (key === HIT_RUN_PRESENTATION_SESSION_RESOURCE && sessionState) {
+          return typeof sessionState === "object"
+            ? { dispose: jest.fn(), disposed: sessionState.disposed }
+            : { dispose: jest.fn(), disposed: false };
         }
         return undefined;
       }),
@@ -144,18 +155,39 @@ describe("Hit & Run walkable depth rendering contract", () => {
     expect(renderBackdropSkia).toHaveBeenCalledWith(canvas, 800, 600, CAMERA_X, 0, 1);
   });
 
-  it("skips the screen-space backdrop when no presentation session exists", () => {
-    const renderBackdrop = jest.fn();
-    const renderBackdropSkia = jest.fn();
-    getTheme.mockReturnValue(asStub({ renderBackdrop, renderBackdropSkia }));
+  it.each([
+    ["missing", false],
+    ["disposed", { disposed: true }]
+  ] as const)(
+    "skips backdrop and walkable floor drawers when presentation session is %s",
+    (_label, sessionState) => {
+      const renderBackdrop = jest.fn();
+      const renderBackdropSkia = jest.fn();
+      const renderWalkableFloor = jest.fn();
+      const renderWalkableFloorSkia = jest.fn();
+      getTheme.mockReturnValue(
+        asStub({
+          renderBackdrop,
+          renderBackdropSkia,
+          renderWalkableFloor,
+          renderWalkableFloorSkia
+        })
+      );
 
-    const world = createWorld(1, false);
-    drawHitRunProceduralBackdrop.draw({} as CanvasRenderingContext2D, asStub(world));
-    const canvas = { drawRect: jest.fn() };
-    drawHitRunProceduralBackdropSkia.draw(asStub(canvas), asStub(world));
+      const world = createWorld(1, sessionState);
+      const canvas = { drawRect: jest.fn() };
 
-    // Missing session is a supported pre-init/no-theme state: degrade silently.
-    expect(renderBackdrop).not.toHaveBeenCalled();
-    expect(renderBackdropSkia).not.toHaveBeenCalled();
-  });
+      drawHitRunProceduralBackdrop.draw({} as CanvasRenderingContext2D, asStub(world));
+      drawHitRunProceduralBackdropSkia.draw(asStub(canvas), asStub(world));
+      drawHitRunWalkableFloor.draw({} as CanvasRenderingContext2D, asStub(world));
+      drawHitRunWalkableFloorSkia.draw(asStub(canvas), asStub(world));
+
+      // Missing or disposed session is a valid pre-init/post-destroy state: skip without calling getHitRunTheme.
+      expect(getTheme).not.toHaveBeenCalled();
+      expect(renderBackdrop).not.toHaveBeenCalled();
+      expect(renderBackdropSkia).not.toHaveBeenCalled();
+      expect(renderWalkableFloor).not.toHaveBeenCalled();
+      expect(renderWalkableFloorSkia).not.toHaveBeenCalled();
+    }
+  );
 });

@@ -4,8 +4,9 @@ import { Skia } from "../../shared/rendering/SkiaContext";
 import { resolveElapsed, resolveMainCameraX } from "./HitRunBackdropCanvas";
 import {
   getHitRunTheme,
+  hasActiveHitRunPresentationSession,
   resizeHitRunPresentationSession,
-  HIT_RUN_PRESENTATION_SESSION_RESOURCE
+  type PresentationWorldReader
 } from "./theme/HitRunPresentationSession";
 import {
   drawAmbientParticlesSkia,
@@ -13,16 +14,24 @@ import {
 } from "../../shared/rendering/sumi-e";
 import type { VisualParticlePool } from "../../shared/rendering/VisualParticlePool";
 
+export function resolveActiveHitRunSkiaCanvas(
+  context: RenderContext,
+  world: PresentationWorldReader
+): SkCanvas | null {
+  const canvas = context as never as SkCanvas;
+  if (!canvas || typeof canvas.drawRect !== "function" || !Skia) return null;
+  if (!hasActiveHitRunPresentationSession(world)) return null;
+  return canvas;
+}
+
 /**
  * Native Skia effect for Hit & Run.
  * Themes implement renderBackdropSkia (required on HitRunTheme).
  */
 export const drawHitRunProceduralBackdropSkia: EffectDrawer<RenderContext, CoreComponentRegistry> = {
   draw(context, world) {
-    const canvas = context as never as SkCanvas;
-    if (!canvas || typeof canvas.drawRect !== "function" || !Skia) return;
-
-    if (!world.getResource(HIT_RUN_PRESENTATION_SESSION_RESOURCE)) return;
+    const canvas = resolveActiveHitRunSkiaCanvas(context, world);
+    if (!canvas) return;
 
     const gameConfig = world.getResource<{ viewportWidth?: number; viewportHeight?: number }>("GameConfig");
     const width = gameConfig?.viewportWidth ?? 800;

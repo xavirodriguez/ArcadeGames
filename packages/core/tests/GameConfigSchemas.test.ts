@@ -17,7 +17,7 @@ describe("Arcade Minigame Config Schemas", () => {
         expect(parsed.data.worldHeight).toBe(600);
         expect(parsed.data.TILE_SIZE).toBe(40);
         expect(parsed.data.PLAYER_SPEED).toBe(200);
-        expect(parsed.data.PLAYER_ACCEL).toBe(800);
+        expect(parsed.data.PLAYER_ACCEL).toBe(1600);
         expect(parsed.data.PLAYER_DECEL).toBe(1200);
         expect(parsed.data.PLAYER_JUMP_VEL).toBe(350);
         expect(parsed.data.RISE_GRAVITY).toBe(800);

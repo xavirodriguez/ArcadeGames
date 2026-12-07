@@ -166,4 +166,26 @@ describe("GameLoop", () => {
     loop.stop();
     jest.useRealTimers();
   });
+
+  it("should not run remaining update steps or render callbacks if stopped during an update", () => {
+    const scheduler = new MockScheduler();
+    const loop = new GameLoop({ scheduler, step: 1 / 60 });
+    let updates = 0;
+    let renders = 0;
+
+    loop.subscribeUpdate(() => {
+      updates++;
+      loop.stop();
+    });
+    loop.subscribeRender(() => {
+      renders++;
+    });
+
+    loop.start();
+    // 50ms covers 3 fixed steps, but stop() during the first update must halt the rest.
+    scheduler.tick(50);
+
+    expect(updates).toBe(1);
+    expect(renders).toBe(0);
+  });
 });

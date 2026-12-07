@@ -13,10 +13,12 @@ import type {
   CoreComponentRegistry,
   RenderContext
 } from "@tiny-aster/core";
-import type { SkCanvas } from "@shopify/react-native-skia";
-import { Skia } from "../../shared/rendering/SkiaContext";
-import { getHitRunTheme } from "./theme/HitRunPresentationSession";
+import {
+  getHitRunTheme,
+  hasActiveHitRunPresentationSession
+} from "./theme/HitRunPresentationSession";
 import { resolveMainCamera } from "./HitRunBackdropCanvas";
+import { resolveActiveHitRunSkiaCanvas } from "./HitRunBackdropSkia";
 import {
   BELT_MOVEMENT_CONFIG_RESOURCE,
   DEFAULT_BELT_MOVEMENT_CONFIG,
@@ -63,6 +65,7 @@ export const drawHitRunWalkableFloor: EffectDrawer<
   CoreComponentRegistry
 > = {
   draw(ctx, world) {
+    if (!hasActiveHitRunPresentationSession(world)) return;
     const bounds = resolveFloorBounds(world);
     const theme = getHitRunTheme(world);
     theme.renderWalkableFloor(ctx, bounds.worldLeft, bounds.worldRight, {
@@ -74,8 +77,8 @@ export const drawHitRunWalkableFloor: EffectDrawer<
 
 export const drawHitRunWalkableFloorSkia: EffectDrawer<RenderContext, CoreComponentRegistry> = {
   draw(context, world) {
-    const canvas = context as never as SkCanvas;
-    if (!canvas || typeof canvas.drawRect !== "function" || !Skia) return;
+    const canvas = resolveActiveHitRunSkiaCanvas(context, world);
+    if (!canvas) return;
     const bounds = resolveFloorBounds(world);
     const theme = getHitRunTheme(world);
     theme.renderWalkableFloorSkia(canvas, bounds.worldLeft, bounds.worldRight, {

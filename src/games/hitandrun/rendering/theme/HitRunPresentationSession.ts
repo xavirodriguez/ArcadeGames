@@ -49,7 +49,7 @@ export type HitRunPresentationSession = PresentationThemeSession<
   HitRunThemePaletteTokens
 >;
 
-type PresentationWorldReader = Pick<World<CoreComponentRegistry>, "getResource">;
+export type PresentationWorldReader = Pick<World<CoreComponentRegistry>, "getResource">;
 
 function createRandom(seed: number): PresentationRandom {
   let state = seed >>> 0;
@@ -764,6 +764,11 @@ export function createHitRunPresentationSession(
     cosmeticSeed: normalizedSeed,
     random: createRandom(normalizedSeed)
   });
+}
+
+export function hasActiveHitRunPresentationSession(world: PresentationWorldReader): boolean {
+  const session = world.getResource<HitRunPresentationSession>(HIT_RUN_PRESENTATION_SESSION_RESOURCE);
+  return Boolean(session && !session.disposed);
 }
 
 export function getHitRunPresentationSession(world: PresentationWorldReader): HitRunPresentationSession {

@@ -101,8 +101,17 @@ export class Camera2DSystem extends System<CoreComponentRegistry> {
         const finalTargetY = targetY;
         const velX = targetVelocityX;
         world.mutateComponent(camEntity, "Camera2D", (mutableCam) => {
-          const sign = velX > 0.01 ? 1 : (velX < -0.01 ? -1 : 0);
-          const lookAheadOffset = sign * (mutableCam.lookAheadX ?? 0);
+          const maxLookAheadX = mutableCam.lookAheadX ?? 0;
+          const lookAheadMaxSpeed = mutableCam.lookAheadMaxSpeed;
+          let lookAheadOffset = 0;
+          if (Math.abs(velX) > 0.01 && maxLookAheadX !== 0) {
+            if (typeof lookAheadMaxSpeed === "number" && Number.isFinite(lookAheadMaxSpeed) && lookAheadMaxSpeed > 0) {
+              const ratio = Math.max(-1, Math.min(1, velX / lookAheadMaxSpeed));
+              lookAheadOffset = ratio * maxLookAheadX;
+            } else {
+              lookAheadOffset = (velX > 0 ? 1 : -1) * maxLookAheadX;
+            }
+          }
 
           const camCenterX = mutableCam.x + (viewportWidth / 2) / zoom;
           const camCenterY = mutableCam.y + (viewportHeight / 2) / zoom;

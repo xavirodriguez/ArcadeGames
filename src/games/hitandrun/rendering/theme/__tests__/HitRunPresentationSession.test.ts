@@ -3,6 +3,7 @@ import {
   createHitRunPresentationSession,
   getHitRunPresentationSession,
   getHitRunTheme,
+  hasActiveHitRunPresentationSession,
   resizeHitRunPresentationSession,
   HIT_RUN_PRESENTATION_SESSION_RESOURCE
 } from "../HitRunPresentationSession";
@@ -70,6 +71,14 @@ describe("HitRunPresentationSession", () => {
 
   test("requires an active session resource instead of a global fallback", () => {
     const world = new World();
+    expect(hasActiveHitRunPresentationSession(world)).toBe(false);
     expect(() => getHitRunPresentationSession(world)).toThrow("World has no active presentation session.");
+
+    const session = createHitRunPresentationSession("sumi-e", "session-active-check", 19);
+    world.setResource(HIT_RUN_PRESENTATION_SESSION_RESOURCE, session);
+    expect(hasActiveHitRunPresentationSession(world)).toBe(true);
+
+    session.dispose();
+    expect(hasActiveHitRunPresentationSession(world)).toBe(false);
   });
 });

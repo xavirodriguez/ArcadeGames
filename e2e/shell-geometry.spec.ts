@@ -290,21 +290,11 @@ for (const game of GAMES) {
       });
 
       test("no data-hud-item pair intersects", async () => {
-        if (game.id === "asteroids") {
-          // Known failure F2: MENU (back-button) overlaps ODISEA-7 (LIFE//01) in asteroids across all viewports.
-          test.fail(true, "F2: MENU (back-button) intersects ODISEA-7 (LIFE//01 HudPanel)");
-        }
-        if (game.id === "tower-defense") {
-          // Known failure F1/F2: MENU (back-button) overlaps ENEMIGOS (td-stat-enemies) in tower-defense across all viewports.
-          test.fail(true, "F1/F2: MENU (back-button) intersects ENEMIGOS (td-stat-enemies)");
-        }
         expect(geo.hudOverlaps).toEqual([]);
       });
 
       if (game.id === "asteroids") {
         test("no internal HudPanel overlap (LIFE//01 vs ODISEA-7)", async () => {
-          // Known failure F2: HudPanel label LIFE//01 intersects absolute moduleCode ODISEA-7 across all viewports.
-          test.fail(true, "F2: LIFE//01 intersects ODISEA-7 inside HudPanel");
           expect(geo.internalModuleRect).not.toBeNull();
           expect(geo.internalKickerRect).not.toBeNull();
           if (!geo.internalModuleRect || !geo.internalKickerRect) return;
@@ -312,10 +302,10 @@ for (const game of GAMES) {
         });
 
         test("mission widget does not intersect any HUD panel", async () => {
-          // Known failure F2: SharedMissionHUD canvas widget cuts NAV//03 (1288x612@2x) and SCR//02 + NAV//03 (844x390).
+          // Known failure F2: SharedMissionHUD canvas widget still cuts SCR//02 + NAV//03 at 844x390 until F1c moves it into HudAlertRail.
           test.fail(
-            viewport.name === "844x390" || viewport.name === "1288x612@2x",
-            "F2: mission widget intersects HUD panel at 844x390 and 1288x612@2x"
+            viewport.name === "844x390",
+            "F2: mission widget intersects HUD panel at 844x390"
           );
           expect(geo.missionRect).not.toBeNull();
           if (!geo.missionRect) return;
@@ -431,3 +421,122 @@ test("CDP safe-area insets (47/34) baseline diagnostic on asteroids @ 1440x900",
   expect(geo.insetRect).not.toBeNull();
   expect(geo.canvasRect).not.toBeNull();
 });
+
+const NON_PILOT_GAMES: ReadonlyArray<{ id: string; path: string; startLabels: readonly string[] }> = [
+  { id: "arkanoid", path: "/arkanoid", startLabels: ["Solo", "SOLO", "Play"] },
+  { id: "centipede", path: "/centipede", startLabels: ["Solo", "SOLO", "Play"] },
+  { id: "echorunner", path: "/echorunner", startLabels: ["INICIAR ARCHIVO", "START FILE"] },
+  { id: "flappybird", path: "/flappybird", startLabels: ["Solo", "SOLO", "JUGAR"] },
+  { id: "frogger", path: "/frogger", startLabels: ["Solo", "SOLO"] },
+  { id: "galaxian", path: "/galaxian", startLabels: ["Solo", "SOLO"] },
+  { id: "geometrywars", path: "/geometrywars", startLabels: ["Solo", "SOLO"] },
+  { id: "hitandrun", path: "/hitandrun", startLabels: ["INICIAR ARCHIVO", "START FILE"] },
+  { id: "outrun", path: "/outrun", startLabels: ["DRIVE"] },
+  { id: "platformer", path: "/platformer", startLabels: ["INICIAR NIVEL", "START LEVEL"] },
+  { id: "pong", path: "/pong", startLabels: ["Modo Local", "vs AI", "Local 2P"] },
+  { id: "racing", path: "/racing", startLabels: ["RACE"] },
+  { id: "space-invaders", path: "/space-invaders", startLabels: ["Solo", "SOLO"] },
+  { id: "vertical-shmup", path: "/vertical-shmup", startLabels: ["START MISSION"] },
+];
+
+for (const vp of [VIEWPORTS[2], VIEWPORTS[0]]) {
+  test(`report-only: measure header overlaps across the 14 non-pilot games @ ${vp.name}`, async ({
+    browser,
+  }) => {
+    test.skip(
+      process.env.HUD_REPORT_ALL_GAMES !== "true",
+      "Report-only 14-game sweep runs when HUD_REPORT_ALL_GAMES=true"
+    );
+    test.setTimeout(360000);
+
+    const report: Array<{
+      game: string;
+      viewport: string;
+      slotOverlaps: string[];
+      itemOverlaps: string[];
+    }> = [];
+
+    const context = await browser.newContext({
+      viewport: { width: vp.width, height: vp.height },
+      deviceScaleFactor: vp.deviceScaleFactor,
+    });
+    const page = await context.newPage();
+
+    for (const game of NON_PILOT_GAMES) {
+      await page.goto(game.path, { waitUntil: "domcontentloaded", timeout: 120000 });
+      for (let i = 0; i < 40; i++) {
+        const headerVisible = await page
+          .locator('[data-testid="shell-header-layer"]')
+          .isVisible()
+          .catch(() => false);
+        const canvasVisible = await page.locator("canvas").first().isVisible().catch(() => false);
+        if (headerVisible && canvasVisible) break;
+        for (const label of game.startLabels) {
+          const byRole = page.getByRole("button", { name: new RegExp(`^${label}$`, "i") }).first();
+          if (await byRole.isVisible().catch(() => false)) {
+            await byRole.scrollIntoViewIfNeeded().catch(() => {});
+            await byRole.click();
+            await page.waitForTimeout(300);
+            break;
+          }
+          const byText = page.getByText(label, { exact: true }).first();
+          if (await byText.isVisible().catch(() => false)) {
+            await byText.scrollIntoViewIfNeeded().catch(() => {});
+            await byText.click();
+            await page.waitForTimeout(300);
+            break;
+          }
+        }
+        await page.waitForTimeout(250);
+      }
+
+      const measurement = await page.evaluate(() => {
+        const intersect = (a: HudDebugRect, b: HudDebugRect): boolean =>
+          a.left < b.right - 0.5 &&
+          a.right > b.left + 0.5 &&
+          a.top < b.bottom - 0.5 &&
+          a.bottom > b.top + 0.5;
+        const toRect = (el: Element): HudDebugRect => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+        };
+        const slotIds = ["slot-top-left", "slot-center", "slot-top-right"];
+        const slots: Array<{ id: string; rect: HudDebugRect }> = [];
+        const items: Array<{ slot: string; label: string; rect: HudDebugRect }> = [];
+        for (const id of slotIds) {
+          const slotEl = document.querySelector(`[data-testid="${id}"]`);
+          if (!slotEl) continue;
+          const sr = toRect(slotEl);
+          if (sr.width > 0 && sr.height > 0) slots.push({ id, rect: sr });
+          for (const child of Array.from(slotEl.children)) {
+            const cr = toRect(child);
+            if (cr.width > 0 && cr.height > 0) {
+              const txt = (child.textContent || "").trim().slice(0, 32).replace(/\s+/g, " ");
+              items.push({ slot: id, label: txt || child.getAttribute("aria-label") || "node", rect: cr });
+            }
+          }
+        }
+        const slotOverlaps: string[] = [];
+        for (let i = 0; i < slots.length; i++) {
+          for (let j = i + 1; j < slots.length; j++) {
+            if (intersect(slots[i].rect, slots[j].rect)) slotOverlaps.push(`${slots[i].id} x ${slots[j].id}`);
+          }
+        }
+        const itemOverlaps: string[] = [];
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            if (intersect(items[i].rect, items[j].rect)) {
+              itemOverlaps.push(`${items[i].slot}:${items[i].label} x ${items[j].slot}:${items[j].label}`);
+            }
+          }
+        }
+        return { slotOverlaps, itemOverlaps };
+      });
+      report.push({ game: game.id, viewport: vp.name, ...measurement });
+    }
+    await context.close();
+
+    console.log(`NON_PILOT_14_REPORT_${vp.name}>>>${JSON.stringify(report)}<<<`);
+    expect(report).toHaveLength(NON_PILOT_GAMES.length);
+  });
+}

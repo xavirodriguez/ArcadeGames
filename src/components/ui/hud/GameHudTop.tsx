@@ -53,7 +53,7 @@ export const GameHudTop: React.FC<GameHudTopProps> = ({
   const reduceMotion = useReduceMotion() || themeReduceMotion;
 
   const showPauseButton = Platform.OS !== "web" && !isGameOver;
-  const paddingTop = tokens.hud.interaction.minimumHitTarget;
+  const paddingTop = 0;
 
   const titleText = theme?.title ?? "ODISEA-7";
   const subTitleText = theme?.subTitle ?? "PILOT LINK // ACTIVE";
@@ -338,9 +338,8 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   moduleCode: {
-    position: "absolute",
-    top: 4,
-    right: 6,
+    alignSelf: "flex-end",
+    marginBottom: 2,
     fontFamily: "monospace",
     fontSize: 7,
     fontWeight: "900",

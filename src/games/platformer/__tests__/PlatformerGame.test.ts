@@ -33,8 +33,13 @@ describe("Platformer Game Simulation Tests", () => {
     expect(newTransform.x).toBeGreaterThan(initialTransform.x);
 
     const cameraComp = world.getComponent(cameraEntity, "Camera2D")!;
-    // Camera target top-left X = (player.x + lookAheadX) - (screenWidth / 2)
-    expect(cameraComp.targetX).toBe(newTransform.x + (cameraComp.lookAheadX ?? 0) - 400);
+    // Camera target top-left X = (player.x + proportionalLookAheadX) - (screenWidth / 2)
+    const maxLookAheadX = cameraComp.lookAheadX ?? 0;
+    const maxSpeed = cameraComp.lookAheadMaxSpeed;
+    const expectedLookAhead = maxSpeed && maxSpeed > 0
+      ? Math.max(-1, Math.min(1, vel.vx / maxSpeed)) * maxLookAheadX
+      : Math.sign(vel.vx) * maxLookAheadX;
+    expect(cameraComp.targetX).toBeCloseTo(newTransform.x + expectedLookAhead - 400, 5);
   });
 
   it("should initialize with level plan and player entity", () => {

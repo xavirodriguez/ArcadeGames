@@ -280,13 +280,17 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
             ...momentumProfile.ground,
             maxSpeed: config.PLAYER_SPEED,
             acceleration: config.PLAYER_ACCEL,
-            deceleration: config.PLAYER_DECEL
+            deceleration: config.PLAYER_DECEL,
+            brakingAcceleration: 1800,
+            turnAcceleration: 1400
           };
           locomotionProfile.air = {
             ...momentumProfile.air,
             maxSpeed: config.PLAYER_SPEED,
             acceleration: config.PLAYER_AIR_ACCEL,
-            deceleration: config.PLAYER_AIR_DECEL
+            deceleration: config.PLAYER_AIR_DECEL,
+            turnAcceleration: 300,
+            steeringMultiplier: 0.55
           };
           locomotionProfile.momentum = { ...momentumProfile.momentum };
           locomotionProfile.slide = momentumProfile.slide ? { ...momentumProfile.slide } : undefined;
@@ -397,8 +401,9 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
 
     // Spawn Main Follow Camera
     createMainCamera2D(this.world, playerEntity, {
-      lookAheadX: 40,
-      smoothingX: 3.5,
+      lookAheadX: 90,
+      lookAheadMaxSpeed: 200,
+      smoothingX: 9,
       smoothingY: 3.5,
       verticalDeadzone: 45
     });

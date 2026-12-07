@@ -358,6 +358,7 @@ export function registerPowerUpTriggerBlueprint(
 export interface Camera2DOptions {
   zoom?: number;
   lookAheadX?: number;
+  lookAheadMaxSpeed?: number;
   smoothingX?: number;
   smoothingY?: number;
   verticalDeadzone?: number;
@@ -388,6 +389,7 @@ export function createMainCamera2D(
     isMain: true,
     followEntity,
     lookAheadX: options.lookAheadX ?? 40,
+    ...(options.lookAheadMaxSpeed !== undefined ? { lookAheadMaxSpeed: options.lookAheadMaxSpeed } : {}),
     smoothingX: options.smoothingX ?? 3.5,
     smoothingY: options.smoothingY ?? 3.5,
     verticalDeadzone: options.verticalDeadzone ?? 45

@@ -143,7 +143,8 @@ describe("HitAndRun presentation theme boundary", () => {
       "rendering/HitRunCanvasVisuals.ts",
       "rendering/HitRunBackdropCanvas.ts",
       "rendering/HitRunBackdropSkia.ts",
-      "rendering/HitRunHudCanvas.ts"
+      "rendering/HitRunHudCanvas.ts",
+      "rendering/HitRunWalkableFloor.ts"
     ];
 
     for (const relativePath of entryPoints) {

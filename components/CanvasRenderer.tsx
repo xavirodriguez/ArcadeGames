@@ -37,6 +37,17 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
 
   // Get fieldRect from GameLayoutShell (single source of truth for geometry)
   const fieldRect = useFieldRect();
+  const screenConfigRef = useRef({
+    width: fieldRect.width,
+    height: fieldRect.height,
+    pixelRatio: dpr,
+  });
+  screenConfigRef.current = {
+    width: fieldRect.width,
+    height: fieldRect.height,
+    pixelRatio: dpr,
+  };
+  const lastSyncedWorldRef = useRef<World<TRegistry> | null>(null);
 
   // Scoped wheel event listener to handle scroll blocking and custom wheel mechanics
   useGameWheel(canvasRef, {
@@ -95,6 +106,10 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
           gameLoop,
           () => (typeof world === "function" ? world() : world),
           (activeWorld) => {
+            if (lastSyncedWorldRef.current !== activeWorld) {
+              activeWorld.setResource("ScreenConfig", screenConfigRef.current);
+              lastSyncedWorldRef.current = activeWorld;
+            }
             rendererRef.current?.render(activeWorld, ctx);
           }
         )
@@ -112,11 +127,8 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
   // Sync ScreenConfig resource for backward compatibility with renderers that still read it
   useEffect(() => {
     const activeWorld = typeof world === "function" ? world() : world;
-    activeWorld.setResource("ScreenConfig", {
-      width: fieldRect.width,
-      height: fieldRect.height,
-      pixelRatio: dpr,
-    });
+    activeWorld.setResource("ScreenConfig", screenConfigRef.current);
+    lastSyncedWorldRef.current = activeWorld;
   }, [world, fieldRect, dpr]);
 
   const physicalWidth = Math.round(fieldRect.width * dpr);

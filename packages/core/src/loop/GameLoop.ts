@@ -273,13 +273,15 @@ export class GameLoop {
 
       this.accumulator += deltaTime;
 
-      while (this.accumulator >= this.step) {
+      while (this.isRunning && this.accumulator >= this.step) {
         // NOTE: The update subscriber receives deltaTime strictly in seconds (e.g. 1/60 ~ 0.01667 seconds).
         // Systems in this engine (such as AnimationSystem, TTLSystem, JuiceSystem, ComboSystem, ScreenShakeSystem, ParticleSystem)
         // must expect and process delta time consistently in seconds.
         this.updateSubscribers.forEach(sub => sub(this.step));
         this.accumulator -= this.step;
       }
+
+      if (!this.isRunning) return;
 
       currentPhase = "render";
       const alpha = this.accumulator / this.step;

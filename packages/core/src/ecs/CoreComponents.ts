@@ -1069,6 +1069,8 @@ export interface Camera2DComponent extends Component {
   followLeader?: boolean;
   /** Horizontal lookahead offset distance. */
   lookAheadX?: number;
+  /** Optional horizontal speed (world units/sec) at which lookAheadX reaches 100%; when omitted, lookAheadX uses velocity sign. */
+  lookAheadMaxSpeed?: number;
   /** Horizontal position smoothing factor. */
   smoothingX?: number;
   /** Vertical position smoothing factor. */

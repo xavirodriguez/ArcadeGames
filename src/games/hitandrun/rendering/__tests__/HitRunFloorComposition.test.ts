@@ -276,17 +276,33 @@ function expectedScreenY(worldY: number, shake: boolean): number {
   return worldY - 0 - (shake ? SHAKE.y : 0);
 }
 
+function renderCanvasFloor(
+  world: World<CoreComponentRegistry>,
+  tracker: MatrixTracker
+): void {
+  const renderer = new CanvasRenderer();
+  renderer.registerShape("feet_marker", canvasFeetDrawer);
+  renderer.registerWorldEffect("hit_run_walkable_floor", drawHitRunWalkableFloor);
+  renderer.render(world, createCanvasMock(tracker));
+}
+
+function renderSkiaFloor(
+  world: World<CoreComponentRegistry>,
+  tracker: MatrixTracker
+): void {
+  const renderer = new SkiaRenderer();
+  renderer.registerShape("feet_marker", skiaFeetDrawer as never);
+  renderer.registerWorldEffect("hit_run_walkable_floor", drawHitRunWalkableFloorSkia as never);
+  renderer.render(world, createSkiaCanvasMock(tracker) as never);
+}
+
 describe.each(["fantasy", "sumi-e"])("Hit & Run floor composition (%s theme)", (themeId) => {
   it.each([false, true])(
     "Canvas: floor band edges align with entity feet (shake=%s)",
     (shake) => {
       const world = createWorld(themeId, shake);
       const tracker = new MatrixTracker();
-      const renderer = new CanvasRenderer();
-      renderer.registerShape("feet_marker", canvasFeetDrawer);
-      renderer.registerWorldEffect("hit_run_walkable_floor", drawHitRunWalkableFloor);
-
-      renderer.render(world, createCanvasMock(tracker));
+      renderCanvasFloor(world, tracker);
 
       // The floor band is the rect whose height equals the walkable band.
       const band = tracker.rects.find((r) => Math.abs(r.h - (DEPTH_MAX - DEPTH_MIN)) < 0.001);
@@ -315,11 +331,7 @@ describe.each(["fantasy", "sumi-e"])("Hit & Run floor composition (%s theme)", (
     (shake) => {
       const world = createWorld(themeId, shake);
       const tracker = new MatrixTracker();
-      const renderer = new SkiaRenderer();
-      renderer.registerShape("feet_marker", skiaFeetDrawer as never);
-      renderer.registerWorldEffect("hit_run_walkable_floor", drawHitRunWalkableFloorSkia as never);
-
-      renderer.render(world, createSkiaCanvasMock(tracker) as never);
+      renderSkiaFloor(world, tracker);
 
       const band = tracker.rects.find((r) => Math.abs(r.h - (DEPTH_MAX - DEPTH_MIN)) < 0.001);
       expect(band).toBeDefined();
@@ -335,4 +347,29 @@ describe.each(["fantasy", "sumi-e"])("Hit & Run floor composition (%s theme)", (
       expect(band!.x + band!.w).toBeGreaterThan(VIEWPORT.width);
     }
   );
+
+  it("Canvas and Skia: skip floor world-effect safely when session is missing or disposed", () => {
+    const world = createWorld(themeId, false);
+    const session = world.getResource<ReturnType<typeof createHitRunPresentationSession>>(
+      HIT_RUN_PRESENTATION_SESSION_RESOURCE
+    )!;
+
+    // 1. Disposed session still attached on world
+    session.dispose();
+    const canvasTracker1 = new MatrixTracker();
+    const skiaTracker1 = new MatrixTracker();
+    expect(() => renderCanvasFloor(world, canvasTracker1)).not.toThrow();
+    expect(() => renderSkiaFloor(world, skiaTracker1)).not.toThrow();
+    expect(canvasTracker1.rects.find((r) => Math.abs(r.h - (DEPTH_MAX - DEPTH_MIN)) < 0.001)).toBeUndefined();
+    expect(skiaTracker1.rects.find((r) => Math.abs(r.h - (DEPTH_MAX - DEPTH_MIN)) < 0.001)).toBeUndefined();
+
+    // 2. Session resource removed from world
+    world.deleteResource(HIT_RUN_PRESENTATION_SESSION_RESOURCE);
+    const canvasTracker2 = new MatrixTracker();
+    const skiaTracker2 = new MatrixTracker();
+    expect(() => renderCanvasFloor(world, canvasTracker2)).not.toThrow();
+    expect(() => renderSkiaFloor(world, skiaTracker2)).not.toThrow();
+    expect(canvasTracker2.rects.find((r) => Math.abs(r.h - (DEPTH_MAX - DEPTH_MIN)) < 0.001)).toBeUndefined();
+    expect(skiaTracker2.rects.find((r) => Math.abs(r.h - (DEPTH_MAX - DEPTH_MIN)) < 0.001)).toBeUndefined();
+  });
 });

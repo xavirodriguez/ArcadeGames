@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { StyleSheet, View, Text, TouchableOpacity, Platform, ActivityIndicator } from "react-native";
 import { TouchActionButton, TouchVirtualJoystick } from "@/components/controls";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -149,6 +149,12 @@ function HitAndRunContent() {
   const isE2E = process.env.EXPO_PUBLIC_E2E_HOOKS === "true";
   const { game, gameState, isPaused, isReady, togglePause, highScore, restartWithSeed } =
     useHitAndRunGame(started || isE2E, initialSeed);
+  const getActiveWorld = useCallback(() => {
+    if (!game) {
+      throw new Error("[HitAndRunScreen] Attempted to render before game initialized.");
+    }
+    return game.getWorld();
+  }, [game]);
 
   useEffect(() => {
     if (!game || !isReady) return;
@@ -587,7 +593,7 @@ function HitAndRunContent() {
           }
           canvasSlot={
             <CanvasRenderer
-              world={game.getWorld()}
+              world={getActiveWorld}
               gameLoop={game.getGameLoop()}
               onInitialize={(renderer) => game.initializeRenderer(renderer)}
             />

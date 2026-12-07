@@ -1,5 +1,6 @@
 import {
   World,
+  getWorldSize,
   getForwardVector,
   ShapeType,
   BlueprintRegistry,
@@ -102,8 +103,7 @@ export function registerAsteroidsBlueprints(
   registry.register("ship", {
     spawn: (w: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, entity: number, args: { x: number; y: number }) => {
       const gameConfig = w.getResource<AsteroidConfig>("GameConfig");
-      const worldWidth = gameConfig?.worldWidth ?? 800;
-      const worldHeight = gameConfig?.worldHeight ?? 600;
+      const { width: worldWidth, height: worldHeight } = getWorldSize(w);
       const theme = w.getResource<Theme>("Theme");
       const useSprites = gameConfig?.USE_SPRITES !== false;
 
@@ -238,8 +238,7 @@ export function registerAsteroidsBlueprints(
       } as FactionComponent);
 
       if (gameConfig?.BULLET_BOUNDARY_BEHAVIOR === "bounce") {
-        const worldWidth = gameConfig?.worldWidth ?? 800;
-        const worldHeight = gameConfig?.worldHeight ?? 600;
+        const { width: worldWidth, height: worldHeight } = getWorldSize(w);
         w.addComponent(entity, {
           type: "Boundary",
           width: worldWidth,
@@ -253,8 +252,7 @@ export function registerAsteroidsBlueprints(
   registry.register("asteroid", {
     spawn: (w: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, entity: number, args: { x: number; y: number; size: string; vx?: number; vy?: number; angularVelocity?: number }) => {
       const gameConfig = w.getResource<AsteroidConfig>("GameConfig");
-      const worldWidth = gameConfig?.worldWidth ?? 800;
-      const worldHeight = gameConfig?.worldHeight ?? 600;
+      const { width: worldWidth, height: worldHeight } = getWorldSize(w);
       const randVx = (w.gameplayRandom.next() - 0.5) * 100;
       const randVy = (w.gameplayRandom.next() - 0.5) * 100;
       const randAng = (w.gameplayRandom.next() - 0.5) * 2;
@@ -342,9 +340,7 @@ export function registerAsteroidsBlueprints(
 
   registry.register("ufo", {
     spawn: (w: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, entity: number, args: { x: number; y: number; size?: "large" | "small"; vx?: number; vy?: number }) => {
-      const gameConfig = w.getResource<AsteroidConfig>("GameConfig");
-      const worldWidth = gameConfig?.worldWidth ?? 800;
-      const worldHeight = gameConfig?.worldHeight ?? 600;
+      const { width: worldWidth, height: worldHeight } = getWorldSize(w);
       const tint = resolveThemeColorWithFallback(w, getGameplayColor("Enemy", w), "ufo", "enemy");
       const ufoSize = args.size ?? "large";
       const radius = ufoSize === "large" ? 18 : 10;
@@ -390,8 +386,7 @@ export function registerAsteroidsBlueprints(
   registry.register("resource", {
     spawn: (w: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, entity: number, args: { x: number; y: number; resourceType: ResourceType; amount: number; vx?: number; vy?: number; lifetimeTicks?: number }) => {
       const gameConfig = w.getResource<AsteroidConfig>("GameConfig");
-      const worldWidth = gameConfig?.worldWidth ?? 800;
-      const worldHeight = gameConfig?.worldHeight ?? 600;
+      const { width: worldWidth, height: worldHeight } = getWorldSize(w);
       const lifetime = args.lifetimeTicks ?? (gameConfig?.RESOURCE_LIFETIME_TICKS ?? 600);
 
       const colorMap: Record<ResourceType, string> = {
@@ -690,14 +685,9 @@ export const fragmentAsteroid = (world: World<AsteroidsComponentRegistry, Astero
  * @public
  */
 export const spawnAsteroidWave = (world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, level: number): void => {
-    const config = world.getResource<AsteroidConfig>("GameConfig") || {
-        worldWidth: 800,
-        worldHeight: 600,
-        INITIAL_ASTEROID_COUNT: 3
-    };
-    const count = (config.INITIAL_ASTEROID_COUNT ?? 3) + (level - 1);
-    const worldWidth = config.worldWidth ?? 800;
-    const worldHeight = config.worldHeight ?? 600;
+    const config = world.getResource<AsteroidConfig>("GameConfig");
+    const count = (config?.INITIAL_ASTEROID_COUNT ?? 3) + (level - 1);
+    const { width: worldWidth, height: worldHeight } = getWorldSize(world);
 
     const rand = world.gameplayRandom;
     const MAX_SPAWN_ATTEMPTS = 20;

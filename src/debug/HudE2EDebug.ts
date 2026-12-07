@@ -7,8 +7,6 @@ import type {
   AsteroidsComponentRegistry,
   AsteroidsEventRegistry,
 } from "../games/asteroids/types/AsteroidRegistry";
-import type { ActiveMissionState } from "../games/shared/missions/MissionTypes";
-import { DEFAULT_MISSION_HUD_OPTIONS } from "../games/shared/rendering/SharedMissionHUD";
 import type {
   TowerDefenseComponentRegistry,
   TowerDefenseEventRegistry,
@@ -187,38 +185,21 @@ export function createAsteroidsHudDebugApi(
   };
 
   const getMissionHudRect = (): HudDebugRect | null => {
-    if (typeof document !== "undefined") {
-      const slotMission = document.querySelector('[data-testid="slot-mission"]');
-      if (slotMission) {
-        const rect = slotMission.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          return {
-            left: rect.left,
-            top: rect.top,
-            right: rect.right,
-            bottom: rect.bottom,
-            width: rect.width,
-            height: rect.height,
-          };
-        }
-      }
-    }
+    if (typeof document === "undefined") return null;
+    const slotMission = document.querySelector('[data-testid="slot-mission"]');
+    if (!slotMission) return null;
 
-    const activeMission = world.getResource<ActiveMissionState>("ActiveMission");
-    if (!activeMission) return null;
+    const rect = slotMission.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
 
-    const screenConfig = world.getResource<ScreenConfigResource>("ScreenConfig");
-    const gameConfig = world.getResource<GameConfigSizeResource>("GameConfig");
-    const metrics = getCanvasViewportMetrics(screenConfig, gameConfig);
-    if (!metrics) return null;
-
-    return projectViewportRectToScreen(
-      metrics.canvasRect,
-      metrics.offsetX,
-      metrics.offsetY,
-      metrics.scale,
-      DEFAULT_MISSION_HUD_OPTIONS
-    );
+    return {
+      left: rect.left,
+      top: rect.top,
+      right: rect.right,
+      bottom: rect.bottom,
+      width: rect.width,
+      height: rect.height,
+    };
   };
 
   const getBorderRect = (): HudBorderDebugInfo | null => {

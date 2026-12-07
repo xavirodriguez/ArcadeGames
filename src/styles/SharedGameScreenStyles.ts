@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, spacing, typography, radius, effects, COLORS } from "../theme";
+import { colors, spacing, typography, radius, effects, COLORS, HUD_ACCENT_TOKENS } from "../theme";
 import { neonTextGlow } from "../theme/effects";
 
 export const NeonColors = {
@@ -117,18 +117,14 @@ export const sharedScreenStyles = StyleSheet.create({
     borderColor: "rgba(0, 240, 255, 0.2)",
   },
   backButton: {
-    position: "absolute",
-    top: 50,
-    left: 20,
-    zIndex: 100,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.round,
     borderWidth: 1,
     borderColor: COLORS.neonCyan,
-    backgroundColor: "rgba(0, 240, 255, 0.15)",
+    backgroundColor: HUD_ACCENT_TOKENS.cyanSurface15,
     minHeight: 44,
-    minWidth: 80,
+    minWidth: 44,
     justifyContent: "center",
     alignItems: "center",
     flexDirection: "row",

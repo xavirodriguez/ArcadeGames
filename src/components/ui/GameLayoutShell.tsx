@@ -1,9 +1,10 @@
 import React, { useMemo } from "react";
-import { StyleSheet, View, ViewStyle, StyleProp, useWindowDimensions } from "react-native";
+import { LayoutChangeEvent, StyleSheet, View, ViewStyle, StyleProp, useWindowDimensions } from "react-native";
 import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Layer } from "./Layer";
 import { OrientationGuard } from "./OrientationGuard";
+import { HudAlertRail } from "./hud/HudAlertRail";
 
 export interface GameLayoutShellProps {
   /** Top left slot (e.g., BackButton or lives counter) */
@@ -88,6 +89,7 @@ interface GameLayoutShellContextValue {
   insets: GameLayoutShellInsets;
   fieldRect: FieldRect;
   hudProfile: HudProfile;
+  isCompact: boolean;
 }
 
 const GameLayoutShellContext = React.createContext<GameLayoutShellContextValue | null>(null);
@@ -100,14 +102,49 @@ export function useGameLayoutShell(): GameLayoutShellContextValue {
   return ctx;
 }
 
+/**
+ * Optional variant returning null outside GameLayoutShell so standalone HUD tests keep working.
+ */
+export function useOptionalGameLayoutShell(): GameLayoutShellContextValue | null {
+  return React.useContext(GameLayoutShellContext);
+}
+
 const COMPACT_THRESHOLD = 500;
 const HYSTERESIS = 20;
+const HEADER_HORIZONTAL_PADDING = 32;
+const HEADER_MIN_GAP = 16;
+const HEADER_MIN_CENTER_WIDTH = 120;
 
 function computeHudProfile(height: number, currentProfile: HudProfile): HudProfile {
   if (currentProfile === "compact") {
     return height > COMPACT_THRESHOLD + HYSTERESIS ? "regular" : "compact";
   }
   return height < COMPACT_THRESHOLD - HYSTERESIS ? "compact" : "regular";
+}
+
+/**
+ * Determines if the top header row has insufficient horizontal room for its active slots,
+ * applying hysteresis to avoid compact/regular flickering on borderline widths.
+ */
+export function resolveHeaderOverflowCompact(
+  rowWidth: number,
+  leftWidth: number,
+  centerSlotWidth: number,
+  rightWidth: number,
+  hasCenterSlot: boolean,
+  currentOverflow: boolean
+): boolean {
+  if (rowWidth <= 0) {
+    return currentOverflow;
+  }
+  const usableWidth = Math.max(0, rowWidth - HEADER_HORIZONTAL_PADDING);
+  const centerReserve = hasCenterSlot ? HEADER_MIN_CENTER_WIDTH : 0;
+  const requiredWidth = leftWidth + rightWidth + centerReserve + HEADER_MIN_GAP;
+
+  if (!currentOverflow) {
+    return requiredWidth > usableWidth || (hasCenterSlot && centerSlotWidth > 0 && centerSlotWidth < HEADER_MIN_CENTER_WIDTH);
+  }
+  return requiredWidth + HEADER_MIN_GAP > usableWidth || (hasCenterSlot && centerSlotWidth > 0 && centerSlotWidth < HEADER_MIN_CENTER_WIDTH + HEADER_MIN_GAP);
 }
 
 /**
@@ -160,9 +197,52 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
 
   // HUD profile state with hysteresis
   const [hudProfile, setHudProfile] = React.useState<HudProfile>("regular");
+  const [headerWidths, setHeaderWidths] = React.useState<{
+    row: number;
+    left: number;
+    center: number;
+    right: number;
+  }>({ row: 0, left: 0, center: 0, right: 0 });
+  const [headerOverflowCompact, setHeaderOverflowCompact] = React.useState<boolean>(false);
 
   // Update profile when fieldRect height changes (after first render)
   const fieldRectHeightRef = React.useRef<number>(0);
+
+  const handleRowLayout = React.useCallback((e: LayoutChangeEvent) => {
+    const nextWidth = e.nativeEvent.layout.width;
+    setHeaderWidths((prev) => (Math.abs(prev.row - nextWidth) < 1 ? prev : { ...prev, row: nextWidth }));
+  }, []);
+
+  const handleLeftLayout = React.useCallback((e: LayoutChangeEvent) => {
+    const nextWidth = e.nativeEvent.layout.width;
+    setHeaderWidths((prev) => (Math.abs(prev.left - nextWidth) < 1 ? prev : { ...prev, left: nextWidth }));
+  }, []);
+
+  const handleCenterLayout = React.useCallback((e: LayoutChangeEvent) => {
+    const nextWidth = e.nativeEvent.layout.width;
+    setHeaderWidths((prev) => (Math.abs(prev.center - nextWidth) < 1 ? prev : { ...prev, center: nextWidth }));
+  }, []);
+
+  const handleRightLayout = React.useCallback((e: LayoutChangeEvent) => {
+    const nextWidth = e.nativeEvent.layout.width;
+    setHeaderWidths((prev) => (Math.abs(prev.right - nextWidth) < 1 ? prev : { ...prev, right: nextWidth }));
+  }, []);
+
+  React.useEffect(() => {
+    const nextOverflow = resolveHeaderOverflowCompact(
+      headerWidths.row,
+      headerWidths.left,
+      headerWidths.center,
+      headerWidths.right,
+      Boolean(centerHudSlot),
+      headerOverflowCompact
+    );
+    if (nextOverflow !== headerOverflowCompact) {
+      setHeaderOverflowCompact(nextOverflow);
+    }
+  }, [headerWidths, centerHudSlot, headerOverflowCompact]);
+
+  const isCompact = hudProfile === "compact" || headerOverflowCompact;
   
   // Compute slot heights based on profile
   const topSlotHeight = hudProfile === "compact" ? 36 : 44;
@@ -196,8 +276,8 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
   }, []);
 
   const contextValue = useMemo<GameLayoutShellContextValue>(
-    () => ({ insets, fieldRect, hudProfile }),
-    [insets, fieldRect, hudProfile]
+    () => ({ insets, fieldRect, hudProfile, isCompact }),
+    [insets, fieldRect, hudProfile, isCompact]
   );
 
   return (
@@ -237,43 +317,63 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
             </Layer>
           )}
 
-          {/* Standard top slots (top-left, center, top-right) */}
-          {(topLeftSlot || topRightSlot || centerHudSlot) && (
+          {/* Flow header column: top row (top-left, center, top-right) + contextual alert rail */}
+          {(topLeftSlot || topRightSlot || centerHudSlot || missionSlot) && (
             <Layer
               testID="shell-header-layer"
               level="HUD_INTERACTIVES"
-              style={[
-                styles.headerSlotsLayer,
-                { height: topSlotHeight },
-              ]}
+              style={styles.headerColumnLayer}
               pointerEvents="box-none"
             >
-              <View testID="slot-top-left" style={styles.topLeftSlotContainer} pointerEvents="box-none">
-                {topLeftSlot}
-              </View>
-              <View testID="slot-center" style={styles.centerSlotContainer} pointerEvents="none">
-                {centerHudSlot}
-              </View>
-              <View testID="slot-top-right" style={styles.topRightSlotContainer} pointerEvents="box-none">
-                {topRightSlot}
-              </View>
-            </Layer>
-          )}
+              {(topLeftSlot || topRightSlot || centerHudSlot) && (
+                <View
+                  style={[styles.headerTopRow, { minHeight: topSlotHeight }]}
+                  pointerEvents="box-none"
+                  onLayout={handleRowLayout}
+                >
+                  <View
+                    testID="slot-top-left"
+                    style={styles.topLeftSlotContainer}
+                    pointerEvents="box-none"
+                    onLayout={handleLeftLayout}
+                  >
+                    {topLeftSlot}
+                  </View>
+                  <View
+                    testID="slot-center"
+                    style={styles.centerSlotContainer}
+                    pointerEvents="none"
+                    onLayout={handleCenterLayout}
+                  >
+                    {centerHudSlot}
+                  </View>
+                  <View
+                    testID="slot-top-right"
+                    style={styles.topRightSlotContainer}
+                    pointerEvents="box-none"
+                    onLayout={handleRightLayout}
+                  >
+                    {topRightSlot}
+                  </View>
+                </View>
+              )}
 
-          {/* Mission notification slot - below top slots */}
-          {missionSlot && (
-            <Layer
-              testID="shell-mission-layer"
-              level="HUD_INTERACTIVES"
-              style={[
-                styles.missionSlotLayer,
-                { top: topSlotHeight + 8 },
-              ]}
-              pointerEvents="box-none"
-            >
-              <View testID="slot-mission" pointerEvents="box-none">
-                {missionSlot}
-              </View>
+              {missionSlot && (
+                <View
+                  testID="shell-mission-layer"
+                  style={styles.missionSlotLayer}
+                  pointerEvents="box-none"
+                >
+                  <HudAlertRail
+                    testID="slot-mission"
+                    compact={isCompact}
+                    maxVisible={isCompact ? 1 : 2}
+                    style={styles.missionRail}
+                  >
+                    {missionSlot}
+                  </HudAlertRail>
+                </View>
+              )}
             </Layer>
           )}
 
@@ -340,32 +440,41 @@ const styles = StyleSheet.create({
   hudSurfaceLayer: {
     ...StyleSheet.absoluteFill,
   },
-  headerSlotsLayer: {
+  headerColumnLayer: {
     position: "absolute",
     top: 0,
     left: 0,
     right: 0,
+    flexDirection: "column",
+    alignItems: "stretch",
+  },
+  headerTopRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
     paddingHorizontal: 16,
-    // height set inline from profile
+    // minHeight set inline from profile
   },
   topLeftSlotContainer: {
     alignItems: "flex-start",
+    flexShrink: 0,
   },
   centerSlotContainer: {
     flex: 1,
+    minWidth: 0,
     alignItems: "center",
   },
   topRightSlotContainer: {
     alignItems: "flex-end",
+    flexShrink: 0,
   },
   missionSlotLayer: {
-    position: "absolute",
-    left: 16,
-    right: 16,
-    // top set inline (topSlotHeight + 8)
+    width: "100%",
+    paddingHorizontal: 16,
+    alignItems: "center",
+  },
+  missionRail: {
+    marginTop: 8,
   },
   controlsLayer: {
     position: "absolute",

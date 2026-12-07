@@ -1,5 +1,6 @@
 import {
   World,
+  getWorldSize,
   Entity,
   TransformComponent,
   VelocityComponent,
@@ -72,8 +73,7 @@ function createAsteroidsBulletPoolConfig(): PrefabConfig<PooledBulletComponents,
       data.ttl.timeLeft = ttlVal;
 
       if (gameConfig?.BULLET_BOUNDARY_BEHAVIOR === "bounce") {
-        const worldWidth = gameConfig?.worldWidth ?? 800;
-        const worldHeight = gameConfig?.worldHeight ?? 600;
+        const { width: worldWidth, height: worldHeight } = getWorldSize(world);
         world.addComponent(entity, {
           type: "Boundary",
           width: worldWidth,
@@ -220,9 +220,7 @@ function createAsteroidsPoolConfig(): PrefabConfig<AsteroidComponents, AsteroidP
       }
     },
     initializer: (data: AsteroidComponents, p: AsteroidParams, world: World, entity: Entity) => {
-      const gameConfig = world.getResource<AsteroidConfig>("GameConfig");
-      const worldWidth = gameConfig?.worldWidth ?? 800;
-      const worldHeight = gameConfig?.worldHeight ?? 600;
+      const { width: worldWidth, height: worldHeight } = getWorldSize(world);
       const randVx = (world.gameplayRandom.next() - 0.5) * 100;
       const randVy = (world.gameplayRandom.next() - 0.5) * 100;
       const randAng = (world.gameplayRandom.next() - 0.5) * 2;

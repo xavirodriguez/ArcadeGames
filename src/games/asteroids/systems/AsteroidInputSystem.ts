@@ -1,4 +1,4 @@
-import { World, System, computeShipPhysics, getForwardVector, PhysicsUtils, Juice, TouchInputState, hasInputAction } from "@tiny-aster/core";
+import { World, System, getWorldSize, computeShipPhysics, getForwardVector, PhysicsUtils, Juice, TouchInputState, hasInputAction } from "@tiny-aster/core";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 import { AsteroidConfig } from "../types/AsteroidConfigSchema";
 import { createBullet } from "../EntityFactory";
@@ -190,8 +190,9 @@ export class AsteroidInputSystem extends System<AsteroidsComponentRegistry, Aste
           if (isHyperspaceHeld && hCooldown <= 0) {
               const totalPrepTime = config.HYPERSPACE_PREP_TIME ?? 0.5;
               if (!prepActive && previewEntityId === undefined) {
-                  const worldWidth = config.worldWidth ?? 800;
-                  const worldHeight = config.worldHeight ?? 600;
+                  const fallbackSize = getWorldSize(world);
+                  const worldWidth = config.worldWidth ?? fallbackSize.width;
+                  const worldHeight = config.worldHeight ?? fallbackSize.height;
                   const rand = world.gameplayRandom;
                   const rx = rand.next() * worldWidth;
                   const ry = rand.next() * worldHeight;

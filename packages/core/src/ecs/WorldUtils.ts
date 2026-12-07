@@ -1,6 +1,43 @@
 import { World } from "./World";
 import { Entity } from "./Entity";
 import { Component, ComponentRegistry, ComponentType } from "./Component";
+import type { EventRegistry } from "../events/EventBus";
+
+/**
+ * Authoritative logical world dimensions resolved from `GameConfig`.
+ * @public
+ */
+export interface WorldSize {
+  width: number;
+  height: number;
+}
+
+const DEFAULT_WORLD_WIDTH = 800;
+const DEFAULT_WORLD_HEIGHT = 600;
+
+function resolvePositiveWorldDimension(value: number | undefined, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+/**
+ * Resolves authoritative world dimensions from `GameConfig.worldWidth` and
+ * `GameConfig.worldHeight`, falling back to `800×600` when missing or invalid.
+ * Never reads DOM/viewport `ScreenConfig`.
+ *
+ * @param world - The ECS World instance.
+ * @returns The authoritative world `{ width, height }`.
+ * @public
+ */
+export function getWorldSize<
+  TComponents extends ComponentRegistry = ComponentRegistry,
+  TEvents extends EventRegistry = EventRegistry
+>(world: World<TComponents, TEvents>): WorldSize {
+  const gameConfig = world.getResource<{ worldWidth?: number; worldHeight?: number }>("GameConfig");
+  return {
+    width: resolvePositiveWorldDimension(gameConfig?.worldWidth, DEFAULT_WORLD_WIDTH),
+    height: resolvePositiveWorldDimension(gameConfig?.worldHeight, DEFAULT_WORLD_HEIGHT),
+  };
+}
 
 interface WorldLike {
   hasEntity?: (entity: Entity) => boolean;
@@ -12,6 +49,11 @@ interface WorldLike {
  * @public
  */
 export class WorldUtils {
+  /**
+   * Resolves authoritative world dimensions from `GameConfig`.
+   * @see {@link getWorldSize}
+   */
+  static getWorldSize = getWorldSize;
   /**
    * Checks if an entity is active in the world by verifying `world.hasEntity` or `Transform` component presence.
    * The passed World must register a Transform component.

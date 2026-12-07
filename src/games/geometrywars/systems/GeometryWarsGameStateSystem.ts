@@ -1,4 +1,4 @@
-import { System, World, Entity, Juice, CoreComponentRegistry } from "@tiny-aster/core";
+import { System, World, Entity, Juice, CoreComponentRegistry, getWorldSize } from "@tiny-aster/core";
 import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../types/GeometryWarsRegistry";
 import { CombatDeathEvent } from "@tiny-aster/gameplay-kit";
 import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
@@ -90,15 +90,15 @@ export class GeometryWarsGameStateSystem extends System<GeometryWarsComponentReg
           h.current = h.max;
           h.invulnerableRemaining = 2.0; // 2s invulnerability
         });
+        // Respawn in simulation world coordinates (GameConfig) rather than viewport
+        // pixels (ScreenConfig), which window resize listeners can overwrite.
         // Teleport back to center safely
-        const screenConfig = world.getResource<{ width: number; height: number }>("ScreenConfig");
-        if (screenConfig) {
-          world.mutateComponent(deadEntity, "Transform", (t) => {
-            t.x = screenConfig.width / 2;
-            t.y = screenConfig.height / 2;
-            t.dirty = true;
-          });
-        }
+        const worldSize = getWorldSize(world);
+        world.mutateComponent(deadEntity, "Transform", (t) => {
+          t.x = worldSize.width / 2;
+          t.y = worldSize.height / 2;
+          t.dirty = true;
+        });
       }
       return;
     }

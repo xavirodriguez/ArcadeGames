@@ -1,8 +1,9 @@
 import React, { useEffect } from "react";
-import { View, Text, StyleSheet, Animated, Platform } from "react-native";
+import { View, Text, StyleSheet, Animated } from "react-native";
 import { MissionHudViewModel } from "@/games/shared/rendering/SharedMissionHUD";
 import { useGameTheme, useReduceMotion } from "@/hooks";
-import { HUD_SURFACE_TOKENS } from "@/theme";
+import { HUD_SURFACE_TOKENS, typography } from "@/theme";
+import { useOptionalGameLayoutShell } from "../GameLayoutShell";
 
 type Variant = "mission" | "record" | "level";
 
@@ -21,7 +22,9 @@ export const HudNotification: React.FC<HudNotificationProps> = ({
   onDismiss,
   duration = DEFAULT_DURATION,
 }) => {
-  const { tokens, reduceMotion: themeReduceMotion } = useGameTheme();
+  const { reduceMotion: themeReduceMotion } = useGameTheme();
+  const shell = useOptionalGameLayoutShell();
+  const isCompact = Boolean(shell?.isCompact);
   const reduceMotion = useReduceMotion() || themeReduceMotion;
 
   const translateY = React.useRef(new Animated.Value(-60)).current;
@@ -29,6 +32,7 @@ export const HudNotification: React.FC<HudNotificationProps> = ({
   const mounted = React.useRef(true);
 
   useEffect(() => {
+    mounted.current = true;
     if (!mounted.current) return;
 
     const enterAnimations = reduceMotion
@@ -76,25 +80,47 @@ export const HudNotification: React.FC<HudNotificationProps> = ({
   };
 
   const statusIcon = getStatusIcon();
+  const cleanTitle = model.statusText.replace(/^(🎯|★|✓|✕)\s*/u, "");
 
   return (
-    <Animated.View style={[styles.container, animatedStyle]} pointerEvents="box-none" accessibilityLiveRegion="polite" accessibilityRole="summary">
-      <View style={[styles.card, { borderColor: model.statusColor }]}>
+    <Animated.View
+      testID="hud-notification"
+      style={[styles.container, animatedStyle]}
+      pointerEvents="box-none"
+      accessibilityLiveRegion="polite"
+      accessibilityRole="summary"
+    >
+      <View style={[styles.card, isCompact && styles.cardCompact, { borderColor: model.statusColor }]}>
         <View style={styles.row}>
-          <Text style={[styles.icon, { color: model.statusColor }]}>{statusIcon}</Text>
-          <Text style={[styles.title, { color: model.statusColor }]}>{model.statusText}</Text>
+          <Text style={[styles.icon, isCompact && styles.iconCompact, { color: model.statusColor }]}>{statusIcon}</Text>
+          <Text style={[styles.title, isCompact && styles.titleCompact, { color: model.statusColor }]}>{cleanTitle}</Text>
         </View>
-        <View style={styles.progressContainer}>
-          <Text style={styles.progressText}>{model.progressStr}</Text>
-          <View style={styles.progressTrack}>
-            <Animated.View
-              style={[
-                styles.progressFill,
-                { backgroundColor: model.statusColor, width: `${model.ratio * 100}%` },
-              ]}
-            />
+        {!isCompact && (
+          <View style={styles.progressContainer}>
+            <Text style={styles.progressText}>{model.progressStr}</Text>
+            <View style={styles.progressTrack}>
+              <Animated.View
+                style={[
+                  styles.progressFill,
+                  { backgroundColor: model.statusColor, width: `${model.ratio * 100}%` },
+                ]}
+              />
+            </View>
           </View>
-        </View>
+        )}
+        {isCompact && (
+          <View style={styles.compactProgressRow}>
+            <Text style={styles.progressText}>{model.progressStr}</Text>
+            <View style={[styles.progressTrack, styles.compactProgressTrack]}>
+              <Animated.View
+                style={[
+                  styles.progressFill,
+                  { backgroundColor: model.statusColor, width: `${model.ratio * 100}%` },
+                ]}
+              />
+            </View>
+          </View>
+        )}
       </View>
     </Animated.View>
   );
@@ -117,6 +143,11 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 8,
   },
+  cardCompact: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    maxWidth: 280,
+  },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -125,19 +156,35 @@ const styles = StyleSheet.create({
   icon: {
     fontSize: 18,
   },
+  iconCompact: {
+    fontSize: 14,
+  },
   title: {
-    fontFamily: "monospace",
+    fontFamily: typography.game,
     fontSize: 13,
     fontWeight: "700",
-    flex: 1,
+    flexShrink: 1,
     flexWrap: "wrap",
+  },
+  titleCompact: {
+    fontSize: 11,
   },
   progressContainer: {
     marginTop: 8,
     gap: 4,
   },
+  compactProgressRow: {
+    marginTop: 4,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  compactProgressTrack: {
+    flex: 1,
+    minWidth: 64,
+  },
   progressText: {
-    fontFamily: "monospace",
+    fontFamily: typography.game,
     fontSize: 11,
     color: HUD_SURFACE_TOKENS.textSecondary,
   },

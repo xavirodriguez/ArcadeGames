@@ -9,19 +9,56 @@ import {
   drawAsteroidsAsteroid as canvasDrawAsteroidsAsteroid,
   drawAsteroidsBullet as canvasDrawAsteroidsBullet
 } from "./AsteroidsCanvasVisuals";
-import { drawAsteroidsMissionHUD as canvasDrawAsteroidsMissionHUD } from "./AsteroidsMissionHUD";
 import {
   drawSkiaAsteroidsPlayerShip as skiaDrawAsteroidsPlayerShip,
   drawSkiaAsteroidsAsteroid as skiaDrawAsteroidsAsteroid,
-  drawSkiaAsteroidsBullet as skiaDrawAsteroidsBullet,
-  drawSkiaAsteroidsMissionHUD as skiaDrawAsteroidsMissionHUD
+  drawSkiaAsteroidsBullet as skiaDrawAsteroidsBullet
 } from "./AsteroidsSkiaVisuals";
 import type { ThemeModule } from "../presentation/types";
+
+interface BackendShapeDefaults<TContext> {
+  player_ship: ShapeDrawer<TContext, AsteroidsComponentRegistry>;
+  asteroid: ShapeDrawer<TContext, AsteroidsComponentRegistry>;
+  bullet: ShapeDrawer<TContext, AsteroidsComponentRegistry>;
+}
+
+function registerBackendAssets<TContext>(
+  targetBackend: "canvas" | "skia",
+  r: {
+    registerShape: (name: string, drawer: ShapeDrawer<TContext, AsteroidsComponentRegistry>) => void;
+    registerBackgroundEffect: (name: string, effect: never) => void;
+  },
+  defaults: BackendShapeDefaults<TContext>,
+  themeModule?: ThemeModule,
+  customDrawers?: Record<string, ShapeDrawer<TContext, AsteroidsComponentRegistry>>
+): void {
+  if (themeModule) {
+    themeModule.registerDrawers((b, shape, drawer) => {
+      if (b === targetBackend) {
+        r.registerShape(shape, drawer);
+      }
+    });
+    themeModule.registerBackgroundEffects?.((b, name, effect) => {
+      if (b === targetBackend) r.registerBackgroundEffect(name, effect as never);
+    });
+    themeModule.registerHud?.((b, name, effect) => {
+      if (b === targetBackend) r.registerBackgroundEffect(name, effect as never);
+    });
+  } else {
+    for (const [shapeKey, drawer] of Object.entries(defaults)) {
+      r.registerShape(shapeKey, drawer);
+    }
+  }
+
+  for (const [key, drawer] of Object.entries(customDrawers ?? {})) {
+    r.registerShape(key, drawer);
+  }
+}
 
 /**
  * Registers Asteroids shape drawers and HUD for Canvas + Skia.
  * When a visual mod is provided, its drawers take precedence over the
- * classic defaults; mission HUD remains shared.
+ * classic defaults; HUD notifications live in DOM (HudAlertRail).
  *
  * @public
  */
@@ -31,79 +68,29 @@ export const initializeAsteroidsRenderer = (
   customDrawers?: Record<string, ShapeDrawer<any, AsteroidsComponentRegistry>>
 ) => {
   RendererUtils.registerAssets(renderer, {
-    canvas: (r) => {
-      if (themeModule) {
-        themeModule.registerDrawers((backend, shape, drawer) => {
-          if (backend === "canvas") {
-            r.registerShape(shape, drawer);
-          }
-        });
-        themeModule.registerBackgroundEffects?.((backend, name, effect) => {
-          if (backend === "canvas") {
-            r.registerBackgroundEffect(name, effect as never);
-          }
-        });
-      } else {
-        r.registerShape("player_ship", canvasDrawAsteroidsPlayerShip);
-        r.registerShape("asteroid", canvasDrawAsteroidsAsteroid);
-        r.registerShape("bullet", canvasDrawAsteroidsBullet);
-      }
-
-      let canvasHudRegistered = false;
-      if (themeModule?.registerHud) {
-        themeModule.registerHud((backend, name, effect) => {
-          if (backend === "canvas") {
-            r.registerBackgroundEffect(name, effect as never);
-            canvasHudRegistered = true;
-          }
-        });
-      }
-      if (!canvasHudRegistered) {
-        r.registerBackgroundEffect("mission_hud", canvasDrawAsteroidsMissionHUD);
-      }
-
-      if (customDrawers) {
-        for (const [key, drawer] of Object.entries(customDrawers)) {
-          r.registerShape(key, drawer);
-        }
-      }
-    },
-    skia: (r) => {
-      if (themeModule) {
-        themeModule.registerDrawers((backend, shape, drawer) => {
-          if (backend === "skia") {
-            r.registerShape(shape, drawer);
-          }
-        });
-        themeModule.registerBackgroundEffects?.((backend, name, effect) => {
-          if (backend === "skia") {
-            r.registerBackgroundEffect(name, effect as never);
-          }
-        });
-      } else {
-        r.registerShape("player_ship", skiaDrawAsteroidsPlayerShip);
-        r.registerShape("asteroid", skiaDrawAsteroidsAsteroid);
-        r.registerShape("bullet", skiaDrawAsteroidsBullet);
-      }
-
-      let skiaHudRegistered = false;
-      if (themeModule?.registerHud) {
-        themeModule.registerHud((backend, name, effect) => {
-          if (backend === "skia") {
-            r.registerBackgroundEffect(name, effect as never);
-            skiaHudRegistered = true;
-          }
-        });
-      }
-      if (!skiaHudRegistered) {
-        r.registerBackgroundEffect("mission_hud", skiaDrawAsteroidsMissionHUD);
-      }
-
-      if (customDrawers) {
-        for (const [key, drawer] of Object.entries(customDrawers)) {
-          r.registerShape(key, drawer);
-        }
-      }
-    }
+    canvas: (r) =>
+      registerBackendAssets(
+        "canvas",
+        r,
+        {
+          player_ship: canvasDrawAsteroidsPlayerShip,
+          asteroid: canvasDrawAsteroidsAsteroid,
+          bullet: canvasDrawAsteroidsBullet,
+        },
+        themeModule,
+        customDrawers
+      ),
+    skia: (r) =>
+      registerBackendAssets(
+        "skia",
+        r,
+        {
+          player_ship: skiaDrawAsteroidsPlayerShip,
+          asteroid: skiaDrawAsteroidsAsteroid,
+          bullet: skiaDrawAsteroidsBullet,
+        },
+        themeModule,
+        customDrawers
+      ),
   });
 };

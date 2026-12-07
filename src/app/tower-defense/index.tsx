@@ -16,7 +16,7 @@ import { useTowerDefenseGame } from "@/hooks/useTowerDefenseGame";
 import { GameErrorBoundary } from "@/components/GameErrorBoundary";
 import { useTranslation } from "@/hooks/useTranslation";
 import { hapticSelection } from "../../utils/haptics";
-import { colors, spacing, typography } from "../../theme";
+import { colors, spacing, typography, HUD_SURFACE_TOKENS } from "../../theme";
 import {
   touchToCellCoords,
   cellCenter,
@@ -481,7 +481,6 @@ function TowerDefensePlay({
     <SafeAreaProvider>
       <GameLayoutShell
         style={styles.container}
-        topLeftSlot={<BackButton label={t.common.menu} />}
         centerHudSlot={
           <TowerDefenseHud
             gold={gameState?.gold ?? 0}
@@ -493,6 +492,14 @@ function TowerDefensePlay({
             phase={gameState?.phase}
             intermissionRemaining={gameState?.intermissionRemaining}
           />
+        }
+        topRightSlot={<BackButton label={t.common.menu} />}
+        missionSlot={
+          feedback ? (
+            <View testID="td-rail-toast" style={styles.railToastContainer} accessibilityLiveRegion="polite">
+              <Text style={styles.toastText}>{feedback}</Text>
+            </View>
+          ) : undefined
         }
         canvasSlot={
           <View style={styles.canvasContainer} onLayout={handleContainerLayout}>
@@ -557,11 +564,6 @@ function TowerDefensePlay({
         debugSlot={<DebugOverlay game={game} />}
         overlaySlot={
           <>
-            {feedback && (
-              <View style={styles.toastContainer}>
-                <Text style={styles.toastText}>{feedback}</Text>
-              </View>
-            )}
             {(gameState?.phase === "game_over" ||
               gameState?.phase === "victory") && (
               <View style={styles.overlay}>
@@ -798,17 +800,13 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.xl,
     marginTop: spacing.xl,
   },
-  toastContainer: {
-    position: "absolute",
-    bottom: 90,
-    alignSelf: "center",
-    backgroundColor: "rgba(0, 0, 0, 0.85)",
+  railToastContainer: {
+    backgroundColor: HUD_SURFACE_TOKENS.notificationBackground,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xs,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: colors.cyan,
-    zIndex: 90,
   },
   toastText: {
     color: colors.cyan,

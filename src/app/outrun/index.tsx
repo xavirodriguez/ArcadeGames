@@ -159,8 +159,14 @@ export default function OutrunScreen() {
               onInitialize={(renderer) => game.initializeRenderer(renderer)}
             />
           }
-          controlsSlot={<OutrunTouchControls />}
-          debugSlot={<DebugOverlay game={game} />}
+          controlsSlot={
+            <OutrunTouchControls
+              game={game}
+              handleInput={handleInput}
+              isReady={isReady}
+              isPaused={isPaused}
+            />
+          }          debugSlot={<DebugOverlay game={game} />}
         />
       </SafeAreaProvider>
     </GameErrorBoundary>
@@ -219,9 +225,14 @@ const styles = StyleSheet.create({
  * - Boolean actions (accelerate, brake, left, right) → handleInput → BaseGame.setInputState → unified input system
  * - Analog axes (steer, throttle) → CurrentInputFrame resource on World (bypasses boolean coercion)
  */
-function OutrunTouchControls() {
-  const { game, handleInput, isReady, isPaused } = useOutrunGame(true);
+interface OutrunTouchControlsProps {
+  game: ReturnType<typeof useOutrunGame>["game"];
+  handleInput: ReturnType<typeof useOutrunGame>["handleInput"];
+  isReady: boolean;
+  isPaused: boolean;
+}
 
+function OutrunTouchControls({ game, handleInput, isReady, isPaused }: OutrunTouchControlsProps) {
   // Stable refs for callbacks to avoid re-renders
   const steerInput = useSharedValue(0);
   const lastSentRef = useRef({ 

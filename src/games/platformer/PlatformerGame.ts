@@ -40,8 +40,12 @@ import { PowerUpSystem, PowerUpRegistry, PowerUpComponent, ArcadeEntityBuilder, 
 import { drawPlatformerPlayer, drawPlatformerGoal, drawPlatformerTilemap } from "./rendering/PlatformerCanvasVisuals";
 import { drawMemoryFragment, drawCheckpointNode, drawSentinel, drawHopper, drawCharger } from "../shared/rendering/PlatformerSharedVisuals";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";
-import defaultLevelData from "./levels/level-01.json";
 import locomotionCampaignData from "./levels/locomotion-campaign.json";
+import {
+  PlatformerLevelEntry,
+  PlatformerLevelSet,
+  resolvePlatformerLevelSequence
+} from "./levels/LevelCatalog";
 import { PlatformerConfigSchema, PlatformerConfig as PlatformerConfigType, DEFAULT_PLATFORMER_CONFIG } from "./types/PlatformerConfigSchema";
 import { PlatformerArcadeGame, loadPlatformerArcadeConfig, DEFAULT_PLATFORMER_TILE_DEFINITIONS } from "../shared/PlatformerArcadeGame";
 import * as SharedVFX from "../shared/rendering/SharedVFX";
@@ -69,7 +73,10 @@ export interface PlatformerGameState extends Component {
   score: number;
   lives: number;
   attempts: number;
+  level: number;
+  totalLevels: number;
   isGameOver: boolean;
+  isVictory: boolean;
 }
 
 export interface PlatformerBlueprintMap extends Record<string, BlueprintDefinition<CoreComponentRegistry, EventRegistry, unknown>> {
@@ -86,7 +93,12 @@ export interface PlatformerComponentRegistry extends CoreComponentRegistry {
 export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, PlatformerInput, PlatformerComponentRegistry, EventRegistry, PlatformerBlueprintMap, PlatformerConfigType> {
   public readonly gameId = "platformer";
   private gameOver = false;
+  private victory = false;
   private levelPlan!: LevelPlan;
+  private levelSequence: PlatformerLevelEntry[] = [];
+  private currentLevelIndex = 0;
+  private bankedScore = 0;
+  private pendingNextLevelIndex: number | null = null;
 
   constructor(config: PlatformerConfig = {}) {
     super({
@@ -97,6 +109,10 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
       theme: config.theme ?? createThemeFromGameAccents("platformer"),
       audio: new WebAudioPlayer()
     });
+    this.levelSequence = resolvePlatformerLevelSequence(
+      config.gameOptions?.levelSet as PlatformerLevelSet | undefined,
+      config.levelData
+    );
     this.initPlatformerConfig<PlatformerConfigType>(
       PlatformerConfigSchema,
       config.gameOptions,
@@ -148,8 +164,24 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
     const eventBus = this.getEventBus();
     if (eventBus) {
       const pickupJuice = new JuiceOrchestrator(this.world);
+      eventBus.on("platformer:stage_cleared", () => {
+        if (!this.world.isReSimulating) {
+          this.audio.playSFX("score");
+        }
+        if (this.currentLevelIndex + 1 < this.levelSequence.length) {
+          this.pendingNextLevelIndex = this.currentLevelIndex + 1;
+        }
+      });
       eventBus.on("level:completed", () => {
+        if (this.gameOver) return;
         this.gameOver = true;
+        this.victory = true;
+        eventBus.emit("game:over", {
+          state: this.getGameState(),
+          completed: true,
+          isVictory: true,
+          level: this.currentLevelIndex + 1
+        });
       });
       eventBus.on("PlaySFX", (event: unknown) => {
         const sfx = event as { name?: string } | undefined;
@@ -187,7 +219,21 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
         });
       });
       eventBus.on("PlayerDied", () => {
-        this.audio.playSFX("game_over");
+        if (!this.world.isReSimulating) {
+          this.audio.playSFX("game_over");
+        }
+        const runState = this.world.getResource<RunState>("RunState");
+        if (runState && runState.lives <= 0 && !this.gameOver) {
+          this.gameOver = true;
+          this.victory = false;
+          this.world.setResource("IsPaused", true);
+          eventBus.emit("game:over", {
+            state: this.getGameState(),
+            completed: false,
+            isVictory: false,
+            level: this.currentLevelIndex + 1
+          });
+        }
       });
     }
 
@@ -380,12 +426,42 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
   }
 
   protected override async onInitializeEntities(): Promise<void> {
+    this.gameOver = false;
+    this.victory = false;
+    this.bankedScore = 0;
+    this.currentLevelIndex = 0;
+    this.pendingNextLevelIndex = null;
+    this.loadLevelAtIndex(0);
+  }
+
+  private loadLevelAtIndex(index: number): void {
     const tileDefinitions = DEFAULT_PLATFORMER_TILE_DEFINITIONS;
 
-    const levelData = this.customLevelData ?? defaultLevelData;
+    if (index > 0) {
+      const runState = this.world.getResource<RunState>("RunState");
+      if (runState) {
+        this.bankedScore += runState.collectedTemporalIds.length * 10;
+        runState.collectedTemporalIds = [];
+        runState.activeCheckpoint = null;
+      }
+
+      const existingEntities = [...this.world.getAllEntities()];
+      for (let i = 0; i < existingEntities.length; i++) {
+        this.world.commands.removeEntity(existingEntities[i]);
+      }
+      this.world.flush();
+    }
+
+    const safeIndex = Math.max(0, Math.min(index, this.levelSequence.length - 1));
+    this.currentLevelIndex = safeIndex;
+    this.world.setResource("CurrentLevel", safeIndex + 1);
+    this.world.setResource("TotalLevels", this.levelSequence.length);
+
+    const levelData = this.levelSequence[safeIndex].data;
     const templates = levelData.templates as SegmentTemplate[];
     const grammar = levelData.grammar as string[];
-    const levelSeed = this.getSeed() || 41873;
+    const baseSeed = this.getSeed() || 41873;
+    const levelSeed = safeIndex === 0 ? baseSeed : baseSeed + safeIndex * 9973;
     this.levelPlan = SegmentGenerator.generatePlan(templates, grammar, levelSeed);
 
     syncLevelWorldDimensions(this.world, this.levelPlan, DEFAULT_PLATFORMER_CONFIG);
@@ -426,6 +502,12 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
     }
 
     this.world.update(dt);
+
+    if (this.pendingNextLevelIndex !== null && !this.gameOver) {
+      const nextIndex = this.pendingNextLevelIndex;
+      this.pendingNextLevelIndex = null;
+      this.loadLevelAtIndex(nextIndex);
+    }
   }
 
   public override setInputState(input: Partial<PlatformerInput>): void {
@@ -434,7 +516,9 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
 
   public getGameState(): PlatformerGameState {
     const runState = this.world.getResource<RunState>("RunState");
-    const score = runState ? runState.collectedTemporalIds.length * 10 + runState.collectedPermanentIds.length * 100 : 0;
+    const currentTemporalScore = runState ? runState.collectedTemporalIds.length * 10 : 0;
+    const permanentScore = runState ? runState.collectedPermanentIds.length * 100 : 0;
+    const score = this.bankedScore + currentTemporalScore + permanentScore;
     const lives = runState ? runState.lives : 3;
     const attempts = runState ? runState.attempt : 1;
 
@@ -443,7 +527,10 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
       score,
       lives,
       attempts,
-      isGameOver: this.gameOver
+      level: this.currentLevelIndex + 1,
+      totalLevels: this.levelSequence.length,
+      isGameOver: this.gameOver,
+      isVictory: this.victory
     };
   }
 

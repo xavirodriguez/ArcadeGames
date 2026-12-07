@@ -7,10 +7,11 @@ import type { SpriteComponent } from "@tiny-aster/core";
 import { createSpriteAnimator } from "../../shared/sprites/SpriteAnimator";
 import {
   SAMURAI_ASSET_KEY,
-  SAMURAI_CELL_SIZE,
   SAMURAI_SPRITE_ANCHOR,
   SAMURAI_SPRITE_READY_RESOURCE,
+  SAMURAI_SPRITE_SCALE_MULTIPLIER,
   getSamuraiFrameRect,
+  resolveHitRunSpriteScale,
   SUMI_E_THEME_RESOURCE
 } from "../presentation/ThemeAssetIds";
 import { getEnemyArchetype } from "./HitRunEnemyArchetypes";
@@ -229,7 +230,7 @@ export class HitRunEnemyPool implements IHitRunEnemyPool {
         assetKey: SAMURAI_ASSET_KEY,
         anchor: { ...SAMURAI_SPRITE_ANCHOR },
         srcRect: getSamuraiFrameRect(0),
-        scale: size / SAMURAI_CELL_SIZE,
+        scale: resolveHitRunSpriteScale(size, SAMURAI_SPRITE_SCALE_MULTIPLIER),
         flipX: false,
         flipY: false
       };

@@ -23,7 +23,7 @@ import type { BeltElevationComponent } from "../belt/BeltElevationComponent";
 const canvasPainters = new WeakMap<CanvasRenderingContext2D, CanvasPresentationPainter>();
 const skiaPainters = new WeakMap<SkCanvas, SkiaPresentationPainter>();
 
-function getCanvasPainter(context: CanvasRenderingContext2D): CanvasPresentationPainter {
+export function getCanvasPainter(context: CanvasRenderingContext2D): CanvasPresentationPainter {
   const existing = canvasPainters.get(context);
   if (existing) return existing;
   const painter = new CanvasPresentationPainter(context);
@@ -31,7 +31,7 @@ function getCanvasPainter(context: CanvasRenderingContext2D): CanvasPresentation
   return painter;
 }
 
-function getSkiaPainter(context: SkCanvas): SkiaPresentationPainter {
+export function getSkiaPainter(context: SkCanvas): SkiaPresentationPainter {
   const existing = skiaPainters.get(context);
   if (existing) return existing;
   const painter = new SkiaPresentationPainter(context);
@@ -39,7 +39,7 @@ function getSkiaPainter(context: SkCanvas): SkiaPresentationPainter {
   return painter;
 }
 
-function createFrame(world: World<CoreComponentRegistry>): PresentationFrame {
+export function createPresentationFrame(world: World<CoreComponentRegistry>): PresentationFrame {
   const config = world.getResource<{
     readonly viewportWidth?: number;
     readonly viewportHeight?: number;
@@ -128,7 +128,7 @@ function prepareEntityRender(
 ) {
   const snapshot = buildHitRunEntitySnapshot(world, entity, visualId, defaultSize);
   if (!snapshot) return null;
-  return { snapshot, frame: createFrame(world) };
+  return { snapshot, frame: createPresentationFrame(world) };
 }
 
 function drawEntity(

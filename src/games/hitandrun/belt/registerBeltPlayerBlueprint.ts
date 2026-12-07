@@ -27,12 +27,13 @@ import type { ComboMeleeComponent } from "../melee/ComboMeleeTypes";
 import type { SpriteComponent } from "@tiny-aster/core";
 import { createSpriteAnimator } from "../../shared/sprites/SpriteAnimator";
 import {
-  SUMI_E_CELL_SIZE,
   SUMI_E_PLAYER_ANCHOR,
   SUMI_E_PLAYER_ASSET_KEY,
   SUMI_E_PLAYER_READY_RESOURCE,
+  SUMI_E_PLAYER_SPRITE_SCALE_MULTIPLIER,
   SUMI_E_THEME_RESOURCE,
-  getSumiEFrameRect
+  getSumiEFrameRect,
+  resolveHitRunSpriteScale
 } from "../presentation/ThemeAssetIds";
 
 export interface BeltPlayerSpawnArgs {
@@ -92,7 +93,7 @@ export function spawnBeltPlayer(
       assetKey: SUMI_E_PLAYER_ASSET_KEY,
       srcRect: getSumiEFrameRect(0),
       anchor: { ...SUMI_E_PLAYER_ANCHOR },
-      scale: size / SUMI_E_CELL_SIZE,
+      scale: resolveHitRunSpriteScale(size, SUMI_E_PLAYER_SPRITE_SCALE_MULTIPLIER),
       flipX: false,
       flipY: false
     } satisfies SpriteComponent);

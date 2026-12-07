@@ -7,7 +7,7 @@ import { router } from "expo-router";
 import { PlayerProfileService } from "../../services/PlayerProfileService";
 import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { useTranslation } from "@/hooks/useTranslation";
-import { usePlatformerGame } from "@/hooks/usePlatformerGame";
+import { usePlatformerGame, PlatformerLevelSet } from "@/hooks/usePlatformerGame";
 import { useTouchDevice } from "@/hooks/useTouchDevice";
 import { RadialBackground } from "@/components/RadialBackground";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
@@ -32,7 +32,7 @@ function PlatformerContent() {
   const [started, setStarted] = useState(false);
   const [playerName, setPlayerName] = useState("");
   const [initialSeed, setInitialSeed] = useState<number | undefined>();
-  const [levelSet, setLevelSet] = useState<"classic" | "locomotion">("classic");
+  const [levelSet, setLevelSet] = useState<PlatformerLevelSet>("campaign");
 
   useEffect(() => {
     PlayerProfileService.getProfile().then((p) => {
@@ -46,7 +46,7 @@ function PlatformerContent() {
   };
   const isTouchDevice = useTouchDevice();
 
-  const { game, gameState, isReady, togglePause, highScore } =
+  const { game, gameState, isReady, togglePause, highScore, restartWithSeed } =
     usePlatformerGame(started, initialSeed, levelSet);
 
   const touchStateRef = useRef<TouchInputState | null>(null);
@@ -156,24 +156,27 @@ function PlatformerContent() {
         </GameInstructions>
 
         <View style={styles.levelSetSelector} accessibilityRole="radiogroup">
-          <TouchableOpacity
-            style={[styles.levelSetButton, levelSet === "classic" && styles.levelSetButtonActive]}
-            onPress={() => setLevelSet("classic")}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: levelSet === "classic" }}
-          >
-            <Text style={styles.levelSetButtonText}>CLÁSICO</Text>
-            <Text style={styles.levelSetDescription}>Nivel original</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.levelSetButton, levelSet === "locomotion" && styles.levelSetButtonActive]}
-            onPress={() => setLevelSet("locomotion")}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: levelSet === "locomotion" }}
-          >
-            <Text style={styles.levelSetButtonText}>LOCOMOCIÓN V1</Text>
-            <Text style={styles.levelSetDescription}>3 recorridos de movimiento</Text>
-          </TouchableOpacity>
+          {(
+            [
+              { id: "campaign", title: "CAMPAÑA (1–4)", desc: "4 niveles en secuencia" },
+              { id: "classic", title: "N1: CLÁSICO", desc: "Nivel 1 original" },
+              { id: "level-02", title: "N2: CRYSTAL", desc: "Crystal Rush" },
+              { id: "level-03", title: "N3: RUINAS", desc: "Guardian's Ruins" },
+              { id: "level-04", title: "N4: CITADEL", desc: "The Moving Citadel" },
+              { id: "locomotion", title: "LOCOMOCIÓN V1", desc: "3 recorridos de movimiento" }
+            ] as const
+          ).map((option) => (
+            <TouchableOpacity
+              key={option.id}
+              style={[styles.levelSetButton, levelSet === option.id && styles.levelSetButtonActive]}
+              onPress={() => setLevelSet(option.id)}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: levelSet === option.id }}
+            >
+              <Text style={styles.levelSetButtonText}>{option.title}</Text>
+              <Text style={styles.levelSetDescription}>{option.desc}</Text>
+            </TouchableOpacity>
+          ))}
         </View>
 
         <HighScoreText label={t.common.record} score={highScore} />
@@ -213,6 +216,10 @@ function PlatformerContent() {
         topLeftSlot={<BackButton label={t.common.menu} />}
         centerHudSlot={
           <View style={styles.hudContainer}>
+            <View style={styles.hudItem}>
+              <Text style={styles.hudLabel}>NIVEL</Text>
+              <Text style={styles.hudValue}>{`${gameState.level}/${gameState.totalLevels}`}</Text>
+            </View>
             <View style={styles.hudItem}>
               <Text style={styles.hudLabel}>{t.platformer?.score || "PUNTAJE"}</Text>
               <Text style={styles.hudValue}>{gameState.score}</Text>
@@ -300,8 +307,27 @@ function PlatformerContent() {
         overlaySlot={
           gameState.isGameOver ? (
             <View style={styles.gameOverOverlay}>
-              <Text style={styles.gameOverTitle}>{t.platformer?.level_completed || "¡NIVEL COMPLETADO!"}</Text>
+              <Text style={styles.gameOverTitle}>
+                {gameState.isVictory
+                  ? (gameState.totalLevels > 1
+                      ? "¡CAMPAÑA COMPLETADA!"
+                      : (t.platformer?.level_completed || "¡NIVEL COMPLETADO!"))
+                  : (t.common?.game_over || "GAME OVER")}
+              </Text>
               <Text style={styles.hudValue}>{t.platformer?.final_score || "Puntaje final"}: {gameState.score}</Text>
+
+              <TouchableOpacity
+                style={styles.menuButton}
+                onPress={() => {
+                  hapticSelection();
+                  restartWithSeed();
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={t.common?.retry || "Reintentar"}
+                accessibilityHint="Reinicia la partida actual"
+              >
+                <Text style={styles.menuButtonText}>{t.common?.retry || "REINTENTAR"}</Text>
+              </TouchableOpacity>
 
               <TouchableOpacity
                 style={styles.menuButton}
@@ -334,6 +360,7 @@ export default function PlatformerScreen() {
 const styles = StyleSheet.create({
   levelSetSelector: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "center",
     gap: spacing.md,
     marginVertical: spacing.lg,

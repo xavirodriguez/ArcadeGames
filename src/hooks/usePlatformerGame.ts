@@ -1,21 +1,24 @@
 import { useEffect } from "react";
 import { useGame } from "@tiny-aster/react-native";
 import { useHighScore } from "./useHighScore";
-import { PlatformerGame, PlatformerGameState, PlatformerInput } from "../games/platformer";
+import { PlatformerGame, PlatformerGameState, PlatformerInput, PlatformerLevelSet } from "../games/platformer";
 
 const INITIAL_PLATFORMER_STATE: PlatformerGameState = {
   type: "PlatformerGameState",
   score: 0,
   lives: 3,
   attempts: 1,
-  isGameOver: false
+  level: 1,
+  totalLevels: 1,
+  isGameOver: false,
+  isVictory: false
 };
 
 const EMPTY_GAME_OPTIONS = {};
 
-export type PlatformerLevelSet = "classic" | "locomotion";
+export type { PlatformerLevelSet };
 
-export function usePlatformerGame(started: boolean, seed?: number, levelSet: PlatformerLevelSet = "classic") {
+export function usePlatformerGame(started: boolean, seed?: number, levelSet: PlatformerLevelSet = "campaign") {
   const { game, gameState, isPaused, isReady, handleInput, togglePause, restart } =
     useGame<PlatformerGame, PlatformerGameState, PlatformerInput>(
       started ? PlatformerGame : null,

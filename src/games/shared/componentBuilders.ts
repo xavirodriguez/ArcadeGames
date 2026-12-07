@@ -500,14 +500,14 @@ export function syncLevelWorldDimensions(
   levelPlan: { totalWidth: number; totalHeight: number },
   defaultConfig: Record<string, unknown> & { TILE_SIZE: number; worldWidth?: number; worldHeight?: number }
 ): void {
-  const config = world.getResource<typeof defaultConfig>("GameConfig") || defaultConfig;
+  const config = world.getResource<typeof defaultConfig & { viewportWidth?: number; viewportHeight?: number }>("GameConfig") || defaultConfig;
   const worldWidth = levelPlan.totalWidth * config.TILE_SIZE;
   const worldHeight = levelPlan.totalHeight * config.TILE_SIZE;
 
   world.setResource("GameConfig", {
     ...config,
-    viewportWidth: config.worldWidth ?? 800,
-    viewportHeight: config.worldHeight ?? 600,
+    viewportWidth: config.viewportWidth ?? config.worldWidth ?? 800,
+    viewportHeight: config.viewportHeight ?? config.worldHeight ?? 600,
     worldWidth,
     worldHeight
   });

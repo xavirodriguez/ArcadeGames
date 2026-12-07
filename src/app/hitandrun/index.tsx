@@ -12,7 +12,7 @@ import { useTouchDevice } from "@/hooks/useTouchDevice";
 import { RadialBackground } from "@/components/RadialBackground";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { hapticSelection } from "@/utils/haptics";
-import { colors, spacing, typography, effects } from "../../theme";
+import { colors, spacing, typography } from "../../theme";
 import { GameErrorBoundary } from "@/components/GameErrorBoundary";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import {
@@ -22,10 +22,9 @@ import {
   GameInstructions,
   PlayerNameInput,
   HighScoreText,
-  NeonButton,
   GameLayoutShell,
 } from "../../components/ui";
-import { HitRunHud, extractHitRunHudData } from "../../games/hitandrun/presentation/HitRunHud";
+import { SUMI_E_PALETTE } from "../../games/hitandrun/rendering/theme/sumi-e/SumiETheme";
 import { DEATH_FLOW_RESOURCE } from "../../games/hitandrun/systems/HitRunDeathFlowSystem";
 import type { HitRunDeathFlowState } from "../../games/hitandrun/systems/HitRunDeathFlowSystem";
 import {
@@ -37,7 +36,6 @@ import {
 } from "../../games/hitandrun/waves/HitRunWaveTypes";
 import { BELT_CAMERA_STATE_RESOURCE, type BeltCameraState } from "../../games/hitandrun/belt/BeltCameraTypes";
 import { resolveHitRunAim } from "../../games/hitandrun/input/resolveHitRunAim";
-import { neonTextGlow } from "../../theme/effects";
 
 declare global {
   interface Window {
@@ -523,7 +521,7 @@ function HitAndRunContent() {
     return (
       <GameScreen>
         <BackButton label={t.common.menu} />
-        <GameTitle glowColor={colors.pink}>HIT & RUN</GameTitle>
+        <GameTitle glowColor={SUMI_E_PALETTE.vermilionOrRed}>HIT & RUN</GameTitle>
         <PlayerNameInput
           label={t.accessibility.player_name_label}
           value={playerName}
@@ -536,16 +534,17 @@ function HitAndRunContent() {
             : t.common.touch_controls}
         </GameInstructions>
         <HighScoreText label={t.common.record} score={highScore} />
-        <NeonButton
-          variant="pink"
+        <TouchableOpacity
+          style={styles.startButton}
           onPress={() => {
             hapticSelection();
             setStarted(true);
           }}
-          accessibilityLabel={t.echorunner.start_file}
+          accessibilityRole="button"
+          accessibilityLabel="Start Hit & Run"
         >
-          START RUN
-        </NeonButton>
+          <Text style={styles.startButtonText}>START RUN</Text>
+        </TouchableOpacity>
       </GameScreen>
     );
   }
@@ -554,42 +553,40 @@ function HitAndRunContent() {
     return (
       <View style={sharedScreenStyles.container}>
         <RadialBackground />
-        <ActivityIndicator size="large" color={colors.cyan} />
-        <Text style={styles.loadingText}>{t.echorunner.syncing_files}</Text>
+        <ActivityIndicator size="large" color={SUMI_E_PALETTE.vermilionOrRed} />
+        <Text style={styles.loadingText}>{t.common.connecting}</Text>
       </View>
     );
   }
 
-  const hudData = extractHitRunHudData(game.getWorld());
+  const presentationSession = game.getPresentationSession();
+  const themeColors = presentationSession?.tokens.colors;
+  const overlayBg = themeColors?.background ?? SUMI_E_PALETTE.background;
+  const overlayText = themeColors?.textPrimary ?? SUMI_E_PALETTE.inkOrOutline;
+  const overlayAccent = themeColors?.danger ?? SUMI_E_PALETTE.vermilionOrRed;
 
   return (
-    <GameThemeProvider presentationTokens={game.getPresentationSession()?.tokens ?? null}>
+    <GameThemeProvider presentationTokens={presentationSession?.tokens ?? null}>
       <SafeAreaProvider>
         <GameLayoutShell
-          style={sharedScreenStyles.container}
-          backgroundSlot={<RadialBackground />}
+          style={[sharedScreenStyles.container, { backgroundColor: overlayBg }]}
           topLeftSlot={
             <BackButton label={t.common.menu} />
           }
-          centerHudSlot={
-            <HitRunHud
-              world={game.getWorld()}
-              score={hudData.score}
-              health={hudData.health}
-              combo={hudData.combo}
-              wave={hudData.wave}
-              weapon={hudData.weapon}
-            />
-          }
           topRightSlot={
-            <View style={styles.topRightHud}>
-              <Text style={styles.hudLabel}>{t.echorunner.attempts}</Text>
-              <Text style={styles.hudValue}>{gameState.attempts.toString().padStart(2, "0")}</Text>
-              <Text style={styles.hudLabel}>{t.echorunner.fragments}</Text>
-              <Text style={[styles.hudValue, styles.violetGlow]}>◆ {gameState.fragments}</Text>
-              <Text style={styles.hudLabel}>{t.echorunner.chrono}</Text>
-              <Text style={styles.hudValue}>{formatTime(gameState.elapsedTime)}</Text>
-            </View>
+            <TouchableOpacity
+              style={[styles.pauseButton, { borderColor: overlayAccent, backgroundColor: overlayBg }]}
+              onPress={() => {
+                hapticSelection();
+                togglePause();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={isPaused ? "Resume" : "Pause"}
+            >
+              <Text style={[styles.pauseButtonText, { color: overlayText }]}>
+                {isPaused ? "RESUME" : "PAUSE"}
+              </Text>
+            </TouchableOpacity>
           }
           canvasSlot={
             <CanvasRenderer
@@ -701,30 +698,28 @@ function HitAndRunContent() {
           )}
           overlaySlot={gameState.isGameOver && (
             <View style={styles.gameOverOverlay}>
-              <Text style={styles.gameOverTitle}>RUN COMPLETE</Text>
-              <Text style={styles.gameOverSubtitle}>Core secured</Text>
+              <Text style={[styles.gameOverTitle, { color: overlayAccent }]}>FALLEN</Text>
               <Text style={styles.gameOverStat}>Score: {gameState.score}</Text>
-              <Text style={styles.gameOverStat}>{t.echorunner.deaths}: {gameState.deaths}</Text>
-              <Text style={styles.gameOverStat}>{t.echorunner.elapsed_time}: {formatTime(gameState.elapsedTime)}</Text>
+              <Text style={styles.gameOverStat}>Time: {formatTime(gameState.elapsedTime)}</Text>
               <TouchableOpacity
-                style={styles.menuButton}
+                style={[styles.menuButton, { borderColor: overlayAccent }]}
                 onPress={() => {
                   hapticSelection();
                   restartWithSeed?.();
                 }}
                 accessibilityRole="button"
               >
-                <Text style={styles.menuButtonText}>AGAIN</Text>
+                <Text style={[styles.menuButtonText, { color: overlayAccent }]}>AGAIN</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.menuButton, { marginTop: spacing.md, borderColor: colors.cyan }]}
+                style={[styles.menuButton, { marginTop: spacing.md, borderColor: SUMI_E_PALETTE.goldOrYellow }]}
                 onPress={() => {
                   hapticSelection();
                   router.replace("/");
                 }}
                 accessibilityRole="button"
               >
-                <Text style={[styles.menuButtonText, { color: colors.cyan }]}>{t.common.menu}</Text>
+                <Text style={[styles.menuButtonText, { color: SUMI_E_PALETTE.goldOrYellow }]}>{t.common.menu}</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -750,37 +745,34 @@ const styles = StyleSheet.create({
     fontFamily: typography.game,
     fontSize: typography.sizes.lg,
   },
-  hudContainer: {
-    position: "absolute",
-    top: 60,
-    left: 20,
-    right: 20,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    backgroundColor: "rgba(10, 10, 20, 0.75)",
-    padding: spacing.md,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.borderDark,
-    zIndex: 10,
+  startButton: {
+    backgroundColor: SUMI_E_PALETTE.vermilionOrRed,
+    paddingHorizontal: spacing.xxxl,
+    paddingVertical: 14,
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: SUMI_E_PALETTE.goldOrYellow,
+    marginTop: spacing.lg,
   },
-  hudItem: { alignItems: "center" },
-  hudLabel: {
-    color: colors.textMuted,
-    fontSize: 10,
-    fontFamily: typography.game,
-    letterSpacing: 1,
-    marginBottom: spacing.xs,
-  },
-  hudValue: {
-    color: colors.cyan,
+  startButtonText: {
+    color: SUMI_E_PALETTE.background,
     fontSize: typography.sizes.md,
     fontWeight: typography.weights.bold,
     fontFamily: typography.game,
-    ...neonTextGlow(colors.cyan, 4),
+    letterSpacing: 1.5,
   },
-  violetGlow: { color: colors.violet, ...neonTextGlow(colors.violet, 4) },
-  pinkGlow: { color: colors.pink, ...neonTextGlow(colors.pink, 4) },
+  pauseButton: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: 4,
+    borderWidth: 1.5,
+  },
+  pauseButtonText: {
+    fontSize: typography.sizes.sm,
+    fontWeight: typography.weights.bold,
+    fontFamily: typography.game,
+    letterSpacing: 1,
+  },
   touchControlsContainer: {
     position: "absolute",
     bottom: 20,
@@ -794,16 +786,9 @@ const styles = StyleSheet.create({
   },
   leftZone: { width: 140, height: 140 },
   actions: { flexDirection: "row", alignItems: "flex-end" },
-  topRightHud: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    flexWrap: "wrap",
-    justifyContent: "flex-end",
-  },
   gameOverOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "rgba(10, 10, 20, 0.95)",
+    backgroundColor: "rgba(23, 24, 23, 0.88)",
     justifyContent: "center",
     alignItems: "center",
     zIndex: 20,
@@ -812,37 +797,28 @@ const styles = StyleSheet.create({
   gameOverTitle: {
     fontSize: typography.sizes.title,
     fontWeight: typography.weights.bold,
-    color: colors.cyan,
+    color: SUMI_E_PALETTE.vermilionOrRed,
     fontFamily: typography.game,
-    ...neonTextGlow(colors.cyan, 15),
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xl,
     textAlign: "center",
-  },
-  gameOverSubtitle: {
-    fontSize: typography.sizes.md,
-    color: colors.textSecondary,
-    fontFamily: typography.game,
-    textAlign: "center",
-    marginBottom: spacing.xxxxl,
   },
   gameOverStat: {
     fontSize: typography.sizes.md,
-    color: colors.white,
+    color: SUMI_E_PALETTE.background,
     fontFamily: typography.game,
     marginBottom: spacing.md,
   },
   menuButton: {
     backgroundColor: "transparent",
     borderWidth: 2,
-    borderColor: colors.pink,
+    borderColor: SUMI_E_PALETTE.vermilionOrRed,
     paddingHorizontal: spacing.xxxl,
     paddingVertical: 14,
-    borderRadius: 8,
+    borderRadius: 4,
     marginTop: spacing.xxxxl,
-    ...effects.pinkGlow,
   },
   menuButtonText: {
-    color: colors.pink,
+    color: SUMI_E_PALETTE.vermilionOrRed,
     fontSize: typography.sizes.md,
     fontWeight: typography.weights.bold,
     fontFamily: typography.game,

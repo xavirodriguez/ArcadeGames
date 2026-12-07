@@ -20,6 +20,7 @@ import type {
   HitRunPresentationBannerSnapshot
 } from "./theme/HitRunPresentationSnapshots";
 import { getHitRunPresentationSession } from "./theme/HitRunPresentationSession";
+import { fonts } from "../../../theme/typography";
 import type { HitRunWeaponState } from "../weapons/HitRunWeaponTypes";
 import type { WaveDirectorState, WaveScript } from "../waves/HitRunWaveTypes";
 import {
@@ -177,6 +178,67 @@ export function createHitRunHudPresentationData(world: HitRunHudWorld): HitRunHu
   return { hud, banner, frame };
 }
 
+function renderSumiETacticalHudExtras(
+  painter: PresentationPainter,
+  hud: HitRunPresentationHudSnapshot,
+  frame: PresentationFrame,
+  palette: import("./theme/HitRunTheme").HitRunThemePaletteTokens
+): void {
+  const width = frame.viewport.width;
+  const sealX = 28;
+  const sealY = 28;
+  const metrics = hud.metrics;
+  const weaponId = metrics?.weaponId.toUpperCase() ?? "LONGBOW";
+  const ammo = metrics && Number.isFinite(metrics.ammoCurrent)
+    ? String(metrics.ammoCurrent) + "/" + String(metrics.ammoMax)
+    : "∞";
+
+  painter.save();
+  try {
+    painter.fillText(weaponId + " [" + ammo + "]", sealX + 32, sealY + 22, {
+      fontFamily: fonts.data ?? "monospace",
+      fontSize: 11,
+      fontWeight: "bold",
+      color: palette.inkOrOutline,
+      baseline: "middle"
+    });
+
+    if (metrics?.wave) {
+      const wave = metrics.wave;
+      painter.fillText(wave.sectionLabel + " · " + wave.waveName, width * 0.5, 18, {
+        fontFamily: fonts.display ?? "serif",
+        fontSize: 12,
+        fontWeight: "bold",
+        align: "center",
+        baseline: "middle",
+        color: palette.inkOrOutline
+      });
+      const gateLabel = wave.gateLocked ? "SEALED" : "ADVANCE";
+      painter.fillText(gateLabel + " · " + wave.aliveEnemies, width * 0.5, 34, {
+        fontFamily: fonts.data ?? "monospace",
+        fontSize: 10,
+        fontWeight: "bold",
+        align: "center",
+        baseline: "middle",
+        color: wave.gateLocked ? palette.vermilionOrRed : palette.secondary
+      });
+    }
+
+    if ((hud.combo ?? 1) > 1) {
+      painter.fillText("x" + (hud.combo ?? 1).toFixed(1), width - 70, 56, {
+        fontFamily: fonts.data ?? "monospace",
+        fontSize: 12,
+        fontWeight: "bold",
+        align: "center",
+        baseline: "middle",
+        color: palette.vermilionOrRed
+      });
+    }
+  } finally {
+    painter.restore();
+  }
+}
+
 function renderHitRunHud(world: HitRunHudWorld, painter: PresentationPainter): void {
   let session: ReturnType<typeof getHitRunPresentationSession>;
   try {
@@ -186,6 +248,9 @@ function renderHitRunHud(world: HitRunHudWorld, painter: PresentationPainter): v
   }
   const data = createHitRunHudPresentationData(world);
   session.theme.renderHud?.(painter, data.hud, data.frame);
+  if (session.descriptor.id === "sumi-e") {
+    renderSumiETacticalHudExtras(painter, data.hud, data.frame, session.tokens.custom);
+  }
   if (data.banner) session.theme.renderBanner?.(painter, data.banner, data.frame);
 }
 

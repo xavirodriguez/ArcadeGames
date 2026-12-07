@@ -12,7 +12,9 @@ import {
   HealthComponent,
   RunState,
   SegmentTemplate,
+  SegmentGenerator,
   LevelPlan,
+  SystemPhase,
   preloadSharedAudioWithTimeout,
   generateBackdrop,
   BlueprintDefinition,
@@ -44,9 +46,7 @@ import type {
 import {
   createMainCamera2D,
   registerPresentationSystems,
-  generateAndInstantiatePlatformerLevel,
-  registerPlatformerTilemapBlueprint,
-  registerStandardPlatformerCollectibles,
+  syncLevelWorldDimensions,
 } from "../shared/componentBuilders";
 import {
   drawHitRunMonoTilemap,
@@ -91,6 +91,11 @@ import {
   drawHitRunWalkableFloor,
   drawHitRunWalkableFloorSkia
 } from "./rendering/HitRunWalkableFloor";
+import {
+  drawHitRunSpriteShadows,
+  drawHitRunSpriteShadowsSkia
+} from "./rendering/HitRunSpriteShadows";
+import { HitRunBeltSpriteVisualSystem } from "./rendering/HitRunBeltSpriteVisualSystem";
 import {
   drawHitRunPlayer,
   drawHitRunPopcorn,
@@ -172,6 +177,7 @@ export function registerHitRunRenderers(
     renderer.registerBackgroundEffect("hit_run_procedural_backdrop", drawHitRunProceduralBackdropSkia);
     renderer.registerBackgroundEffect("hit_run_hud", drawHitRunHudSkia);
     renderer.registerWorldEffect("hit_run_walkable_floor", drawHitRunWalkableFloorSkia);
+    renderer.registerWorldEffect("hit_run_sprite_shadows", drawHitRunSpriteShadowsSkia);
   } else {
     renderer.registerBackgroundEffect(
       "hit_run_procedural_backdrop",
@@ -181,6 +187,10 @@ export function registerHitRunRenderers(
     renderer.registerWorldEffect(
       "hit_run_walkable_floor",
       drawHitRunWalkableFloor as never as import("@tiny-aster/core").EffectDrawer<RenderContext, CoreComponentRegistry>
+    );
+    renderer.registerWorldEffect(
+      "hit_run_sprite_shadows",
+      drawHitRunSpriteShadows
     );
   }
   renderer.registerBackgroundEffect("hit_run_debug_overlay", drawHitRunDebugOverlay);
@@ -398,6 +408,10 @@ export class HitAndRunGame extends BaseGame<
 
     registerPresentationSystems(this.world);
     registerHitRunSamuraiAnimationSystems(this.world);
+    this.world.addSystem(new HitRunBeltSpriteVisualSystem(), {
+      phase: SystemPhase.Presentation,
+      priority: 35
+    });
   }
 
   public getLevelPlan(): LevelPlan {
@@ -407,20 +421,17 @@ export class HitAndRunGame extends BaseGame<
   protected override async onInitializeEntities(): Promise<void> {
     runWithUnlockedRandomAndMutators(this.world, this._config.gameOptions, () => {
       registerBeltPlayerBlueprint(this.blueprints);
-      registerPlatformerTilemapBlueprint(this.blueprints, DEFAULT_HIT_AND_RUN_CONFIG);
-      registerStandardPlatformerCollectibles(this.blueprints);
-      if (process.env.NODE_ENV === "development") {
-        console.info("[HitAndRun/diag] Registered blueprints: tilemap, collectible_fragment, collectible_core");
-      }
 
-      this.levelPlan = generateAndInstantiatePlatformerLevel(
-        this.world,
-        this.customLevelData,
-        hitRunLevelData,
-        this.getSeed() || 41873,
-        DEFAULT_HIT_AND_RUN_CONFIG,
-        DEFAULT_BELT_PLAYER_SPAWN
+      const rawLevelData = this.customLevelData ?? hitRunLevelData;
+      const levelSeed = this.getSeed() || 41873;
+      this.levelPlan = SegmentGenerator.generatePlan(
+        rawLevelData.templates as SegmentTemplate[],
+        rawLevelData.grammar,
+        levelSeed
       );
+      syncLevelWorldDimensions(this.world, this.levelPlan, DEFAULT_HIT_AND_RUN_CONFIG);
+      this.world.setResource("LevelPlan", this.levelPlan);
+      this.world.setResource("PlayerStartPoint", DEFAULT_BELT_PLAYER_SPAWN);
 
       const playerEntity = this.world.createEntity();
       const playerBp = this.blueprints.get("player");

@@ -6,8 +6,10 @@ import { spawnBeltPlayer } from "../belt/registerBeltPlayerBlueprint";
 import {
   SUMI_E_PLAYER_ASSET_KEY,
   SUMI_E_PLAYER_READY_RESOURCE,
-  SUMI_E_THEME_RESOURCE
-} from "../rendering/SumiEVisualAssets";
+  SUMI_E_PLAYER_SPRITE_SCALE_MULTIPLIER,
+  SUMI_E_THEME_RESOURCE,
+  resolveHitRunSpriteScale
+} from "../presentation/ThemeAssetIds";
 import { SAMURAI_SPRITE_READY_RESOURCE } from "../rendering/SamuraiVisualAssets";
 import { SpriteRegistry } from "../../shared/sprites";
 import { getHitRunCharacterSpriteSheet } from "../rendering/HitRunSpriteAtlas";
@@ -76,7 +78,7 @@ describe("Hit & Run Game Systems", () => {
         assetKey: SUMI_E_PLAYER_ASSET_KEY,
         srcRect: { x: 0, y: 0, w: 64, h: 64 },
         anchor: { x: 0.5, y: 0.94 },
-        scale: 26 / 64
+        scale: resolveHitRunSpriteScale(26, SUMI_E_PLAYER_SPRITE_SCALE_MULTIPLIER)
       });
       expect(gameWorld.getComponent(player, "SpriteAnimator")?.currentAnim).toBe("idle");
 
@@ -198,6 +200,8 @@ describe("Hit & Run Game Systems", () => {
       const gameWorld = game.getWorld();
       const backdrop = gameWorld.getResource("HitRunBackdropSpec");
       expect(backdrop).toBeDefined();
+      expect(gameWorld.query("Tilemap")).toHaveLength(0);
+      expect(gameWorld.query("Collectible")).toHaveLength(0);
       game.destroy();
     });
 

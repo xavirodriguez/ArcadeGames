@@ -8,6 +8,10 @@ import {
   drawHitRunWalkableFloor,
   drawHitRunWalkableFloorSkia
 } from "../rendering/HitRunWalkableFloor";
+import {
+  drawHitRunSpriteShadows,
+  drawHitRunSpriteShadowsSkia
+} from "../rendering/HitRunSpriteShadows";
 
 function createRenderer(type: "canvas" | "skia") {
   return {
@@ -42,12 +46,20 @@ describe("Hit & Run Lancero renderer registration", () => {
       "hit_run_walkable_floor",
       drawHitRunWalkableFloor
     );
+    expect(canvasRenderer.registerWorldEffect).toHaveBeenCalledWith(
+      "hit_run_sprite_shadows",
+      drawHitRunSpriteShadows
+    );
 
     const skiaRenderer = createRenderer("skia");
     registerHitRunRenderers(skiaRenderer as never);
     expect(skiaRenderer.registerWorldEffect).toHaveBeenCalledWith(
       "hit_run_walkable_floor",
       drawHitRunWalkableFloorSkia
+    );
+    expect(skiaRenderer.registerWorldEffect).toHaveBeenCalledWith(
+      "hit_run_sprite_shadows",
+      drawHitRunSpriteShadowsSkia
     );
   });
 

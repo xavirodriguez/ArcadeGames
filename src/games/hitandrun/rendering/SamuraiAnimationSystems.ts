@@ -223,31 +223,31 @@ export class SamuraiSpriteFrameSystem extends System<CoreComponentRegistry> {
 export function registerHitRunSamuraiAnimationSystems(
   world: World<CoreComponentRegistry>
 ): void {
-  // Descending priorities run frame-rect sync first, then animation clocks, then state selection.
+  // Schedule executes descending priorities: state selection -> playback -> srcRect sync.
   world.addSystem(new SumiEPlayerAnimationStateSystem(), {
     phase: SystemPhase.Presentation,
-    priority: 39
+    priority: 44
   });
   world.addSystem(new SamuraiAnimationStateSystem(), {
     phase: SystemPhase.Presentation,
-    priority: 40
+    priority: 43
   });
   // Preserve playback for any remaining legacy Animator entities while migrating the two characters.
   world.addSystem(new AnimationSystem(), {
     phase: SystemPhase.Presentation,
-    priority: 41
+    priority: 42
   });
   world.addSystem(new SpriteAnimatorSystem((sheetId: string) => SpriteRegistry.get(sheetId)), {
     phase: SystemPhase.Presentation,
-    priority: 42
+    priority: 41
   });
   world.addSystem(new SamuraiSpriteFrameSystem(), {
     phase: SystemPhase.Presentation,
-    priority: 43
+    priority: 40
   });
   world.addSystem(new SumiEPlayerSpriteFrameSystem(), {
     phase: SystemPhase.Presentation,
-    priority: 44
+    priority: 39
   });
 }
 

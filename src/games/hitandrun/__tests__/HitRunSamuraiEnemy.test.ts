@@ -4,12 +4,14 @@ import { getEnemyArchetype } from "../waves/HitRunEnemyArchetypes";
 import { HitRunEnemyPool } from "../waves/HitRunEnemyPool";
 import { SECTION_WAVE_SCRIPTS } from "../waves/sectionWaves";
 import {
-  SAMURAI_ANIMATIONS,
   SAMURAI_ASSET_KEY,
   SAMURAI_CELL_SIZE,
   SAMURAI_SPRITE_READY_RESOURCE,
-  getSamuraiFrameRect
-} from "../rendering/SamuraiVisualAssets";
+  SAMURAI_SPRITE_SCALE_MULTIPLIER,
+  getSamuraiFrameRect,
+  resolveHitRunSpriteScale
+} from "../presentation/ThemeAssetIds";
+import { SAMURAI_ANIMATIONS } from "../rendering/SamuraiVisualAssets";
 import {
   HitRunSpriteAnimatorPlaybackSystem,
   SamuraiAnimationStateSystem,
@@ -87,7 +89,10 @@ describe("Hit & Run samurai enemy", () => {
       assetKey: SAMURAI_ASSET_KEY,
       anchor: { x: 0.5, y: 0.94 },
       srcRect: { x: 0, y: 0, w: 64, h: 64 },
-      scale: (getEnemyArchetype("samurai")?.size ?? SAMURAI_CELL_SIZE) / SAMURAI_CELL_SIZE
+      scale: resolveHitRunSpriteScale(
+        getEnemyArchetype("samurai")?.size ?? SAMURAI_CELL_SIZE,
+        SAMURAI_SPRITE_SCALE_MULTIPLIER
+      )
     });
     expect(world.getComponent(entity, "SpriteAnimator")).toMatchObject({
       type: "SpriteAnimator",

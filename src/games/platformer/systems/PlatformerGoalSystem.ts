@@ -97,13 +97,25 @@ export class PlatformerGoalSystem extends System<CoreComponentRegistry> {
           gComp.reached = true;
         });
 
+        const currentLevel = world.getResource<number>("CurrentLevel") ?? 1;
+        const totalLevels = world.getResource<number>("TotalLevels") ?? 1;
         const eventBus = world.getEventBus();
         if (eventBus) {
-          eventBus.emit("level:completed", {
-            level: 1,
-            goalEntity,
-            playerEntity: triggeredBy
-          });
+          if (currentLevel < totalLevels) {
+            eventBus.emit("platformer:stage_cleared", {
+              level: currentLevel,
+              nextLevel: currentLevel + 1,
+              totalLevels,
+              goalEntity,
+              playerEntity: triggeredBy
+            });
+          } else {
+            eventBus.emit("level:completed", {
+              level: currentLevel,
+              goalEntity,
+              playerEntity: triggeredBy
+            });
+          }
         }
       }
     }

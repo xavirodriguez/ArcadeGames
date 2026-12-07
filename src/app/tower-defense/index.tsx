@@ -481,7 +481,6 @@ function TowerDefensePlay({
     <SafeAreaProvider>
       <GameLayoutShell
         style={styles.container}
-        topLeftSlot={<BackButton label={t.common.menu} />}
         centerHudSlot={
           <TowerDefenseHud
             gold={gameState?.gold ?? 0}
@@ -494,6 +493,7 @@ function TowerDefensePlay({
             intermissionRemaining={gameState?.intermissionRemaining}
           />
         }
+        topRightSlot={<BackButton label={t.common.menu} />}
         canvasSlot={
           <View style={styles.canvasContainer} onLayout={handleContainerLayout}>
             <View

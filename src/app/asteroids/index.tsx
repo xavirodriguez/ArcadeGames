@@ -333,45 +333,33 @@ function AsteroidsGameContent({
           style={sharedScreenStyles.container}
           backgroundSlot={<RadialBackground />}
           topLeftSlot={
-            <>
-              <TouchableOpacity
-                dataSet={{ hudItem: "back-button" }}
-                style={sharedScreenStyles.backButton}
-                onPress={() => {
-                  hapticSelection();
-                  if (router.canGoBack()) {
-                    router.back();
-                  } else {
-                    router.replace("/");
-                  }
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={t.common.back}
-                accessibilityHint="Regresa a la pantalla principal"
-              >
-                <Text style={sharedScreenStyles.backButtonText}>← {t.common.menu}</Text>
-              </TouchableOpacity>
-              <GameHudTop
-                lives={gameState?.lives ?? 0}
-                score={gameState?.score ?? 0}
-                level={gameState?.level ?? 1}
-                highScore={highScore ?? 0}
-                isGameOver={gameState?.isGameOver ?? false}
-                isPaused={isPaused}
-                onPause={togglePause}
-                theme={{
-                  title: "ODISEA-7",
-                  subTitle: "PILOT LINK // ACTIVE",
-                  sectorLabel: "KEPLER-791",
-                  scoreLabel: "SCORE_MATCH",
-                }}
-              />
-            </>
+            <GameHudTop
+              lives={gameState?.lives ?? 0}
+              score={gameState?.score ?? 0}
+              level={gameState?.level ?? 1}
+              highScore={highScore ?? 0}
+              isGameOver={gameState?.isGameOver ?? false}
+              isPaused={isPaused}
+              onPause={togglePause}
+              theme={{
+                title: "ODISEA-7",
+                subTitle: "PILOT LINK // ACTIVE",
+                sectorLabel: "KEPLER-791",
+                scoreLabel: "SCORE_MATCH",
+              }}
+            />
           }
           centerHudSlot={
             <HudCombo
               multiplier={gameState?.multiplier || 1}
               tiers={[2, 4, 8, 16, 32]}
+            />
+          }
+          topRightSlot={
+            <BackButton
+              label={t.common.menu}
+              accessibilityLabel={t.common.back}
+              accessibilityHint="Regresa a la pantalla principal"
             />
           }
           canvasSlot={

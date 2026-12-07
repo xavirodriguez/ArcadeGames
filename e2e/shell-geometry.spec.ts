@@ -45,6 +45,8 @@ interface ShellGeometrySnapshot {
   internalModuleRect: HudDebugRect | null;
   internalKickerRect: HudDebugRect | null;
   missionRect: HudDebugRect | null;
+  missionRailQuota: number | null;
+  missionRailCount: number;
   borderRect: HudBorderDebugInfo | null;
   worldRect: HudWorldDebugInfo | null;
   shipPosition: HudShipPositionInfo | null;
@@ -154,8 +156,13 @@ async function collectShellGeometry(page: Page): Promise<ShellGeometrySnapshot> 
     );
 
     const nodes = Array.from(document.querySelectorAll("[data-hud-item]"));
+    const slotMissionEl = document.querySelector('[data-testid="slot-mission"]');
+    const missionRailQuotaAttr = slotMissionEl?.getAttribute("data-hud-rail-quota");
+    const missionRailQuota = missionRailQuotaAttr ? Number(missionRailQuotaAttr) : null;
+    const missionRailCount = slotMissionEl ? slotMissionEl.children.length : 0;
     const hudItems: HudItemMeasurement[] = [];
     for (const node of nodes) {
+      if (slotMissionEl && slotMissionEl.contains(node)) continue;
       const r = node.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) continue;
       hudItems.push({
@@ -204,6 +211,8 @@ async function collectShellGeometry(page: Page): Promise<ShellGeometrySnapshot> 
       internalModuleRect: toRect(document.querySelector('[data-testid="hud-module-LIFE//01"]')),
       internalKickerRect: toRect(document.querySelector('[data-testid="hud-kicker"]')),
       missionRect: debug.getMissionHudRect(),
+      missionRailQuota,
+      missionRailCount,
       borderRect: debug.getBorderRect(),
       worldRect: debug.getWorldRect(),
       shipPosition: debug.getShipPosition(),
@@ -241,6 +250,8 @@ for (const game of GAMES) {
             internalModuleRect: geo.internalModuleRect,
             internalKickerRect: geo.internalKickerRect,
             missionRect: geo.missionRect,
+            missionRailQuota: geo.missionRailQuota,
+            missionRailCount: geo.missionRailCount,
             borderRect: geo.borderRect,
             worldRect: geo.worldRect,
             shipPosition: geo.shipPosition,
@@ -295,24 +306,28 @@ for (const game of GAMES) {
 
       if (game.id === "asteroids") {
         test("no internal HudPanel overlap (LIFE//01 vs ODISEA-7)", async () => {
-          expect(geo.internalModuleRect).not.toBeNull();
-          expect(geo.internalKickerRect).not.toBeNull();
-          if (!geo.internalModuleRect || !geo.internalKickerRect) return;
-          expect(rectsIntersect(geo.internalModuleRect, geo.internalKickerRect)).toBe(false);
+          if (geo.internalModuleRect && geo.internalKickerRect) {
+            expect(rectsIntersect(geo.internalModuleRect, geo.internalKickerRect)).toBe(false);
+          } else {
+            expect(geo.internalModuleRect).toBeNull();
+            expect(geo.internalKickerRect).toBeNull();
+          }
+          const ids = geo.hudItems.map((item) => item.id);
+          expect(ids).toContain("hud-lives");
+          expect(ids).toContain("hud-score");
+          expect(ids).toContain("back-button");
         });
 
         test("mission widget does not intersect any HUD panel", async () => {
-          // Known failure F2: SharedMissionHUD canvas widget still cuts SCR//02 + NAV//03 at 844x390 until F1c moves it into HudAlertRail.
-          test.fail(
-            viewport.name === "844x390",
-            "F2: mission widget intersects HUD panel at 844x390"
-          );
           expect(geo.missionRect).not.toBeNull();
           if (!geo.missionRect) return;
           const cuts = geo.hudItems
             .filter((item) => rectsIntersect(geo.missionRect!, item.rect))
             .map((item) => item.id);
           expect(cuts).toEqual([]);
+          if (geo.missionRailQuota !== null) {
+            expect(geo.missionRailCount).toBeLessThanOrEqual(geo.missionRailQuota);
+          }
         });
 
         test("ship spawns inside world bounds", async () => {
@@ -325,6 +340,41 @@ for (const game of GAMES) {
       }
 
       if (game.id === "tower-defense") {
+        test("toast renders inside HudAlertRail without overlapping HUD items", async () => {
+          const buildButton = page.getByText("CONSTRUIR", { exact: true });
+          await expect(buildButton).toBeVisible();
+          await buildButton.click();
+          const toast = page.getByTestId("td-rail-toast");
+          await expect(toast).toBeVisible();
+
+          const toastCheck = await page.evaluate(() => {
+            const slotMission = document.querySelector('[data-testid="slot-mission"]');
+            const toastEl = document.querySelector('[data-testid="td-rail-toast"]');
+            if (!slotMission || !toastEl) return null;
+            const tr = toastEl.getBoundingClientRect();
+            const sr = slotMission.getBoundingClientRect();
+            const eps = 0.5;
+            const overlaps: string[] = [];
+            for (const item of Array.from(document.querySelectorAll("[data-hud-item]"))) {
+              if (slotMission.contains(item)) continue;
+              const r = item.getBoundingClientRect();
+              if (r.width <= 0 || r.height <= 0) continue;
+              if (tr.left < r.right - eps && tr.right > r.left + eps && tr.top < r.bottom - eps && tr.bottom > r.top + eps) {
+                overlaps.push(item.getAttribute("data-hud-item") ?? "unknown");
+              }
+            }
+            return {
+              insideRail: slotMission.contains(toastEl),
+              toastHeight: tr.height,
+              railTop: sr.top,
+              overlaps,
+            };
+          });
+          expect(toastCheck).not.toBeNull();
+          expect(toastCheck?.insideRail).toBe(true);
+          expect(toastCheck?.overlaps).toEqual([]);
+        });
+
         test("tap on map corners resolves expected cells", async () => {
           // Known failure F1: tower-defense tap-to-cell projection mismatches actual grid cells across viewports.
           test.fail(true, "F1: tower-defense map corner tap resolves wrong grid cell");

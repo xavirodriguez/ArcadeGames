@@ -1,8 +1,9 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { HudLives, HudScore, HudProgress } from "@/components/ui/hud";
+import { HudLives, HudProgress } from "@/components/ui/hud";
 import { useGameTheme, useHudProfile } from "@/hooks";
-import { colors } from "@/theme";
+import { colors, typography } from "@/theme";
+import { useOptionalGameLayoutShell } from "@/components/ui/GameLayoutShell";
 
 type TDPhase = "build" | "wave" | "intermission" | "victory" | "game_over";
 
@@ -28,21 +29,56 @@ export const TowerDefenseHud: React.FC<TowerDefenseHudProps> = ({
   intermissionRemaining,
 }) => {
   const { tokens, accentColors } = useGameTheme();
-  const profile = useHudProfile();
+  const themeProfile = useHudProfile();
+  const shell = useOptionalGameLayoutShell();
+  const isCompact = Boolean(shell?.isCompact) || themeProfile === "compact";
+  const profile = isCompact ? "compact" : "regular";
 
   const spacing = tokens.hud.spacing[profile];
   const primarySize = tokens.hud.typography.primary[profile];
-  const secondarySize = tokens.hud.typography.secondary[profile];
   const microSize = tokens.hud.typography.micro[profile];
 
   const isCritical = lives <= 5;
   const isActive = phase === "wave";
-  const isIntermission = phase === "intermission";
-  const isVictory = phase === "victory";
-  const isGameOver = phase === "game_over";
 
   // Wave progress: remaining / total (if we have total)
   const waveProgress = remainingInWave > 0 ? 1 - Math.min(1, aliveEnemies / remainingInWave) : 0;
+
+  if (isCompact) {
+    return (
+      <View style={[styles.container, styles.containerCompact, { gap: spacing / 2 }]}>
+        <View style={[styles.compactRow, { gap: spacing }]}>
+          <View dataSet={{ hudItem: "td-stat-gold" }} style={styles.compactStat}>
+            <Text style={[styles.compactTag, { color: accentColors.secondary }]}>ORO</Text>
+            <Text style={[styles.value, { fontSize: primarySize, color: accentColors.secondary }]}>{gold}</Text>
+          </View>
+          <View dataSet={{ hudItem: "td-stat-lives" }} style={styles.compactStat}>
+            <HudLives
+              lives={lives}
+              maxLives={maxLives}
+              maxVisible={1}
+              icon={<HeartIcon />}
+              inactiveOpacity={0.25}
+              accessibilityLabel={`Vidas ${lives} de ${maxLives}`}
+            />
+          </View>
+          <View dataSet={{ hudItem: "td-stat-enemies" }} style={styles.compactStat}>
+            <Text style={[styles.compactTag, { color: accentColors.accent }]}>ENEM</Text>
+            <Text style={[styles.value, { fontSize: primarySize, color: accentColors.accent }]}>{aliveEnemies}</Text>
+          </View>
+          <View dataSet={{ hudItem: "td-stat-wave" }} style={styles.compactStat}>
+            <Text style={[styles.compactTag, { color: accentColors.primary }]}>OLA</Text>
+            <Text style={[styles.value, { fontSize: primarySize, color: accentColors.primary }]}>{wave + 1}</Text>
+          </View>
+          <View dataSet={{ hudItem: "td-stat-phase" }} style={styles.compactPhaseStat}>
+            <Text style={[styles.compactPhaseText, { color: isActive ? accentColors.primary : accentColors.secondary }]}>
+              {getPhaseLabel(phase, intermissionRemaining)}
+            </Text>
+          </View>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.container, { gap: spacing }]}>
@@ -119,6 +155,35 @@ const styles = StyleSheet.create({
     width: "100%",
     paddingHorizontal: 8,
   },
+  containerCompact: {
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+  },
+  compactRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+  },
+  compactStat: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  compactTag: {
+    fontFamily: typography.game,
+    fontSize: 10,
+    fontWeight: "700",
+    opacity: 0.85,
+  },
+  compactPhaseStat: {
+    justifyContent: "center",
+  },
+  compactPhaseText: {
+    fontFamily: typography.game,
+    fontSize: 11,
+    fontWeight: "700",
+  },
   topRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -137,14 +202,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   label: {
-    fontFamily: "monospace",
+    fontFamily: typography.game,
     fontWeight: "700",
     letterSpacing: 1,
     marginBottom: 2,
     opacity: 0.7,
   },
   value: {
-    fontFamily: "monospace",
+    fontFamily: typography.game,
     fontWeight: "800",
     letterSpacing: 0.5,
   },

@@ -4,9 +4,10 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PlayerProfileService } from "../../services/PlayerProfileService";
 import { router, useLocalSearchParams } from "expo-router";
 import { CanvasRenderer } from "@/components/CanvasRenderer";
-import { GameHudTop, formatLevel } from "@/components/ui/hud/GameHudTop";
+import { GameHudLives, GameHudScore, formatLevel } from "@/components/ui/hud/GameHudTop";
 import { ReadyOverlay, IntermissionOverlay, GameOverOverlay, DialogueOverlay, LevelUpOverlay } from "@/components/ui/overlays";
-import { HudCombo } from "@/components/ui/hud";
+import { HudCombo, HudNotification } from "@/components/ui/hud";
+import { useMissionHud } from "@/hooks/useMissionHud";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { useAsteroidsGame } from "@/hooks/useAsteroidsGame";
 import { useMultiplayerGame } from "@/hooks/useMultiplayerGame";
@@ -32,7 +33,7 @@ import { useKeyboardControls } from "../../hooks/useKeyboardControls";
 import { RadialBackground } from "@/components/RadialBackground";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { hapticSelection } from "@/utils/haptics";
-import { colors, HUD_ACCENT_TOKENS } from "../../theme";
+import { colors, spacing, typography, HUD_ACCENT_TOKENS, HUD_SURFACE_TOKENS } from "../../theme";
 import { ArcadeProvider } from "@/context/ArcadeProvider";
 import { GameThemeProvider } from "@/context/GameThemeProvider";
 import { useArcadeTransition } from "@/hooks/useArcadeTransition";
@@ -325,6 +326,73 @@ function AsteroidsGameContent({
   const kernel = game.kernel;
   const eventBus = game.getEventBus();
   const { canvasBlur, pauseOverlayOpacity } = useArcadeTransition(kernel, eventBus);
+  const missionModel = useMissionHud({ world: game.getWorld() });
+  const missionSignature = missionModel?.statusText ?? null;
+  const [dismissedMissionKey, setDismissedMissionKey] = useState<string | null>(null);
+  const prevMissionSignatureRef = useRef<string | null>(null);
+
+  const [sectorBanner, setSectorBanner] = useState<string | null>(null);
+  const prevLevelRef = useRef<number>(gameState?.level ?? 1);
+
+  const [recordBanner, setRecordBanner] = useState<string | null>(null);
+  const recordStageRef = useRef<"none" | "approaching" | "beaten">("none");
+
+  useEffect(() => {
+    if (missionSignature && missionSignature !== prevMissionSignatureRef.current) {
+      setDismissedMissionKey(null);
+    }
+    prevMissionSignatureRef.current = missionSignature;
+  }, [missionSignature]);
+
+  const handleMissionDismiss = useCallback(() => {
+    if (missionSignature) {
+      setDismissedMissionKey(missionSignature);
+    }
+  }, [missionSignature]);
+
+  useEffect(() => {
+    const level = gameState?.level ?? 1;
+    if (level > prevLevelRef.current) {
+      setSectorBanner(`SECTOR ${formatLevel(level)}`);
+      const timer = setTimeout(() => setSectorBanner(null), 2500);
+      prevLevelRef.current = level;
+      return () => clearTimeout(timer);
+    }
+    prevLevelRef.current = level;
+    return undefined;
+  }, [gameState?.level]);
+
+  useEffect(() => {
+    const currentScore = gameState?.score ?? 0;
+    if (highScore <= 0) return undefined;
+
+    if (currentScore > highScore && recordStageRef.current !== "beaten") {
+      recordStageRef.current = "beaten";
+      setRecordBanner("¡NUEVO RÉCORD!");
+      const timer = setTimeout(() => setRecordBanner(null), 2500);
+      return () => clearTimeout(timer);
+    }
+
+    if (
+      currentScore >= highScore * 0.85 &&
+      currentScore <= highScore &&
+      recordStageRef.current === "none"
+    ) {
+      recordStageRef.current = "approaching";
+      setRecordBanner("CERCA DEL RÉCORD");
+      const timer = setTimeout(() => setRecordBanner(null), 2500);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [gameState?.score, highScore]);
+
+  const showMissionNotification =
+    Boolean(missionModel && missionSignature) && dismissedMissionKey !== missionSignature;
+  const hasActiveAlerts =
+    showMissionNotification ||
+    Boolean(recordBanner) ||
+    (gameState?.multiplier ?? 1) > 1 ||
+    Boolean(sectorBanner);
 
   return (
     <ArcadeProvider kernel={kernel} eventBus={eventBus}>
@@ -333,46 +401,53 @@ function AsteroidsGameContent({
           style={sharedScreenStyles.container}
           backgroundSlot={<RadialBackground />}
           topLeftSlot={
-            <>
-              <TouchableOpacity
-                dataSet={{ hudItem: "back-button" }}
-                style={sharedScreenStyles.backButton}
-                onPress={() => {
-                  hapticSelection();
-                  if (router.canGoBack()) {
-                    router.back();
-                  } else {
-                    router.replace("/");
-                  }
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={t.common.back}
-                accessibilityHint="Regresa a la pantalla principal"
-              >
-                <Text style={sharedScreenStyles.backButtonText}>← {t.common.menu}</Text>
-              </TouchableOpacity>
-              <GameHudTop
-                lives={gameState?.lives ?? 0}
-                score={gameState?.score ?? 0}
-                level={gameState?.level ?? 1}
-                highScore={highScore ?? 0}
-                isGameOver={gameState?.isGameOver ?? false}
-                isPaused={isPaused}
-                onPause={togglePause}
-                theme={{
-                  title: "ODISEA-7",
-                  subTitle: "PILOT LINK // ACTIVE",
-                  sectorLabel: "KEPLER-791",
-                  scoreLabel: "SCORE_MATCH",
-                }}
-              />
-            </>
+            <GameHudLives
+              lives={gameState?.lives ?? 0}
+              isGameOver={gameState?.isGameOver ?? false}
+              isPaused={isPaused}
+              onPause={togglePause}
+            />
           }
           centerHudSlot={
-            <HudCombo
-              multiplier={gameState?.multiplier || 1}
-              tiers={[2, 4, 8, 16, 32]}
+            <GameHudScore score={gameState?.score ?? 0} />
+          }
+          topRightSlot={
+            <BackButton
+              label={t.common.menu}
+              accessibilityLabel={t.common.back}
+              accessibilityHint="Regresa a la pantalla principal"
             />
+          }
+          missionSlot={
+            hasActiveAlerts ? (
+              <>
+                {showMissionNotification && missionModel && missionSignature && (
+                  <HudNotification
+                    key={missionSignature}
+                    model={missionModel}
+                    variant="mission"
+                    duration={3000}
+                    onDismiss={handleMissionDismiss}
+                  />
+                )}
+                {recordBanner && (
+                  <View testID="hud-record-alert" style={[styles.railBanner, styles.railBannerGold]}>
+                    <Text style={[styles.railBannerText, styles.railBannerGoldText]}>{recordBanner}</Text>
+                  </View>
+                )}
+                {(gameState?.multiplier ?? 1) > 1 && (
+                  <HudCombo
+                    multiplier={gameState?.multiplier || 1}
+                    tiers={[2, 4, 8, 16, 32]}
+                  />
+                )}
+                {sectorBanner && (
+                  <View testID="hud-sector-alert" style={[styles.railBanner, styles.railBannerCyan]}>
+                    <Text style={[styles.railBannerText, styles.railBannerCyanText]}>{sectorBanner}</Text>
+                  </View>
+                )}
+              </>
+            ) : undefined
           }
           canvasSlot={
             <CanvasRenderer
@@ -744,5 +819,30 @@ const styles = StyleSheet.create({
   },
   spacerHorizontal20: {
     width: 20,
+  },
+  railBanner: {
+    backgroundColor: HUD_SURFACE_TOKENS.notificationBackground,
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  railBannerGold: {
+    borderColor: colors.gold,
+  },
+  railBannerCyan: {
+    borderColor: colors.cyan,
+  },
+  railBannerText: {
+    fontFamily: typography.game,
+    fontSize: typography.sizes.xs,
+    fontWeight: "700",
+    letterSpacing: 1,
+  },
+  railBannerGoldText: {
+    color: colors.gold,
+  },
+  railBannerCyanText: {
+    color: colors.cyan,
   },
 });

@@ -1,7 +1,7 @@
 import React from "react";
 import { TouchableOpacity, Text, StyleSheet, StyleProp, ViewStyle } from "react-native";
 import { router } from "expo-router";
-import { colors, typography, spacing, radius, COLORS } from "@/theme";
+import { colors, typography, radius, COLORS, HUD_ACCENT_TOKENS, DEFAULT_HUD_TOKENS } from "@/theme";
 import { hapticSelection } from "@/utils/haptics";
 import { useTranslation } from "@/hooks/useTranslation";
 import { usePressedButton } from "@/hooks/usePressedButton";
@@ -52,35 +52,29 @@ export const BackButton: React.FC<BackButtonProps> = ({
       accessibilityLabel={defaultLabel}
       accessibilityHint={defaultHint}
     >
-      <Text style={styles.backButtonText}>← {displayLabel}</Text>
+      <Text style={styles.backButtonText}>←</Text>
     </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   backButton: {
-    position: "absolute",
-    top: 50,
-    left: 20,
-    zIndex: 100,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
+    width: DEFAULT_HUD_TOKENS.interaction.minimumHitTarget,
+    height: DEFAULT_HUD_TOKENS.interaction.minimumHitTarget,
     borderRadius: radius.round,
     borderWidth: 1.5,
     borderColor: colors.cyan,
-    backgroundColor: "rgba(0, 240, 255, 0.15)",
-    minHeight: 44,
-    minWidth: 88,
+    backgroundColor: HUD_ACCENT_TOKENS.cyanSurface15,
     justifyContent: "center",
     alignItems: "center",
-    flexDirection: "row",
     userSelect: "none",
   },
   backButtonText: {
     color: colors.cyan,
-    fontSize: typography.sizes.sm,
+    fontSize: typography.sizes.lg,
     fontFamily: typography.game,
     fontWeight: typography.weights.bold,
+    lineHeight: typography.sizes.xl,
     userSelect: "none",
   },
 });

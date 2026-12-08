@@ -1,15 +1,13 @@
 import {
   ProjectilePool,
-  ProjectileParams,
-  TransformComponent,
-  VelocityComponent,
-  RenderComponent,
-  ColliderComponent,
-  ReclaimableComponent,
-  CollisionEventsComponent,
-  ShapeType,
-  CircleShape
+  ProjectileParams
 } from "@tiny-aster/core";
+import {
+  createBasePooledComponents,
+  unfreezePoolData,
+  resetBasePooledComponents,
+  initBasePooledComponents
+} from "../pooling/PoolComponentHelpers";
 
 export interface SharedParticlePoolConfig {
   poolId?: string;
@@ -30,106 +28,21 @@ export class SharedParticlePool extends ProjectilePool<any, ProjectileParams> {
     const isTrigger = config.isTrigger ?? true;
 
     super({
-      factory: () => ({
-        position: {
-          type: "Transform",
-          x: 0,
-          y: 0,
-          rotation: 0,
-          scaleX: 1,
-          scaleY: 1,
-          worldX: 0,
-          worldY: 0,
-          worldRotation: 0,
-          worldScaleX: 1,
-          worldScaleY: 1,
-          dirty: false
-        } as TransformComponent,
-        velocity: {
-          type: "Velocity",
-          vx: 0,
-          vy: 0,
-          angularVelocity: 0
-        } as VelocityComponent,
-        render: {
-          type: "Render",
+      factory: () =>
+        createBasePooledComponents({
           shape,
-          size: 0,
-          color: "",
-          rotation: 0,
-          visible: true,
-          opacity: 1,
           order,
-          hitFlashFrames: 0,
-          angularVelocity: 0
-        } as RenderComponent,
-        collider: {
-          type: "Collider",
-          shape: { type: ShapeType.Circle, radius: 0 } as CircleShape,
-          layer: 0,
-          mask: 0,
-          offsetX: 0,
-          offsetY: 0,
           isTrigger,
-          enabled: false
-        } as ColliderComponent,
-        ttl: {
-          type: "TTL",
-          remaining: 0,
-          timeLeft: 0
-        },
-        reclaimable: {
-          type: "Reclaimable",
           poolId,
-          poolName: poolId
-        } as ReclaimableComponent,
-        collisionEvents: {
-          type: "CollisionEvents",
-          collisions: [],
-          activeTriggers: [],
-          triggersEntered: [],
-          triggersExited: []
-        } as CollisionEventsComponent
-      }),
+          colliderEnabled: false
+        }),
       reset: (data) => {
-        if (Object.isFrozen(data.position)) data.position = { ...data.position };
-        if (Object.isFrozen(data.velocity)) data.velocity = { ...data.velocity };
-        if (Object.isFrozen(data.render)) data.render = { ...data.render };
-        if (Object.isFrozen(data.ttl)) data.ttl = { ...data.ttl };
-
-        data.position.x = 0;
-        data.position.y = 0;
-        data.position.worldX = 0;
-        data.position.worldY = 0;
-        data.position.dirty = true;
-
-        data.velocity.vx = 0;
-        data.velocity.vy = 0;
-
-        data.ttl.remaining = 0;
-        data.ttl.timeLeft = 0;
+        unfreezePoolData(data, ["position", "velocity", "render", "ttl"]);
+        resetBasePooledComponents(data);
       },
       initializer: (data, p) => {
-        if (Object.isFrozen(data.position)) data.position = { ...data.position };
-        if (Object.isFrozen(data.velocity)) data.velocity = { ...data.velocity };
-        if (Object.isFrozen(data.render)) data.render = { ...data.render };
-        if (Object.isFrozen(data.collider)) data.collider = { ...data.collider };
-        if (Object.isFrozen(data.ttl)) data.ttl = { ...data.ttl };
-
-        data.position.x = p.x;
-        data.position.y = p.y;
-        data.position.worldX = p.x;
-        data.position.worldY = p.y;
-        data.position.dirty = true;
-
-        data.velocity.vx = p.dx;
-        data.velocity.vy = p.dy;
-
-        data.render.size = p.size;
-        data.render.color = p.color;
-
-        data.ttl.remaining = p.ttl;
-        data.ttl.timeLeft = p.ttl;
+        unfreezePoolData(data, ["position", "velocity", "render", "collider", "ttl"]);
+        initBasePooledComponents(data, p);
       }
     });
   }

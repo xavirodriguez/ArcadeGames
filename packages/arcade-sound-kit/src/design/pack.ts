@@ -1,4 +1,4 @@
-import { defineSound } from './recipe';
+import { definePackSound as d } from './recipe';
 import {
   tone,
   noiseBurst,
@@ -11,21 +11,6 @@ import {
   sequence,
 } from '../effects/primitives';
 import { SoundRecipe } from '../core/types';
-
-const d = (
-  name: string,
-  category: SoundRecipe['category'],
-  duration: number,
-  layers: SoundRecipe['layers'],
-  extra: Partial<SoundRecipe> = {}
-): SoundRecipe =>
-  defineSound(name, {
-    category,
-    duration,
-    layers,
-    variation: { pitch: 0.025, levelDb: 0.7, duration: 0.06 },
-    ...extra,
-  });
 
 /**
  * Full arcade pack – one-shots + loop-oriented recipes.

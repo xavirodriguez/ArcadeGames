@@ -1,10 +1,15 @@
 import {
   World,
   Entity,
-  ProjectilePool
+  ProjectilePool,
+  CoreComponentRegistry
 } from "@tiny-aster/core";
 import { createProjectilePoolConfig } from "@tiny-aster/gameplay-kit";
 import type { HitRunBulletParams, ExplosivePayloadComponent } from "./HitRunWeaponTypes";
+import {
+  applyCommonHitRunBulletParams,
+  attachBulletBeltElevation
+} from "./HitRunBulletPoolShared";
 
 /** Layers de colisión sugeridos (ajustar a tu máscara de Hit&Run). */
 export const HIT_RUN_BULLET_LAYER = 1 << 3;
@@ -21,29 +26,7 @@ const poolHooks = createProjectilePoolConfig<HitRunBulletParams>({
   order: 5,
   bulletType: "PlayerBullet",
   extraComponents: (data, params) => {
-    // Damage data-driven por disparo
-    const damageComp = data.damage as { amount: number; category?: string; consumption?: any; friendlyFire?: boolean; sourceEntity?: number } | undefined;
-    if (damageComp) {
-      damageComp.amount = params.damageAmount;
-      damageComp.category = params.damageCategory;
-      damageComp.consumption = params.consumption;
-      damageComp.friendlyFire = false;
-      if (params.sourceEntity !== undefined) {
-        damageComp.sourceEntity = params.sourceEntity;
-      }
-    }
-
-    // Render shape override
-    const renderComp = data.render as { shape?: string } | undefined;
-    if (params.shape && renderComp) {
-      renderComp.shape = params.shape;
-    }
-
-    const posComp = data.position as { rotation?: number; worldRotation?: number } | undefined;
-    if (params.rotation !== undefined && posComp) {
-      posComp.rotation = params.rotation;
-      posComp.worldRotation = params.rotation;
-    }
+    applyCommonHitRunBulletParams(data, params);
 
     // Carga explosiva (cohete)
     if (params.explosive) {
@@ -72,23 +55,9 @@ export class HitRunBulletPool extends ProjectilePool<any, HitRunBulletParams> {
   /**
    * Adquiere un proyectil con parámetros de arma completos.
    */
-  public acquireBullet(world: World, params: HitRunBulletParams): Entity {
+  public acquireBullet(world: World<CoreComponentRegistry>, params: HitRunBulletParams): Entity {
     const entity = this.acquire(world, params);
-
-    const z = params.z ?? 16;
-    const elev = {
-      type: "BeltElevation",
-      z,
-      vz: 0,
-      grounded: true
-    };
-
-    if (world.isUpdating) {
-      world.commands.addComponent(entity, elev as any);
-    } else {
-      world.addComponent(entity, elev as any);
-    }
-
+    attachBulletBeltElevation(world, entity, params.z);
     return entity;
   }
 }

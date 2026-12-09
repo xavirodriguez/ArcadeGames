@@ -1,4 +1,5 @@
 import React from "react";
+import * as ReactNative from "react-native";
 import { Text } from "react-native";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -54,34 +55,39 @@ describe("GameLayoutShell controlsReservedHeight", () => {
   });
 
   it("propagates controlsReservedHeight to fieldRect and the controls layer", () => {
-    const Probe: React.FC = () => {
-      const fieldRect = useFieldRect();
-      return React.createElement(Text, null, `FIELD:${fieldRect.y}:${fieldRect.height}`);
-    };
+    const dimSpy = jest.spyOn(ReactNative, "useWindowDimensions").mockReturnValue({
+      width: 390,
+      height: 844,
+      scale: 1,
+      fontScale: 1,
+    });
 
-    const defaultHtml = renderToStaticMarkup(
-      React.createElement(GameLayoutShell, {
-        canvasSlot: React.createElement(Probe),
-        controlsSlot: React.createElement(Text, null, "controls"),
-      })
-    );
-    const customHtml = renderToStaticMarkup(
-      React.createElement(GameLayoutShell, {
-        controlsReservedHeight: FROGGER_CONTROLS_RESERVED_HEIGHT,
-        canvasSlot: React.createElement(Probe),
-        controlsSlot: React.createElement(Text, null, "controls"),
-      })
-    );
+    try {
+      const Probe: React.FC = () => {
+        const fieldRect = useFieldRect();
+        return React.createElement(Text, null, `FIELD:${fieldRect.y}:${fieldRect.height}`);
+      };
 
-    const defaultMatch = defaultHtml.match(/FIELD:(\d+):(\d+)/);
-    const customMatch = customHtml.match(/FIELD:(\d+):(\d+)/);
-    expect(defaultMatch).not.toBeNull();
-    expect(customMatch).not.toBeNull();
+      const defaultHtml = renderToStaticMarkup(
+        React.createElement(GameLayoutShell, {
+          canvasSlot: React.createElement(Probe),
+          controlsSlot: React.createElement(Text, null, "controls"),
+        })
+      );
+      const customHtml = renderToStaticMarkup(
+        React.createElement(GameLayoutShell, {
+          controlsReservedHeight: FROGGER_CONTROLS_RESERVED_HEIGHT,
+          canvasSlot: React.createElement(Probe),
+          controlsSlot: React.createElement(Text, null, "controls"),
+        })
+      );
 
-    const defaultHeight = Number(defaultMatch![2]);
-    const customHeight = Number(customMatch![2]);
-    expect(defaultHeight - customHeight).toBe(FROGGER_CONTROLS_RESERVED_HEIGHT - 130);
-    expect(defaultHtml).toContain('data-testid="shell-controls-layer" data-layer-height="130"');
-    expect(customHtml).toContain('data-testid="shell-controls-layer" data-layer-height="212"');
+      expect(defaultHtml).toContain("FIELD:44:670");
+      expect(customHtml).toContain("FIELD:44:588");
+      expect(defaultHtml).toContain('data-testid="shell-controls-layer" data-layer-height="130"');
+      expect(customHtml).toContain('data-testid="shell-controls-layer" data-layer-height="212"');
+    } finally {
+      dimSpy.mockRestore();
+    }
   });
 });

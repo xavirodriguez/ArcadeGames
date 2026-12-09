@@ -7,6 +7,7 @@ import {
   JumpPhysicsSchema
 } from "@tiny-aster/gameplay-kit";
 import stompTuningData from "../../../../assets/data/platformer-stomp.json";
+import onboardingTuningData from "../../../../assets/data/platformer-onboarding.json";
 
 export const PlatformerConfigSchema = BaseConfigSchema.extend({
   ...ScreenDimensionsSchema.shape,
@@ -23,7 +24,17 @@ export const PlatformerConfigSchema = BaseConfigSchema.extend({
   STOMP_CONTACT_GRACE: z.number().min(0).max(1).default(stompTuningData.STOMP_CONTACT_GRACE),
   STOMP_SCORE_VALUE: z.number().int().min(1).max(1000).default(stompTuningData.STOMP_SCORE_VALUE),
   STOMP_COMBO_CAP: z.number().min(1).max(5).default(stompTuningData.STOMP_COMBO_CAP),
-  CHARGER_STUN_DURATION: z.number().min(0.1).max(5).default(stompTuningData.CHARGER_STUN_DURATION)
+  CHARGER_STUN_DURATION: z.number().min(0.1).max(5).default(stompTuningData.CHARGER_STUN_DURATION),
+  ONBOARDING_ENABLED: z.boolean().default(onboardingTuningData.ONBOARDING_ENABLED),
+  ONBOARDING_HINT_DELAY: z.number().min(1).max(10).default(onboardingTuningData.ONBOARDING_HINT_DELAY),
+  ONBOARDING_HINT_COOLDOWN: z.number().min(1).max(15).default(onboardingTuningData.ONBOARDING_HINT_COOLDOWN),
+  ONBOARDING_HINT_MAX_SHOWS: z.number().int().min(1).max(10).default(onboardingTuningData.ONBOARDING_HINT_MAX_SHOWS),
+  ONBOARDING_SEGMENT_ATTEMPTS_BEFORE_HINT: z.number().int().min(1).max(5).default(onboardingTuningData.ONBOARDING_SEGMENT_ATTEMPTS_BEFORE_HINT),
+  ONBOARDING_LIVES_INFINITE: z.boolean().default(onboardingTuningData.ONBOARDING_LIVES_INFINITE),
+  ONBOARDING_SKIP_ALLOWED: z.boolean().default(onboardingTuningData.ONBOARDING_SKIP_ALLOWED),
+  ONBOARDING_CELEBRATION_DURATION: z.number().min(0.5).max(3).default(onboardingTuningData.ONBOARDING_CELEBRATION_DURATION),
+  STUCK_THRESHOLD_PX: z.number().int().min(1).max(20).default(onboardingTuningData.STUCK_THRESHOLD_PX),
+  ONBOARDING_SEGMENT_COUNT: z.number().int().min(5).max(15).default(onboardingTuningData.ONBOARDING_SEGMENT_COUNT)
 });
 
 export type PlatformerConfig = z.infer<typeof PlatformerConfigSchema>;

@@ -14,6 +14,17 @@ export class PlatformerInputSystem extends System<CoreComponentRegistry> {
     const touchState = world.getResource<TouchInputState>("TouchInputState");
     // Consume discrete touch taps once per frame, not once per player entity.
     const hasTouchTap = len > 0 && touchState ? touchState.consumeTaps().length > 0 : false;
+    const isOnboardingMode = world.getResource("OnboardingMode") === true;
+    const allowedInputs = isOnboardingMode
+      ? world.getResource<readonly string[]>("OnboardingAllowedInputs")
+      : undefined;
+
+    const allowLeft = !allowedInputs || allowedInputs.includes("moveLeft");
+    const allowRight = !allowedInputs || allowedInputs.includes("moveRight");
+    const allowJump = !allowedInputs || allowedInputs.includes("jump");
+    const allowDash = !allowedInputs || allowedInputs.includes("dash");
+    const allowSlide = !allowedInputs || allowedInputs.includes("slide");
+    const allowBrake = !allowedInputs || allowedInputs.includes("brake");
 
     for (let i = 0; i < len; i++) {
       const entity = entities[i];
@@ -23,6 +34,7 @@ export class PlatformerInputSystem extends System<CoreComponentRegistry> {
         jumpPressed?: boolean;
         jumpReleased?: boolean;
         previousJumpHeld?: boolean;
+        dash?: boolean;
         slideHeld?: boolean;
         slideActionHeld?: boolean;
         slideTouchHeld?: boolean;
@@ -47,7 +59,36 @@ export class PlatformerInputSystem extends System<CoreComponentRegistry> {
             else if (touchState.paddle.x > transform.x + 5) input.moveDir = 1;
           }
         }
+      }
 
+      if (allowedInputs) {
+        if (!allowLeft && (input.moveDir ?? 0) < 0) {
+          input.moveDir = 0;
+        }
+        if (!allowRight && (input.moveDir ?? 0) > 0) {
+          input.moveDir = 0;
+        }
+        if (!allowDash) {
+          input.dash = false;
+        }
+        if (!allowSlide) {
+          input.slideHeld = false;
+          input.slideActionHeld = false;
+          input.slideTouchHeld = false;
+        }
+        if (!allowBrake) {
+          input.brake = false;
+          input.brakeActionHeld = false;
+          input.brakeTouchHeld = false;
+        }
+      }
+
+      if (!allowJump) {
+        input.jumpHeld = false;
+        input.jumpPressed = false;
+        input.jumpReleased = false;
+        input.previousJumpHeld = false;
+        continue;
       }
 
       const previousJumpHeld = input.previousJumpHeld ?? false;

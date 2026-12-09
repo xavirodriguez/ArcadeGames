@@ -33,6 +33,7 @@ function PlatformerContent() {
   const [playerName, setPlayerName] = useState("");
   const [initialSeed, setInitialSeed] = useState<number | undefined>();
   const [levelSet, setLevelSet] = useState<PlatformerLevelSet>("campaign");
+  const [confirmingSkip, setConfirmingSkip] = useState(false);
 
   useEffect(() => {
     PlayerProfileService.getProfile().then((p) => {
@@ -46,7 +47,7 @@ function PlatformerContent() {
   };
   const isTouchDevice = useTouchDevice();
 
-  const { game, gameState, isReady, togglePause, highScore, restartWithSeed } =
+  const { game, gameState, isReady, togglePause, highScore, restartWithSeed, skipOnboarding } =
     usePlatformerGame(started, initialSeed, levelSet);
 
   const touchStateRef = useRef<TouchInputState | null>(null);
@@ -159,6 +160,7 @@ function PlatformerContent() {
           {(
             [
               { id: "campaign", title: "CAMPAÑA (1–4)", desc: "4 niveles en secuencia" },
+              { id: "onboarding", title: "TUTORIAL", desc: "10 retos paso a paso" },
               { id: "classic", title: "N1: CLÁSICO", desc: "Nivel 1 original" },
               { id: "level-02", title: "N2: CRYSTAL", desc: "Crystal Rush" },
               { id: "level-03", title: "N3: RUINAS", desc: "Guardian's Ruins" },
@@ -215,24 +217,121 @@ function PlatformerContent() {
         backgroundSlot={<RadialBackground />}
         topLeftSlot={<BackButton label={t.common.menu} />}
         centerHudSlot={
-          <View style={styles.hudContainer}>
-            <View style={styles.hudItem}>
-              <Text style={styles.hudLabel}>NIVEL</Text>
-              <Text style={styles.hudValue}>{`${gameState.level}/${gameState.totalLevels}`}</Text>
+          gameState.onboarding?.active ? (
+            <View style={styles.onboardingHudWrapper} pointerEvents="box-none">
+              <View style={styles.hudContainer}>
+                <View style={styles.onboardingProgressSection}>
+                  <Text style={styles.hudLabel}>
+                    {`TUTORIAL · SEGMENTO ${gameState.onboarding.segmentIndex + 1} DE ${gameState.onboarding.totalSegments}`}
+                  </Text>
+                  <Text style={styles.hudValue}>{gameState.onboarding.mechanicLabel}</Text>
+                  <View style={styles.onboardingProgressTrack}>
+                    <View
+                      style={[
+                        styles.onboardingProgressFill,
+                        {
+                          width: `${Math.round(
+                            ((gameState.onboarding.segmentIndex + gameState.onboarding.progress) /
+                              Math.max(1, gameState.onboarding.totalSegments)) *
+                              100
+                          )}%`
+                        }
+                      ]}
+                    />
+                  </View>
+                </View>
+
+                {gameState.onboarding.skipAllowed ? (
+                  confirmingSkip ? (
+                    <View style={styles.skipConfirmBox}>
+                      <Text style={styles.skipConfirmText}>¿Seguro? Saltarás el tutorial</Text>
+                      <View style={styles.skipConfirmActions}>
+                        <TouchableOpacity
+                          style={styles.skipConfirmBtn}
+                          onPress={() => {
+                            hapticSelection();
+                            setConfirmingSkip(false);
+                            skipOnboarding();
+                          }}
+                          accessibilityRole="button"
+                          accessibilityLabel="Confirmar saltar tutorial"
+                        >
+                          <Text style={styles.skipConfirmBtnText}>SÍ</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={styles.skipCancelBtn}
+                          onPress={() => {
+                            hapticSelection();
+                            setConfirmingSkip(false);
+                          }}
+                          accessibilityRole="button"
+                          accessibilityLabel="Cancelar saltar tutorial"
+                        >
+                          <Text style={styles.skipCancelBtnText}>NO</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  ) : (
+                    <TouchableOpacity
+                      style={styles.skipButton}
+                      onPress={() => {
+                        hapticSelection();
+                        setConfirmingSkip(true);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel="Saltar tutorial"
+                    >
+                      <Text style={styles.skipButtonText}>SALTAR TUTORIAL</Text>
+                    </TouchableOpacity>
+                  )
+                ) : null}
+              </View>
+
+              {gameState.onboarding.activeHint ? (
+                <View style={styles.hintBanner} pointerEvents="none">
+                  <Text style={styles.hintBadge}>{gameState.onboarding.activeHint.type.toUpperCase()}</Text>
+                  <Text style={styles.hintText}>
+                    {isTouchDevice
+                      ? gameState.onboarding.activeHint.touchText
+                      : gameState.onboarding.activeHint.keyboardText}
+                  </Text>
+                </View>
+              ) : null}
+
+              <View style={styles.controlsReminder} pointerEvents="none">
+                <Text style={styles.controlsReminderText}>
+                  {gameState.onboarding.allowedInputs
+                    .map((inputKey) => {
+                      if (inputKey === "moveLeft") return isTouchDevice ? "◀ Mover" : "←/A Mover";
+                      if (inputKey === "moveRight") return isTouchDevice ? "▶" : "→/D";
+                      if (inputKey === "jump") return isTouchDevice ? "JUMP Saltar" : "Espacio/W Saltar";
+                      if (inputKey === "dash") return isTouchDevice ? "DASH Impulso" : "Shift/K Dash";
+                      return inputKey;
+                    })
+                    .join("  |  ")}
+                </Text>
+              </View>
             </View>
-            <View style={styles.hudItem}>
-              <Text style={styles.hudLabel}>{t.platformer?.score || "PUNTAJE"}</Text>
-              <Text style={styles.hudValue}>{gameState.score}</Text>
+          ) : (
+            <View style={styles.hudContainer}>
+              <View style={styles.hudItem}>
+                <Text style={styles.hudLabel}>NIVEL</Text>
+                <Text style={styles.hudValue}>{`${gameState.level}/${gameState.totalLevels}`}</Text>
+              </View>
+              <View style={styles.hudItem}>
+                <Text style={styles.hudLabel}>{t.platformer?.score || "PUNTAJE"}</Text>
+                <Text style={styles.hudValue}>{gameState.score}</Text>
+              </View>
+              <View style={styles.hudItem}>
+                <Text style={styles.hudLabel}>{t.platformer?.lives || "VIDAS"}</Text>
+                <Text style={styles.hudValue}>{"❤️ ".repeat(Math.max(0, gameState.lives))}</Text>
+              </View>
+              <View style={styles.hudItem}>
+                <Text style={styles.hudLabel}>{t.platformer?.attempts || "INTENTOS"}</Text>
+                <Text style={styles.hudValue}>{gameState.attempts}</Text>
+              </View>
             </View>
-            <View style={styles.hudItem}>
-              <Text style={styles.hudLabel}>{t.platformer?.lives || "VIDAS"}</Text>
-              <Text style={styles.hudValue}>{"❤️ ".repeat(Math.max(0, gameState.lives))}</Text>
-            </View>
-            <View style={styles.hudItem}>
-              <Text style={styles.hudLabel}>{t.platformer?.attempts || "INTENTOS"}</Text>
-              <Text style={styles.hudValue}>{gameState.attempts}</Text>
-            </View>
-          </View>
+          )
         }
         canvasSlot={
           <CanvasRenderer
@@ -480,5 +579,119 @@ const styles = StyleSheet.create({
     fontWeight: typography.weights.bold,
     fontFamily: typography.game,
     userSelect: "none",
+  },
+  onboardingHudWrapper: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 12,
+  },
+  onboardingProgressSection: {
+    flex: 1,
+    marginRight: spacing.md,
+  },
+  onboardingProgressTrack: {
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.borderDark,
+    marginTop: spacing.xs,
+    overflow: "hidden",
+  },
+  onboardingProgressFill: {
+    height: "100%",
+    backgroundColor: colors.green,
+    borderRadius: 3,
+  },
+  skipButton: {
+    alignSelf: "center",
+    borderWidth: 1,
+    borderColor: colors.gold,
+    borderRadius: 6,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  skipButtonText: {
+    color: colors.gold,
+    fontFamily: typography.game,
+    fontSize: 10,
+    fontWeight: typography.weights.bold,
+  },
+  skipConfirmBox: {
+    alignItems: "flex-end",
+    justifyContent: "center",
+  },
+  skipConfirmText: {
+    color: colors.white,
+    fontSize: 10,
+    fontFamily: typography.game,
+    marginBottom: spacing.xs,
+  },
+  skipConfirmActions: {
+    flexDirection: "row",
+    gap: spacing.xs,
+  },
+  skipConfirmBtn: {
+    borderWidth: 1,
+    borderColor: colors.danger,
+    borderRadius: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+  },
+  skipConfirmBtnText: {
+    color: colors.danger,
+    fontFamily: typography.game,
+    fontSize: 10,
+    fontWeight: typography.weights.bold,
+  },
+  skipCancelBtn: {
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    borderRadius: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+  },
+  skipCancelBtnText: {
+    color: colors.textMuted,
+    fontFamily: typography.game,
+    fontSize: 10,
+  },
+  hintBanner: {
+    position: "absolute",
+    top: 132,
+    alignSelf: "center",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.cyan,
+    borderRadius: 8,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  hintBadge: {
+    color: colors.gold,
+    fontFamily: typography.game,
+    fontSize: 10,
+    fontWeight: typography.weights.bold,
+  },
+  hintText: {
+    color: colors.white,
+    fontFamily: typography.game,
+    fontSize: typography.sizes.sm,
+  },
+  controlsReminder: {
+    position: "absolute",
+    bottom: 20,
+    left: 20,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.borderDark,
+    borderRadius: 6,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  controlsReminderText: {
+    color: colors.textMuted,
+    fontFamily: typography.game,
+    fontSize: 11,
   }
 });

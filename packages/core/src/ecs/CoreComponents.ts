@@ -1737,6 +1737,8 @@ export interface CoreComponentRegistry extends ComponentRegistry {
   StompState: StompStateComponent;
   /** Enemy stomp behavior configuration component. */
   Stompable: StompableComponent;
+  /** Serializable onboarding progression and hint tracking component. */
+  OnboardingState: OnboardingStateComponent;
   /** Patrol component. */
   Patrol: PatrolComponent;
   /** Ground detector component. */
@@ -1965,6 +1967,35 @@ export interface StompableComponent extends Component {
   attackBehavior: StompBehavior;
   /** Stun duration in seconds when resolved behavior is `"stun"`. */
   stunDuration: number;
+}
+
+/**
+ * Serializable onboarding segment progress and contextual hint state.
+ * @public
+ */
+export interface OnboardingStateComponent extends Component {
+  /** Component discriminator type. */
+  type: "OnboardingState";
+  /** Identifier of the active onboarding segment. */
+  currentSegment: string;
+  /** Zero-based index of the active onboarding segment. */
+  currentSegmentIndex: number;
+  /** Ordered list of mechanics learned so far. */
+  mechanicsLearned: string[];
+  /** Number of times each hint ID has been displayed. */
+  hintsShown: Record<string, number>;
+  /** Simulation timestamp (seconds) when each hint ID was last displayed. */
+  hintLastShownTime: Record<string, number>;
+  /** Accumulated seconds without meaningful horizontal progress. */
+  stuckTimer: number;
+  /** Last X coordinate where meaningful horizontal progress was recorded. */
+  lastProgressX: number;
+  /** Simulation timestamp (seconds) when the player entered the current segment. */
+  segmentStartTime: number;
+  /** Failed attempts (deaths/respawns) in the current segment. */
+  segmentAttempts: number;
+  /** Whether onboarding has been completed or skipped. */
+  onboardingComplete: boolean;
 }
 
 /**

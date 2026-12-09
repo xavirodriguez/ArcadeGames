@@ -37,6 +37,13 @@ import { PlatformerStompSystem } from "./systems/PlatformerStompSystem";
 import { PlatformerDamageSystem } from "./systems/PlatformerDamageSystem";
 import { PlatformerDashSystem } from "./systems/PlatformerDashSystem";
 import { PlatformerWallJumpSystem } from "./systems/PlatformerWallJumpSystem";
+import {
+  OnboardingSegmentSystem,
+  OnboardingSegmentBounds,
+  SEGMENT_INPUT_GATES,
+  buildOnboardingSegmentBounds
+} from "./systems/OnboardingSegmentSystem";
+import { OnboardingHintSystem, OnboardingActiveHint } from "./systems/OnboardingHintSystem";
 import { PowerUpSystem, PowerUpRegistry, PowerUpComponent, ArcadeEntityBuilder, registerPlatformerEnemyBlueprints, registerPlatformerEnvironmentBlueprints, mutatePlatformerInputState, registerCommonPlatformerSystems } from "@tiny-aster/gameplay-kit";
 import { drawPlatformerPlayer, drawPlatformerGoal, drawPlatformerTilemap } from "./rendering/PlatformerCanvasVisuals";
 import { drawMemoryFragment, drawCheckpointNode, drawSentinel, drawHopper, drawCharger } from "../shared/rendering/PlatformerSharedVisuals";
@@ -70,6 +77,18 @@ export interface PlatformerInput {
   [key: string]: unknown;
 }
 
+export interface PlatformerOnboardingHudState {
+  active: boolean;
+  segmentIndex: number;
+  totalSegments: number;
+  segmentId: string;
+  mechanicLabel: string;
+  progress: number;
+  allowedInputs: readonly string[];
+  activeHint: OnboardingActiveHint | null;
+  skipAllowed: boolean;
+}
+
 export interface PlatformerGameState extends Component {
   type: "PlatformerGameState";
   score: number;
@@ -79,6 +98,7 @@ export interface PlatformerGameState extends Component {
   totalLevels: number;
   isGameOver: boolean;
   isVictory: boolean;
+  onboarding?: PlatformerOnboardingHudState;
 }
 
 export interface PlatformerBlueprintMap extends Record<string, BlueprintDefinition<CoreComponentRegistry, EventRegistry, unknown>> {
@@ -113,13 +133,17 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
     });
     this.levelSequence = resolvePlatformerLevelSequence(
       config.gameOptions?.levelSet as PlatformerLevelSet | undefined,
-      config.levelData
+      config.levelData,
+      config.gameOptions?.includeOnboarding === true
     );
     this.initPlatformerConfig<PlatformerConfigType>(
       PlatformerConfigSchema,
       config.gameOptions,
       config.levelData ?? (config.gameOptions?.levelSet === "locomotion" ? locomotionCampaignData : undefined)
     );
+    if (this.config.ONBOARDING_ENABLED === false && this.levelSequence[0]?.id === "onboarding" && this.levelSequence.length > 1) {
+      this.levelSequence = this.levelSequence.slice(1);
+    }
   }
 
   protected override async onRegisterSystems(): Promise<void> {
@@ -167,7 +191,22 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
     if (eventBus) {
       const pickupJuice = new JuiceOrchestrator(this.world);
       eventBus.on("platformer:stage_cleared", () => {
-        if (!this.world.isReSimulating) {
+        const isOnboarding = this.levelSequence[this.currentLevelIndex]?.id === "onboarding";
+        if (isOnboarding) {
+          const players = this.world.query("OnboardingState");
+          for (let i = 0; i < players.length; i++) {
+            const state = this.world.getMutableComponent(players[i], "OnboardingState");
+            if (state) {
+              state.onboardingComplete = true;
+            }
+          }
+          if (!this.world.isReSimulating) {
+            this.audio.playSFX("achievement_unlock");
+          }
+          eventBus.emit("onboarding:completed", {
+            level: this.currentLevelIndex + 1
+          });
+        } else if (!this.world.isReSimulating) {
           this.audio.playSFX("score");
         }
         if (this.currentLevelIndex + 1 < this.levelSequence.length) {
@@ -409,6 +448,8 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
     this.world.addSystem(new PlatformerWallJumpSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new PlatformerStompSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new PlatformerDamageSystem(), { phase: SystemPhase.Simulation });
+    this.world.addSystem(new OnboardingSegmentSystem(), { phase: SystemPhase.Simulation });
+    this.world.addSystem(new OnboardingHintSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new TTLSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new PlatformerGoalSystem(), { phase: SystemPhase.Simulation });
 
@@ -483,19 +524,59 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
     syncLevelWorldDimensions(this.world, this.levelPlan, DEFAULT_PLATFORMER_CONFIG);
 
     const config = this.world.getResource<PlatformerConfigType>("GameConfig") || DEFAULT_PLATFORMER_CONFIG;
-    this.world.setResource("PlayerStartPoint", { x: 100, y: 350 });
+    const isOnboardingLevel = this.levelSequence[safeIndex]?.id === "onboarding";
+    const onboardingSegments = isOnboardingLevel
+      ? buildOnboardingSegmentBounds(this.levelPlan, config.TILE_SIZE)
+      : [];
+    const firstSeg = onboardingSegments[0];
+    const startPoint = firstSeg ? { x: firstSeg.spawnX, y: firstSeg.spawnY } : { x: 100, y: 350 };
+
+    this.world.setResource("PlayerStartPoint", startPoint);
     SegmentGenerator.instantiatePlan(this.world, this.levelPlan, config.TILE_SIZE, tileDefinitions);
     this.world.flush();
 
     // Spawn player
     const playerEntity = this.world.createEntity();
-    this.blueprints.get("player")?.spawn(this.world, playerEntity, { x: 100, y: 350 });
+    this.blueprints.get("player")?.spawn(this.world, playerEntity, startPoint);
     if (carriedBonusScore > 0) {
       const stompState = this.world.getMutableComponent(playerEntity, "StompState");
       if (stompState) {
         stompState.combo = 0;
         stompState.bonusScore = carriedBonusScore;
       }
+    }
+
+    if (isOnboardingLevel && firstSeg) {
+      const runState = this.world.getResource<RunState>("RunState");
+      this.world.setResource("OnboardingMode", true);
+      this.world.setResource("OnboardingInfiniteLives", config.ONBOARDING_LIVES_INFINITE);
+      this.world.setResource("OnboardingSegments", onboardingSegments);
+      this.world.setResource("OnboardingSegmentProgress", 0);
+      this.world.setResource("OnboardingActiveHint", null);
+      this.world.setResource(
+        "OnboardingAllowedInputs",
+        SEGMENT_INPUT_GATES[firstSeg.id] ?? SEGMENT_INPUT_GATES.first_steps
+      );
+      this.world.setResource("OnboardingRespawnPoint", { x: firstSeg.spawnX, y: firstSeg.spawnY });
+      this.world.addComponent(playerEntity, {
+        type: "OnboardingState",
+        currentSegment: firstSeg.id,
+        currentSegmentIndex: 0,
+        mechanicsLearned: [],
+        hintsShown: {},
+        hintLastShownTime: {},
+        stuckTimer: 0,
+        lastProgressX: startPoint.x,
+        segmentStartTime: runState?.elapsedTime ?? 0,
+        segmentAttempts: 0,
+        onboardingComplete: false
+      });
+    } else {
+      this.world.setResource("OnboardingMode", false);
+      this.world.deleteResource("OnboardingSegments");
+      this.world.deleteResource("OnboardingAllowedInputs");
+      this.world.deleteResource("OnboardingRespawnPoint");
+      this.world.setResource("OnboardingActiveHint", null);
     }
 
     // Spawn Main Follow Camera
@@ -537,6 +618,38 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
     mutatePlatformerInputState(this.getWorld(), input);
   }
 
+  /**
+   * Skips active onboarding immediately, unlocks all inputs, and loads Level 1.
+   */
+  public skipOnboarding(): void {
+    if (this.levelSequence[this.currentLevelIndex]?.id !== "onboarding") return;
+
+    const players = this.world.query("OnboardingState");
+    for (let i = 0; i < players.length; i++) {
+      const state = this.world.getMutableComponent(players[i], "OnboardingState");
+      if (state) {
+        state.onboardingComplete = true;
+      }
+    }
+
+    const eventBus = this.getEventBus();
+    if (eventBus) {
+      eventBus.emit("onboarding:skipped", {
+        fromLevel: this.currentLevelIndex + 1
+      });
+    }
+
+    const nextIndex = this.currentLevelIndex + 1;
+    if (nextIndex < this.levelSequence.length) {
+      this.pendingNextLevelIndex = null;
+      this.loadLevelAtIndex(nextIndex);
+    } else {
+      this.world.setResource("OnboardingMode", false);
+      this.world.deleteResource("OnboardingAllowedInputs");
+      this.world.setResource("OnboardingActiveHint", null);
+    }
+  }
+
   public getGameState(): PlatformerGameState {
     const runState = this.world.getResource<RunState>("RunState");
     const currentTemporalScore = runState ? runState.collectedTemporalIds.length * 10 : 0;
@@ -556,6 +669,31 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
     const lives = runState ? runState.lives : 3;
     const attempts = runState ? runState.attempt : 1;
 
+    let onboarding: PlatformerOnboardingHudState | undefined;
+    if (this.world.getResource("OnboardingMode") === true) {
+      const segments = this.world.getResource<OnboardingSegmentBounds[]>("OnboardingSegments") ?? [];
+      const onbPlayers = this.world.query("OnboardingState");
+      const onbState = onbPlayers.length > 0 ? this.world.getComponent(onbPlayers[0], "OnboardingState") : undefined;
+      if (onbState && !onbState.onboardingComplete && segments.length > 0) {
+        const seg = segments[onbState.currentSegmentIndex] ?? segments[0];
+        const allowedInputs =
+          this.world.getResource<readonly string[]>("OnboardingAllowedInputs") ??
+          SEGMENT_INPUT_GATES[seg.id] ??
+          [];
+        onboarding = {
+          active: true,
+          segmentIndex: onbState.currentSegmentIndex,
+          totalSegments: segments.length,
+          segmentId: seg.id,
+          mechanicLabel: seg.label,
+          progress: this.world.getResource<number>("OnboardingSegmentProgress") ?? 0,
+          allowedInputs,
+          activeHint: this.world.getResource<OnboardingActiveHint | null>("OnboardingActiveHint") ?? null,
+          skipAllowed: this.config.ONBOARDING_SKIP_ALLOWED
+        };
+      }
+    }
+
     return {
       type: "PlatformerGameState",
       score,
@@ -564,7 +702,8 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
       level: this.currentLevelIndex + 1,
       totalLevels: this.levelSequence.length,
       isGameOver: this.gameOver,
-      isVictory: this.victory
+      isVictory: this.victory,
+      onboarding
     };
   }
 

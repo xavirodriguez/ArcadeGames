@@ -48,8 +48,11 @@ export class DeathSystem extends System<CoreComponentRegistry> {
           type: "Dead"
         });
 
-        // Update RunState
-        if (runState) {
+        // Update RunState (skip life/death penalties during infinite-lives onboarding)
+        const isOnboardingInfiniteLives =
+          world.getResource("OnboardingMode") === true &&
+          world.getResource("OnboardingInfiniteLives") !== false;
+        if (runState && !isOnboardingInfiniteLives) {
           runState.deaths++;
           runState.lives--;
           runState.attempt++;

@@ -119,6 +119,13 @@ export class RespawnSystem extends System<CoreComponentRegistry> {
         }
       }
 
+      if (world.hasComponent(playerEntity, "StompState")) {
+        const stompState = world.getMutableComponent(playerEntity, "StompState");
+        if (stompState) {
+          stompState.combo = 0;
+        }
+      }
+
       // Clear the Dead component/tag
       world.commands.removeComponent(playerEntity, "Dead");
 

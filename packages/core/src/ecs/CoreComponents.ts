@@ -1733,6 +1733,10 @@ export interface CoreComponentRegistry extends ComponentRegistry {
   Collectible: CollectibleComponent;
   /** Enemy component. */
   Enemy: EnemyComponent;
+  /** Player stomp combo and bonus score tracking component. */
+  StompState: StompStateComponent;
+  /** Enemy stomp behavior configuration component. */
+  Stompable: StompableComponent;
   /** Patrol component. */
   Patrol: PatrolComponent;
   /** Ground detector component. */
@@ -1927,6 +1931,40 @@ export interface EnemyComponent extends Component {
   type: "Enemy";
   /** Enemy archetype behavior mode. */
   kind: "patrol" | "jumper" | "charger";
+}
+
+/**
+ * Outcome behavior when a player stomps an enemy.
+ * @public
+ */
+export type StompBehavior = "kill" | "stun" | "immune";
+
+/**
+ * Serializable player stomp combo and bonus score state.
+ * @public
+ */
+export interface StompStateComponent extends Component {
+  /** Component discriminator type. */
+  type: "StompState";
+  /** Consecutive scoring stomps since the last grounded frame. */
+  combo: number;
+  /** Total score earned through stomps during the run. */
+  bonusScore: number;
+}
+
+/**
+ * Serializable stomp behavior definition attached to stompable enemies.
+ * @public
+ */
+export interface StompableComponent extends Component {
+  /** Component discriminator type. */
+  type: "Stompable";
+  /** Outcome when stomped outside the enemy's Attack state. */
+  normalBehavior: StompBehavior;
+  /** Outcome when stomped during `StateMachine.currentState === "Attack"`. */
+  attackBehavior: StompBehavior;
+  /** Stun duration in seconds when resolved behavior is `"stun"`. */
+  stunDuration: number;
 }
 
 /**

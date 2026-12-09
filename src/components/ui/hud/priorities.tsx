@@ -1,5 +1,6 @@
 import React from "react";
-import { useHudProfile, type HudProfile } from "@/hooks";
+import { useHudProfile } from "@/hooks";
+import type { HudProfile } from "@/context/GameThemeContext";
 
 export type HudPriority = "P0" | "P1" | "P2" | "P3";
 
@@ -56,7 +57,7 @@ export interface HudSlotProps {
   priority?: HudPriority;
   element?: string;
   overflow?: boolean;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 /**

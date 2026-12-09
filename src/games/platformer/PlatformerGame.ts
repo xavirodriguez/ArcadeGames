@@ -33,6 +33,7 @@ import { setupPlatformerMovementComponents, registerPlatformerTilemapBlueprint, 
 import { PlatformerInputSystem } from "./systems/PlatformerInputSystem";
 import { resolveAndApplyMutators } from "../../config/MutatorConfig";
 import { PlatformerGoalSystem, LevelGoalComponent } from "./systems/PlatformerGoalSystem";
+import { PlatformerStompSystem } from "./systems/PlatformerStompSystem";
 import { PlatformerDamageSystem } from "./systems/PlatformerDamageSystem";
 import { PlatformerDashSystem } from "./systems/PlatformerDashSystem";
 import { PlatformerWallJumpSystem } from "./systems/PlatformerWallJumpSystem";
@@ -50,6 +51,7 @@ import { PlatformerConfigSchema, PlatformerConfig as PlatformerConfigType, DEFAU
 import { PlatformerArcadeGame, loadPlatformerArcadeConfig, DEFAULT_PLATFORMER_TILE_DEFINITIONS } from "../shared/PlatformerArcadeGame";
 import * as SharedVFX from "../shared/rendering/SharedVFX";
 import { JuiceOrchestrator } from "../shared/rendering/JuiceOrchestrator";
+import { registerSharedJuiceSystems } from "../shared/rendering/registerSharedJuiceSystems";
 
 export interface PlatformerConfig {
   seed?: number;
@@ -308,6 +310,7 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
           .withRender({ shape: "player", size: 24, color: tint, order: 2 });
 
         world.addComponent(entity, { type: "Health", current: 3, max: 3 } as HealthComponent);
+        world.addComponent(entity, { type: "StompState", combo: 0, bonusScore: 0 });
         world.addComponent(entity, { type: "Tag", tags: ["TileCollider", "Player"] });
         world.addComponent(entity, { type: "Sprite", assetKey, anchor: { x: 0.5, y: 0.5 } });
         const config = world.getResource<PlatformerConfigType>("GameConfig") || DEFAULT_PLATFORMER_CONFIG;
@@ -396,11 +399,15 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
     this.world.addSystem(new PlatformerInputSystem(), { phase: SystemPhase.Input });
     this.world.addSystem(new PlatformerDashSystem(), { phase: SystemPhase.Input });
 
+    // Register HitStopSystem so "enemy:stomp" juice hit-stop expires deterministically
+    registerSharedJuiceSystems(this.world, { hitStop: true, kineticFlow: false });
+
     // Register common platformer systems
     registerCommonPlatformerSystems(this.world, { includeMovingPlatforms: true });
 
     // Game-specific simulation systems
     this.world.addSystem(new PlatformerWallJumpSystem(), { phase: SystemPhase.Simulation });
+    this.world.addSystem(new PlatformerStompSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new PlatformerDamageSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new TTLSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new PlatformerGoalSystem(), { phase: SystemPhase.Simulation });
@@ -436,8 +443,17 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
 
   private loadLevelAtIndex(index: number): void {
     const tileDefinitions = DEFAULT_PLATFORMER_TILE_DEFINITIONS;
+    let carriedBonusScore = 0;
 
     if (index > 0) {
+      const players = this.world.query("PlatformerInput", "StompState");
+      for (let i = 0; i < players.length; i++) {
+        const stompState = this.world.getComponent(players[i], "StompState");
+        if (stompState && stompState.bonusScore > 0) {
+          carriedBonusScore = Math.min(Number.MAX_SAFE_INTEGER, carriedBonusScore + stompState.bonusScore);
+        }
+      }
+
       const runState = this.world.getResource<RunState>("RunState");
       if (runState) {
         this.bankedScore += runState.collectedTemporalIds.length * 10;
@@ -474,6 +490,13 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
     // Spawn player
     const playerEntity = this.world.createEntity();
     this.blueprints.get("player")?.spawn(this.world, playerEntity, { x: 100, y: 350 });
+    if (carriedBonusScore > 0) {
+      const stompState = this.world.getMutableComponent(playerEntity, "StompState");
+      if (stompState) {
+        stompState.combo = 0;
+        stompState.bonusScore = carriedBonusScore;
+      }
+    }
 
     // Spawn Main Follow Camera
     createMainCamera2D(this.world, playerEntity, {
@@ -518,7 +541,18 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
     const runState = this.world.getResource<RunState>("RunState");
     const currentTemporalScore = runState ? runState.collectedTemporalIds.length * 10 : 0;
     const permanentScore = runState ? runState.collectedPermanentIds.length * 100 : 0;
-    const score = this.bankedScore + currentTemporalScore + permanentScore;
+    let stompBonusScore = 0;
+    const players = this.world.query("PlatformerInput", "StompState");
+    for (let i = 0; i < players.length; i++) {
+      const stompState = this.world.getComponent(players[i], "StompState");
+      if (stompState) {
+        stompBonusScore = Math.min(Number.MAX_SAFE_INTEGER, stompBonusScore + stompState.bonusScore);
+      }
+    }
+    const score = Math.min(
+      Number.MAX_SAFE_INTEGER,
+      this.bankedScore + currentTemporalScore + permanentScore + stompBonusScore
+    );
     const lives = runState ? runState.lives : 3;
     const attempts = runState ? runState.attempt : 1;
 

@@ -85,6 +85,12 @@ export class StateMachineSystem extends System<CoreComponentRegistry> {
 
     for (let i = 0; i < len; i++) {
       const entity = entities[i];
+      if (world.hasComponent(entity, "Dead")) continue;
+      const health = world.getComponent(entity, "Health");
+      if (health && health.current <= 0) continue;
+      const collider = world.getComponent(entity, "Collider2D");
+      if (collider && collider.enabled === false) continue;
+
       const smCheck = world.getComponent(entity, "StateMachine");
       if (!smCheck) continue;
 

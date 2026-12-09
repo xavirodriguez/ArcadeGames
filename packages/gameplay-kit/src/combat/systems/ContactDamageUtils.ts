@@ -81,6 +81,14 @@ export function updatePlayerInvulnerabilityAndContactDamage(
     let hit = false;
     for (let e = 0; e < enemies.length; e++) {
       const enemy = enemies[e];
+      if (world.hasComponent(enemy, "Dead")) continue;
+      const eHealth = world.getComponent(enemy, "Health");
+      if (eHealth && eHealth.current <= 0) continue;
+      const eCollider = world.getComponent(enemy, "Collider2D");
+      if (eCollider && eCollider.enabled === false) continue;
+      const eStateMachine = world.getComponent(enemy, "StateMachine");
+      if (eStateMachine && eStateMachine.currentState === "Stunned") continue;
+
       const eTrans = world.getComponent(enemy, "Transform")!;
 
       const dx = pTrans.x - eTrans.x;

@@ -31,6 +31,12 @@ export class EnemySensorSystem extends System<CoreComponentRegistry> {
     const sensorEntities = world.query("PlayerSensor", "Transform");
     for (let i = 0; i < sensorEntities.length; i++) {
       const entity = sensorEntities[i];
+      if (world.hasComponent(entity, "Dead")) continue;
+      const health = world.getComponent(entity, "Health");
+      if (health && health.current <= 0) continue;
+      const collider = world.getComponent(entity, "Collider2D");
+      if (collider && collider.enabled === false) continue;
+
       const sensor = world.getComponent(entity, "PlayerSensor")!;
       const trans = world.getComponent(entity, "Transform")!;
 
@@ -76,6 +82,12 @@ export class EnemySensorSystem extends System<CoreComponentRegistry> {
 
       for (let i = 0; i < detectorEntities.length; i++) {
         const entity = detectorEntities[i];
+        if (world.hasComponent(entity, "Dead")) continue;
+        const health = world.getComponent(entity, "Health");
+        if (health && health.current <= 0) continue;
+        const collider = world.getComponent(entity, "Collider2D");
+        if (collider && collider.enabled === false) continue;
+
         const detector = world.getComponent(entity, "GroundDetector")!;
         const trans = world.getComponent(entity, "Transform")!;
 

@@ -44,6 +44,12 @@ export function registerPlatformerEnemyBlueprints(
         elapsedMs: 0
       } as { type: string; [key: string]: unknown });
       world.addComponent(entity, { type: "Hurtbox" } as { type: string; [key: string]: unknown });
+      world.addComponent(entity, {
+        type: "Stompable",
+        normalBehavior: "kill",
+        attackBehavior: "kill",
+        stunDuration: 0
+      });
     }
   });
 
@@ -75,6 +81,12 @@ export function registerPlatformerEnemyBlueprints(
         elapsedMs: 0
       } as { type: string; [key: string]: unknown });
       world.addComponent(entity, { type: "Hurtbox" } as { type: string; [key: string]: unknown });
+      world.addComponent(entity, {
+        type: "Stompable",
+        normalBehavior: "kill",
+        attackBehavior: "kill",
+        stunDuration: 0
+      });
     }
   });
 
@@ -101,11 +113,17 @@ export function registerPlatformerEnemyBlueprints(
         type: "StateMachine",
         currentState: "Idle",
         elapsedInState: 0,
-        data: { alertDuration: 0.4, windupDuration: 0.4, chargeSpeed: 200, attackDuration: 1.0, recoveryDuration: 0.8 },
+        data: { alertDuration: 0.4, windupDuration: 0.4, chargeSpeed: 200, attackDuration: 1.0, stunDuration: 1.0, recoveryDuration: 0.8 },
         machineId: "charger",
         elapsedMs: 0
       } as { type: string; [key: string]: unknown });
       world.addComponent(entity, { type: "Hurtbox" } as { type: string; [key: string]: unknown });
+      world.addComponent(entity, {
+        type: "Stompable",
+        normalBehavior: "kill",
+        attackBehavior: "stun",
+        stunDuration: 1.0
+      });
     }
   });
 }

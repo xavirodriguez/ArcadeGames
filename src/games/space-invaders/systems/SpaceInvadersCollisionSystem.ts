@@ -18,6 +18,7 @@ import { SpaceInvadersConfig } from "../types/SpaceInvadersConfigSchema";
 import { ParticlePool } from "../EntityPool";
 import { createSharedParticle, EXPLOSION_PROFILES, spawnLayeredExplosion as spawnSharedLayeredExplosion } from "../../shared/rendering/SharedVFX";
 import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
+import { HitStopPriority, requestHitStop } from "../../shared/rendering/HitStopSystem";
 import { spawnLayeredExplosion } from "../rendering/SpaceInvadersCanvasVisuals";
 import { colors } from "../../../theme/colors";
 import { applyComboKill } from "../../shared/arcade/ComboUtils";
@@ -40,9 +41,19 @@ import { applyComboKill } from "../../shared/arcade/ComboUtils";
 export class SpaceInvadersCollisionSystem extends System<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry> {
   private config?: SpaceInvadersConfig;
   private destroyedEntities = new Set<number>();
+  private readonly orchestrators = new WeakMap<World<SpaceInvadersComponentRegistry>, JuiceOrchestrator>();
 
   constructor(private _particlePool: ParticlePool) {
     super();
+  }
+
+  private getOrchestrator(world: World<SpaceInvadersComponentRegistry>): JuiceOrchestrator {
+    let orchestrator = this.orchestrators.get(world);
+    if (!orchestrator) {
+      orchestrator = new JuiceOrchestrator(world as World<CoreComponentRegistry>);
+      this.orchestrators.set(world, orchestrator);
+    }
+    return orchestrator;
   }
 
   public override onRegister(world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>): void {
@@ -122,14 +133,13 @@ export class SpaceInvadersCollisionSystem extends System<SpaceInvadersComponentR
     });
 
     // Apply hit-stop (50ms) and Squash & Stretch to Boss on hit
-    world.setResource("GameplayFreeze", { remaining: 0.05 });
+    requestHitStop(world as World<CoreComponentRegistry>, 50, HitStopPriority.HIGH);
     Juice.squash(world as World<CoreComponentRegistry>, target, 1.2, 0.8, 200);
 
     const pos = world.getComponent(target, "Transform");
     if (pos) {
       this.createExplosion(world, pos.x, pos.y, "#FF00FF");
-      const orchestrator = new JuiceOrchestrator(world);
-      orchestrator.triggerEventDeterministically("space-invaders", "ufo:destroyed", { x: pos.x, y: pos.y });
+      this.getOrchestrator(world).triggerEventDeterministically("space-invaders", "ufo:destroyed", { x: pos.x, y: pos.y });
     }
 
     world.mutateSingleton("GameState", (gs) => {
@@ -153,7 +163,7 @@ export class SpaceInvadersCollisionSystem extends System<SpaceInvadersComponentR
     });
 
     // Apply micro freeze-frame hit-stop (30ms) and Squash & Stretch deformation on invader hit
-    world.setResource("GameplayFreeze", { remaining: 0.03 });
+    requestHitStop(world as World<CoreComponentRegistry>, 30, HitStopPriority.NORMAL);
     Juice.squash(world as World<CoreComponentRegistry>, target, 1.25, 0.75, 120);
 
     const pos = world.getComponent(target, "Transform");
@@ -249,8 +259,7 @@ export class SpaceInvadersCollisionSystem extends System<SpaceInvadersComponentR
         const popupText = nextMultiplier > 1 ? `+${scoreGain} (x${nextMultiplier})` : `+${scoreGain}`;
         spawnScorePopup(world, explosionX, explosionY, popupText, popupColor);
 
-        const orchestrator = new JuiceOrchestrator(world);
-        orchestrator.triggerEventDeterministically("space-invaders", "alien:destroyed", { x: explosionX, y: explosionY });
+        this.getOrchestrator(world).triggerEventDeterministically("space-invaders", "alien:destroyed", { x: explosionX, y: explosionY });
       }
 
       // Contextual screen shake: light for single kills, medium for fast combo chains
@@ -495,8 +504,7 @@ export class SpaceInvadersCollisionSystem extends System<SpaceInvadersComponentR
 
     const shieldPos = world.getComponent(shieldEntity, "Transform");
     if (shieldPos) {
-      const orchestrator = new JuiceOrchestrator(world);
-      orchestrator.triggerEventDeterministically("space-invaders", "shield:degraded", { x: shieldPos.x, y: shieldPos.y });
+      this.getOrchestrator(world).triggerEventDeterministically("space-invaders", "shield:degraded", { x: shieldPos.x, y: shieldPos.y });
     }
 
     if (expired) {

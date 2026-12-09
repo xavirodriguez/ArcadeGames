@@ -376,6 +376,14 @@ export interface RenderComponent extends Component {
   depthSort?: boolean;
   /** Optional flag indicating that the entity renders in fixed screen coordinates, bypassing global Camera2D transforms. */
   ignoreCamera?: boolean;
+  /** Optional text payload for floating score/status text drawers. */
+  text?: string;
+  /** Optional visual animation duration in seconds independent of entity TTL. */
+  vfxAnimDuration?: number;
+  /** Optional VFX visual profile identifier (e.g. "arcade-neon" or "sumi-e"). */
+  vfxProfile?: string;
+  /** Optional VFX semantic family identifier ("combat" | "traversal" | "interaction" | "temporal"). */
+  vfxFamily?: string;
 }
 
 /**
@@ -1515,6 +1523,18 @@ export interface TrailComponent extends Component {
   currentIndex: number;
   /** Point count stored in trail. */
   count: number;
+  /** Width of the rendered trail head in world units. */
+  width?: number;
+  /** Primary hex color override for the outer ribbon. Falls back to `Render.color`. */
+  color?: string;
+  /** Optional incandescent inner core hex color. */
+  innerColor?: string;
+  /** Minimum squared distance before sampling a new point (defaults to 4). */
+  minDistanceSq?: number;
+  /** Maximum squared distance before clearing trail on teleport/wrap discontinuities (defaults to 40000). */
+  maxDiscontinuitySq?: number;
+  /** Optional additive blend flag for dark neon profiles (ignored on sumi-e). */
+  hotBlend?: boolean;
 }
 
 /**

@@ -4,7 +4,7 @@ import { PlayerProfileService } from "../../services/PlayerProfileService";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { CanvasRenderer } from "@/components/CanvasRenderer";
-import { ComboDisplay } from "@/components/ComboDisplay";
+import { HudCombo, HudSlot } from "@/components/ui/hud";
 import { FlappyBirdUI } from "@/components/FlappyBirdUI";
 import { VirtualJoystick } from "../../components/controls/VirtualJoystick";
 import { ShootButton } from "../../components/ShootButton";
@@ -264,12 +264,12 @@ export default function FlappyBirdScreen() {
         }
         hudSlot={
           <>
-            <ComboDisplay
-              multiplier={(gameState as { comboMultiplier?: number; multiplier?: number })?.comboMultiplier || (gameState as { multiplier?: number })?.multiplier || 1}
-              isActive={true}
-              timerRemaining={(gameState as { comboTimerRemaining?: number })?.comboTimerRemaining}
-              timerDuration={2.0}
-            />
+            <HudSlot element="combo">
+              <HudCombo
+                multiplier={(gameState as { comboMultiplier?: number; multiplier?: number })?.comboMultiplier || (gameState as { multiplier?: number })?.multiplier || 1}
+                tiers={[2, 3, 5, 10]}
+              />
+            </HudSlot>
             <FlappyBirdUI
               gameState={gameState}
               onRestart={() => isMulti ? room?.send("start_game") : game.restart()}

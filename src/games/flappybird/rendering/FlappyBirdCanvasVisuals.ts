@@ -34,6 +34,15 @@ import {
 import { colors } from "../../../theme/colors";
 import { hexToRgba } from "../../shared/rendering/CosmicPalette";
 import { CanvasGlowCache } from "../../shared/rendering/GlowSystem";
+import {
+  drawSpriteCanvas,
+  getCanvasSpriteImage,
+  preloadSpriteSheetCanvas
+} from "../../shared/sprites";
+import {
+  createFlappyStaticAnimator,
+  resolvePipeSpriteSheetId
+} from "./FlappyBirdSpriteAssets";
 
 export { FLAPPY_PARTICLE_POOL as FLAPPY_CANVAS_PARTICLE_POOL, spawnVisualParticle };
 
@@ -237,64 +246,74 @@ export const drawFlappyBird: ShapeDrawer<CanvasRenderingContext2D, FlappyBirdCom
       ctx.fill();
     }
 
-    const hullGrad = getCachedCanvasGradient(ctx, `hull_${size}_${isAlive}`, () => {
-      const g = ctx.createLinearGradient(-size * 0.7, 0, size * 1.2, 0);
-      if (isAlive) {
-        g.addColorStop(0, colors.slate);
-        g.addColorStop(0.5, colors.borderLight);
-        g.addColorStop(1.0, colors.neutral);
-      } else {
-        g.addColorStop(0, colors.borderDark);
-        g.addColorStop(0.6, colors.slate);
-        g.addColorStop(1.0, colors.surface);
-      }
-      return g;
-    });
+    const drewBirdSprite = drawSpriteCanvas(
+      ctx,
+      createFlappyStaticAnimator("flappybird_bird", (size * 2) / 32),
+      0,
+      0,
+      { anchor: "center" }
+    );
 
-    ctx.fillStyle = hullGrad;
-    drawArrowheadPath(ctx, size);
-    ctx.fill();
+    if (!drewBirdSprite) {
+      const hullGrad = getCachedCanvasGradient(ctx, `hull_${size}_${isAlive}`, () => {
+        const g = ctx.createLinearGradient(-size * 0.7, 0, size * 1.2, 0);
+        if (isAlive) {
+          g.addColorStop(0, colors.slate);
+          g.addColorStop(0.5, colors.borderLight);
+          g.addColorStop(1.0, colors.neutral);
+        } else {
+          g.addColorStop(0, colors.borderDark);
+          g.addColorStop(0.6, colors.slate);
+          g.addColorStop(1.0, colors.surface);
+        }
+        return g;
+      });
 
-    ctx.strokeStyle = colors.surface;
-    ctx.lineWidth = 1.2;
-    drawArrowheadPath(ctx, size);
-    ctx.stroke();
+      ctx.fillStyle = hullGrad;
+      drawArrowheadPath(ctx, size);
+      ctx.fill();
 
-    ctx.strokeStyle = hexToRgba(colors.white, 0.25);
-    ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    ctx.moveTo(size * 0.8, 0);
-    ctx.lineTo(-size * 0.2, 0);
-    ctx.stroke();
+      ctx.strokeStyle = colors.surface;
+      ctx.lineWidth = 1.2;
+      drawArrowheadPath(ctx, size);
+      ctx.stroke();
 
-    ctx.save();
-    const cockpitKey = `flappy_cockpit_${size}_${isAlive}`;
-    const cockW = Math.ceil(size * 1.5 + 20);
-    const cockH = Math.ceil(size * 1.5 + 20);
-    const offscreenCockpit = CanvasGlowCache.getInstance().getOrCreate(cockpitKey, cockW, cockH, (offCtx) => {
-      offCtx.save();
-      offCtx.translate(cockW / 2, cockH / 2);
-      offCtx.fillStyle = colors.cyan;
-      offCtx.shadowColor = colors.cyan;
-      offCtx.shadowBlur = isAlive ? 6 : 0;
-      offCtx.beginPath();
-      offCtx.ellipse(size * 0.15, -size * 0.05, size * 0.35, size * 0.18, 0, 0, Math.PI * 2);
-      offCtx.fill();
-      offCtx.restore();
-    });
-    ctx.drawImage(offscreenCockpit as CanvasImageSource, -cockW / 2, -cockH / 2);
-    ctx.restore();
+      ctx.strokeStyle = hexToRgba(colors.white, 0.25);
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(size * 0.8, 0);
+      ctx.lineTo(-size * 0.2, 0);
+      ctx.stroke();
 
-    ctx.strokeStyle = hexToRgba(colors.surface, 0.7);
-    ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    ctx.ellipse(size * 0.15, -size * 0.05, size * 0.35, size * 0.18, 0, 0, Math.PI * 2);
-    ctx.stroke();
+      ctx.save();
+      const cockpitKey = `flappy_cockpit_${size}_${isAlive}`;
+      const cockW = Math.ceil(size * 1.5 + 20);
+      const cockH = Math.ceil(size * 1.5 + 20);
+      const offscreenCockpit = CanvasGlowCache.getInstance().getOrCreate(cockpitKey, cockW, cockH, (offCtx) => {
+        offCtx.save();
+        offCtx.translate(cockW / 2, cockH / 2);
+        offCtx.fillStyle = colors.cyan;
+        offCtx.shadowColor = colors.cyan;
+        offCtx.shadowBlur = isAlive ? 6 : 0;
+        offCtx.beginPath();
+        offCtx.ellipse(size * 0.15, -size * 0.05, size * 0.35, size * 0.18, 0, 0, Math.PI * 2);
+        offCtx.fill();
+        offCtx.restore();
+      });
+      ctx.drawImage(offscreenCockpit as CanvasImageSource, -cockW / 2, -cockH / 2);
+      ctx.restore();
 
-    ctx.fillStyle = colors.white;
-    ctx.beginPath();
-    ctx.arc(size * 0.25, -size * 0.09, size * 0.06, 0, Math.PI * 2);
-    ctx.fill();
+      ctx.strokeStyle = hexToRgba(colors.surface, 0.7);
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.ellipse(size * 0.15, -size * 0.05, size * 0.35, size * 0.18, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = colors.white;
+      ctx.beginPath();
+      ctx.arc(size * 0.25, -size * 0.09, size * 0.06, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     if (render.dangerPulseIntensity && render.dangerPulseIntensity > 0) {
       const pulse = 0.5 + 0.5 * Math.sin(world.presentationTick * 0.4);
@@ -374,39 +393,54 @@ export const drawFlappyPipe: ShapeDrawer<CanvasRenderingContext2D, FlappyBirdCom
 
     const { pos, pipe, width, halfWidth, variant, capHeight, capWidth, capHalfWidth, beaconPulse, isTopPipe, pipeY, pipeHeight, capYOffset, beaconY } = pipeCtx;
 
-    const pillarGrad = getCachedCanvasGradient(ctx, `pillar_${halfWidth}_${variant}`, () => {
-      const g = ctx.createLinearGradient(-halfWidth, 0, halfWidth, 0);
-      applyPipeGradientStops(g, variant, [0.25, 0.5, 0.75]);
-      return g;
-    });
+    const pipeSheetId = resolvePipeSpriteSheetId(variant);
+    const pipeImg = getCanvasSpriteImage(pipeSheetId);
+    if (pipeImg) {
+      ctx.save();
+      if (isTopPipe) {
+        ctx.translate(0, pipeY + pipeHeight / 2);
+        ctx.scale(1, -1);
+        ctx.drawImage(pipeImg, -halfWidth, -pipeHeight / 2, width, pipeHeight);
+      } else {
+        ctx.drawImage(pipeImg, -halfWidth, pipeY, width, pipeHeight);
+      }
+      ctx.restore();
+    } else {
+      void preloadSpriteSheetCanvas(pipeSheetId).catch(() => {});
+      const pillarGrad = getCachedCanvasGradient(ctx, `pillar_${halfWidth}_${variant}`, () => {
+        const g = ctx.createLinearGradient(-halfWidth, 0, halfWidth, 0);
+        applyPipeGradientStops(g, variant, [0.25, 0.5, 0.75]);
+        return g;
+      });
 
-    ctx.fillStyle = pillarGrad;
-    ctx.fillRect(-halfWidth, pipeY, width, pipeHeight);
+      ctx.fillStyle = pillarGrad;
+      ctx.fillRect(-halfWidth, pipeY, width, pipeHeight);
 
-    ctx.strokeStyle = colors.surface;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(-halfWidth, pipeY, width, pipeHeight);
+      ctx.strokeStyle = colors.surface;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(-halfWidth, pipeY, width, pipeHeight);
 
-    ctx.strokeStyle = hexToRgba(colors.surface, 0.4);
-    ctx.lineWidth = 1.0;
-    ctx.beginPath();
-    ctx.moveTo(-halfWidth + width * 0.3, pipeY);
-    ctx.lineTo(-halfWidth + width * 0.3, pipeY + pipeHeight);
-    ctx.moveTo(-halfWidth + width * 0.7, pipeY);
-    ctx.lineTo(-halfWidth + width * 0.7, pipeY + pipeHeight);
-    ctx.stroke();
-
-    if (variant === "damaged") {
-      ctx.strokeStyle = colors.backgroundDark;
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = hexToRgba(colors.surface, 0.4);
+      ctx.lineWidth = 1.0;
       ctx.beginPath();
-      ctx.moveTo(-halfWidth + width * 0.2, pipeY + pipeHeight * 0.2);
-      ctx.lineTo(-halfWidth + width * 0.4, pipeY + pipeHeight * 0.28);
-      ctx.lineTo(-halfWidth + width * 0.3, pipeY + pipeHeight * 0.38);
+      ctx.moveTo(-halfWidth + width * 0.3, pipeY);
+      ctx.lineTo(-halfWidth + width * 0.3, pipeY + pipeHeight);
+      ctx.moveTo(-halfWidth + width * 0.7, pipeY);
+      ctx.lineTo(-halfWidth + width * 0.7, pipeY + pipeHeight);
       ctx.stroke();
-    } else if (variant === "rusted") {
-      ctx.fillStyle = hexToRgba(colors.orange, 0.3);
-      ctx.fillRect(-halfWidth + 4, pipeY + pipeHeight * 0.1, width * 0.4, pipeHeight * 0.3);
+
+      if (variant === "damaged") {
+        ctx.strokeStyle = colors.backgroundDark;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-halfWidth + width * 0.2, pipeY + pipeHeight * 0.2);
+        ctx.lineTo(-halfWidth + width * 0.4, pipeY + pipeHeight * 0.28);
+        ctx.lineTo(-halfWidth + width * 0.3, pipeY + pipeHeight * 0.38);
+        ctx.stroke();
+      } else if (variant === "rusted") {
+        ctx.fillStyle = hexToRgba(colors.orange, 0.3);
+        ctx.fillRect(-halfWidth + 4, pipeY + pipeHeight * 0.1, width * 0.4, pipeHeight * 0.3);
+      }
     }
 
     const collarGrad = getCachedCanvasGradient(ctx, `collar_${capHalfWidth}_${variant}`, () => {
@@ -531,14 +565,20 @@ export const drawFlappyGround: ShapeDrawer<CanvasRenderingContext2D, FlappyBirdC
     const width = size;
     const height = 40;
 
-    const baseGrad = getCachedCanvasGradient(ctx, `base_${height}`, () => {
-      const g = ctx.createLinearGradient(0, -height / 2, 0, height / 2);
-      g.addColorStop(0, colors.surface);
-      g.addColorStop(1, colors.backgroundDark);
-      return g;
-    });
-    ctx.fillStyle = baseGrad;
-    ctx.fillRect(-width / 2, -height / 2, width, height);
+    const groundImg = getCanvasSpriteImage("flappybird_ground");
+    if (groundImg) {
+      ctx.drawImage(groundImg, -width / 2, -height / 2, width, height);
+    } else {
+      void preloadSpriteSheetCanvas("flappybird_ground").catch(() => {});
+      const baseGrad = getCachedCanvasGradient(ctx, `base_${height}`, () => {
+        const g = ctx.createLinearGradient(0, -height / 2, 0, height / 2);
+        g.addColorStop(0, colors.surface);
+        g.addColorStop(1, colors.backgroundDark);
+        return g;
+      });
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(-width / 2, -height / 2, width, height);
+    }
 
     const hazardHeight = 8;
     const hazardFlicker = calculateGroundHazardFlicker(world.presentationTick);
@@ -716,6 +756,16 @@ export const scrollingBackgroundEffect: EffectDrawer<CanvasRenderingContext2D, F
 
     ctx.fillStyle = colors.backgroundDark;
     ctx.fillRect(0, 0, width, height);
+
+    const nebulaImg = getCanvasSpriteImage("flappybird_bg_nebula_set");
+    if (nebulaImg) {
+      ctx.save();
+      ctx.globalAlpha = 0.25;
+      ctx.drawImage(nebulaImg, 0, 0, width, height);
+      ctx.restore();
+    } else {
+      void preloadSpriteSheetCanvas("flappybird_bg_nebula_set").catch(() => {});
+    }
 
     for (let n = 0; n < nebulae.length; n++) {
       const neb = nebulae[n];

@@ -283,3 +283,35 @@ export class SkiaDrawAdapter implements IDrawAdapter {
     });
   }
 }
+
+const canvasAdapterCache = new WeakMap<CanvasRenderingContext2D, CanvasDrawAdapter>();
+const skiaAdapterCache = new WeakMap<object, SkiaDrawAdapter>();
+
+/**
+ * Returns a WeakMap-cached `CanvasDrawAdapter` for the given Canvas 2D context,
+ * preventing per-frame adapter allocations in shared and game drawers.
+ * @public
+ */
+export function getCachedCanvasDrawAdapter(ctx: CanvasRenderingContext2D): CanvasDrawAdapter {
+  let adapter = canvasAdapterCache.get(ctx);
+  if (!adapter) {
+    adapter = new CanvasDrawAdapter(ctx);
+    canvasAdapterCache.set(ctx, adapter);
+  }
+  return adapter;
+}
+
+/**
+ * Returns a WeakMap-cached `SkiaDrawAdapter` for the given Skia canvas instance,
+ * preventing per-frame adapter allocations in shared and game drawers.
+ * @public
+ */
+export function getCachedSkiaDrawAdapter(canvas: SkCanvas | unknown): SkiaDrawAdapter {
+  const key = canvas as object;
+  let adapter = skiaAdapterCache.get(key);
+  if (!adapter) {
+    adapter = new SkiaDrawAdapter(canvas);
+    skiaAdapterCache.set(key, adapter);
+  }
+  return adapter;
+}

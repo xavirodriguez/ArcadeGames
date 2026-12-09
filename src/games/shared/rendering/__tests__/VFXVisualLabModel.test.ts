@@ -1,18 +1,29 @@
-import type { CoreComponentRegistry, Renderer, RenderContext } from "@tiny-aster/core";
+import { World, type CoreComponentRegistry, type Renderer, type RenderContext } from "@tiny-aster/core";
+import { colors } from "../../../../theme/colors";
 import { registerPixelFxProceduralVFX } from "../PixelFxProceduralVFX";
 import {
+  applyVFXLabSimulationConfig,
   createVFXLabDescriptor,
   createVFXLabPreset,
+  createVFXLabSimulation,
+  getVFXLabEffect,
   getVFXLabPreviewPalette,
+  measureVFXDrawerPrimitives,
   parseVFXLabPreset,
+  renderVFXLabPostProcess,
   resolveVFXLabColor,
   resolveVFXLabSemanticRole,
   serializeVFXLabPreset,
+  stepVFXLabSimulation,
+  triggerVFXLabCatalogEvent,
   VFX_LAB_EFFECTS,
+  VFX_LAB_JUICE_EVENTS,
+  VFX_LAB_PRIMITIVE_BUDGET,
   VFX_LAB_PRESETS,
   VFX_COMBAT_QUALITY_EFFECT_IDS,
   VFX_COMBAT_QUALITY_PHASES
 } from "../VFXVisualLabModel";
+import type { IDrawAdapter } from "../DrawAdapter";
 
 describe("VFX Visual Lab model", () => {
   it("exposes every production PixelFX drawer exactly once", () => {
@@ -151,5 +162,84 @@ describe("VFX Visual Lab model", () => {
     expect(() => parseVFXLabPreset(JSON.stringify({ ...valid, size: Number.NaN }))).toThrow();
     expect(() => parseVFXLabPreset(JSON.stringify({ ...valid, injected: true }))).toThrow();
     expect(() => parseVFXLabPreset("[]")).toThrow();
+  });
+
+  it("measures drawer primitives within the 60-primitive budget and drives live simulation events", () => {
+    const world = new World<CoreComponentRegistry>();
+    const entity = world.createEntity();
+    world.addComponent(entity, { type: "TTL", remaining: 0.25, timeLeft: 0.5 });
+    world.addComponent(entity, {
+      type: "Render",
+      shape: "pixelfx_impact",
+      size: 48,
+      color: colors.cyan,
+      rotation: 0,
+      angularVelocity: 0,
+      opacity: 1,
+      visible: true,
+      order: 1,
+      hitFlashFrames: 0
+    });
+    world.addComponent(entity, {
+      type: "Transform",
+      x: 0,
+      y: 0,
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      worldX: 0,
+      worldY: 0,
+      worldRotation: 0,
+      worldScaleX: 1,
+      worldScaleY: 1,
+      dirty: false
+    });
+    const impact = getVFXLabEffect("pixelfx_impact");
+    const metrics = measureVFXDrawerPrimitives(impact.draw, world, entity);
+    expect(metrics.budgetLimit).toBe(VFX_LAB_PRIMITIVE_BUDGET);
+    expect(metrics.primitiveCount).toBeGreaterThan(0);
+    expect(metrics.primitiveCount).toBeLessThanOrEqual(VFX_LAB_PRIMITIVE_BUDGET);
+
+    expect(VFX_LAB_JUICE_EVENTS.length).toBeGreaterThanOrEqual(25);
+
+    const sim = createVFXLabSimulation({
+      profile: "arcade-neon",
+      juiceLevel: 1.0,
+      lowStimulation: false,
+      simulateMotion: true
+    });
+    triggerVFXLabCatalogEvent(sim, "vertical-shmup", "boss:telegraph", 12, -8);
+    const stats = stepVFXLabSimulation(sim, 1 / 60, true);
+    expect(stats.activeEntities).toBeGreaterThanOrEqual(2);
+    expect(stats.activeTrails).toBe(1);
+
+    // Low Stimulation suppresses telegraphs and clears orbit trails when motion is paused.
+    applyVFXLabSimulationConfig(sim, {
+      profile: "sumi-e",
+      juiceLevel: 0.5,
+      lowStimulation: true,
+      simulateMotion: false
+    });
+    expect(sim.world.getComponent(sim.carrierEntity, "Trail")?.count).toBe(0);
+
+    const mockAdapter: IDrawAdapter = {
+      save: jest.fn(),
+      restore: jest.fn(),
+      setBlendMode: jest.fn(),
+      fillCircle: jest.fn(),
+      strokeCircle: jest.fn(),
+      fillRect: jest.fn(),
+      strokeRect: jest.fn(),
+      drawLine: jest.fn(),
+      drawArc: jest.fn(),
+      drawText: jest.fn(),
+      drawGlow: jest.fn()
+    };
+    renderVFXLabPostProcess(mockAdapter, 480, 240, "arcade-neon");
+    expect(mockAdapter.setBlendMode).toHaveBeenCalledWith("lighter");
+    expect(mockAdapter.drawGlow).toHaveBeenCalledTimes(1);
+    (mockAdapter.setBlendMode as jest.Mock).mockClear();
+    renderVFXLabPostProcess(mockAdapter, 480, 240, "sumi-e");
+    expect(mockAdapter.setBlendMode).not.toHaveBeenCalledWith("lighter");
   });
 });

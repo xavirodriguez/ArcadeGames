@@ -1,0 +1,10 @@
+{
+  "id": "flappybird_ground",
+  "frameWidth": 800,
+  "frameHeight": 120,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  }
+}

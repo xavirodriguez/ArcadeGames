@@ -227,3 +227,13 @@ La ejecución de master #44065834867 falla en `tests/CombatRollbackResimulation.
 ## Siguiente unidad
 
 **U1 — done.** La siguiente unidad es **U2 — paleta semántica y núcleo**, reutilizando `VFX_VISUAL_PROFILES`, derivando roles desde `render.color` y manteniendo fallback al color original. No se cambia la salida visual hasta comparar el golden de nuevo.
+
+## Consolidación modular U2–U7 (2026-12-08)
+
+- **Modularización de `PixelFxProceduralVFX.ts`:** El monolito de 2,115 líneas quedó dividido en módulos enfocados bajo `src/games/shared/rendering/pixelfx/`:
+  - `PixelFxContext.ts`: `PIXEL_FX_RANDOM_STREAMS`, `rand`, `strokeW`, `drawRotatedLine`, caché acotado (64 entradas) `resolveCachedEffectPalette` y `withEffect`.
+  - `PixelFxHelpers.ts`: `drawAnticipationPreRing` (`p < 0.08`), `drawHotCore`, `drawResidualEmbers` (`p >= 0.72`), `drawLayeredArc`.
+  - `combatDrawers.ts` (21 efectos de combate), `traversalAndStatusDrawers.ts` (18 efectos de traversal/estado) y `highDynamicsDrawers.ts` (40 efectos high-dynamics con jitter determinista por entidad).
+  - `PixelFxProceduralVFX.ts` actúa como barrel compacto y registro compartido `registerPixelFxProceduralVFX` para las **79 primitivas** en Canvas y Skia.
+- **Política multi-rol y blend:** Todas las primitivas consumen `resolveVFXPalette` (`core`, `highlight`, `body`, `accent`) y `resolveVFXHotBlendMode` (`"lighter"` en `arcade-neon`, `"source-over"` en `sumi-e`).
+- **Golden ampliado a 79 efectos:** `docs/agents/fixtures/pixelfx-vfx-golden.jsonl` y `PixelFxProceduralVFX.test.ts` validan las **79 primitivas × 6 muestras TTL = 474 muestras**, todas deterministas y con presupuesto `<= 60` primitivas por llamada.

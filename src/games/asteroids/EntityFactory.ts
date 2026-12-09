@@ -11,7 +11,8 @@ import {
   HealthComponent,
   BoundaryComponent,
   SpriteComponent,
-  spawnBlueprintEntity
+  spawnBlueprintEntity,
+  createTrailComponent
 } from "@tiny-aster/core";
 import { CollisionLayers } from "@tiny-aster/gameplay-kit";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBlueprintMap } from "./types/AsteroidRegistry";
@@ -154,6 +155,18 @@ export function registerAsteroidsBlueprints(
         sessionId: "",
         shootCooldownRemaining: 0
       } as AsteroidsComponentRegistry["Ship"]);
+      w.addComponent(
+        entity,
+        createTrailComponent({
+          maxLength: 14,
+          width: 4,
+          color: tint,
+          innerColor: colors.white,
+          minDistanceSq: 9,
+          maxDiscontinuitySq: 16000,
+          hotBlend: true
+        })
+      );
 
       // Initial Roguelite Inventory & Magnetic Collector
       w.addComponent(entity, {
@@ -236,6 +249,18 @@ export function registerAsteroidsBlueprints(
         faction: "player",
         value: "player"
       } as FactionComponent);
+      w.addComponent(
+        entity,
+        createTrailComponent({
+          maxLength: 7,
+          width: 2.2,
+          color: tint,
+          innerColor: colors.white,
+          minDistanceSq: 4,
+          maxDiscontinuitySq: 16000,
+          hotBlend: true
+        })
+      );
 
       if (gameConfig?.BULLET_BOUNDARY_BEHAVIOR === "bounce") {
         const { width: worldWidth, height: worldHeight } = getWorldSize(w);

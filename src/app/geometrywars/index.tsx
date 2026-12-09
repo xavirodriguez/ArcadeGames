@@ -3,7 +3,7 @@ import { StyleSheet, View, Text, TouchableOpacity, Platform, ActivityIndicator }
 import { PlayerProfileService } from "../../services/PlayerProfileService";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { CanvasRenderer } from "@/components/CanvasRenderer";
-import { ComboDisplay } from "@/src/components/ComboDisplay";
+import { HudCombo, HudSlot } from "@/components/ui/hud";
 import { GameErrorBoundary } from "@/src/components/GameErrorBoundary";
 import { useGeometryWarsGame } from "@/src/hooks/useGeometryWarsGame";
 import { useTranslation } from "@/src/hooks/useTranslation";
@@ -298,7 +298,7 @@ export default function GeometryWarsScreen() {
                   <Text style={styles.hudText}>{t.geometrywars?.wave || "WAVE"}: {gameState.wave}</Text>
                 </View>
               </View>
-              <ComboDisplay multiplier={gameState.multiplier || 1} isActive={true} />
+              <HudSlot element="combo"><HudCombo multiplier={gameState.multiplier || 1} tiers={[2, 3, 5, 10]} /></HudSlot>
             </>
           }
           canvasSlot={

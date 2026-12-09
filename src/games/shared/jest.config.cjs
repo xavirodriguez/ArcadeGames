@@ -29,10 +29,13 @@ module.exports = {
     '^expo-screen-orientation$': path.resolve(__dirname, "jest-mocks/expo-screen-orientation.cjs"),
     '^@tiny-aster/core$': path.resolve(__dirname, "../../../packages/core/src/index.ts"),
     '^@tiny-aster/renderer-canvas$': path.resolve(__dirname, "../../../packages/renderer-canvas/src/index.ts"),
+    '^@tiny-aster/renderer-skia$': path.resolve(__dirname, "../../../packages/renderer-skia/src/index.ts"),
+    '^@shopify/react-native-skia$': path.resolve(__dirname, "../../../node_modules/@shopify/react-native-skia"),
     '^@tiny-aster/react-native$': path.resolve(__dirname, "../../../packages/react-native/src/index.ts"),
     '^@tiny-aster/gameplay-kit$': path.resolve(__dirname, "../../../packages/gameplay-kit/src/index.ts"),
     '^@/src/(.*)$': path.resolve(__dirname, "../../../src/$1"),
     '^@/(.*)$': path.resolve(__dirname, "../../../src/$1"),
     '^react-native$': 'react-native-web',
+    '\\.(png)$': path.resolve(__dirname, "../../../packages/core/tests/__mocks__/jest.pngStub.cjs"),
   }
 };

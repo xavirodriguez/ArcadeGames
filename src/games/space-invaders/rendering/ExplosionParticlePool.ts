@@ -1,3 +1,5 @@
+import { colors, semanticColors } from "../../../theme/colors";
+
 export interface VisualExplosionParticle {
   active: boolean;
   type: "ring" | "debris" | "smoke";
@@ -11,10 +13,12 @@ export interface VisualExplosionParticle {
   life: number;
   maxLife: number;
   color: string;
-  skColor?: any;
+  skColor?: unknown;
 }
 
 const EXPLOSION_POOL_SIZE = 300;
+let poolWriteCursor = 0;
+
 export const EXPLOSION_PARTICLE_POOL: VisualExplosionParticle[] = Array.from({ length: EXPLOSION_POOL_SIZE }, () => ({
   active: false,
   type: "debris",
@@ -27,29 +31,42 @@ export const EXPLOSION_PARTICLE_POOL: VisualExplosionParticle[] = Array.from({ l
   size: 0,
   life: 0,
   maxLife: 0,
-  color: "#FFFFFF"
+  color: colors.white
 }));
+
+function acquireExplosionParticle(): VisualExplosionParticle | null {
+  for (let i = 0; i < EXPLOSION_POOL_SIZE; i++) {
+    const idx = (poolWriteCursor + i) % EXPLOSION_POOL_SIZE;
+    const candidate = EXPLOSION_PARTICLE_POOL[idx];
+    if (!candidate.active) {
+      poolWriteCursor = (idx + 1) % EXPLOSION_POOL_SIZE;
+      return candidate;
+    }
+  }
+  return null;
+}
+
+function hashSeed(state: number): number {
+  let x = (state ^ 0x9e3779b9) >>> 0;
+  x = Math.imul(x ^ (x >>> 16), 0x85ebca6b) >>> 0;
+  x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0;
+  return (x ^ (x >>> 16)) >>> 0;
+}
 
 export function spawnLayeredExplosion(
   x: number,
   y: number,
-  baseColor: string = "#00FFFF",
+  baseColor: string = colors.cyan,
   intensityMultiplier: number = 1.0
 ): void {
-  const pseudoRand = (seed: number) => {
-    const xVal = Math.sin(seed) * 10000;
-    return xVal - Math.floor(xVal);
-  };
-
-  let seedIndex = x * 1000 + y;
-
+  let prngState = Math.trunc(x * 1000 + y) >>> 0;
   const nextRnd = () => {
-    seedIndex += 1.357;
-    return pseudoRand(seedIndex);
+    prngState = hashSeed(prngState + 1);
+    return prngState / 4294967296;
   };
 
   // Layer 2: Expanding Ring
-  const ringP = EXPLOSION_PARTICLE_POOL.find(p => !p.active);
+  const ringP = acquireExplosionParticle();
   if (ringP) {
     ringP.active = true;
     ringP.type = "ring";
@@ -68,7 +85,7 @@ export function spawnLayeredExplosion(
   // Layer 3: Debris with gravity
   const debrisCount = Math.floor((12 + nextRnd() * 8) * intensityMultiplier);
   for (let i = 0; i < debrisCount; i++) {
-    const p = EXPLOSION_PARTICLE_POOL.find(part => !part.active);
+    const p = acquireExplosionParticle();
     if (p) {
       const angle = nextRnd() * Math.PI * 2;
       const speed = (60 + nextRnd() * 180) * intensityMultiplier;
@@ -81,14 +98,14 @@ export function spawnLayeredExplosion(
       p.size = 2 + nextRnd() * 3.5;
       p.life = (0.4 + nextRnd() * 0.4) * intensityMultiplier;
       p.maxLife = p.life;
-      p.color = nextRnd() > 0.4 ? baseColor : "#FFFFFF";
+      p.color = nextRnd() > 0.4 ? baseColor : colors.white;
     }
   }
 
   // Layer 4: Residual smoke
   const smokeCount = Math.floor((6 + nextRnd() * 6) * intensityMultiplier);
   for (let i = 0; i < smokeCount; i++) {
-    const p = EXPLOSION_PARTICLE_POOL.find(part => !part.active);
+    const p = acquireExplosionParticle();
     if (p) {
       const angle = nextRnd() * Math.PI * 2;
       const speed = (15 + nextRnd() * 40) * intensityMultiplier;
@@ -101,7 +118,7 @@ export function spawnLayeredExplosion(
       p.size = 4 + nextRnd() * 6;
       p.life = (0.8 + nextRnd() * 0.6) * intensityMultiplier;
       p.maxLife = p.life;
-      p.color = "#888888";
+      p.color = semanticColors.neutral[500];
     }
   }
 }

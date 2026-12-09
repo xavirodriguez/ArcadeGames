@@ -1,4 +1,4 @@
-import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, buildRenderPlan, RenderQueueEntry, hasDrawMethod, isVisualOffsetComponent, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS } from "@tiny-aster/core";
+import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, buildRenderPlan, RenderQueueEntry, isVisualOffsetComponent, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS, FrameTimeMeter, FrameTimeStats, recordAdaptiveRenderSample, warnInvalidDrawerOnce, registerValidatedDrawer, executeEffectPass } from "@tiny-aster/core";
 import { SkCanvas, SkPaint, Skia, PaintStyle } from "@shopify/react-native-skia";
 import { SkiaCircleDrawer, SkiaBoxDrawer, SkiaPolygonDrawer } from "./SkiaShapeDrawers";
 import { SkiaSpriteDrawer } from "./SkiaSpriteDrawer";
@@ -15,8 +15,12 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
   private readonly backgroundEffects: Map<string, EffectDrawer<SkCanvas, TRegistry>> = new Map();
   private readonly worldEffects: Map<string, EffectDrawer<SkCanvas, TRegistry>> = new Map();
   private readonly foregroundEffects: Map<string, EffectDrawer<SkCanvas, TRegistry>> = new Map();
+  private readonly postProcessEffects: Map<string, EffectDrawer<SkCanvas, TRegistry>> = new Map();
   /** Drawer keys already reported as invalid, so the 60 fps loop logs once. */
   private readonly warnedDrawerKeys = new Set<string>();
+  private readonly frameTimeMeter = new FrameTimeMeter(300);
+  private readonly adaptiveStats: FrameTimeStats = { p50: 0, p95: 0, p99: 0, count: 0, lastFrameMs: 0 };
+  private adaptiveSampleTick = 0;
 
   constructor(
     private readonly shapeDrawers: Map<string, ShapeDrawer<SkCanvas, TRegistry>> = new Map()
@@ -53,32 +57,15 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
    * boundary. A truthy value without `draw()` used to crash every frame.
    */
   private warnInvalidDrawer(kind: string, name: string, drawer: unknown): void {
-    const key = `${kind}:${name}`;
-    if (this.warnedDrawerKeys.has(key)) return;
-    this.warnedDrawerKeys.add(key);
-    console.error(
-      `[SkiaRenderer] Invalid ${kind} drawer "${name}": expected an object with a draw() method.`,
-      drawer
-    );
-    if (typeof console.trace === "function") {
-      console.trace();
-    }
+    warnInvalidDrawerOnce(this.warnedDrawerKeys, "SkiaRenderer", kind, name, drawer);
   }
 
   public registerShape(name: string, drawer: ShapeDrawer<SkCanvas, TRegistry>): void {
-    if (!hasDrawMethod(drawer)) {
-      this.warnInvalidDrawer("shape", name, drawer);
-      return;
-    }
-    this.shapeDrawers.set(name, drawer);
+    registerValidatedDrawer(this.shapeDrawers, this.warnedDrawerKeys, "SkiaRenderer", "shape", name, drawer);
   }
 
   public registerBackgroundEffect(name: string, drawer: EffectDrawer<SkCanvas, TRegistry>): void {
-    if (!hasDrawMethod(drawer)) {
-      this.warnInvalidDrawer("background effect", name, drawer);
-      return;
-    }
-    this.backgroundEffects.set(name, drawer);
+    registerValidatedDrawer(this.backgroundEffects, this.warnedDrawerKeys, "SkiaRenderer", "background effect", name, drawer);
   }
 
   /**
@@ -87,22 +74,31 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
    * geometry (walkable floors, ground decals) that must align with entity positions.
    */
   public registerWorldEffect(name: string, drawer: EffectDrawer<SkCanvas, TRegistry>): void {
-    if (!hasDrawMethod(drawer)) {
-      this.warnInvalidDrawer("world effect", name, drawer);
-      return;
-    }
-    this.worldEffects.set(name, drawer);
+    registerValidatedDrawer(this.worldEffects, this.warnedDrawerKeys, "SkiaRenderer", "world effect", name, drawer);
   }
 
   public registerForegroundEffect(name: string, drawer: EffectDrawer<SkCanvas, TRegistry>): void {
-    if (!hasDrawMethod(drawer)) {
-      this.warnInvalidDrawer("foreground effect", name, drawer);
-      return;
-    }
-    this.foregroundEffects.set(name, drawer);
+    registerValidatedDrawer(this.foregroundEffects, this.warnedDrawerKeys, "SkiaRenderer", "foreground effect", name, drawer);
+  }
+
+  /**
+   * Full-screen screen-space pass after camera and viewport/letterbox restores
+   * (bloom, damage vignette, CRT). Mirrors CanvasRenderer.registerPostProcessEffect.
+   */
+  public registerPostProcessEffect(name: string, drawer: EffectDrawer<SkCanvas, TRegistry>): void {
+    registerValidatedDrawer(this.postProcessEffects, this.warnedDrawerKeys, "SkiaRenderer", "post-process effect", name, drawer);
+  }
+
+  /**
+   * Returns frame-time percentile stats measured by this Skia renderer.
+   */
+  public getFrameTimeStats(): FrameTimeStats {
+    return this.frameTimeMeter.getStats();
   }
 
   public render(world: World<TRegistry>, canvas: SkCanvas, _interpolation?: number): void {
+    const hasPerfClock = typeof performance !== "undefined";
+    const startMs = hasPerfClock ? performance.now() : 0;
     const screenConfig = world.getResource<{ width: number; height: number }>("ScreenConfig");
     const plan = buildRenderPlan(world, this.entriesBuffer);
     // Keep buffer reference in case buildRenderPlan replaced the array
@@ -130,13 +126,7 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
     skiaViewportAdapter.clipRect(canvas, 0, 0, viewportWidth, viewportHeight);
 
     // Draw background effects first (e.g. scrolling starfield, retro CRT)
-    for (const [name, drawer] of this.backgroundEffects) {
-      if (!hasDrawMethod(drawer)) {
-        this.warnInvalidDrawer("background effect", name, drawer);
-        continue;
-      }
-      drawer.draw(canvas, world);
-    }
+    executeEffectPass(this.backgroundEffects, canvas, world, this.warnedDrawerKeys, "SkiaRenderer", "background effect");
 
     const colliderType = "Collider" as Extract<keyof TRegistry, string>;
 
@@ -150,13 +140,7 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
 
     // World-space effects share the exact camera transform applied to entities
     // and draw beneath them (walkable floors, ground decals).
-    for (const [name, drawer] of this.worldEffects) {
-      if (!hasDrawMethod(drawer)) {
-        this.warnInvalidDrawer("world effect", name, drawer);
-        continue;
-      }
-      drawer.draw(canvas, world);
-    }
+    executeEffectPass(this.worldEffects, canvas, world, this.warnedDrawerKeys, "SkiaRenderer", "world effect");
 
     for (let i = 0; i < entries.length; i++) {
       const entry = entries[i];
@@ -198,15 +182,27 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
     }
 
     // Foreground effects share the active camera transform and draw above entities.
-    for (const [name, drawer] of this.foregroundEffects) {
-      if (!hasDrawMethod(drawer)) {
-        this.warnInvalidDrawer("foreground effect", name, drawer);
-        continue;
-      }
-      drawer.draw(canvas, world);
-    }
+    executeEffectPass(this.foregroundEffects, canvas, world, this.warnedDrawerKeys, "SkiaRenderer", "foreground effect");
 
     canvas.restore();
     canvas.restore();
+
+    // True screen-space post-process pass (bloom, damage vignette, etc.) after camera/viewport restores.
+    if (this.postProcessEffects.size > 0) {
+      canvas.save();
+      executeEffectPass(this.postProcessEffects, canvas, world, this.warnedDrawerKeys, "SkiaRenderer", "post-process effect");
+      canvas.restore();
+    }
+
+    if (hasPerfClock) {
+      const durationMs = performance.now() - startMs;
+      this.adaptiveSampleTick = recordAdaptiveRenderSample(
+        world,
+        this.frameTimeMeter,
+        durationMs,
+        this.adaptiveStats,
+        this.adaptiveSampleTick
+      );
+    }
   }
 }

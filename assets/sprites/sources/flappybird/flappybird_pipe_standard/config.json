@@ -1,0 +1,10 @@
+{
+  "id": "flappybird_pipe_standard",
+  "frameWidth": 60,
+  "frameHeight": 256,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 0
+  }
+}

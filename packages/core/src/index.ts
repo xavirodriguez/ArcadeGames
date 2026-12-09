@@ -146,6 +146,7 @@ export * from "./physics/vehicles/VehicleWaypointSystem";
 // Rendering
 export * from "./rendering/Renderer";
 export * from "./rendering/RendererUtils";
+export * from "./rendering/FrameTimeMeter";
 export * from "./rendering/RenderTypes";
 export * from "./rendering/Camera2D";
 export * from "./rendering/procedural";

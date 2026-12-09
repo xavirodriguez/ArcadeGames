@@ -1,0 +1,25 @@
+{ "frames": [
+   {
+    "filename": "ASSET-002-flappybird-sprite-pipe-standard.aseprite",
+    "frame": { "x": 0, "y": 0, "w": 60, "h": 256 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 60, "h": 256 },
+    "sourceSize": { "w": 60, "h": 256 },
+    "duration": 100
+   }
+ ],
+ "meta": {
+  "app": "https://github.com/LibreSprite/LibreSprite/",
+  "version": "1.3",
+  "image": "assets/sprites/sources/flappybird/flappybird_pipe_standard/sheet.png",
+  "format": "RGBA8888",
+  "size": { "w": 60, "h": 256 },
+  "scale": "1",
+  "frameTags": [
+  ],
+  "layers": [
+   { "name": "Layer", "opacity": 255, "blendMode": "normal" }
+  ]
+ }
+}

@@ -1,10 +1,22 @@
-import { System, World, Juice, TouchInputState, hasInputAction } from "@tiny-aster/core";
+import { System, World, Juice, TouchInputState, hasInputAction, type CoreComponentRegistry } from "@tiny-aster/core";
+import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
 import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes";
 import { ShmupConfig } from "../types/ShmupConfigSchema";
 import { createPlayerBullet } from "../EntityFactory";
 import { PlayerBulletPool } from "../EntityPool";
 
 export class ShmupInputSystem extends System<ShmupComponentRegistry, ShmupEventRegistry> {
+  private readonly orchestrators = new WeakMap<World<ShmupComponentRegistry, ShmupEventRegistry>, JuiceOrchestrator>();
+
+  private getOrchestrator(world: World<ShmupComponentRegistry, ShmupEventRegistry>): JuiceOrchestrator {
+    let orchestrator = this.orchestrators.get(world);
+    if (!orchestrator) {
+      orchestrator = new JuiceOrchestrator(world as World<CoreComponentRegistry>);
+      this.orchestrators.set(world, orchestrator);
+    }
+    return orchestrator;
+  }
+
   update(world: World<ShmupComponentRegistry, ShmupEventRegistry>, deltaTime: number): void {
     if (world.getResource("IsPaused") === true) return;
     const config = world.getResource<ShmupConfig>("GameConfig");
@@ -61,6 +73,13 @@ export class ShmupInputSystem extends System<ShmupComponentRegistry, ShmupEventR
           shakeIntensity: 1.2,
           shakeDuration: 45
         });
+        if (!world.isReSimulating && config.MUZZLE_FLASH_FRAMES > 0) {
+          this.getOrchestrator(world).triggerEventDeterministically("vertical-shmup", "weapon:muzzle", {
+            x: transform.x,
+            y: transform.y - config.PLAYER_SIZE,
+            rotation: -Math.PI / 2
+          });
+        }
         world.getEventBus()?.emitDeferred("PlaySFX", { name: "shoot", cooldownMs: 70 });
       };
 

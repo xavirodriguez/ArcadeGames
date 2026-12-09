@@ -1,0 +1,10 @@
+{
+  "id": "flappybird_bg_nebula_set",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  }
+}

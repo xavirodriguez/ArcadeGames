@@ -1,5 +1,11 @@
-import { CanvasDrawAdapter, SkiaDrawAdapter } from "../DrawAdapter";
-import { getGlowStyle, renderCanvasGlow, renderSkiaGlow } from "../GlowSystem";
+import { setActiveRenderP95Ms } from "@tiny-aster/core";
+import {
+  CanvasDrawAdapter,
+  SkiaDrawAdapter,
+  getCachedCanvasDrawAdapter,
+  getCachedSkiaDrawAdapter
+} from "../DrawAdapter";
+import { getGlowDegradationLevel, getGlowStyle, renderCanvasGlow, renderSkiaGlow } from "../GlowSystem";
 
 jest.mock("../SkiaContext", () => {
   class MockPaint {
@@ -209,4 +215,34 @@ describe("DrawAdapter glow composition", () => {
     expect(skiaHighlightAlpha).toBe(canvasHighlightAlpha);
   });
 
+  it("reuses WeakMap-cached Canvas and Skia adapters per context", () => {
+    const { context: ctxA } = createCanvasContext();
+    const { context: ctxB } = createCanvasContext();
+    expect(getCachedCanvasDrawAdapter(ctxA)).toBe(getCachedCanvasDrawAdapter(ctxA));
+    expect(getCachedCanvasDrawAdapter(ctxA)).not.toBe(getCachedCanvasDrawAdapter(ctxB));
+
+    const skiaA = { drawCircle: jest.fn() };
+    const skiaB = { drawCircle: jest.fn() };
+    expect(getCachedSkiaDrawAdapter(skiaA)).toBe(getCachedSkiaDrawAdapter(skiaA));
+    expect(getCachedSkiaDrawAdapter(skiaA)).not.toBe(getCachedSkiaDrawAdapter(skiaB));
+  });
+
+  it("reads active renderer p95 when __ARCADE_PERF_P95__ is not explicitly set", () => {
+    const perfGlobal = globalThis as typeof globalThis & { __ARCADE_PERF_P95__?: number };
+    const previousP95 = perfGlobal.__ARCADE_PERF_P95__;
+    delete perfGlobal.__ARCADE_PERF_P95__;
+    try {
+      setActiveRenderP95Ms(0);
+      expect(getGlowDegradationLevel()).toBe(0);
+      setActiveRenderP95Ms(9.5);
+      expect(getGlowDegradationLevel()).toBe(1);
+      setActiveRenderP95Ms(13.5);
+      expect(getGlowDegradationLevel()).toBe(2);
+      setActiveRenderP95Ms(17.5);
+      expect(getGlowDegradationLevel()).toBe(3);
+    } finally {
+      setActiveRenderP95Ms(0);
+      if (previousP95 !== undefined) perfGlobal.__ARCADE_PERF_P95__ = previousP95;
+    }
+  });
 });

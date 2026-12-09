@@ -262,8 +262,9 @@ describe("CanvasRenderer Scene Transitions", () => {
       expect(mockEffect.render).toHaveBeenCalledTimes(1);
 
       // Initial frame renders newWorld to ctx, oldWorld to offscreen
-      expect(renderWorldSpy).toHaveBeenCalledWith(newWorld, expect.anything());
-      expect(renderWorldSpy).toHaveBeenCalledWith(oldWorld, expect.anything());
+      expect(renderWorldSpy).toHaveBeenCalledTimes(2);
+      expect(renderWorldSpy.mock.calls.map(([w]) => w)).toContain(newWorld);
+      expect(renderWorldSpy.mock.calls.map(([w]) => w)).toContain(oldWorld);
 
       renderWorldSpy.mockClear();
 
@@ -272,8 +273,9 @@ describe("CanvasRenderer Scene Transitions", () => {
       expect(mockEffect.render).toHaveBeenCalledTimes(2);
 
       // Frame 2 should render newWorld to ctx, but reuse cached offscreen snapshot for oldWorld (0 calls for oldWorld)
-      expect(renderWorldSpy).toHaveBeenCalledWith(newWorld, expect.anything());
-      expect(renderWorldSpy).not.toHaveBeenCalledWith(oldWorld, expect.anything());
+      expect(renderWorldSpy).toHaveBeenCalledTimes(1);
+      expect(renderWorldSpy.mock.calls[0]?.[0]).toBe(newWorld);
+      expect(renderWorldSpy.mock.calls[0]?.[0]).not.toBe(oldWorld);
     } finally {
       (globalThis as unknown as { document: unknown }).document = originalDocument;
     }

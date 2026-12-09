@@ -120,6 +120,21 @@ export const GeometricAuroraBackgroundEffect: EffectDrawer<
   }
 };
 
+function resolveSkiaScreen(
+  world: { getResource: (k: string) => unknown },
+  layer: string
+): { w: number; h: number; tick: number } | null {
+  if (!Skia || !layerEnabled(world, layer)) return null;
+  const screen = world.getResource("ScreenConfig") as
+    | { width?: number; height?: number }
+    | undefined;
+  return {
+    w: screen?.width || 800,
+    h: screen?.height || 600,
+    tick: (world as { tick?: number }).tick ?? 0,
+  };
+}
+
 /**
  * Polar ocean (Skia).
  *
@@ -130,13 +145,9 @@ export const SkiaPolarOceanBackgroundEffect: EffectDrawer<
   CoreComponentRegistry
 > = {
   draw(canvas, world) {
-    if (!Skia || !layerEnabled(world, "polar_ocean")) return;
-    const screen = world.getResource("ScreenConfig") as
-      | { width?: number; height?: number }
-      | undefined;
-    const w = screen?.width || 800;
-    const h = screen?.height || 600;
-    const tick = (world as { tick?: number }).tick ?? 0;
+    const screen = resolveSkiaScreen(world, "polar_ocean");
+    if (!screen) return;
+    const { w, h, tick } = screen;
 
     canvas.save();
     const paint = getPaint();
@@ -167,13 +178,9 @@ export const SkiaGeometricAuroraBackgroundEffect: EffectDrawer<
   CoreComponentRegistry
 > = {
   draw(canvas, world) {
-    if (!Skia || !layerEnabled(world, "geometric_aurora")) return;
-    const screen = world.getResource("ScreenConfig") as
-      | { width?: number; height?: number }
-      | undefined;
-    const w = screen?.width || 800;
-    const h = screen?.height || 600;
-    const tick = (world as { tick?: number }).tick ?? 0;
+    const screen = resolveSkiaScreen(world, "geometric_aurora");
+    if (!screen) return;
+    const { w, h, tick } = screen;
 
     canvas.save();
     const paint = getPaint();

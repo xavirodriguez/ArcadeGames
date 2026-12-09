@@ -25,7 +25,6 @@ import { SpaceInvadersFormationSystem } from "../systems/SpaceInvadersFormationS
 import { SpaceInvadersCollisionSystem } from "../systems/SpaceInvadersCollisionSystem";
 import { SpaceInvadersGameStateSystem } from "../systems/SpaceInvadersGameStateSystem";
 import { SpaceInvadersRenderSystem } from "../systems/SpaceInvadersRenderSystem";
-import { ComboHUDRenderSystem } from "../systems/ComboHUDRenderSystem";
 import { THEME_RESOURCE_KEY, Theme } from "@tiny-aster/core";
 import type { SpaceInvadersGameplayMod, SpaceInvadersThemeModule } from "../mods";
 import { InvulnerabilitySystem } from "../systems/InvulnerabilitySystem";
@@ -208,7 +207,6 @@ export class SpaceInvadersGameScene extends Scene<SpaceInvadersComponentRegistry
     this.world.addSystem(new JuiceSystem(), { phase: SystemPhase.Presentation, group: "presentation" });
     this.world.addSystem(new RenderUpdateSystem(), { phase: SystemPhase.Presentation, group: "presentation" }); // No trails
     this.world.addSystem(new SpaceInvadersRenderSystem(), { phase: SystemPhase.Presentation, group: "presentation" });
-    this.world.addSystem(new ComboHUDRenderSystem(), { phase: SystemPhase.Presentation, group: "presentation" });
 
     // Mod-specific systems are registered by SpaceInvadersGame.onRegisterSystems (single owner).
     // Read the already-resolved GameplayMod resource instead of re-resolving from Theme.

@@ -1,3 +1,4 @@
+import { getActiveRenderP95Ms } from "@tiny-aster/core";
 import { Skia, getPaint, type SkPaint } from "./SkiaContext";
 import { COSMIC_ARCADE_PALETTE } from "./CosmicPalette";
 import { CanvasGlowCache } from "./CanvasGlowCache";
@@ -34,7 +35,10 @@ export function getGlowDegradationLevel(p95Ms?: number): number {
   let measuredP95 = p95Ms;
   if (measuredP95 === undefined && typeof globalThis !== "undefined") {
     const globalObj = globalThis as unknown as { __ARCADE_PERF_P95__?: number };
-    measuredP95 = globalObj.__ARCADE_PERF_P95__ ?? 0;
+    measuredP95 = globalObj.__ARCADE_PERF_P95__;
+  }
+  if (measuredP95 === undefined) {
+    measuredP95 = getActiveRenderP95Ms();
   }
   const currentP95 = measuredP95 ?? 0;
   if (currentP95 > 16) return 3;

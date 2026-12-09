@@ -7,6 +7,7 @@
 export const SNAPSHOT_EXCLUDED_COMPONENT_TYPES = Object.freeze([
   "HapticRequest",
   "ScreenShake",
+  "Trail",
   "VisualOffset"
 ] as const);
 

@@ -1,4 +1,15 @@
-import { createVFXTimelineSampler, easeProgress, sampleVFXTimeline, resolveVFXPhase, type VFXTimelinePhase } from "../vfx-timeline";
+import {
+  createVFXTimelineSampler,
+  DEFAULT_VFX_LAYERED_PHASES,
+  easeProgress,
+  resolveVFXPhase,
+  resolveVFXPhaseIndex,
+  resolveVFXPhaseInto,
+  sampleVFXTimeline,
+  type VFXExtendedSemanticPhase,
+  type VFXPhaseSample,
+  type VFXTimelinePhase
+} from "../vfx-timeline";
 import { sampleVFXRecoil } from "../vfx-motion";
 import {
   DeterministicRandom, clamp, deriveSeed, finiteNumber, lerp, smoothstep
@@ -100,6 +111,19 @@ describe("vfx-timeline", () => {
       { id: "contact", start: 0, end: 0.7 },
       { id: "peak", start: 0.6, end: 1 }
     ])).toThrow(RangeError);
+  });
+
+  it("supports extended anticipation/residual phases without allocating via resolveVFXPhaseInto", () => {
+    const out: VFXPhaseSample<VFXExtendedSemanticPhase> = { phase: "anticipation", phaseT: 0 };
+    expect(resolveVFXPhaseInto(0.04, out, DEFAULT_VFX_LAYERED_PHASES)).toBe(out);
+    expect(out.phase).toBe("anticipation");
+    expect(out.phaseT).toBeCloseTo(0.5, 10);
+
+    resolveVFXPhaseInto(0.93, out, DEFAULT_VFX_LAYERED_PHASES);
+    expect(out.phase).toBe("residual");
+    expect(out.phaseT).toBeCloseTo(0.5, 10);
+
+    expect(resolveVFXPhaseIndex(0.2, DEFAULT_VFX_LAYERED_PHASES)).toBe(2);
   });
   it("implements bounded easing curves", () => {
     for (const easing of ["linear", "smoothstep", "ease-in", "ease-out", "ease-in-out"] as const) {

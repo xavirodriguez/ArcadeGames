@@ -20,7 +20,7 @@ export class GeometryWarsRoom extends BaseRoom<GeometryWarsState> {
     const parsedOptions = RoomOptionsSchema.safeParse(options);
     const validOptions = parsedOptions.success ? parsedOptions.data : {};
 
-    this.fixedTimeStep = 0.01666;
+    this.fixedTimeStep = 1 / 60;
     this.setState(new GeometryWarsState());
     this.state.seed = validOptions.seed || Math.floor(Math.random() * 0xFFFFFFFF);
     this.state.gameWidth = 800;

@@ -13,6 +13,7 @@
     "**/mocks/**",
     "**/dist/**",
     "**/compiled-js/**",
+    "**/generated/**",
     "**/node_modules/**"
   ],
   "ignorePattern": [

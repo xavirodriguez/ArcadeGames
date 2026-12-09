@@ -553,9 +553,9 @@
   },
   "server/src/__tests__/GeometryWarsRoom.test.ts": {
     "anyCount": 10,
-    "unknownCount": 4,
+    "unknownCount": 5,
     "neverCount": 0,
-    "total": 14
+    "total": 15
   },
   "server/src/__tests__/PongRoom.test.ts": {
     "anyCount": 4,

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { InputFrame } from "@tiny-aster/network";
 import { InputValidator } from "@tiny-aster/core";
 import { InputRingBuffer } from "@tiny-aster/network";
-import { MAX_INPUT_ACTIONS, MAX_ACTION_KEY_LENGTH, MAX_AXIS_KEY_LENGTH } from "@tiny-aster/core";
+import { MAX_INPUT_ACTIONS, MAX_ACTION_KEY_LENGTH, MAX_AXIS_KEY_LENGTH, InputFrameSchema } from "@tiny-aster/core";
 import { ClientAckTracker, World, ComponentRegistry, EventRegistry } from "@tiny-aster/core";
 import { ReplicationStrategy } from "./replication/ReplicationStrategy";
 
@@ -17,19 +17,6 @@ export const BaseRoomOptionsSchema = z.object({
 
 export const BaseJoinOptionsSchema = z.object({
   name: z.string().max(32).optional()
-});
-
-/**
- * InputFrame schema composed from the canonical @tiny-aster/core/network InputFrameSchema,
- * re-exporting the same length constraints so BaseRoom validation is identical to the
- * core structural schema without duplicating the zod definitions.
- */
-export const BaseInputFrameSchema = z.object({
-  protocolVersion: z.number().optional(),
-  tick: z.number().int().nonnegative(),
-  timestamp: z.number().optional(),
-  actions: z.array(z.string().max(32)).max(16),
-  axes: z.record(z.string().max(32), z.number())
 });
 
 /**
@@ -167,14 +154,14 @@ export abstract class BaseRoom<
   }
 
   protected handleInputMessage(client: Client, frame: unknown): void {
-    // 1. Structural validation via Zod schema
-    const parsedFrame = BaseInputFrameSchema.safeParse(frame);
+    // 1. Structural validation via the canonical InputFrameSchema from @tiny-aster/core
+    const parsedFrame = InputFrameSchema.safeParse(frame);
     if (!parsedFrame.success) {
       console.warn(`[${this.constructor.name}] Malformed input frame from ${client.sessionId}`);
       return;
     }
 
-    const rawFrame = parsedFrame.data as InputFrame;
+    const rawFrame = parsedFrame.data;
     const currentServerTick = this.roomState?.serverTick ?? 0;
 
     // 2. Sanitize axes bounds FIRST (cap to [-1, 1]) so semantic validation sees

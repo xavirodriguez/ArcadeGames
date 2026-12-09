@@ -1,6 +1,19 @@
 import { GeometryWarsRoom } from "../GeometryWarsRoom";
 import { type Client, CloseCode } from "@colyseus/core";
 import { GeometryWarsState } from "../schema/GeometryWarsState";
+import { World } from "@tiny-aster/core";
+import { GeometryWarsComponentRegistry } from "../../../src/games/geometrywars/types/GeometryWarsRegistry";
+import { HitStopSystem, requestHitStop, HitStopPriority } from "../../../src/games/shared/rendering/HitStopSystem";
+
+type GeometryWarsRoomInternalAccess = GeometryWarsRoom & {
+  world: World<GeometryWarsComponentRegistry>;
+  playerEntities: Map<string, number>;
+  fixedTimeStep: number;
+};
+
+function getRoomInternal(room: GeometryWarsRoom): GeometryWarsRoomInternalAccess {
+  return room as unknown as GeometryWarsRoomInternalAccess;
+}
 
 describe("GeometryWarsRoom Lifecycle & Normalization", () => {
   let room: GeometryWarsRoom;
@@ -231,5 +244,37 @@ describe("GeometryWarsRoom Lifecycle & Normalization", () => {
     expect(bullet!.x).toBe(150);
     expect(bullet!.y).toBe(150);
     expect(bullet!.angle).toBe(1.5);
+  });
+
+  describe("Headless bootstrap parity (PR4)", () => {
+    it("registers exactly one HitStopSystem from the real room bootstrap", () => {
+      const internal = getRoomInternal(room);
+      const hitStopSystems = internal.world.schedule
+        .getSystems()
+        .filter((s) => s instanceof HitStopSystem);
+      expect(hitStopSystems).toHaveLength(1);
+      expect(internal.world.isSnapshotResourceRegistered("JuiceHitStopPolicy")).toBe(true);
+    });
+
+    it("accepts catalog hit-stop in the headless room without a missing-system warning", () => {
+      const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+      const internal = getRoomInternal(room);
+      expect(requestHitStop(internal.world, 50, HitStopPriority.HIGH)).toBe(true);
+      expect(warn).not.toHaveBeenCalled();
+      const freeze = internal.world.getResource<{ remaining?: number; source?: string }>("GameplayFreeze");
+      expect(freeze?.source).toBe("juice");
+      expect(freeze?.remaining).toBeCloseTo(0.05, 6);
+      warn.mockRestore();
+    });
+
+    it("steps the authoritative simulation at 0.01666 seconds (1/60), not 16.66 ms-as-seconds", () => {
+      const internal = getRoomInternal(room);
+      // Regression: BaseRoom.fixedTimeStep defaults to 16.66 (ms). GeometryWarsGame
+      // forwards it to world.update as SECONDS, so the room must override it to 1/60.
+      expect(internal.fixedTimeStep).toBeCloseTo(1 / 60, 10);
+
+      // Player movement per tick is already covered by the existing input test;
+      // here we only assert the fixed timestep value itself to avoid adding casts.
+    });
   });
 });

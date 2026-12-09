@@ -87,8 +87,10 @@ export const JUICE_CATALOG = {
   },
   "space-invaders": {
     "shield:degraded": { effect: "hologram_glitch", tint: colors.green, scale: 1.0, ttl: 0.3, hitStopMs: 30, hitStopPriority: HitStopPriority.LOW },
+    "alien:hit": { effect: "pixelfx_impact", tint: colors.magenta, scale: 0.8, ttl: 0.2, hitStopMs: 20, hitStopPriority: HitStopPriority.LOW, shakeIntensity: 1.0, shakeDurationMs: 40 },
     "alien:destroyed": { effect: "shockwave", tint: colors.magenta, scale: 1.0, ttl: 0.3, hitStopMs: 40, hitStopPriority: HitStopPriority.NORMAL, shakeIntensity: 2.0, shakeDurationMs: 60 },
     "ufo:destroyed": { effect: "shockwave", tint: colors.yellow, scale: 1.8, ttl: 0.6, hitStopMs: 120, hitStopPriority: HitStopPriority.HIGH, shakeIntensity: 4.5, shakeDurationMs: 140 },
+    "boss:hit": { effect: "pixelfx_critical_hit", tint: colors.danger, scale: 1.25, ttl: 0.3, hitStopMs: 50, hitStopPriority: HitStopPriority.HIGH, shakeIntensity: 3.0, shakeDurationMs: 80 },
     "invader:warning": { effect: "pixelfx_target_warning", tint: colors.warning, scale: 1.0, ttl: 0.3, family: "combat" },
     "boss:charge": { effect: "pixelfx_charge", tint: colors.danger, scale: 1.35, ttl: 0.42, family: "temporal", telegraph: { effect: "pixelfx_target_warning", ttl: 0.14, scale: 0.9 } }
   },

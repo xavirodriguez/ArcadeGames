@@ -1,14 +1,14 @@
 import {
   World,
-  Juice,
-  enterGameplayFreeze,
-  isGameplayFrozen
+  Juice
 } from "@tiny-aster/core";
 import { createSharedParticle } from "../../shared/rendering/SharedVFX";
 import { SHMUP_COLOR_TOKENS } from "../rendering/ShmupColorTokens";
 import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes";
+import { HitStopPriority, requestHitStop as sharedRequestHitStop } from "../../shared/rendering/HitStopSystem";
 
 const FRAME = 1 / 60;
+const MS_PER_FRAME = 1000 / 60;
 
 export interface DamageVignetteState {
   remaining: number;
@@ -16,20 +16,17 @@ export interface DamageVignetteState {
   intensity: number;
 }
 
+/**
+ * Delegates to the shared Juice hit-stop contract, converting frame counts to ms.
+ * No early-return on resimulation: the freeze state is part of deterministic
+ * simulation and must be applied identically during rollback replay.
+ */
 export function requestHitStop(
   world: World<ShmupComponentRegistry, ShmupEventRegistry>,
   frames: number
 ): void {
-  if (world.isReSimulating) return;
-  const seconds = Math.max(FRAME, frames * FRAME);
-  // Stack: keep the longer freeze if already active.
-  if (isGameplayFrozen(world)) {
-    const current = world.getResource<{ remaining?: number }>("GameplayFreeze");
-    if (current && typeof current.remaining === "number" && current.remaining >= seconds) {
-      return;
-    }
-  }
-  enterGameplayFreeze(world, seconds);
+  const ms = Math.max(1, frames) * MS_PER_FRAME;
+  sharedRequestHitStop(world, ms, HitStopPriority.NORMAL);
 }
 
 /**

@@ -57,6 +57,7 @@ import { DEFAULT_HIT_AND_RUN_CONFIG } from "./types/HitAndRunConfigSchema";
 import hitRunLevelData from "./levels/level-01.json";
 import { registerHitRunMelee } from "./melee/registerHitRunMelee";
 import { registerHitRunFeedback } from "./systems/registerHitRunFeedback";
+import { registerSharedJuiceSystems } from "../shared/rendering/registerSharedJuiceSystems";
 import { registerHitRunHurt } from "./hurt/registerHitRunHurt";
 import { registerHitRunWeapons } from "./weapons/registerHitRunWeapons";
 import { registerHitRunWaves } from "./waves/registerHitRunWaves";
@@ -383,6 +384,9 @@ export class HitAndRunGame extends BaseGame<
 
     this.setupCommonArcadeResources();
     this.world.deleteResource("IsPaused");
+
+    // Authoritative Juice hit-stop registration at game boot (headless parity).
+    registerSharedJuiceSystems(this.world, { kineticFlow: false });
 
     setupArcadeRunState(this.world, this.audio);
 

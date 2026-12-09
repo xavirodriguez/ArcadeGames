@@ -139,7 +139,7 @@ export class SpaceInvadersCollisionSystem extends System<SpaceInvadersComponentR
     const pos = world.getComponent(target, "Transform");
     if (pos) {
       this.createExplosion(world, pos.x, pos.y, "#FF00FF");
-      this.getOrchestrator(world).triggerEventDeterministically("space-invaders", "ufo:destroyed", { x: pos.x, y: pos.y });
+      this.getOrchestrator(world).triggerEventDeterministically("space-invaders", "boss:hit", { x: pos.x, y: pos.y });
     }
 
     world.mutateSingleton("GameState", (gs) => {
@@ -168,6 +168,9 @@ export class SpaceInvadersCollisionSystem extends System<SpaceInvadersComponentR
 
     const pos = world.getComponent(target, "Transform");
     if (pos) {
+      // Non-lethal invader hit: semantic catalog event (distinct from alien:destroyed on death)
+      this.getOrchestrator(world).triggerEventDeterministically("space-invaders", "alien:hit", { x: pos.x, y: pos.y });
+
       // Directional impact sparks come from the velocity sampled by CombatSystem at
       // damage-resolution time. Deferred listeners run after the bullet's pooled
       // component set may have been reset, so reading it here would be unreliable

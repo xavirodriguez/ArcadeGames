@@ -1,11 +1,26 @@
 // GENERATED FILE - DO NOT EDIT DIRECTLY.
 // Regenerate with: pnpm run sprites:build -- --sheet=flappybird_bg_megastructure_set
-import type { SpriteSheetDefinition } from "@tiny-aster/core";
+import type { SpriteImageSource, SpriteSheetDefinition } from "@tiny-aster/core";
+
+function loadGeneratedImageSource(): SpriteImageSource {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require("../../../../../assets/sprites/generated/flappybird/flappybird_bg_megastructure_set.atlas.png");
+  } catch (error: unknown) {
+    if (
+      error instanceof SyntaxError ||
+      (typeof error === "object" && error !== null && "name" in error && error.name === "SyntaxError")
+    ) {
+      return null;
+    }
+    throw error;
+  }
+}
 
 export const FLAPPYBIRD_BG_MEGASTRUCTURE_SET_SPRITE_SHEET: SpriteSheetDefinition = {
   "id": "flappybird_bg_megastructure_set",
   "assetPath": "assets/sprites/generated/flappybird/flappybird_bg_megastructure_set.atlas.png",
-  "imageSource": require("../../../../../assets/sprites/generated/flappybird/flappybird_bg_megastructure_set.atlas.png"),
+  "imageSource": loadGeneratedImageSource(),
   "frameWidth": 256,
   "frameHeight": 128,
   "sourceMode": "frames",

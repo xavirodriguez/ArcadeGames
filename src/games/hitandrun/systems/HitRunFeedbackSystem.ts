@@ -2,8 +2,6 @@ import {
   System,
   World,
   CoreComponentRegistry,
-  enterGameplayFreeze,
-  getGameplayFreezeRemaining,
   isGameplayFrozen
 } from "@tiny-aster/core";
 import type { EventBus } from "@tiny-aster/core";
@@ -18,7 +16,9 @@ import {
 /**
  * HitRunFeedbackSystem — combat juice (Paso B).
  *
- * - Hit-stop canónico: utiliza `GameplayFreeze` del motor core vía `enterGameplayFreeze`.
+ * - Hit-stop canónico: utiliza `requestHitStop` del catálogo Juice (vía `HitStopSystem`),
+ *   no `enterGameplayFreeze` directo. El freeze general de `enterGameplayFreeze` nunca
+ *   sobrescribe un freeze Juice activo.
  * - Screen shake: presentation only — skipped when world.isReSimulating.
  *   Writes core ScreenShake on main Camera2D so ScreenShakeSystem drives VisualOffset.
  * - hitFlashFrames on victim Render (also skipped on re-sim).
@@ -33,6 +33,7 @@ import {
   resolveHitReactionDurations,
   type HitReactionConfig
 } from "../hurt/HitReactionTypes";
+import { HitStopPriority, requestHitStop } from "../../shared/rendering/HitStopSystem";
 
 export class HitRunFeedbackSystem extends CombatHitListenerSystem<CombatHitPayload> {
   private config: HitRunFeedbackConfig;
@@ -81,12 +82,12 @@ export class HitRunFeedbackSystem extends CombatHitListenerSystem<CombatHitPaylo
 
   private applyHitStop(world: World<CoreComponentRegistry>, seconds: number): void {
     if (seconds <= 0) return;
-    const current = getGameplayFreezeRemaining(world) ?? 0;
-    const next = Math.min(
-      this.config.maxHitStopSeconds,
-      Math.max(current, seconds)
-    );
-    enterGameplayFreeze(world, next);
+    // Cap at maxHitStopSeconds and delegate to the canonical Juice hit-stop contract.
+    // requestHitStop enforces priority/cooldown arbitration; a general freeze never
+    // overrides an active Juice freeze. This replaces the previous max-stacking
+    // behavior (Math.max(current, seconds)) with priority-based substitution.
+    const ms = Math.min(this.config.maxHitStopSeconds, seconds) * 1000;
+    requestHitStop(world, ms, HitStopPriority.NORMAL);
   }
 
   private applyScreenShake(

@@ -1,4 +1,5 @@
-import { World, CoreComponentRegistry, getGameplayFreezeRemaining, EventBus } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, getGameplayFreezeRemaining, EventBus, SystemPhase } from "@tiny-aster/core";
+import { HitStopSystem } from "../../../shared/rendering/HitStopSystem";
 import { HitRunFeedbackSystem, isSimulationFrozen } from "../HitRunFeedbackSystem";
 import {
   HIT_STOP_NORMAL_SECONDS,
@@ -16,6 +17,8 @@ describe("HitRunFeedbackSystem (Paso B)", () => {
   beforeEach(() => {
     world = new World<CoreComponentRegistry>();
     world.setResource("EventBus", new EventBus());
+    // HitStopSystem must be registered for requestHitStop to take effect
+    world.addSystem(new HitStopSystem(), { phase: SystemPhase.Simulation, priority: 100 });
     camEnt = world.createEntity();
     world.addComponent(camEnt, {
       type: "Camera2D",

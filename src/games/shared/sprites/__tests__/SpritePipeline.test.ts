@@ -2,6 +2,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { deflateSync } from "node:zlib";
+import ts from "typescript";
+import type { SpriteSheetDefinition } from "@tiny-aster/core";
 import {
   checkSpriteArtifacts,
   generateSpriteArtifacts,
@@ -242,5 +244,69 @@ describe("SpritePipeline", () => {
     );
     writeSpriteArtifacts(repositoryRoot, result);
     expect(fs.existsSync(stalePath)).toBe(false);
+  });
+
+  it("guards PNG SyntaxError in generated definitions while preserving resolved assets and rethrowing missing files", () => {
+    writeSource(
+      repositoryRoot,
+      "props",
+      "node_safe_prop",
+      {
+        id: "node_safe_prop",
+        frameWidth: 16,
+        frameHeight: 16,
+        sourceMode: "full-image"
+      },
+      "image.png",
+      makePng(4, 4)
+    );
+
+    const result = generateSpriteArtifacts({ repositoryRoot });
+    const definition = result.artifacts.find((artifact) =>
+      artifact.path.endsWith("node_safe_prop.generated.ts")
+    );
+    expect(typeof definition?.content).toBe("string");
+
+    const compiled = ts.transpileModule(String(definition?.content), {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2020
+      }
+    }).outputText;
+
+    const evaluateGenerated = (mockRequire: (id: string) => unknown): SpriteSheetDefinition => {
+      const moduleExports: Record<string, unknown> = {};
+      const evaluator = new Function("require", "exports", compiled) as (
+        req: (id: string) => unknown,
+        exp: Record<string, unknown>
+      ) => void;
+      evaluator(mockRequire, moduleExports);
+      return moduleExports["NODE_SAFE_PROP_SPRITE_SHEET"] as SpriteSheetDefinition;
+    };
+
+    // 1. Metro / Jest stub / validate-sprites resolves PNG require cleanly.
+    const resolvedSheet = evaluateGenerated(() => 42);
+    expect(resolvedSheet.imageSource).toBe(42);
+
+    // 2. Plain Node SyntaxError (binary PNG parsed as JS) returns null instead of crashing.
+    const syntaxErrorSheet = evaluateGenerated(() => {
+      throw new SyntaxError("Invalid or unexpected token");
+    });
+    expect(syntaxErrorSheet.imageSource).toBeNull();
+
+    // 3. Cross-realm SyntaxError (e.g. Jest VM boundary) also returns null cleanly.
+    const crossRealmSyntaxSheet = evaluateGenerated(() => {
+      throw { name: "SyntaxError", message: "Invalid or unexpected token" };
+    });
+    expect(crossRealmSyntaxSheet.imageSource).toBeNull();
+
+    // 4. Missing asset path (MODULE_NOT_FOUND) is re-thrown rather than silently masked.
+    expect(() =>
+      evaluateGenerated(() => {
+        const missing = new Error("Cannot find module 'missing.atlas.png'");
+        missing.name = "Error";
+        throw missing;
+      })
+    ).toThrow(/Cannot find module/);
   });
 });

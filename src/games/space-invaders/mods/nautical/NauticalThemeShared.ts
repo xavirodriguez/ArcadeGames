@@ -1,5 +1,5 @@
 import { Theme } from "@tiny-aster/core";
-import { NAUTICAL_CONCEPT_PACK_IDS } from "../registry";
+import { NAUTICAL_CONCEPT_PACK_IDS } from "../constants";
 
 export function isNauticalChartTheme(theme: Theme | undefined | null): boolean {
   const id = theme?.conceptPack?.id;

@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import type { RenderContext, Renderer } from "@tiny-aster/core";
 import { aquiHayDragonesConceptPack } from "../../../theme/conceptPacks/aquiHayDragonesConceptPack";
 import {
   resolveSpaceInvadersGameplayMod,
@@ -10,6 +11,8 @@ import { classicTheme } from "../mods/classic/ClassicTheme";
 import { classicGameplayMod } from "../mods/classic/ClassicGameplayMod";
 import { nauticalTheme } from "../mods/nautical/NauticalTheme";
 import { nauticalGameplayMod } from "../mods/nautical/NauticalGameplayMod";
+import { SpaceInvadersGame } from "../SpaceInvadersGame";
+import type { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
 
 describe("Space Invaders theme/gameplay separation", () => {
   it("keeps classic and nautical modules independently resolvable", () => {
@@ -41,5 +44,57 @@ describe("Space Invaders theme/gameplay separation", () => {
     expect(source).toContain("NauticalWindSystem");
     expect(source).toContain("IslandErosionSystem");
     expect(source).not.toContain("registerNauticalChartCanvasEffects");
+  });
+
+  it("keeps SpaceInvadersGame and gameplayRegistry free of static presentation/sprite imports", () => {
+    const gameSource = fs.readFileSync(path.resolve(__dirname, "../SpaceInvadersGame.ts"), "utf-8");
+    expect(gameSource).toContain('from "./mods/gameplayRegistry"');
+    expect(gameSource).not.toMatch(/import\s+\{[^}]*\}\s+from\s+["']\.\/mods["']/);
+    expect(gameSource).not.toContain("NauticalTheme");
+
+    const gameplayRegistrySource = fs.readFileSync(
+      path.resolve(__dirname, "../mods/gameplayRegistry.ts"),
+      "utf-8"
+    );
+    expect(gameplayRegistrySource).not.toContain("NauticalTheme");
+    expect(gameplayRegistrySource).not.toContain("SpriteRegistry");
+    expect(gameplayRegistrySource).not.toContain("rendering/");
+  });
+
+  it("skips SpaceInvadersThemeModule in headless mode while resolving it in non-headless mode and initializeRenderer", async () => {
+    const headlessGame = new SpaceInvadersGame({
+      headless: true,
+      gameOptions: { seed: 1234, mod: "nautical" }
+    });
+    await headlessGame.init();
+    expect(headlessGame.getWorld().getResource("GameplayMod")).toBe(nauticalGameplayMod);
+    expect(headlessGame.getWorld().getResource("SpaceInvadersThemeModule")).toBeUndefined();
+
+    const registeredShapes = new Set<string>();
+    const registeredEffects = new Set<string>();
+    const fakeRenderer: Renderer<SpaceInvadersComponentRegistry, RenderContext> = {
+      type: "canvas",
+      render: () => {},
+      registerShape: (shape: string) => {
+        registeredShapes.add(shape);
+      },
+      registerBackgroundEffect: (name: string) => {
+        registeredEffects.add(name);
+      }
+    };
+
+    await headlessGame.initializeRenderer(fakeRenderer);
+    expect(registeredShapes.has("sea_dragon")).toBe(true);
+    expect(registeredEffects.has("parchment_chart")).toBe(true);
+    headlessGame.destroy();
+
+    const visualGame = new SpaceInvadersGame({
+      headless: false,
+      gameOptions: { seed: 1234, mod: "nautical" }
+    });
+    await visualGame.init();
+    expect(visualGame.getWorld().getResource("GameplayMod")).toBe(nauticalGameplayMod);
+    expect(visualGame.getWorld().getResource("SpaceInvadersThemeModule")).toBe(nauticalTheme);
+    visualGame.destroy();
   });
 });

@@ -86,20 +86,21 @@ describe("GeometryWarsMultiplayer Stress Test", () => {
     for (let tick = 0; tick < numberOfTicks; tick++) {
       // Simulate client sending movement & shooting inputs
       clients.forEach((client, index) => {
-        const buffer = (room as any).inputBuffers.get(client.sessionId) || [];
-        buffer.push({
-          protocolVersion: 1,
-          tick: tick + 1,
-          timestamp: Date.now(),
-          actions: tick % 2 === 0 ? ["fire"] : [],
-          axes: {
-            moveX: Math.cos(index),
-            moveY: Math.sin(index),
-            aimX: Math.sin(index),
-            aimY: -Math.cos(index)
-          }
-        });
-        (room as any).inputBuffers.set(client.sessionId, buffer);
+        const buffer = (room as any).inputBuffers.get(client.sessionId);
+        if (buffer) {
+          buffer.set({
+            protocolVersion: 1,
+            tick: tick + 1,
+            timestamp: Date.now(),
+            actions: tick % 2 === 0 ? ["fire"] : [],
+            axes: {
+              moveX: Math.cos(index),
+              moveY: Math.sin(index),
+              aimX: Math.sin(index),
+              aimY: -Math.cos(index)
+            }
+          });
+        }
       });
 
       // Update room frame

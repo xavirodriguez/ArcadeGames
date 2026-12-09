@@ -167,12 +167,13 @@ describe("SpaceInvadersRoom Lifecycle & Normalization", () => {
       handler!(mockClient, validFrame);
 
       const internal = getRoomInternal(room);
-      const buffer = internal.inputBuffers.get("client_1");
+      const buffer = internal.inputBuffers.get("client_1")!;
       expect(buffer).toBeDefined();
-      expect(buffer?.length).toBe(1);
-      expect(buffer?.[0].tick).toBe(1);
-      expect(buffer?.[0].actions).toEqual(["shoot"]);
-      expect(buffer?.[0].axes.moveX).toBe(1);
+      const stored = buffer.get(1);
+      expect(stored).toBeDefined();
+      expect(stored?.tick).toBe(1);
+      expect(stored?.actions).toEqual(["shoot"]);
+      expect(stored?.axes.moveX).toBe(1);
     });
 
     it("should reject malformed inputs", () => {
@@ -188,8 +189,9 @@ describe("SpaceInvadersRoom Lifecycle & Normalization", () => {
       expect(warn).toHaveBeenCalledTimes(1);
       expect(warn).toHaveBeenCalledWith(expect.stringContaining("Malformed input frame"));
       const internal = getRoomInternal(room);
-      const buffer = internal.inputBuffers.get("client_1");
-      expect(buffer?.length).toBe(0);
+      const buffer = internal.inputBuffers.get("client_1")!;
+      expect(buffer).toBeDefined();
+      expect(buffer.get(1)).toBeUndefined();
     });
 
     it("should reject negative tick", () => {
@@ -206,8 +208,9 @@ describe("SpaceInvadersRoom Lifecycle & Normalization", () => {
       expect(warn).toHaveBeenCalledTimes(1);
       expect(warn).toHaveBeenCalledWith(expect.stringContaining("Malformed input frame"));
       const internal = getRoomInternal(room);
-      const buffer = internal.inputBuffers.get("client_1");
-      expect(buffer?.length).toBe(0);
+      const buffer = internal.inputBuffers.get("client_1")!;
+      expect(buffer).toBeDefined();
+      expect(buffer.get(1)).toBeUndefined();
     });
 
     it("should cap axes values", () => {
@@ -221,8 +224,8 @@ describe("SpaceInvadersRoom Lifecycle & Normalization", () => {
       handler!(mockClient, extremeAxesFrame);
 
       const internal = getRoomInternal(room);
-      const buffer = internal.inputBuffers.get("client_1");
-      expect(buffer?.[0].axes.moveX).toBe(1); // capped to 1
+      const buffer = internal.inputBuffers.get("client_1")!;
+      expect(buffer.get(5)?.axes.moveX).toBe(1); // capped to 1
     });
 
     it("should ignore unallowed actions", () => {
@@ -236,8 +239,8 @@ describe("SpaceInvadersRoom Lifecycle & Normalization", () => {
       handler!(mockClient, hackyFrame);
 
       const internal = getRoomInternal(room);
-      const buffer = internal.inputBuffers.get("client_1");
-      expect(buffer?.[0].actions).toEqual(["shoot"]); // teleport_cheat ignored
+      const buffer = internal.inputBuffers.get("client_1")!;
+      expect(buffer.get(3)?.actions).toEqual(["shoot"]); // teleport_cheat ignored
     });
 
     it("should ignore duplicate ticks", () => {
@@ -252,8 +255,9 @@ describe("SpaceInvadersRoom Lifecycle & Normalization", () => {
       handler!(mockClient, frame); // duplicated tick
 
       const internal = getRoomInternal(room);
-      const buffer = internal.inputBuffers.get("client_1");
-      expect(buffer?.length).toBe(1);
+      const buffer = internal.inputBuffers.get("client_1")!;
+      expect(buffer).toBeDefined();
+      expect(buffer.get(10)).toBeDefined();
     });
 
     it("should reject input frames exceeding actions limit or axes key count", () => {
@@ -271,8 +275,9 @@ describe("SpaceInvadersRoom Lifecycle & Normalization", () => {
       expect(warn).toHaveBeenCalledTimes(1);
       expect(warn).toHaveBeenCalledWith(expect.stringContaining("Malformed input frame"));
       const internal = getRoomInternal(room);
-      let buffer = internal.inputBuffers.get("client_1");
-      expect(buffer?.some((f) => f.tick === 12)).toBe(false);
+      let buffer = internal.inputBuffers.get("client_1")!;
+      expect(buffer).toBeDefined();
+      expect(buffer.get(12)).toBeUndefined();
 
       // Too many axes keys (> 16)
       const excessiveAxesKeys: Record<string, number> = {};
@@ -286,8 +291,9 @@ describe("SpaceInvadersRoom Lifecycle & Normalization", () => {
       };
       handler!(mockClient, excessiveAxesFrame);
 
-      buffer = internal.inputBuffers.get("client_1");
-      const tick13Frame = buffer?.find((f) => f.tick === 13);
+      buffer = internal.inputBuffers.get("client_1")!;
+      expect(buffer).toBeDefined();
+      const tick13Frame = buffer.get(13);
       expect(tick13Frame).toBeDefined();
       expect(Object.keys(tick13Frame?.axes || {}).length).toBe(0); // Exceeded 16 limit, axes ignored/emptied
     });

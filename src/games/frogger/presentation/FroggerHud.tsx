@@ -7,6 +7,7 @@ import {
   getFroggerTimeProgress,
 } from "./FroggerHudModel";
 import { HudLives, HudScore, HudProgress } from "@/components/ui/hud";
+import { useOptionalGameLayoutShell } from "@/components/ui/GameLayoutShell";
 import { useGameTheme, useHudProfile } from "@/hooks";
 
 export interface FroggerHudProps {
@@ -41,8 +42,7 @@ export const FroggerHudLives: FC<Pick<FroggerHudProps, "lives" | "lifeSlots">> =
   lives,
   lifeSlots,
 }) => {
-  const { tokens, accentColors } = useGameTheme();
-  const profile = useHudProfile();
+  const { tokens } = useGameTheme();
 
   return (
     <HudLives
@@ -69,7 +69,9 @@ export const FroggerHudCenter: FC<Pick<FroggerHudProps, "score" | "level" | "occ
   timeLimit,
 }) => {
   const { tokens, accentColors } = useGameTheme();
-  const profile = useHudProfile();
+  const themeProfile = useHudProfile();
+  const shell = useOptionalGameLayoutShell();
+  const profile = shell?.isCompact || themeProfile === "compact" ? "compact" : "regular";
 
   const progress = getFroggerTimeProgress(timeRemaining, timeLimit);
   const seconds = Math.max(0, Math.ceil(Number.isFinite(timeRemaining) ? timeRemaining : 0));

@@ -31,7 +31,10 @@ import { useKeyboardControls } from "../../hooks/useKeyboardControls";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { neonTextGlow } from "../../theme/effects";
 import { hapticSelection } from "../../utils/haptics";
-import { FROGGER_LAYOUT_TOKENS } from "../../games/frogger/presentation/FroggerLayout";
+import {
+  FROGGER_CONTROLS_RESERVED_HEIGHT,
+  FROGGER_LAYOUT_TOKENS,
+} from "../../games/frogger/presentation/FroggerLayout";
 import { useTranslation } from "../../hooks/useTranslation";
 import {
   GameScreen,
@@ -174,6 +177,7 @@ export default function FroggerScreen() {
       <SafeAreaProvider>
         <GameLayoutShell
           style={sharedScreenStyles.container}
+          controlsReservedHeight={FROGGER_CONTROLS_RESERVED_HEIGHT}
           topLeftSlot={
             <>
               <TouchableOpacity

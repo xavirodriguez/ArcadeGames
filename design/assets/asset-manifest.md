@@ -1,12 +1,12 @@
 # Asset Manifest
 
-> Last updated: 2026-12-08
+> Last updated: 2026-12-09
 
 ## Progress Summary
 
 | Total | Needed | In Progress | Done | Approved |
 |-------|--------|-------------|------|----------|
-| 33 | 19 | 0 | 0 | 14 (placeholder) |
+| 39 | 25 | 0 | 0 | 14 (placeholder) |
 
 ## Assets by Context
 
@@ -54,3 +54,13 @@
 | ASSET-031 | Explosion & Bomb Flash VFX | VFX | Needed | design/assets/specs/vertical-shmup-assets.md | — |
 | ASSET-032 | Stage 1 Sky & Cloud Parallax Layers | Environment | Needed | design/assets/specs/vertical-shmup-assets.md | — |
 | ASSET-033 | Vertical Shmup HUD & Rank Atlas | UI | Needed | design/assets/specs/vertical-shmup-assets.md | — |
+
+### System: Stomp
+| Asset ID | Name | Category | Status | Spec File | Source |
+|----------|------|----------|--------|-----------|--------|
+| ASSET-034 | Stomp Ink Splash VFX | VFX | Needed | design/assets/specs/stomp-system-assets.md | assets/source/platformer/ASSET-034-platformer-vfx-stomp-ink-splash.aseprite |
+| ASSET-035 | Enemy Defeat Ink Splatter VFX | VFX | Needed | design/assets/specs/stomp-system-assets.md | assets/source/platformer/ASSET-035-platformer-vfx-enemy-defeat-ink-splatter.aseprite |
+| ASSET-036 | Bounce Ink Puff VFX | VFX | Needed | design/assets/specs/stomp-system-assets.md | assets/source/platformer/ASSET-036-platformer-vfx-bounce-ink-puff.aseprite |
+| ASSET-037 | Charger Stun Marker | UI | Needed | design/assets/specs/stomp-system-assets.md | assets/source/platformer/ASSET-037-platformer-ui-charger-stun-marker.aseprite |
+| ASSET-038 | Combo Hanko Badge | UI | Needed | design/assets/specs/stomp-system-assets.md | assets/source/platformer/ASSET-038-platformer-ui-combo-hanko-badge.aseprite |
+| ASSET-039 | Stomp SFX | Audio | Needed | design/assets/specs/stomp-system-assets.md | public/assets/audio/movement/stomp.wav |

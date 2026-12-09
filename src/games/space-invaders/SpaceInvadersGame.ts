@@ -19,8 +19,8 @@ import { SpaceInvadersConfigSchema, SpaceInvadersConfig } from "./types/SpaceInv
 import { ISpaceInvadersGame } from "./types/GameInterfaces";
 import { PlayerBulletPool, EnemyBulletPool, ParticlePool } from "./EntityPool";
 import { SpaceInvadersGameScene } from "./scenes/SpaceInvadersGameScene";
-import { resolveSpaceInvadersTheme, resolveSpaceInvadersGameplayMod } from "./mods";
-import type { SpaceInvadersMod, SpaceInvadersThemeModule } from "./mods";
+import { resolveSpaceInvadersGameplayMod } from "./mods/gameplayRegistry";
+import type { SpaceInvadersMod, SpaceInvadersThemeModule } from "./mods/types";
 import * as SharedVFX from "../shared/rendering/SharedVFX";
 import { markLocalPlayerEntity, NO_OP_SYNC, applyServerSnapshot, queryPlayerEntity } from "../shared/networkUtils";
 import spaceInvadersConfigRaw from "./config/space-invaders.json";
@@ -121,7 +121,7 @@ export class SpaceInvadersGame
       ?? this.world.getResource<Theme>(THEME_RESOURCE_KEY)
       ?? this._config.theme;
     const selectedGameplayMod = resolveSpaceInvadersGameplayMod(themeSelection);
-    this.world.setResource("SpaceInvadersThemeModule", resolveSpaceInvadersTheme(themeSelection));
+    if (!this.isHeadless) this.world.setResource("SpaceInvadersThemeModule", this.resolveThemeModuleLazily(themeSelection));
     this.world.setResource("GameplayMod", selectedGameplayMod);
     selectedGameplayMod.registerSystems?.(this.world);
 
@@ -534,14 +534,23 @@ export class SpaceInvadersGame
     }
   }
 
+  private resolveThemeModuleLazily(themeOrId?: Theme | string | null): SpaceInvadersThemeModule {
+    const { resolveSpaceInvadersTheme } = require("./mods/registry") as typeof import("./mods/registry");
+    return resolveSpaceInvadersTheme(themeOrId);
+  }
+
   public async initializeRenderer(
     renderer: Renderer<SpaceInvadersComponentRegistry>,
     _mod?: SpaceInvadersMod
   ): Promise<void> {
     // Read already-resolved resources (set in onRegisterSystems) instead of re-resolving.
-    const activeThemeModule =
-      this.world.getResource<SpaceInvadersThemeModule>("SpaceInvadersThemeModule") ??
-      resolveSpaceInvadersTheme(this._config?.theme);
+    let activeThemeModule = this.world.getResource<SpaceInvadersThemeModule>("SpaceInvadersThemeModule");
+    if (!activeThemeModule) {
+      const requestedMod = typeof this._config?.gameOptions?.mod === "string"
+        ? this._config.gameOptions.mod
+        : undefined;
+      activeThemeModule = this.resolveThemeModuleLazily(requestedMod ?? this._config?.theme);
+    }
 
     // Preload theme-specific assets (sprite sheets, etc.) before registering drawers.
     await activeThemeModule.preload?.();
@@ -564,8 +573,6 @@ export class SpaceInvadersGame
         r.registerShape("shield_block", drawSpaceInvadersShield);
         r.registerShape("particle", drawSpaceInvadersParticle);
 
-        const { drawSpaceInvadersComboHUD } = require("./systems/ComboHUDRenderSystem");
-        r.registerBackgroundEffect("combo_hud", drawSpaceInvadersComboHUD);
         const { drawExplosionBackgroundEffect } = require("./rendering/SpaceInvadersCanvasVisuals");
         r.registerBackgroundEffect("explosion_vfx", drawExplosionBackgroundEffect);
 

@@ -88,6 +88,41 @@ describe("Frogger rendered layout diagnostics", () => {
     expect(layout.renderedRect.width / layout.renderedRect.height).toBeCloseTo(4 / 3, 6);
   });
 
+  it.each([
+    { width: 390, height: 844, topSlotHeight: 44 },
+    { width: 360, height: 800, topSlotHeight: 44 },
+    { width: 1280, height: 720, topSlotHeight: 36 }
+  ])(
+    "keeps the Frogger D-pad strictly below canvasRect.bottom at $width x $height",
+    ({ width, height, topSlotHeight }) => {
+      expect(FROGGER_CONTROLS_RESERVED_HEIGHT).toBe(212);
+      const canvasHeight = height - topSlotHeight - FROGGER_CONTROLS_RESERVED_HEIGHT;
+      const canvasBottom = topSlotHeight + canvasHeight;
+      const dpadHeight =
+        FROGGER_LAYOUT_TOKENS.dpadButtonSize * 3 + FROGGER_LAYOUT_TOKENS.dpadRowGap * 2;
+      const dpadBottom = height - FROGGER_LAYOUT_TOKENS.controlsBottom;
+      const dpadTop = dpadBottom - dpadHeight;
+
+      expect(dpadTop).toBeGreaterThanOrEqual(canvasBottom);
+      expect(dpadBottom).toBeLessThanOrEqual(height);
+
+      const layout = resolveFroggerRenderedLayout(
+        {
+          top: topSlotHeight,
+          left: 0,
+          right: width,
+          bottom: canvasBottom,
+          width,
+          height: canvasHeight
+        },
+        CONFIG
+      );
+      expect(layout).not.toBeNull();
+      if (!layout) return;
+      expect(dpadTop).toBeGreaterThanOrEqual(layout.playfieldBand.bottom);
+    }
+  );
+
   it("rejects invalid dimensions instead of producing misleading metrics", () => {
     expect(resolveFroggerRenderedLayout(canvasRect(0, 844), CONFIG)).toBeNull();
     expect(

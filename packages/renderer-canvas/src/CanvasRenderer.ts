@@ -1,67 +1,12 @@
-import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, hasDrawMethod, isVisualOffsetComponent, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS } from "@tiny-aster/core";
+import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, isVisualOffsetComponent, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS, FrameTimeMeter, FrameTimeStats, recordAdaptiveRenderSample, warnInvalidDrawerOnce, registerValidatedDrawer, executeEffectPass } from "@tiny-aster/core";
 import { CanvasCircleDrawer, CanvasBoxDrawer, CanvasPolygonDrawer } from "./CanvasShapeDrawers";
 import { CanvasSpriteDrawer } from "./CanvasSpriteDrawer";
 import { canvasCameraAdapter, canvasEntityAdapter, canvasViewportAdapter } from "./CanvasAdapter";
 
+export { FrameTimeMeter, type FrameTimeStats };
+
 declare global {
   var __ARCADE_PERF__: boolean | undefined;
-}
-
-export interface FrameTimeStats {
-  p50: number;
-  p95: number;
-  p99: number;
-  count: number;
-  lastFrameMs: number;
-}
-
-export class FrameTimeMeter {
-  private readonly buffer: Float64Array;
-  private pointer = 0;
-  private count = 0;
-
-  constructor(size = 300) {
-    this.buffer = new Float64Array(size);
-  }
-
-  public record(durationMs: number): void {
-    this.buffer[this.pointer] = durationMs;
-    this.pointer = (this.pointer + 1) % this.buffer.length;
-    if (this.count < this.buffer.length) {
-      this.count++;
-    }
-  }
-
-  public getStats(): FrameTimeStats {
-    if (this.count === 0) {
-      return { p50: 0, p95: 0, p99: 0, count: 0, lastFrameMs: 0 };
-    }
-    const samples = new Float64Array(this.count);
-    for (let i = 0; i < this.count; i++) {
-      samples[i] = this.buffer[i];
-    }
-    samples.sort();
-
-    const getPercentile = (p: number): number => {
-      const idx = Math.min(Math.floor(this.count * p), this.count - 1);
-      return samples[idx];
-    };
-
-    const lastIdx = (this.pointer - 1 + this.buffer.length) % this.buffer.length;
-
-    return {
-      p50: getPercentile(0.5),
-      p95: getPercentile(0.95),
-      p99: getPercentile(0.99),
-      count: this.count,
-      lastFrameMs: this.buffer[lastIdx] ?? 0,
-    };
-  }
-
-  public reset(): void {
-    this.pointer = 0;
-    this.count = 0;
-  }
 }
 
 /**
@@ -78,6 +23,9 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
   /** Drawer keys already reported as invalid, so the 60 fps loop logs once. */
   private readonly warnedDrawerKeys = new Set<string>();
   private readonly frameTimeMeter = new FrameTimeMeter(300);
+  private readonly adaptiveMeter = new FrameTimeMeter(300);
+  private readonly adaptiveStats: FrameTimeStats = { p50: 0, p95: 0, p99: 0, count: 0, lastFrameMs: 0 };
+  private adaptiveSampleTick = 0;
 
   private lastCanvas: HTMLCanvasElement | null = null;
   private lastScreenConfig: { width: number; height: number } | null = null;
@@ -175,32 +123,15 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
    * `renderWorld`; logging here identifies the registrant instead.
    */
   private warnInvalidDrawer(kind: string, name: string, drawer: unknown): void {
-    const key = `${kind}:${name}`;
-    if (this.warnedDrawerKeys.has(key)) return;
-    this.warnedDrawerKeys.add(key);
-    console.error(
-      `[CanvasRenderer] Invalid ${kind} drawer "${name}": expected an object with a draw() method.`,
-      drawer
-    );
-    if (typeof console.trace === "function") {
-      console.trace();
-    }
+    warnInvalidDrawerOnce(this.warnedDrawerKeys, "CanvasRenderer", kind, name, drawer);
   }
 
   public registerShape(name: string, drawer: ShapeDrawer<CanvasRenderingContext2D, TRegistry>): void {
-    if (!hasDrawMethod(drawer)) {
-      this.warnInvalidDrawer("shape", name, drawer);
-      return;
-    }
-    this.shapeDrawers.set(name, drawer);
+    registerValidatedDrawer(this.shapeDrawers, this.warnedDrawerKeys, "CanvasRenderer", "shape", name, drawer);
   }
 
   public registerBackgroundEffect(name: string, drawer: EffectDrawer<CanvasRenderingContext2D, TRegistry>): void {
-    if (!hasDrawMethod(drawer)) {
-      this.warnInvalidDrawer("background effect", name, drawer);
-      return;
-    }
-    this.backgroundEffects.set(name, drawer);
+    registerValidatedDrawer(this.backgroundEffects, this.warnedDrawerKeys, "CanvasRenderer", "background effect", name, drawer);
   }
 
   /**
@@ -209,28 +140,16 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
    * geometry (walkable floors, ground decals) that must align with entity positions.
    */
   public registerWorldEffect(name: string, drawer: EffectDrawer<CanvasRenderingContext2D, TRegistry>): void {
-    if (!hasDrawMethod(drawer)) {
-      this.warnInvalidDrawer("world effect", name, drawer);
-      return;
-    }
-    this.worldEffects.set(name, drawer);
+    registerValidatedDrawer(this.worldEffects, this.warnedDrawerKeys, "CanvasRenderer", "world effect", name, drawer);
   }
 
   public registerForegroundEffect(name: string, drawer: EffectDrawer<CanvasRenderingContext2D, TRegistry>): void {
-    if (!hasDrawMethod(drawer)) {
-      this.warnInvalidDrawer("foreground effect", name, drawer);
-      return;
-    }
-    this.foregroundEffects.set(name, drawer);
+    registerValidatedDrawer(this.foregroundEffects, this.warnedDrawerKeys, "CanvasRenderer", "foreground effect", name, drawer);
   }
 
   /** Screen-space pass after letterbox/camera restores (bloom, CRT, color grade). */
   public registerPostProcessEffect(name: string, drawer: EffectDrawer<CanvasRenderingContext2D, TRegistry>): void {
-    if (!hasDrawMethod(drawer)) {
-      this.warnInvalidDrawer("post-process effect", name, drawer);
-      return;
-    }
-    this.postProcessEffects.set(name, drawer);
+    registerValidatedDrawer(this.postProcessEffects, this.warnedDrawerKeys, "CanvasRenderer", "post-process effect", name, drawer);
   }
 
   public render(world: World<TRegistry>, ctx: CanvasRenderingContext2D): void {
@@ -337,7 +256,8 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
       (typeof globalThis !== "undefined" && globalThis.__ARCADE_PERF__) ||
       world.getResource("DebugPerf")
     );
-    const startMs = isPerfEnabled && typeof performance !== "undefined" ? performance.now() : 0;
+    const hasPerfClock = typeof performance !== "undefined";
+    const startMs = hasPerfClock ? performance.now() : 0;
 
     const canvas = ctx.canvas;
     const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
@@ -368,13 +288,7 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
 
     canvasViewportAdapter.clipRect(ctx, 0, 0, viewportWidth, viewportHeight);
 
-    for (const [name, drawer] of this.backgroundEffects) {
-      if (!hasDrawMethod(drawer)) {
-        this.warnInvalidDrawer("background effect", name, drawer);
-        continue;
-      }
-      drawer.draw(ctx, world);
-    }
+    executeEffectPass(this.backgroundEffects, ctx, world, this.warnedDrawerKeys, "CanvasRenderer", "background effect");
 
     const colliderType = "Collider" as Extract<keyof TRegistry, string>;
 
@@ -388,13 +302,7 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
 
     // World-space effects share the exact camera transform applied to entities
     // and draw beneath them (walkable floors, ground decals).
-    for (const [name, drawer] of this.worldEffects) {
-      if (!hasDrawMethod(drawer)) {
-        this.warnInvalidDrawer("world effect", name, drawer);
-        continue;
-      }
-      drawer.draw(ctx, world);
-    }
+    executeEffectPass(this.worldEffects, ctx, world, this.warnedDrawerKeys, "CanvasRenderer", "world effect");
 
     let lastColor = "";
 
@@ -445,13 +353,7 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
       ctx.restore();
     }
 
-    for (const [name, drawer] of this.foregroundEffects) {
-      if (!hasDrawMethod(drawer)) {
-        this.warnInvalidDrawer("foreground effect", name, drawer);
-        continue;
-      }
-      drawer.draw(ctx, world);
-    }
+    executeEffectPass(this.foregroundEffects, ctx, world, this.warnedDrawerKeys, "CanvasRenderer", "foreground effect");
 
     ctx.restore(); // camera
     ctx.restore(); // viewport letterbox
@@ -460,20 +362,23 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
     if (this.postProcessEffects.size > 0) {
       ctx.save();
       ctx.setTransform?.(1, 0, 0, 1, 0, 0);
-      for (const [name, drawer] of this.postProcessEffects) {
-        if (!hasDrawMethod(drawer)) {
-          this.warnInvalidDrawer("post-process effect", name, drawer);
-          continue;
-        }
-        drawer.draw(ctx, world);
-      }
+      executeEffectPass(this.postProcessEffects, ctx, world, this.warnedDrawerKeys, "CanvasRenderer", "post-process effect");
       ctx.restore();
     }
 
-    if (isPerfEnabled && typeof performance !== "undefined") {
+    if (hasPerfClock) {
       const durationMs = performance.now() - startMs;
-      this.frameTimeMeter.record(durationMs);
-      this.drawPerfHud(ctx, this.frameTimeMeter.getStats());
+      this.adaptiveSampleTick = recordAdaptiveRenderSample(
+        world,
+        this.adaptiveMeter,
+        durationMs,
+        this.adaptiveStats,
+        this.adaptiveSampleTick
+      );
+      if (isPerfEnabled) {
+        this.frameTimeMeter.record(durationMs);
+        this.drawPerfHud(ctx, this.frameTimeMeter.getStats());
+      }
     }
   }
 }

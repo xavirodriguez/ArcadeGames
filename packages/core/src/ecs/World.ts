@@ -17,6 +17,8 @@ import type { BlueprintDefinition } from "./BlueprintRegistry";
 import { ComponentCloner } from "./ComponentCloner";
 import { ComponentStorage, MapStorage, SparseSetStorage } from "./storage";
 import type { InternalWorldAccess } from "../snapshots/SnapshotInternalAccess";
+import { registerEntityComponent, restoreComponentStorage } from "../snapshots/SnapshotInternalAccess";
+import type { TrailComponent } from "./CoreComponents";
 
 declare const __DEV__: boolean;
 
@@ -972,6 +974,7 @@ export class World<
    * @param state - Snapshot origen del cual se obtendrán los datos.
    */
   public restore(state: WorldSnapshot): void {
+    const preservedTrails = this.extractClearedTrailsForRestore(state);
     // A restore represents a jump to a previous instant: any per-tick reclaim
     // bookkeeping from the current (discarded) tick must not leak into the
     // restored timeline.
@@ -981,7 +984,58 @@ export class World<
     } else {
       SnapshotRestore.restore(this, state);
     }
+    this.restoreClearedTrails(preservedTrails);
     this.notifyResourcesWorldRestored();
+  }
+
+  private extractClearedTrailsForRestore(state: WorldSnapshot): Array<{ entity: Entity; trail: TrailComponent }> {
+    const trailStorage = this.componentMaps.get("Trail");
+    if (!trailStorage || trailStorage.size === 0) return [];
+
+    const restoredEntities = new Set<number>();
+    for (let i = 0; i < state.entities.length; i++) {
+      restoredEntities.add(state.entities[i]);
+    }
+
+    const preserved: Array<{ entity: Entity; trail: TrailComponent }> = [];
+    trailStorage.forEach((value, entity) => {
+      if (!restoredEntities.has(entity)) return;
+      if (state.generations) {
+        const idx = unpackEntityIndex(entity);
+        if (state.generations[idx] !== this.generations[idx]) return;
+      }
+      const raw = value as TrailComponent;
+      const trail: TrailComponent = Object.isFrozen(raw)
+        ? {
+            ...raw,
+            points: raw.points.map(pt => ({ x: pt.x, y: pt.y })),
+            currentIndex: -1,
+            count: 0
+          }
+        : raw;
+      trail.currentIndex = -1;
+      trail.count = 0;
+      preserved.push({ entity, trail });
+    });
+
+    return preserved;
+  }
+
+  private restoreClearedTrails(preserved: Array<{ entity: Entity; trail: TrailComponent }>): void {
+    if (preserved.length === 0) return;
+    const internal = this.getSerializationView();
+    const { storage, index, versions } = restoreComponentStorage(internal, "Trail");
+    for (let i = 0; i < preserved.length; i++) {
+      const { entity, trail } = preserved[i];
+      storage.set(entity, trail);
+      index.add(entity);
+      versions.set(entity, internal._stateVersion);
+      registerEntityComponent(internal, entity, "Trail");
+      const componentSet = this.entityComponentSets.get(entity);
+      if (componentSet) {
+        this.notifyQueries(entity, componentSet, "Trail");
+      }
+    }
   }
 
   /**

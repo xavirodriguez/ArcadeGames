@@ -1,3 +1,4 @@
+import { InputRingBuffer } from "@tiny-aster/network";
 import {
   World,
   SnapshotSerializer,
@@ -33,7 +34,7 @@ interface RoomWithInternals {
   ackTracker: ClientAckTracker;
   deltaSystem: NetworkDeltaSystem;
   budgetManager: NetworkBudgetManager;
-  inputBuffers: Map<string, Array<{ protocolVersion: number; tick: number; timestamp: number; actions: string[]; axes: Record<string, number> }>>;
+  inputBuffers: Map<string, InputRingBuffer>;
   onMessage: jest.Mock;
   onCreate(options: unknown): Promise<void>;
   onJoin(client: Client, options: unknown): void;
@@ -259,15 +260,16 @@ describe("S4 Replication Surface Audit Tests & Measurements", () => {
       // Run simulation up to tick 10
       for (let t = 1; t <= 10; t++) {
         clients.forEach((client, idx) => {
-          const buf = internalRoom.inputBuffers.get(client.sessionId) || [];
-          buf.push({
-            protocolVersion: 1,
-            tick: t,
-            timestamp: Date.now(),
-            actions: t % 2 === 0 ? ["thrust"] : [],
-            axes: { rotate_x: Math.cos(idx) }
-          });
-          internalRoom.inputBuffers.set(client.sessionId, buf);
+          const buf = internalRoom.inputBuffers.get(client.sessionId);
+          if (buf) {
+            buf.set({
+              protocolVersion: 1,
+              tick: t,
+              timestamp: Date.now(),
+              actions: t % 2 === 0 ? ["thrust"] : [],
+              axes: { rotate_x: Math.cos(idx) }
+            });
+          }
         });
         internalRoom.update(16.66);
       }

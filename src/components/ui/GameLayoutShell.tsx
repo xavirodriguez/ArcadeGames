@@ -19,6 +19,8 @@ export interface GameLayoutShellProps {
   canvasSlot?: React.ReactNode;
   /** In-game touch controls layer (VirtualJoystick, action buttons) */
   controlsSlot?: React.ReactNode;
+  /** Optional reserved height (px) for the bottom controls strip (defaults to 130) */
+  controlsReservedHeight?: number;
   /** Overlay layer (Pause overlay, Game Over, Daily Results, Comms) */
   overlaySlot?: React.ReactNode;
   /** Engine debug overlay slot */
@@ -114,6 +116,22 @@ const HYSTERESIS = 20;
 const HEADER_HORIZONTAL_PADDING = 32;
 const HEADER_MIN_GAP = 16;
 const HEADER_MIN_CENTER_WIDTH = 120;
+const DEFAULT_BOTTOM_SLOT_HEIGHT = 130;
+
+/**
+ * Resolves the bottom controls strip height, falling back to the default 130px
+ * when a game does not provide a finite non-negative token.
+ */
+export function resolveBottomSlotHeight(controlsReservedHeight?: number): number {
+  if (
+    typeof controlsReservedHeight === "number" &&
+    Number.isFinite(controlsReservedHeight) &&
+    controlsReservedHeight >= 0
+  ) {
+    return controlsReservedHeight;
+  }
+  return DEFAULT_BOTTOM_SLOT_HEIGHT;
+}
 
 function computeHudProfile(height: number, currentProfile: HudProfile): HudProfile {
   if (currentProfile === "compact") {
@@ -159,6 +177,7 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
   hudSlot,
   canvasSlot,
   controlsSlot,
+  controlsReservedHeight,
   overlaySlot,
   debugSlot,
   backgroundSlot,
@@ -246,7 +265,7 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
   
   // Compute slot heights based on profile
   const topSlotHeight = hudProfile === "compact" ? 36 : 44;
-  const bottomSlotHeight = 130; // TODO: Phase 2 - measure from controlsSlot or use game token
+  const bottomSlotHeight = resolveBottomSlotHeight(controlsReservedHeight);
 
   // Compute fieldRect
   const fieldRect = useMemo<FieldRect>(() => {

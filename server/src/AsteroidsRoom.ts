@@ -203,7 +203,7 @@ export class AsteroidsRoom extends BaseRoom<AsteroidsState, AsteroidsComponentRe
 
       const buffer = this.inputBuffers.get(sessionId);
       if (buffer) {
-        const frame = buffer.find(f => f.tick === this.state.serverTick);
+        const frame = buffer.get(this.state.serverTick);
         if (frame) {
           this.gameSimulation.applyInputToEntity(entity, frame);
           currentInputs[sessionId] = [frame];

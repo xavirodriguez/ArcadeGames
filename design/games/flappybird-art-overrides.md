@@ -2,7 +2,7 @@
 
 > **Status:** DRAFT — derived from codebase analysis (2026-12-07)
 > **Owner:** game-designer (pending art-director sign-off)
-> **Art Bible source:** `design/art-bible.md` (global, DRAFT v0.1.0)
+> **Art Bible source:** `design/art/art-bible.md` (global, APPROVED v1.0.0)
 > **Game:** Flappy Bird (`src/games/flappybird/`)
 
 ---

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { InputFrame } from "@tiny-aster/network";
 import { InputValidator } from "@tiny-aster/core";
 import { InputRingBuffer } from "@tiny-aster/network";
-import { MAX_INPUT_ACTIONS, MAX_ACTION_KEY_LENGTH, MAX_AXIS_KEY_LENGTH } from "@tiny-aster/core";
+import { MAX_INPUT_ACTIONS, MAX_ACTION_KEY_LENGTH, MAX_AXIS_KEY_LENGTH, InputFrameSchema } from "@tiny-aster/core";
 import { ClientAckTracker, World, ComponentRegistry, EventRegistry } from "@tiny-aster/core";
 import { ReplicationStrategy } from "./replication/ReplicationStrategy";
 
@@ -17,19 +17,6 @@ export const BaseRoomOptionsSchema = z.object({
 
 export const BaseJoinOptionsSchema = z.object({
   name: z.string().max(32).optional()
-});
-
-/**
- * InputFrame schema composed from the canonical @tiny-aster/core/network InputFrameSchema,
- * re-exporting the same length constraints so BaseRoom validation is identical to the
- * core structural schema without duplicating the zod definitions.
- */
-export const BaseInputFrameSchema = z.object({
-  protocolVersion: z.number().optional(),
-  tick: z.number().int().nonnegative(),
-  timestamp: z.number().optional(),
-  actions: z.array(z.string().max(32)).max(16),
-  axes: z.record(z.string().max(32), z.number())
 });
 
 /**
@@ -83,7 +70,7 @@ export abstract class BaseRoom<
    * ~2 s at 60 Hz and matches the per-client input buffer bound.
    */
   protected maxInputTickLead = 120;
-  protected inputBuffers: Map<string, InputFrame[]> = new Map();
+  protected inputBuffers: Map<string, InputRingBuffer> = new Map();
   protected inputBuffer: InputRingBuffer = new InputRingBuffer(2048);
   protected clientTickHistory: Map<string, number> = new Map();
   protected clientAcks = new Map<string, number>();
@@ -167,79 +154,60 @@ export abstract class BaseRoom<
   }
 
   protected handleInputMessage(client: Client, frame: unknown): void {
-    // 1. Structural validation via Zod schema
-    const parsedFrame = BaseInputFrameSchema.safeParse(frame);
+    // 1. Structural validation via the canonical InputFrameSchema from @tiny-aster/core
+    const parsedFrame = InputFrameSchema.safeParse(frame);
     if (!parsedFrame.success) {
       console.warn(`[${this.constructor.name}] Malformed input frame from ${client.sessionId}`);
       return;
     }
 
-    const rawFrame = parsedFrame.data as InputFrame;
+    const rawFrame = parsedFrame.data;
     const currentServerTick = this.roomState?.serverTick ?? 0;
 
-    // 2. Sanitize axes bounds FIRST (cap to [-1, 1]) so semantic validation sees
-    //    the same clamped values that will be stored and simulated.
-    const sanitizedAxes: Record<string, number> = {};
-    if (rawFrame.axes) {
-      const axisEntries = Object.entries(rawFrame.axes);
-      if (axisEntries.length <= 16) {
-        for (const [key, rawVal] of axisEntries) {
-          const val = Number(rawVal);
-          if (!isNaN(val) && isFinite(val)) {
-            sanitizedAxes[key] = Math.max(-1, Math.min(1, val));
-          }
-        }
-      }
-    }
+    // 2. Sanitize axes bounds via InputValidator (clamps to [-1, 1], drops NaN/Infinity)
+    const sanitizedFrame = InputValidator.sanitizeFrame(rawFrame);
 
-    // 3. Filter allowed actions BEFORE semantic validation so unknown/cheat
+    // 3. Filter allowed actions before semantic validation so unknown/cheat
     //    actions are dropped rather than causing the whole frame to be rejected.
     const filteredActions = this.allowedActions.length > 0
-      ? rawFrame.actions.filter(a => this.allowedActions.includes(a))
-      : rawFrame.actions;
+      ? sanitizedFrame.actions.filter(a => this.allowedActions.includes(a))
+      : sanitizedFrame.actions;
 
-    // 4. Construct sanitized frame
+    // 4. Construct final sanitized frame
     const protocolVer = typeof rawFrame.protocolVersion === "number" && !isNaN(rawFrame.protocolVersion) && rawFrame.protocolVersion > 0
       ? rawFrame.protocolVersion
       : 1;
 
-    const sanitizedFrame: InputFrame = {
+    const finalFrame: InputFrame = {
       protocolVersion: protocolVer,
       tick: rawFrame.tick,
-      timestamp: (typeof rawFrame.timestamp === "number" && !isNaN(rawFrame.timestamp) && rawFrame.timestamp > 0)
-        ? rawFrame.timestamp
-        : Date.now(),
+      timestamp: sanitizedFrame.timestamp,
       actions: filteredActions,
-      axes: sanitizedAxes
+      axes: sanitizedFrame.axes
     };
 
     // 5. Semantic validation via InputValidator on the sanitized frame. Tick
     //    progression/leap checks are applied against the room's buffering window
     //    rather than the validator's stricter per-frame default.
-    if (!InputValidator.validateFrame(sanitizedFrame, currentServerTick, this.maxInputTickLead)) {
+    if (!InputValidator.validateFrame(finalFrame, currentServerTick, this.maxInputTickLead)) {
       console.warn(`[${this.constructor.name}] Semantic validation failed for input from ${client.sessionId}`);
       return;
     }
 
-    // 6. Store via InputRingBuffer (new canonical storage; capacity 2048)
-    this.inputBuffer.set(sanitizedFrame);
+    // 6. Store via global InputRingBuffer (canonical storage; capacity 2048)
+    this.inputBuffer.set(finalFrame);
 
-    // 7. Also maintain per-client inputBuffers map for backward compatibility
+    // 7. Per-client ring buffer for tick lookup during simulation collection.
+    //    Duplicates are naturally rejected: set() overwrites same index but get()
+    //    validates tick identity, so a stale frame at the same index won't match.
     let clientBuffer = this.inputBuffers.get(client.sessionId);
     if (!clientBuffer) {
-      clientBuffer = [];
+      clientBuffer = new InputRingBuffer(2048);
       this.inputBuffers.set(client.sessionId, clientBuffer);
     }
-    // Dedup: only push if tick is new for this client
-    if (!clientBuffer.some(f => f.tick === sanitizedFrame.tick)) {
-      clientBuffer.push(sanitizedFrame);
-      // Keep buffer bounded (original limit was ~120, ring buffer is 2048)
-      if (clientBuffer.length > 120) {
-        clientBuffer.shift();
-      }
-    }
+    clientBuffer.set(finalFrame);
 
-    // 8. Per-client tick deduplication using ring buffer + history
+    // 8. Per-client tick deduplication using history
     const lastClientTick = this.clientTickHistory.get(client.sessionId) ?? -Infinity;
     if (rawFrame.tick <= lastClientTick) {
       return; // Duplicate or out-of-order tick from this client
@@ -277,7 +245,7 @@ export abstract class BaseRoom<
     const parsedOptions = BaseJoinOptionsSchema.safeParse(options);
     const validOptions = parsedOptions.success ? parsedOptions.data : {};
 
-    this.inputBuffers.set(client.sessionId, []);
+    this.inputBuffers.set(client.sessionId, new InputRingBuffer(2048));
     this.newClients.add(client.sessionId);
 
     const entity = this.spawnPlayer(client, validOptions);
@@ -288,7 +256,7 @@ export abstract class BaseRoom<
 
   async onLeave(client: Client, code: number): Promise<void> {
     // Freeze/clear active input buffer on disconnect so ghost inputs aren't applied during reconnection wait
-    this.inputBuffers.set(client.sessionId, []);
+    this.inputBuffers.delete(client.sessionId);
     try {
       if (code === CloseCode.CONSENTED) {
         throw new Error("consented leave");
@@ -343,7 +311,7 @@ export abstract class BaseRoom<
     this.playerEntities.forEach((entity, sessionId) => {
       const buffer = this.inputBuffers.get(sessionId);
       if (buffer) {
-        const frame = buffer.find(f => f.tick === currentTick);
+        const frame = buffer.get(currentTick);
         if (frame) {
           this.gameSimulation!.applyInputToEntity!(entity, frame);
         }
@@ -368,9 +336,15 @@ export abstract class BaseRoom<
     const currentTick = this.roomState?.serverTick;
     if (currentTick === undefined) return;
 
-    // Per-client: keep frames with tick > current server tick
+    // Per-client: remove frames with tick <= current server tick from ring buffers.
     this.inputBuffers.forEach((buffer, sessionId) => {
-      this.inputBuffers.set(sessionId, buffer.filter(f => f.tick > currentTick));
+      // Delete all ticks up to and including currentTick.
+      // Ring buffer delete() is a no-op if the slot doesn't hold that exact tick.
+      for (let t = currentTick - 120; t <= currentTick; t++) {
+        if (t >= 0) {
+          buffer.delete(t);
+        }
+      }
     });
   }
 

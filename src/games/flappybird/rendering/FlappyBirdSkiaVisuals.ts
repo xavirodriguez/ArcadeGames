@@ -36,6 +36,59 @@ import {
 import { Skia, getPaint } from "../../shared/rendering/SkiaContext";
 import { colors } from "../../../theme/colors";
 import { hexToRgba } from "../../shared/rendering/CosmicPalette";
+import {
+  drawSpriteSkia,
+  getSkiaImage,
+  preloadSpriteSheetSkia
+} from "../../shared/sprites";
+import {
+  createFlappyStaticAnimator,
+  type FlappySpriteId,
+  resolvePipeSpriteSheetId
+} from "./FlappyBirdSpriteAssets";
+
+function drawSkiaStretchedSprite(
+  skCanvas: SkCanvas,
+  paint: SkPaint,
+  sheetId: FlappySpriteId,
+  dstX: number,
+  dstY: number,
+  dstW: number,
+  dstH: number,
+  opacity = 1,
+  flipY = false
+): boolean {
+  const image = getSkiaImage(sheetId);
+  if (!image) {
+    void preloadSpriteSheetSkia(sheetId).catch(() => {});
+    return false;
+  }
+
+  const src = { x: 0, y: 0, width: image.width(), height: image.height() };
+  paint.reset();
+  paint.setAlphaf(opacity);
+
+  if (flipY) {
+    skCanvas.save();
+    skCanvas.translate(0, dstY + dstH / 2);
+    skCanvas.scale(1, -1);
+    skCanvas.drawImageRect(
+      image,
+      src,
+      { x: dstX, y: -dstH / 2, width: dstW, height: dstH },
+      paint
+    );
+    skCanvas.restore();
+  } else {
+    skCanvas.drawImageRect(
+      image,
+      src,
+      { x: dstX, y: dstY, width: dstW, height: dstH },
+      paint
+    );
+  }
+  return true;
+}
 
 export { FLAPPY_PARTICLE_POOL as FLAPPY_SKIA_PARTICLE_POOL, spawnVisualParticle };
 
@@ -270,52 +323,63 @@ export const drawSkiaFlappyBird: ShapeDrawer<RenderContext, FlappyBirdComponentR
       skCanvas.drawPath(flamePath, paint);
     }
 
-    const hullShader = getCachedSkiaShader(`hull_${size}_${isAlive}`, () => {
-      let hullColors = [Skia.Color(colors.slate), Skia.Color(colors.borderLight), Skia.Color(colors.neutral)];
-      if (!isAlive) {
-        hullColors = [Skia.Color(colors.borderDark), Skia.Color(colors.slate), Skia.Color(colors.surface)];
-      }
-      return Skia.Shader.MakeLinearGradient(
-        Skia.Point(-size * 0.7, 0),
-        Skia.Point(size * 1.2, 0),
-        hullColors,
-        [0, 0.5, 1.0],
-        Skia.TileMode.Clamp
-      );
-    });
+    const drewBirdSprite = drawSpriteSkia(
+      skCanvas,
+      createFlappyStaticAnimator("flappybird_bird", (size * 2) / 32),
+      0,
+      0,
+      paint,
+      { anchor: "center", opacity: globalOpacity }
+    );
 
-    paint.reset();
-    paint.setAntiAlias(true);
-    paint.setStyle(Skia.PaintStyle.Fill);
-    if (hullShader) paint.setShader(hullShader);
-    paint.setAlphaf(globalOpacity);
-
-    const arrowheadPath = getArrowheadPath(size);
-    if (arrowheadPath) {
-      skCanvas.drawPath(arrowheadPath, paint);
+    if (!drewBirdSprite) {
+      const hullShader = getCachedSkiaShader(`hull_${size}_${isAlive}`, () => {
+        let hullColors = [Skia.Color(colors.slate), Skia.Color(colors.borderLight), Skia.Color(colors.neutral)];
+        if (!isAlive) {
+          hullColors = [Skia.Color(colors.borderDark), Skia.Color(colors.slate), Skia.Color(colors.surface)];
+        }
+        return Skia.Shader.MakeLinearGradient(
+          Skia.Point(-size * 0.7, 0),
+          Skia.Point(size * 1.2, 0),
+          hullColors,
+          [0, 0.5, 1.0],
+          Skia.TileMode.Clamp
+        );
+      });
 
       paint.reset();
-      paint.setStyle(Skia.PaintStyle.Stroke);
-      paint.setColor(Skia.Color(colors.surface));
-      paint.setStrokeWidth(1.2);
+      paint.setAntiAlias(true);
+      paint.setStyle(Skia.PaintStyle.Fill);
+      if (hullShader) paint.setShader(hullShader);
       paint.setAlphaf(globalOpacity);
-      skCanvas.drawPath(arrowheadPath, paint);
+
+      const arrowheadPath = getArrowheadPath(size);
+      if (arrowheadPath) {
+        skCanvas.drawPath(arrowheadPath, paint);
+
+        paint.reset();
+        paint.setStyle(Skia.PaintStyle.Stroke);
+        paint.setColor(Skia.Color(colors.surface));
+        paint.setStrokeWidth(1.2);
+        paint.setAlphaf(globalOpacity);
+        skCanvas.drawPath(arrowheadPath, paint);
+      }
+
+      paint.reset();
+      paint.setStyle(Skia.PaintStyle.Fill);
+      paint.setColor(Skia.Color(colors.cyan));
+      paint.setAlphaf(globalOpacity);
+      skCanvas.drawOval(Skia.XYWHRect(-size * 0.2, -size * 0.23, size * 0.7, size * 0.36), paint);
+
+      paint.setStyle(Skia.PaintStyle.Stroke);
+      paint.setColor(Skia.Color(hexToRgba(colors.surface, 0.7)));
+      paint.setStrokeWidth(0.8);
+      skCanvas.drawOval(Skia.XYWHRect(-size * 0.2, -size * 0.23, size * 0.36, size * 0.36), paint);
+
+      paint.setStyle(Skia.PaintStyle.Fill);
+      paint.setColor(Skia.Color(colors.white));
+      skCanvas.drawCircle(size * 0.25, -size * 0.09, size * 0.06, paint);
     }
-
-    paint.reset();
-    paint.setStyle(Skia.PaintStyle.Fill);
-    paint.setColor(Skia.Color(colors.cyan));
-    paint.setAlphaf(globalOpacity);
-    skCanvas.drawOval(Skia.XYWHRect(-size * 0.2, -size * 0.23, size * 0.7, size * 0.36), paint);
-
-    paint.setStyle(Skia.PaintStyle.Stroke);
-    paint.setColor(Skia.Color(hexToRgba(colors.surface, 0.7)));
-    paint.setStrokeWidth(0.8);
-    skCanvas.drawOval(Skia.XYWHRect(-size * 0.2, -size * 0.23, size * 0.36, size * 0.36), paint);
-
-    paint.setStyle(Skia.PaintStyle.Fill);
-    paint.setColor(Skia.Color(colors.white));
-    skCanvas.drawCircle(size * 0.25, -size * 0.09, size * 0.06, paint);
 
     if (render.dangerPulseIntensity && render.dangerPulseIntensity > 0) {
       const pulse = 0.5 + 0.5 * Math.sin(world.presentationTick * 0.4);
@@ -346,42 +410,56 @@ export const drawSkiaFlappyPipe: ShapeDrawer<RenderContext, FlappyBirdComponentR
 
     const paint = getPaint();
 
-    const pillarShader = getCachedSkiaShader(`pillar_${halfWidth}_${variant}`, () => {
-      const colorsList = resolvePipeGradientColors(variant);
-      return Skia.Shader.MakeLinearGradient(
-        Skia.Point(-halfWidth, 0),
-        Skia.Point(halfWidth, 0),
-        colorsList,
-        [0, 0.25, 0.5, 0.75, 1.0],
-        Skia.TileMode.Clamp
-      );
-    });
-    paint.reset();
-    paint.setStyle(Skia.PaintStyle.Fill);
-    if (pillarShader) paint.setShader(pillarShader);
-    skCanvas.drawRect(Skia.XYWHRect(-halfWidth, pipeY, width, pipeHeight), paint);
+    const drewPipeSprite = drawSkiaStretchedSprite(
+      skCanvas,
+      paint,
+      resolvePipeSpriteSheetId(variant),
+      -halfWidth,
+      pipeY,
+      width,
+      pipeHeight,
+      1,
+      isTopPipe
+    );
 
-    paint.reset();
-    paint.setStyle(Skia.PaintStyle.Stroke);
-    paint.setColor(Skia.Color(colors.surface));
-    paint.setStrokeWidth(1.5);
-    skCanvas.drawRect(Skia.XYWHRect(-halfWidth, pipeY, width, pipeHeight), paint);
-
-    if (variant === "damaged") {
-      paint.reset();
-      paint.setStyle(Skia.PaintStyle.Stroke);
-      paint.setColor(Skia.Color(colors.backgroundDark));
-      paint.setStrokeWidth(1.2);
-      const crackPath = Skia.Path.Make();
-      crackPath.moveTo(-halfWidth + width * 0.2, pipeY + pipeHeight * 0.2);
-      crackPath.lineTo(-halfWidth + width * 0.4, pipeY + pipeHeight * 0.28);
-      crackPath.lineTo(-halfWidth + width * 0.3, pipeY + pipeHeight * 0.38);
-      skCanvas.drawPath(crackPath, paint);
-    } else if (variant === "rusted") {
+    if (!drewPipeSprite) {
+      const pillarShader = getCachedSkiaShader(`pillar_${halfWidth}_${variant}`, () => {
+        const colorsList = resolvePipeGradientColors(variant);
+        return Skia.Shader.MakeLinearGradient(
+          Skia.Point(-halfWidth, 0),
+          Skia.Point(halfWidth, 0),
+          colorsList,
+          [0, 0.25, 0.5, 0.75, 1.0],
+          Skia.TileMode.Clamp
+        );
+      });
       paint.reset();
       paint.setStyle(Skia.PaintStyle.Fill);
-      paint.setColor(Skia.Color(hexToRgba(colors.orange, 0.3)));
-      skCanvas.drawRect(Skia.XYWHRect(-halfWidth + 4, pipeY + pipeHeight * 0.1, width * 0.4, pipeHeight * 0.3), paint);
+      if (pillarShader) paint.setShader(pillarShader);
+      skCanvas.drawRect(Skia.XYWHRect(-halfWidth, pipeY, width, pipeHeight), paint);
+
+      paint.reset();
+      paint.setStyle(Skia.PaintStyle.Stroke);
+      paint.setColor(Skia.Color(colors.surface));
+      paint.setStrokeWidth(1.5);
+      skCanvas.drawRect(Skia.XYWHRect(-halfWidth, pipeY, width, pipeHeight), paint);
+
+      if (variant === "damaged") {
+        paint.reset();
+        paint.setStyle(Skia.PaintStyle.Stroke);
+        paint.setColor(Skia.Color(colors.backgroundDark));
+        paint.setStrokeWidth(1.2);
+        const crackPath = Skia.Path.Make();
+        crackPath.moveTo(-halfWidth + width * 0.2, pipeY + pipeHeight * 0.2);
+        crackPath.lineTo(-halfWidth + width * 0.4, pipeY + pipeHeight * 0.28);
+        crackPath.lineTo(-halfWidth + width * 0.3, pipeY + pipeHeight * 0.38);
+        skCanvas.drawPath(crackPath, paint);
+      } else if (variant === "rusted") {
+        paint.reset();
+        paint.setStyle(Skia.PaintStyle.Fill);
+        paint.setColor(Skia.Color(hexToRgba(colors.orange, 0.3)));
+        skCanvas.drawRect(Skia.XYWHRect(-halfWidth + 4, pipeY + pipeHeight * 0.1, width * 0.4, pipeHeight * 0.3), paint);
+      }
     }
 
     const collarShader = getCachedSkiaShader(`collar_${capHalfWidth}_${variant}`, () => {
@@ -469,19 +547,31 @@ export const drawSkiaFlappyGround: ShapeDrawer<RenderContext, FlappyBirdComponen
 
     const paint = getPaint();
 
-    const baseShader = getCachedSkiaShader(`base_${height}`, () =>
-      Skia.Shader.MakeLinearGradient(
-        Skia.Point(0, -height / 2),
-        Skia.Point(0, height / 2),
-        [Skia.Color(colors.surface), Skia.Color(colors.backgroundDark)],
-        [0, 1.0],
-        Skia.TileMode.Clamp
-      )
+    const drewGroundSprite = drawSkiaStretchedSprite(
+      skCanvas,
+      paint,
+      "flappybird_ground",
+      -width / 2,
+      -height / 2,
+      width,
+      height
     );
-    paint.reset();
-    paint.setStyle(Skia.PaintStyle.Fill);
-    if (baseShader) paint.setShader(baseShader);
-    skCanvas.drawRect(Skia.XYWHRect(-width / 2, -height / 2, width, height), paint);
+
+    if (!drewGroundSprite) {
+      const baseShader = getCachedSkiaShader(`base_${height}`, () =>
+        Skia.Shader.MakeLinearGradient(
+          Skia.Point(0, -height / 2),
+          Skia.Point(0, height / 2),
+          [Skia.Color(colors.surface), Skia.Color(colors.backgroundDark)],
+          [0, 1.0],
+          Skia.TileMode.Clamp
+        )
+      );
+      paint.reset();
+      paint.setStyle(Skia.PaintStyle.Fill);
+      if (baseShader) paint.setShader(baseShader);
+      skCanvas.drawRect(Skia.XYWHRect(-width / 2, -height / 2, width, height), paint);
+    }
 
     const hazardFlicker = calculateGroundHazardFlicker(world.presentationTick);
 
@@ -641,6 +731,17 @@ export const scrollingSkiaBackgroundEffect: EffectDrawer<RenderContext, FlappyBi
     paint.setStyle(Skia.PaintStyle.Fill);
     paint.setColor(Skia.Color(colors.backgroundDark));
     skCanvas.drawRect(Skia.XYWHRect(0, 0, width, height), paint);
+
+    drawSkiaStretchedSprite(
+      skCanvas,
+      paint,
+      "flappybird_bg_nebula_set",
+      0,
+      0,
+      width,
+      height,
+      0.25
+    );
 
     for (let n = 0; n < nebulae.length; n++) {
       const neb = nebulae[n];

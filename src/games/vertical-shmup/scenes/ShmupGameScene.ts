@@ -20,6 +20,7 @@ import { createPlayer, createEnemy } from "../EntityFactory";
 import { selectShmupEnemyArchetype } from "../EnemyArchetypes";
 import { createMainCamera2D } from "../../shared/componentBuilders";
 import { runWithUnlockedRandomAndMutators } from "../../shared/configHelper";
+import { registerSharedJuiceSystems } from "../../shared/rendering/registerSharedJuiceSystems";
 
 export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegistry> {
   constructor(
@@ -80,6 +81,9 @@ export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegi
   }
 
   private registerSystems(): void {
+    // Authoritative Juice hit-stop registration at game boot (headless parity).
+    registerSharedJuiceSystems(this.world, { kineticFlow: false });
+
     this.world.addSystem(new ShmupInputSystem(), { phase: SystemPhase.Input });
     this.world.addSystem(new ShmupBombSystem(), { phase: SystemPhase.Input });
     this.world.addSystem(new MovementSystem(), { phase: SystemPhase.Simulation });

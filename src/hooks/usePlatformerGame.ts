@@ -1,7 +1,20 @@
-import { useEffect } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { useGame } from "@tiny-aster/react-native";
 import { useHighScore } from "./useHighScore";
+import { PersistenceService } from "../services/PersistenceService";
 import { PlatformerGame, PlatformerGameState, PlatformerInput, PlatformerLevelSet } from "../games/platformer";
+
+const ONBOARDING_STORAGE_KEY = "platformer-onboarding-status";
+
+interface OnboardingPersistenceRecord {
+  completed: boolean;
+  skipped: boolean;
+}
+
+const DEFAULT_ONBOARDING_RECORD: OnboardingPersistenceRecord = {
+  completed: false,
+  skipped: false
+};
 
 const INITIAL_PLATFORMER_STATE: PlatformerGameState = {
   type: "PlatformerGameState",
@@ -14,16 +27,44 @@ const INITIAL_PLATFORMER_STATE: PlatformerGameState = {
   isVictory: false
 };
 
-const EMPTY_GAME_OPTIONS = {};
-
 export type { PlatformerLevelSet };
 
 export function usePlatformerGame(started: boolean, seed?: number, levelSet: PlatformerLevelSet = "campaign") {
+  const [onboardingRecord, setOnboardingRecord] = useState<OnboardingPersistenceRecord>(DEFAULT_ONBOARDING_RECORD);
+  const [onboardingLoaded, setOnboardingLoaded] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    PersistenceService.load<OnboardingPersistenceRecord>(
+      ONBOARDING_STORAGE_KEY,
+      DEFAULT_ONBOARDING_RECORD
+    ).then((saved) => {
+      if (mounted) {
+        setOnboardingRecord(saved);
+        setOnboardingLoaded(true);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const includeOnboarding =
+    onboardingLoaded &&
+    levelSet === "campaign" &&
+    !onboardingRecord.completed &&
+    !onboardingRecord.skipped;
+
+  const gameOptions = useMemo(
+    () => ({ levelSet, includeOnboarding }),
+    [levelSet, includeOnboarding]
+  );
+
   const { game, gameState, isPaused, isReady, handleInput, togglePause, restart } =
     useGame<PlatformerGame, PlatformerGameState, PlatformerInput>(
       started ? PlatformerGame : null,
       false,
-      { gameOptions: { ...EMPTY_GAME_OPTIONS, levelSet }, initialState: INITIAL_PLATFORMER_STATE, seed }
+      { gameOptions, initialState: INITIAL_PLATFORMER_STATE, seed }
     );
 
   const { highScore, updateHighScore } = useHighScore("platformer-high-score");
@@ -34,6 +75,34 @@ export function usePlatformerGame(started: boolean, seed?: number, levelSet: Pla
     }
   }, [gameState?.isGameOver, gameState?.score, updateHighScore]);
 
+  useEffect(() => {
+    if (!game) return;
+    const bus = game.getEventBus();
+    if (!bus) return;
+
+    const onCompleted = () => {
+      const next: OnboardingPersistenceRecord = { completed: true, skipped: false };
+      setOnboardingRecord(next);
+      void PersistenceService.save(ONBOARDING_STORAGE_KEY, next);
+    };
+    const onSkipped = () => {
+      const next: OnboardingPersistenceRecord = { completed: true, skipped: true };
+      setOnboardingRecord(next);
+      void PersistenceService.save(ONBOARDING_STORAGE_KEY, next);
+    };
+
+    bus.on("onboarding:completed", onCompleted);
+    bus.on("onboarding:skipped", onSkipped);
+    return () => {
+      bus.off("onboarding:completed", onCompleted);
+      bus.off("onboarding:skipped", onSkipped);
+    };
+  }, [game]);
+
+  const skipOnboarding = useCallback(() => {
+    game?.skipOnboarding();
+  }, [game]);
+
   return {
     game,
     gameState: gameState ?? INITIAL_PLATFORMER_STATE,
@@ -43,6 +112,7 @@ export function usePlatformerGame(started: boolean, seed?: number, levelSet: Pla
     togglePause,
     highScore,
     seed: game?.getSeed(),
-    restartWithSeed: restart
+    restartWithSeed: restart,
+    skipOnboarding
   };
 }

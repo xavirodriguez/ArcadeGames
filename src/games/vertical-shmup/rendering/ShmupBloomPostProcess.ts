@@ -17,6 +17,21 @@ export interface ShmupBloomConfig {
  *
  * Skips when `ShmupBloom.enabled === false` or VFX low-stimulation mode is on.
  */
+export function resolveShmupBloomParams(
+  world: World<CoreComponentRegistry>
+): { intensity: number; downsample: number } | null {
+  const cfg = world.getResource<ShmupBloomConfig>("ShmupBloom");
+  if (cfg?.enabled === false) return null;
+
+  const vfx = world.getResource<{ lowStimulationMode?: boolean }>("VFXState");
+  if (vfx?.lowStimulationMode) return null;
+
+  const intensity = Math.max(0, Math.min(1, cfg?.intensity ?? 0.42));
+  if (intensity <= 0.01) return null;
+
+  return { intensity, downsample: Math.max(2, Math.min(8, Math.round(cfg?.downsample ?? 4))) };
+}
+
 export function createShmupBloomPostProcess(): {
   draw: (ctx: CanvasRenderingContext2D, world: World<CoreComponentRegistry>) => void;
 } {
@@ -33,19 +48,13 @@ export function createShmupBloomPostProcess(): {
 
   return {
     draw(ctx: CanvasRenderingContext2D, world: World<CoreComponentRegistry>): void {
-      const cfg = world.getResource<ShmupBloomConfig>("ShmupBloom");
-      if (cfg?.enabled === false) return;
-
-      const vfx = world.getResource<{ lowStimulationMode?: boolean }>("VFXState");
-      if (vfx?.lowStimulationMode) return;
+      const bloomParams = resolveShmupBloomParams(world);
+      if (!bloomParams) return;
 
       const source = ctx.canvas as HTMLCanvasElement | undefined;
       if (!source || source.width < 8 || source.height < 8) return;
 
-      const intensity = Math.max(0, Math.min(1, cfg?.intensity ?? 0.42));
-      if (intensity <= 0.01) return;
-
-      const factor = Math.max(2, Math.min(8, Math.round(cfg?.downsample ?? 4)));
+      const { intensity, downsample: factor } = bloomParams;
       const dw = Math.max(2, Math.floor(source.width / factor));
       const dh = Math.max(2, Math.floor(source.height / factor));
 

@@ -17,8 +17,12 @@ import {
   PrefabPool,
   PrefabConfig,
   Component,
-  CoreComponentRegistry
+  CoreComponentRegistry,
+  TrailComponent,
+  createTrailComponent,
+  resetTrailComponent
 } from "@tiny-aster/core";
+import { colors } from "../../theme/colors";
 import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool, FactionComponent, LootTableComponent } from "@tiny-aster/gameplay-kit";
 import { AsteroidsComponentRegistry } from "./types/AsteroidRegistry";
 import { AsteroidConfig } from "./types/AsteroidConfigSchema";
@@ -43,6 +47,7 @@ export interface PooledBulletComponents extends Record<string, Component> {
   collisionEvents: CollisionEventsComponent;
   bullet: AsteroidsComponentRegistry["Bullet"];
   ttl: CoreComponentRegistry["TTL"];
+  trail: TrailComponent;
   reclaimable: ReclaimableComponent;
 }
 
@@ -72,6 +77,22 @@ function createAsteroidsBulletPoolConfig(): PrefabConfig<PooledBulletComponents,
       data.ttl.remaining = ttlVal;
       data.ttl.timeLeft = ttlVal;
 
+      if (!data.trail || Object.isFrozen(data.trail)) {
+        data.trail = createTrailComponent({
+          maxLength: 7,
+          width: 2.2,
+          color: data.render.color,
+          innerColor: colors.white,
+          minDistanceSq: 4,
+          maxDiscontinuitySq: 16000,
+          hotBlend: true
+        });
+      } else {
+        resetTrailComponent(data.trail);
+        data.trail.color = data.render.color;
+        data.trail.innerColor = colors.white;
+      }
+
       if (gameConfig?.BULLET_BOUNDARY_BEHAVIOR === "bounce") {
         const { width: worldWidth, height: worldHeight } = getWorldSize(world);
         world.addComponent(entity, {
@@ -92,6 +113,14 @@ function createAsteroidsBulletPoolConfig(): PrefabConfig<PooledBulletComponents,
     factory: () => {
       const obj = baseFactory() as PooledBulletComponents;
       obj.bullet = { type: "Bullet", ownerId: undefined };
+      obj.trail = createTrailComponent({
+        maxLength: 7,
+        width: 2.2,
+        innerColor: colors.white,
+        minDistanceSq: 4,
+        maxDiscontinuitySq: 16000,
+        hotBlend: true
+      });
       if (obj.collider.shape.type === "circle") {
         obj.collider.shape.radius = 2;
       }
@@ -102,6 +131,9 @@ function createAsteroidsBulletPoolConfig(): PrefabConfig<PooledBulletComponents,
       baseReset(data);
       if (data.bullet) {
         data.bullet.ownerId = undefined;
+      }
+      if (data.trail && !Object.isFrozen(data.trail)) {
+        resetTrailComponent(data.trail);
       }
     }
   };

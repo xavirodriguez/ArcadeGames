@@ -325,7 +325,7 @@ describe("PixelFX-inspired procedural VFX", () => {
     const adapter = createAdapter();
     const { world, entity } = createWorld();
     drawPixelFxSlash(adapter, world, entity);
-    expect(adapter.drawArc).toHaveBeenCalledTimes(2);
+    expect(adapter.drawArc).toHaveBeenCalledTimes(3);
     expect(adapter.drawLine).toHaveBeenCalledTimes(5);
   });
 
@@ -438,7 +438,7 @@ describe("PixelFX-inspired procedural VFX", () => {
     drawPixelFxHitstun(late, lateState.world, lateState.entity);
     expect(early.drawArc).toHaveBeenCalledTimes(3);
     expect(late.drawArc.mock.calls[0][2]).toBeGreaterThan(early.drawArc.mock.calls[0][2]);
-    expect(early.fillCircle).toHaveBeenCalledTimes(1);
+    expect(early.fillCircle).toHaveBeenCalledTimes(2);
   });
 
   it("distinguishes Stagger with a sheared, off-axis stability ring", () => {
@@ -458,7 +458,7 @@ describe("PixelFX-inspired procedural VFX", () => {
     expect(early.drawLine).toHaveBeenCalledTimes(6);
     expect(late.drawLine.mock.calls.length).toBeGreaterThan(early.drawLine.mock.calls.length);
     expect(early.drawArc).toHaveBeenCalled();
-    expect(early.fillCircle).toHaveBeenCalledTimes(1);
+    expect(early.fillCircle).toHaveBeenCalledTimes(2);
   });
 
   it("renders Ricochet as a directional path change rather than a radial burst", () => {
@@ -568,7 +568,7 @@ describe("PixelFX-inspired procedural VFX", () => {
     drawPixelFxMechanicalMotion(adapter, world, entity);
     expect(adapter.strokeCircle).toHaveBeenCalledTimes(3);
     expect(adapter.drawLine).toHaveBeenCalledTimes(16);
-    expect(adapter.fillCircle).toHaveBeenCalledTimes(1);
+    expect(adapter.fillCircle).toHaveBeenCalledTimes(2);
   });
 
   it("draws traversal effects at initial TTL progress", () => {
@@ -767,12 +767,11 @@ describe("PixelFX-inspired procedural VFX", () => {
     }
   });
 
-  it("matches the 59-effect adapter golden at six TTL progress samples", () => {
+  it("matches the 79-effect adapter golden at six TTL progress samples", () => {
     const fixturePath = join(__dirname, "../../../../../docs/agents/fixtures/pixelfx-vfx-golden.jsonl");
     const rows = readFileSync(fixturePath, "utf8").trim().split(/\r?\n/).map(line => JSON.parse(line) as PixelFxGoldenRow);
-    expect(rows).toHaveLength(59);
-    // Golden remains the baseline for the original 59; newest drawers have dedicated deterministic smoke coverage.
-    expect(rows.map(row => row.effect)).toEqual(PIXEL_FX_EFFECT_NAMES.slice(0, 59));
+    expect(rows).toHaveLength(79);
+    expect(rows.map(row => row.effect)).toEqual(PIXEL_FX_EFFECT_NAMES);
 
     for (const row of rows) {
       const drawer = PIXEL_FX_DRAWERS[row.effect];
@@ -836,5 +835,38 @@ describe("PixelFX-inspired procedural VFX", () => {
     registerPixelFxProceduralVFX(renderer);
     expect(registerShape).toHaveBeenCalledTimes(79);
     expect(registerShape.mock.calls.map(([name]) => name)).toEqual(PIXEL_FX_EFFECT_NAMES);
+  });
+
+  it("enforces arcade-neon vs sumi-e blend policy on procedural hot cores", () => {
+    const neonAdapter = createAdapter();
+    const neonState = createWorld(0.32);
+    const neonRender = neonState.world.getMutableComponent(neonState.entity, "Render")!;
+    neonRender.vfxProfile = "arcade-neon";
+    drawPixelFxExplosion(neonAdapter, neonState.world, neonState.entity);
+    expect(neonAdapter.setBlendMode).toHaveBeenCalledWith("lighter");
+
+    const sumiAdapter = createAdapter();
+    const sumiState = createWorld(0.32);
+    const sumiRender = sumiState.world.getMutableComponent(sumiState.entity, "Render")!;
+    sumiRender.vfxProfile = "sumi-e";
+    drawPixelFxExplosion(sumiAdapter, sumiState.world, sumiState.entity);
+    expect(sumiAdapter.setBlendMode).not.toHaveBeenCalledWith("lighter");
+  });
+
+  it("renders distinct anticipation (<8%) and residual (>=72%) temporal layers deterministically", () => {
+    const anticipation = createAdapter();
+    const earlyState = createWorld(0.39);
+    drawPixelFxCriticalHit(anticipation, earlyState.world, earlyState.entity);
+
+    const mid = createAdapter();
+    const midState = createWorld(0.2);
+    drawPixelFxCriticalHit(mid, midState.world, midState.entity);
+
+    const residual = createAdapter();
+    const lateState = createWorld(0.05);
+    drawPixelFxCriticalHit(residual, lateState.world, lateState.entity);
+
+    expect(anticipation.strokeCircle).toHaveBeenCalled();
+    expect(residual.fillCircle.mock.calls.length).toBeGreaterThan(mid.fillCircle.mock.calls.length);
   });
 });

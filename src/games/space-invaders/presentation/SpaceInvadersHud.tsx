@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { HudScore, HudLives, HudCombo, HudProgress, HudNotification } from "@/components/ui/hud";
+import { HudScore, HudLives, HudCombo, HudProgress, HudNotification, HudSlot } from "@/components/ui/hud";
 import { useGameTheme, useHudProfile } from "@/hooks";
 import { colors, semanticColors, DEFAULT_HUD_TOKENS } from "@/theme";
 import { useMissionHud } from "@/hooks/useMissionHud";
@@ -92,20 +92,22 @@ export const SpaceInvadersHud: React.FC<SpaceInvadersHudProps> = ({
       {/* Top-right: Combo + EMP + Wave Event */}
       <View style={[styles.topRight, { gap: spacing }]}>
         {showCombo && (
-          <View style={styles.comboContainer}>
-            <HudCombo
-              multiplier={multiplier}
-              tiers={[2, 3, 5, 10]}
-            />
-            <HudProgress
-              value={comboRatio * 100}
-              max={100}
-              variant="linear"
-              color={isUrgent ? accentColors.accent : accentColors.primary}
-              width={100}
-              criticalThreshold={0}
-            />
-          </View>
+          <HudSlot element="combo">
+            <View style={styles.comboContainer}>
+              <HudCombo
+                multiplier={multiplier}
+                tiers={[2, 3, 5, 10]}
+              />
+              <HudProgress
+                value={comboRatio * 100}
+                max={100}
+                variant="linear"
+                color={isUrgent ? accentColors.accent : accentColors.primary}
+                width={100}
+                criticalThreshold={0}
+              />
+            </View>
+          </HudSlot>
         )}
 
         {empCharge !== undefined && (

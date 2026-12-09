@@ -6,3 +6,4 @@ export * from "./HudNotification";
 export * from "./HudAlertRail";
 export * from "./HudEventAdapter";
 export * from "./HudIconButton";
+export * from "./priorities";

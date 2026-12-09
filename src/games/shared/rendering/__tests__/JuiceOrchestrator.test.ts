@@ -1,6 +1,12 @@
 import { World, SystemPhase, hashAoS } from "@tiny-aster/core";
 import type { CoreComponentRegistry } from "@tiny-aster/core";
 import { JuiceOrchestrator, JUICE_CATALOG } from "../JuiceOrchestrator";
+import {
+  resolveVFXHotBlendMode,
+  resolveVFXPalette,
+  resolveVFXPaletteInto,
+  resolveActiveVFXProfileId
+} from "../VFXEffectIR";
 import { HitStopSystem, HitStopPriority, requestHitStop, isHitStopActive } from "../HitStopSystem";
 import { KineticFlowSystem } from "../KineticFlowSystem";
 import { getVFXState } from "../SharedVFXInternal";
@@ -171,9 +177,9 @@ describe("JuiceOrchestrator Unit Tests & Golden Replays", () => {
   });
 
   describe("FR-4: Semantic JuiceMap per Game", () => {
-    it("should trigger mapped events for all 9 minigames", () => {
+    it("should trigger mapped events for all 10 minigames", () => {
       const games = Object.keys(JUICE_CATALOG) as Array<keyof typeof JUICE_CATALOG>;
-      expect(games.length).toBe(9);
+      expect(games.length).toBe(10);
 
       for (const gameId of games) {
         const gameCatalog = JUICE_CATALOG[gameId];
@@ -392,6 +398,57 @@ describe("JuiceOrchestrator Unit Tests & Golden Replays", () => {
       }
 
       expect(activeWorld.gameplayRandom.getSeed()).toBe(game2.getWorld().gameplayRandom.getSeed());
+    });
+  });
+
+  describe("VFXEffectIR multi-role palettes, blend policy & telegraph support", () => {
+    it("resolves distinct blend policies for arcade-neon vs sumi-e without burning light backgrounds", () => {
+      expect(resolveVFXHotBlendMode("arcade-neon")).toBe("lighter");
+      expect(resolveVFXHotBlendMode("sumi-e")).toBe("source-over");
+
+      const neonCombat = resolveVFXPalette("arcade-neon", "combat");
+      const sumiCombat = resolveVFXPalette("sumi-e", "combat");
+      expect(neonCombat.core).toBe(colors.white);
+      expect(sumiCombat.core).not.toBe(neonCombat.core);
+      expect(resolveVFXPalette("arcade-neon", "combat")).toBe(neonCombat);
+
+      const scratch = { core: "", highlight: "", body: "", accent: "" };
+      resolveVFXPaletteInto(scratch, "sumi-e", "traversal", colors.cyan);
+      expect(scratch.body).toBe(colors.cyan);
+      expect(scratch.core).toBe(resolveVFXPalette("sumi-e", "traversal").core);
+    });
+
+    it("detects sumi-e profile from active world theme resource", () => {
+      expect(resolveActiveVFXProfileId(world)).toBe("arcade-neon");
+      world.setResource("ActiveThemeId", "sumi-e-ink");
+      expect(resolveActiveVFXProfileId(world)).toBe("sumi-e");
+    });
+
+    it("emits optional telegraph cue in normal mode and suppresses it in lowStimulationMode or rollback", () => {
+      const entity = juice.spawn("pixelfx_explosion", {
+        x: 120,
+        y: 220,
+        telegraph: { effect: "pixelfx_target_warning", ttl: 0.12, scale: 1.1 }
+      });
+      expect(entity).not.toBeNull();
+      expect(world.query("Render", "TTL")).toHaveLength(2);
+
+      juice.setJuiceLevel(1.0, true);
+      juice.spawn("pixelfx_explosion", {
+        x: 120,
+        y: 220,
+        telegraph: { effect: "pixelfx_target_warning", ttl: 0.12, scale: 1.1 }
+      });
+      // Only main effect spawned (telegraph suppressed in low-stimulation mode)
+      expect(world.query("Render", "TTL")).toHaveLength(3);
+
+      world.isReSimulating = true;
+      expect(juice.spawn("pixelfx_explosion", {
+        x: 120,
+        y: 220,
+        telegraph: { effect: "pixelfx_target_warning", ttl: 0.12, scale: 1.1 }
+      })).toBeNull();
+      expect(world.query("Render", "TTL")).toHaveLength(3);
     });
   });
 });

@@ -9,6 +9,7 @@
 
 import { SUMI_E_PALETTE } from "./SumiEPalette";
 import type { BaseJuiceOptions, SupportedGameId, GameJuiceEventMap, JuiceProfile } from "../JuiceOrchestrator";
+import type { SharedVFXPrimitiveName } from "../VFXPrimitives";
 import { HitStopPriority } from "../HitStopSystem";
 
 /**
@@ -27,7 +28,7 @@ export type SumiEVFXPrimitiveName =
 
 /** Union of all juice-spawnable effect names when sumi-e is active. */
 export type ExtendedVFXPrimitiveName =
-  | import("../JuiceOrchestrator").SharedVFXPrimitiveName
+  | SharedVFXPrimitiveName
   | SumiEVFXPrimitiveName;
 
 /**

@@ -1,6 +1,6 @@
 import type { CoreComponentRegistry, World } from "@tiny-aster/core";
 import type { IDrawAdapter } from "./DrawAdapter";
-import type { SharedVFXPrimitiveName } from "./JuiceOrchestrator";
+import type { SharedVFXPrimitiveName } from "./VFXPrimitives";
 import {
   resolveVFXSemanticColor,
   VFX_VISUAL_PROFILES,
@@ -485,6 +485,33 @@ export const VFX_LAB_PRESETS: readonly VFXLabPreset[] = [
 { schemaVersion: 1, id: "aurora_ribbon-peak", label: "Aurora Ribbon / peak", effect: "pixelfx_aurora_ribbon", profile: "sumi-e", progress: 0.58, size: 68, rotation: -0.14, seed: 1200247 },
 { schemaVersion: 1, id: "aurora_ribbon-dissipation", label: "Aurora Ribbon / dissipation", effect: "pixelfx_aurora_ribbon", profile: "sumi-e", progress: 0.88, size: 68, rotation: -0.14, seed: 1200247 },
 ];
+
+export {
+  VFX_LAB_JUICE_EVENTS,
+  VFX_LAB_PRIMITIVE_BUDGET,
+  applyVFXLabSimulationConfig,
+  createVFXLabSimulation,
+  drawVFXLabSimulationEntity,
+  getVFXLabCameraShakeOffset,
+  measureVFXDrawerPrimitives,
+  renderVFXLabPostProcess,
+  stepVFXLabSimulation,
+  triggerVFXLabCatalogEvent,
+  type VFXLabDrawerMetrics,
+  type VFXLabJuiceCatalogEntry,
+  type VFXLabMode,
+  type VFXLabSimulationConfig,
+  type VFXLabSimulationState,
+  type VFXLabSimulationStepStats
+} from "./VFXVisualLabSimulation";
+
+const VFX_LAB_EFFECTS_BY_ID: ReadonlyMap<string, VFXLabEffect> = new Map(
+  VFX_LAB_EFFECTS.map((effect) => [effect.id, effect])
+);
+
+export function findVFXLabEffectById(id: string): VFXLabEffect | undefined {
+  return VFX_LAB_EFFECTS_BY_ID.get(id);
+}
 
 const SEMANTIC_ROLE_BY_FAMILY: Record<VFXFamily, VFXLabSemanticRole> = {
   combat: "warning",

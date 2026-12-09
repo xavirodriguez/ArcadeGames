@@ -34,3 +34,27 @@ export function calculateTenPercentTarget(value) {
   }
   return Math.floor(value * 0.9);
 }
+
+export const REQUIRED_JSCPD_IGNORES = [
+  "**/generated/**",
+  "**/*.generated.ts",
+  "**/dist/**",
+  "**/__tests__/**",
+  "**/*.test.ts",
+];
+
+/** Validates that .jscpd.json excludes generated, build, and test artifacts as documented. */
+export function validateJscpdConfig(config) {
+  if (config === null || typeof config !== "object" || Array.isArray(config)) {
+    return [".jscpd.json must be a JSON object."];
+  }
+  if (!Array.isArray(config.ignore)) {
+    return [".jscpd.json must define an 'ignore' array."];
+  }
+  const ignoreSet = new Set(config.ignore);
+  const missing = REQUIRED_JSCPD_IGNORES.filter((pattern) => !ignoreSet.has(pattern));
+  return missing.map(
+    (pattern) =>
+      `.jscpd.json is missing required ignore pattern '${pattern}' (generated, build, and test files must be excluded from duplication scans).`,
+  );
+}

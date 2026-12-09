@@ -92,15 +92,39 @@ const currentData: BaselineData = {
   totalLines: currentStats.lines
 };
 
+function isGeneratedArtifactPath(filepath: string): boolean {
+  const normalized = filepath.replace(/\\/g, "/");
+  return /(^|\/)generated\//.test(normalized) || /\.generated\.ts$/i.test(normalized);
+}
+
+const leakedGeneratedClones = report.duplicates.filter(
+  (clone) =>
+    isGeneratedArtifactPath(clone.firstFile.name) ||
+    isGeneratedArtifactPath(clone.secondFile.name)
+);
+if (leakedGeneratedClones.length > 0) {
+  console.error(
+    `❌ Se detectaron ${leakedGeneratedClones.length} clones en archivos generados (*.generated.ts o /generated/).`
+  );
+  console.error(
+    "   Verifica que '.jscpd.json' excluya '**/generated/**' y '**/*.generated.ts' antes de evaluar duplicación."
+  );
+  for (const clone of leakedGeneratedClones.slice(0, 10)) {
+    console.error(`  - ${clone.firstFile.name} <-> ${clone.secondFile.name} (${clone.lines} líneas)`);
+  }
+  process.exit(1);
+}
+
 function computeFolderBreakdown(duplicates: JSCPDReport["duplicates"]): Record<string, { lines: number; clones: number }> {
   const breakdown: Record<string, { lines: number; clones: number }> = {};
 
   const categorizeFile = (filepath: string): string => {
-    if (filepath.includes("/rendering/")) return "rendering/";
-    if (filepath.includes("/physics/")) return "physics/";
-    if (filepath.includes("/entities/") || filepath.includes("/blueprints/")) return "entities/";
-    if (filepath.includes("/systems/")) return "systems/";
-    if (filepath.includes("/shared/")) return "shared/";
+    const normalized = filepath.replace(/\\/g, "/");
+    if (/(^|\/)rendering\//.test(normalized)) return "rendering/";
+    if (/(^|\/)physics\//.test(normalized)) return "physics/";
+    if (/(^|\/)(entities|blueprints)\//.test(normalized)) return "entities/";
+    if (/(^|\/)systems\//.test(normalized)) return "systems/";
+    if (/(^|\/)shared\//.test(normalized)) return "shared/";
     return "other/";
   };
 
@@ -216,21 +240,21 @@ if (isRegression) {
     .sort((left, right) => right.lines - left.lines)
     .slice(0, 25);
   if (auditClones.length > 0) {
-    console.error("\\nClones touching Vertical Shmup / shared-boundary audit paths:");
+    console.error("\nClones touching Vertical Shmup / shared-boundary audit paths:");
     for (const clone of auditClones) {
       const first = `${clone.firstFile.name}:${clone.firstFile.start}-${clone.firstFile.end}`;
       const second = `${clone.secondFile.name}:${clone.secondFile.start}-${clone.secondFile.end}`;
-      const fragment = clone.fragment.replace(/\\s+/g, " ").slice(0, 180);
+      const fragment = clone.fragment.replace(/\s+/g, " ").slice(0, 180);
       console.error(`  - ${clone.lines} lines: ${first} <-> ${second} | ${fragment}`);
     }
   }
   if (auditClones.length === 0) {
     const topClones = [...report.duplicates].sort((left, right) => right.lines - left.lines).slice(0, 15);
-    console.error("\\nTop detected clones (none matched the audit path filters):");
+    console.error("\nTop detected clones (none matched the audit path filters):");
     for (const clone of topClones) {
       const first = `${clone.firstFile.name}:${clone.firstFile.start}-${clone.firstFile.end}`;
       const second = `${clone.secondFile.name}:${clone.secondFile.start}-${clone.secondFile.end}`;
-      const fragment = clone.fragment.replace(/\\s+/g, " ").slice(0, 140);
+      const fragment = clone.fragment.replace(/\s+/g, " ").slice(0, 140);
       console.error(`  - ${clone.lines} lines: ${first} <-> ${second} | ${fragment}`);
     }
   }

@@ -1,7 +1,7 @@
 # Asset Specs — System: Flappy Bird
 
 > **Source**: `src/games/flappybird/` (codebase analysis)
-> **Art Bible**: `design/art-bible.md` (global, DRAFT v0.1.0)
+> **Art Bible**: `design/art/art-bible.md` (global, APPROVED v1.0.0)
 > **Per-game Override**: `design/games/flappybird-art-overrides.md`
 > **Generated**: 2026-12-07
 > **Status**: 14 assets specced / 0 approved / 0 in production / 0 done

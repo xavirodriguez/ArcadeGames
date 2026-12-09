@@ -187,6 +187,16 @@ export function registerEnemyStateMachines(world: World<CoreComponentRegistry>):
           }
         }
       },
+      Stunned: {
+        ...zeroVelocityXOnEnter(),
+        onUpdate(_world, _entity, data, elapsed) {
+          const dur = (data.stunDuration as number) ?? 1.0;
+          if (elapsed >= dur) {
+            return "Recovery";
+          }
+          return undefined;
+        }
+      },
       Recovery: {
         ...zeroVelocityXOnEnter(),
         ...timedTransition("recoveryDuration", "Idle")

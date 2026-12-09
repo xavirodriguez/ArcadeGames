@@ -26,7 +26,8 @@ import {
   enterGameplayFreeze,
   exitGameplayFreeze,
   isGameplayFrozen,
-  getGameplayFreezeRemaining
+  getGameplayFreezeRemaining,
+  type GameplayFreezeOwner
 } from "./GameplayFreezeMixin";
 import {
   GameErrorReporter,
@@ -625,9 +626,11 @@ export abstract class BaseGame<
    * Enters soft pause / gameplay freeze state, setting the `GameplayFreeze` world resource.
    *
    * @param duration - Optional freeze duration in seconds. If omitted, freeze persists until manually exited.
+   * @param owner - Freeze ownership source. `"general"` (default) for external/cutscene freezes;
+   *   `"juice"` for catalog-driven hit-stop. A general freeze never overrides an active Juice freeze.
    */
-  public enterGameplayFreeze(duration?: number): void {
-    enterGameplayFreeze(this.world as unknown as World, duration);
+  public enterGameplayFreeze(duration?: number, owner: GameplayFreezeOwner = "general"): void {
+    enterGameplayFreeze(this.world as unknown as World, duration, owner);
   }
 
   /**

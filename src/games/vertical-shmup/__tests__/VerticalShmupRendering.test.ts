@@ -28,6 +28,7 @@ describe("VerticalShmup Rendering & Parity", () => {
     const canvasForeground = new Map<string, unknown>();
     const skiaForeground = new Map<string, unknown>();
     const canvasPostProcess = new Map<string, unknown>();
+    const skiaPostProcess = new Map<string, unknown>();
 
     const mockCanvasRenderer = {
       type: "canvas",
@@ -41,7 +42,8 @@ describe("VerticalShmup Rendering & Parity", () => {
       type: "skia",
       registerShape: (name: string, drawer: unknown) => skiaShapes.set(name, drawer),
       registerBackgroundEffect: (name: string, drawer: unknown) => skiaEffects.set(name, drawer),
-      registerForegroundEffect: (name: string, drawer: unknown) => skiaForeground.set(name, drawer)
+      registerForegroundEffect: (name: string, drawer: unknown) => skiaForeground.set(name, drawer),
+      registerPostProcessEffect: (name: string, drawer: unknown) => skiaPostProcess.set(name, drawer)
     } as unknown as Renderer<ShmupComponentRegistry, unknown>;
 
     game.initializeRenderer(mockCanvasRenderer);
@@ -62,6 +64,8 @@ describe("VerticalShmup Rendering & Parity", () => {
     expect(skiaShapes.has("particle")).toBe(true);
     expect(skiaEffects.has("shmup_starfield")).toBe(true);
     expect(skiaForeground.has("shmup_wave_announcement")).toBe(true);
+    expect(skiaPostProcess.has("shmup_bloom")).toBe(true);
+    expect(skiaPostProcess.has("shmup_damage_vignette")).toBe(true);
 
     expectDrawerContract(canvasShapes);
     expectDrawerContract(skiaShapes);
@@ -70,6 +74,7 @@ describe("VerticalShmup Rendering & Parity", () => {
     expectDrawerContract(canvasForeground);
     expectDrawerContract(skiaForeground);
     expectDrawerContract(canvasPostProcess);
+    expectDrawerContract(skiaPostProcess);
 
     // The foreground hook is optional: renderers without it must still load.
     Reflect.deleteProperty(mockCanvasRenderer, "registerForegroundEffect");

@@ -65,3 +65,20 @@ U2–U9 permanecen pendientes según la evidencia revisada; esta revalidación n
 ### Alcance de la evidencia
 
 Los runs citados son históricos (15 de noviembre) y no representan CI del HEAD actual. No se ejecutó `pnpm run ci` ni Jest en esta actualización. La regla de cierre de la cabecera permanece vigente: pruebas y CI actuales en verde, más checkpoint humano cuando corresponda.
+
+## Actualización de evolución VFX (2026-12-08)
+
+Se ejecutó el plan integral de mejora VFX cubriendo paridad Canvas/Skia, desacople de contratos, modularización de 79 efectos procedurales, estelas unificadas (`TrailComponent`) y Visual Lab 2.0:
+
+| ID | Unidad | Estado actual (2026-12-08) | Evidencia de código |
+|---|---|---|---|
+| U1 | `setBlendMode` + caché de adaptadores | implemented | `DrawAdapter.ts` (`getCachedCanvasDrawAdapter`, `getCachedSkiaDrawAdapter` con `WeakMap`), `CanvasRenderer.ts`, `SkiaRenderer.ts`, `SkiaRendererPostProcess.test.ts` |
+| U2 | Política de blend y paleta semántica por perfil | implemented | `VFXPrimitives.ts`, `VFXEffectIR.ts` (`hotBlendMode`: `"lighter"` en `arcade-neon`, `"source-over"` en `sumi-e`), `PixelFxHelpers.ts` (`drawHotCore`), verificado en `PixelFxProceduralVFX.test.ts` |
+| U3 | Fases `anticipation` y `residual` en `vfx-timeline.ts` | implemented | `DEFAULT_VFX_LAYERED_PHASES`, `resolveVFXPhaseIndex`, `resolveVFXPhaseInto`, verificado en `vfx-procedural-core.test.ts` |
+| U4–U5 | Anticipación, núcleo caliente y residuo determinista en drawers | implemented | `src/games/shared/rendering/pixelfx/{PixelFxContext,PixelFxHelpers,combatDrawers,traversalAndStatusDrawers,highDynamicsDrawers}.ts`, fixture `pixelfx-vfx-golden.jsonl` ampliado a 79 efectos (`<= 60` primitivas por efecto) |
+| U6 | Telegraph opcional y `BaseJuiceOptions` unificado | implemented | `JuiceOrchestrator.ts` (`profile`, `family`, `telegraph` suprimido bajo `LowStimulationMode` / `isReSimulating`), `JuiceOrchestrator.test.ts` |
+| U7–U9 | `TrailComponent`, `TrailSystem` anti-discontinuidad y `TrailDrawer` Canvas/Skia | implemented | `CoreComponents.ts`, `TrailSystem.ts`, `SnapshotExclusionPolicy.ts`, `World.ts` (`restore()`), `TrailDrawer.ts` (`entity_trails` worldEffect), nave/balas de Asteroids (`EntityFactory.ts`, `EntityPool.ts`), `TrailSystem.test.ts`, `TrailDrawer.test.ts` |
+| U10 | Visual Lab 2.0 (Simulación ECS, presupuesto y post-proceso) | implemented | `VFXVisualLabSimulation.ts`, `VFXVisualLabModel.ts`, `src/app/vfx-lab/index.tsx`, `VFXVisualLabModel.test.ts` |
+
+- **Paridad de renderizadores y telemetría:** `FrameTimeMeter` extraído a `@tiny-aster/core` (`packages/core/src/rendering/FrameTimeMeter.ts`); `SkiaRenderer` implementa `postProcessEffects` (`registerPostProcessEffect`) y alimenta `setActiveRenderP95Ms`, consumido por `GlowSystem.getGlowDegradationLevel`. `ShmupSkiaPostProcess.ts` registra bloom y viñeta de daño en `ShmupRenderer.ts`.
+- **Consolidación Space Invaders:** `SpaceInvadersCollisionSystem.ts` reemplaza mutaciones directas de `GameplayFreeze` por `requestHitStop` y reutiliza instancias cacheadas de `JuiceOrchestrator` (`WeakMap`); `ExplosionParticlePool.ts` usa cursor de anillo O(1) y PRNG entero sin `Math.sin`.

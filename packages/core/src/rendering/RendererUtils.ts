@@ -350,3 +350,66 @@ export function buildRenderPlan<TRegistry extends ComponentRegistry>(
     viewportHeight,
   };
 }
+
+/**
+ * Logs an invalid drawer warning once per `(kind, name)` pair with a stack trace.
+ * @public
+ */
+export function warnInvalidDrawerOnce(
+  warnedKeys: Set<string>,
+  rendererLabel: string,
+  kind: string,
+  name: string,
+  drawer: unknown
+): void {
+  const key = `${kind}:${name}`;
+  if (warnedKeys.has(key)) return;
+  warnedKeys.add(key);
+  console.error(
+    `[${rendererLabel}] Invalid ${kind} drawer "${name}": expected an object with a draw() method.`,
+    drawer
+  );
+  if (typeof console.trace === "function") {
+    console.trace();
+  }
+}
+
+/**
+ * Validates and registers a shape/effect drawer into `target` map, warning once on invalid values.
+ * @public
+ */
+export function registerValidatedDrawer<TDrawer>(
+  target: Map<string, TDrawer>,
+  warnedKeys: Set<string>,
+  rendererLabel: string,
+  kind: string,
+  name: string,
+  drawer: TDrawer
+): void {
+  if (!hasDrawMethod(drawer)) {
+    warnInvalidDrawerOnce(warnedKeys, rendererLabel, kind, name, drawer);
+    return;
+  }
+  target.set(name, drawer);
+}
+
+/**
+ * Executes every registered effect drawer in `effects`, skipping and warning once on invalid entries.
+ * @public
+ */
+export function executeEffectPass<TContext, TRegistry extends ComponentRegistry>(
+  effects: ReadonlyMap<string, { draw: (ctx: TContext, world: World<TRegistry>) => void }>,
+  ctx: TContext,
+  world: World<TRegistry>,
+  warnedKeys: Set<string>,
+  rendererLabel: string,
+  kind: string
+): void {
+  for (const [name, drawer] of effects) {
+    if (!hasDrawMethod(drawer)) {
+      warnInvalidDrawerOnce(warnedKeys, rendererLabel, kind, name, drawer);
+      continue;
+    }
+    drawer.draw(ctx, world);
+  }
+}

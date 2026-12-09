@@ -4,8 +4,10 @@ import { PlayerProfileService } from "../../services/PlayerProfileService";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { CanvasRenderer } from "@/components/CanvasRenderer";
-import { ComboDisplay } from "@/components/ComboDisplay";
-import { FlappyBirdUI } from "@/components/FlappyBirdUI";
+import { HudCombo, HudSlot } from "@/components/ui/hud";
+import { GameHudTop } from "@/components/ui/hud/GameHudTop";
+import { ReadyOverlay, GameOverOverlay, ContinueOverlay } from "@/components/ui/overlays";
+import { GameThemeProvider } from "@/context/GameThemeProvider";
 import { VirtualJoystick } from "../../components/controls/VirtualJoystick";
 import { ShootButton } from "../../components/ShootButton";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
@@ -57,6 +59,13 @@ import {
   NeonButton,
   GameLayoutShell,
 } from "../../components/ui";
+
+export const NEON_VOID_THEME = {
+  title: "NEON VOID",
+  subTitle: "INTERCEPTOR // TELEMETRY",
+  sectorLabel: "CONTAINMENT",
+  scoreLabel: "DISTANCE",
+};
 
 export default function FlappyBirdScreen() {
   const { t } = useTranslation();
@@ -171,6 +180,31 @@ export default function FlappyBirdScreen() {
     }
   }, [isMulti, room, handleInput, game]);
 
+  const handleRestart = useCallback(() => {
+    if (isMulti) {
+      room?.send("start_game");
+    } else {
+      game?.restart();
+    }
+  }, [isMulti, room, game]);
+
+  useEffect(() => {
+    if (Platform.OS !== "web" || !started || !gameState) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.code === "Escape" || e.code === "KeyP") && !gameState.isGameOver) {
+        e.preventDefault();
+        hapticSelection();
+        togglePause();
+      } else if (gameState.isGameOver && (e.code === "KeyR" || e.code === "Enter")) {
+        e.preventDefault();
+        hapticSelection();
+        handleRestart();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [started, gameState, togglePause, handleRestart]);
+
   const handleShootPress = useCallback(() => {
     handleInputState({ flap: true });
   }, [handleInputState]);
@@ -238,10 +272,24 @@ export default function FlappyBirdScreen() {
 
   if (!game || !isReady) return null;
 
+  const flappyState = gameState as {
+    score?: number;
+    lives?: number;
+    level?: number;
+    isGameOver?: boolean;
+    readyRemaining?: number;
+    continueCountdownRemaining?: number;
+    continuesRemaining?: number;
+    comboMultiplier?: number;
+    multiplier?: number;
+  };
+  const comboMultiplier = flappyState?.comboMultiplier || flappyState?.multiplier || 1;
+
   return (
     <GameErrorBoundary gameId="flappybird">
     <SafeAreaProvider>
-      <GameLayoutShell
+      <GameThemeProvider gameKey="flappy-bird">
+        <GameLayoutShell
         style={sharedScreenStyles.container}
         backgroundSlot={<RadialBackground />}
         topLeftSlot={
@@ -262,24 +310,24 @@ export default function FlappyBirdScreen() {
             <Text style={sharedScreenStyles.backButtonText}>← {t?.common?.menu || "Menu"}</Text>
           </TouchableOpacity>
         }
-        hudSlot={
-          <>
-            <ComboDisplay
-              multiplier={(gameState as { comboMultiplier?: number; multiplier?: number })?.comboMultiplier || (gameState as { multiplier?: number })?.multiplier || 1}
-              isActive={true}
-              timerRemaining={(gameState as { comboTimerRemaining?: number })?.comboTimerRemaining}
-              timerDuration={2.0}
-            />
-            <FlappyBirdUI
-              gameState={gameState}
-              onRestart={() => isMulti ? room?.send("start_game") : game.restart()}
-              onPause={() => togglePause()}
-              isPaused={isPaused}
-              highScore={highScore}
-              seed={seed}
-              onSetSeed={restartWithSeed}
-            />
-          </>
+        centerHudSlot={
+          <GameHudTop
+            lives={flappyState?.lives ?? 0}
+            score={flappyState?.score ?? 0}
+            level={flappyState?.level ?? 1}
+            highScore={highScore}
+            isGameOver={Boolean(flappyState?.isGameOver)}
+            isPaused={isPaused}
+            onPause={togglePause}
+            theme={NEON_VOID_THEME}
+          />
+        }
+        missionSlot={
+          comboMultiplier > 1 ? (
+            <HudSlot element="combo">
+              <HudCombo multiplier={comboMultiplier} tiers={[2, 3, 5, 10]} />
+            </HudSlot>
+          ) : undefined
         }
         canvasSlot={
           <CanvasRenderer
@@ -336,6 +384,27 @@ export default function FlappyBirdScreen() {
                 <Text style={sharedScreenStyles.overlayText}>{t?.common?.connecting || "Connecting..."}</Text>
               </View>
             )}
+            {(flappyState?.readyRemaining ?? 0) > 0 && (
+              <ReadyOverlay
+                remaining={flappyState.readyRemaining ?? 0}
+                level={flappyState.level ?? 1}
+              />
+            )}
+            {(flappyState?.continueCountdownRemaining ?? 0) > 0 && (
+              <ContinueOverlay
+                continueCountdownRemaining={flappyState.continueCountdownRemaining ?? 0}
+                continuesRemaining={flappyState.continuesRemaining ?? 0}
+                onRestart={handleRestart}
+              />
+            )}
+            {flappyState?.isGameOver && (
+              <GameOverOverlay
+                score={flappyState.score ?? 0}
+                highScore={highScore}
+                onRestart={handleRestart}
+                level={flappyState.level}
+              />
+            )}
             {showDailyResults && seed !== undefined && (
               <View style={sharedScreenStyles.overlay}>
                 <DailyResultsOverlay
@@ -349,6 +418,7 @@ export default function FlappyBirdScreen() {
           </>
         }
       />
+      </GameThemeProvider>
     </SafeAreaProvider>
     </GameErrorBoundary>
   );

@@ -1,7 +1,11 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { calculateTenPercentTarget, summarizeTypecastBaseline } from "./docs-check-metrics.mjs";
+import {
+  calculateTenPercentTarget,
+  summarizeTypecastBaseline,
+  validateJscpdConfig,
+} from "./docs-check-metrics.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -38,6 +42,7 @@ const [
   typecastTargets,
   duplicationBaseline,
   colorBaseline,
+  jscpdConfig,
   gameEntries,
   packageEntries,
 ] = await Promise.all([
@@ -59,6 +64,7 @@ const [
   readJson("scripts/typecast-targets.json"),
   readJson("scripts/duplication-baseline.json"),
   readJson("scripts/color-literals-baseline.json"),
+  readJson(".jscpd.json"),
   readdir(path.join(rootDir, "src/games"), { withFileTypes: true }),
   readdir(path.join(rootDir, "packages"), { withFileTypes: true }),
 ]);
@@ -232,6 +238,7 @@ const baselineChecks = [
 for (const [expected, label] of baselineChecks) {
   if (!ratchetPolicy.includes(expected)) failures.push(`Technical-debt policy is stale: ${label}.`);
 }
+failures.push(...validateJscpdConfig(jscpdConfig));
 
 const requiredTargets = [
   ["| Total `as any` / `as unknown` assertions | " + historicalTypecastTotal + " | **" + historicalTypecastTarget + " or fewer** |", "historical type-assertion reduction target"],

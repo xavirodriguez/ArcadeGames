@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { View, StyleSheet } from "react-native";
-import { HudScore, HudLives, HudProgress, HudIconButton } from "@/components/ui/hud";
+import { HudScore, HudLives, HudProgress, HudIconButton, HudSlot, shouldRenderHudPriority } from "@/components/ui/hud";
 import { useGameTheme, useHudProfile, useReduceMotion } from "@/hooks";
 import { Animated } from "react-native";
 import { colors } from "@/theme";
@@ -59,22 +59,24 @@ export const ArkanoidHud: React.FC<ArkanoidHudProps> = ({
       <HudScore
         score={score}
         highScore={highScore}
-        showHighScore={true}
+        showHighScore={shouldRenderHudPriority("P3", profile)}
         highScoreLabel="HI"
         format={(s) => String(s).padStart(6, "0")}
         fontSize={primarySize}
       />
 
-      {/* Level progress bar */}
-      <HudProgress
-        value={progress * 100}
-        max={100}
-        variant="linear"
-        color={accentColors.primary}
-        label={`LVL ${level}`}
-        width={200}
-        criticalThreshold={0}
-      />
+      {/* Level progress bar (P2) */}
+      <HudSlot element="level">
+        <HudProgress
+          value={progress * 100}
+          max={100}
+          variant="linear"
+          color={accentColors.primary}
+          label={`LVL ${level}`}
+          width={profile === "compact" ? 120 : 200}
+          criticalThreshold={0}
+        />
+      </HudSlot>
 
       {/* Lives + Level */}
       <View style={styles.livesLevelRow}>

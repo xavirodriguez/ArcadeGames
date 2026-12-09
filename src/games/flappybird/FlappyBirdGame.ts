@@ -34,6 +34,11 @@ import { ColliderComponent, CollisionEventsComponent, ShapeType, CircleShape, Bo
 import { CollisionLayers } from "@tiny-aster/gameplay-kit";
 import { spawnVisualParticle as spawnCanvasParticle } from "./rendering/FlappyBirdCanvasVisuals";
 import { spawnVisualParticle as spawnSkiaParticle } from "./rendering/FlappyBirdSkiaVisuals";
+import {
+  FLAPPY_SPRITE_ASSET_ENTRIES,
+  FLAPPY_SPRITE_IDS
+} from "./rendering/FlappyBirdSpriteAssets";
+import { SpriteRegistry, preloadAllSpriteSheets } from "../shared/sprites";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";
 import { registerPixelFxProceduralVFX } from "../shared/rendering/PixelFxProceduralVFX";
 import { registerSharedVFX } from "../shared/rendering/SharedVFX";
@@ -546,11 +551,15 @@ export class FlappyBirdGame
   public initializeRenderer(renderer: Renderer<FlappyBirdComponentRegistry, RenderContext>): void {
     registerSharedVFX(renderer);
     registerPixelFxProceduralVFX(renderer);
+    SpriteRegistry.init();
     const theme = this.world.getResource<Theme>(THEME_RESOURCE_KEY);
     const packId = theme?.conceptPack?.id;
 
     if (renderer.type === "canvas") {
       this.activeRendererType = "canvas";
+      if (packId !== "office-paper") {
+        void preloadAllSpriteSheets(FLAPPY_SPRITE_IDS, "canvas");
+      }
       const { resolveFlappyCanvasVisuals } = require("./mods/registry");
       const { drawFlappyBirdMissionHUD } = require("./rendering/FlappyBirdMissionHUD");
       const drawers = resolveFlappyCanvasVisuals(packId);
@@ -562,6 +571,9 @@ export class FlappyBirdGame
       renderer.registerBackgroundEffect("mission_hud", drawFlappyBirdMissionHUD);
     } else if (renderer.type === "skia") {
       this.activeRendererType = "skia";
+      if (packId !== "office-paper") {
+        void preloadAllSpriteSheets(FLAPPY_SPRITE_IDS, "skia");
+      }
       const { resolveFlappySkiaVisuals } = require("./mods/registry");
       const { drawSkiaFlappyBirdMissionHUD } = require("./rendering/FlappyBirdSkiaMissionHUD");
       const drawers = resolveFlappySkiaVisuals(packId);
@@ -652,7 +664,7 @@ export const FlappyBirdDefinition = {
     actions: ["flap", "glide"]
   },
   assets: {
-    sprites: [],
+    sprites: FLAPPY_SPRITE_ASSET_ENTRIES,
     sounds: SHARED_AUDIO_MANIFEST
   }
 };

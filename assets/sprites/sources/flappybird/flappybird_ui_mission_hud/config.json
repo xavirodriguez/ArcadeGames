@@ -1,0 +1,10 @@
+{
+  "id": "flappybird_ui_mission_hud",
+  "frameWidth": 200,
+  "frameHeight": 60,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  }
+}

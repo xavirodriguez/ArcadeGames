@@ -277,13 +277,28 @@ function createDefinitionCode(
   const serialized = JSON.stringify(serializable, null, 2)
     .replace(
       "\"__SPRITE_IMAGE_REQUIRE__\"",
-      "require(" + JSON.stringify(normalizedRequirePath) + ")"
+      "loadGeneratedImageSource()"
     );
 
   return [
     "// GENERATED FILE - DO NOT EDIT DIRECTLY.",
     "// Regenerate with: pnpm run sprites:build -- --sheet=" + definition.id,
-    "import type { SpriteSheetDefinition } from \"@tiny-aster/core\";",
+    "import type { SpriteImageSource, SpriteSheetDefinition } from \"@tiny-aster/core\";",
+    "",
+    "function loadGeneratedImageSource(): SpriteImageSource {",
+    "  try {",
+    "    // eslint-disable-next-line @typescript-eslint/no-require-imports",
+    "    return require(" + JSON.stringify(normalizedRequirePath) + ");",
+    "  } catch (error: unknown) {",
+    "    if (",
+    "      error instanceof SyntaxError ||",
+    "      (typeof error === \"object\" && error !== null && \"name\" in error && error.name === \"SyntaxError\")",
+    "    ) {",
+    "      return null;",
+    "    }",
+    "    throw error;",
+    "  }",
+    "}",
     "",
     "export const " + definition.id.toUpperCase() + "_SPRITE_SHEET: SpriteSheetDefinition = " + serialized + ";",
     ""

@@ -1,0 +1,10 @@
+{
+  "id": "flappybird_ui_announcement",
+  "frameWidth": 256,
+  "frameHeight": 48,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  }
+}

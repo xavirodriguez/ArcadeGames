@@ -1,0 +1,25 @@
+{ "frames": [
+   {
+    "filename": "ASSET-005-flappybird-sprite-ground.aseprite",
+    "frame": { "x": 0, "y": 0, "w": 800, "h": 120 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 800, "h": 120 },
+    "sourceSize": { "w": 800, "h": 120 },
+    "duration": 100
+   }
+ ],
+ "meta": {
+  "app": "https://github.com/LibreSprite/LibreSprite/",
+  "version": "1.3",
+  "image": "assets/sprites/sources/flappybird/flappybird_ground/sheet.png",
+  "format": "RGBA8888",
+  "size": { "w": 800, "h": 120 },
+  "scale": "1",
+  "frameTags": [
+  ],
+  "layers": [
+   { "name": "Layer", "opacity": 255, "blendMode": "normal" }
+  ]
+ }
+}

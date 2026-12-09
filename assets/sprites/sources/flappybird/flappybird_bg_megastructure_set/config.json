@@ -1,0 +1,10 @@
+{
+  "id": "flappybird_bg_megastructure_set",
+  "frameWidth": 256,
+  "frameHeight": 128,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  }
+}

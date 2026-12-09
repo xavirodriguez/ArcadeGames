@@ -11,23 +11,41 @@ import {
 import { Link } from "expo-router";
 import { Canvas as SkiaCanvas, Picture as SkiaPicture } from "@shopify/react-native-skia";
 import type { CoreComponentRegistry, World } from "@tiny-aster/core";
-import { CanvasDrawAdapter, SkiaDrawAdapter } from "../../games/shared/rendering/DrawAdapter";
+import { getCachedCanvasDrawAdapter, getCachedSkiaDrawAdapter } from "../../games/shared/rendering/DrawAdapter";
 import { Skia } from "../../games/shared/rendering/SkiaContext";
+import { drawWorldTrails } from "../../games/shared/rendering/TrailDrawer";
 import {
+  applyVFXLabSimulationConfig,
   createVFXLabDescriptor,
   createVFXLabPreset,
+  createVFXLabSimulation,
+  drawVFXLabSimulationEntity,
+  getVFXLabCameraShakeOffset,
   getVFXLabEffect,
   getVFXLabPreviewPalette,
+  measureVFXDrawerPrimitives,
   parseVFXLabPreset,
+  renderVFXLabPostProcess,
   resolveVFXLabColor,
   resolveVFXLabSemanticRole,
   serializeVFXLabPreset,
+  stepVFXLabSimulation,
+  triggerVFXLabCatalogEvent,
   VFX_LAB_EFFECTS,
+  VFX_LAB_JUICE_EVENTS,
   VFX_LAB_PRESETS,
   type VFXLabEffectId,
-  type VFXLabPreset
+  type VFXLabMode,
+  type VFXLabPreset,
+  type VFXLabSimulationState,
+  type VFXLabSimulationStepStats
 } from "../../games/shared/rendering/VFXVisualLabModel";
-import { resolveVFXPlacement, VFX_VISUAL_PROFILES, type VFXVisualProfileId } from "../../games/shared/rendering/VFXEffectIR";
+import {
+  resolveVFXHotBlendMode,
+  resolveVFXPlacement,
+  VFX_VISUAL_PROFILES,
+  type VFXVisualProfileId
+} from "../../games/shared/rendering/VFXEffectIR";
 import { DEFAULT_VFX_COMBAT_PHASES, resolveVFXPhase } from "../../games/shared/rendering/vfx-timeline";
 
 const PREVIEW_WIDTH = 480;
@@ -37,8 +55,14 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
-function createPreviewWorld(size: number, color: string, progress: number, rotation: number): World<CoreComponentRegistry> {
-  const render = { size, color, opacity: 1 };
+function createPreviewWorld(
+  size: number,
+  color: string,
+  progress: number,
+  rotation: number,
+  profile: VFXVisualProfileId
+): World<CoreComponentRegistry> {
+  const render = { size, color, opacity: 1, vfxProfile: profile };
   const ttl = { remaining: Math.max(0.001, 1 - progress), timeLeft: 1 };
   const transform = { rotation, scaleX: 1 };
   return {
@@ -47,7 +71,8 @@ function createPreviewWorld(size: number, color: string, progress: number, rotat
       if (component === "TTL") return ttl;
       if (component === "Transform") return transform;
       return undefined;
-    }
+    },
+    getResource: (key: string) => (key === "ActiveThemeId" ? profile : undefined)
   } as never as World<CoreComponentRegistry>;
 }
 
@@ -57,6 +82,7 @@ function formatValue(value: unknown): string {
 }
 
 export default function VFXVisualLabScreen() {
+  const [mode, setMode] = useState<VFXLabMode>("single");
   const [effectId, setEffectId] = useState<VFXLabEffectId>("pixelfx_impact");
   const [profile, setProfile] = useState<VFXVisualProfileId>("arcade-neon");
   const [progress, setProgress] = useState(0);
@@ -65,15 +91,35 @@ export default function VFXVisualLabScreen() {
   const [rotation, setRotation] = useState(0);
   const [seed, setSeed] = useState("104729");
   const [filter, setFilter] = useState("");
+  const [juiceLevel, setJuiceLevel] = useState(1.0);
+  const [lowStimulation, setLowStimulation] = useState(false);
+  const [simulateMotion, setSimulateMotion] = useState(true);
+  const [postProcessEnabled, setPostProcessEnabled] = useState(true);
+  const [selectedEventIndex, setSelectedEventIndex] = useState(0);
+  const [simTick, setSimTick] = useState(0);
+  const [simStats, setSimStats] = useState<VFXLabSimulationStepStats>({ activeEntities: 1, activeTrails: 1, shakeX: 0, shakeY: 0 });
+  const [canvasRenderMs, setCanvasRenderMs] = useState(0);
+  const [skiaRenderMs, setSkiaRenderMs] = useState(0);
   const [presetLabel, setPresetLabel] = useState("");
   const [presets, setPresets] = useState<readonly VFXLabPreset[]>(VFX_LAB_PRESETS);
   const [presetJson, setPresetJson] = useState("");
   const [presetError, setPresetError] = useState("");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const simRef = useRef<VFXLabSimulationState | null>(null);
   const [skiaPicture, setSkiaPicture] = useState<any>(null);
   const [skiaPreviewError, setSkiaPreviewError] = useState<string | null>(null);
 
+  if (!simRef.current) {
+    simRef.current = createVFXLabSimulation({
+      profile,
+      juiceLevel,
+      lowStimulation,
+      simulateMotion
+    });
+  }
+
   const effect = useMemo(() => getVFXLabEffect(effectId), [effectId]);
+  const selectedJuiceEntry = VFX_LAB_JUICE_EVENTS[selectedEventIndex] ?? VFX_LAB_JUICE_EVENTS[0];
   const descriptor = useMemo(
     () => createVFXLabDescriptor(effect, profile, rotation),
     [effect, profile, rotation]
@@ -82,6 +128,7 @@ export default function VFXVisualLabScreen() {
   const semanticRole = resolveVFXLabSemanticRole(effect.family);
   const phaseSample = resolveVFXPhase(progress);
   const color = resolveVFXLabColor(effect, profile);
+  const hotBlendMode = resolveVFXHotBlendMode(profile);
   const semanticTokens = VFX_VISUAL_PROFILES[profile].tokens;
   const previewPalette = useMemo(() => getVFXLabPreviewPalette(profile), [profile]);
   const contextEntries = Object.entries(descriptor.context);
@@ -89,6 +136,10 @@ export default function VFXVisualLabScreen() {
     `${item.label} ${item.id} ${item.family}`.toLowerCase().includes(filter.toLowerCase())
   );
   const scenarioSeed = clamp(Number.parseInt(seed, 10) || 0, 0, 0xffffffff);
+  const drawerMetrics = useMemo(
+    () => measureVFXDrawerPrimitives(effect.draw, createPreviewWorld(size, color, progress, rotation, profile), scenarioSeed),
+    [color, effect, profile, progress, rotation, scenarioSeed, size]
+  );
   const currentSettings = {
     effect: effectId,
     profile,
@@ -98,10 +149,20 @@ export default function VFXVisualLabScreen() {
     seed: scenarioSeed
   } as const;
  
-  // Advance the real TTL-driven drawer continuously in the lab.
-  // The drawer stays pure; only this preview clock is stateful.
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!simRef.current) return;
+    applyVFXLabSimulationConfig(simRef.current, {
+      profile,
+      juiceLevel,
+      lowStimulation,
+      simulateMotion
+    });
+    setSimTick((t) => t + 1);
+  }, [juiceLevel, lowStimulation, profile, simulateMotion]);
+
+  // Advance the active preview (single-drawer clock or live ECS World simulation).
+  useEffect(() => {
+    if (!isPlaying && mode === "single") return;
     let frame = 0;
     let previousTime = 0;
     let lastPublishedTime = 0;
@@ -110,34 +171,54 @@ export default function VFXVisualLabScreen() {
       const delta = Math.min(50, Math.max(0, time - previousTime));
       previousTime = time;
       if (time - lastPublishedTime >= 1000 / 30) {
+        const stepSec = Math.max(1 / 60, (time - (lastPublishedTime || time - 16)) / 1000);
         lastPublishedTime = time;
-        setProgress((current) => {
-          const next = current + delta / 1100;
-          return next >= 1 ? next - 1 : next;
-        });
+        if (mode === "single") {
+          setProgress((current) => {
+            const next = current + delta / 1100;
+            return next >= 1 ? next - 1 : next;
+          });
+        } else if (isPlaying && simRef.current) {
+          const stats = stepVFXLabSimulation(simRef.current, stepSec, simulateMotion);
+          setSimStats(stats);
+          setSimTick((t) => t + 1);
+        }
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [isPlaying]);
+  }, [isPlaying, mode, simulateMotion]);
 
   const selectEffect = (nextEffect: VFXLabEffectId) => {
+    setMode("single");
     setEffectId(nextEffect);
     setProgress(0);
     setIsPlaying(true);
   };
   const inspectProgress = (nextProgress: number) => {
+    setMode("single");
     setIsPlaying(false);
     setProgress(clamp(nextProgress, 0, 0.99));
   };
-
+  const triggerCatalogEventInLab = (index: number = selectedEventIndex) => {
+    const entry = VFX_LAB_JUICE_EVENTS[index];
+    if (!entry || !simRef.current) return;
+    setSelectedEventIndex(index);
+    setMode("simulation");
+    setIsPlaying(true);
+    triggerVFXLabCatalogEvent(simRef.current, entry.gameId, entry.eventKey, 0, 0);
+    setSimTick((t) => t + 1);
+  };
 
   useEffect(() => {
     if (Platform.OS !== "web" || !canvasRef.current) return;
     const canvas = canvasRef.current;
     const context = canvas.getContext("2d");
     if (!context) return;
+    const startMs = typeof performance !== "undefined" ? performance.now() : 0;
+    const adapter = getCachedCanvasDrawAdapter(context);
+
     context.clearRect(0, 0, PREVIEW_WIDTH, PREVIEW_HEIGHT);
     context.fillStyle = previewPalette.background;
     context.fillRect(0, 0, PREVIEW_WIDTH, PREVIEW_HEIGHT);
@@ -152,15 +233,42 @@ export default function VFXVisualLabScreen() {
       context.beginPath(); context.moveTo(0, y); context.lineTo(PREVIEW_WIDTH, y); context.stroke();
     }
     context.restore();
-    context.save();
-    context.translate(PREVIEW_WIDTH / 2, PREVIEW_HEIGHT / 2);
-    effect.draw(
-      new CanvasDrawAdapter(context),
-      createPreviewWorld(size, color, progress, rotation),
-      scenarioSeed
-    );
-    context.restore();
-  }, [color, effect, previewPalette, progress, rotation, scenarioSeed, size]);
+
+    if (mode === "single") {
+      context.save();
+      context.translate(PREVIEW_WIDTH / 2, PREVIEW_HEIGHT / 2);
+      effect.draw(
+        adapter,
+        createPreviewWorld(size, color, progress, rotation, profile),
+        scenarioSeed
+      );
+      context.restore();
+    } else if (simRef.current) {
+      const simWorld = simRef.current.world;
+      const { shakeX, shakeY } = getVFXLabCameraShakeOffset(simWorld);
+      context.save();
+      context.translate(PREVIEW_WIDTH / 2 + shakeX, PREVIEW_HEIGHT / 2 + shakeY);
+      drawWorldTrails(adapter, simWorld);
+      const entities = simWorld.query("Transform", "Render");
+      for (let i = 0; i < entities.length; i++) {
+        const entity = entities[i];
+        const transform = simWorld.getComponent(entity, "Transform");
+        if (!transform) continue;
+        context.save();
+        context.translate(transform.x, transform.y);
+        drawVFXLabSimulationEntity(adapter, simWorld, entity, false);
+        context.restore();
+      }
+      context.restore();
+    }
+
+    if (postProcessEnabled) {
+      renderVFXLabPostProcess(adapter, PREVIEW_WIDTH, PREVIEW_HEIGHT, profile);
+    }
+    if (typeof performance !== "undefined") {
+      setCanvasRenderMs(performance.now() - startMs);
+    }
+  }, [color, effect, mode, postProcessEnabled, previewPalette, profile, progress, rotation, scenarioSeed, simTick, size]);
 
   useEffect(() => {
     // On web, the module-level Skia binding may be captured before LoadSkiaWeb()
@@ -176,24 +284,53 @@ export default function VFXVisualLabScreen() {
     }
 
     try {
+      const startMs = typeof performance !== "undefined" ? performance.now() : 0;
       const recorder = Skia.PictureRecorder();
       const skiaCanvas = recorder.beginRecording(Skia.XYWHRect(0, 0, PREVIEW_WIDTH, PREVIEW_HEIGHT));
-      const adapter = new SkiaDrawAdapter(skiaCanvas);
+      const adapter = getCachedSkiaDrawAdapter(skiaCanvas);
       adapter.fillRect(0, 0, PREVIEW_WIDTH, PREVIEW_HEIGHT, previewPalette.background);
       for (let x = 0; x < PREVIEW_WIDTH; x += 32) adapter.drawLine(x, 0, x, PREVIEW_HEIGHT, previewPalette.grid, 1, previewPalette.gridAlpha);
       for (let y = 0; y < PREVIEW_HEIGHT; y += 32) adapter.drawLine(0, y, PREVIEW_WIDTH, y, previewPalette.grid, 1, previewPalette.gridAlpha);
-      skiaCanvas.save();
-      skiaCanvas.translate(PREVIEW_WIDTH / 2, PREVIEW_HEIGHT / 2);
-      effect.draw(adapter, createPreviewWorld(size, color, progress, rotation), scenarioSeed);
-      skiaCanvas.restore();
+
+      if (mode === "single") {
+        skiaCanvas.save();
+        skiaCanvas.translate(PREVIEW_WIDTH / 2, PREVIEW_HEIGHT / 2);
+        effect.draw(adapter, createPreviewWorld(size, color, progress, rotation, profile), scenarioSeed);
+        skiaCanvas.restore();
+      } else if (simRef.current) {
+        const simWorld = simRef.current.world;
+        const { shakeX, shakeY } = getVFXLabCameraShakeOffset(simWorld);
+        skiaCanvas.save();
+        skiaCanvas.translate(PREVIEW_WIDTH / 2 + shakeX, PREVIEW_HEIGHT / 2 + shakeY);
+        drawWorldTrails(adapter, simWorld);
+        const entities = simWorld.query("Transform", "Render");
+        for (let i = 0; i < entities.length; i++) {
+          const entity = entities[i];
+          const transform = simWorld.getComponent(entity, "Transform");
+          if (!transform) continue;
+          skiaCanvas.save();
+          skiaCanvas.translate(transform.x, transform.y);
+          drawVFXLabSimulationEntity(adapter, simWorld, entity, true);
+          skiaCanvas.restore();
+        }
+        skiaCanvas.restore();
+      }
+
+      if (postProcessEnabled) {
+        renderVFXLabPostProcess(adapter, PREVIEW_WIDTH, PREVIEW_HEIGHT, profile);
+      }
+
       setSkiaPicture(recorder.finishRecordingAsPicture());
       setSkiaPreviewError(null);
+      if (typeof performance !== "undefined") {
+        setSkiaRenderMs(performance.now() - startMs);
+      }
     } catch (error) {
       console.warn("[VFX Lab] Skia preview failed; keeping Canvas 2D active:", error);
       setSkiaPicture(null);
       setSkiaPreviewError(error instanceof Error ? error.message : "Unknown Skia preview error");
     }
-  }, [color, effect, previewPalette, progress, rotation, scenarioSeed, size]);
+  }, [color, effect, mode, postProcessEnabled, previewPalette, profile, progress, rotation, scenarioSeed, simTick, size]);
 
   const applyPreset = (preset: VFXLabPreset) => {
     setEffectId(preset.effect);
@@ -297,8 +434,63 @@ export default function VFXVisualLabScreen() {
           </ScrollView>
           <Text style={styles.helper}>Both previews call the exact same production drawer through their respective adapters. This is a side-by-side visual inspection, not a pixel-diff or proof of pixel parity.</Text>
           <View style={styles.previewMeta}>
-            <Text style={styles.effectName}>{effect.label}</Text>
-            <Text style={styles.meta}>{effect.id} · {PREVIEW_WIDTH} × {PREVIEW_HEIGHT}</Text>
+            <Text style={styles.effectName}>{mode === "single" ? effect.label : `SIMULATION · ${selectedJuiceEntry.id}`}</Text>
+            <Text style={styles.meta}>
+              {mode === "single"
+                ? `${effect.id} · primitives ${drawerMetrics.primitiveCount}/${drawerMetrics.budgetLimit} · blend ${hotBlendMode}`
+                : `entities ${simStats.activeEntities} · trails ${simStats.activeTrails} · juice ${Math.round(juiceLevel * 100)}%`}
+              {" · "}canvas {canvasRenderMs.toFixed(2)}ms · skia {skiaRenderMs.toFixed(2)}ms
+            </Text>
+          </View>
+          <View style={styles.phaseTimeline}>
+            <TouchableOpacity style={[styles.phaseButton, mode === "single" && styles.phaseButtonActive]}
+              onPress={() => setMode("single")} accessibilityRole="button" accessibilityState={{ selected: mode === "single" }}>
+              <Text style={[styles.phaseButtonText, mode === "single" && styles.phaseButtonTextActive]}>SINGLE DRAWER</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.phaseButton, mode === "simulation" && styles.phaseButtonActive]}
+              onPress={() => setMode("simulation")} accessibilityRole="button" accessibilityState={{ selected: mode === "simulation" }}>
+              <Text style={[styles.phaseButtonText, mode === "simulation" && styles.phaseButtonTextActive]}>SIMULATION / FULL JUICE</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.phaseButton, postProcessEnabled && styles.phaseButtonActive]}
+              onPress={() => setPostProcessEnabled((v) => !v)} accessibilityRole="button" accessibilityState={{ selected: postProcessEnabled }}>
+              <Text style={[styles.phaseButtonText, postProcessEnabled && styles.phaseButtonTextActive]}>POST-PROCESS: {postProcessEnabled ? "ON" : "OFF"}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.panel}>
+          <View style={styles.panelHeading}>
+            <Text style={styles.panelTitle}>Live Juice Simulation · {VFX_LAB_JUICE_EVENTS.length} Catalog Events</Text>
+            <TouchableOpacity style={styles.actionButton} onPress={() => triggerCatalogEventInLab(selectedEventIndex)}>
+              <Text style={styles.actionText}>⚡ Trigger {selectedJuiceEntry.id}</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.controlRow}>
+            <Text style={styles.controlLabel}>Juice Level</Text>
+            <View style={styles.stepper}>
+              <TouchableOpacity style={styles.stepButton} onPress={() => setJuiceLevel((v) => clamp(Number((v - 0.15).toFixed(2)), 0, 1.5))}><Text style={styles.stepText}>−</Text></TouchableOpacity>
+              <Text style={styles.controlValue}>{Math.round(juiceLevel * 100)}%</Text>
+              <TouchableOpacity style={styles.stepButton} onPress={() => setJuiceLevel((v) => clamp(Number((v + 0.15).toFixed(2)), 0, 1.5))}><Text style={styles.stepText}>+</Text></TouchableOpacity>
+            </View>
+          </View>
+          <View style={styles.phaseTimeline}>
+            <TouchableOpacity style={[styles.phaseButton, lowStimulation && styles.phaseButtonActive]}
+              onPress={() => setLowStimulation((v) => !v)}>
+              <Text style={[styles.phaseButtonText, lowStimulation && styles.phaseButtonTextActive]}>LOW STIMULATION: {lowStimulation ? "ON" : "OFF"}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.phaseButton, simulateMotion && styles.phaseButtonActive]}
+              onPress={() => setSimulateMotion((v) => !v)}>
+              <Text style={[styles.phaseButtonText, simulateMotion && styles.phaseButtonTextActive]}>ORBIT MOTION & TRAIL: {simulateMotion ? "ON" : "OFF"}</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.effectGrid}>
+            {VFX_LAB_JUICE_EVENTS.map((entry, idx) => (
+              <TouchableOpacity key={entry.id} onPress={() => triggerCatalogEventInLab(idx)}
+                style={[styles.effectChip, selectedEventIndex === idx && styles.effectChipActive]}>
+                <Text style={[styles.effectChipText, selectedEventIndex === idx && styles.effectChipTextActive]}>{entry.eventKey}</Text>
+                <Text style={styles.chipFamily}>{entry.gameId} · {entry.profile.effect}</Text>
+              </TouchableOpacity>
+            ))}
           </View>
         </View>
 

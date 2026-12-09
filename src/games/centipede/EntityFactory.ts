@@ -69,6 +69,23 @@ function createDefaultRender(shape: string, size: number, color: string, order: 
   };
 }
 
+function attachBaseCombatComponents(
+  world: CentipedeWorld,
+  entity: number,
+  transform: ReturnType<typeof createTransformComponent>,
+  velocity: VelocityComponent | null,
+  render: RenderComponent,
+  collider: ColliderComponent
+): void {
+  attachComponent(world, entity, transform);
+  if (velocity) {
+    attachComponent(world, entity, velocity);
+  }
+  attachComponent(world, entity, render);
+  attachComponent(world, entity, collider);
+  attachComponent(world, entity, createCollisionEventsComponent());
+}
+
 export class CentipedeEntityFactory {
   public static createPlayer(world: CentipedeWorld): void {
     const config = world.getResource<CentipedeConfig>("GameConfig") || DEFAULT_CENTIPEDE_CONFIG;
@@ -107,11 +124,7 @@ export class CentipedeEntityFactory {
       isTrigger: false,
     };
 
-    attachComponent(world, entity, createTransformComponent(pos.x, pos.y));
-    attachComponent(world, entity, velocity);
-    attachComponent(world, entity, render);
-    attachComponent(world, entity, collider);
-    attachComponent(world, entity, createCollisionEventsComponent());
+    attachBaseCombatComponents(world, entity, createTransformComponent(pos.x, pos.y), velocity, render, collider);
 
     attachComponent(world, entity, {
       type: "Shooter",
@@ -158,11 +171,7 @@ export class CentipedeEntityFactory {
       isTrigger: false,
     };
 
-    attachComponent(world, entity, createTransformComponent(x, y));
-    attachComponent(world, entity, velocity);
-    attachComponent(world, entity, render);
-    attachComponent(world, entity, collider);
-    attachComponent(world, entity, createCollisionEventsComponent());
+    attachBaseCombatComponents(world, entity, createTransformComponent(x, y), velocity, render, collider);
 
     attachComponent(world, entity, { type: "Dart" });
     attachComponent(world, entity, { type: "Tag", tags: ["Dart"] });
@@ -180,10 +189,7 @@ export class CentipedeEntityFactory {
     const render = createDefaultRender("mushroom", config.CELL_SIZE, isPoisoned ? "toxin" : "mushroomA", 2);
     const collider = createBoxCollider(config.CELL_SIZE, config.CELL_SIZE, CollisionLayers.ENEMY, CollisionLayers.PROJECTILE | CollisionLayers.PLAYER);
 
-    attachComponent(world, entity, createTransformComponent(pos.x, pos.y));
-    attachComponent(world, entity, render);
-    attachComponent(world, entity, collider);
-    attachComponent(world, entity, createCollisionEventsComponent());
+    attachBaseCombatComponents(world, entity, createTransformComponent(pos.x, pos.y), null, render, collider);
 
     attachComponent(world, entity, {
       type: "Mushroom",
@@ -253,11 +259,7 @@ export class CentipedeEntityFactory {
       isTrigger: false,
     };
 
-    attachComponent(world, entity, createTransformComponent(pos.x, pos.y));
-    attachComponent(world, entity, velocity);
-    attachComponent(world, entity, render);
-    attachComponent(world, entity, collider);
-    attachComponent(world, entity, createCollisionEventsComponent());
+    attachBaseCombatComponents(world, entity, createTransformComponent(pos.x, pos.y), velocity, render, collider);
 
     attachComponent(world, entity, {
       type: "CentipedeSegment",
@@ -444,11 +446,7 @@ export class CentipedeEntityFactory {
     const render = createDefaultRender("spider", config.CELL_SIZE * 1.2, "amber", 8);
     const collider = createBoxCollider(config.CELL_SIZE, config.CELL_SIZE, CollisionLayers.ENEMY, CollisionLayers.PROJECTILE | CollisionLayers.PLAYER);
 
-    attachComponent(world, entity, createTransformComponent(x, y));
-    attachComponent(world, entity, velocity);
-    attachComponent(world, entity, render);
-    attachComponent(world, entity, collider);
-    attachComponent(world, entity, createCollisionEventsComponent());
+    attachBaseCombatComponents(world, entity, createTransformComponent(x, y), velocity, render, collider);
 
     attachComponent(world, entity, {
       type: "Spider",
@@ -495,11 +493,7 @@ export class CentipedeEntityFactory {
       isTrigger: false,
     };
 
-    attachComponent(world, entity, createTransformComponent(pos.x, 0));
-    attachComponent(world, entity, velocity);
-    attachComponent(world, entity, render);
-    attachComponent(world, entity, collider);
-    attachComponent(world, entity, createCollisionEventsComponent());
+    attachBaseCombatComponents(world, entity, createTransformComponent(pos.x, 0), velocity, render, collider);
 
     attachComponent(world, entity, {
       type: "Flea",
@@ -535,11 +529,7 @@ export class CentipedeEntityFactory {
     const render = createDefaultRender("scorpion", config.CELL_SIZE * 1.2, "toxin", 6);
     const collider = createBoxCollider(config.CELL_SIZE * 1.2, config.CELL_SIZE * 0.8, CollisionLayers.ENEMY, CollisionLayers.PROJECTILE | CollisionLayers.PLAYER);
 
-    attachComponent(world, entity, createTransformComponent(pos.x, pos.y));
-    attachComponent(world, entity, velocity);
-    attachComponent(world, entity, render);
-    attachComponent(world, entity, collider);
-    attachComponent(world, entity, createCollisionEventsComponent());
+    attachBaseCombatComponents(world, entity, createTransformComponent(pos.x, pos.y), velocity, render, collider);
 
     attachComponent(world, entity, {
       type: "Scorpion",

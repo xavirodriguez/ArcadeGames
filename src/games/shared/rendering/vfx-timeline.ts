@@ -92,8 +92,16 @@ export function sampleVFXTimeline(progress: number, phases: readonly VFXTimeline
 
 export type VFXSemanticPhase = "contact" | "expansion" | "peak" | "dissipation";
 
-export interface VFXPhaseBoundary {
-  id: VFXSemanticPhase;
+export type VFXExtendedSemanticPhase =
+  | "anticipation"
+  | "contact"
+  | "expansion"
+  | "peak"
+  | "dissipation"
+  | "residual";
+
+export interface VFXPhaseBoundary<TPhase extends string = VFXSemanticPhase> {
+  id: TPhase;
   start: number;
   end: number;
 }
@@ -106,17 +114,24 @@ export const DEFAULT_VFX_COMBAT_PHASES: readonly VFXPhaseBoundary[] = Object.fre
   { id: "dissipation", start: 0.68, end: 1 }
 ]);
 
-export interface VFXPhaseSample {
-  phase: VFXSemanticPhase;
+/** Extended 6-beat timeline adding anticipation telegraph and residual follow-through. */
+export const DEFAULT_VFX_LAYERED_PHASES: readonly VFXPhaseBoundary<VFXExtendedSemanticPhase>[] = Object.freeze([
+  { id: "anticipation", start: 0, end: 0.08 },
+  { id: "contact", start: 0.08, end: 0.18 },
+  { id: "expansion", start: 0.18, end: 0.54 },
+  { id: "peak", start: 0.54, end: 0.7 },
+  { id: "dissipation", start: 0.7, end: 0.86 },
+  { id: "residual", start: 0.86, end: 1 }
+]);
+
+export interface VFXPhaseSample<TPhase extends string = VFXSemanticPhase> {
+  phase: TPhase;
   phaseT: number;
 }
 
-/** Resolves a normalized timestamp into a semantic phase and local phase progress. */
-export function resolveVFXPhase(
-  progress: number,
-  phases: readonly VFXPhaseBoundary[] = DEFAULT_VFX_COMBAT_PHASES
-): VFXPhaseSample {
-  const t = clamp(finiteNumber(progress, "progress"), 0, 1);
+function validatePhaseBoundaries<TPhase extends string>(
+  phases: readonly VFXPhaseBoundary<TPhase>[]
+): void {
   if (phases.length === 0) throw new RangeError("phases must not be empty");
   let previousEnd = 0;
   for (let i = 0; i < phases.length; i++) {
@@ -128,12 +143,48 @@ export function resolveVFXPhase(
     }
     previousEnd = phase.end;
   }
+}
+
+/**
+ * Resolves the active boundary index for a normalized timestamp without allocating.
+ */
+export function resolveVFXPhaseIndex<TPhase extends string = VFXSemanticPhase>(
+  progress: number,
+  phases: readonly VFXPhaseBoundary<TPhase>[] = DEFAULT_VFX_COMBAT_PHASES as readonly VFXPhaseBoundary<TPhase>[]
+): number {
+  const t = clamp(finiteNumber(progress, "progress"), 0, 1);
+  validatePhaseBoundaries(phases);
   for (let i = 0; i < phases.length; i++) {
-    const phase = phases[i];
-    if (t <= phase.end || i === phases.length - 1) {
-      return { phase: phase.id, phaseT: clamp((t - phase.start) / (phase.end - phase.start), 0, 1) };
+    if (t <= phases[i].end || i === phases.length - 1) {
+      return i;
     }
   }
-  const last = phases[phases.length - 1];
-  return { phase: last.id, phaseT: 1 };
+  return phases.length - 1;
+}
+
+/**
+ * Allocation-free phase resolution writing into a caller-provided sample object.
+ */
+export function resolveVFXPhaseInto<TPhase extends string = VFXSemanticPhase>(
+  progress: number,
+  out: VFXPhaseSample<TPhase>,
+  phases: readonly VFXPhaseBoundary<TPhase>[] = DEFAULT_VFX_COMBAT_PHASES as readonly VFXPhaseBoundary<TPhase>[]
+): VFXPhaseSample<TPhase> {
+  const t = clamp(finiteNumber(progress, "progress"), 0, 1);
+  const idx = resolveVFXPhaseIndex(t, phases);
+  const phase = phases[idx];
+  out.phase = phase.id;
+  out.phaseT = clamp((t - phase.start) / (phase.end - phase.start), 0, 1);
+  return out;
+}
+
+/** Resolves a normalized timestamp into a semantic phase and local phase progress. */
+export function resolveVFXPhase<TPhase extends string = VFXSemanticPhase>(
+  progress: number,
+  phases: readonly VFXPhaseBoundary<TPhase>[] = DEFAULT_VFX_COMBAT_PHASES as readonly VFXPhaseBoundary<TPhase>[]
+): VFXPhaseSample<TPhase> {
+  const t = clamp(finiteNumber(progress, "progress"), 0, 1);
+  const idx = resolveVFXPhaseIndex(t, phases);
+  const phase = phases[idx];
+  return { phase: phase.id, phaseT: clamp((t - phase.start) / (phase.end - phase.start), 0, 1) };
 }

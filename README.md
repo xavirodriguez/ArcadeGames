@@ -221,6 +221,7 @@ pnpm run check:core-boundaries
 pnpm run check:gameplay-kit-boundaries
 pnpm run check:network-boundaries
 pnpm run check:input-contract
+pnpm run check:gameplayfreeze-ownership
 pnpm run check:ratchet
 pnpm run check:duplication
 pnpm run check:color-literals

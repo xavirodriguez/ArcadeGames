@@ -149,8 +149,16 @@ replace it with a dynamically assembled path or edit generated files by hand.
 
 ## Artist / developer workflow
 
-1. Edit the Aseprite animation or static PNG.
-2. Export the JSON and PNG into the source folder.
+1. Edit the Aseprite or LibreSprite animation (`.aseprite`) or static PNG.
+2. Export the JSON and PNG into the source folder. With **LibreSprite 1.3** installed locally (macOS `/Applications/libresprite.app` or `LIBRESPRITE_BIN`), run:
+   ~~~bash
+   pnpm run sprites:export -- export \
+     --in path/to/sprite.aseprite \
+     --sheet assets/sprites/sources/<category>/<id>/sheet.png \
+     --data assets/sprites/sources/<category>/<id>/sheet.json \
+     --format json-array
+   ~~~
+   Other subcommands: `which`, `inspect --in <file>`, `convert --in <file> --out <file>`, `script --script <file.js> [--in <file>]`, and `open --in <file>`.
 3. Update config.json for logical dimensions, anchor and loop overrides.
 4. Update events.json when the animation needs semantic frame events.
 5. Run pnpm run sprites:build -- --sheet=<id>.

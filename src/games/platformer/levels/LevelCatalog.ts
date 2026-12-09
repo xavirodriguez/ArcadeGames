@@ -3,6 +3,7 @@ import level01 from "./level-01.json";
 import level02 from "./level-02.json";
 import level03 from "./level-03.json";
 import level04 from "./level-04.json";
+import levelOnboarding from "./level-onboarding.json";
 import locomotionCampaign from "./locomotion-campaign.json";
 
 export interface PlatformerLevelData {
@@ -20,11 +21,18 @@ export interface PlatformerLevelEntry {
 export type PlatformerLevelSet =
   | "classic"
   | "campaign"
+  | "onboarding"
   | "locomotion"
   | "level-01"
   | "level-02"
   | "level-03"
   | "level-04";
+
+export const PLATFORMER_ONBOARDING_LEVEL: PlatformerLevelEntry = {
+  id: "onboarding",
+  name: levelOnboarding.name,
+  data: levelOnboarding as PlatformerLevelData
+};
 
 export const PLATFORMER_CAMPAIGN_LEVELS: readonly PlatformerLevelEntry[] = [
   { id: "level-01", name: level01.name, data: level01 as PlatformerLevelData },
@@ -39,6 +47,7 @@ const LEVEL_ENTRY_BY_ID: Record<string, PlatformerLevelEntry> = {
   "level-02": PLATFORMER_CAMPAIGN_LEVELS[1],
   "level-03": PLATFORMER_CAMPAIGN_LEVELS[2],
   "level-04": PLATFORMER_CAMPAIGN_LEVELS[3],
+  onboarding: PLATFORMER_ONBOARDING_LEVEL,
   locomotion: {
     id: "locomotion",
     name: locomotionCampaign.name,
@@ -51,7 +60,8 @@ const LEVEL_ENTRY_BY_ID: Record<string, PlatformerLevelEntry> = {
  */
 export function resolvePlatformerLevelSequence(
   levelSet?: unknown,
-  customLevelData?: PlatformerLevelData
+  customLevelData?: PlatformerLevelData,
+  includeOnboarding: boolean = false
 ): PlatformerLevelEntry[] {
   if (customLevelData) {
     return [
@@ -63,8 +73,14 @@ export function resolvePlatformerLevelSequence(
     ];
   }
 
+  if (levelSet === "onboarding") {
+    return [PLATFORMER_ONBOARDING_LEVEL, ...PLATFORMER_CAMPAIGN_LEVELS];
+  }
+
   if (levelSet === "campaign") {
-    return [...PLATFORMER_CAMPAIGN_LEVELS];
+    return includeOnboarding
+      ? [PLATFORMER_ONBOARDING_LEVEL, ...PLATFORMER_CAMPAIGN_LEVELS]
+      : [...PLATFORMER_CAMPAIGN_LEVELS];
   }
 
   if (typeof levelSet === "string" && levelSet in LEVEL_ENTRY_BY_ID) {

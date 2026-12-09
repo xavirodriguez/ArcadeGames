@@ -1,0 +1,10 @@
+{
+  "id": "flappybird_vfx_flap_burst",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  }
+}

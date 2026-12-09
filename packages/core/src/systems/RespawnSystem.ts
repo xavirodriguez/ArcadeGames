@@ -33,6 +33,7 @@ export class RespawnSystem extends System<CoreComponentRegistry> {
       // 1. Determine respawn coordinates
       let respawnX = 100;
       let respawnY = 100;
+      const isOnboardingMode = world.getResource("OnboardingMode") === true;
 
       const playerStart = world.getResource<{ x: number; y: number }>("PlayerStartPoint");
       if (playerStart) {
@@ -40,8 +41,14 @@ export class RespawnSystem extends System<CoreComponentRegistry> {
         respawnY = playerStart.y;
       }
 
-      // Safe for determinism/rollback. Executing query("RespawnPoint") only when activeCheckpoint is present gates redundant query work when no active checkpoint exists.
-      if (runState?.activeCheckpoint) {
+      if (isOnboardingMode) {
+        const onboardingRespawn = world.getResource<{ x: number; y: number }>("OnboardingRespawnPoint");
+        if (onboardingRespawn) {
+          respawnX = onboardingRespawn.x;
+          respawnY = onboardingRespawn.y;
+        }
+      } else if (runState?.activeCheckpoint) {
+        // Safe for determinism/rollback. Executing query("RespawnPoint") only when activeCheckpoint is present gates redundant query work when no active checkpoint exists.
         const checkpoints = world.query("RespawnPoint");
         for (let j = 0; j < checkpoints.length; j++) {
           const cpEnt = checkpoints[j];
@@ -116,6 +123,22 @@ export class RespawnSystem extends System<CoreComponentRegistry> {
         const health = world.getMutableComponent(playerEntity, "Health");
         if (health) {
           health.current = health.max;
+        }
+      }
+
+      if (world.hasComponent(playerEntity, "StompState")) {
+        const stompState = world.getMutableComponent(playerEntity, "StompState");
+        if (stompState) {
+          stompState.combo = 0;
+        }
+      }
+
+      if (isOnboardingMode && world.hasComponent(playerEntity, "OnboardingState")) {
+        const onboarding = world.getMutableComponent(playerEntity, "OnboardingState");
+        if (onboarding) {
+          onboarding.segmentAttempts += 1;
+          onboarding.stuckTimer = 0;
+          onboarding.lastProgressX = respawnX;
         }
       }
 

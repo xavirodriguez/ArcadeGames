@@ -4,8 +4,15 @@ import { COSMIC_ARCADE_PALETTE } from "./CosmicPalette";
 import { getGlowStyle, renderCanvasGlow, renderSkiaGlow } from "./GlowSystem";
 import { ExplosionType, EXPLOSION_PROFILES } from "./ExplosionSystem";
 import { computeTrailParameters, getThrusterFlameColors } from "./MotionTrailSystem";
-import { IDrawAdapter, CanvasDrawAdapter, SkiaDrawAdapter } from "./DrawAdapter";
+import {
+  IDrawAdapter,
+  CanvasDrawAdapter,
+  SkiaDrawAdapter,
+  getCachedCanvasDrawAdapter,
+  getCachedSkiaDrawAdapter
+} from "./DrawAdapter";
 import { registerPixelFxProceduralVFX } from "./PixelFxProceduralVFX";
+import { CanvasWorldTrailEffect, SkiaWorldTrailEffect } from "./TrailDrawer";
 
 import {
   getVFXState,
@@ -22,7 +29,15 @@ import {
 export * from "./SharedVFXInternal";
 export type { IDrawAdapter };
 export { CanvasDrawAdapter, SkiaDrawAdapter };
-export { VFX_VISUAL_PROFILES, resolveVFXPlacement, resolveVFXSemanticColor } from "./VFXEffectIR";
+export {
+  VFX_VISUAL_PROFILES,
+  resolveActiveVFXProfileId,
+  resolveVFXHotBlendMode,
+  resolveVFXPalette,
+  resolveVFXPaletteInto,
+  resolveVFXPlacement,
+  resolveVFXSemanticColor
+} from "./VFXEffectIR";
 export type {
   CombatVFXContext,
   InteractionVFXContext,
@@ -285,6 +300,9 @@ export function registerSharedVFXAssets(renderer: Renderer<CoreComponentRegistry
       r.registerBackgroundEffect("distant_asteroid_belt", DistantAsteroidBeltBackgroundEffect);
       r.registerBackgroundEffect("ringing_planet", RingingPlanetBackgroundEffect);
       r.registerBackgroundEffect("screen_border_glow", ScreenBorderGlowEffect);
+      if (typeof r.registerWorldEffect === "function") {
+        r.registerWorldEffect("entity_trails", CanvasWorldTrailEffect);
+      }
     },
     skia: (r) => {
       r.registerShape("shield_bubble", SkiaEnergyShieldBubbleEffect as ShapeDrawer<RenderContext, CoreComponentRegistry>);
@@ -303,6 +321,9 @@ export function registerSharedVFXAssets(renderer: Renderer<CoreComponentRegistry
       r.registerBackgroundEffect("distant_asteroid_belt", SkiaDistantAsteroidBeltBackgroundEffect);
       r.registerBackgroundEffect("ringing_planet", SkiaRingingPlanetBackgroundEffect);
       r.registerBackgroundEffect("screen_border_glow", SkiaScreenBorderGlowEffect);
+      if (typeof r.registerWorldEffect === "function") {
+        r.registerWorldEffect("entity_trails", SkiaWorldTrailEffect);
+      }
     }
   });
   registerPixelFxProceduralVFX(renderer);
@@ -577,14 +598,14 @@ export function drawHyperdriveWarpSpeedLines(adapter: IDrawAdapter, world: World
 
 export const HyperdriveWarpSpeedLinesEffect: EffectDrawer<CanvasRenderingContext2D, CoreComponentRegistry> = {
   draw(ctx, world) {
-    drawHyperdriveWarpSpeedLines(new CanvasDrawAdapter(ctx), world);
+    drawHyperdriveWarpSpeedLines(getCachedCanvasDrawAdapter(ctx), world);
   }
 };
 
 export const SkiaHyperdriveWarpSpeedLinesEffect: EffectDrawer<RenderContext, CoreComponentRegistry> = {
   draw(canvas: RenderContext, world) {
     if (!Skia) return;
-    drawHyperdriveWarpSpeedLines(new SkiaDrawAdapter(canvas), world);
+    drawHyperdriveWarpSpeedLines(getCachedSkiaDrawAdapter(canvas), world);
   }
 };
 
@@ -617,14 +638,14 @@ export function drawEnergyShieldBubble(adapter: IDrawAdapter, world: World<CoreC
 
 export const EnergyShieldBubbleEffect: ShapeDrawer<CanvasRenderingContext2D, CoreComponentRegistry> = {
   draw(ctx, world, entity) {
-    drawEnergyShieldBubble(new CanvasDrawAdapter(ctx), world, entity, false);
+    drawEnergyShieldBubble(getCachedCanvasDrawAdapter(ctx), world, entity, false);
   }
 };
 
 export const SkiaEnergyShieldBubbleEffect: ShapeDrawer<RenderContext, CoreComponentRegistry> = {
   draw(canvas: RenderContext, world, entity) {
     if (!Skia) return;
-    drawEnergyShieldBubble(new SkiaDrawAdapter(canvas), world, entity, true);
+    drawEnergyShieldBubble(getCachedSkiaDrawAdapter(canvas), world, entity, true);
   }
 };
 
@@ -669,14 +690,14 @@ export function drawDebrisShockwave(adapter: IDrawAdapter, world: World<CoreComp
 
 export const DebrisShockwaveEffect: ShapeDrawer<CanvasRenderingContext2D, CoreComponentRegistry> = {
   draw(ctx, world, entity) {
-    drawDebrisShockwave(new CanvasDrawAdapter(ctx), world, entity);
+    drawDebrisShockwave(getCachedCanvasDrawAdapter(ctx), world, entity);
   }
 };
 
 export const SkiaDebrisShockwaveEffect: ShapeDrawer<RenderContext, CoreComponentRegistry> = {
   draw(canvas: RenderContext, world, entity) {
     if (!Skia) return;
-    drawDebrisShockwave(new SkiaDrawAdapter(canvas), world, entity);
+    drawDebrisShockwave(getCachedSkiaDrawAdapter(canvas), world, entity);
   }
 };
 
@@ -943,14 +964,14 @@ export function drawScreenBorderGlow(adapter: IDrawAdapter, world: World<CoreCom
 
 export const ScreenBorderGlowEffect: EffectDrawer<CanvasRenderingContext2D, CoreComponentRegistry> = {
   draw(ctx, world) {
-    drawScreenBorderGlow(new CanvasDrawAdapter(ctx), world);
+    drawScreenBorderGlow(getCachedCanvasDrawAdapter(ctx), world);
   }
 };
 
 export const SkiaScreenBorderGlowEffect: EffectDrawer<RenderContext, CoreComponentRegistry> = {
   draw(canvas: RenderContext, world) {
     if (!Skia) return;
-    drawScreenBorderGlow(new SkiaDrawAdapter(canvas), world);
+    drawScreenBorderGlow(getCachedSkiaDrawAdapter(canvas), world);
   }
 };
 
@@ -994,14 +1015,14 @@ export function drawSingularityVortex(adapter: IDrawAdapter, world: World<CoreCo
 
 export const SingularityVortexEffect: ShapeDrawer<CanvasRenderingContext2D, CoreComponentRegistry> = {
   draw(ctx, world, entity) {
-    drawSingularityVortex(new CanvasDrawAdapter(ctx), world, entity);
+    drawSingularityVortex(getCachedCanvasDrawAdapter(ctx), world, entity);
   }
 };
 
 export const SkiaSingularityVortexEffect: ShapeDrawer<RenderContext, CoreComponentRegistry> = {
   draw(canvas: RenderContext, world, entity) {
     if (!Skia) return;
-    drawSingularityVortex(new SkiaDrawAdapter(canvas), world, entity);
+    drawSingularityVortex(getCachedSkiaDrawAdapter(canvas), world, entity);
   }
 };
 
@@ -1045,14 +1066,14 @@ export function computeCometTrailSegments(timePhase: number, length: number): Ar
 
 export const CometMotionTrailEffect: ShapeDrawer<CanvasRenderingContext2D, CoreComponentRegistry> = {
   draw(ctx, world, entity) {
-    drawCometMotionTrail(new CanvasDrawAdapter(ctx), world, entity, false);
+    drawCometMotionTrail(getCachedCanvasDrawAdapter(ctx), world, entity, false);
   }
 };
 
 export const SkiaCometMotionTrailEffect: ShapeDrawer<RenderContext, CoreComponentRegistry> = {
   draw(canvas: RenderContext, world, entity) {
     if (!Skia) return;
-    drawCometMotionTrail(new SkiaDrawAdapter(canvas), world, entity, true);
+    drawCometMotionTrail(getCachedSkiaDrawAdapter(canvas), world, entity, true);
   }
 };
 
@@ -1077,14 +1098,14 @@ export function drawRGBHologramGlitch(adapter: IDrawAdapter, world: World<CoreCo
 
 export const RGBHologramGlitchEffect: ShapeDrawer<CanvasRenderingContext2D, CoreComponentRegistry> = {
   draw(ctx, world, entity) {
-    drawRGBHologramGlitch(new CanvasDrawAdapter(ctx), world, entity, false);
+    drawRGBHologramGlitch(getCachedCanvasDrawAdapter(ctx), world, entity, false);
   }
 };
 
 export const SkiaRGBHologramGlitchEffect: ShapeDrawer<RenderContext, CoreComponentRegistry> = {
   draw(canvas: RenderContext, world, entity) {
     if (!Skia) return;
-    drawRGBHologramGlitch(new SkiaDrawAdapter(canvas), world, entity, true);
+    drawRGBHologramGlitch(getCachedSkiaDrawAdapter(canvas), world, entity, true);
   }
 };
 
@@ -1107,13 +1128,13 @@ export function drawFloatingTextScore(adapter: IDrawAdapter, world: World<CoreCo
 
 export const FloatingTextScoreEffect: ShapeDrawer<CanvasRenderingContext2D, CoreComponentRegistry> = {
   draw(ctx, world, entity) {
-    drawFloatingTextScore(new CanvasDrawAdapter(ctx), world, entity);
+    drawFloatingTextScore(getCachedCanvasDrawAdapter(ctx), world, entity);
   }
 };
 
 export const SkiaFloatingTextScoreEffect: ShapeDrawer<RenderContext, CoreComponentRegistry> = {
   draw(canvas: RenderContext, world, entity) {
     if (!Skia) return;
-    drawFloatingTextScore(new SkiaDrawAdapter(canvas), world, entity);
+    drawFloatingTextScore(getCachedSkiaDrawAdapter(canvas), world, entity);
   }
 };

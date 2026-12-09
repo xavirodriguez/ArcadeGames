@@ -74,7 +74,7 @@ export class HitRunScoreSystem extends System<CoreComponentRegistry> {
     return pool;
   }
 
-  public update(world: World<CoreComponentRegistry>, dt: number): void {
+  private ensureState(world: World<CoreComponentRegistry>): HitRunScoreState {
     let state = world.getResource<HitRunScoreState>(HIT_RUN_SCORE_RESOURCE);
     if (!state) {
       state = {
@@ -86,6 +86,24 @@ export class HitRunScoreSystem extends System<CoreComponentRegistry> {
       };
       world.setResource(HIT_RUN_SCORE_RESOURCE, state);
     }
+    return state;
+  }
+
+  private getEntityWorldPos(
+    world: World<CoreComponentRegistry>,
+    entity?: Entity
+  ): { x: number; y: number } | undefined {
+    if (entity === undefined || !world.hasEntity(entity)) return undefined;
+    const tr = world.getComponent(entity, "Transform");
+    if (!tr) return undefined;
+    return {
+      x: tr.worldX ?? tr.x,
+      y: tr.worldY ?? tr.y
+    };
+  }
+
+  public update(world: World<CoreComponentRegistry>, dt: number): void {
+    const state = this.ensureState(world);
 
     if (state.comboTimer > 0) {
       state.comboTimer -= dt;
@@ -118,17 +136,7 @@ export class HitRunScoreSystem extends System<CoreComponentRegistry> {
     label?: string,
     color = "#fbbf24"
   ): void {
-    let state = world.getResource<HitRunScoreState>(HIT_RUN_SCORE_RESOURCE);
-    if (!state) {
-      state = {
-        score: 0,
-        comboMultiplier: 1,
-        comboHits: 0,
-        comboTimer: 0,
-        popupPool: this.createInitialPool()
-      };
-      world.setResource(HIT_RUN_SCORE_RESOURCE, state);
-    }
+    const state = this.ensureState(world);
 
     const earned = Math.round(amount * state.comboMultiplier);
     state.score += earned;
@@ -157,11 +165,7 @@ export class HitRunScoreSystem extends System<CoreComponentRegistry> {
   private onEnemyKilled(world: World<CoreComponentRegistry>, data: { entity?: Entity; category?: string; sourceEntity?: Entity }): void {
     if (!world) return;
 
-    let state = world.getResource<HitRunScoreState>(HIT_RUN_SCORE_RESOURCE);
-    if (!state) {
-      state = { score: 0, comboMultiplier: 1, comboHits: 0, comboTimer: 0, popupPool: this.createInitialPool() };
-      world.setResource(HIT_RUN_SCORE_RESOURCE, state);
-    }
+    const state = this.ensureState(world);
 
     state.comboHits++;
     state.comboTimer = COMBO_WINDOW;
@@ -171,39 +175,22 @@ export class HitRunScoreSystem extends System<CoreComponentRegistry> {
     if (data.category === "explosive") basePoints = 150;
     else if (data.category === "shotgun") basePoints = 120;
 
-    let x: number | undefined;
-    let y: number | undefined;
-    if (data.entity !== undefined && world.hasEntity(data.entity)) {
-      const tr = world.getComponent(data.entity, "Transform");
-      if (tr) {
-        x = tr.worldX ?? tr.x;
-        y = tr.worldY ?? tr.y;
-      }
-    }
+    const pos = this.getEntityWorldPos(world, data.entity);
 
     const earned = Math.round(basePoints * state.comboMultiplier);
     state.score += earned;
 
-    if (x !== undefined && y !== undefined) {
+    if (pos) {
       const multStr = state.comboMultiplier > 1 ? ` x${state.comboMultiplier}` : "";
-      this.spawnPopupSlot(state.popupPool, `+${earned}${multStr}`, x, y, "#ef4444");
+      this.spawnPopupSlot(state.popupPool, `+${earned}${multStr}`, pos.x, pos.y, "#ef4444");
     }
   }
 
   private onPowRescued(world: World<CoreComponentRegistry>, data: { entity?: Entity; dropType?: string }): void {
     if (!world) return;
 
-    let x: number | undefined;
-    let y: number | undefined;
-    if (data.entity !== undefined && world.hasEntity(data.entity)) {
-      const tr = world.getComponent(data.entity, "Transform");
-      if (tr) {
-        x = tr.worldX ?? tr.x;
-        y = tr.worldY ?? tr.y;
-      }
-    }
-
-    this.addScore(world, 500, x, y, "POW SAVED!", "#3b82f6");
+    const pos = this.getEntityWorldPos(world, data.entity);
+    this.addScore(world, 500, pos?.x, pos?.y, "POW SAVED!", "#3b82f6");
   }
 }
 

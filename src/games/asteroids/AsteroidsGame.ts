@@ -182,6 +182,7 @@ export class AsteroidsGame
 
     this.world.setResource("GameConfig", this.config);
     this.world.setResource("NetworkRole", this.networkRole);
+    this.world.setResource("IsHeadless", this.isHeadless);
     this.world.setResource("PowerUpEffects", new PowerUpRegistry());
 
     this.eventBus.on("loot:spawn", (event) => {
@@ -507,6 +508,18 @@ export class AsteroidsGame
       multiplier,
       comboTimerRemaining
     } as GameStateComponent;
+  }
+
+  protected override onApplyInputFrame(input: CompactInputFrame): void {
+    const nextState: InputState = {
+      thrust: (input.b & 1) !== 0,
+      rotateLeft: (input.b & 2) !== 0,
+      rotateRight: (input.b & 4) !== 0,
+      shoot: (input.b & 8) !== 0,
+      hyperspace: (input.b & 16) !== 0,
+      ...(input.a && typeof input.a[0] === "number" ? { rotationAmount: input.a[0] } : {})
+    };
+    this.setInputState(nextState);
   }
 
   public setInputState(input: InputState | CompactInputFrame | CanonicalInputState | Record<string, unknown>): void {

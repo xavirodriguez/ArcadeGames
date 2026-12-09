@@ -160,7 +160,7 @@ export abstract class BaseGame<
    */
   public step(input: CompactInputFrame): void {
     this.onApplyInputFrame(input);
-    this.world.update(1 / 60);
+    this.runDeterministicStep(1 / 60);
   }
 
   /**

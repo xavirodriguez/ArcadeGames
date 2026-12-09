@@ -22,7 +22,7 @@ These values are calculated from the committed baseline JSON files on `master`; 
 | Color-literal occurrences | 456 | `scripts/color-literals-baseline.json`, generated 2026-12-03 |
 | Unique color-literal location keys | 455 | `scripts/color-literals-baseline.json` |
 
-The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount` and `neverCount`. The two-category value (796) is reported separately so it is not confused with the full three-category total (1,203). The color baseline's `count` is the number of scanner hits; `keys` is a set of path/line/value keys, so the counts can differ when repeated hits share the same key.
+The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount` and `neverCount`. The two-category value (794) is reported separately so it is not confused with the full three-category total (1,186). The color baseline's `count` is the number of scanner hits; `keys` is a set of path/line/value keys, so the counts can differ when repeated hits share the same key.
 
 ### Historical reduction baseline
 

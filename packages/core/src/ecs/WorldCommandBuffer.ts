@@ -225,6 +225,23 @@ export class WorldCommandBuffer<
   }
 
   /**
+   * Number of commands currently queued in the buffer awaiting flush.
+   */
+  public get pendingCount(): number {
+    return this.commands.length;
+  }
+
+  /**
+   * Discards commands appended after `length`, restoring the buffer to an earlier checkpoint.
+   *
+   * @param length - Target command count checkpoint.
+   */
+  public truncate(length: number): void {
+    const target = Math.max(0, Math.min(length, this.commands.length));
+    this.commands.length = target;
+  }
+
+  /**
    * Schedules a specific pre-reserved entity ID to be activated in the world.
    *
    * @remarks

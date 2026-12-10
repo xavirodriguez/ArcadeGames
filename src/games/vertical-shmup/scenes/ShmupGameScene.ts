@@ -2,7 +2,14 @@ import { Scene, World, System, SystemPhase, MovementSystem, BoundarySystem, TTLS
 import { CombatSystem } from "@tiny-aster/gameplay-kit";
 import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes";
 import { ShmupConfig } from "../types/ShmupConfigSchema";
-import { PlayerBulletPool, EnemyBulletPool, ParticlePool } from "../EntityPool";
+import {
+  PlayerBulletPool,
+  EnemyBulletPool,
+  ParticlePool,
+  SHMUP_PLAYER_BULLET_POOL_ID,
+  SHMUP_ENEMY_BULLET_POOL_ID,
+  SHMUP_PARTICLE_POOL_ID
+} from "../EntityPool";
 import { ShmupInputSystem } from "../systems/ShmupInputSystem";
 import { ScrollSystem } from "../systems/ScrollSystem";
 import { EnemyPathSystem } from "../systems/EnemyPathSystem";
@@ -42,9 +49,9 @@ export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegi
       "ShmupVisualTheme",
       this.gameOptions?.visualTheme === "aerial-fantasy" ? "aerial-fantasy" : "sumi-e"
     );
-    this.world.setResource("PlayerBulletPool", this.playerPool);
-    this.world.setResource("EnemyBulletPool", this.enemyPool);
-    this.world.setResource("ParticlePool", this.particlePool);
+    this.world.setResource(SHMUP_PLAYER_BULLET_POOL_ID, this.playerPool);
+    this.world.setResource(SHMUP_ENEMY_BULLET_POOL_ID, this.enemyPool);
+    this.world.setResource(SHMUP_PARTICLE_POOL_ID, this.particlePool);
 
     const state = this.world.createEntity();
     this.world.addComponent(state, {

@@ -1,4 +1,4 @@
-import { WorldUtils } from "@tiny-aster/core";
+import { System, SystemPhase, WorldUtils } from "@tiny-aster/core";
 import { VerticalShmupGame } from "../VerticalShmupGame";
 import { createEnemyBullet, createPlayerBullet } from "../EntityFactory";
 import type { EnemyBulletPool, PlayerBulletPool } from "../EntityPool";
@@ -98,5 +98,105 @@ describe("Pooled projectile tagging (T5 prerequisite)", () => {
     world.flush();
     const reused = createEnemyBullet(world, 200, 300, 0, 0, pool);
     expect(world.getComponent(reused, "ShmupEnemyBullet")?.grazed).toBe(false);
+  });
+
+  it("matches Reclaimable.poolId to registered world pool resources for both projectile pools", async () => {
+    const game = await createGame();
+    const world = game.world;
+    const enemyPool = world.getResource<EnemyBulletPool>("EnemyBulletPool");
+    const playerPool = world.getResource<PlayerBulletPool>("PlayerBulletPool");
+    if (!enemyPool || !playerPool) throw new Error("Expected projectile pools");
+
+    const enemyBullet = createEnemyBullet(world, 120, 120, 0, 0, enemyPool);
+    const playerBullet = createPlayerBullet(world, 120, 220, playerPool);
+
+    const enemyReclaimable = world.getComponent(enemyBullet, "Reclaimable");
+    const playerReclaimable = world.getComponent(playerBullet, "Reclaimable");
+    expect(enemyReclaimable?.poolId).toBe("EnemyBulletPool");
+    expect(playerReclaimable?.poolId).toBe("PlayerBulletPool");
+    expect(world.getResource(enemyReclaimable!.poolId)).toBe(enemyPool);
+    expect(world.getResource(playerReclaimable!.poolId)).toBe(playerPool);
+  });
+
+  it("recycles expired enemy and player bullets back into their pools via TTLSystem during World.update()", async () => {
+    const game = await createGame();
+    const world = game.world;
+    const enemyPool = world.getResource<EnemyBulletPool>("EnemyBulletPool");
+    const playerPool = world.getResource<PlayerBulletPool>("PlayerBulletPool");
+    if (!enemyPool || !playerPool) throw new Error("Expected projectile pools");
+
+    const enemyBullet = createEnemyBullet(world, 240, 240, 0, 0, enemyPool);
+    const playerBullet = createPlayerBullet(world, 240, 320, playerPool);
+    world.mutateComponent(enemyBullet, "TTL", (ttl) => {
+      ttl.remaining = 0.01;
+      ttl.timeLeft = 0.01;
+    });
+    world.mutateComponent(playerBullet, "TTL", (ttl) => {
+      ttl.remaining = 0.01;
+      ttl.timeLeft = 0.01;
+    });
+
+    const enemySizeBefore = enemyPool.size;
+    const playerSizeBefore = playerPool.size;
+
+    expect(() => {
+      game.update(1 / 60);
+    }).not.toThrow();
+
+    expect(world.isAlive(enemyBullet)).toBe(false);
+    expect(world.isAlive(playerBullet)).toBe(false);
+    expect(enemyPool.size).toBe(enemySizeBefore + 1);
+    expect(playerPool.size).toBe(playerSizeBefore + 1);
+  });
+
+  it("resets grazed when a frozen grazed enemy bullet is recycled and re-acquired during World.update()", async () => {
+    const game = await createGame();
+    const world = game.world;
+    const pool = world.getResource<EnemyBulletPool>("EnemyBulletPool");
+    const player = world.query("ShmupPlayer", "Transform")[0];
+    const playerTransform = world.getComponent(player, "Transform");
+    const config = world.getResource<{ PLAYER_COLLIDER_RADIUS: number; GRAZE_MARGIN: number }>("GameConfig");
+    if (!pool || !playerTransform || !config) throw new Error("Expected test fixtures");
+
+    const distance = config.PLAYER_COLLIDER_RADIUS + (config.GRAZE_MARGIN ?? DEFAULT_GRAZE_MARGIN) * 0.5;
+    const first = createEnemyBullet(world, playerTransform.x + distance, playerTransform.y, 0, 0, pool);
+
+    // Graze the bullet and read its component (freezing it in dev mode)
+    new ShmupGrazeSystem().update(world, 1 / 60);
+    expect(world.getComponent(first, "ShmupEnemyBullet")?.grazed).toBe(true);
+    expect(world.getSingleton("ShmupGameState")?.grazeCount).toBe(1);
+
+    // Reclaim it back into the pool
+    world.reclaimEntity(first);
+    world.flush();
+    expect(pool.size).toBeGreaterThanOrEqual(1);
+
+    // Re-acquire inside an ECS system during World.update() (deferred path)
+    const spawnX = playerTransform.x + distance;
+    const spawnY = playerTransform.y;
+    const enemyPool = pool;
+    let reusedEntity = -1;
+    class DeferredBulletSpawner extends System {
+      private spawned = false;
+      public update(w: typeof world): void {
+        if (this.spawned) return;
+        this.spawned = true;
+        reusedEntity = createEnemyBullet(w, spawnX, spawnY, 0, 0, enemyPool);
+      }
+    }
+    world.addSystem(new DeferredBulletSpawner(), { phase: SystemPhase.Simulation });
+
+    expect(() => {
+      game.update(1 / 60);
+    }).not.toThrow();
+
+    expect(reusedEntity).toBeGreaterThanOrEqual(0);
+    expect(world.isAlive(reusedEntity)).toBe(true);
+    expect(world.getComponent(reusedEntity, "ShmupEnemyBullet")?.grazed).toBe(false);
+
+    // The recycled bullet must be able to award graze credit again
+    new ShmupGrazeSystem().update(world, 1 / 60);
+    expect(world.getSingleton("ShmupGameState")?.grazeCount).toBe(2);
+    expect(world.getComponent(reusedEntity, "ShmupEnemyBullet")?.grazed).toBe(true);
   });
 });

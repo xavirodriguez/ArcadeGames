@@ -76,6 +76,19 @@ export class ComponentSetPool<T extends Record<string, Component>> {
     return { entity, components };
   }
 
+  /**
+   * Rolls back a failed acquisition before it becomes active, removing the entity
+   * from active tracking and returning its component set to the underlying pool.
+   *
+   * @param entity - Entity ID returned by `acquire`.
+   * @param components - Component set returned by `acquire`.
+   */
+  public rollbackAcquire(entity: Entity, components: T): void {
+    this.activeEntities.delete(entity);
+    this.releasedEntities.delete(entity);
+    this.pool.release(components);
+  }
+
   private handleInvalidRelease(entity: Entity): void {
     const message = `Double release or foreign entity detected: entity=${entity}, pool=ComponentSetPool`;
 

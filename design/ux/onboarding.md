@@ -409,6 +409,98 @@ All player-facing strings must route through the localization system (`src/local
 
 ---
 
+## Screen Reader Support — Semantic Accessibility Layer
+
+**Status:** Design approved, implementation and device validation pending.
+
+### Architecture
+
+The onboarding UI must expose a native semantic representation independent of the Skia rendering layer.
+
+- Skia remains responsible for visual rendering.
+- React Native accessible Views provide semantic information and interaction targets.
+- The semantic layer reads from the existing onboarding state and event model.
+- The semantic layer MUST NOT mutate gameplay state directly.
+- Accessible actions MUST dispatch through the same interaction contracts as visual controls.
+
+### Screen Reader Detection
+
+Use React Native `AccessibilityInfo` to detect whether a screen reader is active and subscribe to state changes.
+
+Supported native screen readers:
+- iOS: VoiceOver.
+- Android: TalkBack.
+
+Web accessibility must use the corresponding DOM accessibility semantics and browser screen reader support.
+
+### Semantic Elements
+
+The following information MUST be discoverable without inspecting individual Skia drawing primitives:
+
+1. Current onboarding segment and total segment count.
+2. Current learning objective.
+3. Available controls for the current segment.
+4. Contextual hints.
+5. Checkpoint and respawn status when relevant.
+6. Tutorial completion status.
+7. Skip tutorial and menu navigation actions.
+
+All interactive elements MUST provide appropriate accessible labels and roles.
+
+### Announcements
+
+Use `AccessibilityInfo.announceForAccessibility` or `announceForAccessibilityWithOptions` for significant onboarding events.
+
+- Segment transitions: polite announcement.
+- Hint appearance: announce once when displayed.
+- Checkpoint activation: polite announcement.
+- Death and respawn: concise announcement.
+- Tutorial completion: high-priority announcement.
+
+Announcements MUST NOT occur every frame or for continuously changing gameplay values.
+
+Avoid duplicate announcements when the same state is rendered by both visual and semantic layers.
+
+### Canvas Treatment
+
+Individual Skia drawing primitives MUST NOT be treated as independently accessible controls.
+
+The Canvas may expose a concise overall description, but important information and interactions must be represented by native accessible elements.
+
+Avoid exposing duplicate visual and semantic elements in the screen reader traversal order.
+
+### Focus Management
+
+- Modal opening: move accessibility focus to the modal heading or first actionable element.
+- Modal closing: restore focus to the invoking control.
+- Segment transitions: do not unnecessarily interrupt the user's current accessibility navigation.
+- Navigation order must follow the logical interaction hierarchy.
+
+### Acceptance Criteria
+
+1. VoiceOver can identify the onboarding screen, current segment, objective and available controls.
+2. TalkBack can identify the same information.
+3. Segment transitions generate one meaningful announcement.
+4. Contextual hints are announced once when they appear.
+5. Skip, pause, resume, restart and exit controls are discoverable and actionable.
+6. Modals correctly manage and restore accessibility focus.
+7. No duplicated or continuous announcements interfere with navigation.
+8. The semantic layer does not mutate gameplay state or bypass existing interaction contracts.
+9. Web accessibility is validated independently from native iOS and Android accessibility.
+
+### Verification
+
+Required manual validation:
+- iOS with VoiceOver on a physical device.
+- Android with TalkBack on a physical device.
+- Web using a compatible browser screen reader.
+
+Implementation verification is separate from UX design approval.
+
+**Scope limitation:** This requirement guarantees accessibility of the onboarding interface and its navigation. It does not certify that the real-time platformer gameplay is independently playable without visual input. Full gameplay accessibility requires a separate design and implementation initiative.
+
+---
+
 ## Acceptance Criteria
 
 1. **First-Frame Progress & HUD Suppression:** Entering onboarding (fresh, resumed at Segment `N`, or replay) displays `Segmento N de 10 · <Mecánica>` in Zona 1 and `Saltar tutorial ↷` in Zona 1 top-right from frame 1, while lives, score, and a permanent pause button remain suppressed.
@@ -419,6 +511,10 @@ All player-facing strings must route through the localization system (`src/local
 6. **First-Time vs. Replay Exit Integrity:** Confirming skip or completing Segment 10 in first-time mode marks `onboardingComplete = true`, unlocks all inputs, and transitions to Level 1; doing the same in Replay mode returns to Main Menu without altering `onboardingComplete` or campaign progress.
 7. **Minimal Pause Overlay & Safe Exit:** Pressing `Esc`, `P`, Android Back, or Gamepad `Start` during gameplay pauses simulation and opens the Pause overlay (`Continuar` / `Volver al menú`). Selecting `Volver al menú` exits immediately without a second confirmation while preserving segment-level progress saved on segment entry.
 8. **Zero UI State Ownership:** All UI actions emit `onboarding:*` events and read state strictly from ECS/progression sources; no gameplay state is stored or mutated inside UI components.
+
+9. **Performance:** Entrar al onboarding desde el menú principal (`Start Game` o `Replay Tutorial`) muestra el primer frame jugable (Zona 1 con `Segmento N de 10 · <Mecánica>` + `Saltar tutorial ↷` visibles) dentro de los **500 ms** contados desde el pulso del botón hasta el primer frame renderizado. No hay pantalla de bloqueo ni espera adicional antes de que el jugador pueda interactuar con el skip button.
+
+10. **Resolución y aspect ratio:** Todos los elementos interactivos (Zona 1: progreso + skip button; Zona 3: controls reminder; Zona 4: modales de pausa y confirmación de skip) permanecen completamente visibles, sin solapes y alcanzables en todos los breakpoints soportados: `844×390` (compact, móvil landscape), `1440×900` (regular, web desktop) y `2560×1080` (regular, web ultrawide). Ningún elemento queda recortado, truncado más allá de su presupuesto de caracteres máximos, ni requiere desplazamiento horizontal.
 
 ---
 

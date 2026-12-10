@@ -159,13 +159,13 @@ function PlatformerContent() {
         <View style={styles.levelSetSelector} accessibilityRole="radiogroup">
           {(
             [
-              { id: "campaign", title: "CAMPAÑA (1–4)", desc: "4 niveles en secuencia" },
-              { id: "onboarding", title: "TUTORIAL", desc: "10 retos paso a paso" },
-              { id: "classic", title: "N1: CLÁSICO", desc: "Nivel 1 original" },
-              { id: "level-02", title: "N2: CRYSTAL", desc: "Crystal Rush" },
-              { id: "level-03", title: "N3: RUINAS", desc: "Guardian's Ruins" },
-              { id: "level-04", title: "N4: CITADEL", desc: "The Moving Citadel" },
-              { id: "locomotion", title: "LOCOMOCIÓN V1", desc: "3 recorridos de movimiento" }
+              { id: "campaign", title: t.platformer.level_sets.campaign_title, desc: t.platformer.level_sets.campaign_desc },
+              { id: "onboarding", title: t.platformer.level_sets.onboarding_title, desc: t.platformer.level_sets.onboarding_desc },
+              { id: "classic", title: t.platformer.level_sets.classic_title, desc: t.platformer.level_sets.classic_desc },
+              { id: "level-02", title: t.platformer.level_sets.level_02_title, desc: t.platformer.level_sets.level_02_desc },
+              { id: "level-03", title: t.platformer.level_sets.level_03_title, desc: t.platformer.level_sets.level_03_desc },
+              { id: "level-04", title: t.platformer.level_sets.level_04_title, desc: t.platformer.level_sets.level_04_desc },
+              { id: "locomotion", title: t.platformer.level_sets.locomotion_title, desc: t.platformer.level_sets.locomotion_desc }
             ] as const
           ).map((option) => (
             <TouchableOpacity
@@ -189,10 +189,10 @@ function PlatformerContent() {
             hapticSelection();
             setStarted(true);
           }}
-          accessibilityLabel={t.platformer?.start_run || "INICIAR NIVEL"}
-          accessibilityHint="Inicia una nueva partida de Plataformas"
+          accessibilityLabel={t.platformer.start_run}
+          accessibilityHint={t.platformer.start_run_hint}
         >
-          {t.platformer?.start_run || "INICIAR NIVEL"}
+          {t.platformer.start_run}
         </NeonButton>
       </GameScreen>
     );
@@ -222,7 +222,9 @@ function PlatformerContent() {
               <View style={styles.hudContainer}>
                 <View style={styles.onboardingProgressSection}>
                   <Text style={styles.hudLabel}>
-                    {`TUTORIAL · SEGMENTO ${gameState.onboarding.segmentIndex + 1} DE ${gameState.onboarding.totalSegments}`}
+                    {t.platformer.onboarding_segment
+                      .replace("{current}", String(gameState.onboarding.segmentIndex + 1))
+                      .replace("{total}", String(gameState.onboarding.totalSegments))}
                   </Text>
                   <Text style={styles.hudValue}>{gameState.onboarding.mechanicLabel}</Text>
                   <View style={styles.onboardingProgressTrack}>
@@ -244,7 +246,7 @@ function PlatformerContent() {
                 {gameState.onboarding.skipAllowed ? (
                   confirmingSkip ? (
                     <View style={styles.skipConfirmBox}>
-                      <Text style={styles.skipConfirmText}>¿Seguro? Saltarás el tutorial</Text>
+                      <Text style={styles.skipConfirmText}>{t.platformer.skip_confirm_prompt}</Text>
                       <View style={styles.skipConfirmActions}>
                         <TouchableOpacity
                           style={styles.skipConfirmBtn}
@@ -254,9 +256,9 @@ function PlatformerContent() {
                             skipOnboarding();
                           }}
                           accessibilityRole="button"
-                          accessibilityLabel="Confirmar saltar tutorial"
+                          accessibilityLabel={t.platformer.skip_confirm_yes_label}
                         >
-                          <Text style={styles.skipConfirmBtnText}>SÍ</Text>
+                          <Text style={styles.skipConfirmBtnText}>{t.platformer.skip_confirm_yes}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                           style={styles.skipCancelBtn}
@@ -265,9 +267,9 @@ function PlatformerContent() {
                             setConfirmingSkip(false);
                           }}
                           accessibilityRole="button"
-                          accessibilityLabel="Cancelar saltar tutorial"
+                          accessibilityLabel={t.platformer.skip_confirm_no_label}
                         >
-                          <Text style={styles.skipCancelBtnText}>NO</Text>
+                          <Text style={styles.skipCancelBtnText}>{t.platformer.skip_confirm_no}</Text>
                         </TouchableOpacity>
                       </View>
                     </View>
@@ -279,9 +281,9 @@ function PlatformerContent() {
                         setConfirmingSkip(true);
                       }}
                       accessibilityRole="button"
-                      accessibilityLabel="Saltar tutorial"
+                      accessibilityLabel={t.platformer.skip_tutorial_label}
                     >
-                      <Text style={styles.skipButtonText}>SALTAR TUTORIAL</Text>
+                      <Text style={styles.skipButtonText}>{t.platformer.skip_tutorial}</Text>
                     </TouchableOpacity>
                   )
                 ) : null}

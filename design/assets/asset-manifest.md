@@ -1,12 +1,12 @@
 # Asset Manifest
 
-> Last updated: 2026-12-09
+> Last updated: 2026-12-10
 
 ## Progress Summary
 
 | Total | Needed | In Progress | Done | Approved |
 |-------|--------|-------------|------|----------|
-| 39 | 25 | 0 | 0 | 14 (placeholder) |
+| 54 | 40 | 0 | 0 | 14 (placeholder) |
 
 ## Assets by Context
 
@@ -64,3 +64,22 @@
 | ASSET-037 | Charger Stun Marker | UI | Needed | design/assets/specs/stomp-system-assets.md | assets/source/platformer/ASSET-037-platformer-ui-charger-stun-marker.aseprite |
 | ASSET-038 | Combo Hanko Badge | UI | Needed | design/assets/specs/stomp-system-assets.md | assets/source/platformer/ASSET-038-platformer-ui-combo-hanko-badge.aseprite |
 | ASSET-039 | Stomp SFX | Audio | Needed | design/assets/specs/stomp-system-assets.md | public/assets/audio/movement/stomp.wav |
+
+### System: Onboarding
+| Asset ID | Name | Category | Status | Spec File | Source |
+|----------|------|----------|--------|-----------|--------|
+| ASSET-040 | Segment Celebration Confetti VFX | VFX | Needed | design/assets/specs/onboarding-system-assets.md | assets/source/platformer/ASSET-040-platformer-vfx-segment-confetti.aseprite |
+| ASSET-041 | Hint Appear Ink Pop VFX | VFX | Needed | design/assets/specs/onboarding-system-assets.md | assets/source/platformer/ASSET-041-platformer-vfx-hint-appear-pop.aseprite |
+| ASSET-042 | Ghost Trail Hint VFX | VFX | Needed | design/assets/specs/onboarding-system-assets.md | assets/source/platformer/ASSET-042-platformer-vfx-ghost-trail-hint.aseprite |
+| ASSET-043 | Hint Icon — Move | UI | Needed | design/assets/specs/onboarding-system-assets.md | assets/source/platformer/ASSET-043-platformer-ui-hint-icon-move.aseprite |
+| ASSET-044 | Hint Icon — Jump | UI | Needed | design/assets/specs/onboarding-system-assets.md | assets/source/platformer/ASSET-044-platformer-ui-hint-icon-jump.aseprite |
+| ASSET-045 | Hint Icon — Dash | UI | Needed | design/assets/specs/onboarding-system-assets.md | assets/source/platformer/ASSET-045-platformer-ui-hint-icon-dash.aseprite |
+| ASSET-046 | Hint Icon — Wall Jump | UI | Needed | design/assets/specs/onboarding-system-assets.md | assets/source/platformer/ASSET-046-platformer-ui-hint-icon-wall-jump.aseprite |
+| ASSET-047 | Hint Icon — Stomp | UI | Needed | design/assets/specs/onboarding-system-assets.md | assets/source/platformer/ASSET-047-platformer-ui-hint-icon-stomp.aseprite |
+| ASSET-048 | Hint Timing Bar | UI | Needed | design/assets/specs/onboarding-system-assets.md | assets/source/platformer/ASSET-048-platformer-ui-hint-timing-bar.aseprite |
+| ASSET-049 | Onboarding Progress Panel | UI | Needed | design/assets/specs/onboarding-system-assets.md | assets/source/platformer/ASSET-049-platformer-ui-onboarding-progress-panel.aseprite |
+| ASSET-050 | Controls Reminder Panel | UI | Needed | design/assets/specs/onboarding-system-assets.md | assets/source/platformer/ASSET-050-platformer-ui-controls-reminder-panel.aseprite |
+| ASSET-051 | Skip Tutorial Button | UI | Needed | design/assets/specs/onboarding-system-assets.md | assets/source/platformer/ASSET-051-platformer-ui-skip-tutorial-button.aseprite |
+| ASSET-052 | Hint Appear Pop SFX | Audio | Needed | design/assets/specs/onboarding-system-assets.md | public/assets/audio/ui/onboarding_hint_pop.wav |
+| ASSET-053 | Segment Complete Chime SFX | Audio | Needed | design/assets/specs/onboarding-system-assets.md | public/assets/audio/progression/onboarding_segment_complete.wav |
+| ASSET-054 | Onboarding Complete Fanfare SFX | Audio | Needed | design/assets/specs/onboarding-system-assets.md | public/assets/audio/progression/onboarding_complete_fanfare.wav |

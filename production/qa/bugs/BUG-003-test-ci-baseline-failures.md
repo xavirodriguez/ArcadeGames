@@ -2,8 +2,9 @@
 
 > **Severity:** HIGH
 > **Priority:** P1 (blocks M0 CI evidence)
-> **Status:** OPEN
+> **Status:** CLOSED (2026-12-09 — verified `pnpm run test:ci`: 540/540 suites, 2,991/2,991 tests PASS)
 > **Reported:** 2026-12-04
+> **Resolved:** 2026-12-09
 > **Reporter:** producer (M0 baseline)
 > **Assignee:** engine-programmer + devops-engineer
 > **Due:** 2026-12-09 (fix or technical-director waiver)

@@ -2,8 +2,9 @@
 
 > **Severity:** HIGH
 > **Priority:** P1 (blocks M0 CI gate)
-> **Status:** OPEN
+> **Status:** CLOSED (2026-12-09 — verified on HEAD; original remediation 2026-12-06)
 > **Reported:** 2026-12-04
+> **Resolved:** 2026-12-09
 > **Reporter:** producer (M0 baseline)
 > **Assignee:** engine-programmer
 > **Due:** 2026-12-08 (fix or technical-director waiver)

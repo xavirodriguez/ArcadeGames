@@ -2,8 +2,9 @@
 
 > **Severity:** MEDIUM
 > **Priority:** P1 (blocks `pnpm run ci`)
-> **Status:** OPEN
+> **Status:** CLOSED (2026-12-09 — `scripts/typecast-baseline.json` consolidated -1 `as any` to 619/175/392 = 1,186; `docs/TECHNICAL_DEBT_RATCHETS.md` synced; `pnpm run docs:check` PASS)
 > **Reported:** 2026-12-04
+> **Resolved:** 2026-12-09
 > **Reporter:** producer (M0 baseline)
 > **Assignee:** devops-engineer
 > **Due:** 2026-12-08 (fix or technical-director waiver)

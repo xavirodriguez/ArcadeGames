@@ -330,6 +330,8 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
         type: "Invulnerable",
         remaining: 3.0
       });
+      // Prevent additional lethal collisions in the same tick before deferred Invulnerable flushes.
+      this.destroyedEntities.add(ship);
     } else {
       // Modificaciones Diferidas: TODA eliminación debe hacerse con world.getCommandBuffer().removeEntity(entity)
       world.getCommandBuffer().removeEntity(ship);

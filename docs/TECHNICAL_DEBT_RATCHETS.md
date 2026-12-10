@@ -2,14 +2,14 @@
 
 This document defines the baseline semantics, no-regression rules and measurable reduction targets for the three debt ratchets included in `pnpm run check:agent-guardrails`.
 
-## Current enforced baseline snapshot (2026-12-06)
+## Current enforced baseline snapshot (2026-12-09)
 
 These values are calculated from the committed baseline JSON files on `master`; they describe the current ratchet inputs, not the historical starting point for the 90-day reduction programme.
 
 | Metric | Current baseline | Source |
 | --- | ---: | --- |
-| Current `as any` type assertions | 620 | `scripts/typecast-baseline.json` |
-| Current `as unknown` type assertions | 174 | `scripts/typecast-baseline.json` |
+| Current `as any` type assertions | 619 | `scripts/typecast-baseline.json` |
+| Current `as unknown` type assertions | 175 | `scripts/typecast-baseline.json` |
 | Current `as never` type assertions | 392 | `scripts/typecast-baseline.json` |
 | Current `as any` / `as unknown` assertions | 794 | `scripts/typecast-baseline.json` |
 | Current `as any` / `as unknown` / `as never` total | 1,186 | Sum of the three per-file counters in `scripts/typecast-baseline.json` |

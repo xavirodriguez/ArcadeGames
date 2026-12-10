@@ -51,7 +51,7 @@ describe("Asteroids spawn & respawn world-size isolation", () => {
   });
 
   it("respawns ship at world center (400, 300) instead of ScreenConfig (1920, 1080) center", async () => {
-    game = new AsteroidsGame({ headless: true });
+    game = new AsteroidsGame({ headless: true, gameOptions: { seed: 42 } });
     await game.init();
 
     const world = game.getWorld();
@@ -91,5 +91,38 @@ describe("Asteroids spawn & respawn world-size isolation", () => {
     expect(transform?.y).toBe(300);
     expect(world.hasComponent(ship, "Invulnerable")).toBe(true);
     expect(game.getGameState().lives).toBe(2);
+  });
+
+  it("loses only 1 life when colliding with two overlapping asteroids in the same tick", async () => {
+    game = new AsteroidsGame({ headless: true, gameOptions: { seed: 42 } });
+    await game.init();
+
+    const world = game.getWorld();
+    world.gameplayRandom.unlock();
+    const ships = world.query("LocalPlayer", "Transform");
+    expect(ships).toHaveLength(1);
+    const ship = ships[0];
+
+    let destroyedEvents = 0;
+    world.getEventBus()?.on("ship:destroyed", () => {
+      destroyedEvents += 1;
+    });
+
+    world.mutateComponent(ship, "Transform", (t) => {
+      t.x = 120;
+      t.y = 90;
+      t.dirty = true;
+    });
+
+    const asteroidA = createAsteroid({ world, x: 120, y: 90, size: "large" });
+    const asteroidB = createAsteroid({ world, x: 120, y: 90, size: "large" });
+    expect(asteroidA).not.toBe(asteroidB);
+
+    world.update(0.016);
+    world.getEventBus()?.flushDeferred();
+
+    expect(game.getGameState().lives).toBe(2);
+    expect(world.hasComponent(ship, "Invulnerable")).toBe(true);
+    expect(destroyedEvents).toBe(1);
   });
 });

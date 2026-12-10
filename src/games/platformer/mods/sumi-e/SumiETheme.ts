@@ -1,5 +1,6 @@
 import type { PlatformerThemeModule } from "../types";
 import { DEFAULT_ECHO_PALETTE } from "../../../shared/rendering/PlatformerSharedVisualUtils";
+import { hexToRgba } from "../../../shared/rendering/CosmicPalette";
 import { SUMI_E_SEMANTIC_TOKENS } from "../../../../theme/sumi-e";
 
 /**
@@ -24,7 +25,7 @@ export const sumiETheme: PlatformerThemeModule = {
     accentDanger: SUMI_E_SEMANTIC_TOKENS.ui.seal,
     timingZoneFill: SUMI_E_SEMANTIC_TOKENS.landscape.safeGround,
     timingZoneBorder: SUMI_E_SEMANTIC_TOKENS.text.primary,
-    modalScrim: "rgba(21, 21, 21, 0.72)",
+    modalScrim: hexToRgba(SUMI_E_SEMANTIC_TOKENS.text.primary, 0.72),
     modalSurface: SUMI_E_SEMANTIC_TOKENS.surface.paperLight,
     modalBorder: SUMI_E_SEMANTIC_TOKENS.text.primary,
     modalFrameAccent: SUMI_E_SEMANTIC_TOKENS.ui.frame,

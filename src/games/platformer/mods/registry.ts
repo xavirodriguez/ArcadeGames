@@ -9,8 +9,7 @@ const THEMES: Record<PlatformerThemeId, PlatformerThemeModule> = {
 };
 
 export function resolvePlatformerTheme(themeOrId?: Theme | string | null): PlatformerThemeModule {
-  const id = typeof themeOrId === "string" ? themeOrId : themeOrId?.id;
-  if (id === "sumi-e") {
+  if (typeof themeOrId === "string" && themeOrId === "sumi-e") {
     return THEMES["sumi-e"];
   }
   return THEMES.classic;

@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.weights.bold
   },
   modalScrim: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
     padding: spacing.xl,

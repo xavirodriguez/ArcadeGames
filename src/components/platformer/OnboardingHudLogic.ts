@@ -3,6 +3,8 @@ import type {
   PlatformerThemeModule
 } from "../../games/platformer/mods/types";
 import type { OnboardingHintKind } from "../../games/platformer/systems/OnboardingSegmentSystem";
+import { colors, semanticColors } from "../../theme/colors";
+import { SUMI_E_SEMANTIC_TOKENS } from "../../theme/sumi-e";
 
 export type OnboardingInputMethod = "touch" | "keyboard" | "gamepad";
 export type OnboardingModalState = "none" | "pause" | "skip";
@@ -22,26 +24,26 @@ export interface OnboardingControlItem {
 }
 
 export const HIGH_CONTRAST_ONBOARDING_HUD_TOKENS: PlatformerOnboardingHudTokens = {
-  panelBackground: "#FFFFFF",
-  panelBorder: "#000000",
-  panelText: "#000000",
-  panelMutedText: "#1A1A1A",
-  progressTrack: "#E5E5E5",
-  progressFill: "#000000",
-  skipBackground: "#FFFFFF",
-  skipBorder: "#000000",
-  skipText: "#000000",
-  accentPrimary: "#000000",
-  accentDanger: "#000000",
-  timingZoneFill: "#FFFFFF",
-  timingZoneBorder: "#000000",
-  modalScrim: "rgba(0, 0, 0, 0.85)",
-  modalSurface: "#FFFFFF",
-  modalBorder: "#000000",
-  modalFrameAccent: "#000000",
-  touchSurface: "#FFFFFF",
-  touchBorder: "#000000",
-  touchText: "#000000"
+  panelBackground: colors.white,
+  panelBorder: SUMI_E_SEMANTIC_TOKENS.text.primary,
+  panelText: SUMI_E_SEMANTIC_TOKENS.text.primary,
+  panelMutedText: SUMI_E_SEMANTIC_TOKENS.text.primary,
+  progressTrack: semanticColors.neutral[200],
+  progressFill: SUMI_E_SEMANTIC_TOKENS.text.primary,
+  skipBackground: colors.white,
+  skipBorder: SUMI_E_SEMANTIC_TOKENS.text.primary,
+  skipText: SUMI_E_SEMANTIC_TOKENS.text.primary,
+  accentPrimary: SUMI_E_SEMANTIC_TOKENS.text.primary,
+  accentDanger: SUMI_E_SEMANTIC_TOKENS.text.primary,
+  timingZoneFill: colors.white,
+  timingZoneBorder: SUMI_E_SEMANTIC_TOKENS.text.primary,
+  modalScrim: colors.overlay,
+  modalSurface: colors.white,
+  modalBorder: SUMI_E_SEMANTIC_TOKENS.text.primary,
+  modalFrameAccent: SUMI_E_SEMANTIC_TOKENS.text.primary,
+  touchSurface: colors.white,
+  touchBorder: SUMI_E_SEMANTIC_TOKENS.text.primary,
+  touchText: SUMI_E_SEMANTIC_TOKENS.text.primary
 };
 
 /**

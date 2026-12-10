@@ -1,5 +1,6 @@
 import type { PlatformerThemeModule } from "../types";
 import { DEFAULT_ECHO_PALETTE } from "../../../shared/rendering/PlatformerSharedVisualUtils";
+import { hexToRgba } from "../../../shared/rendering/CosmicPalette";
 import { colors } from "../../../../theme/colors";
 
 /** Default platformer aesthetic (shared palette, independent registry). */
@@ -8,24 +9,24 @@ export const classicTheme: PlatformerThemeModule = {
   displayName: "Platformer Classic",
   tokens: DEFAULT_ECHO_PALETTE,
   hud: {
-    panelBackground: "rgba(10, 10, 20, 0.85)",
+    panelBackground: colors.panelStrong,
     panelBorder: colors.borderDark,
     panelText: colors.white,
     panelMutedText: colors.textMuted,
     progressTrack: colors.borderDark,
     progressFill: colors.green,
-    skipBackground: "rgba(10, 10, 20, 0.78)",
+    skipBackground: colors.panel,
     skipBorder: colors.gold,
     skipText: colors.gold,
     accentPrimary: colors.cyan,
     accentDanger: colors.danger,
-    timingZoneFill: "rgba(34, 197, 94, 0.35)",
+    timingZoneFill: hexToRgba(colors.green, 0.35),
     timingZoneBorder: colors.green,
-    modalScrim: "rgba(6, 9, 19, 0.85)",
+    modalScrim: colors.overlay,
     modalSurface: colors.surface,
     modalBorder: colors.cyan,
     modalFrameAccent: colors.gold,
-    touchSurface: "rgba(30, 41, 59, 0.75)",
+    touchSurface: hexToRgba(colors.borderDark, 0.75),
     touchBorder: colors.cyan,
     touchText: colors.white
   }

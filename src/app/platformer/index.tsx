@@ -61,6 +61,7 @@ function PlatformerContent() {
   const [levelSet, setLevelSet] = useState<PlatformerLevelSet>("campaign");
   const [themeId, setThemeId] = useState<PlatformerThemeId>("classic");
   const [activeModal, setActiveModal] = useState<OnboardingModalState>("none");
+  const [modalFocusedButton, setModalFocusedButton] = useState<"resume" | "exit" | "cancel" | "confirm" | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [onboardingError, setOnboardingError] = useState<string | null>(null);
 
@@ -120,6 +121,15 @@ function PlatformerContent() {
   // Focus management - track the element that had focus before a modal opened
   const preModalFocusRef = useRef<OnboardingModalState>("none");
 
+  // Modal button refs for programmatic focus management (focus trap)
+  const pauseResumeButtonRef = useRef<HTMLDivElement | null>(null);
+  const pauseExitButtonRef = useRef<HTMLDivElement | null>(null);
+  const skipCancelButtonRef = useRef<HTMLDivElement | null>(null);
+  const skipConfirmButtonRef = useRef<HTMLDivElement | null>(null);
+
+  // Gamepad focus index for cycling between modal buttons
+  const modalFocusIndexRef = useRef<number>(0);
+
   useEffect(() => {
     if (game && touchStateRef.current) {
       game.getWorld().setResource("TouchInputState", touchStateRef.current);
@@ -131,6 +141,9 @@ function PlatformerContent() {
       if (!game) return;
       if (isPaused !== shouldPause) {
         togglePause();
+        game
+          .getEventBus()
+          ?.emit("onboarding:pause_toggled", { paused: shouldPause });
       }
     },
     [game, isPaused, togglePause]
@@ -156,8 +169,12 @@ function PlatformerContent() {
   const confirmSkipModal = useCallback(() => {
     setActiveModal("none");
     setSimulationPaused(false);
+    game?.getEventBus()?.emit("onboarding:skip_confirmed", {
+      segment: gameState.onboarding?.segmentId ?? "first_steps",
+      isReplay: levelSet === "onboarding"
+    });
     skipOnboarding();
-  }, [setSimulationPaused, skipOnboarding]);
+  }, [game, gameState.onboarding?.segmentId, levelSet, setSimulationPaused, skipOnboarding]);
 
   const handleRestart = useCallback(() => {
     setActiveModal("none");
@@ -220,6 +237,55 @@ function PlatformerContent() {
   const announceModalClosed = useCallback(() => {
     announceRef.current.lastModal = undefined;
   }, []);
+
+  // Focus trap helpers for Zona 4 modals.
+  // Ensures keyboard and gamepad users can cycle between modal buttons
+  // with safe default focus and visual focus indication.
+  const focusModalButton = useCallback(
+    (button: "resume" | "exit" | "cancel" | "confirm") => {
+      setModalFocusedButton(button);
+      const labelMap: Record<string, string> = {
+        resume: t.platformer?.pause_resume || "Continuar",
+        exit: t.platformer?.pause_exit_menu || "Volver al menú",
+        cancel: t.platformer?.skip_confirm_no || "Cancelar",
+        confirm: t.platformer?.skip_confirm_yes || "Sí, saltar"
+      };
+      AccessibilityInfo.announceForAccessibility?.(labelMap[button]);
+    },
+    [t.platformer?.pause_resume, t.platformer?.pause_exit_menu, t.platformer?.skip_confirm_no, t.platformer?.skip_confirm_yes]
+  );
+
+  const cycleModalFocus = useCallback(
+    (direction: "left" | "right") => {
+      const buttons: Array<"resume" | "exit" | "cancel" | "confirm"> =
+        activeModal === "pause"
+          ? ["resume", "exit"]
+          : ["cancel", "confirm"];
+      const current = modalFocusedButton ?? null;
+      let nextIndex = 0;
+      if (current) {
+        const idx = buttons.indexOf(current);
+        nextIndex =
+          direction === "right"
+            ? (idx + 1) % buttons.length
+            : (idx + buttons.length - 1) % buttons.length;
+      }
+      focusModalButton(buttons[nextIndex]);
+    },
+    [activeModal, modalFocusedButton, focusModalButton]
+  );
+
+  // Set safe default focus when a modal opens.
+  const setInitialModalFocus = useCallback(
+    (modal: OnboardingModalState) => {
+      if (modal === "pause") {
+        focusModalButton("resume"); // safe default: never destructive
+      } else if (modal === "skip") {
+        focusModalButton("cancel"); // safe default: never destructive
+      }
+    },
+    [focusModalButton]
+  );
 
   const announceTutorialCompleted = useCallback(() => {
     AccessibilityInfo.announceForAccessibility?.(

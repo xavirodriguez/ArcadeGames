@@ -14,6 +14,7 @@ export interface OnboardingControlLabels {
   readonly jump: string;
   readonly dash: string;
   readonly slide: string;
+  readonly spaceKey?: string;
 }
 
 export interface OnboardingControlItem {
@@ -129,12 +130,13 @@ export function formatOnboardingControlsItems(
   }
 
   if (effectiveInputs.includes("jump")) {
+    const spaceKey = labels.spaceKey?.trim() || "Space";
     const glyph =
       inputMethod === "gamepad"
         ? "A"
         : inputMethod === "touch"
-          ? "JUMP"
-          : "↑ / Space";
+          ? labels.jump.toUpperCase()
+          : `↑ / ${spaceKey}`;
     items.push({
       id: "jump",
       glyph,
@@ -148,7 +150,7 @@ export function formatOnboardingControlsItems(
       inputMethod === "gamepad"
         ? "X"
         : inputMethod === "touch"
-          ? "DASH"
+          ? labels.dash.toUpperCase()
           : "Shift / K";
     items.push({
       id: "dash",
@@ -163,7 +165,7 @@ export function formatOnboardingControlsItems(
       inputMethod === "gamepad"
         ? "B"
         : inputMethod === "touch"
-          ? "SLIDE"
+          ? labels.slide.toUpperCase()
           : "↓ / S";
     items.push({
       id: "slide",
@@ -208,4 +210,40 @@ export function formatOnboardingProgressLabel(
     .replace("{total}", String(safeTotal));
   const cleanMechanic = mechanicLabel?.trim();
   return cleanMechanic ? `${base} · ${cleanMechanic}` : base;
+}
+
+/**
+ * Wraps modal focus index across `count` interactive buttons (used by Tab/Shift+Tab,
+ * Arrow keys, and Gamepad D-pad / Left Stick).
+ */
+export function cycleOnboardingModalFocusIndex(
+  currentIndex: number,
+  delta: -1 | 1,
+  count: number
+): number {
+  if (count <= 0) return 0;
+  return (currentIndex + delta + count) % count;
+}
+
+/**
+ * Formats a localized, non-raw screen reader hint announcement.
+ */
+export function formatOnboardingHintAnnouncement(prefix: string, hintText: string): string {
+  const cleanPrefix = prefix.trim();
+  const cleanText = hintText.trim();
+  if (!cleanText) return cleanPrefix;
+  return cleanPrefix ? `${cleanPrefix}: ${cleanText}` : cleanText;
+}
+
+/**
+ * Formats an aggregated screen reader summary for the Zona 3 controls reminder.
+ */
+export function formatOnboardingControlsSummary(
+  prefix: string,
+  items: readonly OnboardingControlItem[]
+): string {
+  const parts = items.map((item) => `${item.label} (${item.glyph})`);
+  const joined = parts.join(", ");
+  const cleanPrefix = prefix.trim();
+  return cleanPrefix ? `${cleanPrefix}: ${joined}` : joined;
 }

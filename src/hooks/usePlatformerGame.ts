@@ -81,11 +81,13 @@ export function usePlatformerGame(started: boolean, seed?: number, levelSet: Pla
     if (!bus) return;
 
     const onCompleted = () => {
+      if (levelSet === "onboarding") return;
       const next: OnboardingPersistenceRecord = { completed: true, skipped: false };
       setOnboardingRecord(next);
       void PersistenceService.save(ONBOARDING_STORAGE_KEY, next);
     };
     const onSkipped = () => {
+      if (levelSet === "onboarding") return;
       const next: OnboardingPersistenceRecord = { completed: true, skipped: true };
       setOnboardingRecord(next);
       void PersistenceService.save(ONBOARDING_STORAGE_KEY, next);
@@ -97,7 +99,7 @@ export function usePlatformerGame(started: boolean, seed?: number, levelSet: Pla
       bus.off("onboarding:completed", onCompleted);
       bus.off("onboarding:skipped", onSkipped);
     };
-  }, [game]);
+  }, [game, levelSet]);
 
   const skipOnboarding = useCallback(() => {
     game?.skipOnboarding();

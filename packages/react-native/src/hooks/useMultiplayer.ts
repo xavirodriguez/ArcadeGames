@@ -106,7 +106,9 @@ export function useMultiplayer(roomName: string, playerName: string, active: boo
 
             // Prevent local tick from jumping backwards if packets arrive out of order
             localTickRef.current = Math.max(localTickRef.current, targetLocalTick);
-            console.log(`Synced tick: server=${validServerTick}, local=${localTickRef.current}, rtt=${rtt}`);
+            if (process.env.NODE_ENV !== "production") {
+                console.log(`Synced tick: server=${validServerTick}, local=${localTickRef.current}, rtt=${rtt}`);
+            }
         });
 
         /**

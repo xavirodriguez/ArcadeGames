@@ -25,6 +25,7 @@ import {
 
 import { RacerInputSystem } from "./systems/RacerInputSystem";
 import { RoadAdvanceSystem } from "./systems/RoadAdvanceSystem";
+import { TrafficSpawnSystem } from "./systems/TrafficSpawnSystem";
 import { TrafficSystem } from "./systems/TrafficSystem";
 import { ColorScriptSystem } from "./systems/ColorScriptSystem";
 import { ParallaxSystem } from "./systems/ParallaxSystem";
@@ -126,6 +127,7 @@ export class OutrunGame extends BaseGame<
 
     this.world.addSystem(new RacerInputSystem(), { phase: SystemPhase.Input });
     this.world.addSystem(new RoadAdvanceSystem(), { phase: SystemPhase.Simulation });
+    this.world.addSystem(new TrafficSpawnSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new TrafficSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new ColorScriptSystem(), { phase: SystemPhase.Presentation });
     this.world.addSystem(new ParallaxSystem(), { phase: SystemPhase.Presentation });
@@ -205,42 +207,6 @@ export class OutrunGame extends BaseGame<
         ignoreCamera: true
       });
       this.world.addComponent(carEntity, createDefaultTransform());
-
-      const rng = this.world.gameplayRandom;
-      const roadData = this.world.getResource<RoadData>("RoadData");
-      if (!roadData) {
-        throw new Error("[OutrunGame] RoadData resource not found during entity initialization.");
-      }
-      const numTraffic = 8;
-      for (let i = 0; i < numTraffic; i++) {
-        const z = (i + 1) * (roadData.trackLength / (numTraffic + 2));
-        const lateralX = (rng.next() - 0.5) * 1.4;
-        const speed = this.config.maxSpeed * (0.35 + rng.next() * 0.4);
-        // One RNG draw still determines the full visual identity (archetype + palette).
-        const colorIndex = Math.floor(rng.next() * 64);
-
-        const ent = this.world.createEntity();
-        this.world.addComponent(ent, {
-          type: "Racer",
-          z,
-          lateralX,
-          speed,
-          colorIndex,
-          active: true
-        });
-        this.world.addComponent(ent, {
-          type: "Render",
-          shape: "outrun_racer",
-          order: 5,
-          visible: true,
-          opacity: 1,
-          rotation: 0,
-          angularVelocity: 0,
-          hitFlashFrames: 0,
-          ignoreCamera: true
-        });
-        this.world.addComponent(ent, createDefaultTransform());
-      }
     });
   }
 

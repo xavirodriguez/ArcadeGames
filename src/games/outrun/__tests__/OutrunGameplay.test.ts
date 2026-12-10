@@ -112,10 +112,14 @@ describe("OutrunGameplay", () => {
     expect(OutrunDefinition.createSimulation(123)).toBeInstanceOf(OutrunGame);
   });
 
-  it("traffic entities exist after init", async () => {
+  it("traffic entities spawn after grace period", async () => {
     const game = new OutrunGame({ seed: 3, headless: true });
     await game.init();
     const world = game.getWorld();
+    // No racers during the initial grace period.
+    expect(world.query("Racer").length).toBe(0);
+    // Advance past grace period (15s) + first spawn interval (20s) ≈ 35s.
+    for (let i = 0; i < 2500; i++) game.update(1 / 60);
     expect(world.query("Racer").length).toBeGreaterThan(0);
   });
 
@@ -148,6 +152,9 @@ describe("OutrunGameplay", () => {
     await game.init();
 
     const world = game.getWorld();
+    // Advance past grace period (15s) + first spawn interval (20s) ≈ 35s so traffic exists.
+    for (let i = 0; i < 2500; i++) game.update(1 / 60);
+
     const racers = world.query("Racer");
     expect(racers.length).toBeGreaterThan(0);
 
@@ -353,6 +360,35 @@ describe("OutrunGameplay", () => {
     expect(game.getGameState().countdownTime).toBe(
       DEFAULT_OUTRUN_CONFIG.countdownDurationSeconds
     );
+    // Manually spawn a racer so the test has a traffic reference (spawn system
+    // has a grace period and would not create one during countdown).
+    const roadData = world.getResource<RoadData>("RoadData")!;
+    const racerEnt = world.createEntity();
+    world.addComponent(racerEnt, {
+      type: "Racer",
+      z: roadData.trackLength * 0.5,
+      lateralX: 0,
+      speed: 5000,
+      colorIndex: 0,
+      active: true
+    });
+    world.addComponent(racerEnt, {
+      type: "Render",
+      shape: "outrun_racer",
+      order: 5,
+      visible: true,
+      opacity: 1,
+      rotation: 0,
+      angularVelocity: 0,
+      hitFlashFrames: 0,
+      ignoreCamera: true
+    });
+    world.addComponent(racerEnt, {
+      type: "Transform",
+      x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1,
+      worldX: 0, worldY: 0, worldRotation: 0, worldScaleX: 1, worldScaleY: 1,
+      dirty: false
+    });
     const firstRacer = world.query("Racer")[0]!;
     const initialRacerZ = world.getComponent(firstRacer, "Racer")!.z;
     world.setResource("CurrentInputFrame", {
@@ -431,6 +467,9 @@ describe("OutrunGameplay", () => {
     const config = world.getResource<import("../types/OutrunConfigSchema").OutrunConfig>("GameConfig")!;
     const roadData = world.getResource<RoadData>("RoadData")!;
     const { projectOutrunRoad } = require("../rendering/OutrunRenderShared");
+
+    // Advance past grace period (15s) + first spawn interval (20s) ≈ 35s so traffic exists.
+    for (let i = 0; i < 2500; i++) game.update(1 / 60);
 
     const seg0Len = roadData.segments[0].length;
     const racerEntity = world.query("Racer")[0];
@@ -514,7 +553,7 @@ describe("OutrunGameplay", () => {
         lapTimes.push(lapTime);
       });
 
-      for (let frame = 0; frame < 3000; frame++) {
+      for (let frame = 0; frame < 12000; frame++) {
         game.update(1 / 60);
       }
       game.update(1 / 60);

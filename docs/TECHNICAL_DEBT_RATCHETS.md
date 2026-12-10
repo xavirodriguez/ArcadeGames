@@ -2,14 +2,14 @@
 
 This document defines the baseline semantics, no-regression rules and measurable reduction targets for the three debt ratchets included in `pnpm run check:agent-guardrails`.
 
-## Current enforced baseline snapshot (2026-12-06)
+## Current enforced baseline snapshot (2026-12-09)
 
 These values are calculated from the committed baseline JSON files on `master`; they describe the current ratchet inputs, not the historical starting point for the 90-day reduction programme.
 
 | Metric | Current baseline | Source |
 | --- | ---: | --- |
-| Current `as any` type assertions | 620 | `scripts/typecast-baseline.json` |
-| Current `as unknown` type assertions | 174 | `scripts/typecast-baseline.json` |
+| Current `as any` type assertions | 619 | `scripts/typecast-baseline.json` |
+| Current `as unknown` type assertions | 175 | `scripts/typecast-baseline.json` |
 | Current `as never` type assertions | 392 | `scripts/typecast-baseline.json` |
 | Current `as any` / `as unknown` assertions | 794 | `scripts/typecast-baseline.json` |
 | Current `as any` / `as unknown` / `as never` total | 1,186 | Sum of the three per-file counters in `scripts/typecast-baseline.json` |
@@ -22,7 +22,7 @@ These values are calculated from the committed baseline JSON files on `master`; 
 | Color-literal occurrences | 456 | `scripts/color-literals-baseline.json`, generated 2026-12-03 |
 | Unique color-literal location keys | 455 | `scripts/color-literals-baseline.json` |
 
-The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount` and `neverCount`. The two-category value (796) is reported separately so it is not confused with the full three-category total (1,203). The color baseline's `count` is the number of scanner hits; `keys` is a set of path/line/value keys, so the counts can differ when repeated hits share the same key.
+The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount` and `neverCount`. The two-category value (794) is reported separately so it is not confused with the full three-category total (1,186). The color baseline's `count` is the number of scanner hits; `keys` is a set of path/line/value keys, so the counts can differ when repeated hits share the same key.
 
 ### Historical reduction baseline
 

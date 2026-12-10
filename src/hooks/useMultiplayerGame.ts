@@ -77,8 +77,10 @@ export function useMultiplayerGame<
   roomName,
   playerName,
   active,
-  predictionDeltaMs = 16.66,
+  predictionDeltaMs,
 }: UseMultiplayerGameOptions<TGame>): UseMultiplayerGameResult<TInput> {
+  const predictionDeltaSec =
+    predictionDeltaMs === undefined ? 1 / 60 : predictionDeltaMs / 1000;
   const { room, connected, serverState, sendInput, inputBufferRef } = useMultiplayer(
     roomName,
     playerName,
@@ -102,11 +104,11 @@ export function useMultiplayerGame<
 
       if (sessionId && pendingInputs.length > 0) {
         pendingInputs.forEach((frame) => {
-          game.predictLocalPlayer(frame, predictionDeltaMs);
+          game.predictLocalPlayer(frame, predictionDeltaSec);
         });
       }
     }
-  }, [active, serverState, game, room?.sessionId, inputBufferRef, predictionDeltaMs]);
+  }, [active, serverState, game, room?.sessionId, inputBufferRef, predictionDeltaSec]);
 
   // 3. Unified input sender and local predictor
   const handleMultiplayerInput = useCallback(
@@ -117,11 +119,11 @@ export function useMultiplayerGame<
 
       const frame = sendInput(input as Record<string, unknown>);
       if (frame && game) {
-        game.predictLocalPlayer(frame, predictionDeltaMs);
+        game.predictLocalPlayer(frame, predictionDeltaSec);
       }
       return frame;
     },
-    [active, room, connected, sendInput, game, predictionDeltaMs]
+    [active, room, connected, sendInput, game, predictionDeltaSec]
   );
 
   return {

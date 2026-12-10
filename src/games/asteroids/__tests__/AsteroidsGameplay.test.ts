@@ -729,5 +729,42 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
       expect(boundary).toBeDefined();
       expect(boundary?.mode).toBe("bounce");
     });
+
+    it("should fire bouncing pooled bullets during World.update() without direct structural mutation", () => {
+      const { BulletPool } = require("../EntityPool");
+      const { BENEFICIAL_MUTATORS } = require("../../../utils/MutatorRegistry");
+
+      world.setResource("BulletPool", new BulletPool());
+      world.setResource("GameConfig", {
+        BULLET_BOUNDARY_BEHAVIOR: "wrap",
+        BULLET_SPEED: 300,
+        BULLET_TTL: 2.0,
+        SHIP_SHOOT_COOLDOWN: 0.25
+      });
+      BENEFICIAL_MUTATORS.bouncing_bullets.apply(world);
+
+      const shipEntity = createShip({ world, x: 100, y: 100 });
+      world.addComponent(shipEntity, { type: "LocalPlayer" });
+      world.addComponent(shipEntity, {
+        type: "Input",
+        actions: ["shoot"],
+        axes: {}
+      });
+      world.mutateComponent(shipEntity, "Ship", (s) => {
+        s.shootCooldownRemaining = 0;
+      });
+      world.flush();
+
+      expect(() => {
+        world.update(0.016);
+        world.flush();
+      }).not.toThrow();
+
+      const bullets = world.query("Bullet");
+      expect(bullets.length).toBe(1);
+      const boundary = world.getComponent(bullets[0], "Boundary");
+      expect(boundary).toBeDefined();
+      expect(boundary?.mode).toBe("bounce");
+    });
   });
 });

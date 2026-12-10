@@ -1,11 +1,18 @@
 import type { Theme } from "@tiny-aster/core";
 import type { PlatformerThemeModule, PlatformerThemeId } from "./types";
 import { classicTheme } from "./classic/ClassicTheme";
+import { sumiETheme } from "./sumi-e/SumiETheme";
 
-const THEMES: Record<PlatformerThemeId, PlatformerThemeModule> = { classic: classicTheme };
+const THEMES: Record<PlatformerThemeId, PlatformerThemeModule> = {
+  classic: classicTheme,
+  "sumi-e": sumiETheme
+};
 
-export function resolvePlatformerTheme(_themeOrId?: Theme | string | null): PlatformerThemeModule {
+export function resolvePlatformerTheme(themeOrId?: Theme | string | null): PlatformerThemeModule {
+  if (typeof themeOrId === "string" && themeOrId === "sumi-e") {
+    return THEMES["sumi-e"];
+  }
   return THEMES.classic;
 }
 
-export { classicTheme, THEMES };
+export { classicTheme, sumiETheme, THEMES };

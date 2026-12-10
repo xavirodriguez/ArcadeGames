@@ -95,12 +95,17 @@ function createAsteroidsBulletPoolConfig(): PrefabConfig<PooledBulletComponents,
 
       if (gameConfig?.BULLET_BOUNDARY_BEHAVIOR === "bounce") {
         const { width: worldWidth, height: worldHeight } = getWorldSize(world);
-        world.addComponent(entity, {
+        const boundary: BoundaryComponent = {
           type: "Boundary",
           width: worldWidth,
           height: worldHeight,
           mode: "bounce"
-        } as BoundaryComponent);
+        };
+        if (world.isUpdating) {
+          world.commands.addComponent(entity, boundary);
+        } else {
+          world.addComponent(entity, boundary);
+        }
       }
     }
   });

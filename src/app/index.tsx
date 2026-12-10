@@ -150,7 +150,7 @@ export default function HomeScreen() {
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={`${t.menu[game.key] ?? game.key}`}
-                accessibilityHint={`Launches the ${t.menu[game.key] ?? game.key} game start screen`}
+                accessibilityHint={(t?.accessibility?.launch_game_hint || "Launches the {game} game start screen").replace("{game}", t.menu[game.key] ?? game.key)}
               >
                 <Text style={styles.menuButtonText}>{t.menu[game.key] ?? game.key}</Text>
               </TouchableOpacity>
@@ -172,15 +172,17 @@ export default function HomeScreen() {
 
           <DailyChallengeCard onPlay={handlePlayDaily} />
 
-          <TouchableOpacity
-            style={styles.visualLabButton}
-            activeOpacity={0.85}
-            onPress={() => router.push("/vfx-lab")}
-            accessibilityRole="button"
-            accessibilityLabel="Open VFX Visual Lab"
-          >
-            <Text style={styles.visualLabButtonText}>VFX VISUAL LAB · DEVELOPER TOOL</Text>
-          </TouchableOpacity>
+          {__DEV__ && (
+            <TouchableOpacity
+              style={styles.visualLabButton}
+              activeOpacity={0.85}
+              onPress={() => router.push("/vfx-lab")}
+              accessibilityRole="button"
+              accessibilityLabel="Open VFX Visual Lab"
+            >
+              <Text style={styles.visualLabButtonText}>VFX VISUAL LAB · DEVELOPER TOOL</Text>
+            </TouchableOpacity>
+          )}
 
           <View style={{ height: 50 }} />
         </ScrollView>

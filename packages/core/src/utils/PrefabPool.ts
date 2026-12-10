@@ -51,12 +51,29 @@ export class PrefabPool<T extends Record<string, Component>, I> {
     // We use getMutableComponent internally during initialization to ensure
     // state versioning is triggered even for new entities, while allowing
     // the initializer to work with raw-like access.
+    const commands = typeof world.getCommandBuffer === "function" ? world.getCommandBuffer() : undefined;
+    const commandMark = typeof commands?.pendingCount === "number" ? commands.pendingCount : undefined;
     const { entity, components } = this.pool.acquire(world);
 
     // The components are already in the world (or command buffer).
-    // We call the initializer which should now ideally use mutateComponent
-    // or we wrap the whole thing.
-    this.initializer(components, params, world, entity);
+    // If initialization throws, roll back the queued commands / created entity
+    // and return the component set to the pool so no orphans leak.
+    try {
+      this.initializer(components, params, world, entity);
+    } catch (err) {
+      if (world.isUpdating) {
+        if (commandMark !== undefined && typeof commands?.truncate === "function") {
+          commands.truncate(commandMark);
+        }
+        this.pool.rollbackAcquire(entity, components);
+      } else {
+        if (typeof world.isAlive === "function" && world.isAlive(entity)) {
+          world.removeEntity(entity);
+        }
+        this.pool.rollbackAcquire(entity, components);
+      }
+      throw err;
+    }
 
     // Force a state sync for all components added
     if (world.isAlive(entity)) {

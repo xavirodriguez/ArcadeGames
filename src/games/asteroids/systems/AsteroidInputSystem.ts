@@ -123,8 +123,10 @@ export class AsteroidInputSystem extends System<AsteroidsComponentRegistry, Aste
                   shakeDuration: 40
               });
 
-              // Cosmetic muzzle flash: never emit presentation entities during rollback replay.
-              if (!world.isReSimulating) {
+              // Cosmetic muzzle flash: never emit presentation entities during rollback replay,
+              // headless simulation, or networked multiplayer (keeps FNV-1a snapshot hashes deterministic).
+              const isHeadless = world.getResource<boolean>("IsHeadless") === true;
+              if (!world.isReSimulating && !isHeadless && networkRole !== "server" && networkRole !== "client") {
                   this.juice ??= new JuiceOrchestrator(world);
                   this.juice.triggerEvent("asteroids", "ship:fire", {
                       x: transform.x + forward.x * 13,

@@ -26,6 +26,7 @@ export interface ProjectilePoolConfigDefaults<TParams extends ProjectileParams =
   bulletType?: string;
   boundary?: BoundaryComponent;
   extraComponents?: (data: Record<string, unknown>, params: TParams, world: World, entity: Entity) => void;
+  resetExtraComponents?: (data: Record<string, unknown>) => void;
 }
 
 /**
@@ -78,7 +79,7 @@ export function createProjectilePoolConfig<TParams extends ProjectileParams = Pr
     },
 
     reset: (data: Record<string, any>) => {
-      unfreezePoolData(data, ["position", "velocity", "render", "ttl"]);
+      unfreezePoolData(data, ["position", "velocity", "render", "collider", "ttl", "bullet", "boundary"]);
       resetBasePooledComponents(data);
 
       data.position.rotation = 0;
@@ -98,10 +99,14 @@ export function createProjectilePoolConfig<TParams extends ProjectileParams = Pr
         data.collisionEvents.triggersEntered.length = 0;
         data.collisionEvents.triggersExited.length = 0;
       }
+
+      if (defaults.resetExtraComponents) {
+        defaults.resetExtraComponents(data);
+      }
     },
 
     initializer: (data: Record<string, any>, p: TParams, world: World, entity: Entity) => {
-      unfreezePoolData(data, ["position", "velocity", "render", "collider", "ttl"]);
+      unfreezePoolData(data, ["position", "velocity", "render", "collider", "ttl", "bullet", "boundary"]);
       initBasePooledComponents(data, p);
 
       data.render.visible = true;

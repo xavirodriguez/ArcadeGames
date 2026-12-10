@@ -23,6 +23,7 @@ export const sumiETheme: PlatformerThemeModule = {
     skipText: SUMI_E_SEMANTIC_TOKENS.text.primary,
     accentPrimary: SUMI_E_SEMANTIC_TOKENS.player.trail,
     accentDanger: SUMI_E_SEMANTIC_TOKENS.ui.seal,
+    dangerText: SUMI_E_SEMANTIC_TOKENS.text.primary,
     timingZoneFill: SUMI_E_SEMANTIC_TOKENS.landscape.safeGround,
     timingZoneBorder: SUMI_E_SEMANTIC_TOKENS.text.primary,
     modalScrim: hexToRgba(SUMI_E_SEMANTIC_TOKENS.text.primary, 0.72),

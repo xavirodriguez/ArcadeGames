@@ -35,6 +35,7 @@ export const HIGH_CONTRAST_ONBOARDING_HUD_TOKENS: PlatformerOnboardingHudTokens 
   skipText: SUMI_E_SEMANTIC_TOKENS.text.primary,
   accentPrimary: SUMI_E_SEMANTIC_TOKENS.text.primary,
   accentDanger: SUMI_E_SEMANTIC_TOKENS.text.primary,
+  dangerText: SUMI_E_SEMANTIC_TOKENS.text.primary,
   timingZoneFill: colors.white,
   timingZoneBorder: SUMI_E_SEMANTIC_TOKENS.text.primary,
   modalScrim: colors.overlay,

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
   AccessibilityInfo,
   BackHandler,
+  Image,
   StyleSheet,
   View,
   Text,
@@ -40,6 +41,7 @@ import type { PlatformerThemeId } from "../../games/platformer/mods/types";
 import {
   OnboardingProgressBadge,
   OnboardingSkipButton,
+  OnboardingMenuButton,
   OnboardingControlsReminder,
   OnboardingHintOverlay,
   OnboardingPauseModal,
@@ -60,6 +62,7 @@ function PlatformerContent() {
   const [themeId, setThemeId] = useState<PlatformerThemeId>("classic");
   const [activeModal, setActiveModal] = useState<OnboardingModalState>("none");
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [onboardingError, setOnboardingError] = useState<string | null>(null);
 
   const isTouchDevice = useTouchDevice();
   const [inputMethod, setInputMethod] = useState<OnboardingInputMethod>(
@@ -105,6 +108,18 @@ function PlatformerContent() {
     touchStateRef.current = new TouchInputState();
   }
 
+  // Gamepad refs for UI navigation (Start=pause, B/Circle=cancel, A/Cross=confirm, D-pad=navigate)
+  const gamepadIndexRef = useRef<number | null>(null);
+  const gamepadAnimationFrameRef = useRef<number | null>(null);
+  const gamepadMountedRef = useRef(true);
+  const prevGamepadButtonsRef = useRef<boolean[]>([]);
+
+  // Screen reader announcement queue - prevents duplicate/spammy announcements
+  const announceRef = useRef<{ lastSegment?: string; lastHintId?: string; lastModal?: OnboardingModalState }>({});
+
+  // Focus management - track the element that had focus before a modal opened
+  const preModalFocusRef = useRef<OnboardingModalState>("none");
+
   useEffect(() => {
     if (game && touchStateRef.current) {
       game.getWorld().setResource("TouchInputState", touchStateRef.current);
@@ -144,6 +159,12 @@ function PlatformerContent() {
     skipOnboarding();
   }, [setSimulationPaused, skipOnboarding]);
 
+  const handleRestart = useCallback(() => {
+    setActiveModal("none");
+    setSimulationPaused(false);
+    restartWithSeed();
+  }, [setSimulationPaused, restartWithSeed]);
+
   const handleBackOrPause = useCallback(() => {
     const action = resolveOnboardingBackAction(activeModal);
     if (action === "close_skip") {
@@ -158,6 +179,173 @@ function PlatformerContent() {
     setActiveModal("pause");
     setSimulationPaused(true);
   }, [activeModal, closeSkipModal, setSimulationPaused]);
+
+  // Screen reader announcements for significant onboarding events.
+  // Uses native AccessibilityInfo.announceForAccessibility so announcements are
+  // delivered independent of the Skia/Canvas rendering layer.
+  const announceSegmentTransition = useCallback(
+    (mechanic: string, segment: string, totalSegments: number) => {
+      const key = `${segment}:${mechanic}`;
+      if (announceRef.current.lastSegment === key) return;
+      announceRef.current.lastSegment = key;
+      const current = segment.split("_").pop() || segment;
+      const message = `${current} de ${totalSegments} · ${mechanic}`;
+      AccessibilityInfo.announceForAccessibility?.(message);
+    },
+    []
+  );
+
+  const announceHintShown = useCallback(
+    (hintId: string, type: string) => {
+      const key = `${hintId}:${type}`;
+      if (announceRef.current.lastHintId === key) return;
+      announceRef.current.lastHintId = key;
+      AccessibilityInfo.announceForAccessibility?.(
+        t.platformer?.onboarding_segment ? `Pista: ${type}` : `Hint: ${type}`
+      );
+    },
+    [t.platformer?.onboarding_segment]
+  );
+
+  const announceModalOpened = useCallback((modal: OnboardingModalState) => {
+    if (announceRef.current.lastModal === modal) return;
+    announceRef.current.lastModal = modal;
+    if (modal === "pause") {
+      AccessibilityInfo.announceForAccessibility?.(t.platformer?.pause_title || "Pausa");
+    } else if (modal === "skip") {
+      AccessibilityInfo.announceForAccessibility?.(t.platformer?.skip_confirm_title || "¿Seguro?");
+    }
+  }, [t.platformer?.pause_title, t.platformer?.skip_confirm_title]);
+
+  const announceModalClosed = useCallback(() => {
+    announceRef.current.lastModal = undefined;
+  }, []);
+
+  const announceTutorialCompleted = useCallback(() => {
+    AccessibilityInfo.announceForAccessibility?.(
+      t.platformer?.level_completed || "Tutorial completado"
+    );
+  }, [t.platformer?.level_completed]);
+
+  // Gamepad controls for onboarding UI navigation (web Gamepad API).
+  // Button mapping: Start(9)=pause, B/Circle(1)=cancel, A/Cross(0)=confirm,
+  // D-pad(12-15)=navigate between modal buttons.
+  useEffect(() => {
+    if (Platform.OS !== "web" || !game || !isReady || !isOnboardingActive) return;
+
+    gamepadMountedRef.current = true;
+
+    const sendNeutral = () => {}; // UI-only gamepad, no gameplay input to neutralize
+
+    const pollGamepadUI = () => {
+      if (!gamepadMountedRef.current) return;
+
+      const gamepads = navigator.getGamepads?.();
+      const index = gamepadIndexRef.current;
+      if (index === null || !gamepads || !gamepads[index]) {
+        gamepadAnimationFrameRef.current = requestAnimationFrame(pollGamepadUI);
+        return;
+      }
+
+      const gp = gamepads[index];
+      if (!gp) {
+        gamepadAnimationFrameRef.current = requestAnimationFrame(pollGamepadUI);
+        return;
+      }
+
+      // Debounce: only act on button transitions (pressed == true and was previously false)
+      const prev = prevGamepadButtonsRef.current;
+      const curr = gp.buttons.map((b) => b.pressed);
+
+      const startPressed = curr[9] && !prev[9]; // Start / Menu → pause toggle
+      const bPressed = curr[1] && !prev[1]; // B / Circle → cancel / close
+      const aPressed = curr[0] && !prev[0]; // A / Cross → confirm
+      const dpadLeft = curr[14] && !prev[14]; // D-pad left
+      const dpadRight = curr[15] && !prev[15]; // D-pad right
+
+      prevGamepadButtonsRef.current = curr;
+
+      if (startPressed) {
+        hapticSelection();
+        handleBackOrPause();
+      } else if (activeModal !== "none") {
+        if (bPressed) {
+          hapticSelection();
+          if (activeModal === "skip") {
+            closeSkipModal();
+          } else {
+            setActiveModal("none");
+            setSimulationPaused(false);
+          }
+        } else if (aPressed) {
+          hapticSelection();
+          // A/Cross confirms the currently focused button (handled by native focus)
+        } else if (dpadLeft || dpadRight) {
+          hapticSelection();
+          // D-pad navigation between modal buttons is handled by native focus traversal;
+          // we announce the move so screen readers track it.
+          AccessibilityInfo.announceForAccessibility?.(t.platformer?.onboarding_screenreader_next_option || "Siguiente opción");
+        }
+      }
+
+      gamepadAnimationFrameRef.current = requestAnimationFrame(pollGamepadUI);
+    };
+
+    const handleGamepadConnected = (e: GamepadEvent) => {
+      if (gamepadIndexRef.current === null) {
+        gamepadIndexRef.current = e.gamepad.index;
+        if (!gamepadAnimationFrameRef.current) {
+          prevGamepadButtonsRef.current = [];
+          gamepadAnimationFrameRef.current = requestAnimationFrame(pollGamepadUI);
+        }
+      }
+    };
+
+    const handleGamepadDisconnected = (e: GamepadEvent) => {
+      if (gamepadIndexRef.current === e.gamepad.index) {
+        gamepadIndexRef.current = null;
+        if (gamepadAnimationFrameRef.current) {
+          cancelAnimationFrame(gamepadAnimationFrameRef.current);
+          gamepadAnimationFrameRef.current = null;
+        }
+      }
+    };
+
+    window.addEventListener("gamepadconnected", handleGamepadConnected);
+    window.addEventListener("gamepaddisconnected", handleGamepadDisconnected);
+
+    // Check for already-connected gamepads
+    const gamepads = navigator.getGamepads?.();
+    if (gamepads) {
+      for (let i = 0; i < gamepads.length; i++) {
+        if (gamepads[i]) {
+          gamepadIndexRef.current = i;
+          prevGamepadButtonsRef.current = [];
+          gamepadAnimationFrameRef.current = requestAnimationFrame(pollGamepadUI);
+          break;
+        }
+      }
+    }
+
+    return () => {
+      gamepadMountedRef.current = false;
+      window.removeEventListener("gamepadconnected", handleGamepadConnected);
+      window.removeEventListener("gamepaddisconnected", handleGamepadDisconnected);
+      if (gamepadAnimationFrameRef.current) {
+        cancelAnimationFrame(gamepadAnimationFrameRef.current);
+        gamepadAnimationFrameRef.current = null;
+      }
+    };
+  }, [
+    Platform.OS,
+    game,
+    isReady,
+    isOnboardingActive,
+    handleBackOrPause,
+    activeModal,
+    closeSkipModal,
+    setSimulationPaused,
+  ]);
 
   // Android hardware back handler for Zona 4 modals
   useEffect(() => {
@@ -227,6 +415,44 @@ function PlatformerContent() {
       window.removeEventListener("blur", handleBlur);
     };
   }, [game, isReady, isOnboardingActive, activeModal, handleBackOrPause, togglePause]);
+
+  // Event bus listeners for screen reader announcements (segment transitions,
+  // hint appearances, tutorial completion). These run on both web and native.
+  useEffect(() => {
+    if (!game) return;
+    const bus = game.getEventBus();
+    if (!bus) return;
+
+    const onMechanicLearned = (e: unknown) => {
+      const payload = e as { mechanic?: string; segment?: string } | undefined;
+      if (!payload?.mechanic || !payload?.segment) return;
+      announceSegmentTransition(
+        payload.mechanic,
+        payload.segment,
+        gameState.onboarding?.totalSegments ?? 10
+      );
+    };
+
+    const onHintShown = (e: unknown) => {
+      const payload = e as { id?: string; type?: string } | undefined;
+      if (!payload?.id || !payload?.type) return;
+      announceHintShown(payload.id, payload.type);
+    };
+
+    const onCompleted = () => {
+      announceTutorialCompleted();
+    };
+
+    bus.on("onboarding:mechanic_learned", onMechanicLearned);
+    bus.on("onboarding:hint_shown", onHintShown);
+    bus.on("onboarding:completed", onCompleted);
+
+    return () => {
+      bus.off("onboarding:mechanic_learned", onMechanicLearned);
+      bus.off("onboarding:hint_shown", onHintShown);
+      bus.off("onboarding:completed", onCompleted);
+    };
+  }, [game, gameState, announceSegmentTransition, announceHintShown, announceTutorialCompleted]);
 
   // Touch handlers
   const handleTouchLeft = (pressed: boolean) => {
@@ -340,9 +566,14 @@ function PlatformerContent() {
 
   if (!game || !isReady) {
     return (
-      <View style={sharedScreenStyles.container}>
-        <RadialBackground />
-        <ActivityIndicator size="large" color={colors.cyan} />
+      <View style={[
+        sharedScreenStyles.container,
+        { backgroundColor: "#E7DFCB" }
+      ]}>
+        <View style={styles.loadingInkWash} />
+        <View style={styles.loadingIndicatorWrapper}>
+          <ActivityIndicator size="large" color="#151515" />
+        </View>
         <Text style={styles.loadingText}>
           {t.platformer?.syncing_level || "Cargando Nivel de Plataformas..."}
         </Text>
@@ -377,16 +608,31 @@ function PlatformerContent() {
           )
         }
         topRightSlot={
-          isOnboardingActive && gameState.onboarding?.skipAllowed ? (
-            <OnboardingSkipButton
-              label={t.platformer.skip_tutorial}
-              accessibilityLabel={t.platformer.skip_tutorial_label}
-              tokens={hudTokens}
-              onPress={() => {
-                hapticSelection();
-                openSkipModal();
-              }}
-            />
+          isOnboardingActive ? (
+            <View style={styles.topRightSlotGroup}>
+              <OnboardingMenuButton
+                label="☰"
+                accessibilityLabel={t.platformer.game_menu_label}
+                accessibilityHint={t.platformer.game_menu_hint}
+                tokens={hudTokens}
+                onPress={() => {
+                  hapticSelection();
+                  setActiveModal("pause");
+                  setSimulationPaused(true);
+                }}
+              />
+              {gameState.onboarding?.skipAllowed ? (
+                <OnboardingSkipButton
+                  label={t.platformer.skip_tutorial}
+                  accessibilityLabel={t.platformer.skip_tutorial_label}
+                  tokens={hudTokens}
+                  onPress={() => {
+                    hapticSelection();
+                    openSkipModal();
+                  }}
+                />
+              ) : null}
+            </View>
           ) : null
         }
         centerHudSlot={
@@ -530,7 +776,41 @@ function PlatformerContent() {
         }
         debugSlot={<DebugOverlay game={game} />}
         overlaySlot={
-          gameState.isGameOver ? (
+          onboardingError ? (
+            <View style={styles.errorOverlay}>
+              <View style={styles.errorCard}>
+                <Text style={styles.errorTitle}>
+                  {t.platformer?.syncing_level || "Error"}
+                </Text>
+                <Text style={styles.errorBody}>{onboardingError}</Text>
+                <View style={styles.errorActions}>
+                  <TouchableOpacity
+                    style={styles.errorButton}
+                    onPress={() => {
+                      hapticSelection();
+                      setOnboardingError(null);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={t.common.retry || "Reintentar"}
+                  >
+                    <Text style={styles.errorButtonText}>{t.common.retry || "Reintentar"}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.errorButton}
+                    onPress={() => {
+                      hapticSelection();
+                      setOnboardingError(null);
+                      router.replace("/");
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={t.common.menu || "Menú"}
+                  >
+                    <Text style={styles.errorButtonText}>{t.common.menu || "Volver al menú"}</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          ) : gameState.isGameOver ? (
             <View style={styles.gameOverOverlay}>
               <Text style={styles.gameOverTitle}>
                 {gameState.isVictory
@@ -590,6 +870,7 @@ function PlatformerContent() {
             <OnboardingPauseModal
               title={t.platformer.pause_title}
               resumeLabel={t.platformer.pause_resume}
+              restartLabel={t.platformer.pause_restart}
               exitLabel={t.platformer.pause_exit_menu}
               tokens={hudTokens}
               onResume={() => {
@@ -597,6 +878,7 @@ function PlatformerContent() {
                 setActiveModal("none");
                 setSimulationPaused(false);
               }}
+              onRestart={handleRestart}
               onExitMenu={() => {
                 hapticSelection();
                 setActiveModal("none");
@@ -657,10 +939,12 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   loadingText: {
-    color: colors.white,
+    color: "#151515",
     marginTop: spacing.xl,
     fontFamily: typography.game,
     fontSize: typography.sizes.lg,
+    fontWeight: typography.weights.bold,
+    textAlign: "center",
   },
   hudContainer: {
     position: "absolute",
@@ -746,5 +1030,89 @@ const styles = StyleSheet.create({
     fontWeight: typography.weights.bold,
     fontFamily: typography.game,
     userSelect: "none",
+  },
+
+  // Loading state — parchment backdrop with ink-wash indicator (UX spec §States/Loading)
+  loadingContainer: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: "#E7DFCB",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  loadingInkWash: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    opacity: 0.15,
+  },
+  loadingIndicatorWrapper: {
+    marginBottom: spacing.md,
+  },
+
+  // Error state modal (UX spec §States/Error)
+  errorOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: "rgba(21, 21, 21, 0.72)",
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 40,
+    padding: spacing.xl,
+  },
+  errorCard: {
+    backgroundColor: "#F1EBDD",
+    borderWidth: 2,
+    borderColor: "#151515",
+    borderRadius: 10,
+    padding: spacing.xl,
+    alignItems: "center",
+    maxWidth: 380,
+  },
+  errorTitle: {
+    color: "#151515",
+    fontFamily: typography.game,
+    fontSize: typography.sizes.lg,
+    fontWeight: typography.weights.bold,
+    marginBottom: spacing.sm,
+    textAlign: "center",
+  },
+  errorBody: {
+    color: "#5F6466",
+    fontFamily: typography.game,
+    fontSize: typography.sizes.sm,
+    marginBottom: spacing.lg,
+    textAlign: "center",
+    lineHeight: typography.sizes.lg,
+  },
+  errorActions: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: spacing.md,
+  },
+  errorButton: {
+    minWidth: 120,
+    minHeight: 44,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1.5,
+    borderRadius: 6,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    backgroundColor: "#E7DFCB",
+    borderColor: "#151515",
+  },
+  errorButtonText: {
+    color: "#151515",
+    fontFamily: typography.game,
+    fontSize: 12,
+    fontWeight: typography.weights.bold,
+  },
+
+  // Top-right slot group: menu button + skip button side by side during onboarding
+  topRightSlotGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs
   }
 });

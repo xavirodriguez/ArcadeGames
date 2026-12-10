@@ -20,6 +20,7 @@ export const classicTheme: PlatformerThemeModule = {
     skipText: colors.gold,
     accentPrimary: colors.cyan,
     accentDanger: colors.danger,
+    dangerText: colors.white,
     timingZoneFill: hexToRgba(colors.green, 0.35),
     timingZoneBorder: colors.green,
     modalScrim: colors.overlay,

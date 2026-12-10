@@ -95,6 +95,43 @@ export function OnboardingSkipButton({
   );
 }
 
+export interface OnboardingMenuButtonProps {
+  label: string;
+  accessibilityLabel: string;
+  accessibilityHint: string;
+  tokens: PlatformerOnboardingHudTokens;
+  onPress: () => void;
+}
+
+export function OnboardingMenuButton({
+  label,
+  accessibilityLabel,
+  accessibilityHint,
+  tokens,
+  onPress
+}: OnboardingMenuButtonProps) {
+  return (
+    <TouchableOpacity
+      style={[
+        styles.menuButton,
+        {
+          backgroundColor: tokens.skipBackground,
+          borderColor: tokens.skipBorder
+        }
+      ]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
+      hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+    >
+      <Text style={[styles.menuButtonText, { color: tokens.skipText }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
 export interface OnboardingControlsReminderProps {
   allowedInputs?: readonly string[];
   inputMethod: OnboardingInputMethod;
@@ -240,18 +277,22 @@ export function OnboardingHintOverlay({
 export interface OnboardingPauseModalProps {
   title: string;
   resumeLabel: string;
+  restartLabel: string;
   exitLabel: string;
   tokens: PlatformerOnboardingHudTokens;
   onResume: () => void;
+  onRestart: () => void;
   onExitMenu: () => void;
 }
 
 export function OnboardingPauseModal({
   title,
   resumeLabel,
+  restartLabel,
   exitLabel,
   tokens,
   onResume,
+  onRestart,
   onExitMenu
 }: OnboardingPauseModalProps) {
   return (
@@ -290,11 +331,25 @@ export function OnboardingPauseModal({
                 borderColor: tokens.modalBorder
               }
             ]}
+            onPress={onRestart}
+            accessibilityRole="button"
+            accessibilityLabel={restartLabel}
+          >
+            <Text style={[styles.modalButtonText, { color: tokens.panelText }]}>{restartLabel}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.modalButton,
+              {
+                backgroundColor: tokens.panelBackground,
+                borderColor: tokens.accentDanger
+              }
+            ]}
             onPress={onExitMenu}
             accessibilityRole="button"
             accessibilityLabel={exitLabel}
           >
-            <Text style={[styles.modalButtonText, { color: tokens.panelText }]}>{exitLabel}</Text>
+            <Text style={[styles.modalButtonText, { color: tokens.dangerText }]}>{exitLabel}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -368,7 +423,7 @@ export function OnboardingSkipModal({
             accessibilityRole="button"
             accessibilityLabel={confirmAccessibilityLabel}
           >
-            <Text style={[styles.modalButtonText, { color: tokens.accentDanger }]}>
+            <Text style={[styles.modalButtonText, { color: tokens.dangerText }]}>
               {confirmLabel}
             </Text>
           </TouchableOpacity>
@@ -414,6 +469,21 @@ const styles = StyleSheet.create({
   skipButtonText: {
     fontFamily: typography.game,
     fontSize: 11,
+    fontWeight: typography.weights.bold
+  },
+  menuButton: {
+    minWidth: 44,
+    minHeight: 44,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1.5,
+    borderRadius: 6,
+    paddingHorizontal: spacing.md,
+    marginRight: spacing.xs
+  },
+  menuButtonText: {
+    fontFamily: typography.game,
+    fontSize: 10,
     fontWeight: typography.weights.bold
   },
   controlsPanel: {

@@ -1,6 +1,7 @@
 export {
   OnboardingProgressBadge,
   OnboardingSkipButton,
+  OnboardingMenuButton,
   OnboardingControlsReminder,
   OnboardingHintOverlay,
   OnboardingPauseModal,
@@ -9,6 +10,7 @@ export {
 export type {
   OnboardingProgressBadgeProps,
   OnboardingSkipButtonProps,
+  OnboardingMenuButtonProps,
   OnboardingControlsReminderProps,
   OnboardingHintOverlayProps,
   OnboardingPauseModalProps,

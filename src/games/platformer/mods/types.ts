@@ -19,6 +19,7 @@ export interface PlatformerOnboardingHudTokens {
   readonly skipText: string;
   readonly accentPrimary: string;
   readonly accentDanger: string;
+  readonly dangerText: string;
   readonly timingZoneFill: string;
   readonly timingZoneBorder: string;
   readonly modalScrim: string;

@@ -1,0 +1,208 @@
+import type {
+  PlatformerOnboardingHudTokens,
+  PlatformerThemeModule
+} from "../../games/platformer/mods/types";
+import type { OnboardingHintKind } from "../../games/platformer/systems/OnboardingSegmentSystem";
+
+export type OnboardingInputMethod = "touch" | "keyboard" | "gamepad";
+export type OnboardingModalState = "none" | "pause" | "skip";
+
+export interface OnboardingControlLabels {
+  readonly move: string;
+  readonly jump: string;
+  readonly dash: string;
+  readonly slide: string;
+}
+
+export interface OnboardingControlItem {
+  readonly id: string;
+  readonly glyph: string;
+  readonly label: string;
+  readonly isPulsing: boolean;
+}
+
+export const HIGH_CONTRAST_ONBOARDING_HUD_TOKENS: PlatformerOnboardingHudTokens = {
+  panelBackground: "#FFFFFF",
+  panelBorder: "#000000",
+  panelText: "#000000",
+  panelMutedText: "#1A1A1A",
+  progressTrack: "#E5E5E5",
+  progressFill: "#000000",
+  skipBackground: "#FFFFFF",
+  skipBorder: "#000000",
+  skipText: "#000000",
+  accentPrimary: "#000000",
+  accentDanger: "#000000",
+  timingZoneFill: "#FFFFFF",
+  timingZoneBorder: "#000000",
+  modalScrim: "rgba(0, 0, 0, 0.85)",
+  modalSurface: "#FFFFFF",
+  modalBorder: "#000000",
+  modalFrameAccent: "#000000",
+  touchSurface: "#FFFFFF",
+  touchBorder: "#000000",
+  touchText: "#000000"
+};
+
+/**
+ * Resolves the HUD palette strictly from the active theme mod (never hardcoding a game aesthetic),
+ * or returns the >= 7:1 High-Contrast override when requested.
+ */
+export function resolveOnboardingHudTokens(
+  theme: PlatformerThemeModule,
+  highContrast = false
+): PlatformerOnboardingHudTokens {
+  return highContrast ? HIGH_CONTRAST_ONBOARDING_HUD_TOKENS : theme.hud;
+}
+
+/**
+ * Enforces Zona 4 modal priority:
+ * - If Skip modal is open, back/Esc cancels Skip modal (returns to gameplay) rather than opening Pause.
+ * - If Pause modal is open, back/Esc closes Pause and resumes gameplay.
+ * - During gameplay, back/Esc opens Pause.
+ */
+export function resolveOnboardingBackAction(
+  currentModal: OnboardingModalState
+): "close_skip" | "close_pause" | "open_pause" {
+  if (currentModal === "skip") return "close_skip";
+  if (currentModal === "pause") return "close_pause";
+  return "open_pause";
+}
+
+/**
+ * Maps a segment ID to the input action that should pulse when `key_pulse` hint is active.
+ */
+export function resolveKeyPulseTargetAction(segmentId?: string | null): string | null {
+  switch (segmentId) {
+    case "first_steps":
+      return "move";
+    case "the_gap":
+    case "coyote_practice":
+    case "the_wall":
+    case "stomp_practice":
+      return "jump";
+    case "the_dash":
+    case "enemies":
+      return "dash";
+    default:
+      return null;
+  }
+}
+
+/**
+ * Formats only the inputs currently unlocked by `SEGMENT_INPUT_GATES[currentSegment]`
+ * for the active deliberate input method, flagging the target item when `key_pulse` is active.
+ */
+export function formatOnboardingControlsItems(
+  allowedInputs: readonly string[] | undefined,
+  inputMethod: OnboardingInputMethod,
+  labels: OnboardingControlLabels,
+  activeHint?: { readonly type: OnboardingHintKind; readonly segmentId: string } | null
+): OnboardingControlItem[] {
+  const effectiveInputs =
+    allowedInputs && allowedInputs.length > 0
+      ? allowedInputs
+      : ["moveLeft", "moveRight", "jump"];
+
+  const pulseAction =
+    activeHint?.type === "key_pulse" ? resolveKeyPulseTargetAction(activeHint.segmentId) : null;
+
+  const items: OnboardingControlItem[] = [];
+  const hasMove = effectiveInputs.includes("moveLeft") || effectiveInputs.includes("moveRight");
+
+  if (hasMove) {
+    const glyph =
+      inputMethod === "gamepad"
+        ? "D-Pad / L"
+        : inputMethod === "touch"
+          ? "◀ ▶"
+          : "← →";
+    items.push({
+      id: "move",
+      glyph,
+      label: labels.move,
+      isPulsing: pulseAction === "move"
+    });
+  }
+
+  if (effectiveInputs.includes("jump")) {
+    const glyph =
+      inputMethod === "gamepad"
+        ? "A"
+        : inputMethod === "touch"
+          ? "JUMP"
+          : "↑ / Space";
+    items.push({
+      id: "jump",
+      glyph,
+      label: labels.jump,
+      isPulsing: pulseAction === "jump"
+    });
+  }
+
+  if (effectiveInputs.includes("dash")) {
+    const glyph =
+      inputMethod === "gamepad"
+        ? "X"
+        : inputMethod === "touch"
+          ? "DASH"
+          : "Shift / K";
+    items.push({
+      id: "dash",
+      glyph,
+      label: labels.dash,
+      isPulsing: pulseAction === "dash"
+    });
+  }
+
+  if (effectiveInputs.includes("slide")) {
+    const glyph =
+      inputMethod === "gamepad"
+        ? "B"
+        : inputMethod === "touch"
+          ? "SLIDE"
+          : "↓ / S";
+    items.push({
+      id: "slide",
+      glyph,
+      label: labels.slide,
+      isPulsing: pulseAction === "slide"
+    });
+  }
+
+  return items;
+}
+
+/**
+ * Determines whether a touch action button should be visible during onboarding.
+ * Outside onboarding, all buttons are shown.
+ */
+export function isTouchControlAllowed(
+  allowedInputs: readonly string[] | undefined,
+  buttonName: "jump" | "dash" | "slide",
+  isOnboardingActive: boolean
+): boolean {
+  if (!isOnboardingActive) return true;
+  if (!allowedInputs || allowedInputs.length === 0) {
+    return buttonName === "jump";
+  }
+  return allowedInputs.includes(buttonName);
+}
+
+/**
+ * Formats the Zona 1 progress label with graceful null/missing mechanic fallback.
+ */
+export function formatOnboardingProgressLabel(
+  template: string,
+  segmentIndex: number | undefined,
+  totalSegments: number | undefined,
+  mechanicLabel: string | undefined
+): string {
+  const safeCurrent = Math.max(1, (segmentIndex ?? 0) + 1);
+  const safeTotal = Math.max(1, totalSegments ?? 10);
+  const base = template
+    .replace("{current}", String(safeCurrent))
+    .replace("{total}", String(safeTotal));
+  const cleanMechanic = mechanicLabel?.trim();
+  return cleanMechanic ? `${base} · ${cleanMechanic}` : base;
+}

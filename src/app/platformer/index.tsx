@@ -1,5 +1,14 @@
-import { useState, useEffect, useRef } from "react";
-import { StyleSheet, View, Text, TouchableOpacity, Platform, ActivityIndicator } from "react-native";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import {
+  AccessibilityInfo,
+  BackHandler,
+  StyleSheet,
+  View,
+  Text,
+  TouchableOpacity,
+  Platform,
+  ActivityIndicator
+} from "react-native";
 import { TouchDragZone, TouchActionButton } from "@/components/controls";
 import { TouchInputState } from "@tiny-aster/core";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -26,6 +35,21 @@ import {
   GameLayoutShell,
 } from "../../components/ui";
 import { neonTextGlow } from "../../theme/effects";
+import { resolvePlatformerTheme } from "../../games/platformer/mods/registry";
+import type { PlatformerThemeId } from "../../games/platformer/mods/types";
+import {
+  OnboardingProgressBadge,
+  OnboardingSkipButton,
+  OnboardingControlsReminder,
+  OnboardingHintOverlay,
+  OnboardingPauseModal,
+  OnboardingSkipModal,
+  resolveOnboardingHudTokens,
+  resolveOnboardingBackAction,
+  isTouchControlAllowed,
+  type OnboardingInputMethod,
+  type OnboardingModalState
+} from "../../components/platformer";
 
 function PlatformerContent() {
   const { t } = useTranslation();
@@ -33,7 +57,30 @@ function PlatformerContent() {
   const [playerName, setPlayerName] = useState("");
   const [initialSeed, setInitialSeed] = useState<number | undefined>();
   const [levelSet, setLevelSet] = useState<PlatformerLevelSet>("campaign");
-  const [confirmingSkip, setConfirmingSkip] = useState(false);
+  const [themeId, setThemeId] = useState<PlatformerThemeId>("classic");
+  const [activeModal, setActiveModal] = useState<OnboardingModalState>("none");
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  const isTouchDevice = useTouchDevice();
+  const [inputMethod, setInputMethod] = useState<OnboardingInputMethod>(
+    isTouchDevice ? "touch" : "keyboard"
+  );
+
+  useEffect(() => {
+    setInputMethod(isTouchDevice ? "touch" : "keyboard");
+  }, [isTouchDevice]);
+
+  useEffect(() => {
+    let mounted = true;
+    AccessibilityInfo.isReduceMotionEnabled?.()
+      .then((enabled) => {
+        if (mounted) setReducedMotion(Boolean(enabled));
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     PlayerProfileService.getProfile().then((p) => {
@@ -45,10 +92,13 @@ function PlatformerContent() {
     setPlayerName(name);
     PlayerProfileService.updateDisplayName(name);
   };
-  const isTouchDevice = useTouchDevice();
 
-  const { game, gameState, isReady, togglePause, highScore, restartWithSeed, skipOnboarding } =
+  const { game, gameState, isPaused, isReady, togglePause, highScore, restartWithSeed, skipOnboarding } =
     usePlatformerGame(started, initialSeed, levelSet);
+
+  const activeTheme = useMemo(() => resolvePlatformerTheme(themeId), [themeId]);
+  const hudTokens = useMemo(() => resolveOnboardingHudTokens(activeTheme, false), [activeTheme]);
+  const isOnboardingActive = gameState.onboarding?.active === true;
 
   const touchStateRef = useRef<TouchInputState | null>(null);
   if (!touchStateRef.current) {
@@ -61,6 +111,64 @@ function PlatformerContent() {
     }
   }, [game]);
 
+  const setSimulationPaused = useCallback(
+    (shouldPause: boolean) => {
+      if (!game) return;
+      if (isPaused !== shouldPause) {
+        togglePause();
+      }
+    },
+    [game, isPaused, togglePause]
+  );
+
+  const openSkipModal = useCallback(() => {
+    setActiveModal("skip");
+    game?.getEventBus()?.emit("onboarding:skip_requested", {
+      segment: gameState.onboarding?.segmentId ?? "first_steps",
+      isReplay: levelSet === "onboarding"
+    });
+    setSimulationPaused(true);
+  }, [game, gameState.onboarding?.segmentId, levelSet, setSimulationPaused]);
+
+  const closeSkipModal = useCallback(() => {
+    setActiveModal("none");
+    game?.getEventBus()?.emit("onboarding:skip_cancelled", {
+      segment: gameState.onboarding?.segmentId ?? "first_steps"
+    });
+    setSimulationPaused(false);
+  }, [game, gameState.onboarding?.segmentId, setSimulationPaused]);
+
+  const confirmSkipModal = useCallback(() => {
+    setActiveModal("none");
+    setSimulationPaused(false);
+    skipOnboarding();
+  }, [setSimulationPaused, skipOnboarding]);
+
+  const handleBackOrPause = useCallback(() => {
+    const action = resolveOnboardingBackAction(activeModal);
+    if (action === "close_skip") {
+      closeSkipModal();
+      return;
+    }
+    if (action === "close_pause") {
+      setActiveModal("none");
+      setSimulationPaused(false);
+      return;
+    }
+    setActiveModal("pause");
+    setSimulationPaused(true);
+  }, [activeModal, closeSkipModal, setSimulationPaused]);
+
+  // Android hardware back handler for Zona 4 modals
+  useEffect(() => {
+    if (!started || !isReady || !isOnboardingActive || Platform.OS === "web") return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      handleBackOrPause();
+      return true;
+    });
+    return () => sub.remove();
+  }, [started, isReady, isOnboardingActive, handleBackOrPause]);
+
   // Keyboard controls for Web platforms
   useEffect(() => {
     if (Platform.OS !== "web" || !game || !isReady) return;
@@ -68,16 +176,22 @@ function PlatformerContent() {
     const activeKeys = new Set<string>();
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.code === "KeyP") {
-        togglePause();
+      setInputMethod("keyboard");
+      if (e.code === "Escape" || e.code === "KeyP") {
+        if (isOnboardingActive) {
+          handleBackOrPause();
+        } else {
+          togglePause();
+        }
         return;
       }
+      if (activeModal !== "none") return;
       activeKeys.add(e.code);
       updateInput();
     };
 
     const handleKeyUp = (e: KeyboardEvent) => {
-      if (e.code === "KeyP") return;
+      if (e.code === "Escape" || e.code === "KeyP") return;
       activeKeys.delete(e.code);
       updateInput();
     };
@@ -112,7 +226,7 @@ function PlatformerContent() {
       window.removeEventListener("keyup", handleKeyUp);
       window.removeEventListener("blur", handleBlur);
     };
-  }, [game, isReady, togglePause]);
+  }, [game, isReady, isOnboardingActive, activeModal, handleBackOrPause, togglePause]);
 
   // Touch handlers
   const handleTouchLeft = (pressed: boolean) => {
@@ -181,6 +295,32 @@ function PlatformerContent() {
           ))}
         </View>
 
+        <View style={styles.levelSetSelector} accessibilityRole="radiogroup">
+          {(
+            [
+              { id: "classic", title: "Platformer Classic" },
+              { id: "sumi-e", title: "Sumi-e Parchment" }
+            ] as const
+          ).map((themeOption) => (
+            <TouchableOpacity
+              key={themeOption.id}
+              style={[
+                styles.levelSetButton,
+                themeId === themeOption.id && styles.levelSetButtonActive
+              ]}
+              onPress={() => {
+                hapticSelection();
+                setThemeId(themeOption.id);
+              }}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: themeId === themeOption.id }}
+            >
+              <Text style={styles.levelSetDescription}>{t.platformer.theme_selector_label}</Text>
+              <Text style={styles.levelSetButtonText}>{themeOption.title}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
         <HighScoreText label={t.common.record} score={highScore} />
 
         <NeonButton
@@ -210,110 +350,55 @@ function PlatformerContent() {
     );
   }
 
+  const onboardingControlsLabels = {
+    move: t.platformer.controls_move,
+    jump: t.platformer.controls_jump,
+    dash: t.platformer.controls_dash,
+    slide: t.platformer.controls_slide
+  };
+
   return (
     <SafeAreaProvider>
       <GameLayoutShell
         style={sharedScreenStyles.container}
         backgroundSlot={<RadialBackground />}
-        topLeftSlot={<BackButton label={t.common.menu} />}
+        topLeftSlot={
+          isOnboardingActive && gameState.onboarding ? (
+            <OnboardingProgressBadge
+              template={t.platformer.onboarding_segment}
+              segmentIndex={gameState.onboarding.segmentIndex}
+              totalSegments={gameState.onboarding.totalSegments}
+              mechanicLabel={gameState.onboarding.mechanicLabel}
+              progress={gameState.onboarding.progress}
+              tokens={hudTokens}
+            />
+          ) : (
+            <BackButton label={t.common.menu} />
+          )
+        }
+        topRightSlot={
+          isOnboardingActive && gameState.onboarding?.skipAllowed ? (
+            <OnboardingSkipButton
+              label={t.platformer.skip_tutorial}
+              accessibilityLabel={t.platformer.skip_tutorial_label}
+              tokens={hudTokens}
+              onPress={() => {
+                hapticSelection();
+                openSkipModal();
+              }}
+            />
+          ) : null
+        }
         centerHudSlot={
-          gameState.onboarding?.active ? (
-            <View style={styles.onboardingHudWrapper} pointerEvents="box-none">
-              <View style={styles.hudContainer}>
-                <View style={styles.onboardingProgressSection}>
-                  <Text style={styles.hudLabel}>
-                    {t.platformer.onboarding_segment
-                      .replace("{current}", String(gameState.onboarding.segmentIndex + 1))
-                      .replace("{total}", String(gameState.onboarding.totalSegments))}
-                  </Text>
-                  <Text style={styles.hudValue}>{gameState.onboarding.mechanicLabel}</Text>
-                  <View style={styles.onboardingProgressTrack}>
-                    <View
-                      style={[
-                        styles.onboardingProgressFill,
-                        {
-                          width: `${Math.round(
-                            ((gameState.onboarding.segmentIndex + gameState.onboarding.progress) /
-                              Math.max(1, gameState.onboarding.totalSegments)) *
-                              100
-                          )}%`
-                        }
-                      ]}
-                    />
-                  </View>
-                </View>
-
-                {gameState.onboarding.skipAllowed ? (
-                  confirmingSkip ? (
-                    <View style={styles.skipConfirmBox}>
-                      <Text style={styles.skipConfirmText}>{t.platformer.skip_confirm_prompt}</Text>
-                      <View style={styles.skipConfirmActions}>
-                        <TouchableOpacity
-                          style={styles.skipConfirmBtn}
-                          onPress={() => {
-                            hapticSelection();
-                            setConfirmingSkip(false);
-                            skipOnboarding();
-                          }}
-                          accessibilityRole="button"
-                          accessibilityLabel={t.platformer.skip_confirm_yes_label}
-                        >
-                          <Text style={styles.skipConfirmBtnText}>{t.platformer.skip_confirm_yes}</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          style={styles.skipCancelBtn}
-                          onPress={() => {
-                            hapticSelection();
-                            setConfirmingSkip(false);
-                          }}
-                          accessibilityRole="button"
-                          accessibilityLabel={t.platformer.skip_confirm_no_label}
-                        >
-                          <Text style={styles.skipCancelBtnText}>{t.platformer.skip_confirm_no}</Text>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  ) : (
-                    <TouchableOpacity
-                      style={styles.skipButton}
-                      onPress={() => {
-                        hapticSelection();
-                        setConfirmingSkip(true);
-                      }}
-                      accessibilityRole="button"
-                      accessibilityLabel={t.platformer.skip_tutorial_label}
-                    >
-                      <Text style={styles.skipButtonText}>{t.platformer.skip_tutorial}</Text>
-                    </TouchableOpacity>
-                  )
-                ) : null}
-              </View>
-
-              {gameState.onboarding.activeHint ? (
-                <View style={styles.hintBanner} pointerEvents="none">
-                  <Text style={styles.hintBadge}>{gameState.onboarding.activeHint.type.toUpperCase()}</Text>
-                  <Text style={styles.hintText}>
-                    {isTouchDevice
-                      ? gameState.onboarding.activeHint.touchText
-                      : gameState.onboarding.activeHint.keyboardText}
-                  </Text>
-                </View>
-              ) : null}
-
-              <View style={styles.controlsReminder} pointerEvents="none">
-                <Text style={styles.controlsReminderText}>
-                  {gameState.onboarding.allowedInputs
-                    .map((inputKey) => {
-                      if (inputKey === "moveLeft") return isTouchDevice ? "◀ Mover" : "←/A Mover";
-                      if (inputKey === "moveRight") return isTouchDevice ? "▶" : "→/D";
-                      if (inputKey === "jump") return isTouchDevice ? "JUMP Saltar" : "Espacio/W Saltar";
-                      if (inputKey === "dash") return isTouchDevice ? "DASH Impulso" : "Shift/K Dash";
-                      return inputKey;
-                    })
-                    .join("  |  ")}
-                </Text>
-              </View>
-            </View>
+          isOnboardingActive ? (
+            gameState.onboarding?.activeHint && activeModal === "none" ? (
+              <OnboardingHintOverlay
+                hint={gameState.onboarding.activeHint}
+                inputMethod={inputMethod}
+                tokens={hudTokens}
+                reducedMotion={reducedMotion}
+              />
+            ) : null
           ) : (
             <View style={styles.hudContainer}>
               <View style={styles.hudItem}>
@@ -335,6 +420,18 @@ function PlatformerContent() {
             </View>
           )
         }
+        hintsSlot={
+          isOnboardingActive && gameState.onboarding && !isTouchDevice ? (
+            <OnboardingControlsReminder
+              allowedInputs={gameState.onboarding.allowedInputs}
+              inputMethod={inputMethod}
+              labels={onboardingControlsLabels}
+              activeHint={gameState.onboarding.activeHint}
+              tokens={hudTokens}
+              reducedMotion={reducedMotion}
+            />
+          ) : null
+        }
         canvasSlot={
           <CanvasRenderer
             world={game.getWorld()}
@@ -352,54 +449,81 @@ function PlatformerContent() {
               style={styles.touchControlsContainer}
             >
               <View style={styles.actions} pointerEvents="box-none">
-                <TouchActionButton
-                  label="DASH"
-                  buttonName="dash"
-                  touchState={touchStateRef.current ?? undefined}
-                  size={65}
-                  color="rgba(30, 41, 59, 0.7)"
-                  borderColor={colors.gold}
-                  pressedColor="rgba(30, 41, 59, 0.9)"
-                  pressedBorderColor={colors.white}
-                  haptic="medium"
-                  onPressIn={() => handleTouchDash()}
-                  onPressOut={() => {}}
-                  accessibilityLabel={"Dash"}
-                  accessibilityHint={"Performs a rapid forward dash"}
-                  style={{ marginHorizontal: spacing.sm }}
-                />
-                <TouchActionButton
-                  label="SLIDE"
-                  buttonName="slide"
-                  touchState={touchStateRef.current ?? undefined}
-                  size={55}
-                  color="rgba(30, 41, 59, 0.7)"
-                  borderColor={colors.gold}
-                  pressedColor="rgba(30, 41, 59, 0.9)"
-                  pressedBorderColor={colors.white}
-                  haptic="light"
-                  onPressIn={() => handleTouchSlide(true)}
-                  onPressOut={() => handleTouchSlide(false)}
-                  accessibilityLabel="Slide"
-                  accessibilityHint="Deslizarse bajo obstáculos bajos"
-                  style={{ marginHorizontal: spacing.sm }}
-                />
-                <TouchActionButton
-                  label="JUMP"
-                  buttonName="jump"
-                  touchState={touchStateRef.current ?? undefined}
-                  size={75}
-                  color="rgba(30, 41, 59, 0.7)"
-                  borderColor={colors.cyan}
-                  pressedColor="rgba(30, 41, 59, 0.9)"
-                  pressedBorderColor={colors.white}
-                  haptic="medium"
-                  onPressIn={() => handleTouchJump(true)}
-                  onPressOut={() => handleTouchJump(false)}
-                  accessibilityLabel={t?.accessibility?.jump_button_label || "Jump"}
-                  accessibilityHint={t?.accessibility?.jump_button_hint || "Jumps"}
-                  style={{ marginHorizontal: spacing.sm }}
-                />
+                {isTouchControlAllowed(
+                  gameState.onboarding?.allowedInputs,
+                  "dash",
+                  isOnboardingActive
+                ) ? (
+                  <TouchActionButton
+                    label="DASH"
+                    buttonName="dash"
+                    touchState={touchStateRef.current ?? undefined}
+                    size={65}
+                    color={isOnboardingActive ? hudTokens.touchSurface : "rgba(30, 41, 59, 0.7)"}
+                    borderColor={isOnboardingActive ? hudTokens.touchBorder : colors.gold}
+                    pressedColor="rgba(30, 41, 59, 0.9)"
+                    pressedBorderColor={colors.white}
+                    haptic="medium"
+                    onPressIn={() => {
+                      setInputMethod("touch");
+                      handleTouchDash();
+                    }}
+                    onPressOut={() => {}}
+                    accessibilityLabel={"Dash"}
+                    accessibilityHint={"Performs a rapid forward dash"}
+                    style={{ marginHorizontal: spacing.sm }}
+                  />
+                ) : null}
+                {isTouchControlAllowed(
+                  gameState.onboarding?.allowedInputs,
+                  "slide",
+                  isOnboardingActive
+                ) ? (
+                  <TouchActionButton
+                    label="SLIDE"
+                    buttonName="slide"
+                    touchState={touchStateRef.current ?? undefined}
+                    size={55}
+                    color={isOnboardingActive ? hudTokens.touchSurface : "rgba(30, 41, 59, 0.7)"}
+                    borderColor={isOnboardingActive ? hudTokens.touchBorder : colors.gold}
+                    pressedColor="rgba(30, 41, 59, 0.9)"
+                    pressedBorderColor={colors.white}
+                    haptic="light"
+                    onPressIn={() => {
+                      setInputMethod("touch");
+                      handleTouchSlide(true);
+                    }}
+                    onPressOut={() => handleTouchSlide(false)}
+                    accessibilityLabel="Slide"
+                    accessibilityHint="Deslizarse bajo obstáculos bajos"
+                    style={{ marginHorizontal: spacing.sm }}
+                  />
+                ) : null}
+                {isTouchControlAllowed(
+                  gameState.onboarding?.allowedInputs,
+                  "jump",
+                  isOnboardingActive
+                ) ? (
+                  <TouchActionButton
+                    label="JUMP"
+                    buttonName="jump"
+                    touchState={touchStateRef.current ?? undefined}
+                    size={75}
+                    color={isOnboardingActive ? hudTokens.touchSurface : "rgba(30, 41, 59, 0.7)"}
+                    borderColor={isOnboardingActive ? hudTokens.touchBorder : colors.cyan}
+                    pressedColor="rgba(30, 41, 59, 0.9)"
+                    pressedBorderColor={colors.white}
+                    haptic="medium"
+                    onPressIn={() => {
+                      setInputMethod("touch");
+                      handleTouchJump(true);
+                    }}
+                    onPressOut={() => handleTouchJump(false)}
+                    accessibilityLabel={t?.accessibility?.jump_button_label || "Jump"}
+                    accessibilityHint={t?.accessibility?.jump_button_hint || "Jumps"}
+                    style={{ marginHorizontal: spacing.sm }}
+                  />
+                ) : null}
               </View>
             </TouchDragZone>
           ) : null
@@ -443,6 +567,47 @@ function PlatformerContent() {
                 <Text style={styles.menuButtonText}>{t.common.menu}</Text>
               </TouchableOpacity>
             </View>
+          ) : isOnboardingActive && activeModal === "skip" ? (
+            <OnboardingSkipModal
+              title={t.platformer.skip_confirm_title}
+              body={t.platformer.skip_confirm_prompt}
+              replayNote={t.platformer.skip_confirm_replay_note}
+              cancelLabel={t.platformer.skip_confirm_no}
+              cancelAccessibilityLabel={t.platformer.skip_confirm_no_label}
+              confirmLabel={t.platformer.skip_confirm_yes}
+              confirmAccessibilityLabel={t.platformer.skip_confirm_yes_label}
+              tokens={hudTokens}
+              onCancel={() => {
+                hapticSelection();
+                closeSkipModal();
+              }}
+              onConfirmSkip={() => {
+                hapticSelection();
+                confirmSkipModal();
+              }}
+            />
+          ) : isOnboardingActive && activeModal === "pause" ? (
+            <OnboardingPauseModal
+              title={t.platformer.pause_title}
+              resumeLabel={t.platformer.pause_resume}
+              exitLabel={t.platformer.pause_exit_menu}
+              tokens={hudTokens}
+              onResume={() => {
+                hapticSelection();
+                setActiveModal("none");
+                setSimulationPaused(false);
+              }}
+              onExitMenu={() => {
+                hapticSelection();
+                setActiveModal("none");
+                setSimulationPaused(false);
+                game?.getEventBus()?.emit("onboarding:exit_to_menu", {
+                  segment: gameState.onboarding?.segmentId ?? "first_steps",
+                  isReplay: levelSet === "onboarding"
+                });
+                router.replace("/");
+              }}
+            />
           ) : null
         }
       />
@@ -581,119 +746,5 @@ const styles = StyleSheet.create({
     fontWeight: typography.weights.bold,
     fontFamily: typography.game,
     userSelect: "none",
-  },
-  onboardingHudWrapper: {
-    ...StyleSheet.absoluteFill,
-    zIndex: 12,
-  },
-  onboardingProgressSection: {
-    flex: 1,
-    marginRight: spacing.md,
-  },
-  onboardingProgressTrack: {
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.borderDark,
-    marginTop: spacing.xs,
-    overflow: "hidden",
-  },
-  onboardingProgressFill: {
-    height: "100%",
-    backgroundColor: colors.green,
-    borderRadius: 3,
-  },
-  skipButton: {
-    alignSelf: "center",
-    borderWidth: 1,
-    borderColor: colors.gold,
-    borderRadius: 6,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-  },
-  skipButtonText: {
-    color: colors.gold,
-    fontFamily: typography.game,
-    fontSize: 10,
-    fontWeight: typography.weights.bold,
-  },
-  skipConfirmBox: {
-    alignItems: "flex-end",
-    justifyContent: "center",
-  },
-  skipConfirmText: {
-    color: colors.white,
-    fontSize: 10,
-    fontFamily: typography.game,
-    marginBottom: spacing.xs,
-  },
-  skipConfirmActions: {
-    flexDirection: "row",
-    gap: spacing.xs,
-  },
-  skipConfirmBtn: {
-    borderWidth: 1,
-    borderColor: colors.danger,
-    borderRadius: 4,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-  },
-  skipConfirmBtnText: {
-    color: colors.danger,
-    fontFamily: typography.game,
-    fontSize: 10,
-    fontWeight: typography.weights.bold,
-  },
-  skipCancelBtn: {
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-    borderRadius: 4,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-  },
-  skipCancelBtnText: {
-    color: colors.textMuted,
-    fontFamily: typography.game,
-    fontSize: 10,
-  },
-  hintBanner: {
-    position: "absolute",
-    top: 132,
-    alignSelf: "center",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.cyan,
-    borderRadius: 8,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  hintBadge: {
-    color: colors.gold,
-    fontFamily: typography.game,
-    fontSize: 10,
-    fontWeight: typography.weights.bold,
-  },
-  hintText: {
-    color: colors.white,
-    fontFamily: typography.game,
-    fontSize: typography.sizes.sm,
-  },
-  controlsReminder: {
-    position: "absolute",
-    bottom: 20,
-    left: 20,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.borderDark,
-    borderRadius: 6,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-  },
-  controlsReminderText: {
-    color: colors.textMuted,
-    fontFamily: typography.game,
-    fontSize: 11,
   }
 });

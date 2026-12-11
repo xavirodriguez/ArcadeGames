@@ -5,7 +5,9 @@ export {
   OnboardingControlsReminder,
   OnboardingHintOverlay,
   OnboardingPauseModal,
-  OnboardingSkipModal
+  OnboardingSkipModal,
+  OnboardingCelebration,
+  OnboardingSegmentTransition
 } from "./OnboardingHud";
 export type {
   OnboardingProgressBadgeProps,
@@ -14,7 +16,9 @@ export type {
   OnboardingControlsReminderProps,
   OnboardingHintOverlayProps,
   OnboardingPauseModalProps,
-  OnboardingSkipModalProps
+  OnboardingSkipModalProps,
+  OnboardingCelebrationProps,
+  OnboardingSegmentTransitionProps
 } from "./OnboardingHud";
 export {
   HIGH_CONTRAST_ONBOARDING_HUD_TOKENS,

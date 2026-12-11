@@ -46,6 +46,8 @@ import {
   OnboardingHintOverlay,
   OnboardingPauseModal,
   OnboardingSkipModal,
+  OnboardingCelebration,
+  OnboardingSegmentTransition,
   resolveOnboardingHudTokens,
   resolveOnboardingBackAction,
   isTouchControlAllowed,
@@ -70,6 +72,8 @@ function PlatformerContent() {
   const [themeId, setThemeId] = useState<PlatformerThemeId>("classic");
   const [activeModal, setActiveModal] = useState<OnboardingModalState>("none");
   const [modalFocusIndex, setModalFocusIndex] = useState(0);
+  const [celebrationActive, setCelebrationActive] = useState(false);
+  const [transitionActive, setTransitionActive] = useState(false);
   const [systemReduceMotion, setSystemReduceMotion] = useState(false);
   const [onboardingError, setOnboardingError] = useState<string | null>(null);
   const reducedMotion = themeReduceMotion || systemReduceMotion;
@@ -78,6 +82,11 @@ function PlatformerContent() {
   const [inputMethod, setInputMethod] = useState<OnboardingInputMethod>(
     isTouchDevice ? "touch" : "keyboard"
   );
+
+  const onSegmentEntered = useCallback((e: unknown) => {
+    setTransitionActive(true);
+    setTimeout(() => setTransitionActive(false), 300);
+  }, [setTransitionActive]);
 
   useEffect(() => {
     setInputMethod(isTouchDevice ? "touch" : "keyboard");
@@ -689,6 +698,8 @@ function PlatformerContent() {
         currentState?.totalSegments ?? 10,
         currentState?.mechanicLabel ?? payload?.mechanic
       );
+      setCelebrationActive(true);
+      setTimeout(() => setCelebrationActive(false), 800);
     };
 
     const onHintShown = (e: unknown) => {
@@ -714,18 +725,21 @@ function PlatformerContent() {
     bus.on("onboarding:mechanic_learned", onMechanicLearned);
     bus.on("onboarding:hint_shown", onHintShown);
     bus.on("onboarding:completed", onCompleted);
+    bus.on("onboarding:segment_entered", onSegmentEntered);
 
     return () => {
       bus.off("onboarding:mechanic_learned", onMechanicLearned);
       bus.off("onboarding:hint_shown", onHintShown);
       bus.off("onboarding:completed", onCompleted);
+      bus.off("onboarding:segment_entered", onSegmentEntered);
     };
   }, [
     game,
     levelSet,
     announceSegmentTransition,
     announceHintShown,
-    announceTutorialCompleted
+    announceTutorialCompleted,
+    onSegmentEntered
   ]);
 
   const handleTouchJump = (pressed: boolean) => {
@@ -1267,6 +1281,24 @@ function PlatformerContent() {
         >
           {ariaLiveMessage}
         </View>
+      )}
+      {isOnboardingActive && celebrationActive && (
+        <OnboardingCelebration
+          active={celebrationActive}
+          mechanicLabel={onboardingStateRef.current?.mechanicLabel}
+          segmentLabel={onboardingStateRef.current?.segmentId}
+          tokens={hudTokens}
+          onAnimationEnd={() => setCelebrationActive(false)}
+          reducedMotion={reducedMotion}
+        />
+      )}
+      {isOnboardingActive && transitionActive && (
+        <OnboardingSegmentTransition
+          active={transitionActive}
+          onAnimationEnd={() => setTransitionActive(false)}
+          tokens={hudTokens}
+          reducedMotion={reducedMotion}
+        />
       )}
     </SafeAreaProvider>
   );

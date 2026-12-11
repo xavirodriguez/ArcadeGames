@@ -1,4 +1,5 @@
 import type { PlatformerThemeModule } from "../types";
+import { DEFAULT_ECHO_PALETTE } from "../../../shared/rendering/PlatformerSharedVisualUtils";
 import { hexToRgba } from "../../../shared/rendering/CosmicPalette";
 import { SUMI_E_SEMANTIC_TOKENS } from "../../../../theme/sumi-e";
 import { colors } from "../../../../theme/colors";
@@ -24,7 +25,7 @@ export const SUMI_E_PALETTE = {
   corruptionAmber: SUMI_E_SEMANTIC_TOKENS.reward.primary,
   corruptionPurple: SUMI_E_SEMANTIC_TOKENS.landscape.mountain,
   corruptionPurpleGlow: hexToRgba(SUMI_E_SEMANTIC_TOKENS.landscape.mountain, 0.4),
-  archiveVoidDark: "#060913",
+  archiveVoidDark: colors.surface,
   archiveSlate: SUMI_E_SEMANTIC_TOKENS.text.secondary,
   archiveBorderDark: SUMI_E_SEMANTIC_TOKENS.text.primary,
   archiveBorderLight: SUMI_E_SEMANTIC_TOKENS.landscape.mist,
@@ -44,18 +45,18 @@ export const SUMI_E_PALETTE = {
 export const sumiETheme: PlatformerThemeModule = {
   id: "sumi-e",
   displayName: "Sumi-e Parchment",
-  tokens: SUMI_E_PALETTE,
+  tokens: SUMI_E_PALETTE as unknown as typeof DEFAULT_ECHO_PALETTE,
   hud: {
     panelBackground: SUMI_E_SEMANTIC_TOKENS.surface.paper,
     panelBorder: SUMI_E_SEMANTIC_TOKENS.text.primary,
     panelText: SUMI_E_SEMANTIC_TOKENS.text.primary,
     panelMutedText: SUMI_E_SEMANTIC_TOKENS.text.secondary,
     progressTrack: SUMI_E_SEMANTIC_TOKENS.landscape.mist,
-    progressFill: SUMI_E_SEMANTIC_TOKENS.landscape.safeGround,
+    progressFill: SUMI_E_SEMANTIC_TOKENS.text.secondary,
     skipBackground: SUMI_E_SEMANTIC_TOKENS.surface.paper,
     skipBorder: SUMI_E_SEMANTIC_TOKENS.text.primary,
     skipText: SUMI_E_SEMANTIC_TOKENS.text.primary,
-    accentPrimary: SUMI_E_SEMANTIC_TOKENS.player.trail,
+    accentPrimary: SUMI_E_SEMANTIC_TOKENS.text.secondary,
     accentDanger: SUMI_E_SEMANTIC_TOKENS.ui.seal,
     dangerText: SUMI_E_SEMANTIC_TOKENS.text.primary,
     timingZoneFill: SUMI_E_SEMANTIC_TOKENS.landscape.safeGround,

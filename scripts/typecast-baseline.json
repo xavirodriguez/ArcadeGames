@@ -1151,6 +1151,12 @@
     "neverCount": 0,
     "total": 2
   },
+  "src/games/platformer/mods/sumi-e/SumiETheme.ts": {
+    "anyCount": 0,
+    "unknownCount": 1,
+    "neverCount": 0,
+    "total": 1
+  },
   "src/games/pong/PongGame.ts": {
     "anyCount": 0,
     "unknownCount": 2,

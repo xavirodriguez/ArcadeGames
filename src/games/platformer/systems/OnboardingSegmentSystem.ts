@@ -8,7 +8,7 @@ import {
 } from "@tiny-aster/core";
 import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
 import { colors } from "../../../theme/colors";
-import { SUMI_E_SEMANTIC_TOKENS } from "../../../../theme/sumi-e";
+import { SUMI_E_SEMANTIC_TOKENS } from "../../../theme/sumi-e";
 
 export type OnboardingHintKind = "key_pulse" | "ghost_trail" | "arrow" | "timing";
 

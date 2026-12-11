@@ -234,7 +234,7 @@ Las filas solo aplican cuando la plataforma forma parte del alcance aprobado del
 - [ ] Un test negativo demuestra que GDD ausente bloquea el release.
 - [ ] Un test negativo demuestra que una clave i18n ausente bloquea el release.
 - [ ] Un test negativo demuestra que una build no puede arrancar en un juego distinto al target configurado ni presentar un selector entre productos.
-- [ ] Un test positivo demuestra que un catálogo válido pasa.
+- [ ] Un test positivo demuestra que el manifest con los tres targets independientes y sus referencias válidas pasa.
 - [ ] Las guardas de orquestación derivan del manifest; los tres IDs aprobados se validan como contrato de producto, no como una lista de menú.
 - [ ] Los fallos muestran ID, archivo y estado que causó el bloqueo.
 

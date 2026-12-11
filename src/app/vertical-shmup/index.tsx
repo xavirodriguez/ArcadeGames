@@ -4,7 +4,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { GameErrorBoundary } from "@/components/GameErrorBoundary";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
-import { useVerticalShmupGame } from "@/hooks/useVerticalShmupGame";
+import { useVerticalShmupGame, type ShmupVisualThemeOption } from "@/hooks/useVerticalShmupGame";
 import { useKeyboardControls } from "@/hooks/useKeyboardControls";
 import { TouchVirtualJoystick, TouchActionButton } from "@/components/controls";
 import { TouchInputState } from "@tiny-aster/core";
@@ -12,10 +12,16 @@ import { GameLayoutShell, GameScreen, GameTitle, GameInstructions, BackButton, N
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { hapticSelection } from "@/utils/haptics";
 
+const SHMUP_THEME_OPTIONS: ReadonlyArray<{ key: ShmupVisualThemeOption; label: string }> = [
+  { key: "sumi-e", label: "Sumi-e" },
+  { key: "aerial-fantasy", label: "Fantasía Aérea" },
+];
+
 export default function VerticalShmupScreen() {
   const [started, setStarted] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
-  const { game, gameState, handleInput, isReady } = useVerticalShmupGame(started);
+  const [selectedTheme, setSelectedTheme] = useState<ShmupVisualThemeOption>("sumi-e");
+  const { game, gameState, handleInput, isReady } = useVerticalShmupGame(started, undefined, selectedTheme);
 
   const touchStateRef = useRef<TouchInputState | null>(null);
   if (!touchStateRef.current) {
@@ -128,6 +134,35 @@ export default function VerticalShmupScreen() {
       <BackButton label="Menu" />
       <GameTitle glowColor="#00e5ff">1942 // VERTICAL SHMUP</GameTitle>
       <GameInstructions>WASD: move · Space: fire · B: bomb · Esc: pause</GameInstructions>
+      <View style={styles.themeSelectorContainer}>
+        <Text style={styles.themeSelectorLabel}>THEME:</Text>
+        <View style={styles.themeSelectorRow}>
+          {SHMUP_THEME_OPTIONS.map((option) => (
+            <TouchableOpacity
+              key={option.key}
+              style={[
+                styles.themeOptionButton,
+                selectedTheme === option.key && styles.themeOptionActive,
+              ]}
+              onPress={() => {
+                hapticSelection();
+                setSelectedTheme(option.key);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={option.label}
+            >
+              <Text
+                style={[
+                  styles.themeOptionText,
+                  selectedTheme === option.key && styles.themeOptionTextActive,
+                ]}
+              >
+                {option.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
       <NeonButton variant="cyan" onPress={() => setStarted(true)}>START MISSION</NeonButton>
     </GameScreen>
   );
@@ -348,4 +383,35 @@ const styles = StyleSheet.create({
   restartButton: { marginTop: 24, backgroundColor: "#55E8FF", paddingHorizontal: 28, paddingVertical: 12, borderRadius: 8 },
   restartButtonText: { color: "#08112a", fontFamily: "monospace", fontSize: 16, fontWeight: "bold", letterSpacing: 1.2 },
   restartHint: { color: "#8FA3C7", fontFamily: "monospace", fontSize: 12, marginTop: 10 },
+  themeSelectorContainer: { alignItems: "center", marginVertical: 12 },
+  themeSelectorLabel: {
+    color: "#A6C3DE",
+    fontFamily: "monospace",
+    fontSize: 11,
+    fontWeight: "bold",
+    letterSpacing: 1.4,
+    marginBottom: 8,
+  },
+  themeSelectorRow: { flexDirection: "row", gap: 10 },
+  themeOptionButton: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "rgba(85, 232, 255, 0.35)",
+    backgroundColor: "rgba(8, 17, 42, 0.72)",
+  },
+  themeOptionActive: {
+    borderColor: "#55E8FF",
+    backgroundColor: "rgba(85, 232, 255, 0.2)",
+  },
+  themeOptionText: {
+    color: "#A6C3DE",
+    fontFamily: "monospace",
+    fontSize: 12,
+    fontWeight: "bold",
+  },
+  themeOptionTextActive: {
+    color: "#EAF5FF",
+  },
 });

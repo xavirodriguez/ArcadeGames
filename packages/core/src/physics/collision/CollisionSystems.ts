@@ -31,43 +31,56 @@ export type TriggerCallback<
   TRegistry extends ComponentRegistry = CoreComponentRegistry
 > = (world: World<TRegistry>, entityA: Entity, entityB: Entity) => void;
 
-function resolveEntityCollider(
-  world: World<CoreComponentRegistry>,
-  entity: Entity
-): {
+interface ResolvedCollider {
   shape: import("../shapes/Shapes").Shape;
   layer: number;
   mask: number;
   enabled: boolean;
   isTrigger: boolean;
-  offsetX?: number;
-  offsetY?: number;
-} | null {
+  offsetX: number;
+  offsetY: number;
+}
+
+function createResolvedColliderScratch(): ResolvedCollider {
+  return {
+    shape: null!,
+    layer: 0,
+    mask: 0,
+    enabled: false,
+    isTrigger: false,
+    offsetX: 0,
+    offsetY: 0
+  };
+}
+
+function resolveEntityCollider(
+  world: World<CoreComponentRegistry>,
+  entity: Entity,
+  out: ResolvedCollider
+): boolean {
   const collider = world.getComponent(entity, "Collider");
   if (collider) {
-    return {
-      shape: collider.shape,
-      layer: collider.layer,
-      mask: collider.mask,
-      enabled: collider.enabled,
-      isTrigger: collider.isTrigger,
-      offsetX: collider.offsetX,
-      offsetY: collider.offsetY
-    };
+    out.shape = collider.shape;
+    out.layer = collider.layer;
+    out.mask = collider.mask;
+    out.enabled = collider.enabled;
+    out.isTrigger = collider.isTrigger;
+    out.offsetX = collider.offsetX ?? 0;
+    out.offsetY = collider.offsetY ?? 0;
+    return true;
   }
   const collider2D = world.getComponent(entity, "Collider2D");
   if (collider2D) {
-    return {
-      shape: toShapeDefinition(collider2D),
-      layer: collider2D.layer,
-      mask: collider2D.mask,
-      enabled: collider2D.enabled,
-      isTrigger: collider2D.isTrigger,
-      offsetX: collider2D.offsetX,
-      offsetY: collider2D.offsetY
-    };
+    out.shape = toShapeDefinition(collider2D);
+    out.layer = collider2D.layer;
+    out.mask = collider2D.mask;
+    out.enabled = collider2D.enabled;
+    out.isTrigger = collider2D.isTrigger;
+    out.offsetX = collider2D.offsetX ?? 0;
+    out.offsetY = collider2D.offsetY ?? 0;
+    return true;
   }
-  return null;
+  return false;
 }
 
 function shouldCollideLayers(
@@ -99,8 +112,10 @@ export class CollisionSystem2D<
   private onCollisionCallbacks: CollisionCallback<TRegistry>[] = [];
   private onTriggerEnterCallbacks: TriggerCallback<TRegistry>[] = [];
   private onTriggerExitCallbacks: TriggerCallback<TRegistry>[] = [];
-  private activePairs = new Set<string>();
-  private currentFramePairs = new Set<string>();
+  private activePairs = new Set<number>();
+  private currentFramePairs = new Set<number>();
+  private scratchColA: ResolvedCollider = createResolvedColliderScratch();
+  private scratchColB: ResolvedCollider = createResolvedColliderScratch();
   private candidateEntities: Entity[] | null = null;
   private tempQuery: Entity[] = [];
   private seenEntities = new Set<Entity>();
@@ -227,9 +242,10 @@ export class CollisionSystem2D<
     const bpLen = broadPhasePairs.length;
     for (let i = 0; i < bpLen; i++) {
       const [entityA, entityB] = broadPhasePairs[i];
-      const colA = resolveEntityCollider(w, entityA);
-      const colB = resolveEntityCollider(w, entityB);
-      if (!colA || !colB) continue;
+      if (!resolveEntityCollider(w, entityA, this.scratchColA)) continue;
+      if (!resolveEntityCollider(w, entityB, this.scratchColB)) continue;
+      const colA = this.scratchColA;
+      const colB = this.scratchColB;
 
       if (!colA.enabled || !colB.enabled) continue;
       if (!shouldCollideLayers(colA.layer, colB.mask, colB.layer, colA.mask)) continue;
@@ -265,9 +281,8 @@ export class CollisionSystem2D<
 
     for (const pairId of this.activePairs) {
       if (!this.currentFramePairs.has(pairId)) {
-        const commaIdx = pairId.indexOf(",");
-        const idA = Number(pairId.substring(0, commaIdx));
-        const idB = Number(pairId.substring(commaIdx + 1));
+        const idA = Math.floor(pairId / 0x100000000);
+        const idB = pairId - idA * 0x100000000;
         this.onTriggerExitCallbacks.forEach(cb => cb(world, idA, idB));
         this.notifyTriggerEvent(w, idA, idB, "exit");
       }
@@ -291,8 +306,8 @@ export class CollisionSystem2D<
     return shouldCollideLayers(layerA, maskB, layerB, maskA);
   }
 
-  private getPairId(a: Entity, b: Entity): string {
-    return a < b ? `${a},${b}` : `${b},${a}`;
+  private getPairId(a: Entity, b: Entity): number {
+    return a < b ? a * 0x100000000 + b : b * 0x100000000 + a;
   }
 
   private notifyCollisionEvent(
@@ -376,6 +391,8 @@ export class CCDSystem<
   private candidateEntities: Entity[] | null = null;
   private _cachedQueryArray: Entity[] = [];
   private _cachedCollidablesArray: Entity[] = [];
+  private scratchColA: ResolvedCollider = createResolvedColliderScratch();
+  private scratchColB: ResolvedCollider = createResolvedColliderScratch();
 
   public setCandidates(entities: Entity[] | null): void {
     this.candidateEntities = entities;
@@ -418,7 +435,7 @@ export class CCDSystem<
       const transformedEntities = w.query("Transform");
       for (let i = 0; i < transformedEntities.length; i++) {
         const entity = transformedEntities[i];
-        if (!resolveEntityCollider(w, entity)) continue;
+        if (!w.hasComponent(entity, "Collider") && !w.hasComponent(entity, "Collider2D")) continue;
         this._cachedCollidablesArray.push(entity);
         if (w.hasComponent(entity, "Velocity")) {
           this._cachedQueryArray.push(entity);
@@ -433,9 +450,10 @@ export class CCDSystem<
       const entity = query[i];
       const trans = w.getComponent(entity, "Transform")!;
       const vel = w.getComponent(entity, "Velocity")!;
-      const col = resolveEntityCollider(w, entity);
+      if (!resolveEntityCollider(w, entity, this.scratchColA)) continue;
+      const col = this.scratchColA;
 
-      if (!col || !col.enabled || (vel.vx === 0 && vel.vy === 0)) continue;
+      if (!col.enabled || (vel.vx === 0 && vel.vy === 0)) continue;
 
       const p0x = trans.worldX ?? trans.x;
       const p0y = trans.worldY ?? trans.y;
@@ -447,8 +465,9 @@ export class CCDSystem<
         const other = collidables[j];
         if (entity === other) continue;
 
-        const otherCol = resolveEntityCollider(w, other);
-        if (!otherCol || !otherCol.enabled || otherCol.isTrigger) continue;
+        if (!resolveEntityCollider(w, other, this.scratchColB)) continue;
+        const otherCol = this.scratchColB;
+        if (!otherCol.enabled || otherCol.isTrigger) continue;
         if (!shouldCollideLayers(col.layer, otherCol.mask, otherCol.layer, col.mask)) continue;
 
         const otherTrans = w.getComponent(other, "Transform")!;

@@ -265,7 +265,7 @@ export class OutrunGame extends BaseGame<
     }
 
     const total = segments.length;
-    const cpInterval = Math.floor(total / 4);
+    const cpInterval = Math.floor(total / 6);
 
     for (let i = 0; i < total; i++) {
       const seg = segments[i];

@@ -257,6 +257,7 @@ export const es = {
     pause_restart: "Reiniciar",
     pause_exit_menu: "Volver al menú",
     game_menu_label: "Menú de juego",
+    game_menu_label_short: "☰",
     game_menu_hint: "Abre el menú de pausa con reanudar, reiniciar y volver al menú",
     controls_move: "Mover",
     controls_jump: "Saltar",

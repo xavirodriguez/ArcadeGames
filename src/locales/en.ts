@@ -214,6 +214,7 @@ export const en = {
     pause_restart: "Restart",
     pause_exit_menu: "Back to menu",
     game_menu_label: "Game Menu",
+    game_menu_label_short: "☰",
     game_menu_hint: "Opens pause menu with resume, restart, and return to menu",
     controls_move: "Move",
     controls_jump: "Jump",

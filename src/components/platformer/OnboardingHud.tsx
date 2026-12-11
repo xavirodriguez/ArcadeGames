@@ -134,6 +134,7 @@ export function OnboardingSkipButton({
       onPress={onPress}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
+      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected: focused }}
@@ -176,6 +177,7 @@ export function OnboardingMenuButton({
       onPress={onPress}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
+      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
@@ -361,7 +363,8 @@ export function OnboardingHintOverlay({
               styles.timingSweetSpot,
               {
                 backgroundColor: tokens.timingZoneFill,
-                borderColor: tokens.timingZoneBorder
+                borderColor: tokens.timingZoneBorder,
+                borderWidth: 3
               }
             ]}
           >
@@ -374,7 +377,7 @@ export function OnboardingHintOverlay({
           style={[
             styles.hintGlyph,
             {
-              color: tokens.accentPrimary,
+              color: tokens.panelText,
               transform: hint.type === "arrow" && !reducedMotion ? [{ translateX: bobAnim }] : undefined
             }
           ]}
@@ -484,6 +487,7 @@ export function OnboardingPauseModal({
             ]}
             onPress={onResume}
             onFocus={() => onFocusedIndexChange?.(0)}
+            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={resumeLabel}
             accessibilityState={{ selected: focusedIndex === 0 }}
@@ -502,6 +506,7 @@ export function OnboardingPauseModal({
             ]}
             onPress={onExitMenu}
             onFocus={() => onFocusedIndexChange?.(1)}
+            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={exitLabel}
             accessibilityState={{ selected: focusedIndex === 1 }}
@@ -636,6 +641,7 @@ export function OnboardingSkipModal({
             ]}
             onPress={onConfirmSkip}
             onFocus={() => onFocusedIndexChange?.(1)}
+            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={confirmAccessibilityLabel}
             accessibilityState={{ selected: focusedIndex === 1 }}

@@ -2,11 +2,30 @@ import {
   HIGH_CONTRAST_ONBOARDING_HUD_TOKENS,
   resolveOnboardingHudTokens,
   resolveOnboardingBackAction,
+  resolveKeyPulseTargetAction,
   formatOnboardingControlsItems,
   isTouchControlAllowed,
-  formatOnboardingProgressLabel
+  formatOnboardingProgressLabel,
+  cycleOnboardingModalFocusIndex,
+  formatOnboardingHintAnnouncement,
+  formatOnboardingControlsSummary
 } from "../OnboardingHudLogic";
 import { classicTheme, sumiETheme } from "../../../games/platformer/mods/registry";
+
+function hexLuminance(hex: string): number {
+  const clean = hex.replace("#", "");
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  const linear = [r, g, b].map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrastRatio(fg: string, bg: string): number {
+  const l1 = hexLuminance(fg);
+  const l2 = hexLuminance(bg);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
 
 const LABELS = {
   move: "Mover",
@@ -111,6 +130,73 @@ describe("OnboardingHudLogic", () => {
       expect(formatOnboardingProgressLabel("Segmento {current} de {total}", 0, 10, undefined)).toBe(
         "Segmento 1 de 10"
       );
+    });
+  });
+
+  describe("localized touch & keyboard glyphs", () => {
+    it("uses localized labels for touch glyphs and custom spaceKey for keyboard", () => {
+      const touchItems = formatOnboardingControlsItems(
+        ["moveLeft", "moveRight", "jump", "dash", "slide"],
+        "touch",
+        LABELS
+      );
+      expect(touchItems.map((i) => i.glyph)).toEqual(["◀ ▶", "SALTAR", "IMPULSO", "DESLIZAR"]);
+
+      const kbItems = formatOnboardingControlsItems(
+        ["moveLeft", "moveRight", "jump"],
+        "keyboard",
+        { ...LABELS, spaceKey: "Espacio" }
+      );
+      expect(kbItems[1].glyph).toBe("↑ / Espacio");
+    });
+
+    it("maps key_pulse target actions across onboarding segments", () => {
+      expect(resolveKeyPulseTargetAction("first_steps")).toBe("move");
+      expect(resolveKeyPulseTargetAction("the_gap")).toBe("jump");
+      expect(resolveKeyPulseTargetAction("the_dash")).toBe("dash");
+      expect(resolveKeyPulseTargetAction("unknown_segment")).toBeNull();
+    });
+  });
+
+  describe("Zona 4 focus trap & screen reader helpers", () => {
+    it("wraps modal focus index cleanly in both directions", () => {
+      expect(cycleOnboardingModalFocusIndex(0, 1, 2)).toBe(1);
+      expect(cycleOnboardingModalFocusIndex(1, 1, 2)).toBe(0);
+      expect(cycleOnboardingModalFocusIndex(0, -1, 2)).toBe(1);
+      expect(cycleOnboardingModalFocusIndex(1, -1, 2)).toBe(0);
+      expect(cycleOnboardingModalFocusIndex(0, 1, 0)).toBe(0);
+    });
+
+    it("formats localized hint announcements and controls summary", () => {
+      expect(formatOnboardingHintAnnouncement("Hint", "Press Space to jump")).toBe(
+        "Hint: Press Space to jump"
+      );
+      expect(formatOnboardingHintAnnouncement("Pista", "Pulsa Espacio para saltar")).toBe(
+        "Pista: Pulsa Espacio para saltar"
+      );
+      const items = formatOnboardingControlsItems(["moveLeft", "moveRight", "jump"], "gamepad", LABELS);
+      expect(formatOnboardingControlsSummary("Controles activos", items)).toBe(
+        "Controles activos: Mover (D-Pad / L), Saltar (A)"
+      );
+    });
+  });
+
+  describe("WCAG AA contrast guardrails (Sumi-e & High-Contrast HUD tokens)", () => {
+    it("guarantees >= 4.5:1 text contrast and >= 3:1 non-text UI contrast on Sumi-e parchment", () => {
+      const h = sumiETheme.hud;
+      expect(contrastRatio(h.touchText, h.touchSurface)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(h.panelText, h.panelBackground)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(h.panelMutedText, h.panelBackground)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(h.accentPrimary, h.panelBackground)).toBeGreaterThanOrEqual(3.0);
+      expect(contrastRatio(h.accentPrimary, h.modalSurface)).toBeGreaterThanOrEqual(3.0);
+      expect(contrastRatio(h.progressFill, h.progressTrack)).toBeGreaterThanOrEqual(3.0);
+    });
+
+    it("guarantees >= 7:1 contrast in HIGH_CONTRAST_ONBOARDING_HUD_TOKENS", () => {
+      const hc = HIGH_CONTRAST_ONBOARDING_HUD_TOKENS;
+      expect(contrastRatio(hc.panelText, hc.panelBackground)).toBeGreaterThanOrEqual(7.0);
+      expect(contrastRatio(hc.touchText, hc.touchSurface)).toBeGreaterThanOrEqual(7.0);
+      expect(contrastRatio(hc.progressFill, hc.progressTrack)).toBeGreaterThanOrEqual(7.0);
     });
   });
 });

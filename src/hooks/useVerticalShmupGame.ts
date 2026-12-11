@@ -7,9 +7,18 @@ const INITIAL_STATE: ShmupGameStateComponent = {
   type: "ShmupGameState", score: 0, wave: 1, lives: 3, scrollDistance: 0, isGameOver: false, spawnTimer: 0
 };
 
-export function useVerticalShmupGame(started: boolean, seed?: number) {
+export type ShmupVisualThemeOption = "sumi-e" | "aerial-fantasy";
+
+export function useVerticalShmupGame(
+  started: boolean,
+  seed?: number,
+  visualTheme: ShmupVisualThemeOption = "sumi-e"
+) {
   const [activeMutators] = useState<readonly never[]>([]);
-  const options = useMemo(() => ({ activeMutators }), [activeMutators]);
+  const options = useMemo(
+    () => ({ activeMutators, visualTheme }),
+    [activeMutators, visualTheme]
+  );
   return useGame<VerticalShmupGame, ShmupGameStateComponent, ShmupInputState>(
     started ? VerticalShmupGame : null,
     false,

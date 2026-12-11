@@ -269,11 +269,11 @@ export class RacingGame extends BaseGame<
 
     const cam = this.world.query("Camera2D")[0];
     if (cam !== undefined) {
+      const { viewportWidth, viewportHeight } =
+        Camera2DSystem.getViewportAndWorldDimensions(this.world);
       this.world.mutateComponent(cam, "Camera2D", (m) => {
-        const initialX = spawnPt1.x;
-        const initialY = spawnPt1.y;
-        m.x = initialX - 400;
-        m.y = initialY - 300;
+        m.x = spawnPt1.x - viewportWidth / 2;
+        m.y = spawnPt1.y - viewportHeight / 2;
         m.targetX = m.x;
         m.targetY = m.y;
       });

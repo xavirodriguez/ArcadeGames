@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { StyleSheet, View, Text, TouchableOpacity } from "react-native";
+import { StyleSheet, View, Text, TouchableOpacity, type LayoutChangeEvent } from "react-native";
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming, withSequence } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -39,10 +39,24 @@ export default function RacingScreen() {
   if (!touchStateRef.current) {
     touchStateRef.current = new TouchInputState();
   }
+  const canvasSizeRef = useRef<{ width: number; height: number } | null>(null);
 
   useEffect(() => {
     if (game && touchStateRef.current) {
       game.getWorld().setResource("TouchInputState", touchStateRef.current);
+    }
+    if (game && canvasSizeRef.current) {
+      game.getWorld().setResource("ScreenConfig", canvasSizeRef.current);
+    }
+  }, [game]);
+
+  const handleCanvasLayout = useCallback((event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    if (width > 0 && height > 0) {
+      canvasSizeRef.current = { width, height };
+      if (game) {
+        game.getWorld().setResource("ScreenConfig", { width, height });
+      }
     }
   }, [game]);
 
@@ -243,11 +257,13 @@ export default function RacingScreen() {
             </View>
           }
           canvasSlot={
-            <CanvasRenderer
-              world={game.getWorld()}
-              gameLoop={game.getGameLoop()}
-              onInitialize={(renderer) => game.initializeRenderer(renderer)}
-            />
+            <View style={{ flex: 1 }} onLayout={handleCanvasLayout}>
+              <CanvasRenderer
+                world={game.getWorld()}
+                gameLoop={game.getGameLoop()}
+                onInitialize={(renderer) => game.initializeRenderer(renderer)}
+              />
+            </View>
           }
           controlsSlot={
             <View style={styles.controls} pointerEvents="box-none">

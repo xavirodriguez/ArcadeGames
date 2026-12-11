@@ -126,7 +126,7 @@ export class TrafficSystem extends System<OutrunComponentRegistry, OutrunEventRe
           collided = true;
           world.getEventBus().emit("outrun:collision", { entity, other: entity });
           world.mutateSingleton("RaceState", (st) => {
-            st.speed = Math.min(st.speed, speed * 0.7);
+            st.speed = Math.min(st.speed, speed * 0.85);
             if (st.playerX < lateralX) {
               st.playerX -= 0.15;
             } else {

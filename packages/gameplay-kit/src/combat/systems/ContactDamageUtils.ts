@@ -54,6 +54,7 @@ export function updatePlayerInvulnerabilityAndContactDamage(
   config: ContactDamageConfig = DEFAULT_CONTACT_DAMAGE_CONFIG
 ): void {
   const contactDist = config.contactDistance ?? 20;
+  const contactDistSq = contactDist * contactDist;
   const invDuration = config.invulnerabilityDuration ?? 1.0;
   const damageAmount = config.damageAmount ?? 1;
   const hitFlash = config.hitFlashFrames ?? 8;
@@ -70,9 +71,10 @@ export function updatePlayerInvulnerabilityAndContactDamage(
     let invRemaining = pHealth.invulnerableRemaining ?? 0;
     if (invRemaining > 0) {
       invRemaining = PhysicsUtils.tickTimer(invRemaining, deltaTime);
-      world.mutateComponent(player, "Health", (h) => {
-        h.invulnerableRemaining = invRemaining;
-      });
+      const mutableHealth = world.getMutableComponent(player, "Health");
+      if (mutableHealth) {
+        mutableHealth.invulnerableRemaining = invRemaining;
+      }
     }
 
     if (invRemaining > 0) continue;
@@ -93,24 +95,25 @@ export function updatePlayerInvulnerabilityAndContactDamage(
 
       const dx = pTrans.x - eTrans.x;
       const dy = pTrans.y - eTrans.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
 
-      if (dist < contactDist) {
+      if (dx * dx + dy * dy < contactDistSq) {
         hit = true;
         break;
       }
     }
 
     if (hit) {
-      world.mutateComponent(player, "Health", (h) => {
-        h.current -= damageAmount;
-        h.invulnerableRemaining = invDuration;
-      });
+      const mutableHealth = world.getMutableComponent(player, "Health");
+      if (mutableHealth) {
+        mutableHealth.current -= damageAmount;
+        mutableHealth.invulnerableRemaining = invDuration;
+      }
 
-      if (hitFlash > 0 && world.hasComponent(player, "Render")) {
-        world.mutateComponent(player, "Render", (r) => {
-          r.hitFlashFrames = hitFlash;
-        });
+      if (hitFlash > 0) {
+        const mutableRender = world.getMutableComponent(player, "Render");
+        if (mutableRender) {
+          mutableRender.hitFlashFrames = hitFlash;
+        }
       }
 
       if (config.screenShakeIntensity) {

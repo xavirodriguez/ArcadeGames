@@ -61,6 +61,19 @@ describe("Vertical Shmup theme contracts", () => {
     expect(game.getGameState().lives).toBe(3);
   });
 
+  it("supports selecting aerial-fantasy via gameOptions without changing gameplay state", async () => {
+    const aerialGame = new VerticalShmupGame({
+      headless: true,
+      manualLoop: true,
+      gameOptions: { visualTheme: "aerial-fantasy" }
+    });
+    await aerialGame.init();
+    aerialGame.update(0);
+    expect(aerialGame.world.getResource<string>("ShmupVisualTheme")).toBe("aerial-fantasy");
+    expect(aerialGame.getGameState().lives).toBe(3);
+    aerialGame.destroy();
+  });
+
   it("keeps enemy silhouette identity independent from its movement path", () => {
     const world = game.world;
     const enemy = createEnemy(world, 200, 220, "sine", 1, "armored");

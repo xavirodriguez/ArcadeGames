@@ -1,14 +1,40 @@
-import React, { useEffect, useRef } from "react";
-import { Animated, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  AccessibilityInfo,
+  Animated,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  findNodeHandle
+} from "react-native";
 import type { PlatformerOnboardingHudTokens } from "../../games/platformer/mods/types";
 import type { OnboardingHintKind } from "../../games/platformer/systems/OnboardingSegmentSystem";
 import { spacing, typography } from "../../theme";
+import { useOptionalGameLayoutShell } from "../ui/GameLayoutShell";
 import {
   formatOnboardingControlsItems,
+  formatOnboardingControlsSummary,
   formatOnboardingProgressLabel,
   OnboardingControlLabels,
   OnboardingInputMethod
 } from "./OnboardingHudLogic";
+
+function focusControlNode(node: unknown): void {
+  if (!node) return;
+  if (Platform.OS === "web") {
+    const webNode = node as { focus?: () => void };
+    if (typeof webNode.focus === "function") {
+      webNode.focus();
+    }
+    return;
+  }
+  const handle = findNodeHandle(node as Parameters<typeof findNodeHandle>[0]);
+  if (handle !== null) {
+    AccessibilityInfo.setAccessibilityFocus?.(handle);
+  }
+}
 
 export interface OnboardingProgressBadgeProps {
   template: string;
@@ -27,7 +53,11 @@ export function OnboardingProgressBadge({
   progress,
   tokens
 }: OnboardingProgressBadgeProps) {
-  const label = formatOnboardingProgressLabel(template, segmentIndex, totalSegments, mechanicLabel);
+  const shell = useOptionalGameLayoutShell();
+  const isCompact = shell?.isCompact ?? false;
+  const baseLabel = formatOnboardingProgressLabel(template, segmentIndex, totalSegments, undefined);
+  const fullLabel = formatOnboardingProgressLabel(template, segmentIndex, totalSegments, mechanicLabel);
+  const cleanMechanic = mechanicLabel?.trim();
   const pct = Math.min(
     100,
     Math.max(0, Math.round(((segmentIndex + progress) / Math.max(1, totalSegments)) * 100))
@@ -37,17 +67,29 @@ export function OnboardingProgressBadge({
     <View
       style={[
         styles.progressBadge,
+        isCompact && styles.progressBadgeCompact,
         {
           backgroundColor: tokens.panelBackground,
           borderColor: tokens.panelBorder
         }
       ]}
-      accessibilityRole="text"
-      accessibilityLabel={label}
-      accessibilityLiveRegion="polite"
+      accessible={true}
+      accessibilityRole="progressbar"
+      accessibilityLabel={fullLabel}
+      accessibilityValue={{ min: 0, max: 100, now: pct }}
     >
-      <Text style={[styles.progressText, { color: tokens.panelText }]} numberOfLines={1}>
-        {label}
+      <Text
+        style={[
+          styles.progressText,
+          isCompact && styles.progressTextCompact,
+          { color: tokens.panelText }
+        ]}
+        numberOfLines={1}
+      >
+        {baseLabel}
+        {cleanMechanic ? (
+          <Text style={{ color: tokens.panelMutedText }}>{` · ${cleanMechanic}`}</Text>
+        ) : null}
       </Text>
       <View style={[styles.progressTrack, { backgroundColor: tokens.progressTrack }]}>
         <View
@@ -65,6 +107,7 @@ export interface OnboardingSkipButtonProps {
   label: string;
   accessibilityLabel: string;
   tokens: PlatformerOnboardingHudTokens;
+  isDesktop?: boolean;
   onPress: () => void;
 }
 
@@ -72,20 +115,29 @@ export function OnboardingSkipButton({
   label,
   accessibilityLabel,
   tokens,
+  isDesktop = false,
   onPress
 }: OnboardingSkipButtonProps) {
+  const [focused, setFocused] = useState(false);
+
   return (
     <TouchableOpacity
       style={[
         styles.skipButton,
         {
           backgroundColor: tokens.skipBackground,
-          borderColor: tokens.skipBorder
+          borderColor: focused ? tokens.accentPrimary : tokens.skipBorder,
+          borderWidth: focused ? 2.5 : 1.5,
+          opacity: isDesktop && !focused ? 0.8 : 1
         }
       ]}
       onPress={onPress}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ selected: focused }}
       hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
     >
       <Text style={[styles.skipButtonText, { color: tokens.skipText }]} numberOfLines={1}>
@@ -110,19 +162,26 @@ export function OnboardingMenuButton({
   tokens,
   onPress
 }: OnboardingMenuButtonProps) {
+  const [focused, setFocused] = useState(false);
+
   return (
     <TouchableOpacity
       style={[
         styles.menuButton,
         {
           backgroundColor: tokens.skipBackground,
-          borderColor: tokens.skipBorder
+          borderColor: focused ? tokens.accentPrimary : tokens.skipBorder,
+          borderWidth: focused ? 2.5 : 1.5
         }
       ]}
       onPress={onPress}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
+      accessibilityState={{ selected: focused }}
       hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
     >
       <Text style={[styles.menuButtonText, { color: tokens.skipText }]} numberOfLines={1}>
@@ -136,6 +195,7 @@ export interface OnboardingControlsReminderProps {
   allowedInputs?: readonly string[];
   inputMethod: OnboardingInputMethod;
   labels: OnboardingControlLabels;
+  summaryPrefix?: string;
   activeHint?: { readonly type: OnboardingHintKind; readonly segmentId: string } | null;
   tokens: PlatformerOnboardingHudTokens;
   reducedMotion?: boolean;
@@ -145,6 +205,7 @@ export function OnboardingControlsReminder({
   allowedInputs,
   inputMethod,
   labels,
+  summaryPrefix = "",
   activeHint,
   tokens,
   reducedMotion = false
@@ -152,6 +213,7 @@ export function OnboardingControlsReminder({
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const items = formatOnboardingControlsItems(allowedInputs, inputMethod, labels, activeHint);
   const hasPulsingItem = items.some((item) => item.isPulsing);
+  const summaryLabel = formatOnboardingControlsSummary(summaryPrefix, items);
 
   useEffect(() => {
     if (!hasPulsingItem || reducedMotion) {
@@ -190,6 +252,9 @@ export function OnboardingControlsReminder({
         }
       ]}
       pointerEvents="none"
+      accessible={true}
+      accessibilityRole="text"
+      accessibilityLabel={summaryLabel}
     >
       {items.map((item, idx) => (
         <View key={item.id} style={styles.controlsItemRow}>
@@ -233,18 +298,63 @@ export function OnboardingHintOverlay({
   reducedMotion = false
 }: OnboardingHintOverlayProps) {
   const hintText = inputMethod === "touch" ? hint.touchText : hint.keyboardText;
+  const bobAnim = useRef(new Animated.Value(0)).current;
+  const fadeAnim = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
+
+  useEffect(() => {
+    if (reducedMotion) {
+      fadeAnim.setValue(1);
+      bobAnim.setValue(0);
+      return;
+    }
+
+    fadeAnim.setValue(0);
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 150,
+      useNativeDriver: true
+    }).start();
+
+    if (hint.type !== "arrow") {
+      bobAnim.setValue(0);
+      return;
+    }
+
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(bobAnim, {
+          toValue: 4,
+          duration: 400,
+          useNativeDriver: true
+        }),
+        Animated.timing(bobAnim, {
+          toValue: 0,
+          duration: 400,
+          useNativeDriver: true
+        })
+      ])
+    );
+    loop.start();
+    return () => {
+      loop.stop();
+      bobAnim.setValue(0);
+    };
+  }, [hint.type, hintText, reducedMotion, bobAnim, fadeAnim]);
 
   return (
-    <View
+    <Animated.View
       style={[
         styles.hintCard,
         {
           backgroundColor: tokens.panelBackground,
-          borderColor: tokens.panelBorder
+          borderColor: tokens.panelBorder,
+          opacity: fadeAnim
         }
       ]}
       pointerEvents="none"
-      accessibilityLiveRegion="polite"
+      accessible={true}
+      accessibilityRole="text"
+      accessibilityLabel={hintText}
     >
       {hint.type === "timing" ? (
         <View style={[styles.timingTrack, { borderColor: tokens.timingZoneBorder }]}>
@@ -253,7 +363,8 @@ export function OnboardingHintOverlay({
               styles.timingSweetSpot,
               {
                 backgroundColor: tokens.timingZoneFill,
-                borderColor: tokens.timingZoneBorder
+                borderColor: tokens.timingZoneBorder,
+                borderWidth: 3
               }
             ]}
           >
@@ -262,98 +373,149 @@ export function OnboardingHintOverlay({
           </View>
         </View>
       ) : (
-        <Text style={[styles.hintGlyph, { color: tokens.accentPrimary }]}>
+        <Animated.Text
+          style={[
+            styles.hintGlyph,
+            {
+              color: tokens.panelText,
+              transform: hint.type === "arrow" && !reducedMotion ? [{ translateX: bobAnim }] : undefined
+            }
+          ]}
+        >
           {hint.type === "arrow" ? "➜" : hint.type === "ghost_trail" ? "◠" : "◉"}
-        </Text>
+        </Animated.Text>
       )}
       <Text style={[styles.hintCopy, { color: tokens.panelText }]} numberOfLines={2}>
         {hintText}
       </Text>
-      {reducedMotion ? null : null}
-    </View>
+    </Animated.View>
   );
 }
 
 export interface OnboardingPauseModalProps {
   title: string;
   resumeLabel: string;
-  restartLabel: string;
   exitLabel: string;
   tokens: PlatformerOnboardingHudTokens;
+  focusedIndex?: number;
+  onFocusedIndexChange?: (index: number) => void;
+  reducedMotion?: boolean;
   onResume: () => void;
-  onRestart: () => void;
   onExitMenu: () => void;
 }
 
 export function OnboardingPauseModal({
   title,
   resumeLabel,
-  restartLabel,
   exitLabel,
   tokens,
+  focusedIndex = 0,
+  onFocusedIndexChange,
+  reducedMotion = false,
   onResume,
-  onRestart,
   onExitMenu
 }: OnboardingPauseModalProps) {
+  const shell = useOptionalGameLayoutShell();
+  const isCompact = shell?.isCompact ?? false;
+  const resumeRef = useRef<React.ComponentRef<typeof TouchableOpacity> | null>(null);
+  const exitRef = useRef<React.ComponentRef<typeof TouchableOpacity> | null>(null);
+  const enterAnim = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
+
+  useEffect(() => {
+    if (reducedMotion) {
+      enterAnim.setValue(1);
+      return;
+    }
+    Animated.timing(enterAnim, {
+      toValue: 1,
+      duration: 150,
+      useNativeDriver: true
+    }).start();
+  }, [reducedMotion, enterAnim]);
+
+  useEffect(() => {
+    const targetRef = focusedIndex === 1 ? exitRef.current : resumeRef.current;
+    focusControlNode(targetRef);
+  }, [focusedIndex]);
+
+  const cardScale = reducedMotion
+    ? 1
+    : enterAnim.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] });
+
   return (
-    <View style={[styles.modalScrim, { backgroundColor: tokens.modalScrim }]} accessibilityViewIsModal>
-      <View
+    <Animated.View
+      style={[styles.modalScrim, { backgroundColor: tokens.modalScrim, opacity: enterAnim }]}
+      accessibilityViewIsModal
+      role="dialog"
+      aria-modal={true}
+      aria-labelledby="onboarding-pause-title"
+    >
+      <Animated.View
         style={[
           styles.modalCard,
+          isCompact && styles.modalCardCompact,
           {
             backgroundColor: tokens.modalSurface,
-            borderColor: tokens.modalBorder
+            borderColor: tokens.modalBorder,
+            transform: [{ scale: cardScale }]
           }
         ]}
       >
-        <Text style={[styles.modalTitle, { color: tokens.panelText }]}>{title}</Text>
+        <View style={[styles.modalFrameBar, { backgroundColor: tokens.modalFrameAccent }]} />
+        <Text
+          nativeID="onboarding-pause-title"
+          accessibilityRole="header"
+          style={[
+            styles.modalTitle,
+            isCompact && styles.modalTitleCompact,
+            { color: tokens.panelText }
+          ]}
+        >
+          {title}
+        </Text>
         <View style={styles.modalActions}>
           <TouchableOpacity
+            ref={resumeRef}
             style={[
               styles.modalButton,
               styles.modalButtonPrimary,
               {
                 backgroundColor: tokens.panelBackground,
-                borderColor: tokens.accentPrimary
+                borderColor: focusedIndex === 0 ? tokens.accentPrimary : tokens.modalBorder,
+                borderWidth: focusedIndex === 0 ? 3 : 2
               }
             ]}
             onPress={onResume}
+            onFocus={() => onFocusedIndexChange?.(0)}
+            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={resumeLabel}
+            accessibilityState={{ selected: focusedIndex === 0 }}
           >
             <Text style={[styles.modalButtonText, { color: tokens.panelText }]}>{resumeLabel}</Text>
           </TouchableOpacity>
           <TouchableOpacity
+            ref={exitRef}
             style={[
               styles.modalButton,
               {
                 backgroundColor: tokens.panelBackground,
-                borderColor: tokens.modalBorder
-              }
-            ]}
-            onPress={onRestart}
-            accessibilityRole="button"
-            accessibilityLabel={restartLabel}
-          >
-            <Text style={[styles.modalButtonText, { color: tokens.panelText }]}>{restartLabel}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.modalButton,
-              {
-                backgroundColor: tokens.panelBackground,
-                borderColor: tokens.accentDanger
+                borderColor: focusedIndex === 1 ? tokens.accentPrimary : tokens.accentDanger,
+                borderWidth: focusedIndex === 1 ? 3 : 1.5
               }
             ]}
             onPress={onExitMenu}
+            onFocus={() => onFocusedIndexChange?.(1)}
+            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={exitLabel}
+            accessibilityState={{ selected: focusedIndex === 1 }}
           >
             <Text style={[styles.modalButtonText, { color: tokens.dangerText }]}>{exitLabel}</Text>
           </TouchableOpacity>
         </View>
-      </View>
-    </View>
+      </Animated.View>
+    </Animated.View>
   );
 }
 
@@ -366,6 +528,9 @@ export interface OnboardingSkipModalProps {
   confirmLabel: string;
   confirmAccessibilityLabel: string;
   tokens: PlatformerOnboardingHudTokens;
+  focusedIndex?: number;
+  onFocusedIndexChange?: (index: number) => void;
+  reducedMotion?: boolean;
   onCancel: () => void;
   onConfirmSkip: () => void;
 }
@@ -379,49 +544,107 @@ export function OnboardingSkipModal({
   confirmLabel,
   confirmAccessibilityLabel,
   tokens,
+  focusedIndex = 0,
+  onFocusedIndexChange,
+  reducedMotion = false,
   onCancel,
   onConfirmSkip
 }: OnboardingSkipModalProps) {
+  const shell = useOptionalGameLayoutShell();
+  const isCompact = shell?.isCompact ?? false;
+  const cancelRef = useRef<React.ComponentRef<typeof TouchableOpacity> | null>(null);
+  const confirmRef = useRef<React.ComponentRef<typeof TouchableOpacity> | null>(null);
+  const enterAnim = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
+
+  useEffect(() => {
+    if (reducedMotion) {
+      enterAnim.setValue(1);
+      return;
+    }
+    Animated.timing(enterAnim, {
+      toValue: 1,
+      duration: 150,
+      useNativeDriver: true
+    }).start();
+  }, [reducedMotion, enterAnim]);
+
+  useEffect(() => {
+    const targetRef = focusedIndex === 1 ? confirmRef.current : cancelRef.current;
+    focusControlNode(targetRef);
+  }, [focusedIndex]);
+
+  const cardScale = reducedMotion
+    ? 1
+    : enterAnim.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] });
+
   return (
-    <View style={[styles.modalScrim, { backgroundColor: tokens.modalScrim }]} accessibilityViewIsModal>
-      <View
+    <Animated.View
+      style={[styles.modalScrim, { backgroundColor: tokens.modalScrim, opacity: enterAnim }]}
+      accessibilityViewIsModal
+      role="dialog"
+      aria-modal={true}
+      aria-labelledby="onboarding-skip-title"
+    >
+      <Animated.View
         style={[
           styles.modalCard,
+          isCompact && styles.modalCardCompact,
           {
             backgroundColor: tokens.modalSurface,
-            borderColor: tokens.modalBorder
+            borderColor: tokens.modalBorder,
+            transform: [{ scale: cardScale }]
           }
         ]}
       >
-        <Text style={[styles.modalTitle, { color: tokens.panelText }]}>{title}</Text>
-        <Text style={[styles.modalBody, { color: tokens.panelText }]}>{body}</Text>
+        <View style={[styles.modalFrameBar, { backgroundColor: tokens.modalFrameAccent }]} />
+        <Text
+          nativeID="onboarding-skip-title"
+          accessibilityRole="header"
+          style={[
+            styles.modalTitle,
+            isCompact && styles.modalTitleCompact,
+            { color: tokens.panelText }
+          ]}
+        >
+          {title}
+        </Text>
+        <Text style={[styles.modalBody, { color: tokens.panelMutedText }]}>{body}</Text>
         <View style={styles.modalActions}>
           <TouchableOpacity
+            ref={cancelRef}
             style={[
               styles.modalButton,
               styles.modalButtonPrimary,
               {
                 backgroundColor: tokens.panelBackground,
-                borderColor: tokens.modalBorder
+                borderColor: focusedIndex === 0 ? tokens.accentPrimary : tokens.modalBorder,
+                borderWidth: focusedIndex === 0 ? 3 : 2
               }
             ]}
             onPress={onCancel}
+            onFocus={() => onFocusedIndexChange?.(0)}
             accessibilityRole="button"
             accessibilityLabel={cancelAccessibilityLabel}
+            accessibilityState={{ selected: focusedIndex === 0 }}
           >
             <Text style={[styles.modalButtonText, { color: tokens.panelText }]}>{cancelLabel}</Text>
           </TouchableOpacity>
           <TouchableOpacity
+            ref={confirmRef}
             style={[
               styles.modalButton,
               {
                 backgroundColor: tokens.panelBackground,
-                borderColor: tokens.accentDanger
+                borderColor: focusedIndex === 1 ? tokens.accentPrimary : tokens.accentDanger,
+                borderWidth: focusedIndex === 1 ? 3 : 1.5
               }
             ]}
             onPress={onConfirmSkip}
+            onFocus={() => onFocusedIndexChange?.(1)}
+            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={confirmAccessibilityLabel}
+            accessibilityState={{ selected: focusedIndex === 1 }}
           >
             <Text style={[styles.modalButtonText, { color: tokens.dangerText }]}>
               {confirmLabel}
@@ -429,8 +652,8 @@ export function OnboardingSkipModal({
           </TouchableOpacity>
         </View>
         <Text style={[styles.modalFooterNote, { color: tokens.panelMutedText }]}>{replayNote}</Text>
-      </View>
-    </View>
+      </Animated.View>
+    </Animated.View>
   );
 }
 
@@ -442,13 +665,20 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     maxWidth: 320
   },
+  progressBadgeCompact: {
+    paddingHorizontal: spacing.sm,
+    maxWidth: 240
+  },
   progressText: {
     fontFamily: typography.game,
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: typography.weights.bold
   },
+  progressTextCompact: {
+    fontSize: 11
+  },
   progressTrack: {
-    height: 4,
+    height: 5,
     borderRadius: 2,
     marginTop: 4,
     overflow: "hidden"
@@ -468,7 +698,7 @@ const styles = StyleSheet.create({
   },
   skipButtonText: {
     fontFamily: typography.game,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: typography.weights.bold
   },
   menuButton: {
@@ -478,12 +708,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderWidth: 1.5,
     borderRadius: 6,
-    paddingHorizontal: spacing.md,
-    marginRight: spacing.xs
+    paddingHorizontal: spacing.md
   },
   menuButtonText: {
     fontFamily: typography.game,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: typography.weights.bold
   },
   controlsPanel: {
@@ -502,7 +731,7 @@ const styles = StyleSheet.create({
   },
   controlsSeparator: {
     fontFamily: typography.game,
-    fontSize: 11,
+    fontSize: 12,
     marginHorizontal: 2
   },
   keycapBadge: {
@@ -512,12 +741,12 @@ const styles = StyleSheet.create({
   },
   keycapText: {
     fontFamily: typography.game,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: typography.weights.bold
   },
   controlsLabel: {
     fontFamily: typography.game,
-    fontSize: 11
+    fontSize: 12
   },
   hintCard: {
     flexDirection: "row",
@@ -531,12 +760,12 @@ const styles = StyleSheet.create({
   },
   hintGlyph: {
     fontFamily: typography.game,
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: typography.weights.bold
   },
   hintCopy: {
     fontFamily: typography.game,
-    fontSize: 11,
+    fontSize: 12,
     flexShrink: 1
   },
   timingTrack: {
@@ -565,38 +794,50 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
-    padding: spacing.xl,
-    zIndex: 30
+    padding: spacing.lg
   },
   modalCard: {
     width: "100%",
-    maxWidth: 380,
+    maxWidth: 460,
     borderWidth: 2,
-    borderRadius: 10,
+    borderRadius: 8,
     padding: spacing.xl,
     alignItems: "center"
   },
+  modalCardCompact: {
+    padding: spacing.lg
+  },
+  modalFrameBar: {
+    width: 48,
+    height: 3,
+    borderRadius: 2,
+    marginBottom: spacing.sm
+  },
   modalTitle: {
     fontFamily: typography.game,
-    fontSize: typography.sizes.lg,
+    fontSize: 22,
     fontWeight: typography.weights.bold,
     marginBottom: spacing.sm,
     textAlign: "center"
   },
+  modalTitleCompact: {
+    fontSize: 18
+  },
   modalBody: {
     fontFamily: typography.game,
     fontSize: typography.sizes.sm,
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
     textAlign: "center"
   },
   modalActions: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "center",
     gap: spacing.md,
     marginTop: spacing.sm
   },
   modalButton: {
-    minWidth: 120,
+    minWidth: 132,
     minHeight: 44,
     justifyContent: "center",
     alignItems: "center",
@@ -615,7 +856,7 @@ const styles = StyleSheet.create({
   },
   modalFooterNote: {
     fontFamily: typography.game,
-    fontSize: 10,
+    fontSize: 11,
     marginTop: spacing.md,
     textAlign: "center"
   }

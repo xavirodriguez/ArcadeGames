@@ -23,7 +23,10 @@ export {
   resolveKeyPulseTargetAction,
   formatOnboardingControlsItems,
   isTouchControlAllowed,
-  formatOnboardingProgressLabel
+  formatOnboardingProgressLabel,
+  cycleOnboardingModalFocusIndex,
+  formatOnboardingHintAnnouncement,
+  formatOnboardingControlsSummary
 } from "./OnboardingHudLogic";
 export type {
   OnboardingInputMethod,

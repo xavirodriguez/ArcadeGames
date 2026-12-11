@@ -119,28 +119,55 @@ export function OnboardingSkipButton({
   onPress
 }: OnboardingSkipButtonProps) {
   const [focused, setFocused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
+
+  const isHovered = hovered && Platform.OS === "web";
 
   return (
     <TouchableOpacity
       style={[
         styles.skipButton,
         {
-          backgroundColor: tokens.skipBackground,
-          borderColor: focused ? tokens.accentPrimary : tokens.skipBorder,
+          backgroundColor: pressed
+            ? tokens.accentDanger
+            : isHovered
+              ? tokens.panelBackground // paperLight hover handled via border + opacity
+              : tokens.skipBackground,
+          borderColor: pressed
+            ? tokens.accentDanger
+            : focused
+              ? tokens.accentPrimary
+              : isHovered
+                ? tokens.accentDanger
+                : tokens.skipBorder,
           borderWidth: focused ? 2.5 : 1.5,
-          opacity: isDesktop && !focused ? 0.8 : 1
+          opacity: pressed
+            ? 1
+            : isDesktop && !focused && !hovered
+              ? 0.8
+              : 1
         }
       ]}
       onPress={onPress}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
-      activeOpacity={0.7}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ selected: focused }}
+      accessibilityState={{ selected: focused, pressed }}
       hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
     >
-      <Text style={[styles.skipButtonText, { color: tokens.skipText }]} numberOfLines={1}>
+      <Text
+        style={[
+          styles.skipButtonText,
+          { color: pressed ? tokens.skipBackground : tokens.skipText }
+        ]}
+        numberOfLines={1}
+      >
         {label}
       </Text>
     </TouchableOpacity>
@@ -163,28 +190,52 @@ export function OnboardingMenuButton({
   onPress
 }: OnboardingMenuButtonProps) {
   const [focused, setFocused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
+
+  const isHovered = hovered && Platform.OS === "web";
 
   return (
     <TouchableOpacity
       style={[
         styles.menuButton,
         {
-          backgroundColor: tokens.skipBackground,
-          borderColor: focused ? tokens.accentPrimary : tokens.skipBorder,
-          borderWidth: focused ? 2.5 : 1.5
+          backgroundColor: pressed
+            ? tokens.accentDanger
+            : isHovered
+              ? tokens.panelBackground
+              : tokens.skipBackground,
+          borderColor: pressed
+            ? tokens.accentDanger
+            : focused
+              ? tokens.accentPrimary
+              : isHovered
+                ? tokens.accentDanger
+                : tokens.skipBorder,
+          borderWidth: focused ? 2.5 : 1.5,
+          opacity: pressed ? 1 : 1
         }
       ]}
       onPress={onPress}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
-      activeOpacity={0.7}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ selected: focused }}
+      accessibilityState={{ selected: focused, pressed }}
       hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
     >
-      <Text style={[styles.menuButtonText, { color: tokens.skipText }]} numberOfLines={1}>
+      <Text
+        style={[
+          styles.menuButtonText,
+          { color: pressed ? tokens.skipBackground : tokens.skipText }
+        ]}
+        numberOfLines={1}
+      >
         {label}
       </Text>
     </TouchableOpacity>
@@ -419,6 +470,10 @@ export function OnboardingPauseModal({
   const isCompact = shell?.isCompact ?? false;
   const resumeRef = useRef<React.ComponentRef<typeof TouchableOpacity> | null>(null);
   const exitRef = useRef<React.ComponentRef<typeof TouchableOpacity> | null>(null);
+  const [resumePressed, setResumePressed] = useState(false);
+  const [resumeHovered, setResumeHovered] = useState(false);
+  const [exitPressed, setExitPressed] = useState(false);
+  const [exitHovered, setExitHovered] = useState(false);
   const enterAnim = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
 
   useEffect(() => {
@@ -441,6 +496,9 @@ export function OnboardingPauseModal({
   const cardScale = reducedMotion
     ? 1
     : enterAnim.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] });
+
+  const resumeIsHovered = resumeHovered && Platform.OS === "web";
+  const exitIsHovered = exitHovered && Platform.OS === "web";
 
   return (
     <Animated.View
@@ -480,38 +538,84 @@ export function OnboardingPauseModal({
               styles.modalButton,
               styles.modalButtonPrimary,
               {
-                backgroundColor: tokens.panelBackground,
-                borderColor: focusedIndex === 0 ? tokens.accentPrimary : tokens.modalBorder,
+                backgroundColor: resumePressed
+                  ? tokens.accentPrimary
+                  : resumeIsHovered
+                    ? tokens.panelBackground // paperLight hover via border
+                    : tokens.panelBackground,
+                borderColor: resumePressed
+                  ? tokens.accentPrimary
+                  : focusedIndex === 0
+                    ? tokens.accentPrimary
+                    : resumeIsHovered
+                      ? tokens.accentPrimary
+                      : tokens.modalBorder,
                 borderWidth: focusedIndex === 0 ? 3 : 2
               }
             ]}
             onPress={onResume}
+            onPressIn={() => setResumePressed(true)}
+            onPressOut={() => setResumePressed(false)}
             onFocus={() => onFocusedIndexChange?.(0)}
+            onMouseEnter={() => setResumeHovered(true)}
+            onMouseLeave={() => setResumeHovered(false)}
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={resumeLabel}
-            accessibilityState={{ selected: focusedIndex === 0 }}
+            accessibilityState={{ selected: focusedIndex === 0, pressed: resumePressed }}
           >
-            <Text style={[styles.modalButtonText, { color: tokens.panelText }]}>{resumeLabel}</Text>
+            <Text
+              style={[
+                styles.modalButtonText,
+                {
+                  color: resumePressed
+                    ? tokens.skipBackground
+                    : tokens.panelText
+                }
+              ]}
+            >
+              {resumeLabel}
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             ref={exitRef}
             style={[
               styles.modalButton,
               {
-                backgroundColor: tokens.panelBackground,
-                borderColor: focusedIndex === 1 ? tokens.accentPrimary : tokens.accentDanger,
+                backgroundColor: exitPressed
+                  ? tokens.accentDanger
+                  : exitIsHovered
+                    ? tokens.panelBackground
+                    : tokens.panelBackground,
+                borderColor: exitPressed
+                  ? tokens.accentDanger
+                  : focusedIndex === 1
+                    ? tokens.accentPrimary
+                    : exitIsHovered
+                      ? tokens.accentDanger
+                      : tokens.accentDanger,
                 borderWidth: focusedIndex === 1 ? 3 : 1.5
               }
             ]}
             onPress={onExitMenu}
+            onPressIn={() => setExitPressed(true)}
+            onPressOut={() => setExitPressed(false)}
             onFocus={() => onFocusedIndexChange?.(1)}
+            onMouseEnter={() => setExitHovered(true)}
+            onMouseLeave={() => setExitHovered(false)}
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={exitLabel}
-            accessibilityState={{ selected: focusedIndex === 1 }}
+            accessibilityState={{ selected: focusedIndex === 1, pressed: exitPressed }}
           >
-            <Text style={[styles.modalButtonText, { color: tokens.dangerText }]}>{exitLabel}</Text>
+            <Text
+              style={[
+                styles.modalButtonText,
+                { color: exitPressed ? tokens.skipBackground : tokens.dangerText }
+              ]}
+            >
+              {exitLabel}
+            </Text>
           </TouchableOpacity>
         </View>
       </Animated.View>
@@ -554,6 +658,10 @@ export function OnboardingSkipModal({
   const isCompact = shell?.isCompact ?? false;
   const cancelRef = useRef<React.ComponentRef<typeof TouchableOpacity> | null>(null);
   const confirmRef = useRef<React.ComponentRef<typeof TouchableOpacity> | null>(null);
+  const [cancelPressed, setCancelPressed] = useState(false);
+  const [cancelHovered, setCancelHovered] = useState(false);
+  const [confirmPressed, setConfirmPressed] = useState(false);
+  const [confirmHovered, setConfirmHovered] = useState(false);
   const enterAnim = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
 
   useEffect(() => {
@@ -576,6 +684,9 @@ export function OnboardingSkipModal({
   const cardScale = reducedMotion
     ? 1
     : enterAnim.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] });
+
+  const cancelIsHovered = cancelHovered && Platform.OS === "web";
+  const confirmIsHovered = confirmHovered && Platform.OS === "web";
 
   return (
     <Animated.View
@@ -622,10 +733,15 @@ export function OnboardingSkipModal({
               }
             ]}
             onPress={onCancel}
+            onPressIn={() => setCancelPressed(true)}
+            onPressOut={() => setCancelPressed(false)}
             onFocus={() => onFocusedIndexChange?.(0)}
+            onMouseEnter={() => setCancelHovered(true)}
+            onMouseLeave={() => setCancelHovered(false)}
+            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={cancelAccessibilityLabel}
-            accessibilityState={{ selected: focusedIndex === 0 }}
+            accessibilityState={{ selected: focusedIndex === 0, pressed: cancelPressed }}
           >
             <Text style={[styles.modalButtonText, { color: tokens.panelText }]}>{cancelLabel}</Text>
           </TouchableOpacity>
@@ -634,19 +750,38 @@ export function OnboardingSkipModal({
             style={[
               styles.modalButton,
               {
-                backgroundColor: tokens.panelBackground,
-                borderColor: focusedIndex === 1 ? tokens.accentPrimary : tokens.accentDanger,
+                backgroundColor: confirmPressed
+                  ? tokens.accentDanger
+                  : confirmIsHovered
+                    ? tokens.panelBackground
+                    : tokens.panelBackground,
+                borderColor: confirmPressed
+                  ? tokens.accentDanger
+                  : focusedIndex === 1
+                    ? tokens.accentPrimary
+                    : confirmIsHovered
+                      ? tokens.accentDanger
+                      : tokens.accentDanger,
                 borderWidth: focusedIndex === 1 ? 3 : 1.5
               }
             ]}
             onPress={onConfirmSkip}
+            onPressIn={() => setConfirmPressed(true)}
+            onPressOut={() => setConfirmPressed(false)}
             onFocus={() => onFocusedIndexChange?.(1)}
+            onMouseEnter={() => setConfirmHovered(true)}
+            onMouseLeave={() => setConfirmHovered(false)}
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={confirmAccessibilityLabel}
-            accessibilityState={{ selected: focusedIndex === 1 }}
+            accessibilityState={{ selected: focusedIndex === 1, pressed: confirmPressed }}
           >
-            <Text style={[styles.modalButtonText, { color: tokens.dangerText }]}>
+            <Text
+              style={[
+                styles.modalButtonText,
+                { color: confirmPressed ? tokens.skipBackground : tokens.dangerText }
+              ]}
+            >
               {confirmLabel}
             </Text>
           </TouchableOpacity>

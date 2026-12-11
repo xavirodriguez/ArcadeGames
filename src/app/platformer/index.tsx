@@ -172,6 +172,26 @@ function PlatformerContent() {
     lastModal?: OnboardingModalState;
   }>({});
 
+  // ARIA live region state for web screen readers (NVDA, JAWS, VoiceOver macOS Safari)
+  const [ariaLiveMessage, setAriaLiveMessage] = useState("");
+  const [ariaLiveKey, setAriaLiveKey] = useState(0);
+
+  // Web screen reader announcements via ARIA live region.
+  // Mirrors AccessibilityInfo.announceForAccessibility calls for DOM-based screen readers.
+  // The key increments on each announcement to force re-mount and re-announcement.
+  const announceWeb = useCallback(
+    (message: string, priority: "polite" | "assertive" = "polite") => {
+      if (Platform.OS !== "web") return;
+      setAriaLiveMessage(message);
+      setAriaLiveKey((k) => k + 1);
+      // Clear after a short delay so screen reader can re-announce the same message if needed
+      setTimeout(() => {
+        setAriaLiveMessage("");
+      }, 1000);
+    },
+    []
+  );
+
   // Focus management - restore focus to invoking element on modal close (Web)
   const preModalFocusRef = useRef<{ focus?: () => void } | null>(null);
 
@@ -338,8 +358,9 @@ function PlatformerContent() {
         mechanicLabel
       );
       AccessibilityInfo.announceForAccessibility?.(message);
+      announceWeb(message, "polite");
     },
-    [t.platformer.onboarding_segment]
+    [t.platformer.onboarding_segment, announceWeb]
   );
 
   const announceHintShown = useCallback(
@@ -352,9 +373,10 @@ function PlatformerContent() {
       );
       if (message) {
         AccessibilityInfo.announceForAccessibility?.(message);
+        announceWeb(message, "polite");
       }
     },
-    [t.platformer.onboarding_hint_prefix]
+    [t.platformer.onboarding_hint_prefix, announceWeb]
   );
 
   const announceModalOpened = useCallback(
@@ -363,11 +385,13 @@ function PlatformerContent() {
       announceRef.current.lastModal = modal;
       if (modal === "pause") {
         AccessibilityInfo.announceForAccessibility?.(t.platformer.pause_title);
+        announceWeb(t.platformer.pause_title, "assertive");
       } else if (modal === "skip") {
         AccessibilityInfo.announceForAccessibility?.(t.platformer.skip_confirm_title);
+        announceWeb(t.platformer.skip_confirm_title, "assertive");
       }
     },
-    [t.platformer.pause_title, t.platformer.skip_confirm_title]
+    [t.platformer.pause_title, t.platformer.skip_confirm_title, announceWeb]
   );
 
   const announceModalClosed = useCallback(() => {
@@ -384,7 +408,8 @@ function PlatformerContent() {
 
   const announceTutorialCompleted = useCallback(() => {
     AccessibilityInfo.announceForAccessibility?.(t.platformer.onboarding_completed);
-  }, [t.platformer.onboarding_completed]);
+    announceWeb(t.platformer.onboarding_completed, "assertive");
+  }, [t.platformer.onboarding_completed, announceWeb]);
 
   // Gamepad controls for onboarding UI navigation (Web Gamepad API).
   // Start(9)=pause, Select(8)=skip during gameplay, B/Circle(1)=cancel,
@@ -1224,6 +1249,25 @@ function PlatformerContent() {
           ) : null
         }
       />
+      {/* ARIA live region for web screen readers — announces segment transitions, hints, modals, completion */}
+      {isOnboardingActive && Platform.OS === "web" && (
+        <View
+          key={ariaLiveKey}
+          accessible={false}
+          style={{
+            position: "absolute",
+            left: -10000,
+            width: 1,
+            height: 1,
+            overflow: "hidden"
+          }}
+          aria-live="polite"
+          aria-atomic="true"
+          aria-relevant="additions text"
+        >
+          {ariaLiveMessage}
+        </View>
+      )}
     </SafeAreaProvider>
   );
 }

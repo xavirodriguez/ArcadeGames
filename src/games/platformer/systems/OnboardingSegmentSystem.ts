@@ -8,6 +8,7 @@ import {
 } from "@tiny-aster/core";
 import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
 import { colors } from "../../../theme/colors";
+import { SUMI_E_SEMANTIC_TOKENS } from "../../../../theme/sumi-e";
 
 export type OnboardingHintKind = "key_pulse" | "ghost_trail" | "arrow" | "timing";
 
@@ -263,14 +264,14 @@ export class OnboardingSegmentSystem extends System<CoreComponentRegistry> {
             x: trans.x,
             y: trans.y - 12,
             scale: 1.1,
-            tint: colors.green,
+            tint: SUMI_E_SEMANTIC_TOKENS.player.trail,
             ttl: 0.45
           });
           this.juice.spawn("floating_text", {
             x: trans.x,
             y: trans.y - 28,
             text: `${segments[nextIndex - 1].label} ✓`,
-            tint: colors.gold,
+            tint: SUMI_E_SEMANTIC_TOKENS.reward.primary,
             scale: 0.9,
             ttl: 0.9
           });
@@ -279,9 +280,9 @@ export class OnboardingSegmentSystem extends System<CoreComponentRegistry> {
             world.getResource<IAudioPlayer>("AudioPlayer") ||
             world.getResource<IAudioPlayer>("Audio");
           if (audio) {
-            audio.playSFX("combo_up");
+            audio.playSFX("onboarding_success");
           } else if (eventBus) {
-            eventBus.emit("PlaySFX", { name: "combo_up" });
+            eventBus.emit("PlaySFX", { name: "onboarding_success" });
           }
         }
       }

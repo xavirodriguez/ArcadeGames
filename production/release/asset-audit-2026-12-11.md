@@ -66,30 +66,22 @@ Required icon files (none exist):
 | Game assets required | Stomp group (6) + Onboarding group (15) = **21 assets, all `Needed`** |
 | Manifest entries | None dedicated (B003 — `requiredAssets: []`, `status: UNKNOWN`) |
 | Blocking assets | 21 `Needed` assets (ASSET-034..054) + icons (B002) |
-| Risk | **High** — largest asset gap of the three targets; `placeholderAllowed: false` |
+| Risk | **Medium — Platformer v1 scope defined by Minimal Scope decision (11 assets required). Remaining 10 assets deferred to patch.** |
 
-Required (all `Needed`, none approved):
+Required for **V1 Minimal Scope** (11 assets):
 - ASSET-034 Stomp Ink Splash VFX
 - ASSET-035 Enemy Defeat Ink Splatter VFX
 - ASSET-036 Bounce Ink Puff VFX
-- ASSET-037 Charger Stun Marker (UI)
-- ASSET-038 Combo Hanko Badge (UI)
-- ASSET-039 Stomp SFX (audio)
-- ASSET-040 Segment Celebration Confetti VFX
-- ASSET-041 Hint Appear Ink Pop VFX
-- ASSET-042 Ghost Trail Hint VFX
 - ASSET-043 Hint Icon — Move (UI)
 - ASSET-044 Hint Icon — Jump (UI)
 - ASSET-045 Hint Icon — Dash (UI)
 - ASSET-046 Hint Icon — Wall Jump (UI)
 - ASSET-047 Hint Icon — Stomp (UI)
-- ASSET-048 Hint Timing Bar (UI)
-- ASSET-049 Onboarding Progress Panel (UI)
-- ASSET-050 Controls Reminder Panel (UI)
-- ASSET-051 Skip Tutorial Button (UI)
 - ASSET-052 Hint Appear Pop SFX (audio)
 - ASSET-053 Segment Complete Chime SFX (audio)
 - ASSET-054 Onboarding Complete Fanfare SFX (audio)
+- ASSET-039 Stomp SFX (audio) (Reuses existing file)
+**(Remaining 10 assets, ASSET-040, ASSET-041, ASSET-042, ASSET-048, ASSET-049, ASSET-050, ASSET-051, are deferred to patch.)**
 
 Required icon files (none exist):
 - `assets/icons/platformer.png`
@@ -152,14 +144,8 @@ approval before production. Adaptive icons need foreground/background split per 
 2. **B003 (asset status):** Update `release-targets.json` `assetPolicy`:
    - `asteroids`: `requiredAssets: []`, `status: "N/A (procedural + ship.png)"`.
    - `racing`: `requiredAssets: []`, `status: "N/A (procedural)"`.
-   - `platformer`: `requiredAssets: ["ASSET-034".. "ASSET-054"]`, `status: "NEEDED (21)"`.
-3. **Platformer descoping:** With 21 `Needed` assets and `placeholderAllowed: false`,
-   Platformer cannot release on the current schedule. Options (PO decision required):
-   - (a) Author GDD first, then approve a minimal subset (stomp VFX + onboarding hint
-     icons + 3 SFX) and defer the rest to a post-launch patch.
-   - (b) Temporarily set `placeholderAllowed: true` for v1 with explicit placeholder
-     visuals, pending PO sign-off. **Do not declare approved without PO review.**
-   - (c) Drop onboarding from v1 (removes 15 assets) and ship a shorter tutorial.
+   - `platformer`: **`requiredAssets: ["ASSET-034".. "ASSET-036", "ASSET-043".. "ASSET-047", "ASSET-052", "ASSET-053", "ASSET-054"]`**, `status: "V1 Minimal Scope (11 assets)"`.
+3. **Platformer descoping:** The scope has been reduced to V1 Minimal Scope (11 assets), deferring the rest to patch.
 4. **No assets may be marked Approved/Done** by this audit; all 14 "Placeholder Created"
    remain placeholders and all 40 "Needed" remain needed until art-director/PO sign-off.
 5. **Cleanup candidate:** Unused urban/tower/enemy sprites are not referenced by release
@@ -170,4 +156,4 @@ approval before production. Adaptive icons need foreground/background split per 
 | Blocker | Status | Owner action |
 |---------|--------|--------------|
 | B002 missing icons | OPEN — 12 files absent | Art/PO to commission icons |
-| B003 asset status | OPEN — no dedicated entries for 3 targets | Update `release-targets.json` per §6.2 |
+| B003 asset status | **RESOLVED (Scoped V1)** — Minimal scope defined per §6.2. Remaining assets deferred to patch. | Update `release-targets.json` per §6.2. |

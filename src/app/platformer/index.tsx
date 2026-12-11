@@ -38,8 +38,7 @@ import {
 import { neonTextGlow } from "../../theme/effects";
 import { resolvePlatformerTheme } from "../../games/platformer/mods/registry";
 import type { PlatformerThemeId } from "../../games/platformer/mods/types";
-import {
-  OnboardingProgressBadge,
+import { OnboardingProgressBadge,
   OnboardingSkipButton,
   OnboardingMenuButton,
   OnboardingControlsReminder,
@@ -57,6 +56,8 @@ import {
   type OnboardingInputMethod,
   type OnboardingModalState
 } from "../../components/platformer";
+import { useFieldRect } from "../../components/ui/GameLayoutShell";
+import type { OnboardingHintKind } from "../../games/platformer/systems/OnboardingSegmentSystem";
 
 const MODAL_BUTTON_COUNT = 2;
 const GAMEPAD_STICK_DEADZONE = 0.5;
@@ -166,6 +167,33 @@ function PlatformerContent() {
   inputMethodRef.current = inputMethod;
   const modalFocusIndexRef = useRef(modalFocusIndex);
   modalFocusIndexRef.current = modalFocusIndex;
+
+  // Read world-space hint position and camera state for world-anchored hint overlay
+  const fieldRect = useFieldRect();
+  const world = game?.getWorld();
+  const activeHintResource = world?.getResource<{
+    worldX: number;
+    worldY: number;
+    type: string;
+    segmentId: string;
+    keyboardText: string;
+    touchText: string;
+  } | null>("OnboardingActiveHint");
+  let cameraX = 0;
+  let cameraY = 0;
+  let cameraZoom = 1;
+  if (world) {
+    const cameras = world.query("Camera2D");
+    for (let i = 0; i < cameras.length; i++) {
+      const cam = world.getComponent(cameras[i], "Camera2D");
+      if (cam?.isMain) {
+        cameraX = cam.x;
+        cameraY = cam.y;
+        cameraZoom = cam.zoom || 1;
+        break;
+      }
+    }
+  }
 
   // Gamepad refs for UI navigation (Start=pause, Select=skip, B=cancel, A=confirm, D-pad/Stick=navigate)
   const gamepadIndexRef = useRef<number | null>(null);
@@ -975,16 +1003,7 @@ function PlatformerContent() {
             </View>
           )
         }
-        missionSlot={
-          isOnboardingActive && gameState.onboarding?.activeHint && activeModal === "none" ? (
-            <OnboardingHintOverlay
-              hint={gameState.onboarding.activeHint}
-              inputMethod={inputMethod}
-              tokens={hudTokens}
-              reducedMotion={reducedMotion}
-            />
-          ) : null
-        }
+        missionSlot={null}
         hintsSlot={
           isOnboardingActive && gameState.onboarding && inputMethod !== "touch" ? (
             <OnboardingControlsReminder
@@ -1111,7 +1130,25 @@ function PlatformerContent() {
         }
         debugSlot={<DebugOverlay game={game} />}
         overlaySlot={
-          onboardingError ? (
+          isOnboardingActive && activeHintResource && activeModal === "none" ? (
+            <OnboardingHintOverlay
+              hint={{
+                type: activeHintResource.type as OnboardingHintKind,
+                keyboardText: activeHintResource.keyboardText,
+                touchText: activeHintResource.touchText
+              }}
+              inputMethod={inputMethod}
+              tokens={hudTokens}
+              reducedMotion={reducedMotion}
+              worldX={activeHintResource.worldX}
+              worldY={activeHintResource.worldY}
+              cameraX={cameraX}
+              cameraY={cameraY}
+              cameraZoom={cameraZoom}
+              viewportWidth={fieldRect.width}
+              viewportHeight={fieldRect.height}
+            />
+          ) : onboardingError ? (
             <View
               style={[styles.errorOverlay, { backgroundColor: hudTokens.modalScrim }]}
               accessibilityViewIsModal

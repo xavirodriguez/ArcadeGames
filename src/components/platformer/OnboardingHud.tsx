@@ -336,17 +336,42 @@ export interface OnboardingHintOverlayProps {
   inputMethod: OnboardingInputMethod;
   tokens: PlatformerOnboardingHudTokens;
   reducedMotion?: boolean;
+  /** World-space X of the hint target (from OnboardingActiveHint.worldX) */
+  worldX: number;
+  /** World-space Y of the hint target (from OnboardingActiveHint.worldY) */
+  worldY: number;
+  /** Camera viewport center X (from Camera2DComponent.x) */
+  cameraX: number;
+  /** Camera viewport center Y (from Camera2DComponent.y) */
+  cameraY: number;
+  /** Camera zoom magnification (from Camera2DComponent.zoom) */
+  cameraZoom: number;
+  /** Viewport width (fieldRect.width) */
+  viewportWidth: number;
+  /** Viewport height (fieldRect.height) */
+  viewportHeight: number;
 }
 
 export function OnboardingHintOverlay({
   hint,
   inputMethod,
   tokens,
-  reducedMotion = false
+  reducedMotion = false,
+  worldX,
+  worldY,
+  cameraX,
+  cameraY,
+  cameraZoom,
+  viewportWidth,
+  viewportHeight
 }: OnboardingHintOverlayProps) {
   const hintText = inputMethod === "touch" ? hint.touchText : hint.keyboardText;
   const bobAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
+
+  // World-to-screen projection: position hint relative to the fieldRect origin
+  const screenX = (worldX - cameraX) * cameraZoom + viewportWidth / 2;
+  const screenY = (worldY - cameraY) * cameraZoom + viewportHeight / 2;
 
   useEffect(() => {
     if (reducedMotion) {
@@ -395,7 +420,10 @@ export function OnboardingHintOverlay({
         {
           backgroundColor: tokens.panelBackground,
           borderColor: tokens.panelBorder,
-          opacity: fadeAnim
+          opacity: fadeAnim,
+          position: "absolute",
+          left: screenX,
+          top: screenY
         }
       ]}
       pointerEvents="none"
@@ -420,17 +448,38 @@ export function OnboardingHintOverlay({
           </View>
         </View>
       ) : (
-        <Animated.Text
-          style={[
-            styles.hintGlyph,
-            {
-              color: tokens.panelText,
-              transform: hint.type === "arrow" && !reducedMotion ? [{ translateX: bobAnim }] : undefined
-            }
-          ]}
-        >
-          {hint.type === "arrow" ? "➜" : hint.type === "ghost_trail" ? "◠" : "◉"}
-        </Animated.Text>
+        {hint.type === "arrow" ? (
+          <Animated.View
+            style={[
+              styles.hintArrow,
+              {
+                borderColor: tokens.panelText,
+                transform: !reducedMotion ? [{ translateX: bobAnim }] : undefined
+              }
+            ]}
+          />
+        ) : hint.type === "ghost_trail" ? (
+          <Animated.View
+            style={[
+              styles.hintGhostTrail,
+              {
+                borderColor: tokens.panelText,
+                transform: !reducedMotion ? [{ translateX: bobAnim }] : undefined
+              }
+            ]}
+          />
+        ) : (
+          <Animated.Text
+            style={[
+              styles.hintGlyph,
+              {
+                color: tokens.panelText
+              }
+            ]}
+          >
+            ◉
+          </Animated.Text>
+        )}
       )}
       <Text style={[styles.hintCopy, { color: tokens.panelText }]} numberOfLines={2}>
         {hintText}
@@ -978,6 +1027,27 @@ const styles = StyleSheet.create({
     fontFamily: typography.game,
     fontSize: 15,
     fontWeight: typography.weights.bold
+  },
+  hintArrow: {
+    width: 0,
+    height: 0,
+    backgroundColor: "transparent",
+    borderStyle: "solid",
+    borderLeftWidth: 8,
+    borderRightWidth: 8,
+    borderTopWidth: 0,
+    borderBottomWidth: 8,
+    borderLeftColor: "transparent",
+    borderRightColor: "transparent",
+    borderTopColor: "transparent",
+    borderBottomColor: tokens.panelText
+  },
+  hintGhostTrail: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: tokens.panelText
   },
   hintCopy: {
     fontFamily: typography.game,

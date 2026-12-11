@@ -9,8 +9,8 @@
 > **Supersedes:** —
 > **Notas:** Documento redactado en Fase 0 del roadmap de release readiness.
 > Describe el estado real de la implementación actual en `src/games/platformer`.
+> Alcance v1: onboarding (10 segmentos) + campaign (4 niveles). Locomotion y niveles individuales fuera de alcance.
 > No declarar APPROVED sin aprobación expresa del PO.
-
 ---
 
 ## 1. Game Overview
@@ -23,18 +23,21 @@ dash, slide, wall jump, stomp) a través de un tutorial guiado que se desbloquea
 progresivamente. Cada segmento del onboarding introduce una mecánica aislada antes de
 combinarlas.
 
-El juego ofrece un modo campaña con 4 niveles secuenciales y un modo locomoción con
-campaña dedicada. El personaje se desplaza por plataformas, recolecta objetos y
+**Modalidad de lanzamiento (v1):** Onboarding (10 segmentos) + Campaign (4 niveles secuenciales).
+El modo locomoción con campaña dedicada y los niveles individuales (level-01 a level-04)
+existen en el código pero quedan **fuera de alcance** para v1.
+No se requiere infraestructura de red (Colyseus) para iniciar o jugar.
+El personaje se desplaza por plataformas, recolecta objetos y
 alcanza la meta de cada nivel.
-
 **Loop principal:** Mover → Saltar → Evitar obstáculos → Alcanzar meta → Siguiente nivel.
 
 ### 1.2 Genre & Pillars
 
 | Pillar | Descripción |
 |--------|-------------|
+| **Campaña + Onboarding** | Experiencia principal de v1: onboarding progresivo (10 segmentos) + campaña de 4 niveles secuenciales. |
 | **Onboarding por segmentos** | Cada mecánica se introduce aislada antes de combinarse. El tutorial es parte del juego, no un menú externo. |
-| **Accesibilidad** | Soporte para alto contraste, reducción de movimiento, anuncios de lector de pantalla (Web), gamepad, teclado y touch. |
+| **Accesibilidad** | Soporte para alto contraste, reducción de movimiento, anuncios de lector de pantalla (Web), teclado y touch. Gamepad fuera de alcance v1. |
 | **Determinismo** | Seed-driven gameplay RNG, fixed timestep. |
 | **Juice y feedback** | VFX de stomp, enemy defeat, bounce, confetti de segmento, ink splashes. |
 | **Temas visuales** | 2 temas (classic, sumi-e) seleccionables desde la pantalla de inicio. |
@@ -42,10 +45,9 @@ alcanza la meta de cada nivel.
 ### 1.3 Target Platforms
 
 - **Primary:** Mobile (iOS/Android) — touch controls (drag zone + action buttons)
-- **Secondary:** Web (Expo Web) — keyboard/gamepad
-- **Tertiary:** Desktop native — gamepad preferred
-- **Multiplayer:** No
-
+- **Secondary:** Web (Expo Web) — keyboard
+- **Tertiary:** Desktop native — teclado y touch; gamepad fuera de alcance v1
+- **Multiplayer:** No (v1). No se requiere infraestructura de red para iniciar o jugar.
 ### 1.4 Session Length
 
 | Mode | Length |
@@ -58,20 +60,29 @@ alcanza la meta de cada nivel.
 ### 1.5 Estado real de implementación
 
 - **Código:** `src/games/platformer` — 9 archivos de test, onboarding con 10 segmentos.
-- **Niveles:** 5 sets (classic, campaign, onboarding, locomotion, level-01 a level-04).
+- **Modos de lanzamiento v1:** Onboarding (10 segmentos) + Campaign (4 niveles secuenciales). `classic` es alias de level-01.
+- **Modo locomotion:** Implementado en código (LocomotionCampaign) pero **fuera de alcance v1**. No se expone como experiencia principal.
+- **Niveles individuales (level-01 a level-04):** Existen en código pero **fuera de alcance v1**.
 - **Temas:** 2 (classic, sumi-e).
-- **Controles:** Teclado, gamepad, touch (drag zone + botones jump/dash/slide).
-- **Accesibilidad:** alto contraste, reduced motion, screen reader announcements (Web), gamepad navigation de modales.
+- **Controles oficiales v1:** Teclado (A/D, Space, K, S, Escape) y touch (drag zone + botones jump/dash/slide). Gamepad fuera de alcance v1.
+- **Accesibilidad:** alto contraste, reduced motion, screen reader announcements (Web). Gamepad fuera de alcance v1.
 - **Multiplayer:** No implementado.
-
-### 1.6 Prioridad de producto (PO — 2026-12-11)
+- **Pausa / Reanudación:** Requisito de release v1. Pendiente de auditoría en BaseGame y PlatformerScreen para verificar que la simulación se detiene realmente.
+### 1.6 Alcance de producto v1 (IN SCOPE / OUT OF SCOPE)
 
 **Campaña y onboarding como experiencia principal.** No ampliar el producto con modos experimentales.
 
-- **In scope (release):** Onboarding (10 segmentos), Campaign (4 niveles secuenciales), classic (alias de level-01).
-- **Out of scope (release):** Modo locomotion, niveles individuales seleccionables (level-01 a level-04), cualquier modo experimental.
-- **Rationale:** El onboarding y la campaña son la experiencia core validada. Los modos experimentales no han sido playtested ni tienen GDD aprobado. Incluirlos en el release diluiría el alcance y la QA.
+| Categoría | IN SCOPE (v1) | OUT OF SCOPE (v1) |
+|-----------|---------------|-------------------|
+| **Modalidad** | Onboarding (10 segmentos) + Campaign (4 niveles secuenciales) | Modo locomotion (campaña dedicada) |
+| **Niveles** | Onboarding (1 nivel, 10 segmentos), Campaign (4 niveles secuenciales), `classic` (alias de level-01) | Niveles individuales seleccionables (level-01 a level-04) |
+| **Controles** | Teclado, touch | Gamepad |
+| **Multiplayer** | No. No se requiere infraestructura de red. | — |
+| **Pausa / Reanudación** | Requisito de release. Verificar que simulación se detiene. | — |
+| **Temas** | 2 temas (classic, sumi-e) | — |
+| **Onboarding** | 10 segmentos, 10 mecánicas | — |
 
+**Rationale:** El onboarding y la campaña son la experiencia core validada. Los modos experimentales (locomotion, niveles individuales) no han sido playtested ni tienen GDD aprobado. Incluirlos en el release diluiría el alcance y la QA. Los sistemas existentes de locomotion se mantienen sin ampliar y no se eliminan. Gamepad queda fuera de alcance v1.
 ---
 
 ## 2. Player Experience
@@ -106,11 +117,11 @@ alcanza la meta de cada nivel.
 
 | Set | Contenido | Notas |
 |-----|-----------|-------|
-| `onboarding` | 1 nivel con 10 segmentos | Tutorial guiado; se puede saltar |
-| `campaign` | 4 niveles secuenciales | Modo principal |
-| `classic` | Alias de level-01 | Modo clásico |
-| `locomotion` | Campaña de locomoción dedicada | Movimiento avanzado |
-| `level-01` … `level-04` | Niveles individuales | Seleccionables desde menú |
+| `onboarding` | 1 nivel con 10 segmentos | Tutorial guiado; se puede saltar — IN SCOPE v1 |
+| `campaign` | 4 niveles secuenciales | Modo principal — IN SCOPE v1 |
+| `classic` | Alias de level-01 | Modo clásico — IN SCOPE v1 |
+| `locomotion` | Campaña de locomoción dedicada | Movimiento avanzado — OUT OF SCOPE v1 |
+| `level-01` … `level-04` | Niveles individuales | Seleccionables desde menú — OUT OF SCOPE v1 |
 
 ### 2.4 Onboarding Segments (10 mecánicas)
 
@@ -235,7 +246,7 @@ interface PlatformerInput {
 | S / ↓ | Slide |
 | Escape / P | Pausar |
 
-### 4.4 Gamepad Controls
+### 4.4 Gamepad Controls — OUT OF SCOPE v1
 
 - Left Stick / D-pad: movimiento
 - A / Cross: saltar
@@ -244,6 +255,7 @@ interface PlatformerInput {
 - Start: pausar
 - Select: skip (durante onboarding)
 
+**Gamepad:** Fuera de alcance v1. No se documenta como control oficial de lanzamiento.
 ---
 
 ## 5. Configuration
@@ -329,16 +341,18 @@ Niveles definidos en JSON (`level-01.json` a `level-04.json`, `level-onboarding.
 - [ ] El juego arranca directamente en su pantalla de título sin selector
 - [ ] Onboarding completa los 10 segmentos sin crash
 - [ ] Campaign completa los 4 niveles sin crash
-- [ ] Controles (teclado, gamepad, touch) funcionan en todas las plataformas
+- [ ] Controles (teclado, touch) funcionan en todas las plataformas
 - [ ] Game over y reinicio funcionan correctamente
-- [ ] Pausa y reanudación funcionan
+- [ ] Pausa y reanudación detienen y restauran la simulación correctamente
 - [ ] Alto contraste y reduced motion funcionan
+- [ ] No se requiere infraestructura de red (Colyseus) para iniciar o jugar
 
 ### Experiencial
 - [ ] 5 sesiones de playtest de 15 min completadas
 - [ ] Sin bloqueos críticos de onboarding o control sin resolver
 - [ ] Paridad visual Canvas/Skia documentada
-
+- [ ] Pausa y reanudación verificados en pruebas reales
+- [ ] Onboarding completado en playtests (10 segmentos)
 ---
 
 ## 9. Tuning Knobs
@@ -356,10 +370,13 @@ Niveles definidos en JSON (`level-01.json` a `level-04.json`, `level-onboarding.
 
 ## 10. Open Questions / DRAFT Notes
 
-- ¿Los 4 niveles de campaign son suficientes para release o se necesitan más?
-- **DESCOPED (PO 2026-12-11):** Modo locomotion y niveles individuales (level-01 a level-04) quedan fuera del release. Solo onboarding + campaign + classic.
+- **Resuelto (PO 2026-12-11):** Campaña de 4 niveles + onboarding de 10 segmentos = IN SCOPE v1.
+- **Resuelto (PO 2026-12-11):** Locomotion campaign = OUT OF SCOPE v1. Niveles individuales (level-01 a level-04) = OUT OF SCOPE v1.
+- **Resuelto (PO 2026-12-11):** Multiplayer = OUT OF SCOPE (no implementado). No se requiere infraestructura de red.
+- **Resuelto (PO 2026-12-11):** Gamepad = OUT OF SCOPE v1. Controles oficiales: teclado y touch.
+- **Resuelto (PO 2026-12-11):** Pausa/reanudación = requisito de release. Pendiente de auditoría en BaseGame y PlatformerScreen para verificar que la simulación se detiene realmente. No marcar como PASS sin pruebas.
+- **Pendiente:** ¿Los 4 niveles de campaign son suficientes para release o se necesitan más?
 - Iconos y assets de identidad pendientes de auditoría (B002, B003).
-
 ---
 
 > **Estado:** DRAFT — pendiente de revisión del PO. No declarar APPROVED sin aprobación expresa.

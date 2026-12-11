@@ -1,16 +1,16 @@
 # Game Design Document: Micro Racers
 
 > **Game ID:** `racing`
-> **Version:** 1.0.0 (DRAFT)
-> **Status:** DRAFT — pendiente de revisión y aprobación del PO
+> **Version:** 1.0.0
+> **Status:** APPROVED
 > **Last Updated:** 2026-12-11
 > **Owner:** game-designer
-> **Approved By:** —
+> **Approved By:** product-owner
 > **Supersedes:** —
-> **Notas:** Documento redactado en Fase 0 del roadmap de release readiness.
+> **Notas:** Documento aprobado en Fase 0 del roadmap de release readiness.
 > Describe el estado real de la implementación actual en `src/games/racing`.
 > El nombre visible del producto es "Micro Racers"; el ID técnico es `racing`.
-> No declarar APPROVED sin aprobación expresa del PO.
+> Alcance v1: single-player vs IA únicamente. Multiplayer head-to-head fuera de alcance.
 
 ---
 
@@ -23,10 +23,12 @@ en pistas de carreras vista cenital, compitiendo contra oponentes IA. El objetiv
 completar 3 vueltas en el menor tiempo posible, pasando por checkpoints en orden.
 Incluye sistema de boost (nitro), derrape, y superficies con diferente agarre.
 
-El juego soporta modo single-player (vs IA) y multiplayer (head-to-head, 2 jugadores).
+**Modalidad de lanzamiento (v1):** Single-player contra IA únicamente.
+El modo multiplayer head-to-head existe en el código pero queda **fuera de alcance** para v1.
+No se requiere infraestructura de red (Colyseus) para iniciar o jugar una carrera.
 Cada pista tiene un tema visual único (mesa de desayuno, billar, jardín, etc.).
 
-**Loop principal:** Acelerar → Tomar curvas → Derrapar → Boost → Completar vueltas → Mejorar tiempo.
+**Loop principal:** Acelerar → Tomar curvas → Derrapar → Boost → Completar 3 vueltas → Mejorar tiempo.
 
 ### 1.2 Genre & Pillars
 
@@ -36,40 +38,58 @@ Cada pista tiene un tema visual único (mesa de desayuno, billar, jardín, etc.)
 | **Determinismo** | Seed-driven gameplay RNG, fixed timestep. Reproducible. |
 | **Juice y feedback** | Partículas de derrape, screen shake, countdown con audio, speedometer HUD. |
 | **Pistas temáticas** | 6 pistas con ambientación única (mesa, jardín, espacio, billar, laberinto, pista rápida). |
-| **Multiplayer head-to-head** | Modo 2 jugadores con scoring por vueltas. |
+| **Single-player vs IA** | Modalidad de lanzamiento v1. Oponentes IA con dificultad fija `normal`. |
+
+### Prioridad de producto (PO — 2026-12-11)
+
+**Single-player contra IA como única modalidad de lanzamiento.**
+
+| Alcance | Contenido |
+|---------|-----------|
+| **IN SCOPE (v1)** | Single-player vs IA en las 6 pistas. Dificultad fija `normal`. 3 vueltas por carrera. Countdown, checkpoints, tiempo total y mejor vuelta. Pausa y reanudación. Controles teclado y touch. |
+| **OUT OF SCOPE (v1)** | Multiplayer head-to-head (2 jugadores). Scoring de 4 puntos por vuelta. Selector de dificultad de IA. Gamepad. Infraestructura Colyseus. |
+
+**Rationale:** El single-player vs IA es la experiencia core implementada y playtestable. El multiplayer requiere infraestructura de red y QA adicional que no está en el alcance actual de release. Los sistemas multiplayer existentes se mantienen sin ampliar y no se eliminan.
 
 ### 1.3 Target Platforms
 
 - **Primary:** Mobile (iOS/Android) — touch controls (joystick + botones gas/boost)
 - **Secondary:** Web (Expo Web) — keyboard
-- **Tertiary:** Desktop native — gamepad preferred
-- **Multiplayer:** Sí (head-to-head, 2 jugadores, rollback netcode)
+- **Tertiary:** Desktop native — keyboard y touch; gamepad fuera de alcance v1
+- **Multiplayer:** No (v1). `usesNetwork: false`. El modo head-to-head existe en código pero no se activa en v1.
 
 ### 1.4 Session Length
 
 | Mode | Length |
 |------|--------|
 | **Single race** | 2–4 min (3 vueltas) |
-| **Head-to-head** | 3–5 min |
 | **Play session** | 3–5 carreras (10–20 min) |
 
 ### 1.5 Estado real de implementación
 
 - **Código:** `src/games/racing` — 17 archivos de test.
 - **Pistas:** 6 (breakfast_table, billiard_table, space_demo, garden_circuit, desk_labyrinth, space_speedway).
-- **Modos:** Single-player (vs IA), multiplayer (head-to-head, 2 jugadores).
-- **Controles:** Teclado (WASD/flechas, Space boost, R restart), touch (joystick, gas, boost).
+- **Modos de lanzamiento v1:** Single-player vs IA únicamente.
+- **Modo multiplayer:** Implementado en código (HeadToHeadStateSystem, NetworkController) pero **fuera de alcance v1**. No se expone en UI ni se requiere para arrancar.
+- **Controles oficiales v1:** Teclado (WASD/flechas, Space boost, R restart) y touch (joystick, gas, boost). Gamepad fuera de alcance v1.
 - **Física:** Aceleración, velocidad máxima, grip, derrape, boost, frenado, drag rodante.
-- **IA:** Oponentes con personalidad configurable (easy/normal/hard).
-- **Networking:** `INetworkGame` implementado con `NetworkController`.
+- **IA:** Oponentes con personalidad `easy`/`normal`/`hard`. Para v1 la dificultad está **fija a `normal`**. No hay selector de dificultad en UI.
+- **Networking:** `INetworkGame` implementado con `NetworkController`, pero `usesNetwork: false` para v1. El runtime single-player no depende de Colyseus para iniciar o jugar.
+- **Pausa / Reanudación:** Requisito de release v1. Pendiente de auditoría en BaseGame y RacingScreen para verificar que la simulación se detiene realmente.
 
-### 1.6 Prioridad de producto (PO — 2026-12-11)
+### 1.6 Alcance de producto v1 (IN SCOPE / OUT OF SCOPE)
 
-**Single-player contra IA como núcleo de lanzamiento.** Multiplayer como posible segunda etapa.
-
-- **In scope (release):** Single-player vs IA en las 6 pistas. IA configurable (easy/normal/hard). Countdown, checkpoints, 3 vueltas, game over con tiempo final.
-- **Out of scope (release):** Modo head-to-head (multiplayer). Se documenta como segunda etapa. Si el PO considera que el multiplayer es imprescindible para la propuesta comercial, debe decidirlo antes de Fase 1.
-- **Rationale:** El single-player vs IA es la experiencia core implementada y playtestable. El multiplayer requiere infraestructura de red (Colyseus) y QA adicional que no está en el alcance actual de release.
+| Categoría | IN SCOPE (v1) | OUT OF SCOPE (v1) |
+|-----------|---------------|-------------------|
+| **Modalidad** | Single-player vs IA | Multiplayer head-to-head (2 jugadores) |
+| **Objetivo de carrera** | Completar 3 vueltas en el menor tiempo | Scoring de 4 puntos por vuelta |
+| **Dificultad IA** | `normal` (fija) | Selector de dificultad (`easy`/`normal`/`hard`) |
+| **Controles** | Teclado, touch | Gamepad |
+| **Red / Colyseus** | `usesNetwork: false`. No se requiere infraestructura de red. | Colyseus, rollback netcode, RemoteInterpolationSystem, LocalPredictionSystem |
+| **Pausa / Reanudación** | Requisito de release. Verificar que simulación se detiene. | — |
+| **Pistas** | 6 pistas disponibles | — |
+| **Boost** | Incluido (×1.35, 1.25s) | — |
+| **Best lap + tiempo total** | Incluido | — |
 
 ---
 
@@ -83,22 +103,19 @@ Cada pista tiene un tema visual único (mesa de desayuno, billar, jardín, etc.)
 │      ↑                                    ↓                        │
 │      └────── DERRAPE + BOOST → MEJOR TIEMPO ←── REINTENTAR ───────┘│
 └────────────────────────────────────────────────────────────────────┘
-┌─── HEAD-TO-HEAD ───────────────────────────────────────────────────┐
-│  COUNTDOWN → RACE → PRIMERO EN COMPLETAR 3 VUELTAS GANA           │
-│      ↑                                    ↓                        │
-│      └────── SCORING POR VUELTAS ←── P1 vs P2 ────────────────────┘│
-└────────────────────────────────────────────────────────────────────┘
 ```
 
 ### 2.2 Player Verbs
 
-| Verb | Touch | Keyboard | Gamepad | Cooldown | Notes |
-|------|-------|----------|---------|----------|-------|
-| **Steer** | Joystick X | A/D or ←/→ | Left Stick X | None | Dirección del auto |
-| **Accelerate** | Hold gas btn | W or ↑ | Right Trigger | None | Aceleración constante |
-| **Brake** | — | S or ↓ | Left Trigger | None | Desaceleración fuerte |
-| **Boost (Nitro)** | Tap boost btn | Space | Right Bumper | 1.25s de boost | Multiplicador ×1.35 de velocidad máxima |
-| **Drift** | — | — | — | — | Automático al girar a alta velocidad |
+| Verb | Touch | Keyboard | Cooldown | Notes |
+|------|-------|----------|----------|-------|
+| **Steer** | Joystick X | A/D or ←/→ | None | Dirección del auto |
+| **Accelerate** | Hold gas btn | W or ↑ | None | Aceleración constante |
+| **Brake** | — | S or ↓ | None | Desaceleración fuerte |
+| **Boost (Nitro)** | Tap boost btn | Space | 1.25s de boost | Multiplicador ×1.35 de velocidad máxima |
+| **Drift** | — | — | — | Automático al girar a alta velocidad |
+
+**Gamepad:** Fuera de alcance v1. No se documenta como control oficial.
 
 ### 2.3 Canonical Numbers (`config/racing.json` — SOURCE OF TRUTH)
 
@@ -136,11 +153,11 @@ Cada pista tiene un tema visual único (mesa de desayuno, billar, jardín, etc.)
 
 | Elemento | Posición | Notas |
 |----------|----------|-------|
-| Posición (POS) | Top center | P1, P2, etc. |
+| Posición (POS) | Top center | Posición actual del jugador |
 | Vuelta (LAP) | Top center | `currentLap / totalLaps` |
 | Tiempo (TIME) | Top center | Tiempo de carrera actual |
 | Mejor vuelta (BEST) | Top center | Mejor tiempo de vuelta |
-| Score strip (P1 vs P2) | Top center | Pips de scoring en head-to-head |
+| Score strip (P1 vs P2) | Top center | Pips de scoring en head-to-head — OUT OF SCOPE v1 |
 | Speedometer (SPD) | Top center | Velocidad actual + barra de progreso |
 | Countdown | Center screen | 3, 2, 1, GO! |
 | Game over overlay | Full screen | Tiempo final, mejor vuelta, botón retry |
@@ -178,10 +195,10 @@ Cada pista tiene un tema visual único (mesa de desayuno, billar, jardín, etc.)
 
 ### 3.3 AI System (VehicleAISystem)
 
-- **Oponentes IA:** Autos controlados por IA con personalidad configurable.
-- **Personalidades:** `easy`, `normal`, `hard` — afectan velocidad, agresividad y precisión.
+- **Oponentes IA:** Autos controlados por IA con personalidad `easy`/`normal`/`hard` disponibles en código.
+- **Dificultad v1:** Fija a `normal`. No hay selector de dificultad en UI.
 - **Pathfinding:** Sigue la línea ideal del circuito (waypoints de checkpoints).
-- **Dificultad:** Seleccionable desde la pantalla de inicio (actualmente hardcoded a `normal` en el código).
+- **Comportamiento:** Afecta velocidad máxima, precisión de trazada y agresividad.
 
 ### 3.4 Race State System (RaceStateSystem)
 
@@ -191,12 +208,13 @@ Cada pista tiene un tema visual único (mesa de desayuno, billar, jardín, etc.)
 - **Best lap:** Mejor tiempo de vuelta registrado.
 - **Game over:** Al completar 3 vueltas, se muestra overlay con tiempo final y botón retry.
 
-### 3.5 Head-to-Head System (HeadToHeadStateSystem)
+### 3.5 Head-to-Head System (HeadToHeadStateSystem) — OUT OF SCOPE v1
 
-- **Scoring:** Cada vuelta completada otorga un punto al jugador.
-- **Target score:** Configurable (default 4).
+- **Estado:** Implementado en código pero **fuera de alcance v1**.
+- **Scoring:** Cada vuelta completada otorga un punto al jugador. Target score: 4 puntos.
 - **P1 vs P2:** Scoring visual con pips de color (cyan para P1, rojo para P2).
-- **Multiplayer:** Usa `NetworkController` con rollback netcode.
+- **Multiplayer:** Usa `NetworkController` con rollback netcode. No se activa en v1.
+- **Restricción:** No eliminar sistemas multiplayer existentes. No ampliar en v1.
 
 ### 3.6 Collision System (VehicleCollisionSystem)
 
@@ -254,14 +272,16 @@ interface RacingInputState {
 | D / → | Girar derecha |
 | Space | Boost (nitro) |
 | R | Reiniciar carrera |
-| Escape | (No implementado en código actual — revisar) |
+| Escape | Pausa / Reanudación (requisito de release v1 — pendiente de auditoría en BaseGame y RacingScreen) |
 
-### 4.4 Gamepad Controls
+### 4.4 Gamepad Controls — OUT OF SCOPE v1
 
 - Left Stick X: dirección
 - Right Trigger: acelerar
 - Left Trigger: frenar
 - Right Bumper: boost
+
+**Gamepad:** Fuera de alcance v1. No se documenta como control oficial de lanzamiento.
 
 ---
 
@@ -269,7 +289,7 @@ interface RacingInputState {
 
 ### 5.1 RacingConfigSchema
 
-Configuración validada por Zod. Incluye parámetros de física del auto, pistas, IA y multiplayer.
+Configuración validada por Zod. Incluye parámetros de física del auto, pistas, IA y red (usada solo por multiplayer, fuera de scope v1).
 
 ### 5.2 Track Data
 
@@ -282,8 +302,9 @@ Pistas definidas en JSON en `src/games/racing/config/tracks/`. Cada pista contie
 
 ### 5.3 AI Configuration
 
-- Personalidad: `easy`, `normal`, `hard`
-- Afecta: velocidad máxima, precisión de trazada, agresividad
+- Personalidad disponible en código: `easy`, `normal`, `hard`.
+- **Dificultad v1:** Fija a `normal`. No hay selector de dificultad en UI.
+- Afecta: velocidad máxima, precisión de trazada y agresividad.
 
 ---
 
@@ -293,9 +314,9 @@ Pistas definidas en JSON en `src/games/racing/config/tracks/`. Cada pista contie
 
 | Paquete | Uso |
 |---------|-----|
-| `@tiny-aster/core` | BaseGame, ECS, physics, vehicle steering, camera2D, collision, particles, juice, theme, networking |
+| `@tiny-aster/core` | BaseGame, ECS, physics, vehicle steering, camera2D, collision, particles, juice, theme |
 | `@tiny-aster/gameplay-kit` | (No usado directamente en racing actual) |
-| `@tiny-aster/network` | Rollback netcode, prediction buffer, input serialization |
+| `@tiny-aster/network` | Rollback netcode, prediction buffer, input serialization. Usado solo por multiplayer (fuera de scope v1). |
 | `@tiny-aster/react-native` | GameServicesProvider, audio |
 
 ### 6.2 Sistemas registrados (onRegisterSystems)
@@ -322,9 +343,9 @@ Pistas definidas en JSON en `src/games/racing/config/tracks/`. Cada pista contie
 20. TrailSystem (Presentation)
 21. ParticleSystem (Presentation)
 22. AnimationSystem (Presentation)
-23. RemoteInterpolationSystem (Network)
-24. LocalPredictionSystem (Network)
-25. NetworkManager (Network)
+23. RemoteInterpolationSystem (Network) — OUT OF SCOPE v1
+24. LocalPredictionSystem (Network) — OUT OF SCOPE v1
+25. NetworkManager (Network) — OUT OF SCOPE v1
 
 ### 6.3 Tests
 
@@ -359,9 +380,9 @@ Pistas definidas en JSON en `src/games/racing/config/tracks/`. Cada pista contie
 | Auto choca con otro auto | Resuelve penetración, aplica rebote |
 | Jugador no completa checkpoints en orden | No cuenta vuelta |
 | Boost activado en hierba | Boost se aplica pero velocidad base es menor |
-| Multiplayer desync | Rollback netcode resincroniza |
 | IA atascada en pared | Sistema de colisión la saca |
 | Countdown interrumpido | No aplicable — countdown es determinista |
+| Pausa durante carrera | La simulación debe detenerse. Reanudación restaura el estado. (Requiere verificación en BaseGame y RacingScreen) |
 
 ---
 
@@ -370,17 +391,19 @@ Pistas definidas en JSON en `src/games/racing/config/tracks/`. Cada pista contie
 ### Funcional
 - [ ] El juego arranca directamente en su pantalla de título sin selector
 - [ ] Single-player completa 3 vueltas sin crash
-- [ ] Head-to-head completa 3 vueltas sin crash
 - [ ] Controles (teclado, touch) funcionan en todas las plataformas
 - [ ] Game over y reinicio funcionan correctamente
 - [ ] Countdown y audio funcionan
 - [ ] Todas las 6 pistas cargan sin crash
-- [ ] IA funciona en todas las dificultades
+- [ ] IA funciona en dificultad `normal`
+- [ ] Pausa y reanudación detienen y restauran la simulación correctamente
+- [ ] No se requiere infraestructura de red (Colyseus) para iniciar o jugar
 
 ### Experiencial
 - [ ] 5 sesiones de playtest de 15 min completadas
 - [ ] Sin bloqueos críticos de control o comprensión sin resolver
 - [ ] Paridad visual Canvas/Skia documentada
+- [ ] Pausa y reanudación verificados en pruebas reales
 
 ---
 
@@ -401,15 +424,16 @@ Pistas definidas en JSON en `src/games/racing/config/tracks/`. Cada pista contie
 
 ---
 
-## 10. Open Questions / DRAFT Notes
+## 10. Open Questions / Notes
 
-- ¿Se necesita gamepad para Micro Racers? El código soporta gamepad en la entrada pero no hay evidencia de tests de gamepad.
-- ¿La dificultad de IA debe ser seleccionable desde la UI? Actualmente está hardcoded a `normal`.
-- ¿El modo multiplayer (head-to-head) debe ser parte del release o es experimental?
-- ¿Se necesita selector de pista en la UI de release o se fija una pista por defecto?
+- **Resuelto (PO 2026-12-11):** Gamepad fuera de alcance v1. Solo teclado y touch como controles oficiales.
+- **Resuelto (PO 2026-12-11):** Dificultad IA fija a `normal`. No se implementa selector de dificultad.
+- **Resuelto (PO 2026-12-11):** Multiplayer head-to-head y scoring de 4 puntos fuera de alcance v1. Sistemas existentes se mantienen sin ampliar.
+- **Resuelto (PO 2026-12-11):** `usesNetwork: false` para v1. Single-player no depende de infraestructura de red.
+- **Pendiente:** Auditoría de BaseGame y RacingScreen para verificar que pausa y reanudación detienen la simulación realmente. No marcar como PASS sin pruebas.
 - Iconos y assets de identidad pendientes de auditoría (B002, B003).
 - El `name` del manifiesto se corrigió de "Racing" a "Micro Racers" en Fase 0.
 
 ---
 
-> **Estado:** DRAFT — pendiente de revisión del PO. No declarar APPROVED sin aprobación expresa.
+> **Estado:** APPROVED — aprobado por PO en Fase 0 del roadmap de release readiness.

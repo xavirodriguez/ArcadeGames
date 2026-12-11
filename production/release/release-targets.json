@@ -134,9 +134,9 @@
       "gameModule": "src/games/racing",
       "layout": "src/app/racing/_layout.tsx",
       "gdd": "design/gdds/GDD-RACING.md",
-      "gddStatus": "PENDIENTE — a cargo de game-designer (Opción A del roadmap, 2026-12-11)",
-      "gddVersion": null,
-      "gddLastUpdated": null,
+      "gddStatus": "APPROVED",
+      "gddVersion": "1.0.0",
+      "gddLastUpdated": "2026-12-11",
       "tests": [
         "src/games/racing/__tests__/"
       ],
@@ -167,12 +167,13 @@
         "androidPackage": "com.ensable.racing",
         "iosBundleIdentifier": "com.ensable.racing",
         "easProjectId": null,
+        "usesNetwork": false,
         "icon": "./assets/icons/racing.png",
         "adaptiveIcon": "./assets/icons/racing-adaptive.png",
         "splash": "./assets/icons/racing-splash.png",
         "favicon": "./assets/icons/racing-favicon.png",
         "iconsExist": false,
-        "notes": "Nombre visible 'Micro Racers' (ID técnico 'racing'). Manifest actual tiene name='Racing' (discrepancia — ver bloqueador B004). Iconos no presentes en assets/icons/ (ver bloqueador B002)."
+        "notes": "Nombre visible 'Micro Racers' (ID técnico 'racing'). Manifest name corregido a 'Micro Racers' en src/manifests/all-manifests.ts (Fase 0). usesNetwork: false para v1 (single-player vs IA únicamente; multiplayer head-to-head fuera de alcance). Iconos no presentes en assets/icons/ (ver bloqueador B002)."
       },
       "assetPolicy": {
         "requiredAssets": [],

@@ -119,31 +119,56 @@ export function OnboardingSkipButton({
   onPress
 }: OnboardingSkipButtonProps) {
   const [focused, setFocused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
+
+  const isHovered = hovered && Platform.OS === "web";
 
   return (
     <TouchableOpacity
-      style={[
-        styles.skipButton,
-        {
-          backgroundColor: tokens.skipBackground,
-          borderColor: focused ? tokens.accentPrimary : tokens.skipBorder,
-          borderWidth: focused ? 2.5 : 1.5,
-          opacity: isDesktop && !focused ? 0.8 : 1
-        }
-      ]}
-      onPress={onPress}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      activeOpacity={0.7}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ selected: focused }}
-      hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-    >
-      <Text style={[styles.skipButtonText, { color: tokens.skipText }]} numberOfLines={1}>
-        {label}
-      </Text>
-    </TouchableOpacity>
+        style={[
+          styles.skipButton,
+          {
+            backgroundColor: pressed
+              ? tokens.accentDanger
+              : isHovered
+                ? tokens.panelBackground
+                : tokens.skipBackground,
+            borderColor: pressed
+              ? tokens.accentDanger
+              : focused
+                ? tokens.accentPrimary
+                : isHovered
+                  ? tokens.accentDanger
+                  : tokens.skipBorder,
+            borderWidth: focused ? 2.5 : 1.5,
+            opacity: pressed
+              ? 1
+              : isDesktop && !focused && !hovered
+                ? 0.8
+                : 1
+          }
+        ]}
+        onPress={onPress}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityState={{ selected: focused }}
+        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+      >
+        <Text
+          style={[
+            styles.skipButtonText,
+            { color: pressed ? tokens.skipBackground : tokens.skipText }
+          ]}
+          numberOfLines={1}
+        >
+          {label}
+        </Text>
+      </TouchableOpacity>
   );
 }
 
@@ -163,31 +188,53 @@ export function OnboardingMenuButton({
   onPress
 }: OnboardingMenuButtonProps) {
   const [focused, setFocused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
+
+  const isHovered = hovered && Platform.OS === "web";
 
   return (
     <TouchableOpacity
-      style={[
-        styles.menuButton,
-        {
-          backgroundColor: tokens.skipBackground,
-          borderColor: focused ? tokens.accentPrimary : tokens.skipBorder,
-          borderWidth: focused ? 2.5 : 1.5
-        }
-      ]}
-      onPress={onPress}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      activeOpacity={0.7}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityHint={accessibilityHint}
-      accessibilityState={{ selected: focused }}
-      hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-    >
-      <Text style={[styles.menuButtonText, { color: tokens.skipText }]} numberOfLines={1}>
-        {label}
-      </Text>
-    </TouchableOpacity>
+        style={[
+          styles.menuButton,
+          {
+            backgroundColor: pressed
+              ? tokens.accentDanger
+              : isHovered
+                ? tokens.panelBackground
+                : tokens.skipBackground,
+            borderColor: pressed
+              ? tokens.accentDanger
+              : focused
+                ? tokens.accentPrimary
+                : isHovered
+                  ? tokens.accentDanger
+                  : tokens.skipBorder,
+            borderWidth: focused ? 2.5 : 1.5,
+            opacity: pressed ? 1 : 1
+          }
+        ]}
+        onPress={onPress}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
+        accessibilityState={{ selected: focused }}
+        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+      >
+        <Text
+          style={[
+            styles.menuButtonText,
+            { color: pressed ? tokens.skipBackground : tokens.skipText }
+          ]}
+          numberOfLines={1}
+        >
+          {label}
+        </Text>
+      </TouchableOpacity>
   );
 }
 
@@ -419,6 +466,10 @@ export function OnboardingPauseModal({
   const isCompact = shell?.isCompact ?? false;
   const resumeRef = useRef<React.ComponentRef<typeof TouchableOpacity> | null>(null);
   const exitRef = useRef<React.ComponentRef<typeof TouchableOpacity> | null>(null);
+  const [resumePressed, setResumePressed] = useState(false);
+  const [resumeHovered, setResumeHovered] = useState(false);
+  const [exitPressed, setExitPressed] = useState(false);
+  const [exitHovered, setExitHovered] = useState(false);
   const enterAnim = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
 
   useEffect(() => {
@@ -441,6 +492,9 @@ export function OnboardingPauseModal({
   const cardScale = reducedMotion
     ? 1
     : enterAnim.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] });
+
+  const resumeIsHovered = resumeHovered && Platform.OS === "web";
+  const exitIsHovered = exitHovered && Platform.OS === "web";
 
   return (
     <Animated.View
@@ -480,38 +534,76 @@ export function OnboardingPauseModal({
               styles.modalButton,
               styles.modalButtonPrimary,
               {
-                backgroundColor: tokens.panelBackground,
-                borderColor: focusedIndex === 0 ? tokens.accentPrimary : tokens.modalBorder,
+                backgroundColor: resumePressed
+                  ? tokens.accentPrimary
+                  : resumeIsHovered
+                    ? tokens.panelBackground // paperLight hover via border
+                    : tokens.panelBackground,
+                borderColor: resumePressed
+                  ? tokens.accentPrimary
+                  : focusedIndex === 0
+                    ? tokens.accentPrimary
+                    : resumeIsHovered
+                      ? tokens.accentPrimary
+                      : tokens.modalBorder,
                 borderWidth: focusedIndex === 0 ? 3 : 2
               }
             ]}
             onPress={onResume}
+            onPressIn={() => setResumePressed(true)}
+            onPressOut={() => setResumePressed(false)}
             onFocus={() => onFocusedIndexChange?.(0)}
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={resumeLabel}
             accessibilityState={{ selected: focusedIndex === 0 }}
           >
-            <Text style={[styles.modalButtonText, { color: tokens.panelText }]}>{resumeLabel}</Text>
+            <Text
+              style={[
+                styles.modalButtonText,
+                {
+                  color: resumePressed
+                    ? tokens.skipBackground
+                    : tokens.panelText
+                }
+              ]}
+            >
+              {resumeLabel}
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             ref={exitRef}
             style={[
               styles.modalButton,
               {
-                backgroundColor: tokens.panelBackground,
-                borderColor: focusedIndex === 1 ? tokens.accentPrimary : tokens.accentDanger,
+                backgroundColor: exitPressed
+                  ? tokens.accentDanger
+                  : tokens.panelBackground,
+                borderColor: exitPressed
+                  ? tokens.accentDanger
+                  : focusedIndex === 1
+                    ? tokens.accentPrimary
+                    : tokens.accentDanger,
                 borderWidth: focusedIndex === 1 ? 3 : 1.5
               }
             ]}
             onPress={onExitMenu}
+            onPressIn={() => setExitPressed(true)}
+            onPressOut={() => setExitPressed(false)}
             onFocus={() => onFocusedIndexChange?.(1)}
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={exitLabel}
             accessibilityState={{ selected: focusedIndex === 1 }}
           >
-            <Text style={[styles.modalButtonText, { color: tokens.dangerText }]}>{exitLabel}</Text>
+            <Text
+              style={[
+                styles.modalButtonText,
+                { color: exitPressed ? tokens.skipBackground : tokens.dangerText }
+              ]}
+            >
+              {exitLabel}
+            </Text>
           </TouchableOpacity>
         </View>
       </Animated.View>
@@ -554,6 +646,10 @@ export function OnboardingSkipModal({
   const isCompact = shell?.isCompact ?? false;
   const cancelRef = useRef<React.ComponentRef<typeof TouchableOpacity> | null>(null);
   const confirmRef = useRef<React.ComponentRef<typeof TouchableOpacity> | null>(null);
+  const [cancelPressed, setCancelPressed] = useState(false);
+  const [cancelHovered, setCancelHovered] = useState(false);
+  const [confirmPressed, setConfirmPressed] = useState(false);
+  const [confirmHovered, setConfirmHovered] = useState(false);
   const enterAnim = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
 
   useEffect(() => {
@@ -576,6 +672,9 @@ export function OnboardingSkipModal({
   const cardScale = reducedMotion
     ? 1
     : enterAnim.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] });
+
+  const cancelIsHovered = cancelHovered && Platform.OS === "web";
+  const confirmIsHovered = confirmHovered && Platform.OS === "web";
 
   return (
     <Animated.View
@@ -622,7 +721,10 @@ export function OnboardingSkipModal({
               }
             ]}
             onPress={onCancel}
+            onPressIn={() => setCancelPressed(true)}
+            onPressOut={() => setCancelPressed(false)}
             onFocus={() => onFocusedIndexChange?.(0)}
+            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={cancelAccessibilityLabel}
             accessibilityState={{ selected: focusedIndex === 0 }}
@@ -634,19 +736,32 @@ export function OnboardingSkipModal({
             style={[
               styles.modalButton,
               {
-                backgroundColor: tokens.panelBackground,
-                borderColor: focusedIndex === 1 ? tokens.accentPrimary : tokens.accentDanger,
+                backgroundColor: confirmPressed
+                  ? tokens.accentDanger
+                  : tokens.panelBackground,
+                borderColor: confirmPressed
+                  ? tokens.accentDanger
+                  : focusedIndex === 1
+                    ? tokens.accentPrimary
+                    : tokens.accentDanger,
                 borderWidth: focusedIndex === 1 ? 3 : 1.5
               }
             ]}
             onPress={onConfirmSkip}
+            onPressIn={() => setConfirmPressed(true)}
+            onPressOut={() => setConfirmPressed(false)}
             onFocus={() => onFocusedIndexChange?.(1)}
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={confirmAccessibilityLabel}
             accessibilityState={{ selected: focusedIndex === 1 }}
           >
-            <Text style={[styles.modalButtonText, { color: tokens.dangerText }]}>
+            <Text
+              style={[
+                styles.modalButtonText,
+                { color: confirmPressed ? tokens.skipBackground : tokens.dangerText }
+              ]}
+            >
               {confirmLabel}
             </Text>
           </TouchableOpacity>
@@ -654,6 +769,107 @@ export function OnboardingSkipModal({
         <Text style={[styles.modalFooterNote, { color: tokens.panelMutedText }]}>{replayNote}</Text>
       </Animated.View>
     </Animated.View>
+  );
+}
+
+export interface OnboardingCelebrationProps {
+  active: boolean;
+  mechanicLabel?: string;
+  segmentLabel?: string;
+  tokens: PlatformerOnboardingHudTokens;
+  onAnimationEnd: () => void;
+  reducedMotion?: boolean;
+}
+
+export function OnboardingCelebration({
+  active,
+  mechanicLabel,
+  segmentLabel,
+  tokens,
+  onAnimationEnd,
+  reducedMotion = false
+}: OnboardingCelebrationProps) {
+  const flashAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!active) return;
+    if (reducedMotion) {
+      onAnimationEnd();
+      return;
+    }
+    Animated.timing(flashAnim, {
+      toValue: 1,
+      duration: 50,
+      useNativeDriver: true
+    }).start();
+    Animated.timing(flashAnim, {
+      toValue: 0,
+      duration: 50,
+      useNativeDriver: true,
+      delay: 100
+    }).start(() => {
+      onAnimationEnd();
+    });
+  }, [active, reducedMotion, onAnimationEnd]);
+
+  if (!active) return null;
+
+  return (
+    <View style={styles.celebrationOverlay}>
+      <View style={[styles.flashOverlay, { backgroundColor: tokens.modalSurface, opacity: flashAnim }]} />
+      <Text
+        style={[
+          styles.celebrationText,
+          { color: tokens.panelText }
+        ]}
+      >
+        {segmentLabel ? `${segmentLabel}!` : "¡Segmento completado!"}
+        {mechanicLabel ? ` · ${mechanicLabel}` : ""}
+      </Text>
+    </View>
+  );
+}
+
+export interface OnboardingSegmentTransitionProps {
+  active: boolean;
+  onAnimationEnd: () => void;
+  tokens: PlatformerOnboardingHudTokens;
+  reducedMotion?: boolean;
+}
+
+export function OnboardingSegmentTransition({
+  active,
+  onAnimationEnd,
+  tokens,
+  reducedMotion = false
+}: OnboardingSegmentTransitionProps) {
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!active) return;
+    if (reducedMotion) {
+      onAnimationEnd();
+      return;
+    }
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 100,
+      useNativeDriver: true
+    }).start();
+    Animated.timing(fadeAnim, {
+      toValue: 0,
+      duration: 100,
+      useNativeDriver: true,
+      delay: 100
+    }).start(() => {
+      onAnimationEnd();
+    });
+  }, [active, reducedMotion, onAnimationEnd]);
+
+  if (!active) return null;
+
+  return (
+    <View style={[styles.transitionOverlay, { backgroundColor: tokens.modalSurface, opacity: fadeAnim }]} />
   );
 }
 
@@ -859,5 +1075,25 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: spacing.md,
     textAlign: "center"
+  },
+  celebrationOverlay: {
+    ...StyleSheet.absoluteFill,
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 50
+  },
+  flashOverlay: {
+    ...StyleSheet.absoluteFill
+  },
+  celebrationText: {
+    fontFamily: typography.game,
+    fontSize: typography.sizes.lg,
+    fontWeight: typography.weights.bold
+  },
+  transitionOverlay: {
+    ...StyleSheet.absoluteFill,
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 55
   }
 });

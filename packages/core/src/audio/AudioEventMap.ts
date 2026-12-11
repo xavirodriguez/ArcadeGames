@@ -79,6 +79,11 @@ export const DEFAULT_AUDIO_PRESETS: Record<string, AudioPlayOptions> = {
   combo_break: { volume: 0.8 },
   achievement_unlock: { volume: 0.95 },
 
+  // Onboarding
+  onboarding_pop: { cooldownMs: 100, volume: 0.45 },
+  onboarding_success: { pitchRange: 0.02, cooldownMs: 500, volume: 0.75 },
+  onboarding_fanfare: { volume: 0.95, cooldownMs: 3000 },
+
   // UI / Stingers
   menu_select: { cooldownMs: 30, volume: 0.6 },
   menu_confirm: { volume: 0.7 },
@@ -168,6 +173,11 @@ export const SHARED_AUDIO_MANIFEST: AudioAssetDefinition[] = [
   { id: "combo_up", path: "/assets/audio/progression/combo_up.wav" },
   { id: "combo_break", path: "/assets/audio/progression/combo_break.wav" },
   { id: "achievement_unlock", path: "/assets/audio/progression/achievement_unlock.wav" },
+
+  // Onboarding
+  { id: "onboarding_pop", path: "/assets/audio/onboarding/pop.wav" },
+  { id: "onboarding_success", path: "/assets/audio/onboarding/success.wav" },
+  { id: "onboarding_fanfare", path: "/assets/audio/onboarding/fanfare.wav" },
 
   // UI
   { id: "menu_select", path: "/assets/audio/ui/menu_select.wav" },

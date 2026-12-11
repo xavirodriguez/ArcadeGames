@@ -201,7 +201,7 @@ export class PlatformerGame extends PlatformerArcadeGame<PlatformerGameState, Pl
             }
           }
           if (!this.world.isReSimulating) {
-            this.audio.playSFX("achievement_unlock");
+            this.audio.playSFX("onboarding_fanfare");
           }
           eventBus.emit("onboarding:completed", {
             level: this.currentLevelIndex + 1

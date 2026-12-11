@@ -131,9 +131,9 @@ export class OnboardingHintSystem extends System<CoreComponentRegistry> {
       world.getResource<IAudioPlayer>("AudioPlayer") ||
       world.getResource<IAudioPlayer>("Audio");
     if (audio) {
-      audio.playSFX("menu_select");
+      audio.playSFX("onboarding_pop");
     } else if (eventBus) {
-      eventBus.emit("PlaySFX", { name: "menu_select" });
+      eventBus.emit("PlaySFX", { name: "onboarding_pop" });
     }
   }
 

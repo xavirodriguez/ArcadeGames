@@ -82,4 +82,6 @@
 | ASSET-051 | Skip Tutorial Button | UI | Needed | design/assets/specs/onboarding-system-assets.md | assets/source/platformer/ASSET-051-platformer-ui-skip-tutorial-button.aseprite |
 | ASSET-052 | Hint Appear Pop SFX | Audio | Needed | design/assets/specs/onboarding-system-assets.md | public/assets/audio/ui/onboarding_hint_pop.wav |
 | ASSET-053 | Segment Complete Chime SFX | Audio | Needed | design/assets/specs/onboarding-system-assets.md | public/assets/audio/progression/onboarding_segment_complete.wav |
+| ASSET-052 | Hint Appear Pop SFX | Audio | Needed | design/assets/specs/onboarding-system-assets.md | public/assets/audio/ui/onboarding_hint_pop.wav |
+| ASSET-053 | Segment Complete Chime SFX | Audio | Needed | design/assets/specs/onboarding-system-assets.md | public/assets/audio/progression/onboarding_segment_complete.wav |
 | ASSET-054 | Onboarding Complete Fanfare SFX | Audio | Needed | design/assets/specs/onboarding-system-assets.md | public/assets/audio/progression/onboarding_complete_fanfare.wav |

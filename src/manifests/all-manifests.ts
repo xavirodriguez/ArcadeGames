@@ -9,6 +9,7 @@ function m(
   name: string,
   opts: Partial<Pick<GameManifest, "orientation" | "usesNetwork" | "usesSound">> & {
     packageSuffix?: string;
+    favicon?: string;
   } = {}
 ): GameManifest {
   const slug = id;
@@ -25,6 +26,7 @@ function m(
       icon: `./assets/icons/${id}.png`,
       adaptiveIcon: `./assets/icons/${id}-adaptive.png`,
       splash: `./assets/icons/${id}-splash.png`,
+      ...(opts.favicon ? { favicon: opts.favicon } : {}),
     },
     usesNetwork: opts.usesNetwork ?? false,
     usesSound: opts.usesSound ?? true,
@@ -32,7 +34,7 @@ function m(
 }
 
 export const arkanoidManifest: GameManifest = m("arkanoid", "Arkanoid");
-export const asteroidsManifest: GameManifest = m("asteroids", "Asteroids");
+export const asteroidsManifest: GameManifest = m("asteroids", "Asteroids", { favicon: "./assets/icons/asteroids-favicon.png" });
 export const centipedeManifest: GameManifest = m("centipede", "Centipede");
 export const echorunnerManifest: GameManifest = m("echorunner", "Echo Runner");
 export const flappybirdManifest: GameManifest = m("flappybird", "Flappy Bird", { orientation: "portrait" });
@@ -41,9 +43,9 @@ export const galaxianManifest: GameManifest = m("galaxian", "Galaxian");
 export const geometrywarsManifest: GameManifest = m("geometrywars", "Geometry Wars");
 export const hitandrunManifest: GameManifest = m("hitandrun", "Hit and Run");
 export const outrunManifest: GameManifest = m("outrun", "Out Run");
-export const platformerManifest: GameManifest = m("platformer", "Platformer");
+export const platformerManifest: GameManifest = m("platformer", "Platformer", { favicon: "./assets/icons/platformer-favicon.png" });
 export const pongManifest: GameManifest = m("pong", "Pong", { usesNetwork: true });
-export const racingManifest: GameManifest = m("racing", "Micro Racers");
+export const racingManifest: GameManifest = m("racing", "Micro Racers", { favicon: "./assets/icons/racing-favicon.png" });
 export const spaceInvadersManifest: GameManifest = m("space-invaders", "Space Invaders", { packageSuffix: "spaceinvaders" });
 export const towerDefenseManifest: GameManifest = m("tower-defense", "Tower Defense", { packageSuffix: "towerdefense" });
 export const verticalShmupManifest: GameManifest = m("vertical-shmup", "Vertical Shmup", { orientation: "portrait", packageSuffix: "verticalshmup" });

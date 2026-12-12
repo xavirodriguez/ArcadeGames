@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { StyleSheet, View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import type { Href } from "expo-router";
@@ -43,7 +43,38 @@ const GAMES: GameEntry[] = [
   { id: "blindstation", key: "blindstation", href: "/blindstation" },
 ];
 
+type DirectGameId = "asteroids" | "platformer" | "racing";
+
+const DIRECT_GAME_HREFS: Readonly<Record<DirectGameId, Href>> = {
+  asteroids: "/asteroids",
+  platformer: "/platformer",
+  racing: "/racing",
+};
+
+/**
+ * Per-game web builds (EXPO_PUBLIC_GAME_ID inlined at build time) boot
+ * directly into their game route instead of the arcade selector.
+ * Without the env var (arcade/dev shell) the menu below is unchanged.
+ * This is a pure env read: no hooks are involved, so the redirect
+ * decision never makes hook calls conditional.
+ */
+function getDirectGameHref(): Href | null {
+  const raw = process.env.EXPO_PUBLIC_GAME_ID?.trim();
+  if (raw === "asteroids" || raw === "platformer" || raw === "racing") {
+    return DIRECT_GAME_HREFS[raw];
+  }
+  return null;
+}
+
 export default function HomeScreen() {
+  const directGameHref = getDirectGameHref();
+  if (directGameHref) {
+    return <Redirect href={directGameHref} />;
+  }
+  return <ArcadeHomeScreen />;
+}
+
+function ArcadeHomeScreen() {
   const { t, locale, toggleLanguage } = useTranslation();
   const [profile, setProfile] = useState<PlayerProfile | null>(null);
   const services = useGameServices();

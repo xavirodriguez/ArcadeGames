@@ -10,7 +10,13 @@ import {
   ActivityIndicator
 } from "react-native";
 import { TouchDragZone, TouchActionButton } from "@/components/controls";
-import { TouchInputState } from "@tiny-aster/core";
+import {
+  TouchInputState,
+  computeViewportFit,
+  extractCameraState,
+  projectWorldToViewport,
+  resolveViewportDimensions
+} from "@tiny-aster/core";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { PlayerProfileService } from "../../services/PlayerProfileService";
@@ -168,7 +174,8 @@ function PlatformerContent() {
   const modalFocusIndexRef = useRef(modalFocusIndex);
   modalFocusIndexRef.current = modalFocusIndex;
 
-  // Read world-space hint position and camera state for world-anchored hint overlay
+  // Resolve the hint through the same viewport-fit and camera transform used
+  // by Canvas and Skia, including the main camera's VisualOffset.
   const fieldRect = useFieldRect();
   const world = game?.getWorld();
   const activeHintResource = world?.getResource<{
@@ -179,21 +186,49 @@ function PlatformerContent() {
     keyboardText: string;
     touchText: string;
   } | null>("OnboardingActiveHint");
-  let cameraX = 0;
-  let cameraY = 0;
-  let cameraZoom = 1;
+  const gameConfig = world?.getResource<{
+    worldWidth?: number;
+    worldHeight?: number;
+    viewportWidth?: number;
+    viewportHeight?: number;
+  }>("GameConfig");
+  const { viewportWidth, viewportHeight } = resolveViewportDimensions(gameConfig, fieldRect);
+  const viewportFit = computeViewportFit(fieldRect, viewportWidth, viewportHeight);
+
+  let mainCamera: {
+    x: number;
+    y: number;
+    zoom: number;
+    visualOffsetX: number;
+    visualOffsetY: number;
+  } | null = null;
   if (world) {
     const cameras = world.query("Camera2D");
     for (let i = 0; i < cameras.length; i++) {
-      const cam = world.getComponent(cameras[i], "Camera2D");
+      const cameraEntity = cameras[i];
+      const cam = world.getComponent(cameraEntity, "Camera2D");
       if (cam?.isMain) {
-        cameraX = cam.x;
-        cameraY = cam.y;
-        cameraZoom = cam.zoom || 1;
+        const visualOffset = world.getComponent(cameraEntity, "VisualOffset");
+        mainCamera = {
+          x: cam.x,
+          y: cam.y,
+          zoom: cam.zoom,
+          visualOffsetX: visualOffset?.offsetX ?? 0,
+          visualOffsetY: visualOffset?.offsetY ?? 0
+        };
         break;
       }
     }
   }
+  const cameraState = extractCameraState(mainCamera);
+  const hintScreenPosition = activeHintResource
+    ? projectWorldToViewport(
+        activeHintResource.worldX,
+        activeHintResource.worldY,
+        viewportFit,
+        cameraState
+      )
+    : null;
 
   // Gamepad refs for UI navigation (Start=pause, Select=skip, B=cancel, A=confirm, D-pad/Stick=navigate)
   const gamepadIndexRef = useRef<number | null>(null);
@@ -1130,7 +1165,7 @@ function PlatformerContent() {
         }
         debugSlot={<DebugOverlay game={game} />}
         overlaySlot={
-          isOnboardingActive && activeHintResource && activeModal === "none" ? (
+          isOnboardingActive && activeHintResource && hintScreenPosition && activeModal === "none" ? (
             <OnboardingHintOverlay
               hint={{
                 type: activeHintResource.type as OnboardingHintKind,
@@ -1140,13 +1175,10 @@ function PlatformerContent() {
               inputMethod={inputMethod}
               tokens={hudTokens}
               reducedMotion={reducedMotion}
-              worldX={activeHintResource.worldX}
-              worldY={activeHintResource.worldY}
-              cameraX={cameraX}
-              cameraY={cameraY}
-              cameraZoom={cameraZoom}
-              viewportWidth={fieldRect.width}
-              viewportHeight={fieldRect.height}
+              screenX={hintScreenPosition.x}
+              screenY={hintScreenPosition.y}
+              fieldOriginX={fieldRect.x}
+              fieldOriginY={fieldRect.y}
             />
           ) : onboardingError ? (
             <View

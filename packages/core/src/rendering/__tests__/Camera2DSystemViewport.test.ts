@@ -4,6 +4,32 @@ import { Camera2DSystem } from "../Camera2D";
 import { EntityBuilder } from "../../ecs/EntityBuilder";
 
 describe("Camera2DSystem Viewport and Group Tracking", () => {
+  it("uses explicit viewport dimensions, then ScreenConfig, without treating world bounds as the viewport", () => {
+    const world = new World();
+    world.setResource("GameConfig", { worldWidth: 5000, worldHeight: 3000 });
+    world.setResource("ScreenConfig", { width: 390, height: 844 });
+
+    expect(Camera2DSystem.getViewportAndWorldDimensions(world)).toEqual({
+      viewportWidth: 390,
+      viewportHeight: 844,
+      worldWidth: 5000,
+      worldHeight: 3000
+    });
+
+    world.setResource("GameConfig", {
+      worldWidth: 5000,
+      worldHeight: 3000,
+      viewportWidth: 800,
+      viewportHeight: 600
+    });
+    expect(Camera2DSystem.getViewportAndWorldDimensions(world)).toEqual({
+      viewportWidth: 800,
+      viewportHeight: 600,
+      worldWidth: 5000,
+      worldHeight: 3000
+    });
+  });
+
   it("computes viewport bounds and checks entity visibility", () => {
     const world = new World();
     const cameraSystem = new Camera2DSystem();

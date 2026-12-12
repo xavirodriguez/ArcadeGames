@@ -336,20 +336,12 @@ export interface OnboardingHintOverlayProps {
   inputMethod: OnboardingInputMethod;
   tokens: PlatformerOnboardingHudTokens;
   reducedMotion?: boolean;
-  /** World-space X of the hint target (from OnboardingActiveHint.worldX) */
-  worldX: number;
-  /** World-space Y of the hint target (from OnboardingActiveHint.worldY) */
-  worldY: number;
-  /** Camera viewport center X (from Camera2DComponent.x) */
-  cameraX: number;
-  /** Camera viewport center Y (from Camera2DComponent.y) */
-  cameraY: number;
-  /** Camera zoom magnification (from Camera2DComponent.zoom) */
-  cameraZoom: number;
-  /** Viewport width (fieldRect.width) */
-  viewportWidth: number;
-  /** Viewport height (fieldRect.height) */
-  viewportHeight: number;
+  /** Projected world point relative to the render surface origin. */
+  screenX: number;
+  screenY: number;
+  /** fieldRect origin relative to the inset-container overlay parent. */
+  fieldOriginX: number;
+  fieldOriginY: number;
 }
 
 export function OnboardingHintOverlay({
@@ -357,21 +349,14 @@ export function OnboardingHintOverlay({
   inputMethod,
   tokens,
   reducedMotion = false,
-  worldX,
-  worldY,
-  cameraX,
-  cameraY,
-  cameraZoom,
-  viewportWidth,
-  viewportHeight
+  screenX,
+  screenY,
+  fieldOriginX,
+  fieldOriginY
 }: OnboardingHintOverlayProps) {
   const hintText = inputMethod === "touch" ? hint.touchText : hint.keyboardText;
   const bobAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
-
-  // World-to-screen projection: position hint relative to the fieldRect origin
-  const screenX = (worldX - cameraX) * cameraZoom + viewportWidth / 2;
-  const screenY = (worldY - cameraY) * cameraZoom + viewportHeight / 2;
 
   useEffect(() => {
     if (reducedMotion) {
@@ -422,8 +407,8 @@ export function OnboardingHintOverlay({
           borderColor: tokens.panelBorder,
           opacity: fadeAnim,
           position: "absolute",
-          left: screenX,
-          top: screenY
+          left: fieldOriginX + screenX,
+          top: fieldOriginY + screenY
         }
       ]}
       pointerEvents="none"

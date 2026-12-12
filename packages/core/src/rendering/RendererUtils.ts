@@ -83,14 +83,31 @@ export function hasDrawMethod(drawer: unknown): boolean {
 }
 
 /**
- * Resolves effective viewport width and height from a GameConfig resource.
+ * Resolves logical viewport dimensions in this order: explicit GameConfig viewport,
+ * current ScreenConfig dimensions, then stable 800x600 defaults. World bounds
+ * are never treated as viewport dimensions.
  * @public
  */
 export function resolveViewportDimensions(
-  gameConfig?: { worldWidth?: number; worldHeight?: number; viewportWidth?: number; viewportHeight?: number }
+  gameConfig?: { worldWidth?: number; worldHeight?: number; viewportWidth?: number; viewportHeight?: number },
+  screenConfig?: { width?: number; height?: number }
 ): { viewportWidth: number; viewportHeight: number } {
-  const viewportWidth = gameConfig?.viewportWidth ?? (gameConfig?.worldWidth && gameConfig.worldWidth < 2000 ? gameConfig.worldWidth : 800);
-  const viewportHeight = gameConfig?.viewportHeight ?? (gameConfig?.worldHeight && gameConfig.worldHeight < 2000 ? gameConfig.worldHeight : 600);
+  const configuredWidth = gameConfig?.viewportWidth;
+  const configuredHeight = gameConfig?.viewportHeight;
+  const screenWidth = screenConfig?.width;
+  const screenHeight = screenConfig?.height;
+  const viewportWidth =
+    typeof configuredWidth === "number" && Number.isFinite(configuredWidth) && configuredWidth > 0
+      ? configuredWidth
+      : typeof screenWidth === "number" && Number.isFinite(screenWidth) && screenWidth > 0
+        ? screenWidth
+        : 800;
+  const viewportHeight =
+    typeof configuredHeight === "number" && Number.isFinite(configuredHeight) && configuredHeight > 0
+      ? configuredHeight
+      : typeof screenHeight === "number" && Number.isFinite(screenHeight) && screenHeight > 0
+        ? screenHeight
+        : 600;
   return { viewportWidth, viewportHeight };
 }
 
@@ -113,14 +130,20 @@ export interface RenderQueueEntry {
 }
 
 /**
- * Resolved main-camera state (world units).
+ * Resolved main-camera state. Camera origin and VisualOffset use world-space
+ * units; zoom is a positive, dimensionless magnification.
  * @public
  */
 export interface RenderCameraState {
+  /** Top-left X origin of the camera viewport in world units. */
   x: number;
+  /** Top-left Y origin of the camera viewport in world units. */
   y: number;
+  /** Positive camera magnification. */
   zoom: number;
+  /** Camera displacement in world units, applied before zoom. */
   visualOffsetX: number;
+  /** Camera displacement in world units, applied before zoom. */
   visualOffsetY: number;
 }
 
@@ -263,7 +286,8 @@ export function buildRenderPlan<TRegistry extends ComponentRegistry>(
     viewportWidth?: number;
     viewportHeight?: number;
   }>("GameConfig");
-  const { viewportWidth, viewportHeight } = resolveViewportDimensions(gameConfig);
+  const screenConfig = world.getResource<{ width: number; height: number }>("ScreenConfig");
+  const { viewportWidth, viewportHeight } = resolveViewportDimensions(gameConfig, screenConfig);
 
   const entities = world.query(transformType, renderType);
 

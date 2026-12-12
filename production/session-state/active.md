@@ -7,3 +7,12 @@ Next section: Open — final art production pass, /asset-audit, finish Asteroids
 
 Previous task (paused): Designing onboarding UX spec — Sections B, B2, B3, C written in design/ux/onboarding.md; next was Section D - States & Variants
 
+---
+
+## Update 2026-12-12 — AGENT 2 (Assets & Visual Identity): B002/B003 release launcher icons
+
+- **B002 (launcher icons):** Created and verified 12 PNGs in `assets/icons/` (asteroids/platformer/racing × icon/adaptive/splash 1024×1024 RGB sin alfa + favicon 48×48). Asteroids derivado de `assets/icon.png` (1024 real); Platformer de ASSET-067 y Racing de ASSET-079 (32×32 `Placeholder Created`, upscale nearest-neighbor sobre papel `#E7DFCB`). `iconsExist: true` en los 3 targets de `production/release/release-targets.json`.
+- **B003:** Asteroids `assetPolicy.status: READY` (procedural + `assets/ship.png` existente + iconos verificados). Platformer sigue `UNKNOWN` con alcance V1 (11 assets) del audit §6.2: ASSET-034..036/043..047 sin `.aseprite` en disco y ASSET-052..054 con rutas de audio del manifest inexistentes (equivalentes en `public/assets/audio/onboarding/`). Racing sigue `UNKNOWN`: sin assets de juego requeridos, pero el icono launcher deriva de ASSET-079 `Placeholder Created` — pendiente aprobación PO o arte final.
+- **ASSET-055..090 reconciliation:** completos en disco los 36 `.aseprite` (055-066 Asteroids `Done` en manifest; 067-090 Platformer/Racing `Placeholder Created`, aceptados como placeholders por el usuario según la nota superior); el Progress Summary del manifest (76 Needed/14 placeholder) quedó obsoleto y su recuento sigue diferido al cierre del trabajo concurrente de Asteroids. Sin cambios en filas 055-090 por esta tarea.
+- **Pendiente coordinador/PO:** aprobar placeholders 067/079 como arte launcher final (o encargar arte final) para cerrar B003 de Platformer/Racing; reconciliar rutas de audio onboarding (052-054); actualizar `appIdentity.notes` en release-targets.json (aún dice iconos ausentes).
+

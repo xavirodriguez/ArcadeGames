@@ -49,14 +49,14 @@
         "adaptiveIcon": "./assets/icons/asteroids-adaptive.png",
         "splash": "./assets/icons/asteroids-splash.png",
         "favicon": "./assets/icons/asteroids-favicon.png",
-        "iconsExist": false,
-        "notes": "Identidad declarada en src/manifests/asteroids.ts. Iconos no presentes en assets/icons/ (ver bloqueador B002)."
+        "iconsExist": true,
+        "notes": "Identidad declarada en src/manifests/asteroids.ts. Iconos launcher verificados en assets/icons/ desde 2026-12-12 (B002 cerrado); assetPolicy READY."
       },
       "assetPolicy": {
         "requiredAssets": [],
         "placeholderAllowed": false,
-        "status": "UNKNOWN",
-        "notes": "Asset manifest no lista assets específicos de Asteroids. Pendiente de auditoría (ver bloqueador B003)."
+        "status": "READY",
+        "notes": "Verificado 2026-12-12 (AGENT 2): render procedural + assets/ship.png existente (31x45, usado en AsteroidsGame.ts:382); iconos launcher existentes y verificados en assets/icons/asteroids*.png (derivados de assets/icon.png 1024). Sin assets Needed/Placeholder requeridos. Cierra B003 para este target."
       },
       "localization": {
         "supportedLocales": ["en", "es"],
@@ -110,14 +110,26 @@
         "adaptiveIcon": "./assets/icons/platformer-adaptive.png",
         "splash": "./assets/icons/platformer-splash.png",
         "favicon": "./assets/icons/platformer-favicon.png",
-        "iconsExist": false,
-        "notes": "Identidad generada por helper m() en src/manifests/all-manifests.ts. Iconos no presentes en assets/icons/ (ver bloqueador B002)."
+        "iconsExist": true,
+        "notes": "Identidad generada por helper m() en src/manifests/all-manifests.ts. Iconos launcher verificados en assets/icons/ desde 2026-12-12 (B002 cerrado); assetPolicy UNKNOWN: faltan los 11 assets V1 (B003, ver asset-audit §6.2)."
       },
       "assetPolicy": {
-        "requiredAssets": [],
+        "requiredAssets": [
+          "ASSET-034",
+          "ASSET-035",
+          "ASSET-036",
+          "ASSET-043",
+          "ASSET-044",
+          "ASSET-045",
+          "ASSET-046",
+          "ASSET-047",
+          "ASSET-052",
+          "ASSET-053",
+          "ASSET-054"
+        ],
         "placeholderAllowed": false,
         "status": "UNKNOWN",
-        "notes": "Assets de platformer en design/assets/asset-manifest.md están marcados como Needed (no aprobados)."
+        "notes": "Alcance V1 Minimal Scope segun production/release/asset-audit-2026-12-11.md §6.2 (11 assets). Verificado 2026-12-12: ASSET-034..036 y 043..047 Needed y sin .aseprite en disco (assets/source/platformer/ solo contiene ASSET-067..078); ASSET-052/053/054 Needed y las rutas de audio del manifest no existen (existen equivalentes en public/assets/audio/onboarding/pop.wav|success.wav|fanfare.wav, sin reconciliar). Iconos launcher existen pero derivan de ASSET-067 Placeholder Created. B003 NO cerrado: falta producir/aprobar los 11 requeridos."
       },
       "localization": {
         "supportedLocales": ["en", "es"],
@@ -172,14 +184,14 @@
         "adaptiveIcon": "./assets/icons/racing-adaptive.png",
         "splash": "./assets/icons/racing-splash.png",
         "favicon": "./assets/icons/racing-favicon.png",
-        "iconsExist": false,
-        "notes": "Nombre visible 'Micro Racers' (ID técnico 'racing'). Manifest name corregido a 'Micro Racers' en src/manifests/all-manifests.ts (Fase 0). usesNetwork: false para v1 (single-player vs IA únicamente; multiplayer head-to-head fuera de alcance). Iconos no presentes en assets/icons/ (ver bloqueador B002)."
+        "iconsExist": true,
+        "notes": "Nombre visible 'Micro Racers' (ID técnico 'racing'). Manifest name corregido a 'Micro Racers' en src/manifests/all-manifests.ts (Fase 0). usesNetwork: false para v1 (single-player vs IA únicamente; multiplayer head-to-head fuera de alcance). Iconos launcher verificados en assets/icons/ desde 2026-12-12 (B002 cerrado); assetPolicy UNKNOWN pendiente de aprobación PO del arte fuente (B003)."
       },
       "assetPolicy": {
         "requiredAssets": [],
         "placeholderAllowed": false,
         "status": "UNKNOWN",
-        "notes": "No hay assets específicos de Micro Racers en asset-manifest.md. Pendiente de auditoría (ver bloqueador B003)."
+        "notes": "Verificado 2026-12-12 (AGENT 2): juego procedural, sin assets de juego requeridos; iconos launcher existen y verificados en assets/icons/racing*.png, pero derivan de ASSET-079 (Racing Player Car) con estado Placeholder Created en design/assets/asset-manifest.md. B003 NO se marca READY hasta que el PO apruebe el placeholder como arte final del launcher o se produzca arte final del coche."
       },
       "localization": {
         "supportedLocales": ["en", "es"],

@@ -33,6 +33,8 @@ export interface GameLayoutShellProps {
   hintsSlot?: React.ReactNode;
   /** Style override for the root container */
   style?: StyleProp<ViewStyle>;
+  /** Fallback children rendered inside the inset container when used as a context provider. */
+  children?: React.ReactNode;
 }
 
 /**
@@ -185,6 +187,7 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
   missionSlot,
   hintsSlot,
   style,
+  children,
 }) => {
   const windowDimensions = useWindowDimensions();
   const nativeInsets = useSafeAreaInsets();
@@ -435,6 +438,9 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
               {debugSlot}
             </Layer>
           )}
+
+          {/* Fallback children (context-provider usage without slots) */}
+          {children}
         </View>
       </View>
     </OrientationGuard>

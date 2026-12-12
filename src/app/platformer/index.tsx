@@ -1376,7 +1376,9 @@ function PlatformerContent() {
 export default function PlatformerScreen() {
   return (
     <GameErrorBoundary gameId="platformer">
-      <PlatformerContent />
+      <GameLayoutShell style={sharedScreenStyles.container}>
+        <PlatformerContent />
+      </GameLayoutShell>
     </GameErrorBoundary>
   );
 }

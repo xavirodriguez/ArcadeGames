@@ -5,7 +5,7 @@
  * Scale values are dimensionless and compose multiplicatively with Juice.
  */
 
-import { VisualOffsetComponent } from "@tiny-aster/core";
+import { VisualOffsetComponent } from "../../ecs/CoreComponents";
 
 export interface ComputedVisualOffset {
   voX: number;

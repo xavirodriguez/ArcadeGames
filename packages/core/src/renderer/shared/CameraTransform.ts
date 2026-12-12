@@ -4,7 +4,7 @@
  * Platform-specific application (Canvas vs Skia) is handled by adapters in each renderer package.
  */
 
-import type { RenderCameraState } from "@tiny-aster/core";
+import type { RenderCameraState } from "../../rendering/RendererUtils";
 import type { ViewportFitResult } from "./Viewport";
 
 export interface ExtractedCameraState {

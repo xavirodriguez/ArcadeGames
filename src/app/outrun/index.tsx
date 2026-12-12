@@ -10,10 +10,10 @@ import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { VirtualJoystick } from "@/components/controls/VirtualJoystick";
 import { GestureActionButton } from "@/components/controls/GestureActionButton";
 import { useOutrunGame } from "@/hooks/useOutrunGame";
-import { useOutrunKeyboardControls } from "./useOutrunKeyboardControls";
-import { useOutrunTouchControls } from "./useOutrunTouchControls";
-import { useOutrunGamepadControls } from "./useOutrunGamepadControls";
-import { useOutrunHaptics } from "./useOutrunHaptics";
+import { useOutrunKeyboardControls } from "@/hooks/outrun/useOutrunKeyboardControls";
+import { useOutrunTouchControls } from "@/hooks/outrun/useOutrunTouchControls";
+import { useOutrunGamepadControls } from "@/hooks/outrun/useOutrunGamepadControls";
+import { useOutrunHaptics } from "@/hooks/outrun/useOutrunHaptics";
 import {
   GameLayoutShell,
   GameScreen,

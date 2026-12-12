@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { View, Text, StyleSheet, Animated } from "react-native";
+import { View, Text, StyleSheet, Animated, Platform } from "react-native";
 import { MissionHudViewModel } from "@/games/shared/rendering/SharedMissionHUD";
 import { useGameTheme, useReduceMotion } from "@/hooks";
 import { HUD_SURFACE_TOKENS, typography } from "@/theme";
@@ -137,11 +137,15 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 12,
     maxWidth: 320,
-    shadowColor: HUD_SURFACE_TOKENS.shadow,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    ...(Platform.OS === "web"
+      ? { boxShadow: `0 4px 8px ${HUD_SURFACE_TOKENS.shadow}` }
+      : {
+          shadowColor: HUD_SURFACE_TOKENS.shadow,
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.3,
+          shadowRadius: 8,
+          elevation: 8,
+        }),
   },
   cardCompact: {
     paddingHorizontal: 10,

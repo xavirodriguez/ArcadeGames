@@ -48,4 +48,17 @@ describe("SHARED_AUDIO_MANIFEST", () => {
       expect(fs.statSync(fullPath).size).toBeGreaterThan(0);
     }
   });
+
+  it("every SHARED_AUDIO_MANIFEST path exists on disk under public/", () => {
+    const publicRoot = path.resolve(__dirname, "../../../../../public");
+    const missing: string[] = [];
+    for (const asset of SHARED_AUDIO_MANIFEST) {
+      const relativePath = asset.path.replace(/^\//, "");
+      const fullPath = path.join(publicRoot, relativePath);
+      if (!fs.existsSync(fullPath) || fs.statSync(fullPath).size === 0) {
+        missing.push(asset.path);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
 });

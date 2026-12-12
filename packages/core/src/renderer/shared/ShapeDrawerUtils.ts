@@ -3,18 +3,20 @@
  * Shared fallback logic and polygon vertex extraction.
  */
 
+import { World } from "../../ecs/World";
+import type { Entity } from "../../ecs/Entity";
+import type { ShapeDrawer } from "../../rendering/Renderer";
 import {
-  World,
-  Entity,
-  ShapeDrawer,
   CoreComponentRegistry,
-  ShapeType,
   ColliderComponent,
   RenderComponent,
+} from "../../ecs/CoreComponents";
+import {
+  ShapeType,
   ConvexPolygonShape,
   BoxShape,
   CircleShape,
-} from "@tiny-aster/core";
+} from "../../physics/shapes/Shapes";
 
 /**
  * Extracts polygon vertices from either the render component (custom vertices)

@@ -1,0 +1,38 @@
+{
+  "version": "0.3.1",
+  "sampleRate": 22050,
+  "bitDepth": 16,
+  "generatedAt": "2026-12-12T16:33:47.930Z",
+  "sounds": [
+    {
+      "name": "onboarding_pop",
+      "category": "ui",
+      "duration": 0.1,
+      "loop": false,
+      "tags": ["ui", "onboarding", "pop"],
+      "file": "onboarding/pop.wav",
+      "hash": "e003a840f2e6d12680ead8ef9178c2423ad3ec2b2cc7499fb1177e6fb9db520b",
+      "gainDb": 0
+    },
+    {
+      "name": "onboarding_success",
+      "category": "ui",
+      "duration": 0.5,
+      "loop": false,
+      "tags": ["ui", "onboarding", "success"],
+      "file": "onboarding/success.wav",
+      "hash": "eb5c00e5c92842040416d54ad32f486c7c266da8b6ef80d8c4e199f791489b2b",
+      "gainDb": 0
+    },
+    {
+      "name": "onboarding_fanfare",
+      "category": "ui",
+      "duration": 0.9,
+      "loop": false,
+      "tags": ["ui", "onboarding", "fanfare", "jingle"],
+      "file": "onboarding/fanfare.wav",
+      "hash": "37a056978a04ef21781abc2bc8db1bbf0d398813fc17b048d368efd444ffb0e0",
+      "gainDb": 0
+    }
+  ]
+}

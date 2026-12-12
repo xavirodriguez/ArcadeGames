@@ -11,15 +11,17 @@
 |---|---|
 | `a9ebb7a02` | AGENT 1 — Fase 0: schema + validador del manifest, GDD-Platformer (DRAFT), ajuste de campos del manifest |
 | `1ba902c65` | AGENT 3 — Fase 3: CHANGELOG, PRIVACY/EULA (DRAFT), accesibilidad, release notes por juego |
-| (este commit) | AGENT 4 — Fase 4: gate de release por producto + tests negativos + job CI; scripts `release:validate`/`release:gate`; este tracking |
+| (commit AGENT 4) | AGENT 4 — Fase 4: gate de release por producto + tests negativos + job CI; scripts `release:validate`/`release:gate`; este tracking |
+| `f105c14b8` | AGENT 8 — Preproducción: `docs/architecture/architecture.md` + `control-manifest.md` (20 ADR reales, 11 discrepancias D-01…D-11) |
+| `f77e4c52d` | AGENT 2 — Fase 0: 12 iconos launcher verificados (B002 cerrado); assetPolicy: Asteroids READY, Platformer/Racing UNKNOWN |
 
-AGENT 2 (assets B002), AGENT 5 (builds), AGENT 6 (playtests/vertical slice) y AGENT 7 (rehearsal) **aún no ejecutados**.
+AGENT 5 (builds), AGENT 6 (playtests/vertical slice) y AGENT 7 (rehearsal) **aún no ejecutados por el coordinador**. Nota: el árbol contiene trabajo concurrente ajeno en vertical-shmup (ver nota final); el coordinador no lo ha tocado y sus commits son acotados por rutas.
 
 ## Estado por fase
 
 | Fase | Estado | Evidencia / detalle |
 |---|---|---|
-| F0 — Tres productos | **FAIL** | ✅ 3 targets válidos, schema resoluble (`schemas/release-targets.schema.json`), validador ejecutable y verde, GDD existente por juego, identidades `com.ensable.*`/`tinyaster-*` verificadas. ❌ Bloquea: iconos launcher inexistentes (B002, AGENT 2), `assetPolicy.status=UNKNOWN` (B003), GDD-Platformer en DRAFT pendiente de aprobación del PO. |
+| F0 — Tres productos | **FAIL** | ✅ 3 targets válidos, schema resoluble, validador verde, GDD existente por juego, identidades verificadas, **B002 cerrado** (12 iconos reales verificados, gate `icons` PASS ×3). ❌ Bloquea B003: Asteroids `READY` ✅; Racing `UNKNOWN` (aprobación PO del arte fuente placeholder); Platformer `UNKNOWN` (11 assets V1 ausentes + rutas de audio erróneas). GDD-Platformer sigue DRAFT pendiente del PO. |
 | F1 — Builds independientes | **NOT VERIFIED** | Sin builds ejecutadas en esta tanda. Web exportable localmente por `EXPO_PUBLIC_GAME_ID`; EAS Android/iOS requiere credenciales/dispositivos. Matriz 3×3 vacía (AGENT 5). |
 | F2 — Playtests | **BLOCKED** | Solo existe PT-001 (Asteroids). Las 14 sesiones restantes requieren participantes humanos reales (AGENT 6 debe preparar protocolo/estructura). No se han inventado sesiones. |
 | F3 — Documentación | **PASS** (entregables) | ✅ CHANGELOG (historial git real, sin tags → Unreleased), PRIVACY/EULA creados y marcados **DRAFT** (revisión legal humana pendiente, listada como acción), `design/accessibility-requirements.md`, release notes por producto enlazados desde el manifest (rutas verificadas). ⚠️ Decisión de versión por producto (v1.0.0 dry-run 2026-12-09 vs v0.1.0 alpha 2026-12-20) documentada en el CHANGELOG; fuente de verdad **pendiente del PO**. |
@@ -38,11 +40,11 @@ AGENT 2 (assets B002), AGENT 5 (builds), AGENT 6 (playtests/vertical slice) y AG
 | release-notes | PASS | PASS | PASS |
 | identity | PASS | PASS | PASS |
 | entrypoint | PASS | PASS | PASS |
-| icons (B002) | **FAIL** (4 rutas ausentes) | **FAIL** | **FAIL** |
-| required-assets (B003) | **FAIL** (`UNKNOWN`) | **FAIL** | **FAIL** |
+| icons (B002) | PASS | PASS | PASS |
+| required-assets (B003) | PASS (`READY`) | **FAIL** (`UNKNOWN`: 11 V1 ausentes) | **FAIL** (`UNKNOWN`: aprobación PO del arte) |
 | direct-start-no-cross-imports | PASS | PASS | PASS |
 | i18n (`useTranslation` + locales) | PASS | PASS | PASS |
-| **Overall** | **FAIL** | **FAIL** | **FAIL** |
+| **Overall** | **PASS** | **FAIL** | **FAIL** |
 
 ## Bloqueadores resueltos en esta tanda
 
@@ -56,8 +58,8 @@ AGENT 2 (assets B002), AGENT 5 (builds), AGENT 6 (playtests/vertical slice) y AG
 
 | # | Bloqueador | Owner / desbloqueo |
 |---|---|---|
-| B002 | `assets/icons/` inexistente (icon/adaptive/splash/favicon ×3) | AGENT 2 |
-| B003 | `assetPolicy.status=UNKNOWN` en los 3 targets (nadie debe inventar el estado) | AGENT 2 + PO |
+| B002 | **RESUELTO** (`f77e4c52d`): 12 PNG reales verificados (1024×1024 RGB sin alfa + favicon 48×48); gate `icons` PASS ×3 | — |
+| B003 | **PARCIAL**: Asteroids READY ✅. Racing: aprobación PO de ASSET-079 placeholder como arte launcher (archivos completos). Platformer: producir/reconciliar 11 V1 (ASSET-034..036, 043..047 ausentes; rutas audio 052..054 inexistentes) | PO + AGENT 2 (arte/auditoría) |
 | PO-1 | Aprobación del GDD-Platformer (13 decisiones en su §11) | PO |
 | PO-2 | Fuente de verdad de versión por producto y asignación de tags | PO |
 | LEGAL | Revisión humana de PRIVACY.md y EULA.md (GDPR/CCPA, edad, jurisdicción) | Responsable legal |
@@ -94,3 +96,7 @@ AGENT 2 (assets B002), AGENT 5 (builds), AGENT 6 (playtests/vertical slice) y AG
 2. PO: fijar versión/fecha por producto y estrategia de tags (CHANGELOG "Versioning note").
 3. Legal: revisar y aprobar PRIVACY.md y EULA.md (hoy DRAFT).
 4. QA lead + PO: ejecutar playtests (F2) y emitir sign-offs (F5) cuando las fases previas estén verdes.
+
+## Nota operativa (2026-12-12, coordinador)
+
+Durante la tanda AGENT 2 apareció **trabajo concurrente ajeno** en el árbol: modificaciones en `src/games/vertical-shmup/*` (escena, tipos, `index.ts`), epic EP-009A, stories ST-091A..ST-103A, `production/vertical-slice-scope.md`, `config/stage-1.json`, `StageRuntimeSystem.ts`, `ShmupStageSchema.ts` y playtests. El coordinador **no ha tocado ninguno de esos archivos**; todos sus commits de esta tanda usaron `git add` por rutas explícitas. AGENT 5/6/7 quedan en espera de conocer el origen de ese trabajo (¿sesión paralela?) para no colisionar ni construir sobre WIP ajeno.

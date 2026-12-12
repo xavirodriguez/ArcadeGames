@@ -6,6 +6,8 @@
 > **Duration:** 15 minutes
 > **Platform:** iOS Simulator (iPhone 15 Pro), Web (Chrome)
 
+> ⚠️ **Audit annotation (2026-12-12):** This session tested **Asteroids** only. It must not be cited as evidence for the Vertical Shmup vertical slice (see `production/vertical-slice-scope.md`). Additionally, the build identifier above (`commit:abc1234`) does not resolve to any commit in this repository — the actual build commit must be confirmed and recorded before this session can be traced to a specific build.
+
 ---
 
 ## Scenarios Tested

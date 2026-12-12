@@ -81,6 +81,8 @@ editor de patrones, arrange/tate/ship editor.
 
 **Total:** 34 dev-days.
 
+> Story files created 2026-12-12 in `production/stories/`: `ST-091A-vertical-shmup-stage-flow.md` … `ST-103A-vertical-shmup-qa-balance.md`. **ST-094A is BLOCKED** pending ADR-011 acceptance; **ST-098A is BLOCKED** pending ADR-012 formal acceptance. Slice scope/evidence rules: `production/vertical-slice-scope.md`.
+
 > El estimado es mayor que el header original de EP-009 (25d) porque EP-009
 > sumaba 46d en sus historias. 34d es el slice real; 1.x está en EP-009B.
 

@@ -23,6 +23,9 @@ import { ShmupBombSystem } from "../systems/ShmupBombSystem";
 import { ShmupParticleFadeSystem } from "../systems/ShmupParticleFadeSystem";
 import { ShmupJuicePresentationSystem } from "../systems/ShmupJuicePresentationSystem";
 import { ShmupWaveAnnouncementSystem } from "../systems/ShmupWaveAnnouncementSystem";
+import { StageRuntimeSystem } from "../systems/StageRuntimeSystem";
+import { SHMUP_STAGE_CONFIG_RESOURCE, parseShmupStageConfig, type ShmupStageConfig } from "../types/ShmupStageSchema";
+import stage1Raw from "../config/stage-1.json";
 import { createPlayer, createEnemy } from "../EntityFactory";
 import { selectShmupEnemyArchetype } from "../EnemyArchetypes";
 import { createMainCamera2D } from "../../shared/componentBuilders";
@@ -55,6 +58,17 @@ export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegi
     this.world.setResource(SHMUP_ENEMY_BULLET_POOL_ID, this.enemyPool);
     this.world.setResource(SHMUP_PARTICLE_POOL_ID, this.particlePool);
 
+    // Slice mode runs the authored stage flow instead of the endless spawner.
+    // The stage definition is validated here so a malformed schema fails fast
+    // at load; `gameOptions.stageConfig` may override the bundled Stage 1.
+    const sliceMode = this.gameOptions?.sliceMode === true;
+    const stageConfig: ShmupStageConfig | undefined = sliceMode
+      ? parseShmupStageConfig(this.gameOptions?.stageConfig ?? stage1Raw)
+      : undefined;
+    if (stageConfig) {
+      this.world.setResource(SHMUP_STAGE_CONFIG_RESOURCE, stageConfig);
+    }
+
     const state = this.world.createEntity();
     this.world.addComponent(state, {
       type: "ShmupGameState",
@@ -65,7 +79,18 @@ export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegi
       isGameOver: false,
       spawnTimer: 0,
       grazeCount: 0,
-      bombsRemaining: this.config.BOMB_STOCK_INITIAL ?? 3
+      bombsRemaining: this.config.BOMB_STOCK_INITIAL ?? 3,
+      ...(stageConfig
+        ? {
+            stageId: stageConfig.stageId,
+            stageSection: "A" as const,
+            stageTick: 0,
+            sectionTick: 0,
+            stageResult: null,
+            midBossSeen: false,
+            midBossResolved: false
+          }
+        : {})
     });
     const player = createPlayer(this.world, this.config.WORLD_WIDTH / 2, this.config.WORLD_HEIGHT - 100);
     this.world.setResource("ScreenConfig", { width: this.config.WORLD_WIDTH, height: this.config.WORLD_HEIGHT });
@@ -79,7 +104,7 @@ export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegi
       c.followEntity = undefined;
     });
 
-    this.registerSystems();
+    this.registerSystems(sliceMode);
 
     runWithUnlockedRandomAndMutators(this.world, this.gameOptions, () => {
       const rng = this.world.gameplayRandom;
@@ -89,7 +114,7 @@ export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegi
     });
   }
 
-  private registerSystems(): void {
+  private registerSystems(sliceMode: boolean): void {
     // Authoritative Juice hit-stop registration at game boot (headless parity).
     registerSharedJuiceSystems(this.world, { kineticFlow: false });
 
@@ -97,7 +122,11 @@ export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegi
     this.world.addSystem(new ShmupBombSystem(), { phase: SystemPhase.Input });
     this.world.addSystem(new MovementSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new EnemyPathSystem(), { phase: SystemPhase.Simulation });
-    this.world.addSystem(new ShmupSpawnSystem(), { phase: SystemPhase.Simulation });
+    // Slice mode replaces the endless spawner with the authored stage runtime;
+    // endless (prototype menu) behavior is unchanged when the flag is absent.
+    if (!sliceMode) {
+      this.world.addSystem(new ShmupSpawnSystem(), { phase: SystemPhase.Simulation });
+    }
     this.world.addSystem(new ScrollSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new BoundarySystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new TTLSystem(), { phase: SystemPhase.Simulation });
@@ -112,6 +141,11 @@ export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegi
     this.world.addSystem(new ShmupBulletPatternSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new ShmupGrazeSystem(), { phase: SystemPhase.GameRules });
     this.world.addSystem(new ShmupCollisionSystem(), { phase: SystemPhase.GameRules });
+    // Stage transitions resolve after combat/collision so a mid-boss death in
+    // this tick is observed by the gate below.
+    if (sliceMode) {
+      this.world.addSystem(new StageRuntimeSystem(), { phase: SystemPhase.GameRules });
+    }
     this.world.addSystem(new ShmupParticleFadeSystem(), { phase: SystemPhase.Presentation });
     this.world.addSystem(new ShmupWaveAnnouncementSystem(), { phase: SystemPhase.Presentation });
     this.world.addSystem(new ShmupJuicePresentationSystem(), { phase: SystemPhase.Presentation });

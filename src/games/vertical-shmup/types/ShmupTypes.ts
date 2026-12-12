@@ -3,6 +3,11 @@ import { DamageComponent, FactionComponent, SpawnDirectorComponent, WaveMemberCo
 import type { BulletPatternConfig } from "../../shared/BulletPatternSystem";
 import type { BossPhase } from "../boss/bossPhase";
 
+/** Stage-machine sections for slice mode. A/B/C are authored sections; the rest are runtime phases. */
+export type ShmupStageSectionId = "A" | "B" | "C" | "WARNING" | "BOSS" | "CLEAR";
+/** Terminal stage outcome, consumed from the boss result (ST-095A owns the rules). */
+export type ShmupStageResult = "CAPTURED" | "TIMEOUT";
+
 export interface ShmupEventRegistry extends CoreEvents, Record<string, unknown> {
   "combat:hit": CombatHitEvent;
   "combat:death": CombatDeathEvent;
@@ -10,6 +15,10 @@ export interface ShmupEventRegistry extends CoreEvents, Record<string, unknown> 
   "shmup:wave_complete": { wave: number };
   "shmup:graze": { bullet: number; score: number };
   "shmup:bomb": { bulletsCleared: number; enemiesHit: number; bombsRemaining: number };
+  "shmup:stage_section": { section: ShmupStageSectionId; stageTick: number };
+  "shmup:boss_warning": { section: "WARNING"; stageTick: number; warningTicks: number };
+  "shmup:boss_entry": { bossRef: string; stageTick: number };
+  "shmup:stage_clear": { result: ShmupStageResult; stageTick: number };
 }
 export interface ShmupInputState { axes: { moveX?: number; moveY?: number }; actions: readonly CanonicalActionName[]; }
 export interface ShmupKeyboardInputState {
@@ -46,6 +55,20 @@ export interface ShmupGameStateComponent extends Component {
   grazeCount?: number;
   /** Remaining bombs (AUD-P2-01). */
   bombsRemaining?: number;
+  /** Active stage id in slice mode; absent in endless mode. Plain data: snapshot-safe. */
+  stageId?: string;
+  /** Current stage section/phase in slice mode; absent in endless mode. */
+  stageSection?: ShmupStageSectionId;
+  /** Total fixed ticks elapsed since the stage started (slice mode only). */
+  stageTick?: number;
+  /** Fixed ticks elapsed inside the current section/phase (slice mode only). */
+  sectionTick?: number;
+  /** Terminal stage outcome; `null` while the boss result is still pending. */
+  stageResult?: ShmupStageResult | null;
+  /** A boss-archetype enemy was observed during section B (the mid-boss). */
+  midBossSeen?: boolean;
+  /** The section-B mid-boss gate has been satisfied. */
+  midBossResolved?: boolean;
 }
 export interface ShmupComponentRegistry extends CoreComponentRegistry {
   Input:ShmupInputComponent; ShmupPlayer:ShmupPlayerComponent; ShmupEnemy:ShmupEnemyComponent; ShmupPlayerBullet:ShmupPlayerBulletComponent; ShmupEnemyBullet:ShmupEnemyBulletComponent; EnemyPath:EnemyPathComponent; BulletPattern:BulletPatternComponent; BossPhase:BossPhaseComponent; ShmupGameState:ShmupGameStateComponent; Damage:DamageComponent; Faction:FactionComponent; SpawnDirector:SpawnDirectorComponent; WaveMember:WaveMemberComponent; Combo:ComboComponent; LocalPlayer:{type:"LocalPlayer"}; RemotePlayer:{type:"RemotePlayer";sessionId?:string};

@@ -1,6 +1,6 @@
 # Asset Manifest
 
-> Last updated: 2026-12-10
+> Last updated: 2026-12-12
 
 ## Progress Summary
 
@@ -89,47 +89,47 @@
 ### System: Asteroids
 | Asset ID | Name | Category | Status | Spec File | Source |
 |----------|------|----------|--------|-----------|--------|
-| ASSET-055 | Asteroids Player Ship | UI | Needed | design/assets/specs/asteroids-assets.md | — |
-| ASSET-056 | Asteroids Asteroid | UI | Needed | design/assets/specs/asteroids-assets.md | — |
-| ASSET-057 | Asteroids Shot / Bullet | UI | Needed | design/assets/specs/asteroids-assets.md | — |
-| ASSET-058 | Asteroids UFO / Enemy | UI | Needed | design/assets/specs/asteroids-assets.md | — |
-| ASSET-059 | Asteroids Shield / Power-up | UI | Needed | design/assets/specs/asteroids-assets.md | — |
-| ASSET-060 | Asteroids Life / Heart | UI | Needed | design/assets/specs/asteroids-assets.md | — |
-| ASSET-061 | Asteroids Score / Points | UI | Needed | design/assets/specs/asteroids-assets.md | — |
-| ASSET-062 | Asteroids Pause | UI | Needed | design/assets/specs/asteroids-assets.md | — |
-| ASSET-063 | Asteroids Sound / Audio | UI | Needed | design/assets/specs/asteroids-assets.md | — |
-| ASSET-064 | Asteroids Restart | UI | Needed | design/assets/specs/asteroids-assets.md | — |
-| ASSET-065 | Asteroids Hyperspace / Warp | UI | Needed | design/assets/specs/asteroids-assets.md | — |
-| ASSET-066 | Asteroids Combo Multiplier | UI | Needed | design/assets/specs/asteroids-assets.md | — |
+| ASSET-055 | Asteroids Player Ship | UI | Done | design/assets/specs/asteroids-assets.md | assets/source/asteroids/ASSET-055-asteroids-ui-player-ship.aseprite |
+| ASSET-056 | Asteroids Asteroid | UI | Done | design/assets/specs/asteroids-assets.md | assets/source/asteroids/ASSET-056-asteroids-ui-asteroid.aseprite |
+| ASSET-057 | Asteroids Shot / Bullet | UI | Done | design/assets/specs/asteroids-assets.md | assets/source/asteroids/ASSET-057-asteroids-ui-shot-bullet.aseprite |
+| ASSET-058 | Asteroids UFO / Enemy | UI | Done | design/assets/specs/asteroids-assets.md | assets/source/asteroids/ASSET-058-asteroids-ui-ufo-enemy.aseprite |
+| ASSET-059 | Asteroids Shield / Power-up | UI | Done | design/assets/specs/asteroids-assets.md | assets/source/asteroids/ASSET-059-asteroids-ui-shield-powerup.aseprite |
+| ASSET-060 | Asteroids Life / Heart | UI | Done | design/assets/specs/asteroids-assets.md | assets/source/asteroids/ASSET-060-asteroids-ui-life-heart.aseprite |
+| ASSET-061 | Asteroids Score / Points | UI | Done | design/assets/specs/asteroids-assets.md | assets/source/asteroids/ASSET-061-asteroids-ui-score-points.aseprite |
+| ASSET-062 | Asteroids Pause | UI | Done | design/assets/specs/asteroids-assets.md | assets/source/asteroids/ASSET-062-asteroids-ui-pause.aseprite |
+| ASSET-063 | Asteroids Sound / Audio | UI | Done | design/assets/specs/asteroids-assets.md | assets/source/asteroids/ASSET-063-asteroids-ui-sound-audio.aseprite |
+| ASSET-064 | Asteroids Restart | UI | Done | design/assets/specs/asteroids-assets.md | assets/source/asteroids/ASSET-064-asteroids-ui-restart.aseprite |
+| ASSET-065 | Asteroids Hyperspace / Warp | UI | Done | design/assets/specs/asteroids-assets.md | assets/source/asteroids/ASSET-065-asteroids-ui-hyperspace-warp.aseprite |
+| ASSET-066 | Asteroids Combo Multiplier | UI | Done | design/assets/specs/asteroids-assets.md | assets/source/asteroids/ASSET-066-asteroids-ui-combo-multiplier.aseprite |
 
 ### System: Platformer
 | Asset ID | Name | Category | Status | Spec File | Source |
 |----------|------|----------|--------|-----------|--------|
-| ASSET-067 | Platformer Player / Hero | UI | Needed | design/assets/specs/platformer-assets.md | — |
-| ASSET-068 | Platformer Enemy | UI | Needed | design/assets/specs/platformer-assets.md | — |
-| ASSET-069 | Platformer Coin / Reward | UI | Needed | design/assets/specs/platformer-assets.md | — |
-| ASSET-070 | Platformer Heart / Life | UI | Needed | design/assets/specs/platformer-assets.md | — |
-| ASSET-071 | Platformer Checkpoint | UI | Needed | design/assets/specs/platformer-assets.md | — |
-| ASSET-072 | Platformer Key / Door | UI | Needed | design/assets/specs/platformer-assets.md | — |
-| ASSET-073 | Platformer Spike / Hazard | UI | Needed | design/assets/specs/platformer-assets.md | — |
-| ASSET-074 | Platformer Pause | UI | Needed | design/assets/specs/platformer-assets.md | — |
-| ASSET-075 | Platformer Sound / Audio | UI | Needed | design/assets/specs/platformer-assets.md | — |
-| ASSET-076 | Platformer Restart | UI | Needed | design/assets/specs/platformer-assets.md | — |
-| ASSET-077 | Platformer Level Complete | UI | Needed | design/assets/specs/platformer-assets.md | — |
-| ASSET-078 | Platformer Wall Jump | UI | Needed | design/assets/specs/platformer-assets.md | — |
+| ASSET-067 | Platformer Player / Hero | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-067-platformer-ui-player.aseprite |
+| ASSET-068 | Platformer Enemy | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-068-platformer-ui-enemy.aseprite |
+| ASSET-069 | Platformer Coin / Reward | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-069-platformer-ui-coin.aseprite |
+| ASSET-070 | Platformer Heart / Life | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-070-platformer-ui-heart.aseprite |
+| ASSET-071 | Platformer Checkpoint | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-071-platformer-ui-checkpoint.aseprite |
+| ASSET-072 | Platformer Key / Door | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-072-platformer-ui-key-door.aseprite |
+| ASSET-073 | Platformer Spike / Hazard | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-073-platformer-ui-spike.aseprite |
+| ASSET-074 | Platformer Pause | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-074-platformer-ui-pause.aseprite |
+| ASSET-075 | Platformer Sound / Audio | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-075-platformer-ui-sound.aseprite |
+| ASSET-076 | Platformer Restart | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-076-platformer-ui-restart.aseprite |
+| ASSET-077 | Platformer Level Complete | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-077-platformer-ui-level-complete.aseprite |
+| ASSET-078 | Platformer Wall Jump | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-078-platformer-ui-wall-jump.aseprite |
 
 ### System: Racing
 | Asset ID | Name | Category | Status | Spec File | Source |
 |----------|------|----------|--------|-----------|--------|
-| ASSET-079 | Racing Player Car | UI | Needed | design/assets/specs/racing-assets.md | — |
-| ASSET-080 | Racing Checkpoint / Lap | UI | Needed | design/assets/specs/racing-assets.md | — |
-| ASSET-081 | Racing Speed / Speedometer | UI | Needed | design/assets/specs/racing-assets.md | — |
-| ASSET-082 | Racing Nitro / Boost | UI | Needed | design/assets/specs/racing-assets.md | — |
-| ASSET-083 | Racing Position / Rank | UI | Needed | design/assets/specs/racing-assets.md | — |
-| ASSET-084 | Racing Finish Line | UI | Needed | design/assets/specs/racing-assets.md | — |
-| ASSET-085 | Racing Oil Slick / Hazard | UI | Needed | design/assets/specs/racing-assets.md | — |
-| ASSET-086 | Racing Power-up / Item | UI | Needed | design/assets/specs/racing-assets.md | — |
-| ASSET-087 | Racing Pause | UI | Needed | design/assets/specs/racing-assets.md | — |
-| ASSET-088 | Racing Sound / Audio | UI | Needed | design/assets/specs/racing-assets.md | — |
-| ASSET-089 | Racing Restart | UI | Needed | design/assets/specs/racing-assets.md | — |
-| ASSET-090 | Racing Lap Counter / Timer | UI | Needed | design/assets/specs/racing-assets.md | — |
+| ASSET-079 | Racing Player Car | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-079-racing-ui-player-car.aseprite |
+| ASSET-080 | Racing Checkpoint / Lap | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-080-racing-ui-checkpoint.aseprite |
+| ASSET-081 | Racing Speed / Speedometer | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-081-racing-ui-speedometer.aseprite |
+| ASSET-082 | Racing Nitro / Boost | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-082-racing-ui-nitro.aseprite |
+| ASSET-083 | Racing Position / Rank | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-083-racing-ui-position.aseprite |
+| ASSET-084 | Racing Finish Line | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-084-racing-ui-finish-line.aseprite |
+| ASSET-085 | Racing Oil Slick / Hazard | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-085-racing-ui-oil-slick.aseprite |
+| ASSET-086 | Racing Power-up / Item | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-086-racing-ui-powerup.aseprite |
+| ASSET-087 | Racing Pause | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-087-racing-ui-pause.aseprite |
+| ASSET-088 | Racing Sound / Audio | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-088-racing-ui-sound.aseprite |
+| ASSET-089 | Racing Restart | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-089-racing-ui-restart.aseprite |
+| ASSET-090 | Racing Lap Counter / Timer | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-090-racing-ui-lap-counter.aseprite |

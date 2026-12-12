@@ -432,39 +432,37 @@ export function OnboardingHintOverlay({
             <Text style={[styles.timingHatchText, { color: tokens.timingZoneBorder }]}>///</Text>
           </View>
         </View>
+      ) : hint.type === "arrow" ? (
+        <Animated.View
+          style={[
+            styles.hintArrow,
+            {
+              borderColor: tokens.panelText,
+              transform: !reducedMotion ? [{ translateX: bobAnim }] : undefined
+            }
+          ]}
+        />
+      ) : hint.type === "ghost_trail" ? (
+        <Animated.View
+          style={[
+            styles.hintGhostTrail,
+            {
+              borderColor: tokens.panelText,
+              transform: !reducedMotion ? [{ translateX: bobAnim }] : undefined
+            }
+          ]}
+        />
       ) : (
-        {hint.type === "arrow" ? (
-          <Animated.View
-            style={[
-              styles.hintArrow,
-              {
-                borderColor: tokens.panelText,
-                transform: !reducedMotion ? [{ translateX: bobAnim }] : undefined
-              }
-            ]}
-          />
-        ) : hint.type === "ghost_trail" ? (
-          <Animated.View
-            style={[
-              styles.hintGhostTrail,
-              {
-                borderColor: tokens.panelText,
-                transform: !reducedMotion ? [{ translateX: bobAnim }] : undefined
-              }
-            ]}
-          />
-        ) : (
-          <Animated.Text
-            style={[
-              styles.hintGlyph,
-              {
-                color: tokens.panelText
-              }
-            ]}
-          >
-            ◉
-          </Animated.Text>
-        )}
+        <Animated.Text
+          style={[
+            styles.hintGlyph,
+            {
+              color: tokens.panelText
+            }
+          ]}
+        >
+          ◉
+        </Animated.Text>
       )}
       <Text style={[styles.hintCopy, { color: tokens.panelText }]} numberOfLines={2}>
         {hintText}

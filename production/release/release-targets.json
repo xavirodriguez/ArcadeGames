@@ -73,9 +73,9 @@
       "gameModule": "src/games/platformer",
       "layout": "src/app/platformer/_layout.tsx",
       "gdd": "design/gdds/GDD-PLATFORMER.md",
-      "gddStatus": "PENDIENTE — a cargo de game-designer (Opción A del roadmap, 2026-12-11)",
-      "gddVersion": null,
-      "gddLastUpdated": null,
+      "gddStatus": "DRAFT — pendiente de revisión y aprobación del PO",
+      "gddVersion": "1.0.0",
+      "gddLastUpdated": "2026-12-12",
       "tests": [
         "src/games/platformer/__tests__/"
       ],

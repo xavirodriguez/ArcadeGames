@@ -1022,15 +1022,15 @@ const styles = StyleSheet.create({
     borderBottomWidth: 8,
     borderLeftColor: "transparent",
     borderRightColor: "transparent",
-    borderTopColor: "transparent",
-    borderBottomColor: tokens.panelText
+    borderTopColor: "transparent"
+    // borderBottomColor comes from the component's themed `borderColor` inline style.
   },
   hintGhostTrail: {
     width: 16,
     height: 16,
     borderRadius: 8,
-    borderWidth: 2,
-    borderColor: tokens.panelText
+    borderWidth: 2
+    // borderColor comes from the component's themed inline style.
   },
   hintCopy: {
     fontFamily: typography.game,

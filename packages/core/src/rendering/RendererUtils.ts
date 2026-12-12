@@ -251,7 +251,7 @@ function compareRenderQueueEntries(a: RenderQueueEntry, b: RenderQueueEntry): nu
  * Builds a deterministic render plan from the current world state.
  *
  * Responsibilities:
- * - Resolve viewport dimensions from GameConfig
+ * - Resolve viewport dimensions from GameConfig and ScreenConfig
  * - Query Transform+Render entities
  * - Filter out invisible / zero-opacity entities
  * - Pre-extract sort keys into {@link RenderQueueEntry}

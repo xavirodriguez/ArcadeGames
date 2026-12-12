@@ -6,7 +6,7 @@
 
 | Total | Needed | In Progress | Done | Approved |
 |-------|--------|-------------|------|----------|
-| 54 | 40 | 0 | 0 | 14 (placeholder) |
+| 90 | 76 | 0 | 0 | 14 (placeholder) |
 
 ## Assets by Context
 
@@ -85,3 +85,51 @@
 | ASSET-052 | Hint Appear Pop SFX | Audio | Needed | design/assets/specs/onboarding-system-assets.md | public/assets/audio/ui/onboarding_hint_pop.wav |
 | ASSET-053 | Segment Complete Chime SFX | Audio | Needed | design/assets/specs/onboarding-system-assets.md | public/assets/audio/progression/onboarding_segment_complete.wav |
 | ASSET-054 | Onboarding Complete Fanfare SFX | Audio | Needed | design/assets/specs/onboarding-system-assets.md | public/assets/audio/progression/onboarding_complete_fanfare.wav |
+
+### System: Asteroids
+| Asset ID | Name | Category | Status | Spec File | Source |
+|----------|------|----------|--------|-----------|--------|
+| ASSET-055 | Asteroids Player Ship | UI | Needed | design/assets/specs/asteroids-assets.md | — |
+| ASSET-056 | Asteroids Asteroid | UI | Needed | design/assets/specs/asteroids-assets.md | — |
+| ASSET-057 | Asteroids Shot / Bullet | UI | Needed | design/assets/specs/asteroids-assets.md | — |
+| ASSET-058 | Asteroids UFO / Enemy | UI | Needed | design/assets/specs/asteroids-assets.md | — |
+| ASSET-059 | Asteroids Shield / Power-up | UI | Needed | design/assets/specs/asteroids-assets.md | — |
+| ASSET-060 | Asteroids Life / Heart | UI | Needed | design/assets/specs/asteroids-assets.md | — |
+| ASSET-061 | Asteroids Score / Points | UI | Needed | design/assets/specs/asteroids-assets.md | — |
+| ASSET-062 | Asteroids Pause | UI | Needed | design/assets/specs/asteroids-assets.md | — |
+| ASSET-063 | Asteroids Sound / Audio | UI | Needed | design/assets/specs/asteroids-assets.md | — |
+| ASSET-064 | Asteroids Restart | UI | Needed | design/assets/specs/asteroids-assets.md | — |
+| ASSET-065 | Asteroids Hyperspace / Warp | UI | Needed | design/assets/specs/asteroids-assets.md | — |
+| ASSET-066 | Asteroids Combo Multiplier | UI | Needed | design/assets/specs/asteroids-assets.md | — |
+
+### System: Platformer
+| Asset ID | Name | Category | Status | Spec File | Source |
+|----------|------|----------|--------|-----------|--------|
+| ASSET-067 | Platformer Player / Hero | UI | Needed | design/assets/specs/platformer-assets.md | — |
+| ASSET-068 | Platformer Enemy | UI | Needed | design/assets/specs/platformer-assets.md | — |
+| ASSET-069 | Platformer Coin / Reward | UI | Needed | design/assets/specs/platformer-assets.md | — |
+| ASSET-070 | Platformer Heart / Life | UI | Needed | design/assets/specs/platformer-assets.md | — |
+| ASSET-071 | Platformer Checkpoint | UI | Needed | design/assets/specs/platformer-assets.md | — |
+| ASSET-072 | Platformer Key / Door | UI | Needed | design/assets/specs/platformer-assets.md | — |
+| ASSET-073 | Platformer Spike / Hazard | UI | Needed | design/assets/specs/platformer-assets.md | — |
+| ASSET-074 | Platformer Pause | UI | Needed | design/assets/specs/platformer-assets.md | — |
+| ASSET-075 | Platformer Sound / Audio | UI | Needed | design/assets/specs/platformer-assets.md | — |
+| ASSET-076 | Platformer Restart | UI | Needed | design/assets/specs/platformer-assets.md | — |
+| ASSET-077 | Platformer Level Complete | UI | Needed | design/assets/specs/platformer-assets.md | — |
+| ASSET-078 | Platformer Wall Jump | UI | Needed | design/assets/specs/platformer-assets.md | — |
+
+### System: Racing
+| Asset ID | Name | Category | Status | Spec File | Source |
+|----------|------|----------|--------|-----------|--------|
+| ASSET-079 | Racing Player Car | UI | Needed | design/assets/specs/racing-assets.md | — |
+| ASSET-080 | Racing Checkpoint / Lap | UI | Needed | design/assets/specs/racing-assets.md | — |
+| ASSET-081 | Racing Speed / Speedometer | UI | Needed | design/assets/specs/racing-assets.md | — |
+| ASSET-082 | Racing Nitro / Boost | UI | Needed | design/assets/specs/racing-assets.md | — |
+| ASSET-083 | Racing Position / Rank | UI | Needed | design/assets/specs/racing-assets.md | — |
+| ASSET-084 | Racing Finish Line | UI | Needed | design/assets/specs/racing-assets.md | — |
+| ASSET-085 | Racing Oil Slick / Hazard | UI | Needed | design/assets/specs/racing-assets.md | — |
+| ASSET-086 | Racing Power-up / Item | UI | Needed | design/assets/specs/racing-assets.md | — |
+| ASSET-087 | Racing Pause | UI | Needed | design/assets/specs/racing-assets.md | — |
+| ASSET-088 | Racing Sound / Audio | UI | Needed | design/assets/specs/racing-assets.md | — |
+| ASSET-089 | Racing Restart | UI | Needed | design/assets/specs/racing-assets.md | — |
+| ASSET-090 | Racing Lap Counter / Timer | UI | Needed | design/assets/specs/racing-assets.md | — |

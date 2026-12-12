@@ -4,13 +4,18 @@
  */
 
 /**
+ * Minimal camera context required by the shared transform utility.
+ */
+type CanvasCameraContext = Pick<CanvasRenderingContext2D, "translate" | "scale">;
+
+/**
  * Camera transform adapter for CanvasRenderingContext2D
  */
 export const canvasCameraAdapter = {
-  translate: (ctx: CanvasRenderingContext2D, x: number, y: number): void => {
+  translate: (ctx: CanvasCameraContext, x: number, y: number): void => {
     ctx.translate(x, y);
   },
-  scale: (ctx: CanvasRenderingContext2D, x: number, y: number): void => {
+  scale: (ctx: CanvasCameraContext, x: number, y: number): void => {
     ctx.scale(x, y);
   },
 };

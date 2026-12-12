@@ -7,8 +7,7 @@ import {
   formatOnboardingHintAnnouncement,
   formatOnboardingControlsSummary,
   resolveKeyPulseTargetAction,
-  resolveOnboardingBackAction,
-  isTouchControlAllowed
+  resolveOnboardingBackAction
 } from "../OnboardingHudLogic";
 
 const LABELS_EN = {
@@ -327,7 +326,7 @@ describe("Localization", () => {
   it("English locale has all onboarding keys with non-empty values", () => {
     const platformer = en.platformer as Record<string, unknown>;
     for (const key of EN_ONBOARDING_KEYS) {
-      expect(platformer.hasOwnProperty(key)).toBe(true);
+      expect(Object.prototype.hasOwnProperty.call(platformer, key)).toBe(true);
       const value = platformer[key];
       expect(value).toBeDefined();
       expect(typeof value).toBe("string");
@@ -338,7 +337,7 @@ describe("Localization", () => {
   it("Spanish locale has all onboarding keys with non-empty values", () => {
     const platformer = es.platformer as Record<string, unknown>;
     for (const key of ES_ONBOARDING_KEYS) {
-      expect(platformer.hasOwnProperty(key)).toBe(true);
+      expect(Object.prototype.hasOwnProperty.call(platformer, key)).toBe(true);
       const value = platformer[key];
       expect(value).toBeDefined();
       expect(typeof value).toBe("string");

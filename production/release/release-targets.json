@@ -1,0 +1,206 @@
+{
+  "$schema": "../../schemas/release-targets.schema.json",
+  "version": 1,
+  "created": "2026-12-11",
+  "owner": "release-engineer",
+  "note": "Fuente de verdad para builds, tests, validadores e informes de release. No controla ningún menú ni selector de juegos. Cada entrada es un producto independiente con su propia entrada, identidad, GDD y artefacto distribuible.",
+  "targets": [
+    {
+      "id": "asteroids",
+      "productName": "Asteroids",
+      "entrypoint": "src/app/asteroids/index.tsx",
+      "gameModule": "src/games/asteroids",
+      "layout": "src/app/asteroids/_layout.tsx",
+      "gdd": "design/gdds/GDD-ASTEROIDS.md",
+      "gddStatus": "APPROVED",
+      "gddVersion": "2.0.0",
+      "gddLastUpdated": "2026-12-03",
+      "tests": [
+        "src/games/asteroids/__tests__/"
+      ],
+      "platforms": [
+        {
+          "name": "web",
+          "committed": true,
+          "verified": false,
+          "status": "NOT VERIFIED"
+        },
+        {
+          "name": "android",
+          "committed": true,
+          "verified": false,
+          "status": "NOT VERIFIED"
+        },
+        {
+          "name": "ios",
+          "committed": true,
+          "verified": false,
+          "status": "NOT VERIFIED"
+        }
+      ],
+      "appIdentity": {
+        "name": "Asteroids",
+        "slug": "asteroids",
+        "scheme": "tinyaster-asteroids",
+        "androidPackage": "com.ensable.asteroids",
+        "iosBundleIdentifier": "com.ensable.asteroids",
+        "easProjectId": "73fa3f33-9fb8-472b-a676-868aaac4e963",
+        "icon": "./assets/icons/asteroids.png",
+        "adaptiveIcon": "./assets/icons/asteroids-adaptive.png",
+        "splash": "./assets/icons/asteroids-splash.png",
+        "favicon": "./assets/icons/asteroids-favicon.png",
+        "iconsExist": false,
+        "notes": "Identidad declarada en src/manifests/asteroids.ts. Iconos no presentes en assets/icons/ (ver bloqueador B002)."
+      },
+      "assetPolicy": {
+        "requiredAssets": [],
+        "placeholderAllowed": false,
+        "status": "UNKNOWN",
+        "notes": "Asset manifest no lista assets específicos de Asteroids. Pendiente de auditoría (ver bloqueador B003)."
+      },
+      "localization": {
+        "supportedLocales": ["en", "es"],
+        "status": "UNKNOWN"
+      },
+      "releaseNotes": "production/release/release-notes-asteroids.md",
+      "changelog": "CHANGELOG.md",
+      "status": "NOT RELEASED"
+    },
+    {
+      "id": "platformer",
+      "productName": "Platformer",
+      "entrypoint": "src/app/platformer/index.tsx",
+      "gameModule": "src/games/platformer",
+      "layout": "src/app/platformer/_layout.tsx",
+      "gdd": "design/gdds/GDD-PLATFORMER.md",
+      "gddStatus": "PENDIENTE — a cargo de game-designer (Opción A del roadmap, 2026-12-11)",
+      "gddVersion": null,
+      "gddLastUpdated": null,
+      "tests": [
+        "src/games/platformer/__tests__/"
+      ],
+      "platforms": [
+        {
+          "name": "web",
+          "committed": true,
+          "verified": false,
+          "status": "NOT VERIFIED"
+        },
+        {
+          "name": "android",
+          "committed": true,
+          "verified": false,
+          "status": "NOT VERIFIED"
+        },
+        {
+          "name": "ios",
+          "committed": true,
+          "verified": false,
+          "status": "NOT VERIFIED"
+        }
+      ],
+      "appIdentity": {
+        "name": "Platformer",
+        "slug": "platformer",
+        "scheme": "tinyaster-platformer",
+        "androidPackage": "com.ensable.platformer",
+        "iosBundleIdentifier": "com.ensable.platformer",
+        "easProjectId": null,
+        "icon": "./assets/icons/platformer.png",
+        "adaptiveIcon": "./assets/icons/platformer-adaptive.png",
+        "splash": "./assets/icons/platformer-splash.png",
+        "favicon": "./assets/icons/platformer-favicon.png",
+        "iconsExist": false,
+        "notes": "Identidad generada por helper m() en src/manifests/all-manifests.ts. Iconos no presentes en assets/icons/ (ver bloqueador B002)."
+      },
+      "assetPolicy": {
+        "requiredAssets": [],
+        "placeholderAllowed": false,
+        "status": "UNKNOWN",
+        "notes": "Assets de platformer en design/assets/asset-manifest.md están marcados como Needed (no aprobados)."
+      },
+      "localization": {
+        "supportedLocales": ["en", "es"],
+        "status": "UNKNOWN"
+      },
+      "releaseNotes": "production/release/release-notes-platformer.md",
+      "changelog": "CHANGELOG.md",
+      "status": "NOT RELEASED"
+    },
+    {
+      "id": "racing",
+      "productName": "Micro Racers",
+      "entrypoint": "src/app/racing/index.tsx",
+      "gameModule": "src/games/racing",
+      "layout": "src/app/racing/_layout.tsx",
+      "gdd": "design/gdds/GDD-RACING.md",
+      "gddStatus": "APPROVED",
+      "gddVersion": "1.0.0",
+      "gddLastUpdated": "2026-12-11",
+      "tests": [
+        "src/games/racing/__tests__/"
+      ],
+      "platforms": [
+        {
+          "name": "web",
+          "committed": true,
+          "verified": false,
+          "status": "NOT VERIFIED"
+        },
+        {
+          "name": "android",
+          "committed": true,
+          "verified": false,
+          "status": "NOT VERIFIED"
+        },
+        {
+          "name": "ios",
+          "committed": true,
+          "verified": false,
+          "status": "NOT VERIFIED"
+        }
+      ],
+      "appIdentity": {
+        "name": "Micro Racers",
+        "slug": "racing",
+        "scheme": "tinyaster-racing",
+        "androidPackage": "com.ensable.racing",
+        "iosBundleIdentifier": "com.ensable.racing",
+        "easProjectId": null,
+        "usesNetwork": false,
+        "icon": "./assets/icons/racing.png",
+        "adaptiveIcon": "./assets/icons/racing-adaptive.png",
+        "splash": "./assets/icons/racing-splash.png",
+        "favicon": "./assets/icons/racing-favicon.png",
+        "iconsExist": false,
+        "notes": "Nombre visible 'Micro Racers' (ID técnico 'racing'). Manifest name corregido a 'Micro Racers' en src/manifests/all-manifests.ts (Fase 0). usesNetwork: false para v1 (single-player vs IA únicamente; multiplayer head-to-head fuera de alcance). Iconos no presentes en assets/icons/ (ver bloqueador B002)."
+      },
+      "assetPolicy": {
+        "requiredAssets": [],
+        "placeholderAllowed": false,
+        "status": "UNKNOWN",
+        "notes": "No hay assets específicos de Micro Racers en asset-manifest.md. Pendiente de auditoría (ver bloqueador B003)."
+      },
+      "localization": {
+        "supportedLocales": ["en", "es"],
+        "status": "UNKNOWN"
+      },
+      "releaseNotes": "production/release/release-notes-racing.md",
+      "changelog": "CHANGELOG.md",
+      "status": "NOT RELEASED"
+    }
+  ],
+  "sharedChecks": {
+    "engine": "packages/core, packages/gameplay-kit, packages/network",
+    "ci": "pnpm run ci, pnpm run test:ci, pnpm run check:agent-guardrails",
+    "note": "Checks de motor compartidos bloquean los tres productos cuando detectan regresión."
+  },
+  "prototypePolicy": {
+    "excludedFromRelease": [
+      "arkanoid", "centipede", "echorunner", "flappybird", "frogger", "galaxian",
+      "geometrywars", "hitandrun", "outrun", "pong", "space-invaders", "tower-defense",
+      "vertical-shmup", "campaign", "cyoa", "blindstation", "sound-lab", "vfx-lab"
+    ],
+    "note": "Prototipos accesibles mediante flujos de desarrollo, no incluidos en artefactos de estos tres productos."
+  }
+}

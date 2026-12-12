@@ -451,7 +451,7 @@ export abstract class BaseGame<TState = unknown, TInput extends object = Record<
     // (undocumented)
     protected readonly deploymentId?: string;
     destroy(): void;
-    enterGameplayFreeze(duration?: number): void;
+    enterGameplayFreeze(duration?: number, owner?: GameplayFreezeOwner): void;
     // (undocumented)
     protected readonly environment?: string;
     // (undocumented)
@@ -584,10 +584,14 @@ export abstract class BaseTransitionEffect implements ITransitionEffect {
 export interface BaseWorldSnapshot {
     entities: number[];
     freeEntities: number[];
+    gameplayRngState?: number[];
     generations?: number[];
     nextEntityId: number;
     renderRngState?: number;
+    renderRngStateV2?: number[];
+    // @deprecated
     rngState?: number;
+    rngVersion?: number;
     seed: number;
     snapshotResourceKeys?: string[];
     snapshotResources?: Record<string, unknown>;
@@ -759,6 +763,7 @@ export interface Camera2DComponent extends Component {
     followEntity?: Entity;
     followLeader?: boolean;
     isMain?: boolean;
+    lookAheadMaxSpeed?: number;
     lookAheadX?: number;
     smoothingX?: number;
     smoothingY?: number;
@@ -935,6 +940,9 @@ export interface CircleShape extends BaseShape {
 
 // @public
 export function clamp(value: number, min: number, max: number): number;
+
+// @public
+export function clearAllTrails(world: World<CoreComponentRegistry>): void;
 
 // @public
 export function clearSpriteFailure(entity: Entity): void;
@@ -1146,7 +1154,10 @@ export class ComponentSetPool<T extends Record<string, Component>> {
     };
     get capacity(): number | undefined;
     clear(): void;
+    hasReleased(entity: Entity): boolean;
+    onWorldRestore(): void;
     release(context: ComponentSetReleaseContext<T>): void;
+    rollbackAcquire(entity: Entity, components: T): void;
     get size(): number;
 }
 
@@ -1249,10 +1260,7 @@ export function computeShipPhysics(transform: {
 export function computeSpriteTransform(sprite: SpriteComponent): SpriteTransform;
 
 // @public
-export function computeViewportFit(screenConfig: {
-    width: number;
-    height: number;
-} | undefined, viewportWidth: number, viewportHeight: number): ViewportFitResult;
+export function computeViewportFit(screenConfig: ViewportDimensions | undefined, viewportWidth: number, viewportHeight: number): ViewportFitResult;
 
 // @public
 export function computeVisualOffset(visualOffset: VisualOffsetComponent | undefined): ComputedVisualOffset;
@@ -1362,6 +1370,7 @@ export interface CoreComponentRegistry extends ComponentRegistry {
     LevelGoal: LevelGoalComponent;
     LocomotionProfile: LocomotionProfileComponent;
     MovingPlatform: MovingPlatformComponent;
+    OnboardingState: OnboardingStateComponent;
     ParticleEmitter: ParticleEmitterComponent;
     Patrol: PatrolComponent;
     PhysicsContactState: PhysicsContactStateComponent;
@@ -1387,6 +1396,8 @@ export interface CoreComponentRegistry extends ComponentRegistry {
     // (undocumented)
     StateTrigger: StateTriggerComponent;
     Steering: SteeringComponent;
+    Stompable: StompableComponent;
+    StompState: StompStateComponent;
     Tag: TagComponent;
     Tilemap: TilemapComponent;
     Trail: TrailComponent;
@@ -1717,6 +1728,9 @@ export function createSpringJoint(entityA: Entity, entityB: Entity, anchorA: {
 
 // @public
 export function createSpriteAnimator(sheetId: string, initialAnim?: string): SpriteAnimatorComponent;
+
+// @public
+export function createTrailComponent(options?: TrailComponentOptions): TrailComponent;
 
 // @public
 export function createTransformComponent(x: number, y: number): TransformComponent;
@@ -2158,7 +2172,7 @@ export class EnemySensorSystem extends System<CoreComponentRegistry> {
 export const ENGINE_VERSION = "1.0.0";
 
 // @public
-export function enterGameplayFreeze<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends EventRegistry = EventRegistry>(world: World<TComponents, TEvents>, duration?: number): void;
+export function enterGameplayFreeze<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends EventRegistry = EventRegistry>(world: World<TComponents, TEvents>, duration?: number, owner?: GameplayFreezeOwner): void;
 
 // @public
 export type Entity = number;
@@ -2305,6 +2319,11 @@ export interface EvidenceDefinition {
 }
 
 // @public
+export function executeEffectPass<TContext, TRegistry extends ComponentRegistry>(effects: ReadonlyMap<string, {
+    draw: (ctx: TContext, world: World<TRegistry>) => void;
+}>, ctx: TContext, world: World<TRegistry>, warnedKeys: Set<string>, rendererLabel: string, kind: string): void;
+
+// @public
 export function exitGameplayFreeze<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends EventRegistry = EventRegistry>(world: World<TComponents, TEvents>): void;
 
 // @public
@@ -2421,6 +2440,24 @@ export interface FrameScheduler {
     cancelFrame(handle: unknown): void;
     now(): number;
     requestFrame(callback: (time: number) => void): unknown;
+}
+
+// @public
+export class FrameTimeMeter {
+    constructor(size?: number);
+    getCount(): number;
+    getStats(out?: FrameTimeStats): FrameTimeStats;
+    record(durationMs: number): void;
+    reset(): void;
+}
+
+// @public
+export interface FrameTimeStats {
+    count: number;
+    lastFrameMs: number;
+    p50: number;
+    p95: number;
+    p99: number;
 }
 
 // @public
@@ -2607,6 +2644,9 @@ export interface GameplayFreeze {
 }
 
 // @public
+export type GameplayFreezeOwner = "general" | "juice";
+
+// @public
 export interface GameplayNodeBuilder extends CommonNodeBuilderMethods<GameplayNodeBuilder> {
     // (undocumented)
     setObjective(objective: StoryObjective): GameplayNodeBuilder;
@@ -2698,6 +2738,9 @@ export interface GeometrySubPath {
 export type GeometryWarsRoleKey = CommonRoleKey | "chaser" | "evader" | "grunt" | "seeker" | "fast_seeker";
 
 // @public
+export function getActiveRenderP95Ms(): number;
+
+// @public
 export function getBoxDimensions<TRegistry extends CoreComponentRegistry>(world: World<TRegistry>, entity: Entity, render: RenderComponent | undefined, colliderType: Extract<keyof TRegistry, string>): {
     width: number;
     height: number;
@@ -2769,6 +2812,9 @@ export function getSharedSoundBank(): SoundBank;
 export function getSpritePlaceholderSize<TRegistry extends CoreComponentRegistry>(world: World<TRegistry>, entity: Entity): number;
 
 // @public
+export function getWorldSize<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends EventRegistry = EventRegistry>(world: World<TComponents, TEvents>): WorldSize;
+
+// @public
 export interface GridPassabilityMap {
     getCost?(x: number, y: number): number;
     height: number;
@@ -2816,6 +2862,7 @@ export function hashAoS(snapshot: {
     seed: number;
     rngState?: number;
     renderRngState?: number;
+    gameplayRngState?: readonly number[];
     snapshotResourceKeys?: string[];
     snapshotResources?: Record<string, unknown>;
 }): string;
@@ -2901,6 +2948,8 @@ export interface IAudioPlayer {
 
 // @public
 export interface IEntityPool {
+    hasReleased?(entity: Entity): boolean;
+    onWorldRestore?(): void;
     release(context: ReleaseContext): void;
 }
 
@@ -4182,6 +4231,21 @@ export class ObjectPool<T> {
 }
 
 // @public
+export interface OnboardingStateComponent extends Component {
+    currentSegment: string;
+    currentSegmentIndex: number;
+    hintLastShownTime: Record<string, number>;
+    hintsShown: Record<string, number>;
+    lastProgressX: number;
+    mechanicsLearned: string[];
+    onboardingComplete: boolean;
+    segmentAttempts: number;
+    segmentStartTime: number;
+    stuckTimer: number;
+    type: "OnboardingState";
+}
+
+// @public
 export type OrchestratorState = "idle" | "loading" | "playing" | "resolving" | "failed" | "aborted";
 
 // @public
@@ -4633,6 +4697,8 @@ export class PrefabPool<T extends Record<string, Component>, I> {
     acquire(world: World, params: I): Entity;
     get capacity(): number | undefined;
     clear(): void;
+    hasReleased(entity: Entity): boolean;
+    onWorldRestore(): void;
     release(context: ReleaseContext): void;
     get size(): number;
 }
@@ -4672,6 +4738,12 @@ export abstract class ProjectilePool<T extends ProjectileComponents = Projectile
     constructor(config: PrefabConfig<T, P>);
     acquire(world: World, params: P): Entity;
 }
+
+// @public
+export function projectWorldToViewport(worldX: number, worldY: number, viewportFit: ViewportFitResult, camera: ExtractedCameraState): {
+    x: number;
+    y: number;
+} | null;
 
 // @public
 export function pruneStaleEntities(replicator: IStateReplicator<any>, currentServerEntities: Set<string>, commands: EntityRemover): void;
@@ -4771,6 +4843,9 @@ export interface ReconciledInput<TInput = InputPayload> {
 }
 
 // @public
+export function recordAdaptiveRenderSample<TRegistry extends ComponentRegistry>(world: World<TRegistry>, meter: FrameTimeMeter, durationMs: number, outStats: FrameTimeStats, sampleTick: number): number;
+
+// @public
 export function recordSpriteFailure(entity: Entity): number;
 
 // @public
@@ -4792,6 +4867,9 @@ export interface RegisterGameOptions<TComponents extends ComponentRegistry = Com
     transport?: NetworkTransport<TServerEvents, TClientEvents>;
     world?: INetworkableWorld<TComponents>;
 }
+
+// @public
+export function registerValidatedDrawer<TDrawer>(target: Map<string, TDrawer>, warnedKeys: Set<string>, rendererLabel: string, kind: string, name: string, drawer: TDrawer): void;
 
 // @public
 export class RelationshipEngine {
@@ -4846,19 +4924,17 @@ export class RemoteInterpolationSystem<TRegistry extends MultiplayerRegistry = M
 }
 
 // @public
+export const RENDER_FRAME_STATS_RESOURCE = "RenderFrameStats";
+
+// @public
 export type RenderCallback = (alpha: number) => void;
 
 // @public
 export interface RenderCameraState {
-    // (undocumented)
     visualOffsetX: number;
-    // (undocumented)
     visualOffsetY: number;
-    // (undocumented)
     x: number;
-    // (undocumented)
     y: number;
-    // (undocumented)
     zoom: number;
 }
 
@@ -4920,7 +4996,11 @@ export interface RenderComponent extends Component {
     shape?: string;
     size?: number;
     spriteId?: string;
+    text?: string;
     type: "Render";
+    vfxAnimDuration?: number;
+    vfxFamily?: string;
+    vfxProfile?: string;
     visible: boolean;
 }
 
@@ -4982,6 +5062,14 @@ export interface Renderer<TRegistry extends ComponentRegistry = ComponentRegistr
     // (undocumented)
     readonly type: string;
 }
+
+// @public
+export const RENDERER_COLOR_TOKENS: {
+    readonly clear: "#000000";
+    readonly perfHudBackground: "rgba(0, 0, 0, 0.85)";
+    readonly perfHudStroke: "rgba(0, 255, 200, 0.8)";
+    readonly perfHudText: "#00ffc8";
+};
 
 // @public
 export type RendererRegistrationCallback<TReg extends ComponentRegistry = ComponentRegistry, TContext = unknown> = (renderer: Renderer<TReg, TContext>) => void;
@@ -5109,6 +5197,9 @@ export class Replicator<TComponents extends ComponentRegistry = ComponentRegistr
 export function resetSpriteDrawFailures(): void;
 
 // @public
+export function resetTrailComponent(trail: TrailComponent): void;
+
+// @public
 export function resolveAudioOptions(eventName: string, payloadOptions?: Record<string, unknown>): AudioPlayOptions;
 
 // @public
@@ -5138,6 +5229,9 @@ export function resolveViewportDimensions(gameConfig?: {
     worldHeight?: number;
     viewportWidth?: number;
     viewportHeight?: number;
+}, screenConfig?: {
+    width?: number;
+    height?: number;
 }): {
     viewportWidth: number;
     viewportHeight: number;
@@ -5376,6 +5470,28 @@ export class ScreenShakeSystem<TComponents extends CoreComponentRegistry = CoreC
 }
 
 // @public
+export class SeededRandom {
+    constructor(seed?: number | Uint32Array);
+    fork(): SeededRandom;
+    getSeed(): number;
+    getState(): Uint32Array;
+    isLocked(): boolean;
+    jump(): void;
+    lock(): void;
+    next(): number;
+    nextBoolean(p?: number): boolean;
+    nextFloat(): number;
+    nextInt(min: number, max: number): number;
+    nextRange(min: number, max: number): number;
+    nextUint32(): number;
+    range(min: number, max: number): number;
+    rangeInt(min: number, max: number): number;
+    setSeed(seed: number): void;
+    setState(state: Uint32Array): void;
+    unlock(): void;
+}
+
+// @public
 export class SegmentGenerator {
     static generatePlan(templates: SegmentTemplate[], grammar: string[], seed: number): LevelPlan;
     static instantiatePlan(world: World<CoreComponentRegistry>, plan: LevelPlan, tileSize: number, tileDefinitions?: Record<number, TileDefinition>): void;
@@ -5465,6 +5581,9 @@ export type SerializedComponent = Record<string, unknown>;
 
 // @public
 export type ServerUpdatePayload = FullSnapshotPayload | DeltaSnapshotPayload;
+
+// @public
+export function setActiveRenderP95Ms(p95Ms: number): void;
 
 // @public
 export type Shape = CircleShape | BoxShape | ConvexPolygonShape;
@@ -5987,6 +6106,24 @@ export function stepSpriteAnimator(animator: {
     timer: number;
     finished?: boolean;
 }, dt: number, sheetLookup: (sheetId: string) => SpriteSheetDefinition | undefined): boolean;
+
+// @public
+export interface StompableComponent extends Component {
+    attackBehavior: StompBehavior;
+    normalBehavior: StompBehavior;
+    stunDuration: number;
+    type: "Stompable";
+}
+
+// @public
+export type StompBehavior = "kill" | "stun" | "immune";
+
+// @public
+export interface StompStateComponent extends Component {
+    bonusScore: number;
+    combo: number;
+    type: "StompState";
+}
 
 // @public
 export interface StoryCharacter {
@@ -6703,19 +6840,36 @@ export interface TouchPointerState {
 
 // @public
 export interface TrailComponent extends Component {
+    color?: string;
     count: number;
     currentIndex: number;
+    hotBlend?: boolean;
+    innerColor?: string;
+    maxDiscontinuitySq?: number;
     maxLength: number;
+    minDistanceSq?: number;
     points: {
         x: number;
         y: number;
     }[];
     type: "Trail";
+    width?: number;
+}
+
+// @public
+export interface TrailComponentOptions {
+    color?: string;
+    hotBlend?: boolean;
+    innerColor?: string;
+    maxDiscontinuitySq?: number;
+    maxLength?: number;
+    minDistanceSq?: number;
+    width?: number;
 }
 
 // @public
 export class TrailSystem extends System<CoreComponentRegistry> {
-    update(world: World<CoreComponentRegistry>, deltaTime: number): void;
+    update(world: World<CoreComponentRegistry>, _deltaTime: number): void;
 }
 
 // @public
@@ -6807,6 +6961,9 @@ export interface TransitionOptions {
 
 // @public
 export const TransitionRegistry: Record<string, ITransitionEffect>;
+
+// @public
+export const TRANSPARENT_FILL_COLOR = "rgba(0,0,0,0)";
 
 // @public
 export type TriggerCallback<TRegistry extends ComponentRegistry = CoreComponentRegistry> = (world: World<TRegistry>, entityA: Entity, entityB: Entity) => void;
@@ -6943,6 +7100,14 @@ export interface VelocityLike {
     vy: number;
 }
 
+// @public (undocumented)
+export interface ViewportDimensions {
+    // (undocumented)
+    height: number;
+    // (undocumented)
+    width: number;
+}
+
 // @public
 export interface ViewportFitResult {
     offsetX: number;
@@ -7049,6 +7214,9 @@ export interface VisualThemeShapeTokens {
 }
 
 // @public
+export function warnInvalidDrawerOnce(warnedKeys: Set<string>, rendererLabel: string, kind: string, name: string, drawer: unknown): void;
+
+// @public
 export interface WaterfallSpec {
     alpha: number;
     bottomY: number;
@@ -7116,7 +7284,7 @@ export class World<TComponents extends ComponentRegistry = CoreComponentRegistry
     deltaSnapshot(sinceVersion: number): Partial<WorldSnapshot>;
     get entities(): ReadonlyArray<Entity>;
     flush(): void;
-    get gameplayRandom(): RandomService;
+    get gameplayRandom(): SeededRandom;
     // @internal
     generations: number[];
     getAllEntities(): ReadonlyArray<Entity>;
@@ -7153,7 +7321,7 @@ export class World<TComponents extends ComponentRegistry = CoreComponentRegistry
     removeComponent<K extends ComponentType<TComponents>>(entity: Entity, type: K): void;
     removeEntity(entity: Entity): void;
     // @internal
-    renderRandom: RandomService;
+    renderRandom: SeededRandom;
     reserveEntityId(): Entity;
     restore(state: WorldSnapshot): void;
     get schedule(): Schedule<TComponents, TEvents, TBlueprints>;
@@ -7173,10 +7341,12 @@ export class WorldCommandBuffer<TComponents extends ComponentRegistry = Componen
     }): void;
     createEntity(entity: number): void;
     flush(world: World<TComponents, TEvents, TBlueprints>): void;
+    get pendingCount(): number;
     removeComponent<K extends ComponentType<TComponents>>(entity: number, type: K): void;
     removeEntity(entity: number): void;
     spawnFromBlueprint<TId extends keyof TBlueprints & string>(blueprintId: TId, args: BlueprintArgs<TBlueprints, TId>): void;
     spawnFromBlueprintForEntity<TId extends keyof TBlueprints & string>(entity: number, blueprintId: TId, args: BlueprintArgs<TBlueprints, TId>): void;
+    truncate(length: number): void;
 }
 
 // @public
@@ -7188,10 +7358,19 @@ export interface WorldLike<TComponents extends ComponentRegistry = ComponentRegi
 }
 
 // @public
+export interface WorldSize {
+    // (undocumented)
+    height: number;
+    // (undocumented)
+    width: number;
+}
+
+// @public
 export type WorldSnapshot = AoSWorldSnapshot | SoAWorldSnapshot;
 
 // @public
 export class WorldUtils {
+    static getWorldSize: typeof getWorldSize;
     static isAliveAndTracked<TComponents extends ComponentRegistry & {
         Transform: Component;
     } = ComponentRegistry & {

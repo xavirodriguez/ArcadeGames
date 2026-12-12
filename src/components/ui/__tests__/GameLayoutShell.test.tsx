@@ -1,10 +1,11 @@
 import React from "react";
 import * as ReactNative from "react-native";
 import { Text } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { renderToStaticMarkup } from "react-dom/server";
 
 jest.mock("react-native-safe-area-context", () => ({
-  useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+  useSafeAreaInsets: jest.fn(() => ({ top: 0, right: 0, bottom: 0, left: 0 })),
 }));
 
 jest.mock("../Layer", () => ({
@@ -87,6 +88,38 @@ describe("GameLayoutShell controlsReservedHeight", () => {
       expect(defaultHtml).toContain('data-testid="shell-controls-layer" data-layer-height="130"');
       expect(customHtml).toContain('data-testid="shell-controls-layer" data-layer-height="212"');
     } finally {
+      dimSpy.mockRestore();
+    }
+  });
+
+  it("keeps fieldRect coordinates local after the inset container applies safe areas", () => {
+    const dimSpy = jest.spyOn(ReactNative, "useWindowDimensions").mockReturnValue({
+      width: 390,
+      height: 844,
+      scale: 1,
+      fontScale: 1,
+    });
+    const insetsSpy = jest.mocked(useSafeAreaInsets);
+    insetsSpy.mockReturnValue({ top: 47, right: 12, bottom: 34, left: 12 });
+
+    try {
+      const Probe: React.FC = () => {
+        const fieldRect = useFieldRect();
+        return React.createElement(
+          Text,
+          null,
+          `FIELD:${fieldRect.x}:${fieldRect.y}:${fieldRect.width}:${fieldRect.height}`
+        );
+      };
+      const html = renderToStaticMarkup(
+        React.createElement(GameLayoutShell, {
+          canvasSlot: React.createElement(Probe),
+        })
+      );
+
+      expect(html).toContain("FIELD:0:44:366:589");
+    } finally {
+      insetsSpy.mockReturnValue({ top: 0, right: 0, bottom: 0, left: 0 });
       dimSpy.mockRestore();
     }
   });

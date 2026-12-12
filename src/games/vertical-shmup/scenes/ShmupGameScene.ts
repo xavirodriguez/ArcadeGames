@@ -43,7 +43,9 @@ export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegi
     this.world.setResource("GameConfig", {
       ...this.config,
       worldWidth: this.config.WORLD_WIDTH,
-      worldHeight: this.config.WORLD_HEIGHT
+      worldHeight: this.config.WORLD_HEIGHT,
+      viewportWidth: this.config.WORLD_WIDTH,
+      viewportHeight: this.config.WORLD_HEIGHT
     });
     this.world.setResource(
       "ShmupVisualTheme",

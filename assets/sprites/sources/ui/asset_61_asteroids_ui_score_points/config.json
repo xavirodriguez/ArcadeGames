@@ -1,0 +1,10 @@
+{
+  "id": "asset_61_asteroids_ui_score_points",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  }
+}

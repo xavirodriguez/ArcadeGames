@@ -1,0 +1,10 @@
+{
+  "id": "asset_58_asteroids_ui_ufo_enemy",
+  "frameWidth": 24,
+  "frameHeight": 24,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  }
+}

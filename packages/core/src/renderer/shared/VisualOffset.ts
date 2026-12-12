@@ -1,9 +1,11 @@
 /**
  * VisualOffset component utilities.
- * Pure functions for computing visual offset and scale from the VisualOffset component.
+ * Offsets use the same world-space units as the associated Transform. A camera
+ * VisualOffset is part of the camera origin and is magnified by camera zoom.
+ * Scale values are dimensionless and compose multiplicatively with Juice.
  */
 
-import { VisualOffsetComponent } from "@tiny-aster/core";
+import { VisualOffsetComponent } from "../../ecs/CoreComponents";
 
 export interface ComputedVisualOffset {
   voX: number;

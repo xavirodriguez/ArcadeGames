@@ -1,11 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import { View, StyleSheet, Platform } from "react-native";
+import { useSharedValue } from "react-native-reanimated";
 import { World, GameLoop, CoreComponentRegistry } from "@tiny-aster/core";
 import { CanvasRenderer as EngineCanvasRenderer } from "@tiny-aster/renderer-canvas";
 import { useGameWheel } from "@/src/hooks/useGameWheel";
 import { subscribeRenderFrames } from "@/src/games/shared/rendering/subscribeRenderFrames";
 import { useFieldRect } from "@/components/ui/GameLayoutShell";
 import { HUD_SURFACE_TOKENS } from "@/src/theme";
+
+let SkiaRendererClass: any = null;
+let SkiaCanvasComponent: any = null;
+if (Platform.OS !== "web") {
+  try {
+    const SkiaModule = require("@tiny-aster/renderer-skia");
+    SkiaRendererClass = SkiaModule.SkiaRenderer;
+  } catch (_err) {
+    // Skia renderer optional; native canvas absent until wired
+  }
+  try {
+    const SkiaModule = require("@shopify/react-native-skia");
+    SkiaCanvasComponent = SkiaModule.Canvas;
+  } catch (_err) {
+    // Skia Canvas optional; native canvas absent until wired
+  }
+}
 
 interface CanvasRendererProps<TRegistry extends CoreComponentRegistry> {
   world: World<TRegistry> | (() => World<TRegistry>);
@@ -31,6 +49,8 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
 }: CanvasRendererProps<TRegistry>) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<EngineCanvasRenderer<TRegistry> | null>(null);
+  const skiaRendererRef = useRef<any>(null);
+  const skiaCanvasRef = useRef<any>(null);
   const onInitializeRef = useRef(onInitialize);
   onInitializeRef.current = onInitialize;
   const [dpr, setDpr] = useState(() => (typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1));
@@ -48,6 +68,7 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
     pixelRatio: dpr,
   };
   const lastSyncedWorldRef = useRef<World<TRegistry> | null>(null);
+  const skiaRedrawAlpha = useSharedValue(0);
 
   // Scoped wheel event listener to handle scroll blocking and custom wheel mechanics
   useGameWheel(canvasRef, {
@@ -120,8 +141,56 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
     };
   }, [world, gameLoop]);
 
+  // Native Skia render path (iOS/Android)
+  useEffect(() => {
+    if (Platform.OS === "web" || !SkiaRendererClass || !gameLoop) return;
+
+    if (!skiaRendererRef.current) {
+      skiaRendererRef.current = new SkiaRendererClass();
+    }
+
+    const unsub = gameLoop.subscribeRender((alpha) => {
+      const activeWorld = typeof world === "function" ? world() : world;
+      activeWorld.setResource("ScreenConfig", screenConfigRef.current);
+      skiaRedrawAlpha.value = alpha;
+    });
+
+    return () => {
+      unsub?.();
+    };
+  }, [world, gameLoop, SkiaRendererClass]);
+
   if (Platform.OS !== "web") {
-    return null;
+    if (!SkiaRendererClass || !SkiaCanvasComponent) return null;
+
+    const physicalWidth = Math.round(fieldRect.width * dpr);
+    const physicalHeight = Math.round(fieldRect.height * dpr);
+
+    const containerStyle = {
+      position: "absolute" as const,
+      left: fieldRect.x,
+      top: fieldRect.y,
+      width: fieldRect.width,
+      height: fieldRect.height,
+    };
+
+    return (
+      <View style={containerStyle}>
+        <SkiaCanvasComponent
+          ref={skiaCanvasRef}
+          style={{
+            width: physicalWidth,
+            height: physicalHeight,
+            touchAction: "none",
+          } as any}
+        >
+          {(_canvas: any) => {
+            const activeWorld = typeof world === "function" ? world() : world;
+            skiaRendererRef.current?.render(activeWorld, _canvas, skiaRedrawAlpha.value);
+          }}
+        </SkiaCanvasComponent>
+      </View>
+    );
   }
 
   // Sync ScreenConfig resource for backward compatibility with renderers that still read it

@@ -1,4 +1,4 @@
-import { World, SystemPhase, EventBus, WorldSnapshot, HealthComponent, TransformComponent, CollisionEventsComponent } from "@tiny-aster/core";
+import { World, SystemPhase, EventBus, WorldSnapshot, HealthComponent, TransformComponent, CollisionEventsComponent, hashWorldSnapshot } from "@tiny-aster/core";
 import { CombatSystem, FactionComponent, DamageComponent } from "@tiny-aster/gameplay-kit";
 import { SpaceInvadersCollisionSystem } from "../../../src/games/space-invaders/systems/SpaceInvadersCollisionSystem";
 import { ParticlePool, PlayerBulletPool } from "../../../src/games/space-invaders/EntityPool";
@@ -49,24 +49,14 @@ class TestSimulationAdapter implements Simulation {
   }
 
   hash(): string {
-    const snap = this.snapshot();
-    const dataToHash = {
-      tick: snap.tick,
-      entities: snap.entities,
-      components: snap.isSoA ? snap.soaComponentData : snap.componentData,
-      seed: snap.seed,
-      rngState: snap.rngState,
-      // Full authoritative PRNG state: `seed`/`rngState` are constant and cannot
-      // detect RNG divergence on their own.
-      gameplayRngState: snap.gameplayRngState
-    };
-    const str = JSON.stringify(dataToHash);
-    let hash = 2166136261;
-    for (let i = 0; i < str.length; i++) {
-      hash ^= str.charCodeAt(i);
-      hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
-    }
-    return (hash >>> 0).toString(16).padStart(8, '0');
+    // Canonical production hash (issue #1190): `hashWorldSnapshot` covers the
+    // full authoritative state — entities, components, tick, seed, the full
+    // gameplay RNG state AND the registered snapshot resources
+    // (`snapshotResourceKeys` / `snapshotResources`, e.g. `GameplayFreeze`
+    // and `JuiceHitStopPolicy`) in both AoS and SoA layouts. The previous
+    // hand-rolled JSON hash omitted the registered resources, so a rollback
+    // that failed to restore them still compared equal.
+    return hashWorldSnapshot(this.snapshot());
   }
 }
 
@@ -398,5 +388,69 @@ describe("Combat Death Rollback Determinism & Side Effects (Regression)", () => 
 
     // Invader 2 death in normal execution correctly emits second explosion SFX!
     expect(sfxList.filter(s => s.startsWith("explosion")).length).toBe(2);
+  });
+
+  // Case 8 — Registered snapshot resources survive rollback (Issue #1190)
+  it("Case 8: rollback restores registered snapshot resources identically (GameplayFreeze / JuiceHitStopPolicy)", () => {
+    const gs = world.createEntity();
+    world.addComponent(gs, { type: "GameState", score: 0, lives: 3, level: 1, invadersRemaining: 1, isGameOver: false, screenShake: null, kamikazesActive: 0, readyRemaining: 0, intermissionRemaining: 0, continueCountdownRemaining: 0, continuesRemaining: 3 } as GameStateComponent);
+    const combo = world.createEntity();
+    world.addComponent(combo, { type: "Combo", combo: 0, multiplier: 1, timerRemaining: 0, timerDuration: 2 } as SpaceInvadersComponentRegistry["Combo"]);
+
+    const invader = world.createEntity();
+    world.addComponent(invader, { type: "Invader", points: 50, row: 0, col: 0 } as InvaderComponent);
+    world.addComponent(invader, { type: "Transform", x: 100, y: 100 } as TransformComponent);
+    world.addComponent(invader, { type: "Health", current: 10, max: 10 } as HealthComponent);
+    world.addComponent(invader, { type: "Faction", faction: "enemy", value: "enemy" } as FactionComponent);
+
+    const bullet = playerBulletPool.acquire(world, { x: 100, y: 100, dx: 0, dy: -100, size: 4, color: "green", ttl: 2000 });
+    world.mutateComponent(bullet, "Damage", (d) => { d.amount = 10; });
+
+    world.addComponent(invader, { type: "CollisionEvents", collisions: [{ otherEntity: bullet, normalX: 0, normalY: 0, depth: 0, contactPoints: [] }], activeTriggers: [], triggersEntered: [], triggersExited: [] } as CollisionEventsComponent);
+    world.addComponent(bullet, { type: "CollisionEvents", collisions: [{ otherEntity: invader, normalX: 0, normalY: 0, depth: 0, contactPoints: [] }], activeTriggers: [], triggersEntered: [], triggersExited: [] } as CollisionEventsComponent);
+
+    const sim = new TestSimulationAdapter(world);
+    const rollbackBuffer = new SnapshotBuffer(10);
+    // Snapshot AFTER staging the collision so rollback replays the death tick
+    // (same ordering as Case 2). Capturing before the CollisionEvents were
+    // added would restore a world where the death never happens and the
+    // resimulation compares against a timeline that never produced hit-stop.
+    rollbackBuffer.saveSnapshot(0, sim.snapshot());
+
+    sim.step({ t: 0, b: 0 }); // Tick 0: death -> "alien:destroyed" requests hit-stop
+
+    // Premise guard: the death tick really wrote the registered freeze resource.
+    // If hit-stop replay regresses, this fails here instead of comparing two
+    // resource-free states.
+    expect(world.getResource("GameplayFreeze")).toBeDefined();
+
+    rollbackBuffer.saveSnapshot(1, sim.snapshot());
+    sim.step({ t: 1, b: 0 }); // Tick 1
+
+    const hashNormal = sim.hash();
+    const policyNormal = world.getResource<{ priority: number; cooldownRemaining: number; active: boolean }>("JuiceHitStopPolicy");
+    expect(policyNormal).toBeDefined();
+    const freezeNormal = world.getResource<{ remaining?: number; source?: string }>("GameplayFreeze") ?? null;
+
+    // Sensitivity guard: the canonical hash must notice a registered-resource
+    // change. The previous hand-rolled test hash omitted `snapshotResources`
+    // and passed this tamper undetected.
+    const policySnapshot = { ...policyNormal! };
+    world.setResource("JuiceHitStopPolicy", { ...policySnapshot, priority: 999 });
+    expect(sim.hash()).not.toBe(hashNormal);
+    world.setResource("JuiceHitStopPolicy", policySnapshot);
+    expect(sim.hash()).toBe(hashNormal);
+
+    const rollback = new RollbackSimulation(sim, rollbackBuffer);
+    const inputs = new Map<number, CompactInputFrame>();
+    inputs.set(0, { t: 0, b: 0 });
+    inputs.set(1, { t: 1, b: 0 });
+    rollback.processRollback(0, { t: 0, b: 0 }, 1, inputs);
+
+    // Complete authoritative state — including registered resources — must be
+    // identical after rollback + resimulation.
+    expect(sim.hash()).toBe(hashNormal);
+    expect(world.getResource("JuiceHitStopPolicy")).toEqual(policySnapshot);
+    expect(world.getResource("GameplayFreeze") ?? null).toEqual(freezeNormal);
   });
 });

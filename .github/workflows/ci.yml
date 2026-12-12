@@ -66,3 +66,41 @@ jobs:
       - name: Typecheck application and game routes
         if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: pnpm run typecheck:app
+
+  release-gate:
+    name: Release Gate
+    runs-on: ubuntu-latest
+    # TEMPORAL (decisión explícita del coordinador, Fase 4): el gate reporta
+    # FAIL honesto hoy por iconos ausentes (bloqueador B002, ver
+    # production/release/asset-audit-2026-12-11.md y las notas B002 de
+    # production/release/release-targets.json; entrega pendiente de AGENT 2)
+    # y por assetPolicy UNKNOWN (B003). continue-on-error evita dejar el repo
+    # en rojo mientras tanto; el reporte subido como artefacto muestra los
+    # FAIL reales sin maquillar. Retirar cuando B002/B003 estén resueltos.
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run release gate
+        run: pnpm run release:gate -- --out production/release/gate-report.json
+
+      - name: Upload release gate report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-gate-report
+          path: production/release/gate-report.json
+          if-no-files-found: warn

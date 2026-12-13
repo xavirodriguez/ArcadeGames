@@ -1,8 +1,10 @@
 import { BaseGame, BaseGameConfig, GameLifecycleState } from "../runtime/BaseGame";
-import { BlueprintRegistryMap, ComponentRegistry } from "../ecs/World";
+import { BlueprintRegistryMap, ComponentRegistry, World } from "../ecs/World";
 import { EventRegistry } from "../events/EventBus";
+import { System, SystemPhase } from "../ecs/System";
 import type { IAudioPlayer } from "../audio/IAudioPlayer";
 import type { IInputSystem } from "../input/InputSystem";
+import type { GameError, GameErrorReporter } from "../diagnostics";
 
 type TeardownTestInput = { thrust: boolean };
 type TeardownTestBlueprints = BlueprintRegistryMap<ComponentRegistry>;
@@ -115,6 +117,58 @@ function createGame(): {
   return { game, audio, input };
 }
 
+class CapturingErrorReporter implements GameErrorReporter {
+  public readonly reports: GameError[] = [];
+
+  public report(error: GameError): void {
+    this.reports.push(error);
+  }
+}
+
+class ThrowingDisposeSystem extends System<ComponentRegistry> {
+  public override update(_world: World<ComponentRegistry>, _deltaTime: number): void {}
+
+  public override dispose(): void {
+    throw new Error("ThrowingDisposeSystem dispose failed");
+  }
+}
+
+class ThrowingDisposeRestartGame extends RestartTeardownGame {
+  protected override async onRegisterSystems(): Promise<void> {
+    this.world.addSystem(new ThrowingDisposeSystem(), { phase: SystemPhase.Simulation });
+  }
+}
+
+class FlakyInitGame extends RestartTeardownGame {
+  public failNextInit = false;
+
+  protected override async onInitializeEntities(): Promise<void> {
+    if (this.failNextInit) {
+      this.failNextInit = false;
+      throw new Error("init exploded");
+    }
+  }
+}
+
+class SlowBeforeRestartGame extends RestartTeardownGame {
+  public beforeRestartCalls = 0;
+  public gate: Promise<void> | null = null;
+
+  protected override async onBeforeRestart(): Promise<void> {
+    this.beforeRestartCalls += 1;
+    if (this.gate) {
+      await this.gate;
+    }
+  }
+}
+
+class ThrowingTeardownGame extends RestartTeardownGame {
+  protected override onTeardown(): void {
+    super.onTeardown();
+    throw new Error("teardown exploded");
+  }
+}
+
 describe("BaseGame restart() teardown keeps injected audio/input alive", () => {
   test("restart() does not dispose injected audio or input", async () => {
     const { game, audio, input } = createGame();
@@ -186,5 +240,248 @@ describe("BaseGame restart() teardown keeps injected audio/input alive", () => {
     expect(audio.releaseAllCalls).toBe(0);
     expect(input.disposeCalls).toBe(1);
     expect(game.getLifecycleState()).toBe(GameLifecycleState.DESTROYED);
+  });
+});
+
+describe("BaseGame repeated restart cycles keep input/audio operative", () => {
+  test("init -> restart x3 -> destroy keeps input and audio usable and listeners exactly-once", async () => {
+    const { game, audio, input } = createGame();
+    await game.init();
+    await audio.loadSFX("laser", {});
+
+    const assertUsable = (expectedTeardownCalls: number, expectedWorld: unknown) => {
+      expect(game.getLifecycleState()).toBe(GameLifecycleState.RUNNING);
+      expect(game.getWorld()).toBe(expectedWorld);
+      expect(game.teardownCalls).toBe(expectedTeardownCalls);
+      expect(audio.disposeCalls).toBe(0);
+      expect(audio.releaseAllCalls).toBe(0);
+      expect(input.disposeCalls).toBe(0);
+
+      // Input still flows through the same injected instance.
+      game.setInputState({ thrust: true });
+      expect(input.getAction("thrust")).toBe(true);
+      game.setInputState({ thrust: false });
+      expect(input.getAction("thrust")).toBe(false);
+      expect(game.getInputSystem()).toBe(input);
+      expect(game.audio).toBe(audio);
+
+      // Pre-loaded SFX still plays, and PlaySFX routes exactly once
+      // (a duplicated listener would append two entries per emit).
+      const playedBefore = audio.playedSfx.length;
+      audio.playSFX("laser");
+      expect(audio.playedSfx.length).toBe(playedBefore + 1);
+      game.getEventBus().emit("PlaySFX", { name: "laser" });
+      expect(audio.playedSfx.length).toBe(playedBefore + 2);
+    };
+
+    let currentWorld = game.getWorld();
+    assertUsable(0, currentWorld);
+
+    for (let cycle = 1; cycle <= 3; cycle += 1) {
+      await game.restart();
+
+      const freshWorld = game.getWorld();
+      expect(freshWorld).not.toBe(currentWorld);
+      currentWorld = freshWorld;
+      assertUsable(cycle, freshWorld);
+    }
+
+    game.destroy();
+
+    expect(game.teardownCalls).toBe(4);
+    expect(audio.disposeCalls).toBe(1);
+    expect(audio.releaseAllCalls).toBe(0);
+    expect(input.disposeCalls).toBe(1);
+    expect(game.getLifecycleState()).toBe(GameLifecycleState.DESTROYED);
+  });
+
+  test("new World schedule reports errors with gameId/sessionId context after two restarts", async () => {
+    const reporter = new CapturingErrorReporter();
+    const audio = new CachingAudioDouble();
+    const input = new SpyInputDouble();
+    const game = new ThrowingDisposeRestartGame({
+      audio,
+      inputSystem: input,
+      headless: true,
+      gameId: "restart-schedule-game",
+      errorReporter: reporter
+    });
+
+    await game.init();
+    await game.restart();
+    await game.restart();
+
+    // The current world was created by the second restart(). Provoke a
+    // schedule error on it: teardown clearSystems() calls the throwing
+    // system's dispose(), which Schedule reports via its error reporter.
+    reporter.reports.length = 0;
+
+    await game.restart();
+
+    // Filter by context.system: only Schedule-originated reports carry it
+    // (BaseGame's own safely() report for the same failure does not), so
+    // this cannot pass without the new world's Schedule reporter restored.
+    const shutdownReports = reporter.reports.filter(
+      (entry) =>
+        entry.error.message === "ThrowingDisposeSystem dispose failed" &&
+        entry.context.system === "ThrowingDisposeSystem"
+    );
+    expect(shutdownReports.length).toBeGreaterThanOrEqual(1);
+    const report = shutdownReports[shutdownReports.length - 1];
+    expect(report.context.gameId).toBe("restart-schedule-game");
+    expect(report.context.sessionId).toBe(game.sessionId);
+    expect(report.context.phase).toBe("shutdown");
+    expect(report.context.system).toBe("ThrowingDisposeSystem");
+
+    // The cleanup failure did not abort the restart.
+    expect(game.getLifecycleState()).toBe(GameLifecycleState.RUNNING);
+    expect(audio.disposeCalls).toBe(0);
+    expect(input.disposeCalls).toBe(0);
+
+    game.destroy();
+  });
+});
+
+describe("BaseGame restart/destroy failure and idempotency paths", () => {
+  test("restart() after a failed init() recovers to RUNNING", async () => {
+    const audio = new CachingAudioDouble();
+    const input = new SpyInputDouble();
+    const flaky = new FlakyInitGame({
+      audio,
+      inputSystem: input,
+      headless: true
+    });
+    flaky.failNextInit = true;
+
+    await expect(flaky.init()).rejects.toThrow("init exploded");
+    expect(flaky.getLifecycleState()).toBe(GameLifecycleState.ERROR);
+    expect(audio.disposeCalls).toBe(0);
+    expect(input.disposeCalls).toBe(0);
+
+    await flaky.restart();
+
+    expect(flaky.getLifecycleState()).toBe(GameLifecycleState.RUNNING);
+    expect(audio.disposeCalls).toBe(0);
+    expect(input.disposeCalls).toBe(0);
+    flaky.setInputState({ thrust: true });
+    expect(input.getAction("thrust")).toBe(true);
+
+    flaky.destroy();
+    expect(flaky.getLifecycleState()).toBe(GameLifecycleState.DESTROYED);
+    expect(audio.disposeCalls).toBe(1);
+    expect(input.disposeCalls).toBe(1);
+  });
+
+  test("destroy() after a failed init() releases providers exactly once", async () => {
+    const audio = new CachingAudioDouble();
+    const input = new SpyInputDouble();
+    const flaky = new FlakyInitGame({ audio, inputSystem: input, headless: true });
+    flaky.failNextInit = true;
+
+    await expect(flaky.init()).rejects.toThrow("init exploded");
+    expect(flaky.getLifecycleState()).toBe(GameLifecycleState.ERROR);
+
+    flaky.destroy();
+
+    expect(flaky.getLifecycleState()).toBe(GameLifecycleState.DESTROYED);
+    expect(audio.disposeCalls).toBe(1);
+    expect(input.disposeCalls).toBe(1);
+  });
+
+  test("repeated destroy() calls are idempotent (teardown and disposers run once)", async () => {
+    const { game, audio, input } = createGame();
+    await game.init();
+
+    game.destroy();
+    game.destroy();
+    game.destroy();
+
+    expect(game.teardownCalls).toBe(1);
+    expect(audio.disposeCalls).toBe(1);
+    expect(audio.releaseAllCalls).toBe(0);
+    expect(input.disposeCalls).toBe(1);
+    expect(game.getLifecycleState()).toBe(GameLifecycleState.DESTROYED);
+  });
+
+  test("restart() after destroy() is a no-op and does not resurrect providers", async () => {
+    const { game, audio, input } = createGame();
+    await game.init();
+    game.destroy();
+
+    await game.restart();
+
+    expect(game.getLifecycleState()).toBe(GameLifecycleState.DESTROYED);
+    expect(game.teardownCalls).toBe(1);
+    expect(audio.disposeCalls).toBe(1);
+    expect(input.disposeCalls).toBe(1);
+  });
+
+  test("concurrent restart() while one is in flight is ignored", async () => {
+    const audio = new CachingAudioDouble();
+    const input = new SpyInputDouble();
+    const game = new SlowBeforeRestartGame({ audio, inputSystem: input, headless: true });
+    await game.init();
+
+    let releaseGate: () => void = () => {};
+    game.gate = new Promise<void>((resolve) => {
+      releaseGate = resolve;
+    });
+
+    const firstRestart = game.restart();
+    await game.restart();
+
+    // Second call returned immediately without running hooks again.
+    expect(game.beforeRestartCalls).toBe(1);
+    expect(game.teardownCalls).toBe(0);
+
+    releaseGate();
+    await firstRestart;
+
+    expect(game.beforeRestartCalls).toBe(1);
+    expect(game.teardownCalls).toBe(1);
+    expect(game.getLifecycleState()).toBe(GameLifecycleState.RUNNING);
+    expect(audio.disposeCalls).toBe(0);
+    expect(input.disposeCalls).toBe(0);
+
+    game.destroy();
+  });
+
+  test("onTeardown failure during destroy() still disposes input and audio", async () => {
+    const audio = new CachingAudioDouble();
+    const input = new SpyInputDouble();
+    const game = new ThrowingTeardownGame({ audio, inputSystem: input, headless: true });
+    await game.init();
+
+    expect(() => game.destroy()).toThrow("teardown exploded");
+
+    expect(audio.disposeCalls).toBe(1);
+    expect(input.disposeCalls).toBe(1);
+    expect(game.getLifecycleState()).toBe(GameLifecycleState.DESTROYED);
+
+    // Terminal disposal already ran: a retry must not dispose twice.
+    game.destroy();
+    expect(audio.disposeCalls).toBe(1);
+    expect(input.disposeCalls).toBe(1);
+  });
+
+  test("onTeardown failure during restart() surfaces, leaves DESTROYED, and destroy() still releases providers once", async () => {
+    const audio = new CachingAudioDouble();
+    const input = new SpyInputDouble();
+    const game = new ThrowingTeardownGame({ audio, inputSystem: input, headless: true });
+    await game.init();
+
+    await expect(game.restart()).rejects.toThrow("teardown exploded");
+    expect(game.getLifecycleState()).toBe(GameLifecycleState.DESTROYED);
+    // Restart never disposes providers, even when teardown fails.
+    expect(audio.disposeCalls).toBe(0);
+    expect(input.disposeCalls).toBe(0);
+
+    expect(() => game.destroy()).toThrow("teardown exploded");
+    expect(audio.disposeCalls).toBe(1);
+    expect(input.disposeCalls).toBe(1);
+
+    game.destroy();
+    expect(audio.disposeCalls).toBe(1);
+    expect(input.disposeCalls).toBe(1);
   });
 });

@@ -8,4 +8,6 @@ export * from "./types/ShmupWavesSchema";
 export * from "./systems/StageRuntimeSystem";
 export * from "./systems/StageWaveDirectorSystem";
 export * from "./systems/ShmupPowerPickupSystem";
+export * from "./systems/ShmupBulletBudgetSystem";
+export * from "./bullets/ShmupBulletBudget";
 export * from "./player/powerMath";

@@ -30,6 +30,8 @@ import { ShmupWaveAnnouncementSystem } from "../systems/ShmupWaveAnnouncementSys
 import { StageRuntimeSystem } from "../systems/StageRuntimeSystem";
 import { StageWaveDirectorSystem } from "../systems/StageWaveDirectorSystem";
 import { ShmupPowerPickupSystem } from "../systems/ShmupPowerPickupSystem";
+import { ShmupBulletBudgetSystem } from "../systems/ShmupBulletBudgetSystem";
+import { SHMUP_BULLET_BUDGET_RESOURCE, createShmupBulletBudget } from "../bullets/ShmupBulletBudget";
 import { SHMUP_BOSS_RESULT_RESOURCE, SHMUP_STAGE_CONFIG_RESOURCE, parseShmupStageConfig, type ShmupStageConfig } from "../types/ShmupStageSchema";
 import { SHMUP_WAVES_RESOURCE, parseShmupStage1WavesConfig, type ShmupStage1WavesConfig } from "../types/ShmupWavesSchema";
 import stage1Raw from "../config/stage-1.json";
@@ -65,6 +67,17 @@ export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegi
     this.world.setResource(SHMUP_PLAYER_BULLET_POOL_ID, this.playerPool);
     this.world.setResource(SHMUP_ENEMY_BULLET_POOL_ID, this.enemyPool);
     this.world.setResource(SHMUP_PARTICLE_POOL_ID, this.particlePool);
+    // ADR-011 §2 (ST-094A): active bullet budget (512 enemy / 128 player by
+    // default, caps read from config). The pools themselves are prewarmed at
+    // construction (onInit, never on the first tick) with initialSize = cap and
+    // maxSize = idle cap — see EntityPool.ts. The counters on this resource are
+    // DERIVED: ShmupBulletBudgetSystem reconciles them from entity queries once
+    // per tick, so the resource is deliberately NOT registered as a snapshot
+    // resource and a stale counter never survives more than one tick.
+    this.world.setResource(
+      SHMUP_BULLET_BUDGET_RESOURCE,
+      createShmupBulletBudget(this.config.ENEMY_BULLET_CAP, this.config.PLAYER_BULLET_CAP)
+    );
 
     // Slice mode runs the authored stage flow instead of the endless spawner.
     // The stage definition is validated here so a malformed schema fails fast
@@ -147,6 +160,10 @@ export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegi
     // Authoritative Juice hit-stop registration at game boot (headless parity).
     registerSharedJuiceSystems(this.world, { kineticFlow: false });
 
+    // ADR-011 §2 (ST-094A): reconcile the bullet-budget counters in the Input
+    // phase BEFORE any spawn system, in both slice and endless mode. Priority 100
+    // puts it ahead of every default-priority Input system (incl. ShmupInputSystem).
+    this.world.addSystem(new ShmupBulletBudgetSystem(), { phase: SystemPhase.Input, priority: 100 });
     this.world.addSystem(new ShmupInputSystem(), { phase: SystemPhase.Input });
     this.world.addSystem(new ShmupBombSystem(), { phase: SystemPhase.Input });
     this.world.addSystem(new MovementSystem(), { phase: SystemPhase.Simulation });

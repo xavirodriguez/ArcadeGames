@@ -1,4 +1,10 @@
 import { z } from "zod";
+import {
+  ENEMY_BULLET_CAP as DEFAULT_ENEMY_BULLET_CAP,
+  ENEMY_BULLET_POOL_IDLE as DEFAULT_ENEMY_BULLET_POOL_IDLE,
+  PLAYER_BULLET_CAP as DEFAULT_PLAYER_BULLET_CAP,
+  PLAYER_BULLET_POOL_IDLE as DEFAULT_PLAYER_BULLET_POOL_IDLE
+} from "../bullets/ShmupBulletBudget";
 
 export const ShmupConfigSchema = z.object({
   WORLD_WIDTH: z.number().positive().default(480),
@@ -18,6 +24,14 @@ export const ShmupConfigSchema = z.object({
   ENEMY_BULLET_SPEED: z.number().positive().default(220),
   ENEMY_BULLET_SIZE: z.number().positive().default(4),
   ENEMY_BULLET_TTL: z.number().positive().default(5),
+  /** ADR-011 §1 (ST-094A): hard cap on simultaneously active enemy bullets. */
+  ENEMY_BULLET_CAP: z.number().int().positive().default(DEFAULT_ENEMY_BULLET_CAP),
+  /** ADR-011 §1 (ST-094A): hard cap on simultaneously active player bullets. */
+  PLAYER_BULLET_CAP: z.number().int().positive().default(DEFAULT_PLAYER_BULLET_CAP),
+  /** ADR-011 §1/§6 (ST-094A): idle retention cap (`maxSize`) of the enemy bullet pool. */
+  ENEMY_BULLET_POOL_IDLE: z.number().int().positive().default(DEFAULT_ENEMY_BULLET_POOL_IDLE),
+  /** ADR-011 §1/§6 (ST-094A): idle retention cap (`maxSize`) of the player bullet pool. */
+  PLAYER_BULLET_POOL_IDLE: z.number().int().positive().default(DEFAULT_PLAYER_BULLET_POOL_IDLE),
   SPAWN_INTERVAL: z.number().positive().default(0.8),
   SCROLL_SPEED: z.number().nonnegative().default(80),
   OFFSCREEN_MARGIN: z.number().positive().default(80),

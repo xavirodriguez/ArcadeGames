@@ -39,6 +39,37 @@ export interface ShmupEventRegistry extends CoreEvents, Record<string, unknown> 
   "shmup:first_death": {};
   /** Stage terminal outcome (ST-103A telemetry). */
   "shmup:capture_or_timeout": { result: "CAPTURED" | "TIMEOUT" };
+  /** ADR-011 §5 (ST-094A): a bullet spawn was rejected at the pool's active cap. Rate-limited to 1 per pattern per 60 ticks. */
+  "shmup:bullet_rejected": ShmupBulletRejectedEvent;
+}
+/**
+ * ADR-011 §5 payload for `shmup:bullet_rejected` (ST-094A).
+ */
+export interface ShmupBulletRejectedEvent {
+  pool: "enemy" | "player";
+  patternId: string;
+  tick: number;
+  active: number;
+  cap: number;
+}
+/**
+ * ADR-011 §2 bullet budget resource (ST-094A). Plain serializable data set at
+ * scene init. `enemyActive`/`playerActive` are DERIVED counters: ShmupBulletBudgetSystem
+ * reconciles them once per tick in SystemPhase.Input by counting bullet entities,
+ * so the resource is intentionally NOT registered as a snapshot resource and a
+ * stale counter never survives more than one tick.
+ */
+export interface ShmupBulletBudget {
+  enemyActive: number;
+  playerActive: number;
+  enemyCap: number;
+  playerCap: number;
+  /**
+   * Telemetry rate-limit bookkeeping: last tick at which `shmup:bullet_rejected`
+   * was emitted per pattern key. Plain `Record<string, number>`: snapshot-safe,
+   * excluded from snapshots (telemetry only; writes are skipped while resimulating).
+   */
+  lastRejectedTickByPattern: Record<string, number>;
 }
 export interface ShmupInputState { axes: { moveX?: number; moveY?: number }; actions: readonly CanonicalActionName[]; }
 export interface ShmupKeyboardInputState {

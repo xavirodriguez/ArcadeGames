@@ -67,7 +67,9 @@ export class VerticalShmupGame extends BaseGame<ShmupGameStateComponent, ShmupIn
     const hasStructuredInput = "axes" in input || "actions" in input;
     const structuredAxes = "axes" in input ? input.axes : undefined;
     const structuredActions = "actions" in input ? input.actions : undefined;
-    const keyboardInput = input as ShmupKeyboardInputState;
+    // ST-099A: local extension (ShmupTypes.ts is owned elsewhere) so desktop
+    // pause can route through the same canonical "pause" action as touch.
+    const keyboardInput = input as ShmupKeyboardInputState & { pause?: boolean };
 
     this.world.mutateComponent(player, "Input", i => {
       if (hasStructuredInput) {
@@ -98,6 +100,11 @@ export class VerticalShmupGame extends BaseGame<ShmupGameStateComponent, ShmupIn
         acts = keyboardInput.bomb
           ? (acts.includes("bomb" as never) ? acts : [...acts, "bomb" as never])
           : acts.filter((action: string) => action !== "bomb");
+      }
+      if (typeof keyboardInput.pause === "boolean") {
+        acts = keyboardInput.pause
+          ? (acts.includes("pause") ? acts : [...acts, "pause"])
+          : acts.filter((action) => action !== "pause");
       }
       i.actions = acts as never;
     });

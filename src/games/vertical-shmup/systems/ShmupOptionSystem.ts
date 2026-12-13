@@ -1,7 +1,7 @@
 import { System, World, hasInputAction, type TouchInputState } from "@tiny-aster/core";
 import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes";
 import { ShmupConfig } from "../types/ShmupConfigSchema";
-import { createPlayerBullet } from "../EntityFactory";
+import { tryCreatePlayerBullet } from "../EntityFactory";
 import { PlayerBulletPool } from "../EntityPool";
 import { getShotDensity, optionOrbitOffset } from "../player/powerMath";
 
@@ -62,7 +62,9 @@ export class ShmupOptionSystem extends System<ShmupComponentRegistry, ShmupEvent
             ? [-5, 5]
             : Array.from({ length: density.optionStreamsPerOption }, (_, i) => (i - (density.optionStreamsPerOption - 1) / 2) * 5);
         for (const streamOffset of streamOffsets) {
-          createPlayerBullet(world, ownerTransform.x + offset.x + streamOffset, ownerTransform.y + offset.y, pool);
+          // ADR-011 §3 (ST-094A): at the 128 player-bullet cap the spawn is
+          // deterministically rejected (undefined) and simply skipped.
+          tryCreatePlayerBullet(world, ownerTransform.x + offset.x + streamOffset, ownerTransform.y + offset.y, pool);
         }
         cooldown = Math.max(1, density.optionCooldownTicks);
       }

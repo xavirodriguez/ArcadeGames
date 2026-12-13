@@ -197,6 +197,75 @@ describe("Physics Impulse Solver & Joints Subsystem Tests", () => {
       expect(velA.vx).toBeCloseTo(30, 1);
       expect(velB.vx).toBeCloseTo(30, 1);
     });
+
+    it("characterizes empty contactPoints: impulse acts at centers with no torque", () => {
+      const solveSystem = new PhysicsSolveSystem();
+
+      // A at (10, 10) moving right; B at (30, 30) stationary. The centers are
+      // diagonally offset, so if the empty-contactPoints fallback midpoint were
+      // ever used as lever arms, the x-normal impulse would produce torque.
+      // PhysicsSolveSystem instead forces the lever arms to 0 when
+      // cpCount === 0 (PhysicsSolveSystem.ts:136-139), so the cx/cy fallback
+      // from L117-118 is never consumed on this path and angular velocity must
+      // stay 0. This pins that contract and documents why the midpoint
+      // precedence bug has no observable RED test: the erroneous fallback
+      // value is never read when contactPoints is empty.
+      const entityA = world.createEntity();
+      world.addComponent(entityA, {
+        type: "Transform",
+        x: 10,
+        y: 10,
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        worldX: 10,
+        worldY: 10,
+        worldRotation: 0,
+        worldScaleX: 1,
+        worldScaleY: 1,
+        dirty: false
+      });
+      world.addComponent(entityA, { type: "Velocity", vx: 60, vy: 0, angularVelocity: 0 });
+      world.addComponent(entityA, createRigidBody({ mass: 1, friction: 0 }));
+
+      const entityB = world.createEntity();
+      world.addComponent(entityB, {
+        type: "Transform",
+        x: 30,
+        y: 30,
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        worldX: 30,
+        worldY: 30,
+        worldRotation: 0,
+        worldScaleX: 1,
+        worldScaleY: 1,
+        dirty: false
+      });
+      world.addComponent(entityB, { type: "Velocity", vx: 0, vy: 0, angularVelocity: 0 });
+      world.addComponent(entityB, createRigidBody({ mass: 1, friction: 0 }));
+
+      world.addComponent(entityA, {
+        type: "CollisionEvents",
+        collisions: [{ otherEntity: entityB, normalX: 1, normalY: 0, depth: 0, contactPoints: [] }],
+        activeTriggers: [],
+        triggersEntered: [],
+        triggersExited: []
+      });
+
+      solveSystem.update(world, 0.016);
+
+      const velA = world.getComponent(entityA, "Velocity")!;
+      const velB = world.getComponent(entityB, "Velocity")!;
+
+      // Impulse applied at the centers: 60 + 0 inelastic, equal masses -> 30/30.
+      expect(velA.vx).toBeCloseTo(30, 1);
+      expect(velB.vx).toBeCloseTo(30, 1);
+      // No lever arm on the empty-contactPoints path: no torque, ever.
+      expect(velA.angularVelocity).toBe(0);
+      expect(velB.angularVelocity).toBe(0);
+    });
   });
 
   describe("JointSolverSystem (Constraints)", () => {

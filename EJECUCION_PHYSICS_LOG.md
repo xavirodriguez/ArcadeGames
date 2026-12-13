@@ -107,4 +107,36 @@ Tests: 8 skipped, 1 passed, 9 total
 
 ## PASO 4 — Commit 2 (fix)
 
-_Pendiente._
+**Commit 1:** `11b078b41`
+
+### Cambio
+
+Paréntesis en `PhysicsSolveSystem.ts:117-118` para calcular el punto medio verdadero:
+
+```ts
+let cx = ((transA.worldX ?? transA.x) + (transB.worldX ?? transB.x)) * 0.5;
+let cy = ((transA.worldY ?? transA.y) + (transB.worldY ?? transB.y)) * 0.5;
+```
+
+Sin cambio de firmas públicas: el API report no debe cambiar (ver paso 6).
+
+### Verificación tras el fix
+
+- Test de caracterización: **verde** (`characterizes empty contactPoints`, 1 passed).
+- Línea base core (mismas 18 suites del paso 2): **18 suites passed, 58 tests passed** (57 + el nuevo de caracterización), **6 todo, 1 snapshot passed**. Idénticos hashes/goldens a la línea base.
+- Línea base juegos (mismas 3 suites): **3 suites passed, 6 tests passed, 3 snapshots passed**.
+
+**Ningún hash, golden ni snapshot ha cambiado** (confirmado también por `git diff --name-only`: sin archivos `.snap` ni goldens). Como anticipaba el paso 1, el fix es un no-op comportamental hoy porque el fallback no se consume. No se ha actualizado ningún golden.
+
+**Commit 2:** `fix(core): compute true midpoint in PhysicsSolveSystem fallback` (hash en el resumen final del informe).
+
+---
+
+## PASO 5 — Hashes/goldens afectados
+
+**Ninguno.** No se actualiza nada; no se requiere aprobación adicional por esta vía.
+
+## PASO 6 — API report y guardrails
+
+- `check:agent-guardrails` (intento 1): **FALLA en `check:color-literals`**, causa ajena a esta tarea y preexistente en la rama: nuevas ubicaciones de literales de color en `src/components/DraftOverlayUI.tsx:114,120` y `src/games/tower-defense/presentation/TowerDefenseHud.tsx:222` (ninguno de los dos archivos está modificado por esta tarea ni en el working tree). Los subchecks previos pasaron: boundaries (core/gameplay-kit/network), input-contract, gameplayfreeze-ownership, ratchet y duplication. `check:game-patterns` y `story:lint` no llegaron a ejecutarse por el corte en color-literals.
+- API report: sin cambio de firmas en este fix; se verifica con `docs:check` por separado (ver informe final).

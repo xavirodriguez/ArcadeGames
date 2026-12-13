@@ -114,8 +114,8 @@ export class PhysicsSolveSystem<
     }
 
     // 2. Impulse Resolution
-    let cx = (transA.worldX ?? transA.x) + (transB.worldX ?? transB.x) * 0.5;
-    let cy = (transA.worldY ?? transA.y) + (transB.worldY ?? transB.y) * 0.5;
+    let cx = ((transA.worldX ?? transA.x) + (transB.worldX ?? transB.x)) * 0.5;
+    let cy = ((transA.worldY ?? transA.y) + (transB.worldY ?? transB.y)) * 0.5;
     const cpCount = col.contactPoints ? col.contactPoints.length : 0;
     if (cpCount > 0) {
       cx = 0;

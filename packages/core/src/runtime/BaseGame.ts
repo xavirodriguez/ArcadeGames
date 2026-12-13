@@ -269,6 +269,28 @@ export abstract class BaseGame<
   /** Seed used to initialize this game's deterministic random streams. */
   private initialSeed: number;
   private isPaused = false;
+
+  /**
+   * Returns the diagnostic context for this game instance.
+   * Reuses the existing `GameLoopErrorContext` shape.
+   */
+  private getDiagnosticContext() {
+    return {
+      gameId: this.gameId,
+      sessionId: this.sessionId,
+      gitCommit: this.gitCommit,
+      deploymentId: this.deploymentId,
+      environment: this.environment
+    };
+  }
+
+  /**
+   * Returns whether the game lifecycle is in `DESTROYED` state.
+   * Avoids type-narrowing casts across `await` boundaries.
+   */
+  private isDestroyed(): boolean {
+    return this.lifecycleState === GameLifecycleState.DESTROYED;
+  }
   /** High-level state machine kernel for flow and session transition management. */
   public readonly kernel: ArcadeKernel;
   private boundStateChangedListener?: () => void;
@@ -307,13 +329,7 @@ export abstract class BaseGame<
     this.sessionId = `session_${Date.now()}_${Math.floor(Math.random() * 1000000)}`;
 
     this.world = new World<TComponents, TEvents, TBlueprints>(config.schedule);
-    this.world.schedule.setErrorReporter(this.errorReporter, {
-      gameId: this.gameId,
-      sessionId: this.sessionId,
-      gitCommit: this.gitCommit,
-      deploymentId: this.deploymentId,
-      environment: this.environment
-    });
+    this.world.schedule.setErrorReporter(this.errorReporter, this.getDiagnosticContext());
 
     this.eventBus = new EventBus<TEvents>();
     this.kernel = config.arcadeKernel ?? new ArcadeKernel(this.eventBus);
@@ -327,11 +343,7 @@ export abstract class BaseGame<
       maxDelta: 0.25,
       manual: config.isMultiplayer || config.manualLoop || false,
       errorReporter: this.errorReporter,
-      gameId: this.gameId,
-      sessionId: this.sessionId,
-      gitCommit: this.gitCommit,
-      deploymentId: this.deploymentId,
-      environment: this.environment
+      ...this.getDiagnosticContext()
     });
     this.unifiedInput = config.inputSystem || new NullInputSystem<TInput>();
     this.sceneManager = config.sceneManagerFactory
@@ -511,49 +523,40 @@ export abstract class BaseGame<
     });
 
     const initPromise = (async () => {
-      try {
+      await this.runPhase("registration", async () => {
         await this.onRegisterSystems();
-      } catch (err) {
-        this.reportLifecycleError(err, "registration");
-        throw err;
-      }
+      });
 
-      if ((this.lifecycleState as GameLifecycleState) === GameLifecycleState.DESTROYED) {
+      if (this.isDestroyed()) {
         return;
       }
 
       if (!this.isHeadless) {
-        try {
+        await this.runPhase("initialization", async () => {
           await this.onPreloadAssets();
-        } catch (err) {
-          this.reportLifecycleError(err, "initialization");
-          throw err;
-        }
-        if ((this.lifecycleState as GameLifecycleState) === GameLifecycleState.DESTROYED) {
+        });
+        if (this.isDestroyed()) {
           return;
         }
       }
 
-      try {
+      await this.runPhase("initialization", async () => {
         await this.onInitializeEntities();
-      } catch (err) {
-        this.reportLifecycleError(err, "initialization");
-        throw err;
-      }
+      });
 
-      if ((this.lifecycleState as GameLifecycleState) === GameLifecycleState.DESTROYED) {
+      if (this.isDestroyed()) {
         return;
       }
     })();
 
     try {
       await Promise.race([initPromise, timeoutPromise]);
-      if ((this.lifecycleState as GameLifecycleState) !== GameLifecycleState.DESTROYED) {
+      if (!this.isDestroyed()) {
         this.lifecycleState = GameLifecycleState.READY;
         this.start();
       }
     } catch (error) {
-      if ((this.lifecycleState as GameLifecycleState) !== GameLifecycleState.DESTROYED) {
+      if (!this.isDestroyed()) {
         this.lifecycleState = GameLifecycleState.ERROR;
       }
       throw error;
@@ -773,21 +776,46 @@ export abstract class BaseGame<
   }
 
   /**
-   * Helper method to report lifecycle exceptions to the configured error reporter.
+   * Executes a lifecycle phase function, reporting errors with the given phase
+   * and re-throwing the original error.
+   *
+   * @param phase - The lifecycle phase name.
+   * @param fn - The async function to execute.
    */
+  private async runPhase(phase: GameErrorPhase, fn: () => Promise<void>): Promise<void> {
+    try {
+      await fn();
+    } catch (err) {
+      this.reportLifecycleError(err, phase);
+      throw err;
+    }
+  }
+
+  /**
+   * Executes a fallible cleanup action, reporting any error but not re-throwing.
+   * Used for dispose/clearSystems steps in shutdown where cleanup must continue
+   * even if one step fails.
+   *
+   * @param phase - The lifecycle phase name.
+   * @param fn - The synchronous function to execute.
+   */
+  private safely(phase: GameErrorPhase, fn: () => void): void {
+    try {
+      fn();
+    } catch (err) {
+      this.reportLifecycleError(err, phase);
+    }
+  }
+
   private reportLifecycleError(error: unknown, phase: GameErrorPhase): void {
     const err = normalizeError(error);
     this.errorReporter.report({
       timestamp: Date.now(),
       error: err,
       context: {
-        gameId: this.gameId,
+        ...this.getDiagnosticContext(),
         engineVersion: ENGINE_VERSION,
-        sessionId: this.sessionId,
-        phase,
-        gitCommit: this.gitCommit,
-        deploymentId: this.deploymentId,
-        environment: this.environment
+        phase
       }
     });
   }
@@ -807,34 +835,26 @@ export abstract class BaseGame<
 
     this.unregisterResizeListener();
 
-    try {
+    this.safely("shutdown", () => {
       this.world.schedule.clearSystems();
-    } catch (err) {
-      this.reportLifecycleError(err, "shutdown");
-    }
+    });
 
     this.eventBus.clear();
 
     if (typeof this.unifiedInput?.dispose === "function") {
-      try {
-        this.unifiedInput.dispose();
-      } catch (err) {
-        this.reportLifecycleError(err, "shutdown");
-      }
+      this.safely("shutdown", () => {
+        this.unifiedInput.dispose?.();
+      });
     }
 
     if (typeof this.audio?.dispose === "function") {
-      try {
-        this.audio.dispose();
-      } catch (err) {
-        this.reportLifecycleError(err, "shutdown");
-      }
+      this.safely("shutdown", () => {
+        this.audio.dispose?.();
+      });
     } else if (typeof this.audio?.releaseAll === "function") {
-      try {
-        this.audio.releaseAll();
-      } catch (err) {
-        this.reportLifecycleError(err, "shutdown");
-      }
+      this.safely("shutdown", () => {
+        this.audio.releaseAll?.();
+      });
     }
   }
 

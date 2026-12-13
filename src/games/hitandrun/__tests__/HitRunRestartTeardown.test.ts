@@ -1,5 +1,8 @@
 import { HitAndRunGame } from "../HitAndRunGame";
-import type { HitRunPresentationSession } from "../rendering/theme/HitRunPresentationSession";
+import {
+  HIT_RUN_PRESENTATION_SESSION_RESOURCE,
+  type HitRunPresentationSession
+} from "../rendering/theme/HitRunPresentationSession";
 
 function requireSession(game: HitAndRunGame): HitRunPresentationSession {
   const session = game.getPresentationSession();
@@ -30,5 +33,48 @@ describe("HitAndRunGame restart() presentation session teardown (characterizatio
     } finally {
       game.destroy();
     }
+  });
+
+  test("ciclos repetidos restart -> restart disponen cada session anterior y dejan una activa", async () => {
+    const game = new HitAndRunGame({ seed: 12345 });
+    await game.init();
+
+    try {
+      const firstSession = requireSession(game);
+
+      await game.restart();
+      const secondSession = requireSession(game);
+      expect(firstSession.disposed).toBe(true);
+      expect(secondSession).not.toBe(firstSession);
+      expect(secondSession.disposed).toBe(false);
+      expect(game.getWorld().getResource(HIT_RUN_PRESENTATION_SESSION_RESOURCE)).toBe(secondSession);
+
+      await game.restart();
+      const thirdSession = requireSession(game);
+      expect(secondSession.disposed).toBe(true);
+      expect(thirdSession).not.toBe(secondSession);
+      expect(thirdSession.disposed).toBe(false);
+      expect(game.getWorld().getResource(HIT_RUN_PRESENTATION_SESSION_RESOURCE)).toBe(thirdSession);
+    } finally {
+      game.destroy();
+    }
+  });
+
+  test("destroy() dispone la presentationSession activa, la desregistra y es idempotente", async () => {
+    const game = new HitAndRunGame({ seed: 12345 });
+    await game.init();
+
+    const session = requireSession(game);
+
+    game.destroy();
+
+    expect(session.disposed).toBe(true);
+    expect(game.getPresentationSession()).toBeUndefined();
+    expect(game.getWorld().getResource(HIT_RUN_PRESENTATION_SESSION_RESOURCE)).toBeUndefined();
+
+    // Idempotent: a second destroy() neither throws nor resurrects a session.
+    expect(() => game.destroy()).not.toThrow();
+    expect(game.getPresentationSession()).toBeUndefined();
+    expect(session.disposed).toBe(true);
   });
 });

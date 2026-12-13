@@ -482,3 +482,41 @@ Conclusión B.5: verde en todo lo atribuible al paso (dirigidas, caracterizacion
 - [x] B.4 `teardownSimulation`/`onTeardown`/`destroy`/`restart` + migración de subclases; `eventBus.clear()` duplicado eliminado.
 - [x] B.5 dirigidas, pasos 1-2, typecheck core/app, guardrails, `docs:extract` (diff = 2 métodos protected) y `docs:check` verdes; suite completa con flakes ajenos documentados.
 - [x] B.7 reporte sin cambios (kernel, caché de world, `useGame`).
+
+---
+
+## PASO C - Cierre de la tarea BaseGame restart lifecycle (2026-12-13, esta sesión)
+
+Alcance nuevo de este paso: (1) reaplicar el error reporter del `Schedule` al nuevo `World` en `restart()`; (2) idempotencia explícita de `destroy()` con liberación en `finally`; (3) guard de reentrada en `restart()`; (4) propiedad única del audio entre `useGame` y `BaseGame` (`packages/react-native/src/hooks/useGameAudioOwnership.ts`); (5) regresiones de ciclos repetidos, fallos e idempotencia y de subclases. La separación `teardownSimulation()`/`onTeardown()` y sus resultados pertenecen a los pasos anteriores de este log (heredados, no re-ejecutados como "nuevos" salvo las suites dirigidas indicadas abajo).
+
+Nota de entorno: durante la sesión hubo commits externos concurrentes en el mismo árbol (`04b5e2350 fixes`, `9e5e79c21 fix(core): finalize BaseGame disposal...`) que barrieron la implementación y parte de los tests de este paso, y la rama activa pasó a `fix/physics-solve-midpoint` por trabajo paralelo. El cambio preexistente de `src/games/arkanoid/presentation/ArkanoidHud.tsx` no se ha tocado desde esta sesión y no forma parte del diff de trabajo de este paso (figura en commits externos, no en los ficheros modificados por el paso C que quedan en el árbol). No se han hecho operaciones git destructivas sobre ficheros ajenos.
+
+### Comandos ejecutados en este paso (nuevos)
+
+Etiquetas: `[EJECUTADO]` = ejecutado ahora, con resultado. `[LECTURA]` = conclusión por inspección. `[NO VERIFICABLE]` = no comprobable en este entorno.
+
+1. `[EJECUTADO]` `pnpm --filter @tiny-aster/core exec jest --runInBand src/__tests__/BaseGame.RestartTeardown.test.ts` — PASS 14/14 (ciclos init→restart×3→destroy, reporter del Schedule tras 2 restarts, fallo de init, destroy tras fallo, destroy repetido, restart tras destroy, restart concurrente, onTeardown que lanza en destroy y en restart).
+2. `[EJECUTADO]` Prueba de regresión negativa del reporter: retirando temporalmente la línea `setErrorReporter` de `restart()`, el test "new World schedule reports errors with gameId/sessionId context after two restarts" FALLA (0 reportes del Schedule); restaurada la línea, PASS. Evidencia de que el test es una regresión real y no una comprobación vacía.
+3. `[EJECUTADO]` `pnpm exec jest --runInBand packages/react-native/src/hooks/__tests__/useGame.test.ts src/games/asteroids/__tests__/AsteroidsRestartPools.test.ts src/games/hitandrun/__tests__/HitRunRestartTeardown.test.ts` — useGame PASS (suite de propiedad única añadida), Asteroids pools PASS (incl. nuevo test de ciclos+destroy idempotente), HitRun PASS 3/3 tras ajustar un spy imposible (la `presentationSession` está congelada: `dispose` es de solo lectura; se aserta comportamiento observable).
+4. `[EJECUTADO]` `pnpm --filter @tiny-aster/core exec jest --runInBand` sobre `BaseGame.lifecycle`, `BaseGame.characterization`, `BaseGame.PlaySFXRestart`, `BaseGame.RestartTeardown` — PASS 42/42 tests, 4 suites.
+5. `[EJECUTADO]` `pnpm exec jest --runInBand` sobre input/audio/contrato: `UnifiedInputSystem.test`, `WebAudioPlayer.test`, `ExpoAudioPlayer.test`, `AsteroidsGame.contract.test` — PASS 35/35 (aviso "Jest did not exit" preexistente en alguna suite, sin fallos).
+6. `[EJECUTADO]` `pnpm exec jest --runInBand src/games/hitandrun/__tests__/HitAndRun.test.ts packages/core/tests/UnifiedLifecycle.test.ts packages/core/tests/BaseGameHash.test.ts packages/core/src/tests/BaseGameLifecycle.test.ts` — PASS 42/42.
+7. `[EJECUTADO]` `pnpm run typecheck:core` — VERDE. `pnpm --filter @tiny-aster/react-native typecheck` — VERDE. `pnpm run typecheck:app` — VERDE.
+8. `[EJECUTADO]` `pnpm run build:core` — VERDE (ESM/CJS/DTS). `pnpm --filter=@tiny-aster/gameplay-kit build` — VERDE.
+9. `[EJECUTADO]` `pnpm run docs:check` — VERDE (7/7 scripts + consistencia). `[LECTURA]` Sin cambio de firmas públicas en core en este paso (campos nuevos privados; solo comentarios), por lo que `etc/asteroides.api.md` no requiere actualización; las dos líneas `onTeardown`/`teardownSimulation` ya venían del paso anterior.
+10. `[EJECUTADO]` `pnpm run check:agent-guardrails` — FALLA solo en `check:color-literals` por ficheros ajenos a este paso (`src/components/DraftOverlayUI.tsx`, `src/games/tower-defense/presentation/TowerDefenseHud.tsx`, de commits externos concurrentes). Los sub-checks previos (boundaries core/gameplay-kit/network, input contract, gameplayfreeze ownership, ratchet de typecasts, duplicación) pasaron dentro de la misma corrida; `pnpm run story:lint` re-ejecutado aparte — VERDE (0 errores). Ningún fichero de este paso contiene literales de color `[LECTURA: grep = 0 en los 5 ficheros del paso]`. No se ha modificado ningún baseline ni assertion para enmascarar este fallo ajeno.
+11. `[EJECUTADO]` `pnpm run bench:asteroids:smoke` — PASS 6/6.
+
+### No ejecutado / limitaciones
+
+- `[NO VERIFICABLE]` `pnpm run ci` como comando único y `pnpm run test:ci` (suite completa) no se ejecutaron en este paso por la concurrencia en el árbol (rama cambiada a mitad de sesión por trabajo paralelo de física, con `PhysicsSolveSystem.ts` modificado sin commitear): sus componentes sí se ejecutaron por separado (builds de core y gameplay-kit, guardrails con el fallo ajeno de color documentado en el punto 10, docs:check, typecheck:app, bench smoke). Los resultados de la suite completa constan en el PASO B de este mismo log.
+- `[NO VERIFICABLE]` El comportamiento de `useGame` con un renderer React real (mount/unmount) — no hay infra de renderizado de hooks en el repo (`renderHook` no se usa en ningún test `[LECTURA: grep sin resultados]`). La propiedad del audio se prueba en la lógica pura extraída (`useGameAudioOwnership`), no en el hook montado.
+- `[NO VERIFICABLE]` Audio nativo real (Expo/Web) en dispositivo/navegador: los tests usan dobles fieles a los contratos `dispose`→cachés vacías/AppState (ver `INVESTIGACION_BASEGAME.md` §1). La reproducción en navegador/periférico queda fuera de este entorno.
+
+### Limitación registrada para tarea posterior
+
+`eventBus.clear()` en `teardownSimulation()` elimina también los listeners **externos** suscritos al bus del juego durante un restart; solo se re-registran los 3 internos. Consumidores afectados identificados y análisis completo en `INVESTIGACION_BASEGAME.md` §5. Por instrucción expresa **no** se ha cambiado la semántica global del `EventBus` en este paso.
+
+### Criterio de cierre (del encargo)
+
+Demostrado por los tests ejecutados arriba: ciclos `init → restart → restart → restart → destroy` con input y audio operativos tras cada ciclo, limpieza de subclase (pools de Asteroids y presentation session de Hit & Run) exactamente una vez por teardown, sin listeners duplicados (`PlaySFX` exactamente-una-vez tras 3 restarts) y con `destroy()` terminal e idempotente.

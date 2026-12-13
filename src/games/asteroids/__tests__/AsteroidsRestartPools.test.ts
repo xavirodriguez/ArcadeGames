@@ -41,4 +41,44 @@ describe("AsteroidsGame restart() pool teardown (characterization)", () => {
       game.destroy();
     }
   });
+
+  test("ciclos repetidos restart -> restart y destroy() ejecutan clear() exactamente una vez por teardown", async () => {
+    const game = new AsteroidsGame({ headless: true });
+    await game.init();
+
+    try {
+      const bulletPool = requirePool<BulletPool>(game, "BulletPool");
+      const particlePool = requirePool<ParticlePool>(game, "ParticlePool");
+      const asteroidPool = requirePool<AsteroidPool>(game, "AsteroidPool");
+
+      const bulletClear = jest.spyOn(bulletPool, "clear");
+      const particleClear = jest.spyOn(particlePool, "clear");
+      const asteroidClear = jest.spyOn(asteroidPool, "clear");
+
+      await game.restart();
+      await game.restart();
+
+      expect(bulletClear).toHaveBeenCalledTimes(2);
+      expect(particleClear).toHaveBeenCalledTimes(2);
+      expect(asteroidClear).toHaveBeenCalledTimes(2);
+      expect(requirePool(game, "BulletPool")).toBe(bulletPool);
+      expect(requirePool(game, "ParticlePool")).toBe(particlePool);
+      expect(requirePool(game, "AsteroidPool")).toBe(asteroidPool);
+
+      game.destroy();
+
+      expect(bulletClear).toHaveBeenCalledTimes(3);
+      expect(particleClear).toHaveBeenCalledTimes(3);
+      expect(asteroidClear).toHaveBeenCalledTimes(3);
+
+      // destroy() es idempotente: un segundo teardown no limpia de nuevo.
+      game.destroy();
+
+      expect(bulletClear).toHaveBeenCalledTimes(3);
+      expect(particleClear).toHaveBeenCalledTimes(3);
+      expect(asteroidClear).toHaveBeenCalledTimes(3);
+    } finally {
+      game.destroy();
+    }
+  });
 });

@@ -1,5 +1,6 @@
 import { hashAoS } from "@tiny-aster/core";
 import { VerticalShmupGame } from "../VerticalShmupGame";
+import { ShmupBombSystem } from "../systems/ShmupBombSystem";
 import { createEnemy, createEnemyBullet } from "../EntityFactory";
 import type { EnemyBulletPool } from "../EntityPool";
 import { ShmupGrazeSystem } from "../systems/ShmupGrazeSystem";
@@ -28,7 +29,7 @@ describe("Bomb economy helpers (T5)", () => {
   });
 });
 
-describe("Graze bomb rewards (T5)", () => {
+describe("Graze no longer grants bombs (Model B — ST-096A)", () => {
   const games: VerticalShmupGame[] = [];
 
   afterEach(() => {
@@ -57,63 +58,67 @@ describe("Graze bomb rewards (T5)", () => {
     createEnemyBullet(world, playerTransform.x + distance, playerTransform.y, 0, 0, pool);
   }
 
-  function setGraze(game: VerticalShmupGame, grazeCount: number, bombs: number): void {
-    game.world.mutateSingleton("ShmupGameState", (state) => {
-      state.grazeCount = grazeCount;
-      state.bombsRemaining = bombs;
-    });
-  }
-
-  it("awards no bomb at 39 grazes and one at 40", async () => {
+  it("increments grazeCount but does not grant a bomb at 40 grazes", async () => {
     const game = await createGame();
-    setGraze(game, 39, 3);
+    game.world.mutateSingleton("ShmupGameState", (state) => {
+      state.grazeCount = 39;
+      state.bombsRemaining = 3;
+    });
     placeGrazeBullet(game);
     new ShmupGrazeSystem().update(game.world, 1 / 60);
+    game.world.flush();
+    game.world.getEventBus().flushDeferred();
 
-    expect(game.world.getSingleton("ShmupGameState")?.grazeCount).toBe(40);
-    expect(game.world.getSingleton("ShmupGameState")?.bombsRemaining).toBe(4);
+    const after = game.world.getSingleton("ShmupGameState")!;
+    expect(after.grazeCount).toBe(40);
+    // Model B: graze no longer awards bombs.
+    expect(after.bombsRemaining).toBe(3);
   });
 
-  it("awards two bombs by 80 grazes without paying twice", async () => {
+  it("increments grazeCount without paying bombs twice across thresholds", async () => {
     const game = await createGame();
-    setGraze(game, 39, 3);
+    game.world.mutateSingleton("ShmupGameState", (state) => {
+      state.grazeCount = 39;
+      state.bombsRemaining = 4;
+    });
     placeGrazeBullet(game);
     const graze = new ShmupGrazeSystem();
     graze.update(game.world, 1 / 60);
     graze.update(game.world, 1 / 60);
     graze.update(game.world, 1 / 60);
-    expect(game.world.getSingleton("ShmupGameState")?.bombsRemaining).toBe(4);
+    game.world.flush();
+    game.world.getEventBus().flushDeferred();
 
-    setGraze(game, 79, 4);
-    placeGrazeBullet(game);
-    graze.update(game.world, 1 / 60);
-
-    expect(game.world.getSingleton("ShmupGameState")?.grazeCount).toBe(80);
-    expect(game.world.getSingleton("ShmupGameState")?.bombsRemaining).toBe(5);
+    const after = game.world.getSingleton("ShmupGameState")!;
+    expect(after.grazeCount).toBe(40);
+    // Model B: no bomb payout at any graze threshold.
+    expect(after.bombsRemaining).toBe(4);
   });
 
-  it("preserves graze excess and never exceeds the stock cap", async () => {
+  it("never grants bombs from graze, even past the stock cap", async () => {
     const game = await createGame();
-    setGraze(game, 80, 4);
+    game.world.mutateSingleton("ShmupGameState", (state) => {
+      state.grazeCount = 80;
+      state.bombsRemaining = 5;
+    });
     placeGrazeBullet(game);
     new ShmupGrazeSystem().update(game.world, 1 / 60);
+    game.world.flush();
+    game.world.getEventBus().flushDeferred();
 
-    expect(game.world.getSingleton("ShmupGameState")?.grazeCount).toBe(81);
-    expect(game.world.getSingleton("ShmupGameState")?.bombsRemaining).toBe(4);
-
-    setGraze(game, 119, 5);
-    placeGrazeBullet(game);
-    new ShmupGrazeSystem().update(game.world, 1 / 60);
-    expect(game.world.getSingleton("ShmupGameState")?.bombsRemaining).toBe(5);
+    const after = game.world.getSingleton("ShmupGameState")!;
+    expect(after.grazeCount).toBe(81);
+    expect(after.bombsRemaining).toBe(5);
   });
 
-  it("produces the same gameplay hash for normal and resimulated graze rewards", async () => {
-    // Presentation juice/SFX are intentionally suppressed while resimulating,
-    // so the authoritative gameplay singleton is hashed, not the whole world.
+  it("produces the same gameplay hash for normal and resimulated graze (no bomb mutation)", async () => {
     const run = async (resimulating: boolean): Promise<string> => {
       const game = await createGame(0x6ba2);
       game.world.isReSimulating = resimulating;
-      setGraze(game, 39, 3);
+      game.world.mutateSingleton("ShmupGameState", (state) => {
+        state.grazeCount = 39;
+        state.bombsRemaining = 3;
+      });
       placeGrazeBullet(game);
       const graze = new ShmupGrazeSystem();
       graze.update(game.world, 1 / 60);
@@ -182,5 +187,51 @@ describe("Boss kill bomb reward (T5)", () => {
     });
     new ShmupCollisionSystem().update(game.world, 1 / 60);
     expect(game.world.getSingleton("ShmupGameState")?.bombsRemaining).toBe(3);
+  });
+});
+
+describe("Bomb determinism (ST-097A)", () => {
+  const games: VerticalShmupGame[] = [];
+
+  afterEach(() => {
+    for (const game of games.splice(0)) game.destroy();
+  });
+
+  async function createGame(seed: number): Promise<VerticalShmupGame> {
+    const game = new VerticalShmupGame({
+      headless: true,
+      manualLoop: true,
+      gameOptions: { seed }
+    });
+    games.push(game);
+    await game.init();
+    game.update(0);
+    return game;
+  }
+
+  it("same bomb sequence produces identical result across seeds", async () => {
+    const run = async (seed: number): Promise<number> => {
+      const game = await createGame(seed);
+      const world = game.world;
+      const player = world.query("ShmupPlayer", "Health", "Input", "Transform")[0];
+      expect(player).toBeDefined();
+
+      // Detonate a bomb (stock > 0).
+      world.mutateComponent(player, "Input", (i) => {
+        i.actions = ["bomb"];
+      });
+      new ShmupBombSystem().update(world, 1 / 60);
+      world.flush();
+
+      // A second held tick must not detonate again (edge trigger).
+      new ShmupBombSystem().update(world, 1 / 60);
+
+      return world.getSingleton("ShmupGameState")!.bombsRemaining ?? -1;
+    };
+
+    // Same seed → identical result.
+    expect(await run(0x6ba2)).toBe(await run(0x6ba2));
+    // Different seeds → same bomb consumption (deterministic, seed-independent).
+    expect(await run(0x6ba2)).toBe(await run(0xdead));
   });
 });

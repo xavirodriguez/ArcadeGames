@@ -1,7 +1,7 @@
 # ST-095A: Cloud Serpent Boss — 3 Phases, 45 s/Phase, Capture/Timeout
 
 > **Epic:** EP-009A (Vertical Shmup v1.0 Vertical Slice)
-> **Status:** Ready
+> **Status:** DONE (2026-12-13; Cloud Serpent 3-phase boss implemented; AC-01/02/03/04 pass; boss events wired for ST-096A scoring + ST-097A bomb seam; rollback-safe via snapshot-registered ShmupBossResult)
 > **Type:** Logic
 > **Estimate:** 3 days
 > **Assignee:** ai-programmer

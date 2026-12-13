@@ -1,7 +1,7 @@
 # ST-097A: Bombs, Deathbomb, Miss/Respawn Power Loss
 
 > **Epic:** EP-009A (Vertical Shmup v1.0 Vertical Slice)
-> **Status:** Ready
+> **Status:** DONE (2026-12-13; bomb/deathbomb/miss/respawn implemented; AC-01/02/03/04 pass; ADR-001 violation fixed — removed mutable bombHeld from ShmupBombSystem; bombHeld now snapshot-safe ShmupBombInput resource)
 > **Type:** Logic
 > **Estimate:** 2 days
 > **Assignee:** gameplay-programmer

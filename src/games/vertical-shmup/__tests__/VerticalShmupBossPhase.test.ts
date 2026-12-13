@@ -2,9 +2,13 @@ import { hashSoA, SoAWorldSnapshot, World } from "@tiny-aster/core";
 import { VerticalShmupGame } from "../VerticalShmupGame";
 import { createEnemy } from "../EntityFactory";
 import { ShmupBossPhaseSystem } from "../systems/ShmupBossPhaseSystem";
+import { ShmupBossSystem } from "../systems/ShmupBossSystem";
+import { StageRuntimeSystem } from "../systems/StageRuntimeSystem";
 import { resolveBossPhase, nextBossPhase } from "../boss/bossPhase";
 import type { BulletPatternConfig } from "../../shared/BulletPatternSystem";
 import type { ShmupComponentRegistry } from "../types/ShmupTypes";
+import type { ShmupStageResult } from "../types/ShmupTypes";
+import { SHMUP_BOSS_RESULT_RESOURCE } from "../types/ShmupStageSchema";
 
 const SEED = 0x5eed1234;
 
@@ -195,5 +199,175 @@ describe("Boss attack phases in simulation (T3)", () => {
     const second = await run();
     expect(first).toBe(second);
     expect(first.length).toBe(8);
+  });
+});
+
+function phaseTickOf(
+  world: World<ShmupComponentRegistry>,
+  boss: number
+): number {
+  const phase = world.getComponent(boss, "BossPhase");
+  if (!phase) throw new Error("Expected boss phase component");
+  return phase.phaseTick;
+}
+
+function bossResultOf(
+  world: World<ShmupComponentRegistry>
+): ShmupStageResult | undefined {
+  return world.getResource<ShmupStageResult>(SHMUP_BOSS_RESULT_RESOURCE);
+}
+
+describe("ST-095A: Cloud Serpent boss phase machine", () => {
+  const games: VerticalShmupGame[] = [];
+
+  afterEach(() => {
+    for (const game of games.splice(0)) game.destroy();
+  });
+
+  async function createBossInSection(seed: number = SEED): Promise<{
+    game: VerticalShmupGame;
+    boss: number;
+    system: ShmupBossSystem;
+  }> {
+    const game = new VerticalShmupGame({
+      headless: true,
+      manualLoop: true,
+      gameOptions: { seed, sliceMode: true },
+    });
+    games.push(game);
+    await game.init();
+    game.update(0);
+    for (const enemy of game.world.query("ShmupEnemy")) {
+      game.world.reclaimEntity(enemy);
+    }
+    game.world.flush();
+    game.world.mutateSingleton("ShmupGameState", (state) => {
+      state.stageSection = "BOSS";
+      state.stageTick = 0;
+      state.sectionTick = 0;
+    });
+    const boss = createEnemy(game.world, 360, 0, "boss", 5);
+    game.world.flush();
+    return { game, boss, system: new ShmupBossSystem() };
+  }
+
+  function tick(system: ShmupBossSystem, world: World<ShmupComponentRegistry>, times: number): void {
+    for (let i = 0; i < times; i += 1) {
+      system.update(world, 0);
+      world.getEventBus()?.flushDeferred();
+    }
+  }
+
+  it("advances phase at exact ticks (2700 / 5400), identical across seeds 1-10", async () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const { game, boss, system } = await createBossInSection(seed);
+
+      expect(currentPhase(game.world, boss)).toBe(1);
+      expect(phaseTickOf(game.world, boss)).toBe(0);
+
+      // 2699 more ticks: still phase 1
+      tick(system, game.world, 2699);
+      expect(currentPhase(game.world, boss)).toBe(1);
+
+      // Tick 2700: phase 1 -> 2 (timeout, phase timer resets)
+      tick(system, game.world, 1);
+      expect(currentPhase(game.world, boss)).toBe(2);
+      expect(phaseTickOf(game.world, boss)).toBe(0);
+
+      // 2699 more ticks: still phase 2
+      tick(system, game.world, 2699);
+      expect(currentPhase(game.world, boss)).toBe(2);
+
+      // Tick 5400: phase 2 -> 3 (timeout)
+      tick(system, game.world, 1);
+      expect(currentPhase(game.world, boss)).toBe(3);
+      expect(phaseTickOf(game.world, boss)).toBe(0);
+
+      // 2699 more ticks: still phase 3 (phase 3 has no timeout transition out)
+      tick(system, game.world, 2699);
+      expect(currentPhase(game.world, boss)).toBe(3);
+
+      // Tick 8100 global cap would trigger TIMEOUT, but boss stays phase 3 until death
+      tick(system, game.world, 1);
+      expect(currentPhase(game.world, boss)).toBe(3);
+
+      game.destroy();
+    }
+  });
+
+  it("phase timeout at 2700 / 5400 advances without bonus", async () => {
+    const { game, boss, system } = await createBossInSection();
+    const bus = game.world.getEventBus();
+    const phaseClears: Array<{ phase: number }> = [];
+    bus?.on("shmup:boss_phase_clear", (event) => phaseClears.push(event));
+
+    tick(system, game.world, 2700);
+    expect(currentPhase(game.world, boss)).toBe(2);
+    expect(phaseClears).toEqual([]);
+
+    tick(system, game.world, 2700);
+    expect(currentPhase(game.world, boss)).toBe(3);
+    expect(phaseClears).toHaveLength(0);
+  });
+
+  it("global timeout at 8100 -> TIMEOUT", async () => {
+    const { game, boss, system } = await createBossInSection();
+
+    tick(system, game.world, 8100);
+    expect(bossResultOf(game.world)).toBe("TIMEOUT");
+    expect(currentPhase(game.world, boss)).toBe(3);
+  });
+
+  it("global timeout triggers stage CLEAR via StageRuntimeSystem", async () => {
+    const { game, boss, system } = await createBossInSection();
+    const stageSys = new StageRuntimeSystem();
+
+    tick(system, game.world, 8100);
+    expect(bossResultOf(game.world)).toBe("TIMEOUT");
+
+    stageSys.update(game.world, 0);
+    const state = game.world.getSingleton("ShmupGameState");
+    expect(state?.stageSection).toBe("CLEAR");
+    expect(state?.stageResult).toBe("TIMEOUT");
+  });
+
+  it("kill before cap -> CAPTURED once", async () => {
+    const { game, boss, system } = await createBossInSection();
+    const bus = game.world.getEventBus();
+    const captured: Array<{ hp: number; phase: number }> = [];
+    bus?.on("shmup:boss_captured", (event) => captured.push(event));
+
+    setHealth(game.world, boss, 0);
+
+    tick(system, game.world, 1);
+    expect(bossResultOf(game.world)).toBe("CAPTURED");
+    expect(captured).toHaveLength(1);
+    expect(captured[0]).toEqual({ hp: 0, phase: 1 });
+
+    // Further ticks: still CAPTURED, no duplicate capture events
+    tick(system, game.world, 100);
+    expect(bossResultOf(game.world)).toBe("CAPTURED");
+    expect(captured).toHaveLength(1);
+  });
+
+  it("rollback: snapshot BOSS pending -> CAPTURED -> restore -> still BOSS pending", async () => {
+    const { game, boss, system } = await createBossInSection();
+
+    const snapshot = game.snapshot();
+    const hashAtSnapshot = game.hash();
+
+    setHealth(game.world, boss, 0);
+    tick(system, game.world, 1);
+    expect(bossResultOf(game.world)).toBe("CAPTURED");
+
+    game.restore(snapshot);
+    expect(bossResultOf(game.world)).toBeUndefined();
+    expect(game.hash()).toBe(hashAtSnapshot);
+    expect(currentPhase(game.world, boss)).toBe(1);
+    expect(phaseTickOf(game.world, boss)).toBe(0);
+
+    const state = game.world.getSingleton("ShmupGameState");
+    expect(state?.stageSection).toBe("BOSS");
+    expect(state?.stageResult).toBeNull();
   });
 });

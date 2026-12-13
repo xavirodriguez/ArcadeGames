@@ -86,7 +86,7 @@ describe("ShmupGrazeSystem integration", () => {
     }
   });
 
-  it("awards score and grazeCount once when enemy bullet is in the annulus", async () => {
+  it("increments grazeCount once and emits shmup:graze; score is owned by ScoringSystem", async () => {
     const game = new VerticalShmupGame({ headless: true, manualLoop: true });
     games.push(game);
     await game.init();
@@ -99,6 +99,11 @@ describe("ShmupGrazeSystem integration", () => {
     const config = world.getResource<{ PLAYER_COLLIDER_RADIUS: number; GRAZE_MARGIN: number; GRAZE_SCORE: number }>("GameConfig")!;
     const r = config.PLAYER_COLLIDER_RADIUS;
     const margin = config.GRAZE_MARGIN ?? DEFAULT_GRAZE_MARGIN;
+
+    const emitted: Array<{ event: string; payload: unknown }> = [];
+    const unsub = world.getEventBus().on("shmup:graze", (payload) => {
+      emitted.push({ event: "shmup:graze", payload });
+    });
 
     const bullet = world.createEntity();
     world.addComponent(bullet, {
@@ -117,13 +122,24 @@ describe("ShmupGrazeSystem integration", () => {
     });
     world.addComponent(bullet, { type: "ShmupEnemyBullet" });
 
-    const scoreBefore = world.getSingleton("ShmupGameState")!.score;
+    const stateBefore = world.getSingleton("ShmupGameState")!;
+    const scoreBefore = stateBefore.score;
+    const grazeCountBefore = stateBefore.grazeCount ?? 0;
+
     const graze = new ShmupGrazeSystem();
     graze.update(world, 1 / 60);
     graze.update(world, 1 / 60);
+    world.getEventBus().flushDeferred();
+
+    unsub();
 
     const state = world.getSingleton("ShmupGameState")!;
-    expect(state.score).toBe(scoreBefore + (config.GRAZE_SCORE ?? DEFAULT_GRAZE_SCORE));
-    expect(state.grazeCount).toBe(1);
+    // Model B contract: graze system no longer mutates score.
+    expect(state.score).toBe(scoreBefore);
+    // grazeCount increments exactly once per bullet (per-bullet once-only).
+    expect(state.grazeCount).toBe(grazeCountBefore + 1);
+    // shmup:graze event emitted with the bullet and base score.
+    expect(emitted.length).toBe(1);
+    expect(emitted[0].payload).toMatchObject({ bullet });
   });
 });

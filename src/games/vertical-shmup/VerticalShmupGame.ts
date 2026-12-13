@@ -8,6 +8,7 @@ import { ShmupComponentRegistry, ShmupEventRegistry, ShmupInputState, ShmupInput
 import { PlayerBulletPool, EnemyBulletPool } from "./EntityPool";
 import { grantPlayerPower as grantPowerToPlayer, applyPlayerPowerLoss as applyPowerLossToPlayer } from "./EntityFactory";
 import type { PowerLossResult, PowerPickupResult } from "./player/powerMath";
+import { ScoringSystem } from "./systems/ScoringSystem";
 import { initializeShmupRenderer } from "./rendering/ShmupRenderer";
 import { registerSharedVFX } from "../shared/rendering/SharedVFX";
 import { Renderer, RenderContext } from "@tiny-aster/core";
@@ -123,6 +124,52 @@ export class VerticalShmupGame extends BaseGame<ShmupGameStateComponent, ShmupIn
     const player = this.world.query("ShmupPlayer", "ShmupPower")[0];
     if (player === undefined) return undefined;
     return applyPowerLossToPlayer(this.world, player);
+  }
+
+  /**
+   * ST-097A continue seam: resets score (via ScoringSystem.useContinue), sets
+   * lives 3, bombs 3, power L2, marks the run as CONTINUE, and restores the
+   * player to life. Emits shmup:continue_used for ST-102A/ST-103A. Full
+   * continue UI is ST-102A.
+   */
+  public useContinue(): void {
+    const scoringSystem = this.world.schedule
+      .getSystems()
+      .find((s) => s instanceof ScoringSystem) as ScoringSystem | undefined;
+    if (scoringSystem) {
+      scoringSystem.useContinue(this.world);
+    }
+
+    const state = this.world.getSingleton("ShmupGameState");
+    const config = this.world.getResource<ShmupConfig>("GameConfig");
+    if (!state) return;
+
+    const startLives = config?.PLAYER_START_LIVES ?? 3;
+    const startBombs = config?.BOMB_STOCK_INITIAL ?? 3;
+    const powerL2 = config?.POWER_THRESHOLD_L2 ?? 8;
+
+    this.world.mutateSingleton("ShmupGameState", (s) => {
+      s.lives = startLives;
+      s.bombsRemaining = startBombs;
+      s.deathbombPending = false;
+      s.deathbombPendingTick = 0;
+    });
+
+    const player = this.world.query("ShmupPlayer", "ShmupPower", "Health")[0];
+    if (player) {
+      this.world.mutateComponent(player, "ShmupPower", (p) => {
+        p.powerCount = powerL2;
+        p.level = 2 as const;
+      });
+      this.world.mutateComponent(player, "Health", (h) => {
+        h.current = startLives;
+        h.invulnerableRemaining = config?.RESPAWN_IFRAME_SECONDS ?? 2;
+      });
+      this.world.mutateComponent(player, "ShmupPlayer", (p) => {
+        p.deathPending = false;
+      });
+      this.world.removeComponent(player, "Dead");
+    }
   }
 
   public getGameState(): ShmupGameStateComponent {

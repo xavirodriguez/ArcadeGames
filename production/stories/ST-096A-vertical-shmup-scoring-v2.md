@@ -1,7 +1,7 @@
 # ST-096A: Scoring v2 — Graze, Kills, Extends, Bonuses (Model B)
 
 > **Epic:** EP-009A (Vertical Shmup v1.0 Vertical Slice)
-> **Status:** Ready
+> **Status:** DONE (2026-12-13; ScoringSystem v2 Model B implemented; AC-01/02/03 done, AC-04 partial by design — scripted 600-tick bot is roadmap M2-12; seams exposed for ST-097A/ST-103A)
 > **Type:** Logic
 > **Estimate:** 2 days
 > **Assignee:** gameplay-programmer

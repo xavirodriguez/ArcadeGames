@@ -286,8 +286,25 @@ export function createEnemy(world: World<ShmupComponentRegistry>, x: number, y: 
   add({ type: "Health", current: maxHp, max: maxHp });
   if (isBoss) {
     add(options?.bossMaxPhase !== undefined
-      ? { type: "BossPhase", phase: 1, maxPhase: options.bossMaxPhase }
-      : { type: "BossPhase", phase: 1 });
+      ? {
+          type: "BossPhase",
+          phase: 1,
+          maxPhase: options.bossMaxPhase,
+          phaseTick: 0,
+          bossTick: 0,
+          phaseMissed: false,
+          phaseBombed: false,
+          trackedPhase: 1
+        }
+      : {
+          type: "BossPhase",
+          phase: 1,
+          phaseTick: 0,
+          bossTick: 0,
+          phaseMissed: false,
+          phaseBombed: false,
+          trackedPhase: 1
+        });
   }
   add({ type: "Faction", faction: "enemy", value: "enemy" });
   add({

@@ -38,8 +38,11 @@ export const ShmupConfigSchema = z.object({
   BOSS_KILL_BOMB_REWARD: z.number().int().nonnegative().default(1),
   /** Accumulated grazes required to earn one extra bomb. */
   GRAZE_BOMB_THRESHOLD: z.number().int().positive().default(40),
-  /** Player invulnerability seconds after detonating a bomb. */
-  BOMB_INVULN_DURATION: z.number().nonnegative().default(1.5),
+  /** Player invulnerability seconds after detonating a bomb (slice spec §3: 3 s). */
+  BOMB_INVULN_DURATION: z.number().nonnegative().default(3),
+  /** Deathbomb window in fixed ticks: bomb input within this many ticks after a
+   *  lethal hit cancels the death (slice spec §3: 12 ticks). */
+  DEATHBOMB_WINDOW_TICKS: z.number().int().positive().default(12),
   /** Damage applied to non-boss enemies on bomb. */
   BOMB_ENEMY_DAMAGE: z.number().nonnegative().default(2),
   /** Damage applied to boss on bomb (usually lower). */
@@ -82,6 +85,27 @@ export const ShmupConfigSchema = z.object({
   POWER_THRESHOLD_L4: z.number().int().positive().default(38),
   /** Score per excess power point beyond the L4 cap (overflow seam for ST-096A). */
   POWER_OVERFLOW_SCORE: z.number().int().nonnegative().default(1000),
+  /** Base points per graze (Model B). ScoringSystem applies the graze multiplier on top. */
+  GRAZE_BASE: z.number().int().nonnegative().default(100),
+  /** Boss phase clear bonus: 25000 × phase. */
+  PHASE_BONUS: z.number().int().nonnegative().default(25000),
+  /** No-miss bonus per completed phase: 50000 × phase. */
+  NO_MISS_BONUS_PER_PHASE: z.number().int().nonnegative().default(50000),
+  /** No-bomb bonus per completed phase: 25000 × phase. */
+  NO_BOMB_BONUS_PER_PHASE: z.number().int().nonnegative().default(25000),
+  /** Time bonus per remaining second: 250 × seconds. */
+  TIME_BONUS_PER_SECOND: z.number().int().nonnegative().default(250),
+  /** Stage clear bonus, paid only when the stage ends CAPTURED. */
+  STAGE_CLEAR_CAPTURED: z.number().int().nonnegative().default(250000),
+  /** Mid-boss kill value (no graze multiplier). */
+  MID_BOSS_SCORE: z.number().int().nonnegative().default(10000),
+  /** Extend thresholds: 500k / 1.2M / 2.5M, then every STEP. */
+  EXTEND_THRESHOLD_1: z.number().int().positive().default(500000),
+  EXTEND_THRESHOLD_2: z.number().int().positive().default(1200000),
+  EXTEND_THRESHOLD_3: z.number().int().positive().default(2500000),
+  EXTEND_THRESHOLD_STEP: z.number().int().positive().default(3000000),
+  /** Score awarded when an extend is granted at max lives (no life to give). */
+  EXTEND_AT_MAX_BONUS: z.number().int().nonnegative().default(100000),
   /** Option orbit radius in world units around the player. */
   OPTION_ORBIT_RADIUS: z.number().positive().default(44),
   /** Option orbit angle advance per fixed tick (radians; one revolution per 120 ticks by default). */

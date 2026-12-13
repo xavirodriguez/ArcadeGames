@@ -246,8 +246,8 @@ describe("ST-099A — AC-03 coexistence merge helpers (ADR-010 last-write-wins)"
   it("touch wins the move field while active; keyboard/gamepad fallback otherwise; buttons merge per field", () => {
     const touch = { moveX: 0.8, moveY: 0, active: true };
     const kb = { moveX: -0.5, moveY: 0, active: true };
-    expect(mergeAxes(touch, kb)).toEqual(quantizeAxes(0.8, 0));
-    expect(mergeAxes({ ...touch, active: false }, kb)).toEqual(quantizeAxes(-0.5, 0));
+    expect(mergeAxes(touch, kb)).toEqual({ moveX: 0.8, moveY: 0 });
+    expect(mergeAxes({ ...touch, active: false }, kb)).toEqual({ moveX: -0.5, moveY: 0 });
     expect(mergeButton(true, false)).toBe(true);
     expect(mergeButton(false, true)).toBe(false);
     expect(mergeButton(undefined, true)).toBe(true);
@@ -329,14 +329,14 @@ describe("ST-099A — integration with headless VerticalShmupGame", () => {
     // exactly one detonation despite the button being held for 10 ticks
     expect(world.getSingleton("ShmupGameState")?.bombsRemaining).toBe(stockBefore - 1);
     // bomb action present while pressed (ShmupBombSystem reads it via hasInputAction)
-    expect(hasInputAction(world.getComponent(player, "Input")?.actions as never, "bomb" as never)).toBe(true);
+    expect(hasInputAction(world.getComponent(player, "Input")?.actions, "bomb")).toBe(true);
     // movement locked to the drag anchor while the bomb is held
     expect(world.getComponent(player, "Input")?.axes.moveX).toBe(0);
 
     touch.setButton("bomb", false);
     for (let t = 0; t < 10; t += 1) game.update(1 / 60);
 
-    expect(hasInputAction(world.getComponent(player, "Input")?.actions as never, "bomb" as never)).toBe(false);
+    expect(hasInputAction(world.getComponent(player, "Input")?.actions, "bomb")).toBe(false);
     // movement resumes from the drag anchor after release
     expect(world.getComponent(player, "Input")?.axes.moveX).toBeCloseTo(quantizeAxis(0.5), 6);
     // still exactly one detonation overall
@@ -402,31 +402,35 @@ describe("ST-099A — integration with headless VerticalShmupGame", () => {
 
     touch.setButton("pause", true);
     game.update(1 / 60);
-    expect(hasInputAction(world.getComponent(player, "Input")?.actions as never, "pause" as never)).toBe(true);
+    expect(hasInputAction(world.getComponent(player, "Input")?.actions, "pause")).toBe(true);
 
     touch.setButton("pause", false);
     game.update(1 / 60);
-    expect(hasInputAction(world.getComponent(player, "Input")?.actions as never, "pause" as never)).toBe(false);
+    expect(hasInputAction(world.getComponent(player, "Input")?.actions, "pause")).toBe(false);
 
-    game.setInputState({ pause: true } as never);
-    expect(hasInputAction(world.getComponent(player, "Input")?.actions as never, "pause" as never)).toBe(true);
-    game.setInputState({ pause: false } as never);
-    expect(hasInputAction(world.getComponent(player, "Input")?.actions as never, "pause" as never)).toBe(false);
+    type PauseUpdate = Parameters<VerticalShmupGame["setInputState"]>[0] & { pause?: boolean };
+    game.setInputState({ pause: true } as PauseUpdate);
+    expect(hasInputAction(world.getComponent(player, "Input")?.actions, "pause")).toBe(true);
+    game.setInputState({ pause: false } as PauseUpdate);
+    expect(hasInputAction(world.getComponent(player, "Input")?.actions, "pause")).toBe(false);
   });
 
-  it("auto-fire is on by default via the ShmupAutoFire resource (slice §6) and can be disabled", async () => {
+  it("auto-fire is on by default while touch is active (slice §6 'Disparar: Auto'); ShmupAutoFire resource can disable it", async () => {
     const game = await createGame();
     const world = game.world;
     const player = requirePlayer(game);
     const pool = world.getResource<PlayerBulletPool>("PlayerBulletPool");
     if (!pool) throw new Error("Expected PlayerBulletPool");
+    const touch = new TouchInputState();
+    world.setResource("TouchInputState", touch);
+    touch.setPointer(DRAG_SPOT.x, DRAG_SPOT.y, true); // touch source active (mobile play)
 
     world.mutateComponent(player, "Input", (i) => {
       i.shootCooldownRemaining = 0;
     });
     const spyOn = jest.spyOn(pool, "acquireBullet");
     game.update(1 / 60);
-    expect(spyOn).toHaveBeenCalled(); // auto-fire default true
+    expect(spyOn).toHaveBeenCalled(); // auto-fire default true while touch active
     spyOn.mockRestore();
 
     world.setResource(SHMUP_AUTO_FIRE_RESOURCE, false);
@@ -435,8 +439,20 @@ describe("ST-099A — integration with headless VerticalShmupGame", () => {
     });
     const spyOff = jest.spyOn(pool, "acquireBullet");
     game.update(1 / 60);
-    expect(spyOff).not.toHaveBeenCalled(); // no input sources → no shots when disabled
+    expect(spyOff).not.toHaveBeenCalled(); // no explicit shoot input → no shots when disabled
     spyOff.mockRestore();
+
+    // without an active touch source and no explicit input, no shots fire
+    // (headless cadence/budget contracts stay unchanged)
+    world.deleteResource(SHMUP_AUTO_FIRE_RESOURCE);
+    touch.setPointer(0, 0, false);
+    world.mutateComponent(player, "Input", (i) => {
+      i.shootCooldownRemaining = 0;
+    });
+    const spyIdle = jest.spyOn(pool, "acquireBullet");
+    game.update(1 / 60);
+    expect(spyIdle).not.toHaveBeenCalled();
+    spyIdle.mockRestore();
   });
 
   it("haptics wiring: graze→light, hit→medium, bomb→heavy, extend→success behind ShmupHapticsEnabled (default true)", async () => {
@@ -455,6 +471,10 @@ describe("ST-099A — integration with headless VerticalShmupGame", () => {
     bus.emit("combat:hit", { targetEntity: player, amount: 1, remainingHealth: 2 });
     world.flush();
     expect(pattern()).toBe("medium");
+    // combat:hit requests a Juice hit-stop that suspends the Input phase for
+    // the next tick (see VerticalShmupGameplay.test.ts); clear it so the
+    // extend-edge tick below actually runs ShmupInputSystem.
+    world.deleteResource("GameplayFreeze");
 
     bus.emit("shmup:bomb", { bulletsCleared: 0, enemiesHit: 0, bombsRemaining: 2 });
     world.flush();

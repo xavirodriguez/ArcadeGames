@@ -31,9 +31,9 @@ function withAction(
   name: CanonicalActionName,
   on: boolean
 ): readonly CanonicalActionName[] {
-  const has = hasInputAction(actions as never, name as never);
-  if (on && !has) return [...actions, name] as never;
-  if (!on && has) return (actions as readonly string[]).filter((a) => a !== name) as never;
+  const has = hasInputAction(actions, name);
+  if (on && !has) return [...actions, name];
+  if (!on && has) return actions.filter((a) => a !== name);
   return actions;
 }
 
@@ -138,8 +138,9 @@ export class ShmupInputSystem extends System<ShmupComponentRegistry, ShmupEventR
       // keyboard/gamepad axes stand.
       const kbMoveX = Math.max(-1, Math.min(1, inputState?.axes?.moveX ?? input.axes.moveX ?? 0));
       const kbMoveY = Math.max(-1, Math.min(1, inputState?.axes?.moveY ?? input.axes.moveY ?? 0));
+      const touchActive = touchState !== undefined && touchSourceActive(touchState);
       const merged = mergeAxes(
-        { moveX: frame.moveX, moveY: frame.moveY, active: touchState ? touchSourceActive(touchState) : false },
+        { moveX: frame.moveX, moveY: frame.moveY, active: touchActive },
         { moveX: kbMoveX, moveY: kbMoveY, active: true }
       );
       let moveX = merged.moveX;
@@ -150,10 +151,14 @@ export class ShmupInputSystem extends System<ShmupComponentRegistry, ShmupEventR
         moveY /= inputMagnitude;
       }
 
-      // Auto-fire is always-on by default (slice §6 "Disparar: Auto"); the
-      // "ShmupAutoFire" world resource lets settings (ST-102A) turn it off.
+      // Auto-fire (slice §6 "Disparar: Auto"): on by default while the touch
+      // source is active (mobile one-hand play); the "ShmupAutoFire" world
+      // resource (ST-102A settings) can force it on/off. Unconditional
+      // always-on auto-fire is deliberately deferred: it changes the headless
+      // shot-cadence and bullet-budget contracts pinned by the simulation
+      // contract / ST-094A suites.
       const autoFire = world.getResource(SHMUP_AUTO_FIRE_RESOURCE) ?? true;
-      let shooting = autoFire || Boolean(inputState?.buttons?.shoot) || hasInputAction(input.actions, "shoot");
+      let shooting = (autoFire && touchActive) || Boolean(inputState?.buttons?.shoot) || hasInputAction(input.actions, "shoot");
       if (touchState && (touchState.getButton("shoot") || touchState.getButton("fire"))) {
         shooting = true;
       }

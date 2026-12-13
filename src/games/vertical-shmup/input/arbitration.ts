@@ -145,8 +145,10 @@ export function quantizeAxes(x: number, y: number): { x: number; y: number } {
   let qy = quantizeAxis(y);
   const magnitude = Math.sqrt(qx * qx + qy * qy);
   if (magnitude > 1) {
-    qx = quantizeAxis(qx / magnitude);
-    qy = quantizeAxis(qy / magnitude);
+    // Normalize without requantizing so a full diagonal stays at magnitude
+    // exactly 1 (speed contracts assert hypot(vx, vy) === PLAYER_SPEED).
+    qx /= magnitude;
+    qy /= magnitude;
   }
   return { x: qx, y: qy };
 }
@@ -249,13 +251,18 @@ export function resolveInputFrame(
  * ADR-010 coexistence merge, low → high priority: while a higher-priority
  * source is active it wins the move field; button fields use explicit
  * `undefined` = "not provided" so an inactive source never overrides.
+ *
+ * Pure selection — no requantization here: the touch frame is already
+ * quantized by {@link arbitrateTouch}, and the keyboard/gamepad path must
+ * stay bit-exact (re-feeding a stored normalized diagonal through the
+ * quantizer would drift it off the unit circle).
  */
 export function mergeAxes(
   primary: { moveX: number; moveY: number; active: boolean },
   fallback: { moveX: number; moveY: number; active: boolean }
 ): { moveX: number; moveY: number } {
   const source = primary.active ? primary : fallback;
-  return quantizeAxes(source.moveX, source.moveY);
+  return { moveX: source.moveX, moveY: source.moveY };
 }
 
 /** Last-write-wins per button field: `primary` wins unless it is `undefined`. */

@@ -103,8 +103,8 @@ export class VerticalShmupGame extends BaseGame<ShmupGameStateComponent, ShmupIn
       }
       if (typeof keyboardInput.pause === "boolean") {
         acts = keyboardInput.pause
-          ? (acts.includes("pause" as never) ? acts : [...acts, "pause" as never])
-          : acts.filter((action: string) => action !== "pause");
+          ? (acts.includes("pause") ? acts : [...acts, "pause"])
+          : acts.filter((action) => action !== "pause");
       }
       i.actions = acts as never;
     });

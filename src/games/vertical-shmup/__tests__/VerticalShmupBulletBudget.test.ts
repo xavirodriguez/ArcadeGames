@@ -85,19 +85,29 @@ describe("Vertical Shmup bullet budget (ST-094A / ADR-011)", () => {
   }
 
   /**
-   * Isolates the bullet field: no endless spawns and no pattern volleys from the
-   * pre-spawned squad, so bullet counts are driven exclusively by the test script.
+   * Isolates the bullet field: no endless spawns, no pattern volleys from the
+   * pre-spawned squad, auto-fire off (ST-099A default is always-on), and any
+   * bullets already spawned during init are reclaimed, so bullet counts are
+   * driven exclusively by the test script.
    */
   function isolateBulletField(world: ShmupWorld): void {
     const config = world.getResource<ShmupConfig>("GameConfig");
     if (config) {
       world.setResource("GameConfig", { ...config, SPAWN_INTERVAL: 1e9 });
     }
+    world.setResource("ShmupAutoFire", false);
     for (const enemy of world.query("ShmupEnemy", "BulletPattern")) {
       world.mutateComponent(enemy, "BulletPattern", (pattern) => {
         pattern.cooldownRemaining = 1e9;
       });
     }
+    for (const bullet of world.query("ShmupEnemyBullet")) {
+      WorldUtils.removeOrReclaim(world, bullet);
+    }
+    for (const bullet of world.query("ShmupPlayerBullet")) {
+      WorldUtils.removeOrReclaim(world, bullet);
+    }
+    world.flush();
   }
 
   function fillEnemyPool(world: ShmupWorld, pool: EnemyBulletPool, count: number): number {
@@ -111,6 +121,8 @@ describe("Vertical Shmup bullet budget (ST-094A / ADR-011)", () => {
   it("installs the ShmupBulletBudget resource with config caps and registers the reconcile system (Input phase, before spawns)", async () => {
     const game = await createGame();
     const world = game.world;
+    isolateBulletField(world);
+    game.update(1 / 60); // reconcile derived counters after isolation
     const budget = requireBudget(world);
     expect(budget.enemyCap).toBe(ENEMY_BULLET_CAP);
     expect(budget.playerCap).toBe(PLAYER_BULLET_CAP);
@@ -145,6 +157,7 @@ describe("Vertical Shmup bullet budget (ST-094A / ADR-011)", () => {
     const game = await createGame();
     const world = game.world;
     isolateBulletField(world);
+    game.update(1 / 60); // reconcile derived counters after isolation
     const enemyPool = requireEnemyPool(world);
     const playerPool = requirePlayerPool(world);
     const budget = requireBudget(world);
@@ -172,6 +185,7 @@ describe("Vertical Shmup bullet budget (ST-094A / ADR-011)", () => {
     const script = (game: VerticalShmupGame): void => {
       const world = game.world;
       isolateBulletField(world);
+      game.update(1 / 60); // reconcile derived counters after isolation
       const pool = requireEnemyPool(world);
       for (let i = 0; i < ENEMY_BULLET_CAP + 5; i += 1) {
         pool.tryAcquireBullet(world, enemyBulletParams(i), 7);
@@ -192,6 +206,7 @@ describe("Vertical Shmup bullet budget (ST-094A / ADR-011)", () => {
     const game = await createGame();
     const world = game.world;
     isolateBulletField(world);
+    game.update(1 / 60);
     const pool = requireEnemyPool(world);
     fillEnemyPool(world, pool, ENEMY_BULLET_CAP);
     expect(() => pool.acquireBullet(world, enemyBulletParams(950))).toThrow(/active cap/);
@@ -201,6 +216,7 @@ describe("Vertical Shmup bullet budget (ST-094A / ADR-011)", () => {
     const game = await createGame();
     const world = game.world;
     isolateBulletField(world);
+    game.update(1 / 60); // reconcile derived counters after isolation
     const pool = requireEnemyPool(world);
     const budget = requireBudget(world);
 
@@ -232,6 +248,7 @@ describe("Vertical Shmup bullet budget (ST-094A / ADR-011)", () => {
     const game = await createGame();
     const world = game.world;
     isolateBulletField(world);
+    game.update(1 / 60);
     const pool = requireEnemyPool(world);
 
     const first = pool.tryAcquireBullet(world, enemyBulletParams(0));
@@ -275,6 +292,7 @@ describe("Vertical Shmup bullet budget (ST-094A / ADR-011)", () => {
       const game = await createSeededGame(seed);
       const world = game.world;
       isolateBulletField(world);
+      game.update(1 / 60); // reconcile derived counters after isolation
       const pool = requireEnemyPool(world);
       const hashes: string[] = [];
       let rejections = 0;
@@ -307,6 +325,7 @@ describe("Vertical Shmup bullet budget (ST-094A / ADR-011)", () => {
       const game = await createSeededGame(99);
       const world = game.world;
       isolateBulletField(world);
+      game.update(1 / 60); // reconcile derived counters after isolation
       const pool = requireEnemyPool(world);
       const budget = requireBudget(world);
       const perTick: Array<{ count: number; active: number; rejected: number; grids: string }> = [];
@@ -350,6 +369,7 @@ describe("Vertical Shmup bullet budget (ST-094A / ADR-011)", () => {
     const game = await createGame();
     const world = game.world;
     isolateBulletField(world);
+    game.update(1 / 60); // reconcile derived counters after isolation
     const pool = requireEnemyPool(world);
     const events: ShmupBulletRejectedEvent[] = [];
     world.getEventBus()?.on("shmup:bullet_rejected", (event) => {
@@ -386,6 +406,7 @@ describe("Vertical Shmup bullet budget (ST-094A / ADR-011)", () => {
     const game = await createGame();
     const world = game.world;
     isolateBulletField(world);
+    game.update(1 / 60); // reconcile derived counters after isolation
     const pool = requireEnemyPool(world);
     const events: ShmupBulletRejectedEvent[] = [];
     world.getEventBus()?.on("shmup:bullet_rejected", (event) => {

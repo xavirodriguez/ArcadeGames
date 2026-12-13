@@ -64,6 +64,54 @@ export const ShmupConfigSchema = z.object({
   BOSS_HOVER_SWAY_FREQUENCY: z.number().nonnegative().default(0.9),
   /** Seconds a wave banner stays on screen. */
   WAVE_ANNOUNCEMENT_DURATION: z.number().positive().default(2),
+  /** Precision-move speed while focus is held (ST-092A; normal speed is PLAYER_SPEED). */
+  PLAYER_FOCUS_SPEED: z.number().positive().default(100),
+  /** Radius of the focus hitbox DOT visual; collision radius stays PLAYER_COLLIDER_RADIUS (2.5). */
+  PLAYER_HITBOX_VISUAL_RADIUS: z.number().positive().default(2),
+  /** Lives at run start (ST-092A; AC-05). */
+  PLAYER_START_LIVES: z.number().int().positive().default(3),
+  /** Hard cap on lives; extends never exceed it (ST-092A; extends arrive in ST-096A). */
+  PLAYER_MAX_LIVES: z.number().int().positive().default(5),
+  /** Invulnerability seconds granted on respawn (ST-097A owns the respawn flow). */
+  RESPAWN_IFRAME_SECONDS: z.number().nonnegative().default(2),
+  /** Power count where level 2 starts (locked slice threshold). */
+  POWER_THRESHOLD_L2: z.number().int().positive().default(8),
+  /** Power count where level 3 starts (locked slice threshold). */
+  POWER_THRESHOLD_L3: z.number().int().positive().default(24),
+  /** Power count where level 4 starts and power caps (locked slice threshold). */
+  POWER_THRESHOLD_L4: z.number().int().positive().default(38),
+  /** Score per excess power point beyond the L4 cap (overflow seam for ST-096A). */
+  POWER_OVERFLOW_SCORE: z.number().int().nonnegative().default(1000),
+  /** Option orbit radius in world units around the player. */
+  OPTION_ORBIT_RADIUS: z.number().positive().default(44),
+  /** Option orbit angle advance per fixed tick (radians; one revolution per 120 ticks by default). */
+  OPTION_ORBIT_ANGLE_PER_TICK: z.number().nonnegative().default(Math.PI / 60),
+  /** Option render size. */
+  OPTION_SIZE: z.number().positive().default(14),
+  /** Shot-density table L1 (ST-092A): main streams per volley. */
+  POWER_L1_MAIN_STREAMS: z.number().int().nonnegative().default(1),
+  /** Shot-density table L1: option streams per option per volley (0 keeps L1 options silent). */
+  POWER_L1_OPTION_STREAMS: z.number().int().nonnegative().default(0),
+  /** Shot-density table L1: fixed ticks between option volleys. */
+  POWER_L1_OPTION_COOLDOWN_TICKS: z.number().int().positive().default(12),
+  /** Shot-density table L2: main streams per volley. */
+  POWER_L2_MAIN_STREAMS: z.number().int().nonnegative().default(2),
+  /** Shot-density table L2: option streams per option per volley. */
+  POWER_L2_OPTION_STREAMS: z.number().int().nonnegative().default(1),
+  /** Shot-density table L2: fixed ticks between option volleys. */
+  POWER_L2_OPTION_COOLDOWN_TICKS: z.number().int().positive().default(10),
+  /** Shot-density table L3: main streams per volley. */
+  POWER_L3_MAIN_STREAMS: z.number().int().nonnegative().default(3),
+  /** Shot-density table L3: option streams per option per volley. */
+  POWER_L3_OPTION_STREAMS: z.number().int().nonnegative().default(2),
+  /** Shot-density table L3: fixed ticks between option volleys. */
+  POWER_L3_OPTION_COOLDOWN_TICKS: z.number().int().positive().default(10),
+  /** Shot-density table L4: main streams per volley. */
+  POWER_L4_MAIN_STREAMS: z.number().int().nonnegative().default(5),
+  /** Shot-density table L4: option streams per option per volley. */
+  POWER_L4_OPTION_STREAMS: z.number().int().nonnegative().default(2),
+  /** Shot-density table L4: fixed ticks between option volleys. */
+  POWER_L4_OPTION_COOLDOWN_TICKS: z.number().int().positive().default(8),
   KEY_LEFT: z.string().default("ArrowLeft"),
   KEY_RIGHT: z.string().default("ArrowRight"),
   KEY_UP: z.string().default("ArrowUp"),

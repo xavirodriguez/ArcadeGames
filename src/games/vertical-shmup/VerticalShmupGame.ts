@@ -6,6 +6,8 @@ import { registerMutatorHook } from "../../utils/MutatorRegistry";
 import { ShmupConfigSchema, ShmupConfig } from "./types/ShmupConfigSchema";
 import { ShmupComponentRegistry, ShmupEventRegistry, ShmupInputState, ShmupInputUpdate, ShmupKeyboardInputState, ShmupGameStateComponent } from "./types/ShmupTypes";
 import { PlayerBulletPool, EnemyBulletPool } from "./EntityPool";
+import { grantPlayerPower as grantPowerToPlayer, applyPlayerPowerLoss as applyPowerLossToPlayer } from "./EntityFactory";
+import type { PowerLossResult, PowerPickupResult } from "./player/powerMath";
 import { initializeShmupRenderer } from "./rendering/ShmupRenderer";
 import { registerSharedVFX } from "../shared/rendering/SharedVFX";
 import { Renderer, RenderContext } from "@tiny-aster/core";
@@ -98,6 +100,29 @@ export class VerticalShmupGame extends BaseGame<ShmupGameStateComponent, ShmupIn
       }
       i.actions = acts as never;
     });
+
+    // Focus flag read-path (ST-092A minimal seam; ST-099A owns arbitration):
+    // mirrors the held state onto the snapshot-safe ShmupPower component.
+    if (typeof keyboardInput.focus === "boolean" && this.world.getComponent(player, "ShmupPower")) {
+      this.world.mutateComponent(player, "ShmupPower", (p) => {
+        p.focused = keyboardInput.focus === true;
+        p.hitboxVisible = keyboardInput.focus === true;
+      });
+    }
+  }
+
+  /** Grants power pickups to the player; overflow beyond L4 converts to score (ST-092A seam for ST-093A/ST-096A). */
+  public grantPlayerPower(amount: number): PowerPickupResult | undefined {
+    const player = this.world.query("ShmupPlayer", "ShmupPower")[0];
+    if (player === undefined) return undefined;
+    return grantPowerToPlayer(this.world, player, amount);
+  }
+
+  /** Applies the miss power-loss level transition (floor L2); full miss pipeline is ST-097A. */
+  public applyPlayerPowerLoss(): PowerLossResult | undefined {
+    const player = this.world.query("ShmupPlayer", "ShmupPower")[0];
+    if (player === undefined) return undefined;
+    return applyPowerLossToPlayer(this.world, player);
   }
 
   public getGameState(): ShmupGameStateComponent {

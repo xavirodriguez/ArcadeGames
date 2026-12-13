@@ -19,6 +19,8 @@ export interface ShmupEventRegistry extends CoreEvents, Record<string, unknown> 
   "shmup:boss_warning": { section: "WARNING"; stageTick: number; warningTicks: number };
   "shmup:boss_entry": { bossRef: string; stageTick: number };
   "shmup:stage_clear": { result: ShmupStageResult; stageTick: number };
+  "shmup:mid_boss_entry": { stageTick: number; spawnId: number; hp: number };
+  "shmup:power_pickup": { amount: number; powerCount: number };
 }
 export interface ShmupInputState { axes: { moveX?: number; moveY?: number }; actions: readonly CanonicalActionName[]; }
 export interface ShmupKeyboardInputState {
@@ -30,19 +32,37 @@ export interface ShmupKeyboardInputState {
   moveDown?: boolean;
   shoot?: boolean;
   bomb?: boolean;
+  /** Focus (precision move) held state; ST-099A owns full input arbitration. */
+  focus?: boolean;
 }
 export type ShmupInputUpdate = Partial<ShmupInputState> | ShmupKeyboardInputState;
 export interface ShmupInputComponent extends Component { type:"Input"; axes:Record<string,number>; actions:readonly CanonicalActionName[]; shootCooldownRemaining:number; }
 export interface ShmupPlayerComponent extends Component { type:"ShmupPlayer"; }
+/** Power levels L1-L4 (slice thresholds 8/24/38; see player/powerMath). */
+export type ShmupPowerLevel = 1 | 2 | 3 | 4;
+/**
+ * Snapshot-safe player power/focus state (ST-092A). `level` is always derived
+ * from `powerCount` via the thresholds in powerMath; it is stored on the
+ * component so renderers/HUD can read it without recomputation.
+ */
+export interface ShmupPowerComponent extends Component { type:"ShmupPower"; powerCount:number; level:ShmupPowerLevel; focused:boolean; hitboxVisible:boolean; }
+/**
+ * Satellite option (ST-092A). Plain data only: `tick` counts fixed simulation
+ * ticks since spawn and drives the orbit angle, `cooldownTicksRemaining` is a
+ * tick-based fire cooldown. Options intentionally have no Health/Collider.
+ */
+export interface ShmupOptionComponent extends Component { type:"ShmupOption"; owner:number; index:number; tick:number; cooldownTicksRemaining:number; }
 export type ShmupEnemyArchetype = "scout" | "interceptor" | "armored" | "support" | "boss";
-export interface ShmupEnemyComponent extends Component { type:"ShmupEnemy"; score:number; archetype:ShmupEnemyArchetype; /** Guards one-shot kill rewards across deferred removal / resimulation. */ bombRewardGranted?:boolean; }
+export interface ShmupEnemyComponent extends Component { type:"ShmupEnemy"; score:number; archetype:ShmupEnemyArchetype; /** Guards one-shot kill rewards across deferred removal / resimulation. */ bombRewardGranted?:boolean; /** Authored power carrier (ST-093A): drops one power pickup on death. */ isCarrier?:boolean; /** Guards the one-shot carrier pickup drop across deferred removal / resimulation. */ powerDropGranted?:boolean; /** Deterministic per-spawn id from `(stageSeed, spawnId, purpose)` derivation (ST-093A/AC-04). */ spawnId?:number; }
+/** Dropped by a carrier on death (ST-093A). Collected by proximity; grants `amount` power (+1P per carrier pickup). */
+export interface ShmupPowerPickupComponent extends Component { type:"ShmupPowerPickup"; amount:number; }
 export interface ShmupPlayerBulletComponent extends Component { type:"ShmupPlayerBullet"; }
 /** Per-projectile graze credit is serializable so rollback cannot duplicate it. */
 export interface ShmupEnemyBulletComponent extends Component { type:"ShmupEnemyBullet"; grazed?:boolean; }
 export interface EnemyPathComponent extends Component { type:"EnemyPath"; kind:"straight"|"sine"|"arc"|"hover"; elapsed:number; duration:number; speed:number; amplitude:number; frequency:number; originX:number; originY:number; /** Boss hover target altitude. */ hoverY?:number; /** Vertical bob amplitude while hovering. */ bobAmplitude?:number; /** Vertical bob angular frequency (rad/s). */ bobFrequency?:number; }
-export interface BulletPatternComponent extends Component { type:"BulletPattern"; config:BulletPatternConfig; cooldownRemaining:number; phase:number; }
+export interface BulletPatternComponent extends Component { type:"BulletPattern"; config:BulletPatternConfig; cooldownRemaining:number; phase:number; /** Spawn that owns this pattern stream (ST-093A/AC-04); pattern state never lives on the system. */ spawnId?:number; /** Per-enemy derived pattern seed; the volley itself draws no shared RNG. */ patternSeed?:number; }
 /** Current (monotonic) attack phase of a boss. Pure serializable state. */
-export interface BossPhaseComponent extends Component { type:"BossPhase"; phase:BossPhase; }
+export interface BossPhaseComponent extends Component { type:"BossPhase"; phase:BossPhase; /** Optional pattern-count cap (Stage 1 mid-boss: 2 patterns, ST-093A). */ maxPhase?:BossPhase; }
 export interface ShmupGameStateComponent extends Component {
   type:"ShmupGameState";
   score:number;
@@ -69,7 +89,11 @@ export interface ShmupGameStateComponent extends Component {
   midBossSeen?: boolean;
   /** The section-B mid-boss gate has been satisfied. */
   midBossResolved?: boolean;
+  /** Next deterministic spawn id for the Stage 1 wave director (ST-093A). Plain number: snapshot-safe. */
+  spawnId?: number;
+  /** Stage seed captured at slice-mode start; spawn sub-seeds derive from `(stageSeed, spawnId, purpose)`. */
+  stageSeed?: number;
 }
 export interface ShmupComponentRegistry extends CoreComponentRegistry {
-  Input:ShmupInputComponent; ShmupPlayer:ShmupPlayerComponent; ShmupEnemy:ShmupEnemyComponent; ShmupPlayerBullet:ShmupPlayerBulletComponent; ShmupEnemyBullet:ShmupEnemyBulletComponent; EnemyPath:EnemyPathComponent; BulletPattern:BulletPatternComponent; BossPhase:BossPhaseComponent; ShmupGameState:ShmupGameStateComponent; Damage:DamageComponent; Faction:FactionComponent; SpawnDirector:SpawnDirectorComponent; WaveMember:WaveMemberComponent; Combo:ComboComponent; LocalPlayer:{type:"LocalPlayer"}; RemotePlayer:{type:"RemotePlayer";sessionId?:string};
+  Input:ShmupInputComponent; ShmupPlayer:ShmupPlayerComponent; ShmupPower:ShmupPowerComponent; ShmupOption:ShmupOptionComponent; ShmupEnemy:ShmupEnemyComponent; ShmupPlayerBullet:ShmupPlayerBulletComponent; ShmupEnemyBullet:ShmupEnemyBulletComponent; EnemyPath:EnemyPathComponent; BulletPattern:BulletPatternComponent; BossPhase:BossPhaseComponent; ShmupGameState:ShmupGameStateComponent; ShmupPowerPickup:ShmupPowerPickupComponent; Damage:DamageComponent; Faction:FactionComponent; SpawnDirector:SpawnDirectorComponent; WaveMember:WaveMemberComponent; Combo:ComboComponent; LocalPlayer:{type:"LocalPlayer"}; RemotePlayer:{type:"RemotePlayer";sessionId?:string};
 }

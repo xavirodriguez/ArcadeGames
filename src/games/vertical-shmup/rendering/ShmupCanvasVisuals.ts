@@ -13,12 +13,49 @@ import {
   resolveShmupBulletDrawContext,
 } from "./ShmupVisualHelpers";
 
+/** Focus hitbox overlay (ST-092A): graze ring + 2 px dot, only in focus. Local coords (renderer pre-translates). */
+function drawFocusHitboxOverlay(ctx: CanvasRenderingContext2D, grazeRadius: number, hitboxVisualRadius: number): void {
+  ctx.save();
+  ctx.strokeStyle = SHMUP_COLOR_TOKENS.player.primary;
+  ctx.globalAlpha = 0.55;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(0, 0, grazeRadius, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = SHMUP_COLOR_TOKENS.player.core;
+  ctx.beginPath();
+  ctx.arc(0, 0, hitboxVisualRadius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+/** Option satellite orb (ST-092A). Local coords (renderer pre-translates). */
+export const drawShmupOption: ShapeDrawer<CanvasRenderingContext2D, ShmupComponentRegistry> = {
+  draw(ctx, world, entity) {
+    const render = world.getComponent(entity, "Render");
+    if (!render) return;
+    const size = render.size ?? 14;
+    ctx.save();
+    ctx.fillStyle = render.color ?? SHMUP_COLOR_TOKENS.player.primary;
+    ctx.beginPath();
+    ctx.arc(0, 0, size / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = SHMUP_COLOR_TOKENS.player.core;
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(1.5, size / 5), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+};
+
 export const drawShmupPlayer: ShapeDrawer<CanvasRenderingContext2D, ShmupComponentRegistry> = {
   draw(ctx, world, entity) {
     const pCtx = resolveShmupPlayerDrawContext(world, entity);
     if (!pCtx || pCtx.shouldBlink) return;
     if (world.getResource<string>("ShmupVisualTheme") === "sumi-e") {
       drawSumiECanvasPlayer.draw(ctx, world, entity);
+      if (pCtx.hitboxVisible) drawFocusHitboxOverlay(ctx, pCtx.grazeRadius, pCtx.hitboxVisualRadius);
       return;
     }
 
@@ -242,6 +279,8 @@ export const drawShmupPlayer: ShapeDrawer<CanvasRenderingContext2D, ShmupCompone
       ctx.arc(-size * 0.85, -size * 0.05, 4.5, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    if (pCtx.hitboxVisible) drawFocusHitboxOverlay(ctx, pCtx.grazeRadius, pCtx.hitboxVisualRadius);
 
     ctx.restore();
     ctx.restore();

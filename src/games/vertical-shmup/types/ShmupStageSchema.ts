@@ -52,6 +52,10 @@ export function parseShmupStageConfig(raw: unknown): ShmupStageConfig {
   return ShmupStageSchema.parse(raw);
 }
 
+/**
+ * Looks up an authored section ("A" | "B" | "C") by id. Returns `undefined`
+ * for runtime phases (WARNING, BOSS, CLEAR), which have no authored section.
+ */
 export function getStageSection(
   stage: ShmupStageConfig,
   sectionId: string

@@ -1,7 +1,7 @@
 # ST-092A: Type-A Player — Power L1–L4, Options, Focus, Hitbox
 
 > **Epic:** EP-009A (Vertical Shmup v1.0 Vertical Slice)
-> **Status:** Ready
+> **Status:** IN_PROGRESS (implemented 2026-12-13; pending `/code-review` per DoD. AC-05 partial by design: no respawn path exists in code — respawn i-frames belong to ST-097A)
 > **Type:** Logic
 > **Estimate:** 4 days
 > **Assignee:** gameplay-programmer

@@ -1,7 +1,7 @@
 # ST-093A: Stage 1 Waves + Mid-Boss + Authored Carriers
 
 > **Epic:** EP-009A (Vertical Shmup v1.0 Vertical Slice)
-> **Status:** Ready
+> **Status:** IN_PROGRESS (implemented 2026-12-13; pending `/code-review` per DoD. ⚠️ Stage-duration mismatch flagged for designer: bundled budgets A180t/B240t/C180t ≈ 3–4 s/section vs slice doc 60–90 s — waves sized to current budgets, retune is a designer decision)
 > **Type:** Logic (Config/Data for the wave table)
 > **Estimate:** 3 days
 > **Assignee:** level-designer

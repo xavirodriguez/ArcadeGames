@@ -13,6 +13,39 @@ import {
   resolveShmupBulletDrawContext,
 } from "./ShmupVisualHelpers";
 
+/** Focus hitbox overlay (ST-092A): graze ring + 2 px dot, only in focus. Local coords (renderer pre-translates). */
+function drawSkiaFocusHitboxOverlay(canvas: SkCanvas, grazeRadius: number, hitboxVisualRadius: number): void {
+  if (!Skia) return;
+  const paint = getPaint();
+  paint.reset();
+  paint.setAntiAlias(true);
+  paint.setStyle(Skia.PaintStyle.Stroke);
+  paint.setColor(Skia.Color(colorWithAlpha(SHMUP_COLOR_TOKENS.player.primary, 0.55)));
+  paint.setStrokeWidth(1);
+  canvas.drawCircle(0, 0, grazeRadius, paint);
+  paint.setStyle(Skia.PaintStyle.Fill);
+  paint.setColor(Skia.Color(SHMUP_COLOR_TOKENS.player.core));
+  canvas.drawCircle(0, 0, hitboxVisualRadius, paint);
+}
+
+/** Option satellite orb (ST-092A). Local coords (renderer pre-translates). */
+export const drawSkiaShmupOption: ShapeDrawer<SkCanvas, ShmupComponentRegistry> = {
+  draw(canvas, world, entity) {
+    if (!Skia) return;
+    const render = world.getComponent(entity, "Render");
+    if (!render) return;
+    const size = render.size ?? 14;
+    const paint = getPaint();
+    paint.reset();
+    paint.setAntiAlias(true);
+    paint.setStyle(Skia.PaintStyle.Fill);
+    paint.setColor(Skia.Color(render.color ?? SHMUP_COLOR_TOKENS.player.primary));
+    canvas.drawCircle(0, 0, size / 2, paint);
+    paint.setColor(Skia.Color(SHMUP_COLOR_TOKENS.player.core));
+    canvas.drawCircle(0, 0, Math.max(1.5, size / 5), paint);
+  }
+};
+
 export const drawSkiaShmupPlayer: ShapeDrawer<SkCanvas, ShmupComponentRegistry> = {
   draw(canvas, world, entity) {
     if (!Skia) return;
@@ -20,6 +53,7 @@ export const drawSkiaShmupPlayer: ShapeDrawer<SkCanvas, ShmupComponentRegistry> 
     if (!pCtx || pCtx.shouldBlink) return;
     if (world.getResource<string>("ShmupVisualTheme") === "sumi-e") {
       drawSumiESkiaPlayer.draw(canvas, world, entity);
+      if (pCtx.hitboxVisible) drawSkiaFocusHitboxOverlay(canvas, pCtx.grazeRadius, pCtx.hitboxVisualRadius);
       return;
     }
 
@@ -208,6 +242,8 @@ export const drawSkiaShmupPlayer: ShapeDrawer<SkCanvas, ShmupComponentRegistry> 
       canvas.drawCircle(size * 0.85, -size * 0.05, 4.5, paint);
       canvas.drawCircle(-size * 0.85, -size * 0.05, 4.5, paint);
     }
+
+    if (pCtx.hitboxVisible) drawSkiaFocusHitboxOverlay(canvas, pCtx.grazeRadius, pCtx.hitboxVisualRadius);
 
     canvas.restore();
   }

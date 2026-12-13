@@ -1,6 +1,7 @@
-import { World, Entity, EntityBuilder, ShapeType, CircleShape, BoundaryComponent } from "@tiny-aster/core";
+import { World, Entity, EntityBuilder, ShapeType, CircleShape, BoundaryComponent, createDeferredEntity, createTransformComponent } from "@tiny-aster/core";
 import { CollisionLayers } from "@tiny-aster/gameplay-kit";
-import { ShmupComponentRegistry, ShmupEnemyArchetype } from "./types/ShmupTypes";
+import { BulletPatternComponent, ShmupComponentRegistry, ShmupEnemyArchetype, ShmupEnemyComponent } from "./types/ShmupTypes";
+import type { BossPhase } from "./boss/bossPhase";
 import { ShmupConfig } from "./types/ShmupConfigSchema";
 import { PlayerBulletPool, EnemyBulletPool } from "./EntityPool";
 import { getGameplayColor } from "../../theme/GameplayColorMap";
@@ -8,6 +9,73 @@ import { SHMUP_COLOR_TOKENS } from "./rendering/ShmupColorTokens";
 import { computeBossHp } from "./boss/bossMath";
 import { createBossPatternConfig } from "./boss/bossPatterns";
 import type { BulletPatternConfig } from "../shared/BulletPatternSystem";
+import {
+  applyPowerLoss,
+  applyPowerPickup,
+  grantLives,
+  optionOrbitOffset,
+  DEFAULT_PLAYER_MAX_LIVES,
+  DEFAULT_PLAYER_START_LIVES,
+  type PowerLossResult,
+  type PowerPickupResult,
+  type ShmupPowerThresholds
+} from "./player/powerMath";
+
+function powerThresholdsFromConfig(c: ShmupConfig | undefined): ShmupPowerThresholds {
+  return {
+    level2: c?.POWER_THRESHOLD_L2 ?? 8,
+    level3: c?.POWER_THRESHOLD_L3 ?? 24,
+    level4: c?.POWER_THRESHOLD_L4 ?? 38
+  };
+}
+
+/**
+ * ECS seam for power pickups (ST-092A): mutates the player's ShmupPower
+ * component and converts overflow beyond the L4 cap into ShmupGameState.score
+ * (scoring v2 itself is ST-096A). Returns the pure result for callers/tests.
+ */
+export function grantPlayerPower(
+  world: World<ShmupComponentRegistry>,
+  player: Entity,
+  amount: number
+): PowerPickupResult | undefined {
+  const power = world.getComponent(player, "ShmupPower");
+  if (!power) return undefined;
+  const config = world.getResource<ShmupConfig>("GameConfig");
+  const result = applyPowerPickup(power.powerCount, amount, {
+    thresholds: powerThresholdsFromConfig(config),
+    overflowScorePerPoint: config?.POWER_OVERFLOW_SCORE
+  });
+  world.mutateComponent(player, "ShmupPower", (p) => {
+    p.powerCount = result.powerCount;
+    p.level = result.level;
+  });
+  if (result.overflowScore > 0 && world.getSingleton("ShmupGameState")) {
+    world.mutateSingleton("ShmupGameState", (s) => {
+      s.score += result.overflowScore;
+    });
+  }
+  return result;
+}
+
+/**
+ * ECS seam for the miss power-loss level transition (ST-092A; full miss
+ * pipeline is ST-097A). Floors at L2 via `applyPowerLoss`.
+ */
+export function applyPlayerPowerLoss(
+  world: World<ShmupComponentRegistry>,
+  player: Entity
+): PowerLossResult | undefined {
+  const power = world.getComponent(player, "ShmupPower");
+  if (!power) return undefined;
+  const config = world.getResource<ShmupConfig>("GameConfig");
+  const result = applyPowerLoss(power.powerCount, powerThresholdsFromConfig(config));
+  world.mutateComponent(player, "ShmupPower", (p) => {
+    p.powerCount = result.powerCount;
+    p.level = result.level;
+  });
+  return result;
+}
 
 function nextGameplayRandom(world: World<ShmupComponentRegistry>): number {
   const random = world.gameplayRandom;
@@ -30,6 +98,7 @@ export function createPlayer(world: World<ShmupComponentRegistry>, x: number, y:
     .withCollider({ shape: { type: ShapeType.Circle, radius: c.PLAYER_COLLIDER_RADIUS } as CircleShape, layer: CollisionLayers.PLAYER, mask: CollisionLayers.ENEMY })
     .withCollisionEvents();
   world.addComponent(e, { type: "ShmupPlayer" });
+  world.addComponent(e, { type: "ShmupPower", powerCount: 0, level: 1, focused: false, hitboxVisible: false });
   if (world.getResource("ShmupSumiEPlayerSpriteReady") === true) {
     world.addComponent(e, {
       type: "Sprite",
@@ -38,7 +107,17 @@ export function createPlayer(world: World<ShmupComponentRegistry>, x: number, y:
     } as never);
   }
   world.addComponent(e, { type: "Input", axes: {}, actions: [], shootCooldownRemaining: 0 });
-  world.addComponent(e, { type: "Health", current: 3, max: 3, invulnerableRemaining: 0 });
+  const startLives = grantLives(
+    0,
+    c.PLAYER_START_LIVES ?? DEFAULT_PLAYER_START_LIVES,
+    c.PLAYER_MAX_LIVES ?? DEFAULT_PLAYER_MAX_LIVES
+  );
+  world.addComponent(e, {
+    type: "Health",
+    current: startLives,
+    max: c.PLAYER_MAX_LIVES ?? DEFAULT_PLAYER_MAX_LIVES,
+    invulnerableRemaining: 0
+  });
   world.addComponent(e, { type: "Faction", faction: "player", value: "player" });
   world.addComponent(e, {
     type: "Combo",
@@ -65,20 +144,74 @@ export function createPlayer(world: World<ShmupComponentRegistry>, x: number, y:
   return e;
 }
 
-export function createEnemy(world: World<ShmupComponentRegistry>, x: number, y: number, kind: "straight"|"sine"|"arc"|"armored"|"boss" = "straight", wave: number = 1, archetype: ShmupEnemyArchetype = "scout"): Entity {
+/**
+ * Spawns the player's 2 Type-A options (ST-092A). Options orbit the player via
+ * tick counters stored on their ShmupOption component and fire from
+ * ShmupOptionSystem. They intentionally carry no Health/Collider/Damage, so
+ * enemy contact and graze can never damage them. Called from the scene spawn
+ * path; ST-097A reuses these entities across the miss/respawn flow.
+ */
+export function createPlayerOptions(
+  world: World<ShmupComponentRegistry>,
+  player: Entity,
+  x: number,
+  y: number
+): Entity[] {
+  const c = world.getResource<ShmupConfig>("GameConfig");
+  const orbitRadius = c?.OPTION_ORBIT_RADIUS ?? 44;
+  const anglePerTick = c?.OPTION_ORBIT_ANGLE_PER_TICK ?? Math.PI / 60;
+  const options: Entity[] = [];
+  for (let index = 0; index < 2; index += 1) {
+    const offset = optionOrbitOffset(0, index, orbitRadius, anglePerTick);
+    const e = world.createEntity();
+    EntityBuilder.fromEntity(world, e)
+      .withTransform({ x: x + offset.x, y: y + offset.y })
+      .withVelocity()
+      .withRender({
+        shape: "shmup_option",
+        size: c?.OPTION_SIZE ?? 14,
+        color: SHMUP_COLOR_TOKENS.player.primary,
+        order: 6
+      });
+    world.addComponent(e, {
+      type: "ShmupOption",
+      owner: player,
+      index,
+      tick: 0,
+      cooldownTicksRemaining: 0
+    });
+    world.addComponent(e, { type: "Faction", faction: "player", value: "player" });
+    options.push(e);
+  }
+  return options;
+}
+
+export interface CreateEnemyOptions {
+  /** Deterministic spawn id owning this enemy's pattern stream (ST-093A/AC-04). */
+  spawnId?: number;
+  /** Authored power carrier: drops one +1P pickup on death (ST-093A). */
+  isCarrier?: boolean;
+  /** Per-enemy derived initial pattern cooldown; skips the shared gameplayRandom draw when set. */
+  patternCooldown?: number;
+  /** Per-enemy derived pattern seed stored on the BulletPattern component. */
+  patternSeed?: number;
+  /** Boss health override within the authored range (Stage 1 mid-boss: 300-400). */
+  bossHp?: number;
+  /** Boss pattern-count cap (Stage 1 mid-boss: 2 patterns). */
+  bossMaxPhase?: BossPhase;
+}
+
+export function createEnemy(world: World<ShmupComponentRegistry>, x: number, y: number, kind: "straight"|"sine"|"arc"|"armored"|"boss"|"spinner"|"kamikaze"|"turret" = "straight", wave: number = 1, archetype: ShmupEnemyArchetype = "scout", options?: CreateEnemyOptions): Entity {
   const c = world.getResource<ShmupConfig>("GameConfig")!;
   const isBoss = kind === "boss";
   const isArmored = kind === "armored";
 
-  const enemySpeed = (isBoss ? c.ENEMY_SPEED * 0.4 : isArmored ? c.ENEMY_SPEED * 0.7 : c.ENEMY_SPEED) * Math.min(2.0, 1 + (wave - 1) * 0.08);
+  const speedFactor = isBoss ? 0.4 : isArmored ? 0.7 : kind === "kamikaze" ? 1.8 : kind === "turret" ? 0.35 : 1;
+  const enemySpeed = c.ENEMY_SPEED * speedFactor * Math.min(2.0, 1 + (wave - 1) * 0.08);
   const flightDistance = c.WORLD_HEIGHT + c.OFFSCREEN_MARGIN * 2;
   const pathDuration = flightDistance / Math.max(1, enemySpeed);
 
-  const isUpdating = world.isUpdating;
-  const e = isUpdating ? world.reserveEntityId() : world.createEntity();
-  if (isUpdating) {
-    world.getCommandBuffer().createEntity(e);
-  }
+  const { entity: e, add } = createDeferredEntity(world);
 
   const waveMult = 1 + (wave - 1) * 0.15;
   const baseBulletSpeed = c.ENEMY_BULLET_SPEED ?? 280;
@@ -86,39 +219,23 @@ export function createEnemy(world: World<ShmupComponentRegistry>, x: number, y: 
     straight: { kind: "aimed", bulletCount: 1, speed: baseBulletSpeed * Math.min(1.5, waveMult), ratePerSec: 0.8 * waveMult },
     sine: { kind: "spread", bulletCount: 3, speed: baseBulletSpeed * 0.9 * Math.min(1.5, waveMult), ratePerSec: 0.6 * waveMult, arcDegrees: 45 },
     arc: { kind: "ring", bulletCount: 6, speed: baseBulletSpeed * 0.8 * Math.min(1.5, waveMult), ratePerSec: 0.4 * waveMult },
-    armored: { kind: "spread", bulletCount: 5, speed: baseBulletSpeed * 0.85 * Math.min(1.5, waveMult), ratePerSec: 0.5 * waveMult, arcDegrees: 60 }
+    armored: { kind: "spread", bulletCount: 5, speed: baseBulletSpeed * 0.85 * Math.min(1.5, waveMult), ratePerSec: 0.5 * waveMult, arcDegrees: 60 },
+    // ST-093A didactic roles (§2): spinner owns a rotating spiral volley, kamikaze
+    // trades fire rate for dive speed, turret is a slow spread emplacement.
+    spinner: { kind: "spiral", bulletCount: 6, speed: baseBulletSpeed * 0.8 * Math.min(1.5, waveMult), ratePerSec: 0.5 * waveMult, spinPerShot: Math.PI / 6 },
+    kamikaze: { kind: "aimed", bulletCount: 1, speed: baseBulletSpeed * Math.min(1.5, waveMult), ratePerSec: 0.3 * waveMult },
+    turret: { kind: "spread", bulletCount: 3, speed: baseBulletSpeed * 0.9 * Math.min(1.5, waveMult), ratePerSec: 0.4 * waveMult, arcDegrees: 30 }
   };
   // The boss owns a per-phase pattern; phase 1 is its opening ring attack.
   const patternConfig = isBoss
     ? createBossPatternConfig(1, baseBulletSpeed, wave)
     : (patternConfigs[kind] ?? patternConfigs.straight);
-  const pathKind = kind === "armored" ? "sine" : kind === "boss" ? "hover" : kind;
+  const pathKind = kind === "armored" || kind === "spinner" ? "sine" : kind === "boss" ? "hover" : kind === "arc" ? "arc" : kind === "sine" ? "sine" : "straight";
 
   const entitySize = isBoss ? 85 : isArmored ? Math.floor(c.ENEMY_SIZE * 1.4) : c.ENEMY_SIZE;
   const colliderRadius = isBoss ? 42 : isArmored ? 22 : c.ENEMY_COLLIDER_RADIUS;
 
-  const add = (comp: unknown) => {
-    if (isUpdating) {
-      world.getCommandBuffer().addComponent(e, comp as never);
-    } else {
-      world.addComponent(e, comp as never);
-    }
-  };
-
-  add({
-    type: "Transform",
-    x,
-    y,
-    rotation: 0,
-    scaleX: 1,
-    scaleY: 1,
-    worldX: x,
-    worldY: y,
-    worldRotation: 0,
-    worldScaleX: 1,
-    worldScaleY: 1,
-    dirty: true
-  });
+  add(createTransformComponent(x, y));
   add({
     type: "Velocity",
     vx: 0,
@@ -161,10 +278,17 @@ export function createEnemy(world: World<ShmupComponentRegistry>, x: number, y: 
     scalingStartWave: c.BOSS_HP_SCALING_START_WAVE,
     perExtraWave: c.BOSS_HP_PER_EXTRA_WAVE
   });
-  const maxHp = isBoss ? bossHp : scaledHp;
-  add({ type: "ShmupEnemy", score: scaledScore, archetype: isBoss ? "boss" : archetype });
+  const maxHp = isBoss ? (options?.bossHp ?? bossHp) : scaledHp;
+  const enemyComponent: ShmupEnemyComponent = { type: "ShmupEnemy", score: scaledScore, archetype: isBoss ? "boss" : archetype };
+  if (options?.spawnId !== undefined) enemyComponent.spawnId = options.spawnId;
+  if (options?.isCarrier === true) enemyComponent.isCarrier = true;
+  add(enemyComponent);
   add({ type: "Health", current: maxHp, max: maxHp });
-  if (isBoss) add({ type: "BossPhase", phase: 1 });
+  if (isBoss) {
+    add(options?.bossMaxPhase !== undefined
+      ? { type: "BossPhase", phase: 1, maxPhase: options.bossMaxPhase }
+      : { type: "BossPhase", phase: 1 });
+  }
   add({ type: "Faction", faction: "enemy", value: "enemy" });
   add({
     type: "Damage",
@@ -220,23 +344,67 @@ export function createEnemy(world: World<ShmupComponentRegistry>, x: number, y: 
       mode: "destroy"
     } as BoundaryComponent);
   }
-  add({
+  const patternComponent: BulletPatternComponent = {
     type: "BulletPattern",
     config: patternConfig,
-    cooldownRemaining: 0.8 + nextGameplayRandom(world) * 0.5,
+    // Director-spawned enemies pass a per-spawn derived cooldown so their pattern
+    // stream is kill-order independent; other spawns keep the established draw.
+    cooldownRemaining: options?.patternCooldown ?? 0.8 + nextGameplayRandom(world) * 0.5,
     phase: 0
-  });
+  };
+  if (options?.spawnId !== undefined) patternComponent.spawnId = options.spawnId;
+  if (options?.patternSeed !== undefined) patternComponent.patternSeed = options.patternSeed;
+  add(patternComponent);
 
   return e;
 }
 
-export function createPlayerBullet(world: World<ShmupComponentRegistry>, x: number, y: number, pool: PlayerBulletPool): Entity {
+/**
+ * Spawns a carrier power pickup (ST-093A): drifts downward, expires via TTL,
+ * and is collected by proximity in `ShmupPowerPickupSystem` for +1P. Uses the
+ * established deferred-creation path so it is safe to call mid-update from the
+ * enemy-death processing in `ShmupCollisionSystem`.
+ */
+export function createPowerPickup(world: World<ShmupComponentRegistry>, x: number, y: number, amount: number = 1): Entity {
+  // Same deferred-creation path as `createEnemy`: safe to call mid-update from
+  // enemy-death processing in `ShmupCollisionSystem`.
+  const { entity: e, add } = createDeferredEntity(world);
+  add(createTransformComponent(x, y));
+  add({ type: "Velocity", vx: 0, vy: 120, angularVelocity: 0 });
+  add({
+    type: "Render",
+    visible: true,
+    opacity: 1,
+    order: 4,
+    rotation: 0,
+    angularVelocity: 0,
+    hitFlashFrames: 0,
+    muzzleFlashFrames: 0,
+    shape: "shmup_option",
+    size: 18,
+    color: SHMUP_COLOR_TOKENS.gold.sunlight
+  });
+  add({ type: "Faction", faction: "player", value: "player" });
+  add({ type: "TTL", remaining: 6, timeLeft: 6 });
+  add({ type: "ShmupPowerPickup", amount });
+
+  return e;
+}
+
+export function createPlayerBullet(
+  world: World<ShmupComponentRegistry>,
+  x: number,
+  y: number,
+  pool: PlayerBulletPool,
+  angleRadians: number = 0
+): Entity {
   const c = world.getResource<ShmupConfig>("GameConfig");
+  const speed = c?.PLAYER_BULLET_SPEED ?? 850;
   return pool.acquireBullet(world, {
     x,
     y,
-    dx: 0,
-    dy: -(c?.PLAYER_BULLET_SPEED ?? 850),
+    dx: Math.sin(angleRadians) * speed,
+    dy: -Math.cos(angleRadians) * speed,
     size: c?.PLAYER_BULLET_SIZE ?? 6,
     color: SHMUP_COLOR_TOKENS.player.primary,
     ttl: c?.PLAYER_BULLET_TTL ?? 2.5

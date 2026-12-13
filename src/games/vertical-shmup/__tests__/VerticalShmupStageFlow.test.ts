@@ -237,6 +237,29 @@ describe("VerticalShmup Stage 1 flow (ST-091A)", () => {
       });
       expect(game.hash()).toBe(hashAtSnapshot);
     });
+
+    it("rewinds the boss-result resource on restore so a restored BOSS section does not re-clear (ADR-001)", async () => {
+      const game = await createGame({ seed: 5, sliceMode: true, stageConfig: SHORT_STAGE_NO_GATE });
+      runTicks(game, 35);
+      expect(stageState(game)).toMatchObject({ stageSection: "BOSS", stageResult: null });
+      expect(game.world.getResource(SHMUP_BOSS_RESULT_RESOURCE)).toBeUndefined();
+      expect(game.world.isSnapshotResourceRegistered(SHMUP_BOSS_RESULT_RESOURCE)).toBe(true);
+
+      const snapshot = game.snapshot();
+      const hashAtSnapshot = game.hash();
+
+      game.world.setResource(SHMUP_BOSS_RESULT_RESOURCE, "CAPTURED");
+      runTicks(game, 1);
+      expect(stageState(game)).toMatchObject({ stageSection: "CLEAR", stageResult: "CAPTURED" });
+
+      game.restore(snapshot);
+      expect(game.world.getResource(SHMUP_BOSS_RESULT_RESOURCE)).toBeUndefined();
+      expect(game.hash()).toBe(hashAtSnapshot);
+      expect(stageState(game)).toMatchObject({ stageSection: "BOSS", stageResult: null });
+
+      runTicks(game, 1);
+      expect(stageState(game)).toMatchObject({ stageSection: "BOSS", stageResult: null });
+    });
   });
 
   describe("AC-03: 10 seeds x 600 ticks reproduce identical hashes", () => {

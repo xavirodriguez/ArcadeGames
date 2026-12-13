@@ -22,6 +22,12 @@ import { createEnemy } from "../EntityFactory";
  * resource and stays in BOSS while it is pending.
  */
 export class StageRuntimeSystem extends System<ShmupComponentRegistry, ShmupEventRegistry> {
+  /**
+   * Advances the stage by exactly one fixed tick: increments the slice-mode
+   * counters on `ShmupGameState`, applies any due section transition, then
+   * performs deferred side effects (events, boss spawn). No-op outside slice
+   * mode (no stage resource / no stage section) and once the stage has cleared.
+   */
   update(world: World<ShmupComponentRegistry, ShmupEventRegistry>, _deltaTime: number): void {
     const stage = world.getResource<ShmupStageConfig>(SHMUP_STAGE_CONFIG_RESOURCE);
     if (!stage) return;
@@ -30,9 +36,10 @@ export class StageRuntimeSystem extends System<ShmupComponentRegistry, ShmupEven
     if (!state || state.isGameOver || !state.stageSection || state.stageSection === "CLEAR") return;
 
     const currentSection = state.stageSection;
-    const bossAlive = world
-      .query("ShmupEnemy")
-      .some((entity) => world.getComponent(entity, "ShmupEnemy")?.archetype === "boss");
+    // The mid-boss evidence scan is only meaningful (and only paid for) in B.
+    const bossAlive =
+      currentSection === "B" &&
+      world.query("ShmupEnemy").some((entity) => world.getComponent(entity, "ShmupEnemy")?.archetype === "boss");
     const bossResult = world.getResource<ShmupStageResult>(SHMUP_BOSS_RESULT_RESOURCE);
 
     // Mid-boss lifecycle evidence, read before mutation. A boss-archetype enemy
@@ -125,8 +132,8 @@ export class StageRuntimeSystem extends System<ShmupComponentRegistry, ShmupEven
       const config = world.getResource<ShmupConfig>("GameConfig");
       if (config) {
         createEnemy(world, config.WORLD_WIDTH / 2, -90, "boss", wave);
+        eventBus?.emitDeferred("shmup:boss_entry", { bossRef: stage.boss.ref, stageTick });
       }
-      eventBus?.emitDeferred("shmup:boss_entry", { bossRef: stage.boss.ref, stageTick });
     }
     if (stageResult) {
       eventBus?.emitDeferred("shmup:stage_clear", { result: stageResult, stageTick });

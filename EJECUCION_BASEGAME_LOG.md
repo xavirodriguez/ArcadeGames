@@ -231,3 +231,113 @@ Paso 3 (restart() no debe disponer audio ni input): DETENIDO por GATE previo. La
 
 ## ARCHIVO DE LOG
 EJECUCION_BASEGAME_LOG.md mantenido en raíz (no commiteado).
+
+---
+
+## PASO A - Verificaciones previas (sin cambios de código)
+
+**Fecha:** Sun Dec 13 2026
+**Rama:** `fix/basegame-restart-physics` (up to date con `origin/fix/basegame-restart-physics`)
+**Alcance:** solo lectura + este registro. Sin cambios de código. Sin commit en este paso (ver nota final).
+
+### A.1 - `git log --oneline` desde master + árbol limpio
+
+`git log master..HEAD --oneline` (4 commits):
+
+```
+57748c4b3 fixes
+a1635c75a refactor(core): type PhysicsUtils impulse helpers and extract applyImpulseToVelocity
+b2c01f873 refactor(core): extract diagnostic context and phase helpers in BaseGame
+4cc2df964 fix(core): re-register PlaySFX listener after BaseGame.restart
+```
+
+Hashes completos (orden cronológico, `git log master..HEAD --reverse`):
+
+```
+4cc2df964049742b16bc16ed7305a1755e0db46e fix(core): re-register PlaySFX listener after BaseGame.restart
+b2c01f873d69b785258df8d7867634781d52a971 refactor(core): extract diagnostic context and phase helpers in BaseGame
+a1635c75a636938f3afc663b9f928870c774ea40 refactor(core): type PhysicsUtils impulse helpers and extract applyImpulseToVelocity
+57748c4b3844aec78ccd933c82960e941e5a33a8 fixes
+```
+
+- Árbol al inicio de PASO A: **limpio** (`git status`: "nothing to commit, working tree clean"; sin diff staged ni unstaged).
+- **Hallazgo fuera de alcance:** el HEAD `57748c4b3 fixes` no corresponde a ninguno de los pasos 1/2/4/5. Añade este mismo `EJECUCION_BASEGAME_LOG.md` (por eso la nota "no commiteado" de la sección anterior quedó desactualizada) y 20 archivos ajenos de vertical-shmup (EntityFactory, VerticalShmupGame, ScoringSystem, ShmupBossSystem, Bomb/ScoringV2/tests, etc.). No se toca en PASO A; queda registrado para el informe del PASO B.
+
+### A.2 - Suite COMPLETA de Jest vs línea base del paso 0
+
+Script usado (el de `package.json`; `pnpm run ci` NO ejecuta tests unitarios):
+
+```
+pnpm run test:ci
+# = NODE_OPTIONS="--max-old-space-size=4096" pnpm exec jest --runInBand
+```
+
+Resultado: **EXIT 0 — VERDE**
+
+```
+Test Suites: 557 passed, 557 total
+Tests:       6 todo, 3213 passed, 3219 total
+Snapshots:   5 passed, 5 total
+Time:        504.249 s, estimated 596 s
+Ran all test suites in 24 projects.
+```
+
+Comparación con la línea base del PASO 0 (esta sección solo registró subconjuntos, no un conteo completo; por tanto no hay delta numérico de suite completa contra el paso 0, pero sí cobertura total de aquellos subconjuntos):
+
+- Hallados `PASS` en esta corrida completa: `BaseGame.lifecycle.test.ts`, `CombatRollbackResimulation.test.ts`, `rollback.test.ts`, `SnapshotHashRng.test.ts`, `AsteroidsRollbackDeterminism.test.ts` (los subconjuntos del paso 0), además de `BaseGame.characterization.test.ts` (paso 1), `BaseGame.PlaySFXRestart.test.ts` (paso 2) y `PhysicsUtilsImpulse.test.ts` (paso 5).
+- `grep -c "^FAIL"` sobre la salida completa: **0**.
+- **Sin fallos nuevos.** No procede detenerse por este punto.
+
+### A.3 - Diff de `JointSolverSystem.ts` (commits anteriores): ¿solo tipado?
+
+El fichero solo aparece en `a1635c75a` (paso 5). En `4cc2df964`, `b2c01f873` y `57748c4b3` no se modifica. Diff completo `master..HEAD`:
+
+```diff
+-import { CoreComponentRegistry } from "../../ecs/CoreComponents";
++import { CoreComponentRegistry, VelocityComponent } from "../../ecs/CoreComponents";
+@@
+-    velA: unknown,
++    velA: VelocityComponent | undefined | null,
+@@
+-    velB: unknown,
++    velB: VelocityComponent | undefined | null,
+```
+
+Veredicto: **SOLO TIPADO — cero cambios en tiempo de ejecución.**
+
+- `VelocityComponent` es `export interface VelocityComponent extends Component` (`packages/core/src/ecs/CoreComponents.ts:80`): una interfaz, sin existencia en runtime.
+- Los únicos cambios son el import del tipo y la anotación de `velA`/`velB` en el método privado `applySpringDampingImpulse`. El cuerpo del método no cambia ni una línea.
+- Comprobación ejecutable adicional: transpilación con esbuild (ESM) de la versión de `master` y de `HEAD` de este fichero → salida **byte a byte idéntica** (`ESBUILD_OUTPUT_IDENTICAL`).
+- No hay cambio de runtime: no procede detenerse por este punto.
+
+### A.4 - `@tiny-aster/core`: ¿publicado / consumido fuera del monorepo? Cambio de API pública
+
+Evidencia revisada en `packages/core/package.json` y configuración de publicación:
+
+- `name: @tiny-aster/core`, `version: 1.0.0`, `type: module`.
+- **NO declara `"private": true`**, a diferencia de `@tiny-aster/gameplay-kit`, `@tiny-aster/network`, `@tiny-aster/react-native`, `@tiny-aster/renderer-canvas` y `@tiny-aster/renderer-skia`, que sí lo declaran (esos no se pueden publicar en npm).
+- `exports` apunta a artefactos construidos (`./dist/index.d.ts`, `./dist/index.js`, `./dist/index.cjs`), con `build` vía tsup.
+- `PhysicsUtils` se re-exporta desde la entrada pública (`packages/core/src/index.ts:128`) y el API report (`etc/asteroides.api.md`, generado con api-extractor) lo marca `// @public`.
+- Sin `.npmrc` y sin workflow de publicación npm en `.github/workflows/` (`ci.yml`, `docs.yml`, `e2e.yml`, `ecs-sentinel.yml`, `preview-update.yml`, `restore-*.yml`): ninguno ejecuta `npm publish` / `pnpm publish`.
+- `npm view @tiny-aster/core version name dist-tags` → **404 Not Found** en el registro público a fecha de esta comprobación: hoy por hoy el paquete no está publicado en npm público y sus únicos consumidores en el repo son los workspaces del monorepo.
+
+**Anotación requerida (registrada por tanto):** aun sin publicación efectiva hoy, `@tiny-aster/core` tiene forma publicable (sin `private`, exports a `dist`, superficie `@public` en el API report), así que **estrechar los parámetros `unknown` de `PhysicsUtils` en `a1635c75a` fue un cambio de API pública** a efectos de contrato: `applyBodyImpulse.hasVelocity`, `applyBodyPairImpulse.velA/velB` pasaron de `unknown` a `VelocityComponent | undefined | null` y `applyPositionCorrection.hasTransform` a `TransformComponent | undefined | null`. En runtime el comportamiento para los llamadores del monorepo no cambia (suite completa verde en A.2); el efecto es de tipos: un consumidor TS externo que pasara valores arbitrarios truthy (p. ej. `true` u objetos ajenos) dejaría de compilar. Tratar como cambio breaking de tipos si el paquete se publica.
+
+### Hallazgos fuera de alcance (PASO A)
+
+1. Commit `57748c4b3 fixes` ajeno a los pasos 1/2/4/5 (ver A.1): incluye vertical-shmup y este log. No atribuible a esta serie de pasos.
+2. **Cambios concurrentes ajenos durante la suite:** al terminar A.2 aparecieron modificaciones sin commitear en 5 ficheros (`docs/architecture/ADR-011-shmup-bullet-budget.md`, `docs/architecture/ADR-012-shmup-replay-ghost.md`, `production/stories/ST-094A-vertical-shmup-bullet-budget.md`, `production/stories/ST-098A-vertical-shmup-practice-ghost.md`, `production/vertical-slice-scope.md`; mtimes 17:05, durante los ~504 s de Jest). Son ediciones semánticas (ADR-011/012 a Accepted) que no he hecho yo ni ha generado Jest. **No se han tocado, descartado ni commiteado.** El árbol estaba limpio al inicio de PASO A.
+3. La línea base del PASO 0 no registró conteos de suite completa, solo subconjuntos (ver A.2).
+
+### Desviaciones (PASO A)
+
+- Ninguna en código (sin cambios de código, como pide el paso). Este registro se deja **sin commitear** deliberadamente: PASO A es de verificación y un commit solo-log arrastraría además el riesgo de mezclar los 5 ficheros ajenos del hallazgo 2. Si se quiere trazabilidad por commit, commitear únicamente `EJECUCION_BASEGAME_LOG.md` en un commit aparte.
+
+### GATE PASO A: PASA
+
+- [x] A.1 commits listados; árbol limpio al inicio.
+- [x] A.2 suite completa verde (557/557 suites, 3213 passed, 0 FAIL); sin fallos nuevos vs subconjuntos del paso 0.
+- [x] A.3 `JointSolverSystem.ts`: solo tipado, runtime idéntico (diff + esbuild byte-idéntico).
+- [x] A.4 anotado en este log el estrechamiento de `PhysicsUtils` como cambio de API pública (con el matiz de no-publicación efectiva hoy).
+
+Listo para PASO B cuando se solicite.

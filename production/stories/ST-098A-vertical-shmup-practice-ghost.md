@@ -1,7 +1,7 @@
 # ST-098A: Practice Modes + Ghost Record/Load/Playback
 
 > **Epic:** EP-009A (Vertical Shmup v1.0 Vertical Slice)
-> **Status:** ⛔ BLOCKED — ADR-012 is direction-approved but not formally Accepted; run `/architecture-decision` to accept it before starting
+> **Status:** Ready (2026-12-13 — ADR-012 Accepted; unblocked)
 > **Type:** Integration
 > **Estimate:** 3 days
 > **Assignee:** engine-programmer

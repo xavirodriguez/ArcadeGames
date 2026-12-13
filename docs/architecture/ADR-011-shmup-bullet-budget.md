@@ -1,7 +1,7 @@
 # ADR-011: Vertical Shmup Bullet Budget (512 + 128, Deterministic Rejection)
 
 ## Status
-Proposed — pendiente de aprobación de technical-director.
+Accepted (2026-12-13) — aprueba ST-094A (Vertical Shmup Bullet Budget). Tope activo 512/128, `ShmupBulletBudget`, `tryAcquireBullet` sin reciclaje FIFO ni prioridad por tipo.
 
 ## Date
 2026-12-04

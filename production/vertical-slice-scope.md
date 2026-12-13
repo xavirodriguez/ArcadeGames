@@ -21,7 +21,8 @@ This decision does **not** change the release portfolio. `production/release/rel
 
 ## Current status (2026-12-12)
 
-- Slice build: **does not exist.** The current `src/games/vertical-shmup/` prototype is wave/endless-based, with no Stage 1 flow, stage clear, Practice, ghost, or ranking. EP-009A stories ST-091A–ST-103A have not been created as files; all EP-009A acceptance criteria are PENDING.
+- ADRs bloqueantes resueltos (2026-12-13): **ADR-011 Accepted** (bullet budget 512/128, `tryAcquireBullet`) y **ADR-012 Accepted** (replay/ghost versionado). Historias ST-094A y ST-098A desbloqueadas (status Ready).
+- Slice build: **parcial.** ST-091A (stage flow), ST-092A (Type-A), ST-093A (waves/mid-boss/carriers), ST-095A (boss), ST-096A (scoring v2) y ST-097A (bombas/deathbomb/miss) implementadas y verificadas (22 suites / 170 tests verdes). Quedan ST-094A (bullet budget), ST-098A (Practice/ghost), ST-099A (input táctil), ST-100A (arte), ST-101A (audio), ST-102A (HUD/menús) y ST-103A (QA/balance + playtests).
 - Qualifying slice playtests: **0 of 3.**
 - Gate rows (as corrected): build ❌ MISSING, ×3 playtests ❌ FAIL, playtest report ❌ MISSING, slice COMPLETE ❌ MISSING. Overall gate verdict **CONCERNS** unchanged.
 

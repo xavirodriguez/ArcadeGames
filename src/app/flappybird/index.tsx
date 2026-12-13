@@ -12,6 +12,8 @@ import { VirtualJoystick } from "../../components/controls/VirtualJoystick";
 import { ShootButton } from "../../components/ShootButton";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { useFlappyBirdGame } from "@/hooks/useFlappyBirdGame";
+import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
+import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
 import { useMultiplayer } from "@tiny-aster/react-native";
 import { SeedWidget } from "@/components/SeedWidget";
 import { DailyChallengeBanner } from "@/components/DailyChallengeBanner";
@@ -101,11 +103,9 @@ export default function FlappyBirdScreen() {
     touchStateRef.current = new TouchInputState();
   }
 
-  useEffect(() => {
-    if (game && touchStateRef.current) {
-      game.getWorld().setResource("TouchInputState", touchStateRef.current);
-    }
-  }, [game]);
+  const getActiveWorld = useActiveWorldGetter(game, "[FlappyBirdScreen]");
+
+  useTouchInputStateResource(game, touchStateRef);
 
   // Activate keyboard controls for Web
   useKeyboardControls(game, isReady);
@@ -331,7 +331,7 @@ export default function FlappyBirdScreen() {
         }
         canvasSlot={
           <CanvasRenderer
-            world={game.getWorld()}
+            world={getActiveWorld}
             gameLoop={game.getGameLoop()}
             onInitialize={(renderer) => game.initializeRenderer(renderer)}
           />

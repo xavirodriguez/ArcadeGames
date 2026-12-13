@@ -91,10 +91,12 @@ export function createOutrunE2EDebugApi(
   game: OutrunE2EDebugGame,
   actions: OutrunE2EDebugActions
 ): OutrunE2EDebugApi {
-  const world = game.getWorld();
+  // ST-012: resolve the world per call — `restart()` swaps the instance and
+  // a captured reference would read/write the torn-down world.
+  const resolveWorld = () => game.getWorld();
 
   const mutateState = (mutate: (state: RaceStateComponent) => void): void => {
-    world.mutateSingleton("RaceState", mutate);
+    resolveWorld().mutateSingleton("RaceState", mutate);
   };
 
   const setPlayerZ = (z: number): void => {
@@ -112,7 +114,7 @@ export function createOutrunE2EDebugApi(
   };
 
   const getState = (): OutrunE2EDebugState => {
-    const state = world.getSingleton("RaceState");
+    const state = resolveWorld().getSingleton("RaceState");
     const roadData = readRoadData(game);
     const segmentIndex = state?.currentSegment ?? 0;
     const currentSegment = roadData?.segments[segmentIndex];

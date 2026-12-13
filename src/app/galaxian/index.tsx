@@ -9,6 +9,8 @@ import { GameRenderer } from "@/components/GameRenderer";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { useGalaxianKeyboardControls } from "@/games/galaxian/hooks/useGalaxianKeyboardControls";
 import { useGalaxianGame } from "@/hooks/useGalaxianGame";
+import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
+import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
 import { GameErrorBoundary } from "@/components/GameErrorBoundary";
 import { RadialBackground } from "@/components/RadialBackground";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
@@ -39,11 +41,9 @@ export default function GalaxianScreen() {
     touchStateRef.current = new TouchInputState();
   }
 
-  useEffect(() => {
-    if (game && touchStateRef.current) {
-      game.getWorld().setResource("TouchInputState", touchStateRef.current);
-    }
-  }, [game]);
+  const getActiveWorld = useActiveWorldGetter(game, "[GalaxianScreen]");
+
+  useTouchInputStateResource(game, touchStateRef);
 
   const handleInputState = useCallback(
     (input: Partial<{ moveLeft: boolean; moveRight: boolean; shoot: boolean }>) => {
@@ -123,7 +123,7 @@ export default function GalaxianScreen() {
             canvasSlot={
               Platform.OS === "web" ? (
                 <CanvasRenderer
-                  world={game.getWorld()}
+                  world={getActiveWorld}
                   gameLoop={game.getGameLoop()}
                   onInitialize={(renderer) =>
                     game.initializeRenderer(
@@ -133,7 +133,7 @@ export default function GalaxianScreen() {
                 />
               ) : (
                 <GameRenderer
-                  world={game.getWorld()}
+                  world={getActiveWorld}
                   gameLoop={game.getGameLoop()}
                   onInitialize={(renderer) =>
                     game.initializeRenderer(

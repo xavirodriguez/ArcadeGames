@@ -8,6 +8,8 @@ import { useVerticalShmupGame, type ShmupVisualThemeOption } from "@/hooks/useVe
 import { useKeyboardControls } from "@/hooks/useKeyboardControls";
 import { TouchVirtualJoystick, TouchActionButton } from "@/components/controls";
 import { TouchInputState } from "@tiny-aster/core";
+import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
+import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
 import { GameLayoutShell, GameScreen, GameTitle, GameInstructions, BackButton, NeonButton } from "@/components/ui";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { hapticSelection } from "@/utils/haptics";
@@ -28,11 +30,9 @@ export default function VerticalShmupScreen() {
     touchStateRef.current = new TouchInputState();
   }
 
-  useEffect(() => {
-    if (game && touchStateRef.current) {
-      game.getWorld().setResource("TouchInputState", touchStateRef.current);
-    }
-  }, [game]);
+  const getActiveWorld = useActiveWorldGetter(game, "[VerticalShmupScreen]");
+
+  useTouchInputStateResource(game, touchStateRef);
 
   useKeyboardControls(game, isReady);
 
@@ -248,7 +248,7 @@ export default function VerticalShmupScreen() {
               )}
             </View>
           }
-          canvasSlot={<CanvasRenderer world={game.getWorld()} gameLoop={game.getGameLoop()} onInitialize={(renderer) => game.initializeRenderer(renderer)} />}
+          canvasSlot={<CanvasRenderer world={getActiveWorld} gameLoop={game.getGameLoop()} onInitialize={(renderer) => game.initializeRenderer(renderer)} />}
           controlsSlot={
             showControls ? (
               <View style={styles.controls} pointerEvents="box-none">

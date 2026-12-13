@@ -24,6 +24,8 @@ import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { useTranslation } from "@/hooks/useTranslation";
 import { usePlatformerGame, PlatformerLevelSet } from "@/hooks/usePlatformerGame";
 import { useTouchDevice } from "@/hooks/useTouchDevice";
+import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
+import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
 import { useGameTheme } from "@/context/GameThemeContext";
 import { RadialBackground } from "@/components/RadialBackground";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
@@ -281,11 +283,9 @@ function PlatformerContent() {
     }
   }, []);
 
-  useEffect(() => {
-    if (game && touchStateRef.current) {
-      game.getWorld().setResource("TouchInputState", touchStateRef.current);
-    }
-  }, [game]);
+  const getActiveWorld = useActiveWorldGetter(game, "[PlatformerScreen]");
+
+  useTouchInputStateResource(game, touchStateRef);
 
   const setSimulationPaused = useCallback(
     (shouldPause: boolean) => {
@@ -1054,7 +1054,7 @@ function PlatformerContent() {
         }
         canvasSlot={
           <CanvasRenderer
-            world={game.getWorld()}
+            world={getActiveWorld}
             gameLoop={game.getGameLoop()}
             onInitialize={(renderer) => game.initializeRenderer(renderer)}
           />

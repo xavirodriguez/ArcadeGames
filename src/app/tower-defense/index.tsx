@@ -13,6 +13,7 @@ import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { GameRenderer } from "@/components/GameRenderer";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { useTowerDefenseGame } from "@/hooks/useTowerDefenseGame";
+import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
 import { GameErrorBoundary } from "@/components/GameErrorBoundary";
 import { useTranslation } from "@/hooks/useTranslation";
 import { hapticSelection } from "../../utils/haptics";
@@ -198,9 +199,11 @@ function TowerDefensePlay({
   const { game, gameState, handleInput, isReady, restartWithSeed } =
     useTowerDefenseGame(true, initialSeed, theme);
 
+  const getActiveWorld = useActiveWorldGetter(game, "[TowerDefenseScreen]");
+
   useEffect(() => {
     if (!isE2E || !game || !isReady) return;
-    window.__hudDebug = createTowerDefenseHudDebugApi(game.getWorld(), () => lastTapRef.current);
+    window.__hudDebug = createTowerDefenseHudDebugApi(() => game.getWorld(), () => lastTapRef.current);
     return () => {
       delete window.__hudDebug;
     };
@@ -521,7 +524,7 @@ function TowerDefensePlay({
               >
               {Platform.OS === "web" ? (
                 <CanvasRenderer
-                  world={game.getWorld()}
+                  world={getActiveWorld}
                   gameLoop={game.getGameLoop()}
                   onInitialize={(renderer) =>
                     game.initializeRenderer(
@@ -531,7 +534,7 @@ function TowerDefensePlay({
                 />
               ) : (
                 <GameRenderer
-                  world={game.getWorld()}
+                  world={getActiveWorld}
                   gameLoop={game.getGameLoop()}
                   onInitialize={(renderer) =>
                     game.initializeRenderer(

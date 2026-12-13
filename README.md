@@ -223,6 +223,7 @@ pnpm run check:network-boundaries
 pnpm run check:input-contract
 pnpm run check:gameplayfreeze-ownership
 pnpm run check:basegame-lifecycle
+pnpm run check:cached-world-references
 pnpm run check:ratchet
 pnpm run check:duplication
 pnpm run check:color-literals

@@ -1,7 +1,7 @@
 # ST-012: Audit and migrate cached World references
 
 > **Epic:** EP-001 (Core ECS & Determinism)
-> **Status:** TODO
+> **Status:** DONE (2026-12-13 — auditoría + migración clase C; evidencia en `production/qa/evidence/ST-012/audit-report.md`)
 > **Type:** tech-debt
 > **Priority:** P2
 > **Estimate:** 3 days (auditoría + migración de lo identificado; re-estimar tras la auditoría)
@@ -67,9 +67,9 @@
 
 ## Definition of Done
 
-- [ ] AC-01…AC-05 verificados
-- [ ] Informe de auditoría merged; migraciones limitadas a lo clasificado como problema
-- [ ] Suites afectadas y `check:agent-guardrails` en verde
+- [x] AC-01…AC-05 verificados (informe §8 en `production/qa/evidence/ST-012/audit-report.md`)
+- [x] Informe de auditoría merged; migraciones limitadas a lo clasificado como problema
+- [x] Suites afectadas y `check:agent-guardrails` en verde (`test:games:ci` 353/2057, `ci` completo)
 
 ## Out of Scope / Dependencies
 

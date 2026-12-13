@@ -290,6 +290,14 @@ export abstract class BaseGame<
   private lifecycleState: GameLifecycleState = GameLifecycleState.UNINITIALIZED;
   /** Reentrancy guard: at most one `restart()` may be in flight at a time. */
   private isRestarting = false;
+  /**
+   * Set once `destroy()` has run its terminal disposal (input/audio).
+   * Distinct from the `DESTROYED` lifecycle state, which `restart()` also
+   * passes through transiently: a failed restart can leave the instance
+   * `DESTROYED` with providers not yet released, and a later `destroy()`
+   * must still be able to release them exactly once.
+   */
+  private destroyFinalized = false;
   /** Seed used to initialize this game's deterministic random streams. */
   private initialSeed: number;
   private isPaused = false;
@@ -909,30 +917,36 @@ export abstract class BaseGame<
    * letting a subclass create them) must not dispose them independently.
    *
    * @remarks
-   * Idempotent: once the instance is `DESTROYED`, further calls are no-ops,
+   * Idempotent: once terminal disposal has run, further calls are no-ops,
    * so neither `onTeardown()` nor the provider disposers run twice. It is
-   * also safe after a failed `init()` and before any `init()` call.
+   * also safe after a failed `init()` and before any `init()` call. If
+   * `onTeardown()` throws, the input/audio disposal still runs (in a
+   * `finally` block) before the error propagates to the caller.
    */
   public destroy(): void {
-    if (this.lifecycleState === GameLifecycleState.DESTROYED) {
+    if (this.destroyFinalized) {
       return;
     }
-    this.teardownSimulation();
+    this.destroyFinalized = true;
 
-    if (typeof this.unifiedInput?.dispose === "function") {
-      this.safely("shutdown", () => {
-        this.unifiedInput.dispose?.();
-      });
-    }
+    try {
+      this.teardownSimulation();
+    } finally {
+      if (typeof this.unifiedInput?.dispose === "function") {
+        this.safely("shutdown", () => {
+          this.unifiedInput.dispose?.();
+        });
+      }
 
-    if (typeof this.audio?.dispose === "function") {
-      this.safely("shutdown", () => {
-        this.audio.dispose?.();
-      });
-    } else if (typeof this.audio?.releaseAll === "function") {
-      this.safely("shutdown", () => {
-        this.audio.releaseAll?.();
-      });
+      if (typeof this.audio?.dispose === "function") {
+        this.safely("shutdown", () => {
+          this.audio.dispose?.();
+        });
+      } else if (typeof this.audio?.releaseAll === "function") {
+        this.safely("shutdown", () => {
+          this.audio.releaseAll?.();
+        });
+      }
     }
   }
 
@@ -972,7 +986,7 @@ export abstract class BaseGame<
       }
 
       await this.onBeforeRestart();
-      if (this.lifecycleState === GameLifecycleState.DESTROYED) {
+      if (this.isDestroyed()) {
         return;
       }
       this.teardownSimulation();

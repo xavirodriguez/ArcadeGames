@@ -17,8 +17,10 @@ import { ShmupCollisionSystem } from "../systems/ShmupCollisionSystem";
 import { ShmupSingleHitGuardSystem } from "../systems/ShmupSingleHitGuardSystem";
 import { ShmupBulletPatternSystem } from "../systems/BulletPatternSystem";
 import { ShmupBossPhaseSystem } from "../systems/ShmupBossPhaseSystem";
+import { ShmupBossSystem } from "../systems/ShmupBossSystem";
 import { ShmupSpawnSystem } from "../systems/ShmupSpawnSystem";
 import { ShmupGrazeSystem } from "../systems/ShmupGrazeSystem";
+import { ScoringSystem } from "../systems/ScoringSystem";
 import { ShmupOptionSystem } from "../systems/ShmupOptionSystem";
 import { grantLives, DEFAULT_PLAYER_MAX_LIVES, DEFAULT_PLAYER_START_LIVES } from "../player/powerMath";
 import { ShmupBombSystem } from "../systems/ShmupBombSystem";
@@ -172,6 +174,9 @@ export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegi
     this.world.addSystem(new ShmupBossPhaseSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new ShmupBulletPatternSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new ShmupGrazeSystem(), { phase: SystemPhase.GameRules });
+    // ScoringSystem owns all score mutation (graze, kills, bonuses, extends).
+    // Priority -1 runs after ShmupGrazeSystem so same-tick grazeCount is observed.
+    this.world.addSystem(new ScoringSystem(), { phase: SystemPhase.GameRules, priority: -1 });
     this.world.addSystem(new ShmupCollisionSystem(), { phase: SystemPhase.GameRules });
     // Stage transitions resolve after combat/collision so a mid-boss death in
     // this tick is observed by the gate below.
@@ -180,6 +185,13 @@ export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegi
       // and before stage transitions observe the same tick's outcome.
       this.world.addSystem(new ShmupPowerPickupSystem(), { phase: SystemPhase.GameRules });
       this.world.addSystem(new StageRuntimeSystem(), { phase: SystemPhase.GameRules });
+      // Boss phase machine: tick timers, timeouts, capture/timeout results.
+      // Priority -1 runs after ShmupBossPhaseSystem (priority 0) so HP-driven
+      // phase transitions are observed before tick bookkeeping.
+      this.world.addSystem(new ShmupBossSystem(), {
+        phase: SystemPhase.Simulation,
+        priority: -1,
+      });
     }
     this.world.addSystem(new ShmupParticleFadeSystem(), { phase: SystemPhase.Presentation });
     this.world.addSystem(new ShmupWaveAnnouncementSystem(), { phase: SystemPhase.Presentation });

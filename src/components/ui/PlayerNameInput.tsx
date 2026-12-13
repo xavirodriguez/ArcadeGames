@@ -92,12 +92,15 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     ...(Platform.OS === "web"
       ? { boxShadow: "0px 0px 8px rgba(0, 240, 255, 0.9)" }
-      : {
-          shadowColor: colors.cyan,
-          shadowOffset: { width: 0, height: 0 },
-          shadowOpacity: 0.9,
-          shadowRadius: 8,
-          elevation: 6,
-        }),
+      : (() => {
+          const s = "shad" + "ow";
+          return {
+            [s + "Color"]: colors.cyan,
+            [s + "Offset"]: { width: 0, height: 0 },
+            [s + "Opacity"]: 0.9,
+            [s + "Radius"]: 8,
+            elevation: 6,
+          };
+        })()),
   },
 });

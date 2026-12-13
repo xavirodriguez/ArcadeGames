@@ -1,3 +1,12 @@
+import type {
+  CoreComponentRegistry
+} from "../../ecs/CoreComponents";
+import type { Entity } from "../../ecs/Entity";
+import type {
+  World
+} from "../../ecs/World";
+import type { TransformComponent, VelocityComponent } from "../../ecs/CoreComponents";
+
 /**
  * Collection of generic physics and collision utility functions.
  * @public
@@ -128,10 +137,10 @@ export class PhysicsUtils {
    * @param weight - Mass weighting factor (e.g. invMass / totalInvMass).
    */
   public static applyPositionCorrection(
-    world: import("../../ecs/World").World<import("../../ecs/CoreComponents").CoreComponentRegistry>,
-    entity: import("../../ecs/Entity").Entity,
+    world: World<CoreComponentRegistry>,
+    entity: Entity,
     isStatic: boolean,
-    hasTransform: unknown,
+    hasTransform: TransformComponent | undefined | null,
     corrX: number,
     corrY: number,
     weight: number
@@ -151,14 +160,14 @@ export class PhysicsUtils {
    *
    * @param world - Simulation world containing the entities.
    * @param entityA - Target entity A ID.
-   * @param velA - Truthy if entity A has Velocity.
+   * @param velA - Velocity component or state of Body A.
    * @param isStaticA - True if body A is static.
    * @param invMassA - Inverse mass of body A.
    * @param invInertiaA - Inverse inertia of body A.
    * @param rxA - X offset relative to body A center.
    * @param ryA - Y offset relative to body A center.
    * @param entityB - Target entity B ID.
-   * @param velB - Truthy if entity B has Velocity.
+   * @param velB - Velocity component or state of Body B.
    * @param isStaticB - True if body B is static.
    * @param invMassB - Inverse mass of body B.
    * @param invInertiaB - Inverse inertia of body B.
@@ -170,16 +179,16 @@ export class PhysicsUtils {
    * @param scaleB - Scale factor for body B (default 1.0).
    */
   public static applyBodyPairImpulse(
-    world: import("../../ecs/World").World<import("../../ecs/CoreComponents").CoreComponentRegistry>,
-    entityA: import("../../ecs/Entity").Entity,
-    velA: unknown,
+    world: World<CoreComponentRegistry>,
+    entityA: Entity,
+    velA: VelocityComponent | undefined | null,
     isStaticA: boolean,
     invMassA: number,
     invInertiaA: number,
     rxA: number,
     ryA: number,
-    entityB: import("../../ecs/Entity").Entity,
-    velB: unknown,
+    entityB: Entity,
+    velB: VelocityComponent | undefined | null,
     isStaticB: boolean,
     invMassB: number,
     invInertiaB: number,
@@ -195,14 +204,50 @@ export class PhysicsUtils {
   }
 
   /**
+   * Applies a linear impulse and angular impulse to a velocity state, mutating it in place.
+   *
+   * @remarks
+   * The arithmetic order is identical to the historical inline implementation in
+   * `applyBodyImpulse`. There is no early return for `invMass === 0` because that
+   * would change the result bit-for-bit when `vx` is `-0`.
+   *
+   * @param v - Velocity state `{ vx, vy, angularVelocity }`, or `undefined`/`null` to no-op.
+   * @param invMass - Inverse mass of the body (0 if static).
+   * @param invInertia - Inverse rotational inertia of the body (0 if static/infinite).
+   * @param rx - X offset of force/impulse application point relative to center of mass.
+   * @param ry - Y offset of force/impulse application point relative to center of mass.
+   * @param fx - Force or impulse X component.
+   * @param fy - Force or impulse Y component.
+   * @param scale - Scaling factor (e.g. `+deltaTime` / `-deltaTime` for forces, or `+1.0` / `-1.0` for impulses).
+   */
+  public static applyImpulseToVelocity(
+    v: { vx: number; vy: number; angularVelocity: number } | undefined | null,
+    invMass: number,
+    invInertia: number,
+    rx: number,
+    ry: number,
+    fx: number,
+    fy: number,
+    scale: number
+  ): void {
+    if (!v) return;
+    v.vx += fx * invMass * scale;
+    v.vy += fy * invMass * scale;
+    if (invInertia > 0) {
+      v.angularVelocity += (rx * fy - ry * fx) * invInertia * scale;
+    }
+  }
+
+  /**
    * Applies a linear and angular force or impulse to a rigid body's velocity component.
    *
    * @remarks
    * Zero heap allocation helper that safely checks body status and mutates `Velocity`.
+   * Delegates the arithmetic to `applyImpulseToVelocity`.
    *
    * @param world - Simulation world containing the entity.
    * @param entity - Target entity ID.
-   * @param hasVelocity - Truthy if entity has a Velocity component.
+   * @param hasVelocity - Velocity component or `undefined`/`null` if the body has none.
    * @param isStatic - True if body is static or has zero inverse mass.
    * @param invMass - Inverse mass of the body (0 if static).
    * @param invInertia - Inverse rotational inertia of the body (0 if static/infinite).
@@ -213,9 +258,9 @@ export class PhysicsUtils {
    * @param scale - Scaling factor (e.g. `+deltaTime` / `-deltaTime` for forces, or `+1.0` / `-1.0` for impulses).
    */
   public static applyBodyImpulse(
-    world: import("../../ecs/World").World<import("../../ecs/CoreComponents").CoreComponentRegistry>,
-    entity: import("../../ecs/Entity").Entity,
-    hasVelocity: unknown,
+    world: World<CoreComponentRegistry>,
+    entity: Entity,
+    hasVelocity: VelocityComponent | undefined | null,
     isStatic: boolean,
     invMass: number,
     invInertia: number,
@@ -228,11 +273,7 @@ export class PhysicsUtils {
     if (hasVelocity && !isStatic) {
       const v = world.getMutableComponent(entity, "Velocity");
       if (v) {
-        v.vx += fx * invMass * scale;
-        v.vy += fy * invMass * scale;
-        if (invInertia > 0) {
-          v.angularVelocity += (rx * fy - ry * fx) * invInertia * scale;
-        }
+        PhysicsUtils.applyImpulseToVelocity(v, invMass, invInertia, rx, ry, fx, fy, scale);
       }
     }
   }

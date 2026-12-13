@@ -19,7 +19,7 @@ import {
   grantBombs
 } from "../bombs/bombEconomy";
 import { grantLives, DEFAULT_PLAYER_MAX_LIVES } from "../player/powerMath";
-import { createPowerPickup } from "../EntityFactory";
+import { createPowerPickup, applyPlayerPowerLoss } from "../EntityFactory";
 
 function playSfx(
   world: World<ShmupComponentRegistry, ShmupEventRegistry>,
@@ -136,11 +136,7 @@ export class ShmupCollisionSystem extends System<ShmupComponentRegistry, ShmupEv
         }
       }
 
-      world.mutateSingleton("ShmupGameState", (state) => {
-        state.score += award;
-      });
-
-      // Boss reward is gameplay state, so it also applies while resimulating.
+      world.getEventBus()?.emitDeferred("shmup:kill", { entity, score: enemy.score });
       // The flag travels with the serializable enemy component, keeping the
       // reward single-shot even if this entity is processed again before the
       // deferred removal is flushed.
@@ -179,28 +175,125 @@ export class ShmupCollisionSystem extends System<ShmupComponentRegistry, ShmupEv
       const health = world.getMutableComponent(entity, "Health");
       if (!health) continue;
 
-      world.mutateSingleton("ShmupGameState", (state) => {
-        // Lives sync is the single write path for extends (ST-096A): cap at PLAYER_MAX_LIVES.
-        state.lives = grantLives(health.current, 0, config?.PLAYER_MAX_LIVES ?? DEFAULT_PLAYER_MAX_LIVES);
-      });
+      const state = world.getSingleton("ShmupGameState");
+      const alreadyGameOver = state?.isGameOver === true;
 
-      if (health.current <= 0) {
-        const alreadyGameOver = world.getSingleton("ShmupGameState")?.isGameOver === true;
-        if (!alreadyGameOver) {
-          const transform = world.getComponent(entity, "Transform");
-          if (transform) {
-            spawnLayeredExplosion(world, transform.x, transform.y, { type: "ship" });
-            Juice.playDeathJuice(world, entity, { shakeIntensity: 6.0, shakeDuration: 180 });
-            requestHitStop(world, 4);
-            triggerDamageVignette(world, 0.25, 1.0);
-            playSfx(world, "explosion_large", { volume: 1.0 });
-            playSfx(world, "game_over", { volume: 0.9 });
+      // Lives sync reflects extends (ST-096A) on state.lives. Skip when the
+      // player is in a lethal state (health.current <= 0): the miss pipeline
+      // owns the life decrement there to avoid double-decrementing on the hit
+      // tick. health.current > 0 means the player is alive and in sync.
+      if (state && health.current > 0) {
+        world.mutateSingleton("ShmupGameState", (s) => {
+          s.lives = grantLives(health.current, 0, config?.PLAYER_MAX_LIVES ?? DEFAULT_PLAYER_MAX_LIVES);
+        });
+      }
+
+      if (health.current <= 0 && !alreadyGameOver) {
+        const player = world.getComponent(entity, "ShmupPlayer");
+        const deathPending = player?.deathPending === true;
+
+        if (!deathPending) {
+          // First frame of a lethal hit: enter deathbomb pending state if
+          // bombs are available; otherwise go straight to the miss pipeline.
+          const bombs = state?.bombsRemaining ?? 0;
+          if (bombs > 0) {
+            world.mutateSingleton("ShmupGameState", (s) => {
+              s.deathbombPending = true;
+              s.deathbombPendingTick = world.tick;
+            });
+            world.mutateComponent(entity, "ShmupPlayer", (p) => {
+              p.deathPending = true;
+            });
+            // No hit-stop on lethal impact (AC-04): freeze only on bomb.
+          } else {
+            this.applyMissPipeline(world, entity, config);
           }
-          world.mutateSingleton("ShmupGameState", (state) => {
-            state.isGameOver = true;
-          });
+        } else {
+          // Already pending: miss when the deathbomb window expires.
+          const pendingTick = state?.deathbombPendingTick ?? 0;
+          const windowTicks = config?.DEATHBOMB_WINDOW_TICKS ?? 12;
+          if (world.tick - pendingTick > windowTicks) {
+            this.applyMissPipeline(world, entity, config);
+          }
+          // Still within window: keep waiting for bomb input.
         }
       }
+    }
+  }
+
+  /**
+   * ST-097A miss pipeline: life −1, power −1 (floor L2), bombs → max(b, 2),
+   * 2 big-P recovery pickups, respawn with RESPAWN_IFRAME_SECONDS i-frames,
+   * clear deathbomb pending, game over when lives reach 0. All state lives on
+   * components/resources (snapshot-safe); no hit-stop on lethal impact (AC-04).
+   */
+  private applyMissPipeline(
+    world: World<ShmupComponentRegistry, ShmupEventRegistry>,
+    player: number,
+    config: ShmupConfig | undefined
+  ): void {
+    const state = world.getSingleton("ShmupGameState");
+    if (!state) return;
+
+    const transform = world.getComponent(player, "Transform");
+    const currentLives = state.lives ?? 0;
+    const newLives = Math.max(0, currentLives - 1);
+
+    // life −1
+    world.mutateSingleton("ShmupGameState", (s) => {
+      s.lives = newLives;
+      s.deathbombPending = false;
+      s.deathbombPendingTick = 0;
+    });
+
+    // power −1 floor L2 via ST-092A seam.
+    applyPlayerPowerLoss(world, player);
+
+    // bombs → max(bombs, 2).
+    world.mutateSingleton("ShmupGameState", (s) => {
+      const currentBombs = s.bombsRemaining ?? 0;
+      s.bombsRemaining = Math.max(currentBombs, 2);
+    });
+
+    // 2 big-P recovery pickups at player position.
+    if (transform) {
+      createPowerPickup(world, transform.x, transform.y, 2);
+      createPowerPickup(world, transform.x, transform.y, 2);
+    }
+
+    // Respawn at start position with RESPAWN_IFRAME_SECONDS (2 s) i-frames.
+    const respawnX = (config?.WORLD_WIDTH ?? 480) / 2;
+    const respawnY = (config?.WORLD_HEIGHT ?? 854) - 100;
+    world.mutateComponent(player, "Transform", (t) => {
+      t.x = respawnX;
+      t.y = respawnY;
+      t.worldX = respawnX;
+      t.worldY = respawnY;
+      t.dirty = true;
+    });
+    world.mutateComponent(player, "Health", (h) => {
+      h.current = newLives;
+      h.invulnerableRemaining = config?.RESPAWN_IFRAME_SECONDS ?? 2;
+    });
+    world.mutateComponent(player, "ShmupPlayer", (p) => {
+      p.deathPending = false;
+    });
+    // Clear the Dead component added by CombatSystem so the respawned player
+    // can take damage again. Use the command buffer (safe during update).
+    world.getCommandBuffer().removeComponent(player, "Dead");
+
+    // Death effects (no hit-stop on lethal impact per AC-04).
+    if (transform) {
+      spawnLayeredExplosion(world, respawnX, respawnY, { type: "ship" });
+      Juice.playDeathJuice(world, player, { shakeIntensity: 6.0, shakeDuration: 180 });
+      playSfx(world, "explosion_large", { volume: 1.0 });
+    }
+
+    if (newLives <= 0) {
+      world.mutateSingleton("ShmupGameState", (s) => {
+        s.isGameOver = true;
+      });
+      playSfx(world, "game_over", { volume: 0.9 });
     }
   }
 }

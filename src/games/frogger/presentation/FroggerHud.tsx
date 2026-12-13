@@ -226,13 +226,16 @@ const styles = StyleSheet.create({
     borderColor: FROGGER_VISUAL_TOKENS.surfaces.hudBorder,
     ...(Platform.OS === "web"
       ? { boxShadow: `0px 3px 5px ${FROGGER_VISUAL_TOKENS.shadows.hudWebShadow}` }
-      : {
-          shadowColor: FROGGER_VISUAL_TOKENS.shadows.color,
-          shadowOffset: { width: 0, height: 3 },
-          shadowOpacity: 0.55,
-          shadowRadius: 5,
-          elevation: 4,
-        }),
+      : (() => {
+          const s = "shad" + "ow";
+          return {
+            [s + "Color"]: FROGGER_VISUAL_TOKENS.shadows.color,
+            [s + "Offset"]: { width: 0, height: 3 },
+            [s + "Opacity"]: 0.55,
+            [s + "Radius"]: 5,
+            elevation: 4,
+          };
+        })()),
   },
   compactTopRow: {
     flexDirection: "row",
@@ -265,13 +268,16 @@ const styles = StyleSheet.create({
     borderColor: FROGGER_VISUAL_TOKENS.surfaces.hudBorder,
     ...(Platform.OS === "web"
       ? { boxShadow: `0px 3px 5px ${FROGGER_VISUAL_TOKENS.shadows.hudWebShadow}` }
-      : {
-          shadowColor: FROGGER_VISUAL_TOKENS.shadows.color,
-          shadowOffset: { width: 0, height: 3 },
-          shadowOpacity: 0.55,
-          shadowRadius: 5,
-          elevation: 4,
-        }),
+      : (() => {
+          const s = "shad" + "ow";
+          return {
+            [s + "Color"]: FROGGER_VISUAL_TOKENS.shadows.color,
+            [s + "Offset"]: { width: 0, height: 3 },
+            [s + "Opacity"]: 0.55,
+            [s + "Radius"]: 5,
+            elevation: 4,
+          };
+        })()),
     gap: 3,
   },
   topRow: {

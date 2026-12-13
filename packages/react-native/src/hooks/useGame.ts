@@ -5,6 +5,11 @@ import { useGameServices } from "../providers/GameServicesProvider";
 import { ExpoAudioPlayer } from "../audio/ExpoAudioPlayer";
 import { WebAudioPlayer } from "@tiny-aster/core";
 import type { BaseGame, BaseGameConfig, IAssetProvider, IAudioPlayer, Theme } from "@tiny-aster/core";
+import {
+  createAudioAttempt,
+  releaseAudioAfterFailedConstruction,
+  releaseUnadoptedCreatedAudio
+} from "./useGameAudioOwnership";
 
 export type GameConfig = BaseGameConfig & {
   seed?: number;
@@ -17,7 +22,24 @@ export interface GameOptions<TState> {
   gameOptions?: Record<string, unknown>;
   initialState?: TState | null;
   assetProvider?: IAssetProvider;
+  /**
+   * Audio player handed to the created game.
+   *
+   * @remarks
+   * Ownership transfers to the game when it adopts this exact instance:
+   * `BaseGame.destroy()` then disposes it exactly once, and the caller must
+   * not dispose or reuse it afterwards. If the game subclass discards it
+   * and creates its own player, ownership stays with the caller. If game
+   * construction fails before adoption, the caller also retains ownership
+   * and disposal responsibility. When omitted, the hook creates a fresh
+   * platform player per game and transfers it the same way.
+   */
   audio?: IAudioPlayer;
+}
+
+/** Creates the platform default audio player for one game attempt. */
+function createDefaultAudioPlayer(): IAudioPlayer {
+  return Platform.OS === "web" ? new WebAudioPlayer() : new ExpoAudioPlayer();
 }
 
 // Constructor type - accepts any class that extends BaseGame
@@ -46,7 +68,10 @@ export interface UseGameResult<TGame extends BaseGame<TState, TInput, any, any, 
  * 2. **Throttling de UI**: Limita las actualizaciones del estado de React a 15 FPS para
  *    evitar sobrecargar el hilo principal con datos de simulación de alta frecuencia.
  * 3. **Gestión de Recursos**: Asegura que `game.destroy()` se llame al desmontar el componente,
- *    previniendo fugas de memoria (timers, event listeners).
+ *    previniendo fugas de memoria (timers, event listeners). El audio adoptado por el juego
+ *    se transfiere a `BaseGame` (único responsable de `dispose()` vía `destroy()`); el hook
+ *    solo dispone el audio creado por él mismo cuando la construcción falla o la subclase
+ *    lo descarta — ver `useGameAudioOwnership.ts`.
  * 4. **Keep Awake**: Mantiene la pantalla encendida mientras el juego está activo.
  */
 export function useGame<
@@ -68,31 +93,20 @@ export function useGame<
     }
   }, [gameOptions]);
 
-  const defaultAudio = useMemo(() => {
-    return Platform.OS === "web" ? new WebAudioPlayer() : new ExpoAudioPlayer();
-  }, []);
+  const externalAudio = options.audio;
 
-  useEffect(() => {
-    return () => {
-      if (typeof defaultAudio.dispose === "function") {
-        defaultAudio.dispose();
-      } else if (typeof defaultAudio.releaseAll === "function") {
-        defaultAudio.releaseAll();
-      }
-    };
-  }, [defaultAudio]);
-
-  const audioPlayer = options.audio ?? defaultAudio;
-
+  // NOTE: `audio` is intentionally NOT part of this memoized config. A fresh
+  // ownership attempt is created per game construction inside the effect
+  // below (see useGameAudioOwnership.ts), so a player disposed together
+  // with a previous game instance is never reused by the next one.
   const config = useMemo(() => ({
     isMultiplayer,
     seed,
     theme: options.theme,
     gameOptions: { ...gameOptions, seed: seed ?? (gameOptions?.seed as number | undefined) },
-    assetProvider: options.assetProvider,
-    audio: audioPlayer
+    assetProvider: options.assetProvider
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [isMultiplayer, seed, options.theme, serializedGameOptions, options.assetProvider, audioPlayer]);
+  }), [isMultiplayer, seed, options.theme, serializedGameOptions, options.assetProvider]);
 
   const [game, setGame] = useState<TGame | null>(null);
   const [isReady, setIsReady] = useState(false);
@@ -132,15 +146,23 @@ export function useGame<
     }
 
     let isMounted = true;
+    const audioAttempt = createAudioAttempt(externalAudio, createDefaultAudioPlayer);
     let gameInstance: TGame;
     try {
-      gameInstance = new GameClass(config);
+      gameInstance = new GameClass({ ...config, audio: audioAttempt.player });
     } catch (err) {
+      // Construction failed before ownership transferred: the hook disposes
+      // only a player it created; external audio stays with its creator.
+      releaseAudioAfterFailedConstruction(audioAttempt);
       console.error("Failed to construct game instance:", err);
       setIsReady(false);
       setError(err instanceof Error ? err : new Error(String(err)));
       return;
     }
+    // If the game adopted the candidate, BaseGame.destroy() is its sole
+    // disposer from now on. If the subclass discarded a hook-created
+    // candidate, dispose that unused player here exactly once.
+    releaseUnadoptedCreatedAudio(audioAttempt, gameInstance.audio);
     setIsReady(false);
 
     // Async initialization
@@ -193,10 +215,12 @@ export function useGame<
       isMounted = false;
       unsubscribe();
       unsubscribeError();
+      // Sole disposer of the adopted audio player (and of any player the
+      // game created itself); the hook never disposes transferred audio.
       gameInstance.destroy();
     };
-  // Re-initialize if game class or config change
-  }, [GameClass, config, initialState]);
+  // Re-initialize if game class, external audio, or config change
+  }, [GameClass, config, initialState, externalAudio]);
 
   const handleInput = useCallback((input: Partial<TInput>) => {
     if (!game) return;

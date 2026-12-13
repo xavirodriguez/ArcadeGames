@@ -1,7 +1,7 @@
 # ST-094A: Bullet Patterns + 512/128 Budget + Spatial Hash
 
 > **Epic:** EP-009A (Vertical Shmup v1.0 Vertical Slice)
-> **Status:** ⛔ BLOCKED — ADR-011 is Proposed; run `/architecture-decision` to advance it to Accepted before starting
+> **Status:** Ready (2026-12-13 — ADR-011 Accepted; unblocked)
 > **Type:** Logic
 > **Estimate:** 4 days
 > **Assignee:** engine-programmer

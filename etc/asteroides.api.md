@@ -493,6 +493,7 @@ export abstract class BaseGame<TState = unknown, TInput extends object = Record<
     protected onResume(): void;
     protected onStart(): void;
     protected onStop(): void;
+    protected onTeardown(): void;
     pause(): void;
     protected registerResizeListener(): void;
     restart(seed?: number): Promise<void>;
@@ -512,6 +513,7 @@ export abstract class BaseGame<TState = unknown, TInput extends object = Record<
     stop(): void;
     subscribe(cb: (state: TState) => void): () => void;
     subscribeError(callback: (err: Error) => void): () => void;
+    protected teardownSimulation(): void;
     get tick(): number;
     // (undocumented)
     protected unifiedInput: IInputSystem<TInput>;
@@ -4467,9 +4469,14 @@ export interface PhysicsTransformLike {
 
 // @public
 export class PhysicsUtils {
-    static applyBodyImpulse(world: World<CoreComponentRegistry>, entity: Entity, hasVelocity: unknown, isStatic: boolean, invMass: number, invInertia: number, rx: number, ry: number, fx: number, fy: number, scale: number): void;
-    static applyBodyPairImpulse(world: World<CoreComponentRegistry>, entityA: Entity, velA: unknown, isStaticA: boolean, invMassA: number, invInertiaA: number, rxA: number, ryA: number, entityB: Entity, velB: unknown, isStaticB: boolean, invMassB: number, invInertiaB: number, rxB: number, ryB: number, fx: number, fy: number, scaleA?: number, scaleB?: number): void;
-    static applyPositionCorrection(world: World<CoreComponentRegistry>, entity: Entity, isStatic: boolean, hasTransform: unknown, corrX: number, corrY: number, weight: number): void;
+    static applyBodyImpulse(world: World<CoreComponentRegistry>, entity: Entity, hasVelocity: VelocityComponent | undefined | null, isStatic: boolean, invMass: number, invInertia: number, rx: number, ry: number, fx: number, fy: number, scale: number): void;
+    static applyBodyPairImpulse(world: World<CoreComponentRegistry>, entityA: Entity, velA: VelocityComponent | undefined | null, isStaticA: boolean, invMassA: number, invInertiaA: number, rxA: number, ryA: number, entityB: Entity, velB: VelocityComponent | undefined | null, isStaticB: boolean, invMassB: number, invInertiaB: number, rxB: number, ryB: number, fx: number, fy: number, scaleA?: number, scaleB?: number): void;
+    static applyImpulseToVelocity(v: {
+        vx: number;
+        vy: number;
+        angularVelocity: number;
+    } | undefined | null, invMass: number, invInertia: number, rx: number, ry: number, fx: number, fy: number, scale: number): void;
+    static applyPositionCorrection(world: World<CoreComponentRegistry>, entity: Entity, isStatic: boolean, hasTransform: TransformComponent | undefined | null, corrX: number, corrY: number, weight: number): void;
     static circleOverlap(x1: number, y1: number, r1: number, x2: number, y2: number, r2: number): boolean;
     static clamp(value: number, min: number, max: number): number;
     static computePointVelocity(vx: number, vy: number, w: number, rx: number, ry: number, out: {

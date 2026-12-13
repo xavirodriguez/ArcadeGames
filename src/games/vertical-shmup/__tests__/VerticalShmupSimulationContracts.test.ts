@@ -271,6 +271,10 @@ describe("Vertical Shmup simulation contracts (P0)", () => {
     const game = await createGame();
     const world = game.world;
     const player = requirePlayer(game);
+    world.mutateSingleton("ShmupGameState", (s) => {
+      s.bombsRemaining = 0; // no bombs → lethal hit goes straight to miss/game over
+      s.lives = 1; // on last life so the miss pipeline reaches game over
+    });
     world.mutateComponent(player, "Health", health => {
       health.current = 0;
     });

@@ -1,8 +1,7 @@
 # ADR-012: Vertical Shmup Replay and Local Ghost Format
 
 ## Status
-Direction approved (2026-12-04): record the resolved input frame. Formal
-technical-director sign-off still pending.
+Accepted (2026-12-13) — aprueba ST-098A (Vertical Shmup Replay and Local Ghost). `ShmupReplayV1` + `ShmupGhostV1`, versionado por `contentVersion`/`rulesVersion`, replay de input resuelto antes de `step()`.
 
 ## Date
 2026-12-04

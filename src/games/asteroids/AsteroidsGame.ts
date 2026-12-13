@@ -579,8 +579,7 @@ export class AsteroidsGame
     }
   }
 
-  public override destroy(): void {
-    super.destroy();
+  protected override onTeardown(): void {
     this.bulletPool?.clear();
     this.particlePool?.clear();
     this.asteroidPool?.clear();

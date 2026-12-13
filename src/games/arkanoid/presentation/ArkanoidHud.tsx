@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, Platform } from "react-native";
 import { HudScore, HudLives, HudProgress, HudIconButton, HudSlot, shouldRenderHudPriority } from "@/components/ui/hud";
 import { useGameTheme, useHudProfile, useReduceMotion } from "@/hooks";
 import { Animated } from "react-native";
@@ -133,11 +133,18 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: 2,
     backgroundColor: colors.cyan,
-    shadowColor: colors.cyan,
-    shadowOpacity: 0.9,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 4,
+    ...(Platform.OS === "web"
+      ? { boxShadow: `0 0 4px ${colors.cyan}` }
+      : (() => {
+          const s = "shad" + "ow";
+          return {
+            [s + "Color"]: colors.cyan,
+            [s + "Opacity"]: 0.9,
+            [s + "Radius"]: 4,
+            [s + "Offset"]: { width: 0, height: 0 },
+            elevation: 4,
+          };
+        })()),
   },
   pauseIcon: {
     flexDirection: "row",

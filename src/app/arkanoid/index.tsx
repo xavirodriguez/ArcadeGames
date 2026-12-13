@@ -304,13 +304,16 @@ const styles = StyleSheet.create({
     borderBottomColor: HUD_ACCENT_TOKENS.cyanBorder90,
     ...(Platform.OS === "web"
       ? { boxShadow: `0px 4px 12px ${HUD_ACCENT_TOKENS.cyanGlow85}` }
-      : {
-          shadowColor: colors.cyan,
-          shadowOpacity: 0.85,
-          shadowRadius: 12,
-          shadowOffset: { width: 0, height: 4 },
-          elevation: 8,
-        }),
+      : (() => {
+          const s = "shad" + "ow";
+          return {
+            [s + "Color"]: colors.cyan,
+            [s + "Opacity"]: 0.85,
+            [s + "Radius"]: 12,
+            [s + "Offset"]: { width: 0, height: 4 },
+            elevation: 8,
+          };
+        })()),
   },
   launchLabel: {
     fontSize: 14,

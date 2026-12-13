@@ -1,6 +1,6 @@
 import { World } from "../../ecs/World";
 import { System } from "../../ecs/System";
-import { CoreComponentRegistry } from "../../ecs/CoreComponents";
+import { CoreComponentRegistry, VelocityComponent } from "../../ecs/CoreComponents";
 import { PhysicsUtils } from "../utils/PhysicsUtils";
 
 /**
@@ -49,14 +49,14 @@ export class JointSolverSystem<
   private applySpringDampingImpulse(
     w: World<CoreComponentRegistry>,
     entityA: number,
-    velA: unknown,
+    velA: VelocityComponent | undefined | null,
     isStaticA: boolean,
     invMassA: number,
     invInertiaA: number,
     rxA: number,
     ryA: number,
     entityB: number,
-    velB: unknown,
+    velB: VelocityComponent | undefined | null,
     isStaticB: boolean,
     invMassB: number,
     invInertiaB: number,

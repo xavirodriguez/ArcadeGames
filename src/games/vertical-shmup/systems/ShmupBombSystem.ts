@@ -1,25 +1,28 @@
 import { System, World, WorldUtils, Juice, hasInputAction } from "@tiny-aster/core";
-import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes";
+import { ShmupComponentRegistry, ShmupEventRegistry, ShmupGameStateComponent } from "../types/ShmupTypes";
 import { ShmupConfig } from "../types/ShmupConfigSchema";
 import { spawnLayeredExplosion } from "../../shared/rendering/SharedVFX";
 import { requestHitStop, spawnFloatingText, triggerDamageVignette } from "../juice/ShmupJuiceHelpers";
 import { SHMUP_COLOR_TOKENS } from "../rendering/ShmupColorTokens";
 
 const DEFAULT_STOCK = 3;
-const DEFAULT_INVULN = 1.5;
 const DEFAULT_ENEMY_DAMAGE = 2;
 const DEFAULT_BOSS_DAMAGE = 1;
 
+/** Snapshot-safe bomb input state: `held` is the previous frame's bomb-down
+ *  state, recomputed from input every tick so rollback resimulation is
+ *  deterministic (ADR-001). No gameplay state lives on the system instance. */
+interface ShmupBombInput {
+  held: boolean;
+}
+
 export class ShmupBombSystem extends System<ShmupComponentRegistry, ShmupEventRegistry> {
-  private bombHeld = false;
+  private subscribed = false;
 
   update(world: World<ShmupComponentRegistry, ShmupEventRegistry>, _dt: number): void {
     if (world.getResource("IsPaused") === true) return;
     const state = world.getSingleton("ShmupGameState");
-    if (!state || state.isGameOver) {
-      this.bombHeld = false;
-      return;
-    }
+    if (!state || state.isGameOver) return;
 
     const config = world.getResource<ShmupConfig>("GameConfig");
     const inputState = world.getSingleton("InputState") as { buttons?: Record<string, boolean> } | undefined;
@@ -35,20 +38,29 @@ export class ShmupBombSystem extends System<ShmupComponentRegistry, ShmupEventRe
       }
     }
 
-    const risingEdge = bombDown && !this.bombHeld;
-    this.bombHeld = bombDown;
+    // Rising edge = held now && not held previous frame. The resource holds the
+    // previous frame; it is overwritten with the current frame each tick.
+    const bombInput = world.getResource<ShmupBombInput>("ShmupBombInput") ?? { held: false };
+    const risingEdge = bombDown && !bombInput.held;
+    world.setResource("ShmupBombInput", { held: bombDown });
+
     if (!risingEdge) return;
 
     const stock = state.bombsRemaining ?? config?.BOMB_STOCK_INITIAL ?? DEFAULT_STOCK;
     if (stock <= 0) return;
 
-    this.detonate(world, config);
+    this.detonate(world, config, state);
   }
 
-  private detonate(world: World<ShmupComponentRegistry, ShmupEventRegistry>, config: ShmupConfig | undefined): void {
-    const invuln = config?.BOMB_INVULN_DURATION ?? DEFAULT_INVULN;
+  private detonate(
+    world: World<ShmupComponentRegistry, ShmupEventRegistry>,
+    config: ShmupConfig | undefined,
+    state: ShmupGameStateComponent | undefined
+  ): void {
+    const invuln = config?.BOMB_INVULN_DURATION ?? 3;
     const enemyDmg = config?.BOMB_ENEMY_DAMAGE ?? DEFAULT_ENEMY_DAMAGE;
     const bossDmg = config?.BOMB_BOSS_DAMAGE ?? DEFAULT_BOSS_DAMAGE;
+    const maxStock = config?.BOMB_STOCK_MAX ?? 5;
 
     let bulletsCleared = 0;
     for (const bullet of [...world.query("ShmupEnemyBullet")]) {
@@ -71,7 +83,39 @@ export class ShmupBombSystem extends System<ShmupComponentRegistry, ShmupEventRe
       enemiesHit += 1;
     }
 
-    for (const player of world.query("ShmupPlayer", "Health", "Transform")) {
+    const player = world.query("ShmupPlayer", "Health", "Transform")[0];
+
+    // Deathbomb: cancel a pending lethal hit within the 12-tick window.
+    const deathbombPending = state?.deathbombPending === true;
+    const windowTicks = config?.DEATHBOMB_WINDOW_TICKS ?? 12;
+    const pendingTick = state?.deathbombPendingTick ?? 0;
+    const isDeathbomb = deathbombPending && (world.tick - pendingTick) <= windowTicks;
+
+    if (isDeathbomb && player) {
+      world.mutateSingleton("ShmupGameState", (s) => {
+        s.deathbombPending = false;
+        s.deathbombPendingTick = 0;
+      });
+      world.mutateComponent(player, "Health", (h) => {
+        h.current = 1;
+        h.invulnerableRemaining = 0.5;
+      });
+      world.mutateComponent(player, "ShmupPlayer", (p) => {
+        p.deathPending = false;
+      });
+      world.getEventBus()?.emitDeferred("shmup:deathbomb", {
+        bombsRemaining: state?.bombsRemaining ?? 0,
+        stageTick: world.tick
+      });
+    }
+
+    // Consume 1 bomb (deathbomb or normal), floored at 0 and capped at max.
+    const current = state?.bombsRemaining ?? config?.BOMB_STOCK_INITIAL ?? DEFAULT_STOCK;
+    world.mutateSingleton("ShmupGameState", (s) => {
+      s.bombsRemaining = Math.max(0, current - 1);
+    });
+
+    if (player) {
       world.mutateComponent(player, "Health", (h) => {
         h.invulnerableRemaining = Math.max(h.invulnerableRemaining ?? 0, invuln);
       });
@@ -82,11 +126,6 @@ export class ShmupBombSystem extends System<ShmupComponentRegistry, ShmupEventRe
         spawnFloatingText(world, transform.x, transform.y - 24, "BOMB", SHMUP_COLOR_TOKENS.warning, 0.8);
       }
     }
-
-    world.mutateSingleton("ShmupGameState", (s) => {
-      const current = s.bombsRemaining ?? config?.BOMB_STOCK_INITIAL ?? DEFAULT_STOCK;
-      s.bombsRemaining = Math.max(0, current - 1);
-    });
 
     world.getEventBus()?.emitDeferred("shmup:bomb", {
       bulletsCleared,
@@ -104,5 +143,19 @@ export class ShmupBombSystem extends System<ShmupComponentRegistry, ShmupEventRe
         pitchRange: 0.04
       });
     }
+  }
+
+  onRegister(world: World<ShmupComponentRegistry, ShmupEventRegistry>): void {
+    if (this.subscribed) return;
+    this.subscribed = true;
+    const config = world.getResource<ShmupConfig>("GameConfig");
+    const maxStock = config?.BOMB_STOCK_MAX ?? 5;
+    const initial = config?.BOMB_STOCK_INITIAL ?? DEFAULT_STOCK;
+    world.getEventBus()?.on("shmup:boss_captured", () => {
+      world.mutateSingleton("ShmupGameState", (s) => {
+        const current = s.bombsRemaining ?? initial;
+        s.bombsRemaining = Math.min(maxStock, current + 1);
+      });
+    });
   }
 }

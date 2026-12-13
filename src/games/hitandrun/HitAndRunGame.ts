@@ -281,8 +281,7 @@ export class HitAndRunGame extends BaseGame<
     this.runDeterministicStep(dt);
   }
 
-  public override destroy(): void {
-    super.destroy();
+  protected override onTeardown(): void {
     const session = this.presentationSession;
     this.presentationSession = undefined;
     if (session) {

@@ -6,7 +6,7 @@
 
 | Total | Needed | In Progress | Done | Approved |
 |-------|--------|-------------|------|----------|
-| 90 | 64 | 0 | 12 | 14 (placeholder) |
+| 90 | 40 | 0 | 36 | 14 (placeholder) |
 
 ## Assets by Context
 
@@ -105,18 +105,18 @@
 ### System: Platformer
 | Asset ID | Name | Category | Status | Spec File | Source |
 |----------|------|----------|--------|-----------|--------|
-| ASSET-067 | Platformer Player / Hero | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-067-platformer-ui-player.aseprite |
-| ASSET-068 | Platformer Enemy | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-068-platformer-ui-enemy.aseprite |
-| ASSET-069 | Platformer Coin / Reward | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-069-platformer-ui-coin.aseprite |
-| ASSET-070 | Platformer Heart / Life | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-070-platformer-ui-heart.aseprite |
-| ASSET-071 | Platformer Checkpoint | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-071-platformer-ui-checkpoint.aseprite |
-| ASSET-072 | Platformer Key / Door | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-072-platformer-ui-key-door.aseprite |
-| ASSET-073 | Platformer Spike / Hazard | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-073-platformer-ui-spike.aseprite |
-| ASSET-074 | Platformer Pause | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-074-platformer-ui-pause.aseprite |
-| ASSET-075 | Platformer Sound / Audio | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-075-platformer-ui-sound.aseprite |
-| ASSET-076 | Platformer Restart | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-076-platformer-ui-restart.aseprite |
-| ASSET-077 | Platformer Level Complete | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-077-platformer-ui-level-complete.aseprite |
-| ASSET-078 | Platformer Wall Jump | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-078-platformer-ui-wall-jump.aseprite |
+| ASSET-067 | Platformer Player / Hero | UI | Done | design/assets/specs/platformer-assets.md | assets/source/platformer/ASSET-067-platformer-ui-player.aseprite |
+| ASSET-068 | Platformer Enemy | UI | Done | design/assets/specs/platformer-assets.md | assets/source/platformer/ASSET-068-platformer-ui-enemy.aseprite |
+| ASSET-069 | Platformer Coin / Reward | UI | Done | design/assets/specs/platformer-assets.md | assets/source/platformer/ASSET-069-platformer-ui-coin.aseprite |
+| ASSET-070 | Platformer Heart / Life | UI | Done | design/assets/specs/platformer-assets.md | assets/source/platformer/ASSET-070-platformer-ui-heart.aseprite |
+| ASSET-071 | Platformer Checkpoint | UI | Done | design/assets/specs/platformer-assets.md | assets/source/platformer/ASSET-071-platformer-ui-checkpoint.aseprite |
+| ASSET-072 | Platformer Key / Door | UI | Done | design/assets/specs/platformer-assets.md | assets/source/platformer/ASSET-072-platformer-ui-key-door.aseprite |
+| ASSET-073 | Platformer Spike / Hazard | UI | Done | design/assets/specs/platformer-assets.md | assets/source/platformer/ASSET-073-platformer-ui-spike.aseprite |
+| ASSET-074 | Platformer Pause | UI | Done | design/assets/specs/platformer-assets.md | assets/source/platformer/ASSET-074-platformer-ui-pause.aseprite |
+| ASSET-075 | Platformer Sound / Audio | UI | Done | design/assets/specs/platformer-assets.md | assets/source/platformer/ASSET-075-platformer-ui-sound.aseprite |
+| ASSET-076 | Platformer Restart | UI | Done | design/assets/specs/platformer-assets.md | assets/source/platformer/ASSET-076-platformer-ui-restart.aseprite |
+| ASSET-077 | Platformer Level Complete | UI | Done | design/assets/specs/platformer-assets.md | assets/source/platformer/ASSET-077-platformer-ui-level-complete.aseprite |
+| ASSET-078 | Platformer Wall Jump | UI | Done | design/assets/specs/platformer-assets.md | assets/source/platformer/ASSET-078-platformer-ui-wall-jump.aseprite |
 
 ### System: Racing
 | Asset ID | Name | Category | Status | Spec File | Source |

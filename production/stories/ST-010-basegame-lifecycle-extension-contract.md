@@ -1,7 +1,7 @@
 # ST-010: Enforce BaseGame lifecycle extension contract
 
 > **Epic:** EP-001 (Core ECS & Determinism)
-> **Status:** TODO
+> **Status:** DONE (2026-12-13 — checker AST + tests + integración en guardrails)
 > **Type:** tech-debt
 > **Priority:** P1
 > **Estimate:** 2 days
@@ -62,9 +62,9 @@ Desde `21f8b00a6`, `restart()` ejecuta `teardownSimulation()` (que invoca `onTea
 
 ## Definition of Done
 
-- [ ] AC-01…AC-05 verificados
-- [ ] `pnpm run check:agent-guardrails` verde con el nuevo check incluido
-- [ ] Sin overrides de `destroy()` en subclases de juego; allowlist vacía o justificada
+- [x] AC-01…AC-05 verificados
+- [x] `pnpm run check:agent-guardrails` verde con el nuevo check incluido
+- [x] Sin overrides de `destroy()` en subclases de juego; allowlist vacía o justificada
 
 ## Out of Scope / Dependencies
 

@@ -897,6 +897,13 @@ export abstract class BaseGame<
    * dispose the audio player or input system owned by this game instance:
    * those instances are reused across restarts and only `destroy()`
    * releases them.
+   *
+   * @remarks
+   * Extension contract (ST-010): this hook is the only sanctioned place for
+   * subclass simulation cleanup. Subclasses must NOT override `destroy()` —
+   * `restart()` never calls it, so cleanup placed there would be skipped on
+   * restart. `scripts/check-basegame-lifecycle.ts` enforces this in
+   * `check:agent-guardrails`.
    */
   protected onTeardown(): void {
     // Overridden by subclasses that own simulation-scoped resources
@@ -915,6 +922,11 @@ export abstract class BaseGame<
    * priority over `releaseAll()`. `destroy()` is the sole disposer of those
    * instances: creators that transferred ownership by injecting them (or by
    * letting a subclass create them) must not dispose them independently.
+   *
+   * @remarks
+   * Subclasses must not override this method (see {@link onTeardown}): it is
+   * the terminal, instance-wide release owned by `BaseGame`, and
+   * `restart()` deliberately bypasses it.
    *
    * @remarks
    * Idempotent: once terminal disposal has run, further calls are no-ops,

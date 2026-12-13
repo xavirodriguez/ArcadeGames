@@ -99,9 +99,7 @@ class RestartTeardownGame extends BaseGame<Record<string, never>, TeardownTestIn
     return false;
   }
 
-  // Sin la keyword override en la fase roja: el hook aun no existe en BaseGame
-  // y el test debe fallar por comportamiento, no por error de compilacion.
-  protected onTeardown(): void {
+  protected override onTeardown(): void {
     this.teardownCalls += 1;
   }
 }

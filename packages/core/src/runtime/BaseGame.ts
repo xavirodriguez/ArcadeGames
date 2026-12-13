@@ -821,15 +821,23 @@ export abstract class BaseGame<
   }
 
   /**
-   * Stops the game loop and releases systems, event handlers, input resources, and other lifecycle-managed state.
+   * Tears down the current simulation only: stops the loop, clears systems
+   * and event handlers, and runs the subclass {@link onTeardown} hook.
    *
    * @remarks
-   * This operation marks the instance as `DESTROYED`, stops future loop ticks,
-   * clears the ECS schedule, removes event listeners, and disposes input/audio
-   * resources where supported. Shutdown errors are reported through the configured
-   * error reporter so cleanup can continue.
+   * Shared by `destroy()` and `restart()`. It deliberately does NOT dispose
+   * the injected input system or audio player: those are owned by the caller
+   * across simulation restarts and are only released by `destroy()`. The
+   * lifecycle is marked `DESTROYED` first so an in-flight `init()` aborts.
+   * The `onTeardown()` hook runs last, after the loop stopped and the
+   * schedule/event bus were cleared, matching the historical order where
+   * subclass overrides cleaned up after `super.destroy()`; at that point
+   * `this.world` is still the outgoing world. Errors from `clearSystems`
+   * are reported without interrupting the remaining cleanup; errors thrown
+   * by `onTeardown()` propagate to the caller, as subclass cleanup errors
+   * did when they ran after `super.destroy()`.
    */
-  public destroy(): void {
+  protected teardownSimulation(): void {
     this.lifecycleState = GameLifecycleState.DESTROYED;
     this.loop.stop();
 
@@ -840,6 +848,39 @@ export abstract class BaseGame<
     });
 
     this.eventBus.clear();
+
+    this.onTeardown();
+  }
+
+  /**
+   * Template method hook for subclasses to release simulation-owned state
+   * (entity pools, presentation sessions, ...) when the current simulation
+   * is torn down by `restart()` or `destroy()`.
+   *
+   * @remarks
+   * Runs exactly once per `teardownSimulation()`, after the loop stopped
+   * and systems/event handlers were cleared, while `this.world` is still
+   * the outgoing world. Implementations must be idempotent and must not
+   * dispose the injected audio player or input system: those instances are
+   * reused across restarts and only `destroy()` releases them.
+   */
+  protected onTeardown(): void {
+    // Overridden by subclasses that own simulation-scoped resources
+  }
+
+  /**
+   * Stops the game loop and releases systems, event handlers, input resources, and other lifecycle-managed state.
+   *
+   * @remarks
+   * This operation marks the instance as `DESTROYED`, stops future loop ticks,
+   * clears the ECS schedule, removes event listeners, and disposes input/audio
+   * resources where supported. Shutdown errors are reported through the configured
+   * error reporter so cleanup can continue. Unlike `restart()`, it releases the
+   * injected input system and audio player after `teardownSimulation()` — input
+   * first, and audio `dispose()` taking priority over `releaseAll()`.
+   */
+  public destroy(): void {
+    this.teardownSimulation();
 
     if (typeof this.unifiedInput?.dispose === "function") {
       this.safely("shutdown", () => {
@@ -864,7 +905,10 @@ export abstract class BaseGame<
    * @remarks
    * Sequence:
    * 1. Invokes `onBeforeRestart()` lifecycle hook.
-   * 2. Calls `destroy()` and clears the `EventBus` to prevent duplicate handler accumulations.
+   * 2. Calls `teardownSimulation()` to stop the loop, clear systems/event
+   *    handlers, and run the subclass `onTeardown()` hook — without
+   *    disposing the injected audio player or input system, which stay
+   *    alive and are reused by the new simulation.
    * 3. Instantiates a fresh `World` and `SceneManager`.
    * 4. Re-executes `init()` to re-register systems and initialize initial entities.
    *
@@ -880,8 +924,7 @@ export abstract class BaseGame<
     if (this.lifecycleState === GameLifecycleState.DESTROYED) {
       return;
     }
-    this.destroy();
-    this.eventBus.clear();
+    this.teardownSimulation();
 
     this.lifecycleState = GameLifecycleState.UNINITIALIZED;
     this.isPaused = false;

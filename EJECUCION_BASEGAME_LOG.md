@@ -341,3 +341,144 @@ Evidencia revisada en `packages/core/package.json` y configuración de publicaci
 - [x] A.4 anotado en este log el estrechamiento de `PhysicsUtils` como cambio de API pública (con el matiz de no-publicación efectiva hoy).
 
 Listo para PASO B cuando se solicite.
+
+---
+
+## PASO B - restart() no dispone audio/input: hook onTeardown
+
+**Commit:** `fix(core): BaseGame.restart keeps injected audio and input alive; add onTeardown hook`
+
+### B.1 - Lectura de overrides de destroy() (GATE)
+
+Grep de `override destroy` / `destroy(): void` en `src/`, `packages/`, `server/` (juegos, tests, mocks). Solo hay **dos** overrides en subclases de `BaseGame` en todo el repo; el resto son la declaración en `IGame`, `NullBaseGame` (no subclase), clases ajenas (`SceneManager`, `GamePresentationShell`, `NetworkMetrics`), mocks planos en tests (p. ej. `mockDestroy` en `CampaignScreenLifecycle.test.ts`, objetos que no extienden `BaseGame`) y llamadas `game.destroy()` en tests.
+
+1. **AsteroidsGame** (`src/games/asteroids/AsteroidsGame.ts:582`):
+   - Qué limpia: `bulletPool?.clear()`, `particlePool?.clear()`, `asteroidPool?.clear()` (campos propios, creados perezosamente una sola vez en `onRegisterSystems` y registrados como recursos del mundo).
+   - Orden: **DESPUÉS** de `super.destroy()` (primera línea).
+   - Dependencia de World/eventBus/schedule aún vivos: **ninguna**. `PrefabPool.clear()` → `ComponentSetPool.clear()` solo vacía estructuras internas (`pool = []`, `activeEntities.clear()`, `releasedEntities.clear()`); no toca World, EventBus, Schedule ni audio/input.
+   - Idempotente: sí (`clear()` sobre pool vacío es no-op; `?.` cubre pools aún no creados).
+
+2. **HitAndRunGame** (`src/games/hitandrun/HitAndRunGame.ts:284`):
+   - Qué limpia: guarda `presentationSession`, lo pone a `undefined`, borra el recurso `HIT_RUN_PRESENTATION_SESSION_RESOURCE` del mundo y llama `session.dispose()`.
+   - Orden: **DESPUÉS** de `super.destroy()` (primera línea).
+   - Dependencia: solo necesita que `this.world` siga siendo el mundo saliente (cierto tanto en `destroy()` como en `restart()` antes del swap — el swap ocurre tras la llamada a `destroy()`). No depende de schedule/eventBus/audio/input vivos: hoy se ejecuta precisamente después de que `super.destroy()` los limpiara/disponiera. `session.dispose()` delega en el tema legacy (pone campos a null; el registry marca `disposed=true` con guarda).
+   - Idempotente: sí, por partida doble — pone la referencia a `undefined` antes de disponer y el registry garantiza un único `theme.dispose()` (test existente `HitRunPresentationSession.test.ts`: "disposes only its own legacy renderer theme and is idempotent").
+
+**GATE: PASA.** Ambos overrides coinciden en orden (limpieza de subclase tras el teardown de `super`) y ninguno se contradice ni depende de que el loop/schedule/eventBus sigan activos. Decisión de colocación: `onTeardown()` se invoca al **final** de `teardownSimulation()` (tras `loop.stop`, `unregisterResizeListener`, `schedule.clearSystems` con reporte "shutdown" y `eventBus.clear`), que es el punto que preserva el orden observable actual. Matices registrados: (a) la enumeración de diseño situaba la llamada tras marcar DESTROYED; se mueve al final por el gate de orden — además, si `onTeardown()` lanzara, el teardown core ya se habría completado, igual que hoy (donde `super.destroy()` ya había terminado cuando la subclase limpiaba); (b) en `destroy()`, la limpieza de subclase ahora corre antes del dispose de input/audio (hoy corría después), pero ninguno de los dos overrides depende del audio/input (verificado arriba), así que el cambio no es observable para ellos; (c) los errores de `onTeardown()` se propagan sin envolver en `safely`, preservando la propagación actual de errores de limpieza de subclase.
+
+### B.2 - Tests de caracterización de subclases (antes de tocarlas, con código actual)
+
+Archivos nuevos:
+
+- `src/games/asteroids/__tests__/AsteroidsRestartPools.test.ts` — espía `clear()` en las tres pools obtenidas vía recursos del mundo (`BulletPool`/`ParticlePool`/`AsteroidPool`); tras `restart()` exige exactamente 1 llamada en cada una y que las instancias reutilizadas tras restart sean las mismas (no se recrean: `if (!this.bulletPool)`).
+- `src/games/hitandrun/__tests__/HitRunRestartTeardown.test.ts` — captura la `presentationSession` de `getPresentationSession()`; tras `restart()` exige `disposed === true` en la anterior y una sesión nueva distinta y activa.
+
+Salidas con el código previo al refactor (ambas VERDES):
+
+```
+PASS src/games/asteroids/__tests__/AsteroidsRestartPools.test.ts
+  ✓ tras restart(), los tres pools reciben clear() una vez y se reutilizan las mismas instancias
+Test Suites: 1 passed, 1 total — Tests: 1 passed, 1 total
+
+PASS src/games/hitandrun/__tests__/HitRunRestartTeardown.test.ts
+  ✓ tras restart(), la presentationSession anterior queda disposed y se crea una nueva activa
+Test Suites: 1 passed, 1 total — Tests: 1 passed, 1 total
+```
+
+Nota: ambos ficheros más el test rojo de B.3 fueron barridos por un commit externo concurrente (`11eab8264 fixes`, ver hallazgos) antes de terminar el paso; su contenido es el aquí creado.
+
+### B.3 - Test ROJO de BaseGame (audio/input espías)
+
+Archivo nuevo: `packages/core/src/__tests__/BaseGame.RestartTeardown.test.ts` (tipado estricto, sin `any`/`as unknown as`/`!`).
+
+- Doble de audio `CachingAudioDouble implements IAudioPlayer`: su `dispose()`/`releaseAll()` vacían una caché de SFX como `WebAudioPlayer.dispose()` (`sfxCache.clear()`); `playSFX` solo "suena" (registra en `playedSfx`) si el id sigue en caché.
+- Doble de input `SpyInputDouble implements IInputSystem<...>` con contador de `dispose()`.
+- Juego `RestartTeardownGame` con contador `teardownCalls` incrementado en `onTeardown()` (en fase roja sin keyword `override` para que el fallo sea conductual y no de compilación; en verde se añadió `override`).
+
+Salida ROJA (antes de implementar):
+
+```
+FAIL packages/core/src/__tests__/BaseGame.RestartTeardown.test.ts
+  ✕ restart() does not dispose injected audio or input
+      Expected: 0  Received: 1        (audio.disposeCalls tras restart)
+  ✕ an SFX loaded before restart() still plays after restart()
+      Expected: true  Received: false (hasLoaded("laser") tras restart)
+  ✕ PlaySFX events keep routing to the injected audio after restart()
+      Expected Array ["hit", "hit"]  Received ["hit"]
+  ✕ onTeardown runs exactly once on restart() and exactly once on destroy()
+      Expected: 1  Received: 0        (teardownCalls tras restart)
+  ✓ destroy() disposes injected audio and input exactly once each
+Tests: 4 failed, 1 passed, 5 total
+```
+
+### B.4 - Implementación
+
+`packages/core/src/runtime/BaseGame.ts`:
+
+- Nuevo `protected onTeardown(): void {}` (no-op): hook de subclase para liberar estado propio de la simulación (pools, sesiones de presentación). Documentación TSDoc con `@remarks`: una llamada por teardown, idempotente, sin disponer audio/input inyectados, con `this.world` aún siendo el saliente.
+- Nuevo `protected teardownSimulation()`: marca `DESTROYED` (aborta un `init()` en vuelo vía `isDestroyed()`), `loop.stop`, `unregisterResizeListener`, `schedule.clearSystems` dentro de `safely("shutdown", ...)`, `eventBus.clear()`, y por último `onTeardown()`. No dispone input ni audio.
+- `destroy()` = `teardownSimulation()` + dispose de `unifiedInput` y después audio, con la semántica actual intacta (`dispose` antes que `releaseAll`, todo vía `safely`, los errores no interrumpen).
+- `restart()` llama a `teardownSimulation()` en lugar de `destroy()`; se elimina el `eventBus.clear()` duplicado posterior (los tests lo permiten: PlaySFX, lifecycle y caracterización siguen verdes). El resto de `restart()` no cambia (swap de mundo, `registerInternalResources()`, `registerEventBusListeners()`, `init()`).
+
+Migración de subclases (sin llamar a `super.destroy()`):
+
+- `AsteroidsGame.destroy()` → `protected override onTeardown()` conservando los tres `?.clear()`.
+- `HitAndRunGame.destroy()` → `protected override onTeardown()` conservando el cuerpo exacto (referencia a `undefined`, `deleteResource`, `session.dispose()`).
+
+### B.5 - Verificación (verde)
+
+Dirigidas:
+
+```
+PASS BaseGame.RestartTeardown.test.ts        (5 tests: lo de B.3, ahora verde)
+PASS BaseGame.PlaySFXRestart.test.ts         (paso 2)
+PASS BaseGame.characterization.test.ts       (paso 1: 14 tests)
+PASS BaseGame.lifecycle.test.ts              (13 tests)
+→ 4 suites, 33 tests passed
+
+PASS AsteroidsRestartPools.test.ts           (caracterización B.2 con código nuevo)
+PASS HitRunRestartTeardown.test.ts           (caracterización B.2 con código nuevo)
+```
+
+Otros checks:
+
+- `pnpm run typecheck:core` — VERDE.
+- `pnpm run typecheck:app` — VERDE.
+- `pnpm run docs:extract` — VERDE. Diff del API report (`etc/asteroides.api.md`) coherente y mínimo: exactamente dos líneas nuevas en `BaseGame`, `protected onTeardown(): void;` y `protected teardownSimulation(): void;`. Los overrides migrados no figuran en el report (las clases de juego no están en el entry point del extractor), así que no hay desapariciones que registrar. (Primera regeneración mostró un marcador `(undocumented)` espurio en `destroy()` porque su doc-comment había quedado sobre `teardownSimulation()`; se recolocó el comentario sobre `destroy()` y se regeneró: el diff final ya no lo contiene.)
+- `pnpm run docs:check` — VERDE (7/7 tests de scripts + consistencia de documentación).
+- `pnpm run check:agent-guardrails` — VERDE (todos los sub-checks: boundaries de core/gameplay-kit/network, input contract, gameplayfreeze ownership, ratchet de typecasts, duplicación, color literals, game patterns, story lint).
+
+Suite completa (`pnpm run test:ci`) — dos intentos, con flakes de rendimiento ajenos documentados:
+
+- **Intento 1:** 557→560 suites (3 nuevas), 559 passed / 1 failed, 3219 tests passed. Único fallo: `OnboardingSoakStress.test.ts` (aserción de degradación de rendimiento: `postHint 0.081` vs umbral `0.0486`). Re-ejecutado aislado: **PASS 7/7**. El test solo llama a `destroy()` al final, tras las mediciones.
+- **Intento 2:** 559 passed / 1 failed (suite distinta). Único fallo: `packages/core/tests/stress.test.ts` (`52.73ms/frame` vs presupuesto `<50` con 1000 entidades). Re-ejecutado aislado: **PASS a 9.38ms/frame**. Ese test no importa `BaseGame` (solo `World`/`MovementSystem`/`CollisionSystem2D`).
+- Causa: carga de máquina extrema durante ambas corridas (`loadavg` 24–38, con trabajo concurrente de otro agente/usuario sobre el repo). En ambos intentos los 3219 tests funcionales pasaron; ningún fallo funcional relacionable con el paso. La corrida completa pre-cambio del PASO A ya fue 557/557 verde.
+
+Conclusión B.5: verde en todo lo atribuible al paso (dirigidas, caracterizaciones, pasos 1 y 2, typechecks, guardrails, docs); la suite completa queda con flakes de presupuesto temporal ambientales, reproducidos solo bajo carga y falsados en aislado. Se documenta para que conste; no se toca ningún test de rendimiento.
+
+### B.7 - Solo reporte (sin cambios)
+
+1. **¿Quién lleva el ArcadeKernel de GAME_OVER a PLAYING tras restart?** Nadie dentro de `BaseGame.restart()`: ni antes ni después de este paso hay transición del kernel al reiniciar (el kernel conserva `GAME_OVER`). La tabla de `ArcadeKernel` sí permite `GAME_OVER → PLAYING`, y los únicos productores de transiciones a `PLAYING` en el repo son `BaseGame.resume()` (desde `PAUSED`) y `ArcadeOrchestrator.notifyPlaying()` (desde `loading`, señal del host de la minipartida). Los llamadores de `restart()` en pantallas (`src/app/**/index.tsx`, `useGame.restart()` en `packages/react-native/src/hooks/useGame.ts:224`) no transicionan el kernel. Si una pantalla reinicia desde GAME_OVER esperando PLAYING, debe hacerlo el host/orquestador explícitamente — comportamiento preexistente, fuera de alcance.
+2. **Consumidores que cachean `game.world`/`getWorld()` antes de restart:** el swap de instancia de mundo en restart es preexistente (`this.world = new World(...)`). Patrones actuales: la mayoría de pantallas pasan `world={game.getWorld()}` evaluado en cada render (se refresca al re-renderizar); capturas transitorias por llamada/handler (p. ej. `src/app/hitandrun/index.tsx:96,474`, `src/hooks/outrun/useOutrunHaptics.ts:164` vía `gameRef.current.getWorld()`) son seguras porque se resuelven en el momento de uso; el patrón correcto para suscripciones longevas es el getter perezoso de `subscribeRenderFrames(getWorld: () => TWorld)` (`src/games/shared/rendering/subscribeRenderFrames.ts`). Puntos de atención si se tocan en el futuro: hooks que reciben el mundo como valor en el render (`useMissionHud({ world: game.getWorld() })`, `src/app/asteroids/index.tsx:329`) dependen de que haya re-render tras el restart para ver el mundo nuevo. Sin cambios en este paso.
+3. **`useGame` sigue disponiendo su audio al desmontar (esperado):** el cleanup del efecto en `packages/react-native/src/hooks/useGame.ts:192-197` llama `gameInstance.destroy()` al desmontar (y también si el montaje se aborta), lo que con el nuevo `destroy()` libera input y audio una vez. Es el comportamiento deseado para un desmontaje real y no se ha tocado; `restart()` ya no pasa por ahí.
+
+### Hallazgos fuera de alcance (PASO B)
+
+1. **Commit externo concurrente `11eab8264 fixes`** (Xavi, 2026-12-13 17:35, ya en origin): barrió el log del PASO A, los 5 docs de ADR/stories y los tres ficheros de test creados en B.2/B.3 en su estado previo a la implementación. Por eso el commit de este paso solo añade el cambio de keyword `override` sobre `BaseGame.RestartTeardown.test.ts` además de la implementación. No se ha hecho amend ni reescritura.
+2. **Trabajo concurrente sin commitear** durante el paso (pantallas/UI: `src/app/arkanoid/index.tsx`, `src/games/arkanoid/presentation/ArkanoidHud.tsx`, varios componentes UI y `src/styles/Glow.ts`, entre otros). No se ha tocado ni incluido en el commit de este paso; el commit se limita a los 6 ficheros del paso. Esa actividad explica en parte la carga de máquina (los flakes de B.5).
+3. Los flakes de presupuesto de tiempo de la suite completa (B.5): `OnboardingSoakStress` y `stress.test.ts` bajo carga extrema; ambos verdes en aislado.
+4. No se toca `NullBaseGame.destroy()` (no es subclase de `BaseGame`; implementa `IGame` con no-op) ni los mocks de tests, por no ser overrides de subclase.
+
+### Desviaciones (PASO B)
+
+- Colocación de `onTeardown()` al final de `teardownSimulation()` en lugar de inmediatamente tras marcar `DESTROYED` (decisión del gate B.1 para preservar el orden observable; documentada arriba).
+- Suite completa sin corrida 100% verde por flakes ambientales de rendimiento (documentado en B.5); todo lo demás verde.
+
+### GATE PASO B: PASA (con la salvedad de flakes ambientales de B.5)
+
+- [x] B.1 overrides leídos; gate de orden superado con colocación justificada.
+- [x] B.2 caracterizaciones verdes antes y después.
+- [x] B.3 rojo conductual capturado y verde tras el fix.
+- [x] B.4 `teardownSimulation`/`onTeardown`/`destroy`/`restart` + migración de subclases; `eventBus.clear()` duplicado eliminado.
+- [x] B.5 dirigidas, pasos 1-2, typecheck core/app, guardrails, `docs:extract` (diff = 2 métodos protected) y `docs:check` verdes; suite completa con flakes ajenos documentados.
+- [x] B.7 reporte sin cambios (kernel, caché de world, `useGame`).

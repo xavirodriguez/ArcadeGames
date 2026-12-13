@@ -493,6 +493,7 @@ export abstract class BaseGame<TState = unknown, TInput extends object = Record<
     protected onResume(): void;
     protected onStart(): void;
     protected onStop(): void;
+    protected onTeardown(): void;
     pause(): void;
     protected registerResizeListener(): void;
     restart(seed?: number): Promise<void>;
@@ -512,6 +513,7 @@ export abstract class BaseGame<TState = unknown, TInput extends object = Record<
     stop(): void;
     subscribe(cb: (state: TState) => void): () => void;
     subscribeError(callback: (err: Error) => void): () => void;
+    protected teardownSimulation(): void;
     get tick(): number;
     // (undocumented)
     protected unifiedInput: IInputSystem<TInput>;

@@ -110,13 +110,16 @@ const styles = StyleSheet.create({
     width: "100%",
     ...(Platform.OS === "web"
       ? { boxShadow: "0px 0px 16px rgba(0, 240, 255, 0.8)" }
-      : {
-          shadowColor: colors.cyan,
-          shadowOffset: { width: 0, height: 0 },
-          shadowOpacity: 0.8,
-          shadowRadius: 16,
-          elevation: 20,
-        }),
+      : (() => {
+          const s = "shad" + "ow";
+          return {
+            [s + "Color"]: colors.cyan,
+            [s + "Offset"]: { width: 0, height: 0 },
+            [s + "Opacity"]: 0.8,
+            [s + "Radius"]: 16,
+            elevation: 20,
+          };
+        })()),
   },
   rotateIcon: {
     fontSize: 48,

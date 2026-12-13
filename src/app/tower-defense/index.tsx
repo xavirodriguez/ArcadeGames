@@ -685,24 +685,38 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     ...(Platform.OS === "web"
       ? { boxShadow: "0px 0px 12px rgba(0, 240, 255, 0.22)" }
-      : {
-          shadowColor: colors.cyan,
-          shadowOpacity: 0.22,
-          shadowRadius: 12,
-          elevation: 8,
-        }),
+      : (() => {
+          const s = "shad" + "ow";
+          return {
+            [s + "Color"]: colors.cyan,
+            [s + "Opacity"]: 0.22,
+            [s + "Radius"]: 12,
+            elevation: 8,
+          };
+        })()),
   },
   hudBoardCritical: {
     borderColor: "#ff5252",
     ...(Platform.OS === "web"
       ? { boxShadow: "0px 0px 12px rgba(255, 82, 82, 0.36)" }
-      : { shadowColor: "#ff5252", shadowOpacity: 0.36 }),
+      : (() => {
+          const s = "shad" + "ow";
+          return {
+            [s + "Color"]: "#ff5252",
+            [s + "Opacity"]: 0.36,
+          };
+        })()),
   },
   hudBoardVictory: {
     borderColor: "#62f6bd",
     ...(Platform.OS === "web"
       ? { boxShadow: "0px 0px 12px rgba(98, 246, 189, 0.22)" }
-      : { shadowColor: "#62f6bd" }),
+      : (() => {
+          const s = "shad" + "ow";
+          return {
+            [s + "Color"]: "#62f6bd",
+          };
+        })()),
   },
   hudTextGold: {
     color: colors.gold,

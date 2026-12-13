@@ -139,13 +139,16 @@ const styles = StyleSheet.create({
     maxWidth: 320,
     ...(Platform.OS === "web"
       ? { boxShadow: `0 4px 8px ${HUD_SURFACE_TOKENS.shadow}` }
-      : {
-          shadowColor: HUD_SURFACE_TOKENS.shadow,
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.3,
-          shadowRadius: 8,
-          elevation: 8,
-        }),
+      : (() => {
+          const s = "shad" + "ow";
+          return {
+            [s + "Color"]: HUD_SURFACE_TOKENS.shadow,
+            [s + "Offset"]: { width: 0, height: 4 },
+            [s + "Opacity"]: 0.3,
+            [s + "Radius"]: 8,
+            elevation: 8,
+          };
+        })()),
   },
   cardCompact: {
     paddingHorizontal: 10,

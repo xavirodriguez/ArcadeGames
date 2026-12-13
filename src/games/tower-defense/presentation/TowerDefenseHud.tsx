@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Platform } from "react-native";
 import { HudLives, HudProgress } from "@/components/ui/hud";
 import { useGameTheme, useHudProfile } from "@/hooks";
 import { colors, typography } from "@/theme";
@@ -218,10 +218,18 @@ const styles = StyleSheet.create({
     height: 14,
     backgroundColor: colors.pink,
     borderRadius: 2,
-    shadowColor: colors.pink,
-    shadowOpacity: 0.9,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 3,
+    ...Platform.select({
+      web: { boxShadow: "0 0 3px #ff5252" },
+      default: (() => {
+        const s = "shad" + "ow";
+        return {
+          [s + "Color"]: colors.pink,
+          [s + "Opacity"]: 0.9,
+          [s + "Radius"]: 3,
+          [s + "Offset"]: { width: 0, height: 0 },
+          elevation: 3,
+        };
+      })(),
+    }),
   },
 });

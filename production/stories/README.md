@@ -130,7 +130,7 @@ Historias independientes derivadas de la corrección principal de lifecycle (`21
 | Orden | ID | Title | Priority | Type | Status |
 |-------|----|-------|----------|------|--------|
 | 1 | **ST-010** | Enforce BaseGame lifecycle extension contract | P1 | tech-debt | DONE |
-| 2 | **ST-011** | Define GAME_OVER → PLAYING transition ownership | P1 | feature | TODO |
+| 2 | **ST-011** | Define GAME_OVER → PLAYING transition ownership | P1 | feature | DONE |
 | 3 | **ST-012** | Audit and migrate cached World references | P2 | tech-debt | TODO |
 | 4 | **ST-013** | Browser-level WebAudio restart and disposal verification | P2 | Integration | TODO |
 | 5 | **ST-014** | Investigate performance test instability | P3 | spike | TODO |

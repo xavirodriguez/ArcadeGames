@@ -976,12 +976,17 @@ export abstract class BaseGame<
    *    `Schedule` error reporter (with this game's diagnostic context) to
    *    the new world's schedule.
    * 4. Re-executes `init()` to re-register systems and initialize initial entities.
+   * 5. Reconciles the session-bound kernel states: if the `ArcadeKernel` is
+   *    in `GAME_OVER` or `PAUSED`, it transitions to `PLAYING` (ADR-014).
+   *    Navigation states (`BOOT`, `LOADING`, `TITLE`, `MENU`, `STORY`) are
+   *    left untouched — they belong to the host/orchestrator.
    *
    * @remarks
    * The input system and audio player owned by this instance are reused by
    * every new session and are never disposed here. Concurrent calls while a
    * restart is already in flight are ignored, and a restart requested after
-   * `destroy()` is a no-op. Repeated sequential restarts are supported.
+   * `destroy()` is a no-op. Repeated sequential restarts are supported. If
+   * the re-`init()` fails, the kernel state is left untouched.
    *
    * @param seed - Optional random seed override for the new simulation instance.
    */
@@ -1023,8 +1028,26 @@ export abstract class BaseGame<
 
       // Re-register systems and initialize entities by running init()
       await this.init();
+      this.syncKernelAfterRestart();
     } finally {
       this.isRestarting = false;
+    }
+  }
+
+  /**
+   * Reconciles session-bound `ArcadeKernel` states after a successful
+   * `restart()` (ADR-014): `GAME_OVER` and `PAUSED` return to `PLAYING`
+   * because the rebuilt session is actively running. Navigation states
+   * owned by the host/orchestrator are left untouched, and nothing runs
+   * when the instance was destroyed while the re-`init()` was in flight.
+   */
+  private syncKernelAfterRestart(): void {
+    if (this.isDestroyed()) {
+      return;
+    }
+    const kernelState = this.kernel.getState();
+    if (kernelState === ArcadeState.GAME_OVER || kernelState === ArcadeState.PAUSED) {
+      this.kernel.transitionTo(ArcadeState.PLAYING);
     }
   }
 

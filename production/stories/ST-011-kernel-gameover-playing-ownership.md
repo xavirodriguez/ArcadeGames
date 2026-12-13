@@ -1,7 +1,7 @@
 # ST-011: Define GAME_OVER → PLAYING transition ownership
 
 > **Epic:** EP-001 (Core ECS & Determinism)
-> **Status:** TODO
+> **Status:** DONE (2026-12-13 — ADR-014 aceptada e implementada en `BaseGame.restart()`)
 > **Type:** feature (empieza con spike/decisión ADR)
 > **Priority:** P1
 > **Estimate:** 3 days (incluye ADR)
@@ -17,7 +17,7 @@
 | Field | Value |
 |-------|-------|
 | **TR-ID** | Contrato funcional de `restart()` — hallazgo B.7 del PASO B (`EJECUCION_BASEGAME_LOG.md`) |
-| **ADR Refs** | ADR-001 (ECS Architecture); **ADR nueva a crear** con la decisión de propiedad (ver abajo) |
+| **ADR Refs** | ADR-001 (ECS Architecture); **ADR-014** (propiedad de la transición en restart) — `docs/architecture/ADR-014-basegame-kernel-restart-ownership.md` |
 | **GDD Coverage** | Fundación core (`GDD-CORE-01`, kernel de estados arcade) |
 | **Epic** | EP-001 |
 
@@ -68,9 +68,9 @@ Si `GAME_OVER` es estado del kernel (coordinador global), la transición pertene
 
 ## Definition of Done
 
-- [ ] AC-01…AC-05 verificados
-- [ ] ADR aceptada y enlazada
-- [ ] Suites del core/host afectadas en verde; sin regresiones en lifecycle (ST-010 no se ve afectado)
+- [x] AC-01…AC-05 verificados
+- [x] ADR aceptada y enlazada (ADR-014)
+- [x] Suites del core/host afectadas en verde; sin regresiones en lifecycle (ST-010 no se ve afectado)
 
 ## Out of Scope / Dependencies
 

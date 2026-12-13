@@ -428,6 +428,32 @@ export function createPlayerBullet(
   });
 }
 
+/**
+ * ADR-011 §3 (ST-094A) runtime spawn path for player bullets: returns `undefined`
+ * when the player pool is at its active cap (128) instead of throwing. Callers
+ * skip the spawn on `undefined`.
+ */
+export function tryCreatePlayerBullet(
+  world: World<ShmupComponentRegistry>,
+  x: number,
+  y: number,
+  pool: PlayerBulletPool,
+  angleRadians: number = 0,
+  patternId?: string | number
+): Entity | undefined {
+  const c = world.getResource<ShmupConfig>("GameConfig");
+  const speed = c?.PLAYER_BULLET_SPEED ?? 850;
+  return pool.tryAcquireBullet(world, {
+    x,
+    y,
+    dx: Math.sin(angleRadians) * speed,
+    dy: -Math.cos(angleRadians) * speed,
+    size: c?.PLAYER_BULLET_SIZE ?? 6,
+    color: SHMUP_COLOR_TOKENS.player.primary,
+    ttl: c?.PLAYER_BULLET_TTL ?? 2.5
+  }, patternId);
+}
+
 export function createEnemyBullet(
   world: World<ShmupComponentRegistry>,
   x: number,
@@ -448,4 +474,32 @@ export function createEnemyBullet(
     color: bulletColor,
     ttl: c?.ENEMY_BULLET_TTL ?? 6
   });
+}
+
+/**
+ * ADR-011 §3 (ST-094A) runtime spawn path for enemy bullets: returns `undefined`
+ * when the enemy pool is at its active cap (512) instead of throwing. Pattern
+ * emitters skip the bullet on `undefined` and continue the volley loop.
+ */
+export function tryCreateEnemyBullet(
+  world: World<ShmupComponentRegistry>,
+  x: number,
+  y: number,
+  dx: number,
+  dy: number,
+  pool: EnemyBulletPool,
+  colorOverride?: string,
+  patternId?: string | number
+): Entity | undefined {
+  const c = world.getResource<ShmupConfig>("GameConfig");
+  const bulletColor = colorOverride ?? SHMUP_COLOR_TOKENS.bullet.warm;
+  return pool.tryAcquireBullet(world, {
+    x,
+    y,
+    dx,
+    dy,
+    size: c?.ENEMY_BULLET_SIZE ?? 6,
+    color: bulletColor,
+    ttl: c?.ENEMY_BULLET_TTL ?? 6
+  }, patternId);
 }

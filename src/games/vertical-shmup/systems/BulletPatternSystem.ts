@@ -1,7 +1,7 @@
 import { System, World } from "@tiny-aster/core";
 import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes";
 import { EnemyBulletPool } from "../EntityPool";
-import { createEnemyBullet } from "../EntityFactory";
+import { tryCreateEnemyBullet } from "../EntityFactory";
 import { tickBulletPattern, computeBulletPatternAngles, advanceBulletPatternPhase } from "../../shared/BulletPatternSystem";
 import { SHMUP_COLOR_TOKENS } from "../rendering/ShmupColorTokens";
 
@@ -30,15 +30,20 @@ export class ShmupBulletPatternSystem extends System<ShmupComponentRegistry, Shm
         bulletColor = SHMUP_COLOR_TOKENS.bullet.special;
       }
 
+      // ADR-011 §3 (ST-094A): deterministic rejection at the 512 active cap — a
+      // rejected spawn returns undefined and is skipped; the volley shape and the
+      // phase advance are unchanged, and no RNG is consumed on rejection.
+      const patternId = pattern.spawnId !== undefined ? pattern.spawnId : entity;
       for (const angle of computeBulletPatternAngles(pattern.config, aim, pattern.phase)) {
-        createEnemyBullet(
+        tryCreateEnemyBullet(
           world,
           transform.x,
           transform.y + 10,
           Math.cos(angle) * pattern.config.speed,
           Math.sin(angle) * pattern.config.speed,
           pool,
-          bulletColor
+          bulletColor,
+          patternId
         );
       }
       // Orientation advances once per emitted volley: angle(n) = initialPhase + n * spinPerShot.

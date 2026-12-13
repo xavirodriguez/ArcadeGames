@@ -90,13 +90,35 @@ export interface BaseGameConfig<
   schedule?: Schedule<TComponents, TEvents, TBlueprints>;
   /** Initial gameplay seed (for backward compatibility). */
   seed?: number;
-  /** Optional audio player injection implementing `IAudioPlayer`. Defaults to `NullAudioPlayer`. */
+  /**
+   * Optional audio player injection implementing `IAudioPlayer`. Defaults to `NullAudioPlayer`.
+   *
+   * @remarks
+   * Ownership: injecting a player transfers its ownership to the game
+   * instance once construction completes successfully. `destroy()` is then
+   * the sole disposer (`dispose()`, falling back to `releaseAll()`);
+   * `restart()` never disposes it, so the same instance stays usable across
+   * repeated restarts. If construction throws, ownership never transfers
+   * and the creator retains sole responsibility for disposing the player.
+   * Do not inject a shared/borrowed player that other owners must keep
+   * using after the game is destroyed.
+   */
   audio?: IAudioPlayer;
   /** Optional asset provider injection implementing `IAssetProvider`. */
   assetProvider?: IAssetProvider;
   /** Timeout for `init()` execution in milliseconds. Defaults to 10000ms. */
   initTimeout?: number;
-  /** Optional custom input system instance implementing `IInputSystem<TInput>`. Defaults to `NullInputSystem`. */
+  /**
+   * Optional custom input system instance implementing `IInputSystem<TInput>`. Defaults to `NullInputSystem`.
+   *
+   * @remarks
+   * Ownership follows the same contract as `audio`: injection transfers
+   * ownership to the game instance on successful construction, `destroy()`
+   * is the sole disposer, `restart()` never disposes it, and a failed
+   * construction leaves disposal responsibility with the creator. Do not
+   * inject a shared/borrowed input system that other owners must keep
+   * using after the game is destroyed.
+   */
   inputSystem?: IInputSystem<TInput>;
   /** Factory callback to construct a custom `SceneManager` instance. */
   sceneManagerFactory?: (world: World<TComponents, TEvents, TBlueprints>, eventBus: EventBus<TEvents>) => SceneManager<TComponents, TEvents>;
@@ -266,6 +288,8 @@ export abstract class BaseGame<
   protected unifiedInput: IInputSystem<TInput>;
   protected _config: BaseGameConfig<TComponents, TEvents, TInput, TBlueprints>;
   private lifecycleState: GameLifecycleState = GameLifecycleState.UNINITIALIZED;
+  /** Reentrancy guard: at most one `restart()` may be in flight at a time. */
+  private isRestarting = false;
   /** Seed used to initialize this game's deterministic random streams. */
   private initialSeed: number;
   private isPaused = false;
@@ -826,8 +850,9 @@ export abstract class BaseGame<
    *
    * @remarks
    * Shared by `destroy()` and `restart()`. It deliberately does NOT dispose
-   * the injected input system or audio player: those are owned by the caller
-   * across simulation restarts and are only released by `destroy()`. The
+   * the input system or audio player: ownership transferred to this game
+   * instance at construction and they must stay alive across simulation
+   * restarts; only `destroy()` releases them. The
    * lifecycle is marked `DESTROYED` first so an in-flight `init()` aborts.
    * The `onTeardown()` hook runs last, after the loop stopped and the
    * schedule/event bus were cleared, matching the historical order where
@@ -861,8 +886,9 @@ export abstract class BaseGame<
    * Runs exactly once per `teardownSimulation()`, after the loop stopped
    * and systems/event handlers were cleared, while `this.world` is still
    * the outgoing world. Implementations must be idempotent and must not
-   * dispose the injected audio player or input system: those instances are
-   * reused across restarts and only `destroy()` releases them.
+   * dispose the audio player or input system owned by this game instance:
+   * those instances are reused across restarts and only `destroy()`
+   * releases them.
    */
   protected onTeardown(): void {
     // Overridden by subclasses that own simulation-scoped resources
@@ -876,10 +902,21 @@ export abstract class BaseGame<
    * clears the ECS schedule, removes event listeners, and disposes input/audio
    * resources where supported. Shutdown errors are reported through the configured
    * error reporter so cleanup can continue. Unlike `restart()`, it releases the
-   * injected input system and audio player after `teardownSimulation()` — input
-   * first, and audio `dispose()` taking priority over `releaseAll()`.
+   * input system and audio player owned by this game instance after
+   * `teardownSimulation()` — input first, and audio `dispose()` taking
+   * priority over `releaseAll()`. `destroy()` is the sole disposer of those
+   * instances: creators that transferred ownership by injecting them (or by
+   * letting a subclass create them) must not dispose them independently.
+   *
+   * @remarks
+   * Idempotent: once the instance is `DESTROYED`, further calls are no-ops,
+   * so neither `onTeardown()` nor the provider disposers run twice. It is
+   * also safe after a failed `init()` and before any `init()` call.
    */
   public destroy(): void {
+    if (this.lifecycleState === GameLifecycleState.DESTROYED) {
+      return;
+    }
     this.teardownSimulation();
 
     if (typeof this.unifiedInput?.dispose === "function") {
@@ -909,39 +946,60 @@ export abstract class BaseGame<
    *    handlers, and run the subclass `onTeardown()` hook — without
    *    disposing the injected audio player or input system, which stay
    *    alive and are reused by the new simulation.
-   * 3. Instantiates a fresh `World` and `SceneManager`.
+   * 3. Instantiates a fresh `World` and `SceneManager`, re-applying the
+   *    `Schedule` error reporter (with this game's diagnostic context) to
+   *    the new world's schedule.
    * 4. Re-executes `init()` to re-register systems and initialize initial entities.
+   *
+   * @remarks
+   * The input system and audio player owned by this instance are reused by
+   * every new session and are never disposed here. Concurrent calls while a
+   * restart is already in flight are ignored, and a restart requested after
+   * `destroy()` is a no-op. Repeated sequential restarts are supported.
    *
    * @param seed - Optional random seed override for the new simulation instance.
    */
   public async restart(seed?: number): Promise<void> {
-    if (seed !== undefined) {
-      this.initialSeed = seed;
-      this._config.gameOptions = { ...this._config.gameOptions, seed };
-    }
-
-    await this.onBeforeRestart();
-    if (this.lifecycleState === GameLifecycleState.DESTROYED) {
+    if (this.isRestarting || this.lifecycleState === GameLifecycleState.DESTROYED) {
       return;
     }
-    this.teardownSimulation();
+    this.isRestarting = true;
 
-    this.lifecycleState = GameLifecycleState.UNINITIALIZED;
-    this.isPaused = false;
+    try {
+      if (seed !== undefined) {
+        this.initialSeed = seed;
+        this._config.gameOptions = { ...this._config.gameOptions, seed };
+      }
 
-    // Reset world and re-register resources
-    this.world = new World<TComponents, TEvents, TBlueprints>(this._config.schedule);
-    this.world.gameplayRandom.unlock();
-    this.world.gameplayRandom.setSeed(this.initialSeed);
-    this.world.gameplayRandom.lock();
-    this.sceneManager = this._config.sceneManagerFactory
-      ? this._config.sceneManagerFactory(this.world, this.eventBus)
-      : new SceneManager<TComponents, TEvents>(this.world, this.eventBus);
-    this.registerInternalResources();
-    this.registerEventBusListeners();
+      await this.onBeforeRestart();
+      if (this.lifecycleState === GameLifecycleState.DESTROYED) {
+        return;
+      }
+      this.teardownSimulation();
 
-    // Re-register systems and initialize entities by running init()
-    await this.init();
+      this.lifecycleState = GameLifecycleState.UNINITIALIZED;
+      this.isPaused = false;
+
+      // Reset world and re-register resources. The fresh world's schedule
+      // must receive the same error reporter/context as the constructor
+      // applied, otherwise schedule errors after a restart lose the
+      // gameId/sessionId diagnostic context (or are not reported at all).
+      this.world = new World<TComponents, TEvents, TBlueprints>(this._config.schedule);
+      this.world.schedule.setErrorReporter(this.errorReporter, this.getDiagnosticContext());
+      this.world.gameplayRandom.unlock();
+      this.world.gameplayRandom.setSeed(this.initialSeed);
+      this.world.gameplayRandom.lock();
+      this.sceneManager = this._config.sceneManagerFactory
+        ? this._config.sceneManagerFactory(this.world, this.eventBus)
+        : new SceneManager<TComponents, TEvents>(this.world, this.eventBus);
+      this.registerInternalResources();
+      this.registerEventBusListeners();
+
+      // Re-register systems and initialize entities by running init()
+      await this.init();
+    } finally {
+      this.isRestarting = false;
+    }
   }
 
   /**

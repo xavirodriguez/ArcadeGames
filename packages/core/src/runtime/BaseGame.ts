@@ -273,6 +273,7 @@ export abstract class BaseGame<
   public readonly kernel: ArcadeKernel;
   private boundStateChangedListener?: () => void;
   private boundGameOverListener?: () => void;
+  private boundPlaySfxListener?: () => void;
   private sessionStartTimeMs: number = Date.now();
 
   /** Scene manager for data-driven scene lifecycle and narrative transitions. */
@@ -359,15 +360,6 @@ export abstract class BaseGame<
       return originalEmit(event as Parameters<typeof originalEmit>[0], payload as Parameters<typeof originalEmit>[1]);
     };
 
-    this.eventBus.on("PlaySFX", (payload) => {
-      if (payload && (payload as { name?: string }).name) {
-        const sfxName = (payload as { name: string }).name;
-        const options = resolveAudioOptions(sfxName, payload as Record<string, unknown>);
-        // Automatically route global PlaySFX EventBus events to the configured audio player with game feel presets
-        this.audio.playSFX(sfxName, options);
-      }
-    });
-
     this.registerInternalResources();
     this.registerEventBusListeners();
 
@@ -401,6 +393,10 @@ export abstract class BaseGame<
       this.boundGameOverListener();
       this.boundGameOverListener = undefined;
     }
+    if (this.boundPlaySfxListener) {
+      this.boundPlaySfxListener();
+      this.boundPlaySfxListener = undefined;
+    }
 
     // Subscribe and store unsubscribe functions
     this.boundStateChangedListener = this.eventBus.on("arcade:state_changed", (data) => {
@@ -417,6 +413,17 @@ export abstract class BaseGame<
       if (this.kernel.getState() === ArcadeState.PLAYING) {
         const score = (payload as { state?: { score?: number } } | undefined)?.state?.score;
         this.kernel.transitionTo(ArcadeState.GAME_OVER, { score });
+      }
+    });
+
+    // Route global PlaySFX EventBus events to the configured audio player.
+    // Re-registered on every restart() via registerEventBusListeners() so the
+    // listener survives destroy()/init() cycles (destroy clears the EventBus).
+    this.boundPlaySfxListener = this.eventBus.on("PlaySFX", (payload) => {
+      if (payload && (payload as { name?: string }).name) {
+        const sfxName = (payload as { name: string }).name;
+        const options = resolveAudioOptions(sfxName, payload as Record<string, unknown>);
+        this.audio.playSFX(sfxName, options);
       }
     });
   }

@@ -5,9 +5,14 @@ import {
   hashWorldSnapshot
 } from "@tiny-aster/core";
 import { PlatformerGame } from "../../../games/platformer/PlatformerGame";
-import { OnboardingSegmentSystem } from "../../../games/platformer/systems/OnboardingSegmentSystem";
-import { OnboardingHintSystem } from "../../../games/platformer/systems/OnboardingHintSystem";
-import { SEGMENT_INPUT_GATES } from "../../../games/platformer/systems/OnboardingSegmentSystem";
+import {
+  OnboardingSegmentSystem,
+  type OnboardingSegmentBounds
+} from "../../../games/platformer/systems/OnboardingSegmentSystem";
+import {
+  OnboardingHintSystem,
+  type OnboardingActiveHint
+} from "../../../games/platformer/systems/OnboardingHintSystem";
 
 const FIXED_DT = 1 / 60;
 
@@ -30,7 +35,6 @@ describe("Onboarding — Soak Test (extended play session)", () => {
       const baselineHint = measureAvgMs(() => hintSys.update(world, FIXED_DT), 60);
 
       // Soak: run 36,000 ticks (~10 minutes at 60fps) driving through all segments
-      const segments = world.getResource<any[]>("OnboardingSegments")!;
       const player = world.query("PlatformerInput", "OnboardingState")[0];
       const onbState = world.getComponent(player, "OnboardingState")!;
 
@@ -51,7 +55,7 @@ describe("Onboarding — Soak Test (extended play session)", () => {
 
         // Simulate stuck detection pressure: keep player stationary every 60th tick
         if (tick % 60 === 0) {
-          world.mutateComponent(player, "Velocity", (v: any) => {
+          world.mutateComponent(player, "Velocity", (v) => {
             v.vx = 0;
             v.vy = 0;
           });
@@ -76,7 +80,7 @@ describe("Onboarding — Soak Test (extended play session)", () => {
       expect(segmentChanges).toBeGreaterThan(0);
 
       // Memory: no unbounded hint entity growth — at most 1 active hint
-      const activeHint = world.getResource<any>("OnboardingActiveHint");
+      const activeHint = world.getResource<OnboardingActiveHint | null>("OnboardingActiveHint");
       // If a hint is active, that's fine; if none, also fine. Just assert no crash.
       expect(activeHint === null || typeof activeHint === "object").toBe(true);
     } finally {
@@ -126,13 +130,13 @@ describe("Onboarding — Stress Test (worst-case scenarios)", () => {
 
     try {
       const world = game.getWorld();
-      const segments = world.getResource<any[]>("OnboardingSegments")!;
+      const segments = world.getResource<OnboardingSegmentBounds[]>("OnboardingSegments")!;
       const player = world.query("PlatformerInput", "OnboardingState")[0];
 
       // Rapidly teleport player through all segment exits
       for (let s = 1; s < segments.length; s++) {
         const seg = segments[s];
-        world.mutateComponent(player, "Transform", (t: any) => {
+        world.mutateComponent(player, "Transform", (t) => {
           t.x = seg.spawnX;
           t.y = seg.spawnY;
           t.worldX = seg.spawnX;
@@ -191,7 +195,7 @@ describe("Onboarding — Stress Test (worst-case scenarios)", () => {
       world.getResource<RunState>("RunState");
       // Simulate pause by setting IsPaused via game API if available, else skip
       // Just advance while hint is active — hint should dismiss on movement
-      world.mutateComponent(player, "Transform", (t: any) => {
+      world.mutateComponent(player, "Transform", (t) => {
         t.x += 50;
       });
       game.setInputState({ moveRight: true });
@@ -209,7 +213,6 @@ describe("Onboarding — Stress Test (worst-case scenarios)", () => {
     try {
       const world = game.getWorld();
       const player = world.query("PlatformerInput", "OnboardingState")[0];
-      const onbState = world.getComponent(player, "OnboardingState")!;
 
       // First encounter hint
       game.update(FIXED_DT);
@@ -217,7 +220,7 @@ describe("Onboarding — Stress Test (worst-case scenarios)", () => {
       expect(onbStateAfter.hintsShown["hint_first_steps"]).toBe(1);
 
       // Dismiss by moving
-      world.mutateComponent(player, "Transform", (t: any) => {
+      world.mutateComponent(player, "Transform", (t) => {
         t.x += 50;
       });
       game.setInputState({ moveRight: true });
@@ -225,13 +228,13 @@ describe("Onboarding — Stress Test (worst-case scenarios)", () => {
 
       // Force re-show by staying stuck past cooldown repeatedly (simulate max shows)
       // Directly set hintsShown to max to verify cap
-      world.mutateComponent(player, "OnboardingState", (s: any) => {
+      world.mutateComponent(player, "OnboardingState", (s) => {
         s.hintsShown["hint_first_steps"] = 3; // ONBOARDING_HINT_MAX_SHOWS = 3
       });
 
       // Wait past cooldown while stuck — should NOT re-show because max reached
       game.setInputState({ moveRight: false });
-      world.mutateComponent(player, "Velocity", (v: any) => {
+      world.mutateComponent(player, "Velocity", (v) => {
         v.vx = 0;
       });
       for (let i = 0; i < 600; i++) {

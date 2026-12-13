@@ -6,13 +6,18 @@
 import { SkCanvas, Skia, ClipOp, SkPaint, PaintStyle } from "@shopify/react-native-skia";
 
 /**
+ * Minimal camera context required by the shared transform utility.
+ */
+type SkiaCameraContext = Pick<SkCanvas, "translate" | "scale">;
+
+/**
  * Camera transform adapter for SkCanvas
  */
 export const skiaCameraAdapter = {
-  translate: (canvas: SkCanvas, x: number, y: number): void => {
+  translate: (canvas: SkiaCameraContext, x: number, y: number): void => {
     canvas.translate(x, y);
   },
-  scale: (canvas: SkCanvas, x: number, y: number): void => {
+  scale: (canvas: SkiaCameraContext, x: number, y: number): void => {
     canvas.scale(x, y);
   },
 };

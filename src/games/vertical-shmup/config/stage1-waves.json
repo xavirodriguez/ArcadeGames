@@ -1,0 +1,26 @@
+{
+  "stageId": "stage-1",
+  "formations": [
+    { "id": "A1-drone-line", "section": "A", "tick": 0, "archetype": "scout", "kind": "straight", "count": 5, "carrierCount": 2 },
+    { "id": "A2-interceptor-sweep", "section": "A", "tick": 45, "archetype": "interceptor", "kind": "sine", "count": 4, "carrierCount": 2 },
+    { "id": "A3-turret-pair", "section": "A", "tick": 90, "archetype": "armored", "kind": "turret", "count": 3, "carrierCount": 2 },
+    { "id": "A4-drone-arc", "section": "A", "tick": 135, "archetype": "scout", "kind": "arc", "count": 5, "carrierCount": 3 },
+    { "id": "B1-spinner-pair", "section": "B", "tick": 0, "archetype": "support", "kind": "spinner", "count": 4, "carrierCount": 3 },
+    { "id": "B2-kamikaze-dive", "section": "B", "tick": 40, "archetype": "interceptor", "kind": "kamikaze", "count": 5, "carrierCount": 3 },
+    { "id": "B3-turret-corridor", "section": "B", "tick": 80, "archetype": "armored", "kind": "turret", "count": 4, "carrierCount": 3 },
+    { "id": "B4-spinner-ring", "section": "B", "tick": 120, "archetype": "support", "kind": "spinner", "count": 4, "carrierCount": 3 },
+    { "id": "B5-kamikaze-dive-2", "section": "B", "tick": 160, "archetype": "interceptor", "kind": "kamikaze", "count": 5, "carrierCount": 3 },
+    { "id": "C1-drone-line-2", "section": "C", "tick": 0, "archetype": "scout", "kind": "straight", "count": 5, "carrierCount": 3 },
+    { "id": "C2-spinner-mix", "section": "C", "tick": 35, "archetype": "support", "kind": "spinner", "count": 4, "carrierCount": 3 },
+    { "id": "C3-kamikaze-mix", "section": "C", "tick": 70, "archetype": "interceptor", "kind": "kamikaze", "count": 5, "carrierCount": 3 },
+    { "id": "C4-turret-mix", "section": "C", "tick": 105, "archetype": "armored", "kind": "turret", "count": 4, "carrierCount": 3 },
+    { "id": "C5-interceptor-sweep-2", "section": "C", "tick": 140, "archetype": "interceptor", "kind": "sine", "count": 5, "carrierCount": 2 }
+  ],
+  "midBoss": {
+    "id": "stage1-mid-boss",
+    "section": "B",
+    "tick": 180,
+    "hp": 350,
+    "patternCount": 2
+  }
+}

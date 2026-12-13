@@ -1,0 +1,10 @@
+{
+  "id": "asset_62_asteroids_ui_pause",
+  "frameWidth": 20,
+  "frameHeight": 20,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  }
+}

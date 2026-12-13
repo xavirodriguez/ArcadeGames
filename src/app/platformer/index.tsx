@@ -10,7 +10,13 @@ import {
   ActivityIndicator
 } from "react-native";
 import { TouchDragZone, TouchActionButton } from "@/components/controls";
-import { TouchInputState } from "@tiny-aster/core";
+import {
+  TouchInputState,
+  computeViewportFit,
+  extractCameraState,
+  projectWorldToViewport,
+  resolveViewportDimensions
+} from "@tiny-aster/core";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { PlayerProfileService } from "../../services/PlayerProfileService";
@@ -38,8 +44,7 @@ import {
 import { neonTextGlow } from "../../theme/effects";
 import { resolvePlatformerTheme } from "../../games/platformer/mods/registry";
 import type { PlatformerThemeId } from "../../games/platformer/mods/types";
-import {
-  OnboardingProgressBadge,
+import { OnboardingProgressBadge,
   OnboardingSkipButton,
   OnboardingMenuButton,
   OnboardingControlsReminder,
@@ -57,6 +62,8 @@ import {
   type OnboardingInputMethod,
   type OnboardingModalState
 } from "../../components/platformer";
+import { useFieldRect } from "../../components/ui/GameLayoutShell";
+import type { OnboardingHintKind } from "../../games/platformer/systems/OnboardingSegmentSystem";
 
 const MODAL_BUTTON_COUNT = 2;
 const GAMEPAD_STICK_DEADZONE = 0.5;
@@ -166,6 +173,62 @@ function PlatformerContent() {
   inputMethodRef.current = inputMethod;
   const modalFocusIndexRef = useRef(modalFocusIndex);
   modalFocusIndexRef.current = modalFocusIndex;
+
+  // Resolve the hint through the same viewport-fit and camera transform used
+  // by Canvas and Skia, including the main camera's VisualOffset.
+  const fieldRect = useFieldRect();
+  const world = game?.getWorld();
+  const activeHintResource = world?.getResource<{
+    worldX: number;
+    worldY: number;
+    type: string;
+    segmentId: string;
+    keyboardText: string;
+    touchText: string;
+  } | null>("OnboardingActiveHint");
+  const gameConfig = world?.getResource<{
+    worldWidth?: number;
+    worldHeight?: number;
+    viewportWidth?: number;
+    viewportHeight?: number;
+  }>("GameConfig");
+  const { viewportWidth, viewportHeight } = resolveViewportDimensions(gameConfig, fieldRect);
+  const viewportFit = computeViewportFit(fieldRect, viewportWidth, viewportHeight);
+
+  let mainCamera: {
+    x: number;
+    y: number;
+    zoom: number;
+    visualOffsetX: number;
+    visualOffsetY: number;
+  } | null = null;
+  if (world) {
+    const cameras = world.query("Camera2D");
+    for (let i = 0; i < cameras.length; i++) {
+      const cameraEntity = cameras[i];
+      const cam = world.getComponent(cameraEntity, "Camera2D");
+      if (cam?.isMain) {
+        const visualOffset = world.getComponent(cameraEntity, "VisualOffset");
+        mainCamera = {
+          x: cam.x,
+          y: cam.y,
+          zoom: cam.zoom,
+          visualOffsetX: visualOffset?.offsetX ?? 0,
+          visualOffsetY: visualOffset?.offsetY ?? 0
+        };
+        break;
+      }
+    }
+  }
+  const cameraState = extractCameraState(mainCamera);
+  const hintScreenPosition = activeHintResource
+    ? projectWorldToViewport(
+        activeHintResource.worldX,
+        activeHintResource.worldY,
+        viewportFit,
+        cameraState
+      )
+    : null;
 
   // Gamepad refs for UI navigation (Start=pause, Select=skip, B=cancel, A=confirm, D-pad/Stick=navigate)
   const gamepadIndexRef = useRef<number | null>(null);
@@ -975,16 +1038,7 @@ function PlatformerContent() {
             </View>
           )
         }
-        missionSlot={
-          isOnboardingActive && gameState.onboarding?.activeHint && activeModal === "none" ? (
-            <OnboardingHintOverlay
-              hint={gameState.onboarding.activeHint}
-              inputMethod={inputMethod}
-              tokens={hudTokens}
-              reducedMotion={reducedMotion}
-            />
-          ) : null
-        }
+        missionSlot={null}
         hintsSlot={
           isOnboardingActive && gameState.onboarding && inputMethod !== "touch" ? (
             <OnboardingControlsReminder
@@ -1111,7 +1165,22 @@ function PlatformerContent() {
         }
         debugSlot={<DebugOverlay game={game} />}
         overlaySlot={
-          onboardingError ? (
+          isOnboardingActive && activeHintResource && hintScreenPosition && activeModal === "none" ? (
+            <OnboardingHintOverlay
+              hint={{
+                type: activeHintResource.type as OnboardingHintKind,
+                keyboardText: activeHintResource.keyboardText,
+                touchText: activeHintResource.touchText
+              }}
+              inputMethod={inputMethod}
+              tokens={hudTokens}
+              reducedMotion={reducedMotion}
+              screenX={hintScreenPosition.x}
+              screenY={hintScreenPosition.y}
+              fieldOriginX={fieldRect.x}
+              fieldOriginY={fieldRect.y}
+            />
+          ) : onboardingError ? (
             <View
               style={[styles.errorOverlay, { backgroundColor: hudTokens.modalScrim }]}
               accessibilityViewIsModal
@@ -1307,7 +1376,9 @@ function PlatformerContent() {
 export default function PlatformerScreen() {
   return (
     <GameErrorBoundary gameId="platformer">
-      <PlatformerContent />
+      <GameLayoutShell style={sharedScreenStyles.container}>
+        <PlatformerContent />
+      </GameLayoutShell>
     </GameErrorBoundary>
   );
 }

@@ -1,5 +1,18 @@
-Task: Designing onboarding UX spec
-Current section: Sections B, B2, B3, C written (Product owner decisions confirmed)
-File: design/ux/onboarding.md
-Next section: Section D - States & Variants
+Task: Tiny Aster branding icons — specs + placeholders (ASSET-055 to ASSET-090)
+Current section: art-generate complete for Platformer + Racing (24 placeholders); Asteroids handled by concurrent work (055 Done, 056-066 in progress)
+File: design/assets/specs/tiny-aster-branding-assets.md; assets/source/platformer/; assets/source/racing/; assets/sprites/sources/ui/
+Key decisions: 36 launcher/UI icons specced (12 Asteroids, 12 Platformer, 12 Racing); all 32x32 per Art Bible §8 (full-image pipeline); Racing synthwave as hard stepped bands only; no baked rotation or numerals; ASSET-057 keeps semantic blue projectile; exported sprites use transparent padding (HUD panel supplies paper/dark background). Platformer+Racing placeholders generated via LibreSprite bridge; manifest rows 067-090 = Placeholder Created (Progress Summary recount deferred until concurrent Asteroids work closes)
+Completed sections: asset-spec Phases 1-5; art-generate Platformer+Racing (24/24, sprites:validate passed 71 sheets); manual review + polish pass on 10 flagged assets (068, 070, 071, 073, 076, 078, 083, 084, 085, 089); rebuild of 068/070/078/083 verified — user confirmed no manual GUI edits, placeholders accepted as-is (build --check passed, 101 artifacts)
+Next section: Open — final art production pass, /asset-audit, finish Asteroids (056-066), or resume Onboarding UX spec Section D
+
+Previous task (paused): Designing onboarding UX spec — Sections B, B2, B3, C written in design/ux/onboarding.md; next was Section D - States & Variants
+
+---
+
+## Update 2026-12-12 — AGENT 2 (Assets & Visual Identity): B002/B003 release launcher icons
+
+- **B002 (launcher icons):** Created and verified 12 PNGs in `assets/icons/` (asteroids/platformer/racing × icon/adaptive/splash 1024×1024 RGB sin alfa + favicon 48×48). Asteroids derivado de `assets/icon.png` (1024 real); Platformer de ASSET-067 y Racing de ASSET-079 (32×32 `Placeholder Created`, upscale nearest-neighbor sobre papel `#E7DFCB`). `iconsExist: true` en los 3 targets de `production/release/release-targets.json`.
+- **B003:** Asteroids `assetPolicy.status: READY` (procedural + `assets/ship.png` existente + iconos verificados). Platformer sigue `UNKNOWN` con alcance V1 (11 assets) del audit §6.2: ASSET-034..036/043..047 sin `.aseprite` en disco y ASSET-052..054 con rutas de audio del manifest inexistentes (equivalentes en `public/assets/audio/onboarding/`). Racing sigue `UNKNOWN`: sin assets de juego requeridos, pero el icono launcher deriva de ASSET-079 `Placeholder Created` — pendiente aprobación PO o arte final.
+- **ASSET-055..090 reconciliation:** completos en disco los 36 `.aseprite` (055-066 Asteroids `Done` en manifest; 067-090 Platformer/Racing `Placeholder Created`, aceptados como placeholders por el usuario según la nota superior); el Progress Summary del manifest (76 Needed/14 placeholder) quedó obsoleto y su recuento sigue diferido al cierre del trabajo concurrente de Asteroids. Sin cambios en filas 055-090 por esta tarea.
+- **Pendiente coordinador/PO:** aprobar placeholders 067/079 como arte launcher final (o encargar arte final) para cerrar B003 de Platformer/Racing; reconciliar rutas de audio onboarding (052-054); actualizar `appIdentity.notes` en release-targets.json (aún dice iconos ausentes).
 

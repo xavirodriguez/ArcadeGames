@@ -1,0 +1,10 @@
+{
+  "id": "asset_57_asteroids_ui_shot_bullet",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  }
+}

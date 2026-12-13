@@ -15,6 +15,14 @@ export interface ShmupPlayerDrawContext {
   moveX: number;
   moveY: number;
   isShooting: boolean;
+  /** Focus (precision) state from ShmupPower; only then is the hitbox drawn (ST-092A). */
+  focused: boolean;
+  /** True only while focused: hitbox dot + graze ring visible (Canvas/Skia parity). */
+  hitboxVisible: boolean;
+  /** Visual dot radius in px (config PLAYER_HITBOX_VISUAL_RADIUS, default 2); collision radius stays 2.5. */
+  hitboxVisualRadius: number;
+  /** Graze outer radius in px (PLAYER_COLLIDER_RADIUS + GRAZE_MARGIN), shown with the focus hitbox. */
+  grazeRadius: number;
 }
 
 export function resolveShmupPlayerDrawContext(
@@ -34,6 +42,11 @@ export function resolveShmupPlayerDrawContext(
   const moveX = input?.axes?.moveX ?? 0;
   const moveY = input?.axes?.moveY ?? 0;
   const isShooting = hasInputAction(input?.actions, "shoot") || (input?.shootCooldownRemaining ?? 0) > 0;
+  const power = world.getComponent(entity, "ShmupPower");
+  const hitboxVisible = power?.hitboxVisible === true;
+  const config = world.getResource<ShmupConfig>("GameConfig");
+  const hitboxVisualRadius = config?.PLAYER_HITBOX_VISUAL_RADIUS ?? 2;
+  const grazeRadius = (config?.PLAYER_COLLIDER_RADIUS ?? 2.5) + (config?.GRAZE_MARGIN ?? 12);
 
   return {
     render,
@@ -46,6 +59,10 @@ export function resolveShmupPlayerDrawContext(
     moveX,
     moveY,
     isShooting,
+    focused: power?.focused === true,
+    hitboxVisible,
+    hitboxVisualRadius,
+    grazeRadius,
   };
 }
 

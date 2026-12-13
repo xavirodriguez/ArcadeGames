@@ -1,0 +1,10 @@
+{
+  "id": "asset_66_asteroids_ui_combo_multiplier",
+  "frameWidth": 24,
+  "frameHeight": 24,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/release-targets.schema.json",
+  "title": "Tiny Aster release targets manifest",
+  "description": "Contrato de production/release/release-targets.json. El validador ejecutable scripts/validate-release-targets.ts refleja este schema a mano (ajv no es dependencia directa del repo: solo aparece transitivo en pnpm-lock), y añade comprobaciones que JSON Schema no puede expresar (existencia de rutas en disco, unicidad de id, identidad derivada del id y tamaño mínimo del GDD).",
+  "type": "object",
+  "required": ["version", "created", "owner", "targets"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "integer", "minimum": 1 },
+    "created": { "type": "string", "format": "date" },
+    "owner": { "type": "string", "minLength": 1 },
+    "note": { "type": "string" },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/target" }
+    },
+    "sharedChecks": {
+      "type": "object",
+      "required": ["engine", "ci"],
+      "additionalProperties": false,
+      "properties": {
+        "engine": { "type": "string", "minLength": 1 },
+        "ci": { "type": "string", "minLength": 1 },
+        "note": { "type": "string" }
+      }
+    },
+    "prototypePolicy": {
+      "type": "object",
+      "required": ["excludedFromRelease"],
+      "additionalProperties": false,
+      "properties": {
+        "excludedFromRelease": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "note": { "type": "string" }
+      }
+    }
+  },
+  "$defs": {
+    "target": {
+      "type": "object",
+      "required": [
+        "id",
+        "productName",
+        "entrypoint",
+        "gameModule",
+        "gdd",
+        "gddStatus",
+        "gddVersion",
+        "gddLastUpdated",
+        "tests",
+        "platforms",
+        "appIdentity",
+        "assetPolicy",
+        "localization",
+        "releaseNotes",
+        "changelog",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "enum": ["asteroids", "platformer", "racing"] },
+        "productName": { "type": "string", "minLength": 1 },
+        "entrypoint": { "type": "string", "minLength": 1 },
+        "gameModule": { "type": "string", "minLength": 1 },
+        "layout": { "type": "string", "minLength": 1 },
+        "gdd": { "type": "string", "minLength": 1 },
+        "gddStatus": { "type": "string", "minLength": 1 },
+        "gddVersion": {
+          "type": ["string", "null"],
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "gddLastUpdated": {
+          "type": ["string", "null"],
+          "format": "date"
+        },
+        "tests": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "platforms": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/platform" }
+        },
+        "appIdentity": { "$ref": "#/$defs/appIdentity" },
+        "assetPolicy": { "$ref": "#/$defs/assetPolicy" },
+        "localization": {
+          "type": "object",
+          "required": ["supportedLocales", "status"],
+          "additionalProperties": false,
+          "properties": {
+            "supportedLocales": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "status": { "type": "string", "minLength": 1 }
+          }
+        },
+        "releaseNotes": { "type": "string", "minLength": 1 },
+        "changelog": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "minLength": 1 }
+      }
+    },
+    "platform": {
+      "type": "object",
+      "required": ["name", "committed", "verified", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "enum": ["web", "android", "ios"] },
+        "committed": { "type": "boolean" },
+        "verified": { "type": "boolean" },
+        "status": { "type": "string", "minLength": 1 }
+      }
+    },
+    "appIdentity": {
+      "type": "object",
+      "required": [
+        "name",
+        "slug",
+        "scheme",
+        "androidPackage",
+        "iosBundleIdentifier",
+        "easProjectId",
+        "icon",
+        "adaptiveIcon",
+        "splash",
+        "favicon",
+        "iconsExist",
+        "notes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "slug": { "enum": ["asteroids", "platformer", "racing"] },
+        "scheme": {
+          "type": "string",
+          "pattern": "^tinyaster-(asteroids|platformer|racing)$"
+        },
+        "androidPackage": {
+          "type": "string",
+          "pattern": "^com\\.ensable\\.(asteroids|platformer|racing)$"
+        },
+        "iosBundleIdentifier": {
+          "type": "string",
+          "pattern": "^com\\.ensable\\.(asteroids|platformer|racing)$"
+        },
+        "easProjectId": { "type": ["string", "null"] },
+        "usesNetwork": { "type": "boolean" },
+        "icon": { "type": "string", "minLength": 1 },
+        "adaptiveIcon": { "type": "string", "minLength": 1 },
+        "splash": { "type": "string", "minLength": 1 },
+        "favicon": { "type": "string", "minLength": 1 },
+        "iconsExist": { "type": "boolean" },
+        "notes": { "type": "string" }
+      }
+    },
+    "assetPolicy": {
+      "type": "object",
+      "required": ["requiredAssets", "placeholderAllowed", "status", "notes"],
+      "additionalProperties": false,
+      "properties": {
+        "requiredAssets": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "placeholderAllowed": { "type": "boolean" },
+        "status": { "type": "string", "minLength": 1 },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

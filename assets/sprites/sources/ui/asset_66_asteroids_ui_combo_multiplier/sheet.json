@@ -1,0 +1,25 @@
+{ "frames": [
+   {
+    "filename": "ASSET-066-asteroids-ui-combo-multiplier.aseprite",
+    "frame": { "x": 0, "y": 0, "w": 24, "h": 24 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 24, "h": 24 },
+    "sourceSize": { "w": 24, "h": 24 },
+    "duration": 100
+   }
+ ],
+ "meta": {
+  "app": "https://github.com/LibreSprite/LibreSprite/",
+  "version": "1.3",
+  "image": "assets/sprites/sources/ui/asset_66_asteroids_ui_combo_multiplier/sheet.png",
+  "format": "RGBA8888",
+  "size": { "w": 24, "h": 24 },
+  "scale": "1",
+  "frameTags": [
+  ],
+  "layers": [
+   { "name": "Layer", "opacity": 255, "blendMode": "normal" }
+  ]
+ }
+}

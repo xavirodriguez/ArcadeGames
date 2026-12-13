@@ -5,9 +5,8 @@
 ## Structure
 ```
 production/qa/playtests/
-├── PT-001-asteroids-first-impression.md
-├── PT-002-hitandrun-combat-feel.md
-├── ...
+├── PT-001-asteroids-first-impression.md   (Asteroids; not Vertical Slice evidence)
+├── PT-<NNN>-vertical-shmup-<slug>.md      (Vertical Shmup slice sessions; ≥3 required — none exist yet)
 └── aggregate-YYYY-MM.md (monthly summary)
 ```
 

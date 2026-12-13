@@ -156,6 +156,49 @@
       "file": "ui/checkpoint.wav",
       "hash": "940baf86ff7a58aa21a83e66503a42d86e5b2275b30c6a04699e794131db95f8",
       "gainDb": 0
+    },
+    {
+      "name": "onboarding_pop",
+      "category": "ui",
+      "duration": 0.1,
+      "loop": false,
+      "tags": [
+        "ui",
+        "onboarding",
+        "pop"
+      ],
+      "file": "onboarding/pop.wav",
+      "hash": "86bf4d95e5a1a8c2d3b95b390323a0c8e21e8dea443efeabb752858b03665011",
+      "gainDb": 0
+    },
+    {
+      "name": "onboarding_success",
+      "category": "ui",
+      "duration": 0.5,
+      "loop": false,
+      "tags": [
+        "ui",
+        "onboarding",
+        "success"
+      ],
+      "file": "onboarding/success.wav",
+      "hash": "9c951192c289a5dc908ab56187ef84ae4dbc9251b70d2ef29453ddd58ee896f6",
+      "gainDb": 0
+    },
+    {
+      "name": "onboarding_fanfare",
+      "category": "ui",
+      "duration": 0.9,
+      "loop": false,
+      "tags": [
+        "ui",
+        "onboarding",
+        "fanfare",
+        "jingle"
+      ],
+      "file": "onboarding/fanfare.wav",
+      "hash": "7b3945ea156951a91e5ca16e936bfb72bfe2ead7c5f6f80e17c10cda2db3c7f9",
+      "gainDb": 0
     }
   ]
 }

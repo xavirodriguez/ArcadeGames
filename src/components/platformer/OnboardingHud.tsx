@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import type { PlatformerOnboardingHudTokens } from "../../games/platformer/mods/types";
 import type { OnboardingHintKind } from "../../games/platformer/systems/OnboardingSegmentSystem";
-import { spacing, typography } from "../../theme";
+import { LAYER_ELEVATION, spacing, typography } from "../../theme";
 import { useOptionalGameLayoutShell } from "../ui/GameLayoutShell";
 import {
   formatOnboardingControlsItems,
@@ -119,34 +119,21 @@ export function OnboardingSkipButton({
   onPress
 }: OnboardingSkipButtonProps) {
   const [focused, setFocused] = useState(false);
-  const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
-
-  const isHovered = hovered && Platform.OS === "web";
 
   return (
     <TouchableOpacity
         style={[
           styles.skipButton,
           {
-            backgroundColor: pressed
-              ? tokens.accentDanger
-              : isHovered
-                ? tokens.panelBackground
-                : tokens.skipBackground,
+            backgroundColor: pressed ? tokens.accentDanger : tokens.skipBackground,
             borderColor: pressed
               ? tokens.accentDanger
               : focused
                 ? tokens.accentPrimary
-                : isHovered
-                  ? tokens.accentDanger
-                  : tokens.skipBorder,
+                : tokens.skipBorder,
             borderWidth: focused ? 2.5 : 1.5,
-            opacity: pressed
-              ? 1
-              : isDesktop && !focused && !hovered
-                ? 0.8
-                : 1
+            opacity: pressed ? 1 : isDesktop && !focused ? 0.8 : 1
           }
         ]}
         onPress={onPress}
@@ -188,28 +175,19 @@ export function OnboardingMenuButton({
   onPress
 }: OnboardingMenuButtonProps) {
   const [focused, setFocused] = useState(false);
-  const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
-
-  const isHovered = hovered && Platform.OS === "web";
 
   return (
     <TouchableOpacity
         style={[
           styles.menuButton,
           {
-            backgroundColor: pressed
-              ? tokens.accentDanger
-              : isHovered
-                ? tokens.panelBackground
-                : tokens.skipBackground,
+            backgroundColor: pressed ? tokens.accentDanger : tokens.skipBackground,
             borderColor: pressed
               ? tokens.accentDanger
               : focused
                 ? tokens.accentPrimary
-                : isHovered
-                  ? tokens.accentDanger
-                  : tokens.skipBorder,
+                : tokens.skipBorder,
             borderWidth: focused ? 2.5 : 1.5,
             opacity: pressed ? 1 : 1
           }
@@ -336,13 +314,23 @@ export interface OnboardingHintOverlayProps {
   inputMethod: OnboardingInputMethod;
   tokens: PlatformerOnboardingHudTokens;
   reducedMotion?: boolean;
+  /** Projected world point relative to the render surface origin. */
+  screenX: number;
+  screenY: number;
+  /** fieldRect origin relative to the inset-container overlay parent. */
+  fieldOriginX: number;
+  fieldOriginY: number;
 }
 
 export function OnboardingHintOverlay({
   hint,
   inputMethod,
   tokens,
-  reducedMotion = false
+  reducedMotion = false,
+  screenX,
+  screenY,
+  fieldOriginX,
+  fieldOriginY
 }: OnboardingHintOverlayProps) {
   const hintText = inputMethod === "touch" ? hint.touchText : hint.keyboardText;
   const bobAnim = useRef(new Animated.Value(0)).current;
@@ -395,7 +383,10 @@ export function OnboardingHintOverlay({
         {
           backgroundColor: tokens.panelBackground,
           borderColor: tokens.panelBorder,
-          opacity: fadeAnim
+          opacity: fadeAnim,
+          position: "absolute",
+          left: fieldOriginX + screenX,
+          top: fieldOriginY + screenY
         }
       ]}
       pointerEvents="none"
@@ -416,20 +407,39 @@ export function OnboardingHintOverlay({
             ]}
           >
             {/* Non-color hatch cue for grayscale / colorblind distinguishability */}
-            <Text style={[styles.timingHatchText, { color: tokens.timingZoneBorder }]}>///</Text>
+            <Text style={[styles.timingHatchText, { color: tokens.timingZoneBorder }]}>{"///"}</Text>
           </View>
         </View>
+      ) : hint.type === "arrow" ? (
+        <Animated.View
+          style={[
+            styles.hintArrow,
+            {
+              borderColor: tokens.panelText,
+              transform: !reducedMotion ? [{ translateX: bobAnim }] : undefined
+            }
+          ]}
+        />
+      ) : hint.type === "ghost_trail" ? (
+        <Animated.View
+          style={[
+            styles.hintGhostTrail,
+            {
+              borderColor: tokens.panelText,
+              transform: !reducedMotion ? [{ translateX: bobAnim }] : undefined
+            }
+          ]}
+        />
       ) : (
         <Animated.Text
           style={[
             styles.hintGlyph,
             {
-              color: tokens.panelText,
-              transform: hint.type === "arrow" && !reducedMotion ? [{ translateX: bobAnim }] : undefined
+              color: tokens.panelText
             }
           ]}
         >
-          {hint.type === "arrow" ? "➜" : hint.type === "ghost_trail" ? "◠" : "◉"}
+          ◉
         </Animated.Text>
       )}
       <Text style={[styles.hintCopy, { color: tokens.panelText }]} numberOfLines={2}>
@@ -467,9 +477,7 @@ export function OnboardingPauseModal({
   const resumeRef = useRef<React.ComponentRef<typeof TouchableOpacity> | null>(null);
   const exitRef = useRef<React.ComponentRef<typeof TouchableOpacity> | null>(null);
   const [resumePressed, setResumePressed] = useState(false);
-  const [resumeHovered, setResumeHovered] = useState(false);
   const [exitPressed, setExitPressed] = useState(false);
-  const [exitHovered, setExitHovered] = useState(false);
   const enterAnim = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
 
   useEffect(() => {
@@ -492,9 +500,6 @@ export function OnboardingPauseModal({
   const cardScale = reducedMotion
     ? 1
     : enterAnim.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] });
-
-  const resumeIsHovered = resumeHovered && Platform.OS === "web";
-  const exitIsHovered = exitHovered && Platform.OS === "web";
 
   return (
     <Animated.View
@@ -534,18 +539,12 @@ export function OnboardingPauseModal({
               styles.modalButton,
               styles.modalButtonPrimary,
               {
-                backgroundColor: resumePressed
-                  ? tokens.accentPrimary
-                  : resumeIsHovered
-                    ? tokens.panelBackground // paperLight hover via border
-                    : tokens.panelBackground,
+                backgroundColor: resumePressed ? tokens.accentPrimary : tokens.panelBackground,
                 borderColor: resumePressed
                   ? tokens.accentPrimary
                   : focusedIndex === 0
                     ? tokens.accentPrimary
-                    : resumeIsHovered
-                      ? tokens.accentPrimary
-                      : tokens.modalBorder,
+                    : tokens.modalBorder,
                 borderWidth: focusedIndex === 0 ? 3 : 2
               }
             ]}
@@ -646,10 +645,7 @@ export function OnboardingSkipModal({
   const isCompact = shell?.isCompact ?? false;
   const cancelRef = useRef<React.ComponentRef<typeof TouchableOpacity> | null>(null);
   const confirmRef = useRef<React.ComponentRef<typeof TouchableOpacity> | null>(null);
-  const [cancelPressed, setCancelPressed] = useState(false);
-  const [cancelHovered, setCancelHovered] = useState(false);
   const [confirmPressed, setConfirmPressed] = useState(false);
-  const [confirmHovered, setConfirmHovered] = useState(false);
   const enterAnim = useRef(new Animated.Value(reducedMotion ? 1 : 0)).current;
 
   useEffect(() => {
@@ -672,9 +668,6 @@ export function OnboardingSkipModal({
   const cardScale = reducedMotion
     ? 1
     : enterAnim.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] });
-
-  const cancelIsHovered = cancelHovered && Platform.OS === "web";
-  const confirmIsHovered = confirmHovered && Platform.OS === "web";
 
   return (
     <Animated.View
@@ -721,8 +714,6 @@ export function OnboardingSkipModal({
               }
             ]}
             onPress={onCancel}
-            onPressIn={() => setCancelPressed(true)}
-            onPressOut={() => setCancelPressed(false)}
             onFocus={() => onFocusedIndexChange?.(0)}
             activeOpacity={0.7}
             accessibilityRole="button"
@@ -810,7 +801,7 @@ export function OnboardingCelebration({
     }).start(() => {
       onAnimationEnd();
     });
-  }, [active, reducedMotion, onAnimationEnd]);
+  }, [active, reducedMotion, onAnimationEnd, flashAnim]);
 
   if (!active) return null;
 
@@ -864,7 +855,7 @@ export function OnboardingSegmentTransition({
     }).start(() => {
       onAnimationEnd();
     });
-  }, [active, reducedMotion, onAnimationEnd]);
+  }, [active, reducedMotion, onAnimationEnd, fadeAnim]);
 
   if (!active) return null;
 
@@ -979,6 +970,27 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: typography.weights.bold
   },
+  hintArrow: {
+    width: 0,
+    height: 0,
+    backgroundColor: "transparent",
+    borderStyle: "solid",
+    borderLeftWidth: 8,
+    borderRightWidth: 8,
+    borderTopWidth: 0,
+    borderBottomWidth: 8,
+    borderLeftColor: "transparent",
+    borderRightColor: "transparent",
+    borderTopColor: "transparent"
+    // borderBottomColor comes from the component's themed `borderColor` inline style.
+  },
+  hintGhostTrail: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 2
+    // borderColor comes from the component's themed inline style.
+  },
   hintCopy: {
     fontFamily: typography.game,
     fontSize: 12,
@@ -1080,7 +1092,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
-    zIndex: 50
+    zIndex: LAYER_ELEVATION.HUD_INTERACTIVES
   },
   flashOverlay: {
     ...StyleSheet.absoluteFill
@@ -1094,6 +1106,6 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
-    zIndex: 55
+    zIndex: LAYER_ELEVATION.HUD_INTERACTIVES
   }
 });

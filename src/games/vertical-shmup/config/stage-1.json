@@ -1,0 +1,10 @@
+{
+  "stageId": "stage-1",
+  "sections": [
+    { "id": "A", "durationTicks": 180, "waveTableRef": "stage1-a" },
+    { "id": "B", "durationTicks": 240, "waveTableRef": "stage1-b", "midBossRef": "stage1-mid-boss", "midBossGate": true },
+    { "id": "C", "durationTicks": 180, "waveTableRef": "stage1-c" }
+  ],
+  "boss": { "ref": "stage1-boss", "warningTicks": 120 },
+  "timeoutPolicy": { "bossTimeoutTicks": 3600 }
+}

@@ -166,10 +166,12 @@ describe("CanvasRenderer world-effect pass", () => {
 
     renderer.render(world, createMockCtx(tracker));
 
-    // Renderer order: translate(-cam), scale(zoom), translate(-vo).
-    // Screen origin = zoom * (world - visualOffset) - camera, letterbox scale 1.
-    const expectedX = 2 * (600 - 5) - 300;
-    const expectedY = 2 * (400 + 7) - 40;
+    // Shared camera contract (CameraTransform.applyCameraTransform): scale(zoom)
+    // then translate(-(camera + visualOffset)), so the camera origin and
+    // VisualOffset are world-space values magnified by zoom. Letterbox scale 1.
+    // Screen origin = zoom * (world - camera - visualOffset).
+    const expectedX = 2 * (600 - 300 - 5);
+    const expectedY = 2 * (400 - 40 - (-7));
     const origins = tracker.drawOrigins;
     expect(origins.length).toBeGreaterThanOrEqual(2);
     // First draw = world effect, second = entity marker; both must coincide.

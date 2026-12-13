@@ -4,6 +4,7 @@ import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes"
 import { ShmupConfig } from "../types/ShmupConfigSchema";
 import { createPlayerBullet } from "../EntityFactory";
 import { PlayerBulletPool } from "../EntityPool";
+import { getShotDensity, mainStreamLayout, playerSpeedForFocus, DEFAULT_PLAYER_FOCUS_SPEED } from "../player/powerMath";
 
 export class ShmupInputSystem extends System<ShmupComponentRegistry, ShmupEventRegistry> {
   private readonly orchestrators = new WeakMap<World<ShmupComponentRegistry, ShmupEventRegistry>, JuiceOrchestrator>();
@@ -62,11 +63,32 @@ export class ShmupInputSystem extends System<ShmupComponentRegistry, ShmupEventR
         shooting = true;
       }
 
-      velocity.vx = moveX * config.PLAYER_SPEED;
-      velocity.vy = moveY * config.PLAYER_SPEED;
+      // Focus (ST-092A): precision move at PLAYER_FOCUS_SPEED with the hitbox
+      // visual shown; collision radius is unchanged. Flag sources: InputState
+      // button, touch button, a "focus" action, or the ShmupPower component
+      // flag written by VerticalShmupGame.setInputState. Full touch/key
+      // arbitration is ST-099A.
+      const power = world.getComponent(entity, "ShmupPower");
+      const heldActions: readonly unknown[] = input.actions;
+      const focused = Boolean(inputState?.buttons?.focus)
+        || heldActions.includes("focus")
+        || (touchState ? touchState.getButton("focus") : false)
+        || power?.focused === true;
+      const speed = playerSpeedForFocus(focused, config.PLAYER_SPEED, config.PLAYER_FOCUS_SPEED ?? DEFAULT_PLAYER_FOCUS_SPEED);
+      velocity.vx = moveX * speed;
+      velocity.vy = moveY * speed;
+      if (power && (power.focused !== focused || power.hitboxVisible !== focused)) {
+        world.mutateComponent(entity, "ShmupPower", (p) => {
+          p.focused = focused;
+          p.hitboxVisible = focused;
+        });
+      }
 
+      const density = getShotDensity(power?.level ?? 1, config);
       const fire = (): void => {
-        createPlayerBullet(world, transform.x, transform.y - config.PLAYER_SIZE, pool);
+        for (const stream of mainStreamLayout(density.mainStreams)) {
+          createPlayerBullet(world, transform.x + stream.offsetX, transform.y - config.PLAYER_SIZE, pool, stream.angleRadians);
+        }
         Juice.playShootJuice(world, entity, {
           muzzleFrames: config.MUZZLE_FLASH_FRAMES,
           recoilPx: config.RETROCOIL_PX,

@@ -1,0 +1,10 @@
+{
+  "id": "platformer_key_door",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "sourceMode": "full-image",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  }
+}

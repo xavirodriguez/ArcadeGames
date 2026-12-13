@@ -1065,9 +1065,9 @@ export interface Camera2DComponent extends Component {
   targetY: number;
   /** Whether this is the main active viewport camera. */
   isMain?: boolean;
-  /** Current camera viewport center X. */
+  /** Top-left X origin of the camera viewport in world units. */
   x: number;
-  /** Current camera viewport center Y. */
+  /** Top-left Y origin of the camera viewport in world units. */
   y: number;
   /** Target entity to follow. */
   followEntity?: Entity;
@@ -1222,9 +1222,9 @@ export interface ScreenShakeComponent extends Component {
 export interface VisualOffsetComponent extends Component {
   /** Component discriminator type. */
   type: "VisualOffset";
-  /** Render offset X in pixels. */
+  /** Render displacement X in world-space units. */
   offsetX: number;
-  /** Render offset Y in pixels. */
+  /** Render displacement Y in world-space units. */
   offsetY: number;
   /** Base visual scale, composed multiplicatively with Juice scale. */
   scaleX?: number;

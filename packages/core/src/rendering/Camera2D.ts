@@ -7,6 +7,7 @@ import {
   TransformComponent,
   VelocityComponent
 } from "../ecs/CoreComponents";
+import { resolveViewportDimensions } from "./RendererUtils";
 
 interface WorldSizeConfig {
   worldWidth?: number;
@@ -33,9 +34,10 @@ export class Camera2DSystem extends System<CoreComponentRegistry> {
   ): { viewportWidth: number; viewportHeight: number; worldWidth?: number; worldHeight?: number } {
     const gameConfig = world.getResource<WorldSizeConfig>("GameConfig");
     const screenConfig = world.getResource<{ width: number; height: number }>("ScreenConfig");
+    const { viewportWidth, viewportHeight } = resolveViewportDimensions(gameConfig, screenConfig);
     return {
-      viewportWidth: gameConfig?.viewportWidth ?? screenConfig?.width ?? 800,
-      viewportHeight: gameConfig?.viewportHeight ?? screenConfig?.height ?? 600,
+      viewportWidth,
+      viewportHeight,
       worldWidth: gameConfig?.worldWidth,
       worldHeight: gameConfig?.worldHeight
     };

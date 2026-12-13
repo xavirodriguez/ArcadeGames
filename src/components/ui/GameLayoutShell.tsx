@@ -33,6 +33,8 @@ export interface GameLayoutShellProps {
   hintsSlot?: React.ReactNode;
   /** Style override for the root container */
   style?: StyleProp<ViewStyle>;
+  /** Fallback children rendered inside the inset container when used as a context provider. */
+  children?: React.ReactNode;
 }
 
 /**
@@ -49,8 +51,9 @@ export interface GameLayoutShellInsets {
 export const GameLayoutShellInsetsContext = React.createContext<GameLayoutShellInsets | null>(null);
 
 /**
- * Field rectangle context - the gameplay area after insets, HUD bands, and controls.
- * This is the single source of truth for renderers and layout calculations.
+ * Field rectangle in inset-container-local coordinates.
+ * Safe-area insets have already been applied by the parent inset container and
+ * must not be added again to this rectangle.
  */
 export interface FieldRect {
   x: number;
@@ -184,6 +187,7 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
   missionSlot,
   hintsSlot,
   style,
+  children,
 }) => {
   const windowDimensions = useWindowDimensions();
   const nativeInsets = useSafeAreaInsets();
@@ -267,10 +271,11 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
   const topSlotHeight = hudProfile === "compact" ? 36 : 44;
   const bottomSlotHeight = resolveBottomSlotHeight(controlsReservedHeight);
 
-  // Compute fieldRect
+  // insetContainer has already applied all safe-area insets. Keep fieldRect
+  // local to that parent; only the header band remains as a local offset.
   const fieldRect = useMemo<FieldRect>(() => {
-    const x = insets.left;
-    const y = insets.top + topSlotHeight;
+    const x = 0;
+    const y = topSlotHeight;
     const width = windowDimensions.width - insets.left - insets.right;
     const height = windowDimensions.height - insets.top - insets.bottom - topSlotHeight - bottomSlotHeight;
     const rect = { x, y, width: Math.max(0, width), height: Math.max(0, height) };
@@ -433,6 +438,9 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
               {debugSlot}
             </Layer>
           )}
+
+          {/* Fallback children (context-provider usage without slots) */}
+          {children}
         </View>
       </View>
     </OrientationGuard>

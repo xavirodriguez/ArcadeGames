@@ -41,20 +41,32 @@ describe("ECS Stress Test", () => {
       });
     }
 
-    // 2. Measure execution time for 100 ticks
-    const start = performance.now();
-    for (let t = 0; t < ticks; t++) {
+    // 2. Warm up the JIT and ECS caches so the measurement reflects steady-state
+    // simulation cost, not first-tick compilation/allocation under suite load.
+    for (let t = 0; t < 20; t++) {
       world.update(deltaTime);
     }
-    const end = performance.now();
-    const totalTime = end - start;
-    const averageTimePerTick = totalTime / ticks;
 
-    console.log(`Stress Test Results (${entityCount} entities, ${ticks} ticks):`);
-    console.log(`- Total Time: ${totalTime.toFixed(2)}ms`);
-    console.log(`- Average Time per Tick: ${averageTimePerTick.toFixed(4)}ms`);
+    // 3. Measure execution time over several batches and keep the median
+    // per-tick average, so a single GC pause or parallel-worker contention
+    // spike in one batch cannot flake the threshold on its own.
+    const batches = 3;
+    const perTickSamples: number[] = [];
+    for (let b = 0; b < batches; b++) {
+      const start = performance.now();
+      for (let t = 0; t < ticks; t++) {
+        world.update(deltaTime);
+      }
+      perTickSamples.push((performance.now() - start) / ticks);
+    }
+    perTickSamples.sort((a, b) => a - b);
+    const averageTimePerTick = perTickSamples[Math.floor(perTickSamples.length / 2)];
 
-    // 3. Assertions
+    console.log(`Stress Test Results (${entityCount} entities, ${ticks} ticks x ${batches} batches):`);
+    console.log(`- Per-Tick Samples (ms): ${perTickSamples.map((v) => v.toFixed(4)).join(", ")}`);
+    console.log(`- Median Time per Tick: ${averageTimePerTick.toFixed(4)}ms`);
+
+    // 4. Assertions
     // A single tick (Movement only) for 1000 entities should definitely be under 25ms on standard CI runner hardware
     expect(averageTimePerTick).toBeLessThan(25);
 

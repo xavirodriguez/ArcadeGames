@@ -22,7 +22,10 @@ export class ShmupBossPhaseSystem extends System<ShmupComponentRegistry, ShmupEv
       const pattern = world.getMutableComponent(entity, "BulletPattern");
       if (!health || !bossPhase || !pattern) continue;
 
-      const candidate = resolveBossPhase(health.current, health.max);
+      const resolvedPhase = resolveBossPhase(health.current, health.max);
+      // The Stage 1 mid-boss caps itself at two patterns via `maxPhase` (ST-093A);
+      // uncapped bosses keep the established three-phase behavior.
+      const candidate = bossPhase.maxPhase !== undefined && resolvedPhase > bossPhase.maxPhase ? bossPhase.maxPhase : resolvedPhase;
       const resolved = nextBossPhase(bossPhase.phase, candidate);
       if (resolved === bossPhase.phase) continue;
 

@@ -18,6 +18,8 @@ import {
   DEFAULT_BOSS_KILL_BOMB_REWARD,
   grantBombs
 } from "../bombs/bombEconomy";
+import { grantLives, DEFAULT_PLAYER_MAX_LIVES } from "../player/powerMath";
+import { createPowerPickup } from "../EntityFactory";
 
 function playSfx(
   world: World<ShmupComponentRegistry, ShmupEventRegistry>,
@@ -155,6 +157,19 @@ export class ShmupCollisionSystem extends System<ShmupComponentRegistry, ShmupEv
         });
       }
 
+      // Authored carriers (ST-093A) drop exactly one +1P power pickup on death.
+      // The guard flag on the serializable enemy component keeps the drop
+      // single-shot across deferred removal and rollback resimulation; there is
+      // deliberately no random-drop path anywhere in this system.
+      if (enemy.isCarrier === true && enemy.powerDropGranted !== true) {
+        world.mutateComponent(entity, "ShmupEnemy", (component) => {
+          component.powerDropGranted = true;
+        });
+        if (transform) {
+          createPowerPickup(world, transform.x, transform.y, 1);
+        }
+      }
+
       world.getEventBus()?.emitDeferred("shmup:kill", { entity, score: award });
       WorldUtils.removeOrReclaim(world, entity);
     }
@@ -165,7 +180,8 @@ export class ShmupCollisionSystem extends System<ShmupComponentRegistry, ShmupEv
       if (!health) continue;
 
       world.mutateSingleton("ShmupGameState", (state) => {
-        state.lives = Math.max(0, health.current);
+        // Lives sync is the single write path for extends (ST-096A): cap at PLAYER_MAX_LIVES.
+        state.lives = grantLives(health.current, 0, config?.PLAYER_MAX_LIVES ?? DEFAULT_PLAYER_MAX_LIVES);
       });
 
       if (health.current <= 0) {

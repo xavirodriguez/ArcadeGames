@@ -3,7 +3,12 @@
  * Shared anchor/flip transform computation and draw failure tracking.
  */
 
-import { Entity, SpriteComponent, CoreComponentRegistry, RenderComponent } from "@tiny-aster/core";
+import type { Entity } from "../../ecs/Entity";
+import {
+  SpriteComponent,
+  CoreComponentRegistry,
+  RenderComponent,
+} from "../../ecs/CoreComponents";
 import { SPRITE_FAILURE_PLACEHOLDER_COLOR } from "../../theme/VisualTheme";
 
 export interface SpriteTransform {

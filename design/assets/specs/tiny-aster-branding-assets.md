@@ -338,7 +338,13 @@ Side-profile chunky runner, large round head, short determined legs mid-stride, 
 **Generation Prompt:**
 `side-profile pixel-art hero runner, large round head, ink-black body, pale face cutout with single dot eye, blue scarf and shoes, mid-stride legs` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-067-platformer-ui-player.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_player/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_player.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_player.generated.ts`
 
 ### ASSET-068 — Platformer Enemy
 
@@ -361,7 +367,13 @@ Low wide spiky blob, 5 triangular spikes on the top contour, stubby feet. Body t
 **Generation Prompt:**
 `spiky pixel-art enemy blob side view, wide low body, threat red body with darker underside, angled pale slit eye, stubby feet` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-068-platformer-ui-enemy.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_enemy/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_enemy.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_enemy.generated.ts`
 
 ### ASSET-069 — Platformer Coin / Reward
 
@@ -384,7 +396,13 @@ Perfect circle coin, reward gold `#E3A92F` field, inner ink ring, central ink-ou
 **Generation Prompt:**
 `round gold coin icon front view, gold field, inner ink ring, central diamond cutout, pale highlight segment on rim` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-069-platformer-ui-coin.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_coin/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_coin.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_coin.generated.ts`
 
 ### ASSET-070 — Platformer Heart / Life
 
@@ -398,7 +416,7 @@ Perfect circle coin, reward gold `#E3A92F` field, inner ink ring, central ink-ou
 | Texture Res | 32 px — Art Bible §8 Icon tier |
 
 **Visual Description:**
-Rounder, plumper heart than 060, vermillion seal `#D7473F` fill, paperLight highlight blob top-left, one short ink crease line at the bottom point. Symmetrical, no notch — the standard life heart.
+Symmetrical health heart with two rounded upper lobes and a pointed lower tip. Vermillion seal `#D7473F` fill, ink outline `#151515`, lower shadow `#A8281F`, and small `paperLight` highlight `#F1EBDD` on the upper-left lobe.
 
 **Art Bible Anchors:**
 - §2 Semantic tokens: `ui.seal` for lives
@@ -407,7 +425,13 @@ Rounder, plumper heart than 060, vermillion seal `#D7473F` fill, paperLight high
 **Generation Prompt:**
 `plump pixel-art heart icon, vermillion fill, pale highlight blob top-left, short ink crease at bottom point, symmetrical` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-070-platformer-ui-heart.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_heart/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_heart.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_heart.generated.ts`
 
 ### ASSET-071 — Platformer Checkpoint
 
@@ -878,3 +902,8 @@ Top-down oval racetrack ring: dark track band, paperLight centre infield, tiny 2
 `top-down oval racetrack ring icon, dark track band, pale infield, tiny checkered start segment, three cyan direction chevrons, hard-stepped synthwave arc segment top-right, no numbers` + [R]
 
 **Status:** Needed
+
+
+### Art refresh — 2026-12-14 (ASSET-067–070)
+
+ASSET-067–070 have been redrawn as crisp 32×32 RGBA pixel sprites. Runtime IDs, full-image configs, centered anchors, and generated import paths remain unchanged. Palette roles follow the Tiny Aster Art Bible: player blue for the hero, threat red for the enemy, reward gold for the coin, and hanko vermillion for the life heart. Each source Aseprite file contains one editable RGBA layer and one compressed cel; runtime image.png and generated atlas files are byte-identical copies of the source PNG.

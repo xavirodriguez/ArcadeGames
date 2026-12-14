@@ -22,7 +22,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { World } from "@tiny-aster/core";
-import { colors } from "@/theme";
+import { colors, neonTextGlow } from "@/theme";
 import {
   ShmupComponentRegistry,
   ShmupEventRegistry,
@@ -243,9 +243,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
     letterSpacing: 0.5,
-    textShadowColor: colorWithAlpha(C.ui.ink, 0.5),
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 1,
+    ...neonTextGlow(colorWithAlpha(C.ui.ink, 0.5), 1, 1, 1),
   },
   hiScoreValue: {
     color: colors.textSecondary,

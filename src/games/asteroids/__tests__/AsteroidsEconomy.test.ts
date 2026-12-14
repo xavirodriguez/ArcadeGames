@@ -56,7 +56,7 @@ describe("Asteroids Salvage & Roguelite Economy", () => {
     });
 
     it("should drop physical mineral resources when asteroid is destroyed in combat", () => {
-      const bullet = createBullet({ world, x: 100, y: 100, vx: 0, vy: 0, ownerId: "player" });
+      const bullet = createBullet({ world, x: 100, y: 100, vx: 0, vy: 0, ownerId: "local-0" });
       const asteroid = createAsteroid({ world, x: 100, y: 100, size: "large" });
       world.flush();
 

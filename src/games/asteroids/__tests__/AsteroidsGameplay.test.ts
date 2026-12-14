@@ -203,7 +203,7 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
     });
 
     it("should create a bullet with appropriate TTL and Collider components", () => {
-      const bullet = createBullet({ world, x: 100, y: 200, vx: 50, vy: -50, ownerId: "player" });
+      const bullet = createBullet({ world, x: 100, y: 200, vx: 50, vy: -50, ownerId: "local-0" });
       expect(world.hasEntity(bullet)).toBe(true);
 
       const ttl = world.getComponent(bullet, "TTL");
@@ -406,7 +406,7 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
 
     it("should increment combo and multiply score on asteroid destruction", () => {
       const ship = createShip({ world, x: 500, y: 500 });
-      const bullet = createBullet({ world, x: 100, y: 100, vx: 0, vy: 0, ownerId: "player" });
+      const bullet = createBullet({ world, x: 100, y: 100, vx: 0, vy: 0, ownerId: "local-0" });
       const asteroid = createAsteroid({ world, x: 100, y: 100, size: "small" }); // small worth 100 points
       world.flush();
 
@@ -444,7 +444,7 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
         c.combo = 50;
       });
 
-      const bullet = createBullet({ world, x: 100, y: 100, vx: 0, vy: 0, ownerId: "player" });
+      const bullet = createBullet({ world, x: 100, y: 100, vx: 0, vy: 0, ownerId: "local-0" });
       const asteroid = createAsteroid({ world, x: 100, y: 100, size: "small" }); // small worth 100 points
       world.flush();
 

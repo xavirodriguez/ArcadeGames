@@ -17,6 +17,7 @@ import {
 import { CollisionLayers } from "@tiny-aster/gameplay-kit";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBlueprintMap } from "./types/AsteroidRegistry";
 import { AsteroidConfig } from "./types/AsteroidConfigSchema";
+import { LOCAL_HUMAN_PLAYER_ID } from "./types/AsteroidTypes";
 import { DamageComponent, FactionComponent } from "@tiny-aster/gameplay-kit";
 import { attachEnemyDefaults } from "../shared/enemyHelpers";
 import { PowerUpComponent } from "@tiny-aster/gameplay-kit";
@@ -102,7 +103,7 @@ export function registerAsteroidsBlueprints(
   const registry = customRegistry || world.getResource<BlueprintRegistry<AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBlueprintMap>>("BlueprintRegistry") || new BlueprintRegistry<AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBlueprintMap>();
 
   registry.register("ship", {
-    spawn: (w: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, entity: number, args: { x: number; y: number }) => {
+    spawn: (w: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, entity: number, args: { x: number; y: number; playerId?: string; sessionId?: string }) => {
       const gameConfig = w.getResource<AsteroidConfig>("GameConfig");
       const { width: worldWidth, height: worldHeight } = getWorldSize(w);
       const theme = w.getResource<Theme>("Theme");
@@ -152,9 +153,18 @@ export function registerAsteroidsBlueprints(
       } as BoundaryComponent);
       w.addComponent(entity, {
         type: "Ship",
-        sessionId: "",
+        // Transport-only compatibility value (client self-tagging); not gameplay identity.
+        sessionId: args.sessionId ?? "",
         shootCooldownRemaining: 0
       } as AsteroidsComponentRegistry["Ship"]);
+      // Gameplay ownership (C1). Authoritative bootstraps pass an explicit
+      // unique playerId (single: "local-0"; server: "player-N"). The default
+      // keeps legacy single-ship fixtures (createShip without playerId)
+      // working as the local slot; multiplayer callers MUST pass unique ids.
+      w.addComponent(entity, {
+        type: "PlayerOwner",
+        playerId: args.playerId ?? LOCAL_HUMAN_PLAYER_ID
+      } as AsteroidsComponentRegistry["PlayerOwner"]);
       w.addComponent(
         entity,
         createTrailComponent({
@@ -527,8 +537,8 @@ export const createPowerUp = (config: {
  * @remarks Thin wrapper around the "ship" blueprint — see registerAsteroidsBlueprints
  * for the actual component setup (Health, Boundary, Combo, etc.).
  */
-export const createShip = (config: { world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, x: number, y: number }): number => {
-    return spawnBlueprintEntity(config.world, "ship", { x: config.x, y: config.y });
+export const createShip = (config: { world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, x: number, y: number, playerId?: string, sessionId?: string }): number => {
+    return spawnBlueprintEntity(config.world, "ship", { x: config.x, y: config.y, playerId: config.playerId, sessionId: config.sessionId });
 };
 
 /**

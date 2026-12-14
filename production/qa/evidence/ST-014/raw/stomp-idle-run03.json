@@ -1,0 +1,159 @@
+{
+  "id": "stomp-idle-run03",
+  "suite": "stomp",
+  "condition": "idle",
+  "runIndex": 3,
+  "timestampIso": "2026-12-14T22:26:53.967Z",
+  "env": {
+    "gitSha": "16fda0952c9e4fa3d432b728f96dcf8cd4d2bef6",
+    "node": "v24.21.0",
+    "platform": "darwin x64",
+    "cpuModel": "Intel(R) Core(TM) i5-8210Y CPU @ 1.60GHz",
+    "cores": 4,
+    "hostname": "MacBook-Air-de-Javier.local"
+  },
+  "command": "pnpm exec jest --config src/games/platformer/jest.config.cjs --runInBand PlatformerStompSystem",
+  "nodeOptions": "--max-old-space-size=4096",
+  "spinners": 0,
+  "spinnersPerCore": 0,
+  "load1Before": 5.76,
+  "contaminatedPre": false,
+  "externalJestPidsAtStart": [],
+  "exitCode": 0,
+  "passed": true,
+  "wallMs": 3347,
+  "loadDuring": {
+    "meanLoad1": 5.759999999999999,
+    "maxLoad1": 5.76,
+    "samples": [
+      {
+        "tMs": 502,
+        "load1": 5.76,
+        "load5": 9.62,
+        "load15": 20.77
+      },
+      {
+        "tMs": 1005,
+        "load1": 5.76,
+        "load5": 9.62,
+        "load15": 20.77
+      },
+      {
+        "tMs": 1506,
+        "load1": 5.76,
+        "load5": 9.62,
+        "load15": 20.77
+      },
+      {
+        "tMs": 2015,
+        "load1": 5.76,
+        "load5": 9.62,
+        "load15": 20.77
+      },
+      {
+        "tMs": 2516,
+        "load1": 5.76,
+        "load5": 9.62,
+        "load15": 20.77
+      },
+      {
+        "tMs": 3016,
+        "load1": 5.76,
+        "load5": 9.62,
+        "load15": 20.77
+      }
+    ]
+  },
+  "summary": {
+    "suitesPassed": 1,
+    "suitesFailed": null,
+    "testsPassed": 16,
+    "testsFailed": null,
+    "jestTimeSec": 2.068
+  },
+  "testDurations": [
+    {
+      "name": "computes multipliers and rounded scores according to GDD 4.3",
+      "passed": true,
+      "ms": 4
+    },
+    {
+      "name": "kills a sentinel on a valid downward stomp, bounces player, and prevents same-tick contact damage",
+      "passed": true,
+      "ms": 16
+    },
+    {
+      "name": "does NOT stomp when player is rising or stationary, allowing normal contact damage",
+      "passed": true,
+      "ms": 2
+    },
+    {
+      "name": "does NOT stomp on side contact (GDD 4.2 worked example) and applies contact damage",
+      "passed": true,
+      "ms": 1
+    },
+    {
+      "name": "does NOT stomp on underside contact",
+      "passed": true,
+      "ms": 2
+    },
+    {
+      "name": "respects immune behavior (bosses)",
+      "passed": true,
+      "ms": 1
+    },
+    {
+      "name": "enforces STOMP_INVULN_VY_THRESHOLD during damage invulnerability",
+      "passed": true,
+      "ms": 2
+    },
+    {
+      "name": "awards 50, 60, 75, 100, 100 across 5 airborne kills and resets combo on grounded frame",
+      "passed": true,
+      "ms": 5
+    },
+    {
+      "name": "resolves two enemies in one tick in ascending entity-ID order with single bounce and single SFX",
+      "passed": true,
+      "ms": 3
+    },
+    {
+      "name": "clamps bonusScore to Number.MAX_SAFE_INTEGER",
+      "passed": true,
+      "ms": 2
+    },
+    {
+      "name": "stuns a charging charger for 1.0s with no score/combo, blocks contact damage while stunned, then recovers",
+      "passed": true,
+      "ms": 5
+    },
+    {
+      "name": "kills a charger outside Attack state (Idle)",
+      "passed": true,
+      "ms": 1
+    },
+    {
+      "name": "keeps defeated enemies inert and reconstructs exactly one live enemy on respawn across repeated deaths",
+      "passed": true,
+      "ms": 5
+    },
+    {
+      "name": "persists bonusScore across campaign level transitions, resets combo, and includes it in Victory score",
+      "passed": true,
+      "ms": 27
+    },
+    {
+      "name": "produces identical state hash during resimulation without duplicate audio, VFX, or hit-stop",
+      "passed": true,
+      "ms": 7
+    },
+    {
+      "name": "evaluates 20 active enemies within the 0.05 ms/tick budget",
+      "passed": true,
+      "ms": 36
+    }
+  ],
+  "metricName": "stompBestAvgMs (test duration only)",
+  "stompTestMs": 36,
+  "budget": 0.05
+}

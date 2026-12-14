@@ -1,0 +1,171 @@
+{
+  "id": "bolt-idle-run02",
+  "suite": "bolt",
+  "condition": "idle",
+  "runIndex": 2,
+  "timestampIso": "2026-12-14T22:26:22.942Z",
+  "env": {
+    "gitSha": "16fda0952c9e4fa3d432b728f96dcf8cd4d2bef6",
+    "node": "v24.21.0",
+    "platform": "darwin x64",
+    "cpuModel": "Intel(R) Core(TM) i5-8210Y CPU @ 1.60GHz",
+    "cores": 4,
+    "hostname": "MacBook-Air-de-Javier.local"
+  },
+  "command": "pnpm exec jest --config packages/core/jest.config.cjs --runInBand src/tests/BoltPerformance.test.ts",
+  "nodeOptions": "--max-old-space-size=4096",
+  "spinners": 0,
+  "spinnersPerCore": 0,
+  "load1Before": 7.06,
+  "contaminatedPre": true,
+  "externalJestPidsAtStart": [],
+  "exitCode": 0,
+  "passed": true,
+  "wallMs": 6729,
+  "loadDuring": {
+    "meanLoad1": 6.981538461538462,
+    "maxLoad1": 7.06,
+    "samples": [
+      {
+        "tMs": 500,
+        "load1": 7.06,
+        "load5": 10.28,
+        "load15": 21.46
+      },
+      {
+        "tMs": 1001,
+        "load1": 7.06,
+        "load5": 10.28,
+        "load15": 21.46
+      },
+      {
+        "tMs": 1503,
+        "load1": 7.06,
+        "load5": 10.28,
+        "load15": 21.46
+      },
+      {
+        "tMs": 2008,
+        "load1": 7.06,
+        "load5": 10.28,
+        "load15": 21.46
+      },
+      {
+        "tMs": 2509,
+        "load1": 7.06,
+        "load5": 10.28,
+        "load15": 21.46
+      },
+      {
+        "tMs": 3009,
+        "load1": 7.06,
+        "load5": 10.28,
+        "load15": 21.46
+      },
+      {
+        "tMs": 3510,
+        "load1": 7.06,
+        "load5": 10.28,
+        "load15": 21.46
+      },
+      {
+        "tMs": 4011,
+        "load1": 6.89,
+        "load5": 10.2,
+        "load15": 21.37
+      },
+      {
+        "tMs": 4512,
+        "load1": 6.89,
+        "load5": 10.2,
+        "load15": 21.37
+      },
+      {
+        "tMs": 5022,
+        "load1": 6.89,
+        "load5": 10.2,
+        "load15": 21.37
+      },
+      {
+        "tMs": 5523,
+        "load1": 6.89,
+        "load5": 10.2,
+        "load15": 21.37
+      },
+      {
+        "tMs": 6024,
+        "load1": 6.89,
+        "load5": 10.2,
+        "load15": 21.37
+      },
+      {
+        "tMs": 6524,
+        "load1": 6.89,
+        "load5": 10.2,
+        "load15": 21.37
+      }
+    ]
+  },
+  "summary": {
+    "suitesPassed": 1,
+    "suitesFailed": null,
+    "testsPassed": 10,
+    "testsFailed": null,
+    "jestTimeSec": 5.277
+  },
+  "testDurations": [
+    {
+      "name": "PlatformerCoyoteSystem & EnemyBehaviorRegistry: constant patrol state update produces zero stateVersion increases",
+      "passed": true,
+      "ms": 37
+    },
+    {
+      "name": "ComboSystem & CheckpointSystem & EnemySensorSystem: idle state produces zero stateVersion increases",
+      "passed": true,
+      "ms": 30
+    },
+    {
+      "name": "FrictionSystem: resting entities (vx=0, vy=0) produce zero stateVersion increases",
+      "passed": true,
+      "ms": 3
+    },
+    {
+      "name": "PlatformerGravitySystem & TileCollisionSystem: deterministic physics simulation",
+      "passed": true,
+      "ms": 7
+    },
+    {
+      "name": "SpatialPartitioningSystem: stationary entities produce zero stateVersion increases",
+      "passed": true,
+      "ms": 2
+    },
+    {
+      "name": "InvulnerabilitySystem & StateMachineSystem: deterministic simulation & rollback safety",
+      "passed": true,
+      "ms": 7
+    },
+    {
+      "name": "EnemySensorSystem & RespawnSystem & SpatialCullingSystem: determinism & rollback safety",
+      "passed": true,
+      "ms": 1
+    },
+    {
+      "name": "TilemapRenderSystem & JuiceSystem: stationary camera and static juice produces zero stateVersion increases",
+      "passed": true,
+      "ms": 16
+    },
+    {
+      "name": "PongCollisionSystem & CombatSystem & SpatialCullingSystem: benchmark and state retention check",
+      "passed": true,
+      "ms": 2
+    },
+    {
+      "name": "HitDetectionSystem & FeedbackSystem: high throughput benchmark",
+      "passed": true,
+      "ms": 32
+    }
+  ],
+  "metricName": "boltBenchmarkTestMs",
+  "boltTestMs": 32,
+  "budget": 250
+}

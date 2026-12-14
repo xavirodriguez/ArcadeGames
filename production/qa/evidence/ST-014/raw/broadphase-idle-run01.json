@@ -1,0 +1,137 @@
+{
+  "id": "broadphase-idle-run01",
+  "suite": "broadphase",
+  "condition": "idle",
+  "runIndex": 1,
+  "timestampIso": "2026-12-14T22:25:16.105Z",
+  "env": {
+    "gitSha": "16fda0952c9e4fa3d432b728f96dcf8cd4d2bef6",
+    "node": "v24.21.0",
+    "platform": "darwin x64",
+    "cpuModel": "Intel(R) Core(TM) i5-8210Y CPU @ 1.60GHz",
+    "cores": 4,
+    "hostname": "MacBook-Air-de-Javier.local"
+  },
+  "command": "pnpm exec jest --config packages/core/jest.config.cjs --runInBand packages/core/tests/BroadphaseScaleBenchmark.test.ts",
+  "nodeOptions": "--max-old-space-size=4096",
+  "spinners": 0,
+  "spinnersPerCore": 0,
+  "load1Before": 4.61,
+  "contaminatedPre": false,
+  "externalJestPidsAtStart": [],
+  "exitCode": 0,
+  "passed": true,
+  "wallMs": 6038,
+  "loadDuring": {
+    "meanLoad1": 4.886666666666666,
+    "maxLoad1": 5.44,
+    "samples": [
+      {
+        "tMs": 501,
+        "load1": 4.61,
+        "load5": 10.68,
+        "load15": 22.48
+      },
+      {
+        "tMs": 1002,
+        "load1": 4.61,
+        "load5": 10.68,
+        "load15": 22.48
+      },
+      {
+        "tMs": 1504,
+        "load1": 4.61,
+        "load5": 10.68,
+        "load15": 22.48
+      },
+      {
+        "tMs": 2008,
+        "load1": 4.61,
+        "load5": 10.68,
+        "load15": 22.48
+      },
+      {
+        "tMs": 2517,
+        "load1": 4.61,
+        "load5": 10.68,
+        "load15": 22.48
+      },
+      {
+        "tMs": 3018,
+        "load1": 4.61,
+        "load5": 10.68,
+        "load15": 22.48
+      },
+      {
+        "tMs": 3519,
+        "load1": 4.61,
+        "load5": 10.68,
+        "load15": 22.48
+      },
+      {
+        "tMs": 4020,
+        "load1": 4.61,
+        "load5": 10.68,
+        "load15": 22.48
+      },
+      {
+        "tMs": 4521,
+        "load1": 5.44,
+        "load5": 10.75,
+        "load15": 22.43
+      },
+      {
+        "tMs": 5022,
+        "load1": 5.44,
+        "load5": 10.75,
+        "load15": 22.43
+      },
+      {
+        "tMs": 5522,
+        "load1": 5.44,
+        "load5": 10.75,
+        "load15": 22.43
+      },
+      {
+        "tMs": 6023,
+        "load1": 5.44,
+        "load5": 10.75,
+        "load15": 22.43
+      }
+    ]
+  },
+  "summary": {
+    "suitesPassed": 1,
+    "suitesFailed": null,
+    "testsPassed": 1,
+    "testsFailed": null,
+    "jestTimeSec": 4.491
+  },
+  "testDurations": [
+    {
+      "name": "measures broadphase pair computation scaling up to 5,000 entities",
+      "passed": true,
+      "ms": 98
+    }
+  ],
+  "metricName": "broadphaseDurationMsByEntities",
+  "rows": [
+    {
+      "entities": 100,
+      "durationMs": 1.18
+    },
+    {
+      "entities": 1000,
+      "durationMs": 3.7
+    },
+    {
+      "entities": 2000,
+      "durationMs": 4.25
+    },
+    {
+      "entities": 5000,
+      "durationMs": 27.32
+    }
+  ],
+  "budget": 200
+}

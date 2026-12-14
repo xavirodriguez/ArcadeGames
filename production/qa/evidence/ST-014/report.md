@@ -7,7 +7,14 @@
 
 ## Resumen ejecutivo
 
-_PENDIENTE DE DATOS — se completa al cerrar los lotes de medición._
+Los dos flakes de §B.5 quedan explicados y reproducidos bajo condiciones controladas, sin tocar ningún presupuesto:
+
+1. **`stress.test.ts` de core (presupuesto absoluto `<50 ms/frame`, media única de 60 frames):** la contención sostenida de CPU lo rompe de forma dosis-dependiente — idle 0 % de fallos (mediana 7,80 ms/frame), 2 spinners `nice`/core 60 % (mediana 57,0), 4/core 100 % (mediana 76,9). Mann-Whitney idle-vs-load16: separación completa de distribuciones (p≈1,6×10⁻⁴). Es un fallo del entorno, no del código: con trabajo concurrente tipo agente (loadavg 24-38 en B.5) el test no puede pasar.
+2. **`OnboardingSoakStress` (ratio de dos medias de 60 muestras):** el estimador es frágil por diseño — su ventana entera dura ~0,12 ms y un solo stall de scheduler/GC dentro de la ventana `post` multiplica la media (ratios hasta ×2900 medidos). El probe nulo (200 pares sin degradación posible) registra **5 % de falsos fallos en hint en idle**. La carga constante apenas lo agrava (el ratio cancela el inflado común); lo que lo dispara son *variaciones* de carga/stalls entre la ventana baseline y la ventana post, exactamente el patrón de trabajo concurrente intermitente de B.5 y de esta misma sesión de medición.
+3. **El resto del inventario** (mediana-of-3, best-of-5, p95) tiene márgenes de 4-8× en idle; único hallazgo extra: la guarda de tendencia del soak de vertical-shmup falló 1/3 en idle por deriva intra-corrida (ratio 1,46 > 1,30) con el p95 holgado.
+4. **Suite completa en idle: PASS 578/578 (706,9 s).** No se repite bajo carga inducida (limitación declarada en §4.5; B.5 ya aporta dos muestras históricas bajo loadavg 24-38).
+
+Corrección propuesta (historia derivada **ST-014A**, no ejecutada aquí): estimadores robustos (mediana/best-of-N con warmup, patrón ya presente en el repo) para las dos suites frágiles, observabilidad de la métrica en PASS, negative-check obligatorio, y política explícita sobre qué significan estos presupuestos en máquinas compartidas frente a CI dedicado. La velocidad de la máquina de medición (i5-8210Y, 4 cores, compartida con otras sesiones durante el spike) es parte del fenómeno medido, no un detalle al margen.
 
 ## 1. Síntomas que motivan el spike (PASO B §B.5)
 
@@ -125,29 +132,98 @@ El probe replica `measureAvgMs` (warmup 10, 60 muestras) y mide baseline→post 
 
 | Variante | wouldFail seg | wouldFail hint | Ratio hint mediana | Ratio hint p95 | Comentario |
 |---|---|---|---|---|---|
-| idle | 2/200 (1,0 %) | **10/200 (5,0 %)** | 0,998 | 7,26 | frágil incluso sin carga |
-| load16 constante (`nice 10`) | 2/200 (1,0 %) | 9/200 (4,5 %) | 1,004 | 5,10 | la carga constante no agrava apenas |
-| toggle16 (`nice 10`): baseline parado, post cargado | 0/200 | 6/200 (3,0 %) | 0,998 | 2,83 | sin efecto claro vs idle |
-| toggle16nice0 (prioridad igual): baseline parado, post cargado | 1/200 (0,5 %) | 5/200 (2,5 %) | 1,001 | 1,45 | sin efecto claro vs idle |
+| idle | 2/200 (1,0 %) | **10/200 (5,0 %)** | 0,998 | 4,46 | frágil incluso sin carga |
+| load16 constante (`nice 10`) | 2/200 (1,0 %) | 9/200 (4,5 %) | 1,004 | 4,30 | la carga constante no agrava apenas |
+| toggle16 (`nice 10`): baseline parado, post cargado | 0/200 | 6/200 (3,0 %) | 0,998 | 2,40 | sin efecto claro vs idle |
+| toggle16nice0 (prioridad igual): baseline parado, post cargado | 1/200 (0,5 %) | 5/200 (2,5 %) | 1,001 | 1,34 | sin efecto claro vs idle |
 
-La mediana del baseline de hint es ~2,0 µs/actualización: **la ventana completa de medición dura ~0,12 ms**. Un único stall de scheduler/GC de 0,25-6 ms dentro de la ventana multiplica la media resultante por 20-2600× (ratios máximos observados por variante: 216× (idle), 1148× (load16), 2878× (toggle), 2614× (toggle nice0)). El umbral efectivo en idle es `2×2µs + 10µs = 14µs`, es decir ratio ≈7: cualquier ventana `post` que contenga un stall de ≥~0,7 ms falla. En idle el p95 del ratio ya es 7,26 → ~5 % de falso fallo por aserción y corrida, **sin que exista degradación alguna en el sistema medido**.
+_(Percentiles por el método del analizador, `raw/stats.json`.)_
+
+La mediana del baseline de hint es ~2,1 µs/actualización: **la ventana completa de medición dura ~0,12 ms**. Un único stall de scheduler/GC de 0,25-360 ms dentro de la ventana multiplica la media resultante por 20-2900× (ratios máximos observados por variante: 216× (idle), 1148× (load16), 2878× (toggle), 2614× (toggle nice0)). El umbral efectivo en idle es `2×2µs + 10µs = 14µs`, es decir ratio ≈7: cualquier ventana `post` que contenga un stall de ≥~0,7 ms falla — y eso es exactamente el 5 % superior de la distribución idle, **sin que exista degradación alguna en el sistema medido**.
 
 ### 4.4 Inventario medido en idle (N=3 por suite)
 
-_PENDIENTE — ver `raw/stats.json` cuando se cierre el lote de inventario._
+| Suite (clase) | Resultado idle | Métrica observada vs presupuesto |
+|---|---|---|
+| `BroadphaseScaleBenchmark` (A) | 3/3 PASS | 5000 entidades: 27,32 / 24,21 / 27,02 ms vs `<200` (margen ~7×); disparo único sin warmup |
+| `core/src/tests/stress` (C, mediana de 3) | 3/3 PASS | mediana 5,54 / 5,31 / 5,74 ms/tick vs `<25` (margen ~4,4×); lotes muy estables entre sí |
+| `BoltPerformance` benchmarking (A) | 3/3 PASS | duración del test 26-32 ms; el bloque medido va dentro, presupuesto `<250` (margen ≥~8×) |
+| `PlatformerStompSystem` (D, best-of-5) | 3/3 PASS | `<0,05` cumplido en las 3 (la métrica best-avg no se loguea; solo consta PASS) |
+| `PlatformerOnboarding` perf (D, best-of-5) | 3/3 PASS | seg `<0,05` / hint `<0,1` cumplidos en las 3 (sin log de métrica) |
+| `VerticalShmupPerfSoak` (E, p95 36 000 ticks) | **2/3 PASS, 1 FAIL** | p95 8,80 / 8,14 / 9,11 vs `≤16,7` (siempre holgado); el FAIL es la **guarda de tendencia**: lastQ/firstQ = 11,65/8,01 = **1,46 > 1,30** en la run03, pese a que el p95 global cumple |
+
+Lectura: en idle y en esta máquina, todos los presupuestos tienen margen amplio (4-8×) salvo los dos estimadores frágiles, cuyo problema no es el margen sino la varianza del estimador. La guarda de tendencia del soak de vertical-shmup es un hallazgo extra: deriva intra-corrida (térmica/potencia en un chip de bajo consumo tras ~4 min de soak, o crecimiento de heap hasta el GC) puede dispararla aunque el p95 esté a mitad de presupuesto. Queda para la fase 2 decidir si esa guarda necesita una tolerancia absoluta además del ratio.
+
+### 4.5 Suite completa `pnpm run test:ci` en idle (N=1)
+
+| Condición | Resultado | Wall | Detalle |
+|---|---|---|---|
+| idle (sin Jest externo al inicio, load1 medio 4,11) | **PASS** | 706,9 s | 578/578 suites, 3354 tests passed + 6 todo (`full-idle-run01`) |
+
+Es una sola muestra (no una tasa): sirve como punto de contexto de que la suite completa, sin trabajo concurrente, pasa — incluidos los dos tests de §B.5 en esta ocasión. No se ejecutó una segunda corrida completa bajo load16 inducido: el tiempo de pared (~12 min en idle; bajo load16 el soak por sí solo ya tarda ~230 s/corrida) y el hecho de que B.5 ya documenta dos corridas completas bajo loadavg 24-38 con exactamente estos fallos la hacían redundante frente a los lotes controlados de §4.1-4.3. Queda como limitación declarada.
 
 ## 5. Análisis y veredictos por hipótesis
 
-_PENDIENTE DE DATOS._
+| Hipótesis | Veredicto | Evidencia (§4) |
+|---|---|---|
+| **H1. Contención sostenida de CPU del entorno** (loadavg 24-38) | **Confirmada para `stress.test`** (clase A). **Insuficiente por sí sola para el soak** (clase B): la carga constante infla baseline y post por igual y el ratio aguanta (probe load16 ≈ idle; soak Jest load16 4/5 PASS) | §4.1 dosis-respuesta 0 %→60 %→100 % de fallo; §4.3 |
+| **H2. Presión de heap/GC o contexto de suite completa** (`--max-old-space-size=4096`, orden) | **No confirmada como causa primaria.** Las corridas aisladas del harness usan el mismo `NODE_OPTIONS` que `test:ci` y el fallo aparece/desaparece solo con la carga inducida; el contexto de suite no es necesario para reproducirlo (§4.1) ni para el falso fallo del estimador (probe en proceso recién creado, §4.3). La corrida `full` idle pasó 578/578 (§4.5), así que el contexto completo tampoco lo dispara por sí solo en esta muestra. Un stall de GC dentro de una ventana de 0,12 ms sería indistinguible de un stall de scheduler en nuestros datos — sub-causa no resuelta, e irrelevante: cualquier fuente de stall rompe la ventana. | §4.1-4.3, §4.5 |
+| **H3. Ventanas de muestreo cortas dominadas por stalls** | **Confirmada para el soak.** Ventana total ~0,12 ms; un stall único de 0,25-360 ms dentro produce ratios de 20-2600×. Falso fallo en idle 5 % (hint) / 1 % (seg) por aserción, sin degradación real posible en el probe | §4.3 (200 pares × 4 variantes) |
+| **H4. Orden/calentamiento (JIT, térmica)** | **Contribuyente menor.** `core/tests/stress` mide su único bloque *en frío* (sin warmup previo, a diferencia de `core/src/tests/stress`, que calienta 20 ticks): la compilación JIT de los primeros frames va dentro de la medida. En el lote load16 la métrica deriva al alza con el runIndex (75→118) correlacionada con el load1 acumulado — compatible con throttling sostenido, no probado de forma aislada. El FAIL de tendencia del soak de shmup (1/3) también apunta a deriva intra-corrida. Ninguno de estos efectos es necesario para explicar ninguno de los dos flakes de B.5. | §4.1, §4.4 |
+
+Correlaciones formales (Spearman métrica-vs-load1 y métrica-vs-runIndex, Mann-Whitney idle-vs-cargado): ver salida de `harness/analyze.mjs` en `raw/stats.json`. Con n=10 por grupo y separación total de distribuciones en el stress (idle máx 11,78 < load8 mín 41,57), el contraste es concluyente sin necesidad de significación fina.
 
 ## 6. Diagnóstico reproducible
 
-_PENDIENTE DE DATOS._
+**Flake de `packages/core/tests/stress.test.ts` (§B.5 intento 2).**
+Reproduce siempre que la máquina esté sostenidamente sobresuscrita durante la corrida, incluso con spinners `nice -n 10` a solo 2/core (60 % de fallos) y sin tocar código:
+
+```
+node production/qa/evidence/ST-014/harness/run-measurements.mjs --suite stress --condition load8  --n 10   # 6/10 FAIL, mediana 57,0 ms/frame
+node production/qa/evidence/ST-014/harness/run-measurements.mjs --suite stress --condition load16 --n 10   # 10/10 FAIL, mediana 76,9 ms/frame
+```
+
+En idle (sin trabajo concurrente) pasa 10/10 con mediana 7,80 ms/frame. El fallo de B.5 (52,73 con loadavg 24-38) está dentro de esta misma curva dosis-respuesta. Causa: presupuesto absoluto sobre la media de un único bloque denso de 60 frames, sin warmup ni repetición — la contención se multiplica sobre los ~0,5 s del bloque y no hay ningún mecanismo que absorba un lote malo.
+
+**Flake de `OnboardingSoakStress.test.ts` (§B.5 intento 1).**
+Mecanismo demostrado sin degradación real: el estimador compara dos medias de 60 muestras cuya ventana entera dura ~0,12 ms (hint) / ~0,04 ms (seg). Cualquier stall (scheduler, GC, o un pico de trabajo concurrente) dentro de la ventana `post` multiplica la media. Falso fallo por aserción medido: 5,0 % (hint) y 1,0 % (seg) **en idle**; bajo trabajo concurrente tipo agente (otro Jest, builds) la frecuencia de stalls sube y con ella la de fallos — en B.5, `postHint 0,081` vs `baselineHint 0,019` corresponde a un stall extra de ~4 ms en la ventana post. Comprobación directa:
+
+```
+node --import tsx production/qa/evidence/ST-014/harness/soak-estimator-probe.ts --pairs 200 --label idle
+# -> wouldFailHint=10/200 sin que nada haya degradado
+```
+
+Y a nivel Jest completo, bajo load16 inducido: 1 FAIL de 5 con `postHint 1,756 ms` frente a umbral `0,094` (run03; una suite externa llegó durante esa corrida — ver §4.2 — pero el probe demuestra que el mecanismo no la necesita).
+
+**Qué NO dispara los flakes:** carga constante y estacionaria sobre el ratio del soak (baseline y post se inflan juntos); contexto de suite completa por sí mismo; cambios del paso B (los 3219 tests funcionales pasaron en ambos intentos de B.5 y el `stress` ni siquiera importa `BaseGame`).
 
 ## 7. Recomendación de fase 2 (historia derivada)
 
-_PENDIENTE DE DATOS._
+Diagnóstico cerrado; la corrección va a la historia derivada **ST-014A** (`production/stories/ST-014A-performance-budget-test-hardening.md`), con estas recomendaciones ordenadas por evidencia:
+
+1. **`core/tests/stress.test.ts` (clase A → C):** adoptar el patrón ya probado en `core/src/tests/stress.test.ts` — warmup explícito + mediana de ≥3 lotes — manteniendo el presupuesto de 50 ms/frame en primera instancia. Ojo: endurecer el estimador protege contra stalls puntuales y JIT en frío, pero *no* contra contención sostenida (con 2 spinners/core la mediana también supera 50). La fase 2 debe decidir la política explícita: estos presupuestos son una guarda para entornos dedicados (CI) y su fallo en una máquina local compartida es señal del entorno, no del código — documentarlo en el propio test, y/o añadir observabilidad de load en el fallo.
+2. **`OnboardingSoakStress` (clase B → D):** sustituir el ratio de medias de 60 por el patrón best/median-of-N de `PlatformerOnboarding` (lotes de 200, warmup 200, mejor/mediana de 5), conservando el ratio anti-degradación si se quiere, pero con ventanas cuyo total sea ≫ un quantum de scheduler (≥10 ms). Loguear baseline/post siempre (hoy en PASS son invisibles).
+3. **Inventario:** revisar la guarda de tendencia de `VerticalShmupPerfSoak` (añadir tolerancia absoluta al ratio 1,3 o comparar contra el p95 global ya presupuestado) y dar warmup+repetición a `BroadphaseScaleBenchmark` y `BoltPerformance` si la fase 2 los toca (hoy se salvan por margen, no por diseño).
+4. **Negative check obligatorio** (AC de ST-014A): cada estimador endurecido debe seguir detectando una degradación sintética ×3. Endurecer no puede significar dejar de detectar regresiones reales.
+5. **Prohibido** bajar ningún presupuesto en la fase 1 (cumplido: cero cambios en tests) y en la fase 2 solo con la línea base de este informe como justificación citada.
 
 ## 8. Verificación de la propia historia
 
-_PENDIENTE DE DATOS (`pnpm run check:agent-guardrails`, `pnpm run ci`, suite completa si aplica)._
+| Comprobación | Resultado |
+|---|---|
+| `pnpm run test:ci` (completa, idle) | **PASS** 578/578 suites, 3354 passed + 6 todo, 706,9 s (§4.5) |
+| `pnpm run check:agent-guardrails` | PASS (cadena completa hasta story-lint; además incluido dentro de `pnpm run ci`) |
+| `pnpm run ci` (build core+gameplay-kit, guardrails, docs:check, typecheck:app, bench smoke) | **Exit 0** |
+| Ningún presupuesto temporal modificado | `git status` sin cambios en ningún `*.test.ts` ni config de Jest por esta historia; el diff de ST-014 es solo esta carpeta de evidencia + la historia derivada ST-014A |
+
+Limitaciones declaradas: (1) una sola corrida completa bajo carga inducida no ejecutada (§4.5); (2) soak/load16 con N=5 y contaminación externa parcial anotada por corrida (§4.2); (3) la máquina es de bajo consumo y estuvo compartida con otras sesiones durante la medición — los `externalJestPidsAtStart` y la serie de load por corrida permiten excluir lo contaminado; (4) commits concurrentes de otra sesión barrearon estados intermedios de esta carpeta durante el spike (p. ej. `ccf8329e5`); el worktree final y esta carpeta son la evidencia completa, y el SHA de cada corrida va en su JSON.
+
+### Mapa AC → evidencia
+
+| AC | Estado | Evidencia |
+|---|---|---|
+| AC-01 (medición sin tocar presupuestos) | ✅ | §4.1-4.5, `raw/*.json`, `raw/stats.json`; cero cambios en tests |
+| AC-02 (correlación carga/paralelismo/orden) | ✅ | §5 (veredictos H1-H4), Spearman/Mann-Whitney en `raw/stats.json` |
+| AC-03 (línea base estadística) | ✅ | Tabla del analizador (§4.1) + probe (§4.3): medianas, p95, IQR, CV, tasas de fallo por suite×condición |
+| AC-04 (diagnóstico reproducible) | ✅ | §6 (comandos exactos idle/load8/load16/probe y condiciones que no disparan) |
+| AC-05 (corrección en historia derivada) | ✅ | `production/stories/ST-014A-performance-budget-test-hardening.md`; esta historia no implementa la corrección |

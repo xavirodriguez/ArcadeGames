@@ -1,0 +1,159 @@
+{
+  "id": "bolt-idle-run03",
+  "suite": "bolt",
+  "condition": "idle",
+  "runIndex": 3,
+  "timestampIso": "2026-12-14T22:26:30.729Z",
+  "env": {
+    "gitSha": "16fda0952c9e4fa3d432b728f96dcf8cd4d2bef6",
+    "node": "v24.21.0",
+    "platform": "darwin x64",
+    "cpuModel": "Intel(R) Core(TM) i5-8210Y CPU @ 1.60GHz",
+    "cores": 4,
+    "hostname": "MacBook-Air-de-Javier.local"
+  },
+  "command": "pnpm exec jest --config packages/core/jest.config.cjs --runInBand src/tests/BoltPerformance.test.ts",
+  "nodeOptions": "--max-old-space-size=4096",
+  "spinners": 0,
+  "spinnersPerCore": 0,
+  "load1Before": 6.5,
+  "contaminatedPre": true,
+  "externalJestPidsAtStart": [],
+  "exitCode": 0,
+  "passed": true,
+  "wallMs": 5749,
+  "loadDuring": {
+    "meanLoad1": 6.536363636363637,
+    "maxLoad1": 6.7,
+    "samples": [
+      {
+        "tMs": 503,
+        "load1": 6.5,
+        "load5": 10.06,
+        "load15": 21.25
+      },
+      {
+        "tMs": 1004,
+        "load1": 6.5,
+        "load5": 10.06,
+        "load15": 21.25
+      },
+      {
+        "tMs": 1505,
+        "load1": 6.5,
+        "load5": 10.06,
+        "load15": 21.25
+      },
+      {
+        "tMs": 2009,
+        "load1": 6.5,
+        "load5": 10.06,
+        "load15": 21.25
+      },
+      {
+        "tMs": 2519,
+        "load1": 6.5,
+        "load5": 10.06,
+        "load15": 21.25
+      },
+      {
+        "tMs": 3019,
+        "load1": 6.5,
+        "load5": 10.06,
+        "load15": 21.25
+      },
+      {
+        "tMs": 3520,
+        "load1": 6.5,
+        "load5": 10.06,
+        "load15": 21.25
+      },
+      {
+        "tMs": 4021,
+        "load1": 6.5,
+        "load5": 10.06,
+        "load15": 21.25
+      },
+      {
+        "tMs": 4523,
+        "load1": 6.5,
+        "load5": 10.06,
+        "load15": 21.25
+      },
+      {
+        "tMs": 5023,
+        "load1": 6.7,
+        "load5": 10.04,
+        "load15": 21.18
+      },
+      {
+        "tMs": 5524,
+        "load1": 6.7,
+        "load5": 10.04,
+        "load15": 21.18
+      }
+    ]
+  },
+  "summary": {
+    "suitesPassed": 1,
+    "suitesFailed": null,
+    "testsPassed": 10,
+    "testsFailed": null,
+    "jestTimeSec": 4.358
+  },
+  "testDurations": [
+    {
+      "name": "PlatformerCoyoteSystem & EnemyBehaviorRegistry: constant patrol state update produces zero stateVersion increases",
+      "passed": true,
+      "ms": 24
+    },
+    {
+      "name": "ComboSystem & CheckpointSystem & EnemySensorSystem: idle state produces zero stateVersion increases",
+      "passed": true,
+      "ms": 22
+    },
+    {
+      "name": "FrictionSystem: resting entities (vx=0, vy=0) produce zero stateVersion increases",
+      "passed": true,
+      "ms": 2
+    },
+    {
+      "name": "PlatformerGravitySystem & TileCollisionSystem: deterministic physics simulation",
+      "passed": true,
+      "ms": 8
+    },
+    {
+      "name": "SpatialPartitioningSystem: stationary entities produce zero stateVersion increases",
+      "passed": true,
+      "ms": 2
+    },
+    {
+      "name": "InvulnerabilitySystem & StateMachineSystem: deterministic simulation & rollback safety",
+      "passed": true,
+      "ms": 5
+    },
+    {
+      "name": "EnemySensorSystem & RespawnSystem & SpatialCullingSystem: determinism & rollback safety",
+      "passed": true,
+      "ms": 2
+    },
+    {
+      "name": "TilemapRenderSystem & JuiceSystem: stationary camera and static juice produces zero stateVersion increases",
+      "passed": true,
+      "ms": 17
+    },
+    {
+      "name": "PongCollisionSystem & CombatSystem & SpatialCullingSystem: benchmark and state retention check",
+      "passed": true,
+      "ms": 2
+    },
+    {
+      "name": "HitDetectionSystem & FeedbackSystem: high throughput benchmark",
+      "passed": true,
+      "ms": 32
+    }
+  ],
+  "metricName": "boltBenchmarkTestMs",
+  "boltTestMs": 32,
+  "budget": 250
+}

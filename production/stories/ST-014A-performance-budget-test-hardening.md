@@ -41,7 +41,12 @@
 
 ### Diagnóstico de partida (ST-014, resumen)
 
-_PENDIENTE DE CIFRAS FINALES DEL INFORME ST-014. No implementar ninguna opción sin este resumen cerrado._
+Informe completo: `production/qa/evidence/ST-014/report.md` (datos crudos en `raw/`, harness reutilizable en `harness/`).
+
+- `packages/core/tests/stress.test.ts` (budgets: media única de 60 frames, sin warmup): dosis-respuesta medida en idle → 2 spinners/core `nice` → 4/core: mediana 7,80 → 57,0 → 76,9 ms/frame; tasa de fallo 0 % → 60 % → 100 % (presupuesto <50). La contención sostenida lo rompe siempre; ningún cambio de código estaba implicado en B.5.
+- `OnboardingSoakStress.test.ts` (ratio de dos medias de 60 muestras): la ventana entera dura ~0,12 ms (hint); el probe nulo (200 pares baseline→post sin degradación posible) mide falso fallo del 5,0 % en hint y 1,0 % en seg incluso en idle, con ratios p95 de 7,26×. Un solo stall de scheduler/GC dentro de la ventana `post` explica el flake de B.5 (0,081 vs 0,0486). La carga constante apenas afecta a este ratio; el problema es el estimador.
+- Inventario: el resto de presupuestos (mediana-of-3 en `core/src/tests/stress`, best-of-5 en stomp/onboarding, p95 en shmup soak) está entre 4-8× por debajo de su presupuesto en idle. Hallazgo extra: la guarda de *tendencia* del soak de vertical-shmup (lastQ ≤ 1,3×firstQ) falló 1/3 en idle (ratio 1,46) con el p95 global holgado (9,1 vs 16,7).
+- Brecha de observabilidad: el soak no loguea su métrica (en PASS es irrecuperable).
 
 ### Opciones a decidir con el informe en la mano (no precocinar)
 

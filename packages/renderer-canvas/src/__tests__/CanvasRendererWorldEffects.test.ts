@@ -281,4 +281,19 @@ describe("CanvasRenderer world-effect pass", () => {
     expect(viewportBackgroundIndex).toBeGreaterThan(viewportClipIndex);
   });
 
+
+  it("does not save/restore when the screen background registry is empty", () => {
+    const world = createWorld();
+    const tracker = new MatrixTracker();
+    const renderer = new CanvasRenderer();
+
+    renderer.render(world, createMockCtx(tracker));
+
+    const clearIndex = tracker.operations.indexOf("fillRect");
+    expect(clearIndex).toBeGreaterThanOrEqual(0);
+    // Without a screen-space drawer, the next operations are the viewport
+    // save followed by its transform—not an empty pass save/restore pair.
+    expect(tracker.operations[clearIndex + 1]).toBe("save");
+    expect(tracker.operations[clearIndex + 2]).toBe("translate");
+  });
 });

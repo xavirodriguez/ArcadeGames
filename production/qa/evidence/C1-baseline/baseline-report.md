@@ -20,3 +20,18 @@
 - Resumen: 1 failed, 359 passed, 360 total suites; 1 failed, 2104 passed, 2105 total tests. Tiempo 814.195 s.
 
 > Nota: este baseline es más verde que la deuda histórica BUG-002/BUG-003 registrada el 2026-12-05 (ratchets/duplicación/typecheck ya resueltos o re-sincronizados en ST-012). El único rojo en HEAD es el perf-soak de vertical-shmup en entorno local.
+
+## Resultados tras C1 (rama `feat/asteroids-coop-c1-identity`)
+
+Logs locales (gitignored): `c1-check-agent-guardrails.log`, `c1-ci.log`, `c1-test-games-ci.log`.
+
+| Comando | Resultado |
+|---|---|
+| Suite Asteroids (`jest --config src/games/asteroids/jest.config.cjs`) | ✅ 38/38 suites, 207/207 tests |
+| Suite servidor (`pnpm --filter asteroides-server test`) | ✅ 11/11 suites, 50/50 tests |
+| `pnpm run check:agent-guardrails` | ✅ PASS (exit 0) |
+| `pnpm run ci` | ✅ PASS (exit 0) |
+| `pnpm run test:games:ci` | ❌ FAIL (exit 1) — **el mismo único fallo preexistente** |
+
+- `test:games:ci` tras C1: 1 failed, 360 passed, 361 total suites; 1 failed, 2111 passed, 2112 total tests (937 s). El crecimiento vs baseline (+1 suite, +7 tests) es exactamente `AsteroidsPlayerIdentityC1.test.ts`.
+- El fallo sigue siendo `VerticalShmupPerfSoak` p95 (96,65 ms este run vs 108,82 ms en baseline; presupuesto 16,7 ms): mismo modo de fallo, entorno local, sin relación con los cambios de Asteroids C1.

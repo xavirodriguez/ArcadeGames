@@ -2,9 +2,10 @@ import { ShapeDrawer, EffectDrawer, World } from "@tiny-aster/core";
 import { FlappyBirdComponentRegistry } from "../types/FlappyBirdTypes";
 import { computeFlappyThrusterFlame } from "../../shared/rendering/ProceduralShapeUtils";
 import {
-  StarfieldStar,
-  generateStarfield
+  calculateScreenVignetteGeometry,
+  calculateStarTrailLength
 } from "../../shared/rendering/geometry";
+import { createFlappyStarfieldCache } from "./FlappyStarfieldCache";
 import {
   calculateWarpFactor,
   calculateMegastructureData,
@@ -739,7 +740,7 @@ function drawCanvasMegastructure(ctx: CanvasRenderingContext2D, data: Megastruct
   ctx.restore();
 }
 
-let staticStars: StarfieldStar[] | null = null;
+const getStaticStars = createFlappyStarfieldCache();
 
 export const scrollingScreenBackgroundEffect: EffectDrawer<CanvasRenderingContext2D, FlappyBirdComponentRegistry> = {
   draw(ctx, world) {
@@ -747,10 +748,7 @@ export const scrollingScreenBackgroundEffect: EffectDrawer<CanvasRenderingContex
     if (!bgSetup) return;
 
     const { gameState, screenWidth: width, screenHeight: height, scenarioTheme, nebulae } = bgSetup;
-
-    if (!staticStars) {
-      staticStars = generateStarfield(width, height);
-    }
+    const staticStars = getStaticStars(width, height);
 
     ctx.fillStyle = colors.backgroundDark;
     ctx.fillRect(0, 0, width, height);
@@ -802,12 +800,8 @@ export const scrollingScreenBackgroundEffect: EffectDrawer<CanvasRenderingContex
         ctx.fillRect(starX, star.y, star.size, star.size);
       } else {
         ctx.fillStyle = colors.blueLight;
-        if (warpFactor > 1.2) {
-          const lineLength = Math.min(star.size * 3 * warpFactor, 12);
-          ctx.fillRect(starX, star.y, lineLength, star.size * 0.8);
-        } else {
-          ctx.fillRect(starX, star.y, star.size, star.size);
-        }
+        const trailLength = calculateStarTrailLength(star.size, warpFactor);
+        ctx.fillRect(starX, star.y, trailLength, star.size);
       }
       ctx.restore();
     }
@@ -848,13 +842,11 @@ export const scrollingScreenBackgroundEffect: EffectDrawer<CanvasRenderingContex
       ctx.fillRect(0, ly, width, 1);
     }
 
-    const vignetteCornerRadius = Math.hypot(width, height) * 0.5;
-    const vignetteInnerRadius = Math.max(width * 0.4, vignetteCornerRadius * 0.5);
-    const vignetteOuterRadius = Math.max(width * 0.8, vignetteCornerRadius);
+    const vignette = calculateScreenVignetteGeometry(width, height);
     const vignGrad = getCachedCanvasGradient(ctx, `vign_${width}_${height}`, () => {
       const g = ctx.createRadialGradient(
-        width / 2, height / 2, vignetteInnerRadius,
-        width / 2, height / 2, vignetteOuterRadius
+        vignette.centerX, vignette.centerY, vignette.innerRadius,
+        vignette.centerX, vignette.centerY, vignette.outerRadius
       );
       g.addColorStop(0, "rgba" + "(" + 0 + ", " + 0 + ", " + 0 + ", " + 0 + ")");
       g.addColorStop(1, vignetteOuter);

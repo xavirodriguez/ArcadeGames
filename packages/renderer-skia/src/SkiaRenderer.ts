@@ -128,9 +128,12 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
     }
 
     // Surface-space backgrounds run before letterboxing, viewport clipping and camera transforms.
-    canvas.save();
-    executeEffectPass(this.screenBackgroundEffects, canvas, world, this.warnedDrawerKeys, "SkiaRenderer", "screen background effect");
-    canvas.restore();
+    // Avoid save/restore work on every frame when no screen-space drawer is registered.
+    if (this.screenBackgroundEffects.size > 0) {
+      canvas.save();
+      executeEffectPass(this.screenBackgroundEffects, canvas, world, this.warnedDrawerKeys, "SkiaRenderer", "screen background effect");
+      canvas.restore();
+    }
 
     skiaViewportAdapter.translate(canvas, offsetX, offsetY);
     skiaViewportAdapter.scale(canvas, scale, scale);

@@ -7,20 +7,23 @@
 
 ## Registro de cambios de esta revisión
 
-Esta revisión integra los hallazgos de la auditoría arquitectónica sin ampliar el alcance runtime de C0:
+Esta revisión incorpora las decisiones aprobadas para el contrato cooperativo local y elimina reglas incompatibles que sobrevivían entre secciones:
 
-1. Se separa la composición conceptual final de `PlayerSlot` de los componentes que introducen C1, C2 y C3.
-2. Se define `Lives.remaining` como oportunidades de juego restantes, incluida la nave actual.
-3. Se aclara la relación entre `Lives`, `Health`, `Player.lives` y el game-over cooperativo.
-4. Se documenta la excepción temporal del score de UFO y se añade U7 como prerequisito externo de la aceptación completa C6, sin cambiar el ledger.
-5. Se precisa el ownership del input, el aislamiento de touch y el tratamiento de inputs obsoletos durante un handoff.
-6. Se exige que la relación con la nave use una referencia ECS válida y compatible con snapshot/restore, no una referencia de objeto asumida como persistente.
-7. Se amplían los requisitos de SafeSpawn, determinismo, snapshot/rollback y pruebas de integración.
-8. Se fija que el reinicio conserva la identidad y el controlador, pero restaura el estado de la partida y reinicia el estado temporal de la IA.
+1. `PlayerOwner.playerId` es la única relación jugador–nave; no existe `ControlledShip`, puntero inverso ni caché.
+2. C1–C6 solo contemplan controladores `human | ai`; `Controller` no contiene `sessionId`. El handoff remoto queda como apéndice C7 no vinculante.
+3. Un único `HumanInputSystem` lee teclado, touch y gamepad, fusiona sus valores y sobrescribe el `Input` completo del jugador humano en cada tick.
+4. C2 debe caracterizar mediante tests el comportamiento actual del joystick táctil antes de convertir su orientación absoluta a ejes relativos.
+5. Los bonus colectivos se distribuyen sobre el roster registrado, incluidos los slots eliminados. El resto entero se asigna por orden ordinal ascendente de `playerId`.
+6. El objetivo IA solo se persiste si el identificador ECS contiene generación. Sin generación, se selecciona de nuevo cada tick; con generación válida, se permite refresco completo cada 10 ticks y validación en cada tick.
+7. `RespawnState` y `CompanionBrain` viven en `PlayerSlot`, no en la nave.
+8. Se fijan las reglas de colisión entre aliados, la auditoría de supuestos de jugador único, el orden de GameRules y el uso de ambas naves como obstáculos para la oleada inicial.
+9. El compañero comienza en un offset determinista validado. Este spawn no añade un callsite a U2 ni requiere ampliar o cambiar la API de SafeSpawn.
 
-Esta actualización es una revisión del diseño aportado. No representa una nueva inspección del repositorio, no confirma que las referencias de código sigan intactas en `master` y no declara pruebas ejecutadas.
+Esta es una reconciliación documental de C0. No representa una nueva inspección del repositorio ni declara pruebas de runtime ejecutadas.
 
 ---
+
+
 
 ## 1. Objetivo
 
@@ -74,69 +77,56 @@ Los siguientes puntos proceden de la inspección de `master` descrita en la vers
 
 ### 3.1 Identidad estable: PlayerSlot
 
-Cada jugador se representa mediante una entidad ECS persistente de tipo lógico `PlayerSlot`. No se destruye cuando su nave pierde una vida o queda eliminada.
+Cada jugador se representa mediante una entidad ECS persistente de tipo lógico `PlayerSlot`. El slot permanece aunque la nave se destruya, respawnee o quede eliminada.
 
-La composición conceptual final del slot es:
-
-| Componente | Campos conceptuales | Responsabilidad |
+| Componente | Campos conceptuales | Ubicación y responsabilidad |
 |---|---|---|
-| `PlayerIdentity` | `playerId: string` | Identidad estable y única durante la partida. |
-| `Controller` | `kind: "human" \| "ai" \| "remote"`; `sessionId?: string` | Fuente activa de input y, cuando proceda, conexión remota. |
-| `ControlledShip` | `entityId: EntityId \| null` | Identificador de la nave actualmente controlada; `null` durante eliminación o respawn. El tipo concreto debe ser el identificador ECS canónico. |
-| `Lives` | `remaining: number`; `maximum: number` | Oportunidades restantes del jugador. |
-| `PlayerScore` | Contrato actual | Puntuación individual. Reutilizar el componente existente. |
-| `Combo` | Contrato actual de `ComboComponent` | Racha y multiplicador individual. Reutilizar el componente existente. |
+| `PlayerIdentity` | `playerId: string` | Slot. Identidad estable y única durante la partida. |
+| `Controller` | `kind: "human" | "ai"` | Slot. Único productor de input permitido en C1–C6. Sin `sessionId`. |
+| `Lives` | `remaining: number`; `maximum: number` | Slot. Oportunidades restantes. |
+| `RespawnState` | `ticksRemaining: number` | Slot. Temporizador que debe sobrevivir mientras no exista nave. Solo está presente cuando hay un respawn pendiente. |
+| `PlayerScore` | Contrato actual | Slot. Puntuación individual. |
+| `Combo` | Contrato actual de `ComboComponent` | Slot. Racha y multiplicador individual. |
+| `CompanionBrain` | modo, histéresis y estado de selección compatible con ECS | Slot IA. Persiste entre la destrucción y recreación de su nave. No se añade al slot humano. |
 
-Esta tabla describe el modelo final, no el alcance de una sola unidad. La introducción se divide deliberadamente:
+La composición se introduce por unidades:
 
-- **C1:** crea la entidad persistente `PlayerSlot`, `PlayerIdentity` y la relación tipada jugador-nave.
-- **C2:** incorpora `Controller` y formaliza el ownership del input.
-- **C3:** incorpora `Lives`, `PlayerScore` y `Combo` al slot, y migra las reglas de estado individual.
-- **C4:** implementa el ciclo de vida de las naves enlazadas a los slots.
+- **C1:** `PlayerSlot`, `PlayerIdentity`, `Controller` y propiedad de nave.
+- **C2:** ownership de input y `HumanInputSystem`.
+- **C3:** `Lives`, `PlayerScore`, `Combo` y reglas de puntuación/game-over.
+- **C4:** `RespawnState` y ciclo de vida de nave.
+- **C5:** `CompanionBrain` en el slot IA.
 
-No se debe adelantar la composición completa a C1 ni hacer que C3 tenga que reconstruir la identidad creada por C1.
+La nave conserva `Ship`, `Transform`, `Velocity`, `Input`, `Health`, colisión y presentación. Añade únicamente `PlayerOwner { playerId }`.
 
-La nave conserva `Ship`, `Transform`, `Velocity`, `Input`, `Health`, colisión y presentación. Añade una relación tipada con el propietario (`PlayerOwner`, referida por `playerId`). La relación slot→nave se actualiza al respawnear.
+No existe una relación inversa slot→nave: no se añade `ControlledShip`, puntero, referencia de objeto ni caché. Para localizar la nave se consulta `Ship + PlayerOwner` y se filtra por `playerId`. Con dos jugadores, esta query es suficientemente barata y evita sincronización duplicada. Cero resultados significa respawn pendiente o jugador eliminado.
 
-**Contrato de referencia ECS:** `ControlledShip` no debe guardar una referencia de objeto asumida como estable. Debe utilizar el identificador canónico de entidad compatible con el ECS. Antes de C1 hay que comprobar su comportamiento en snapshot/restore, clonación y reutilización de IDs. Si el ECS reutiliza identificadores, la referencia debe poder detectar una entidad obsoleta, por ejemplo mediante la generación que ofrezca el propio ECS. La selección del tipo concreto es una decisión de implementación de C1, no una nueva abstracción de Core.
-
-La relación debe ser opcional mientras el jugador no tenga nave. Toda lectura debe validar que la entidad sigue existiendo y mantiene la relación `PlayerOwner` esperada.
+C1 debe verificar la API real de query. No debe crear una abstracción nueva en Core.
 
 ### 3.2 Identidad frente a conexión y entidad
 
 - `playerId`: identifica al jugador/slot durante toda la partida. Ejemplos locales: `local-0`, `companion-0`.
-- `sessionId`: identifica una conexión Colyseus concreta y puede cambiar o desaparecer.
-- `entityId`: identifica una entidad ECS concreta; la nave puede cambiar durante el respawn.
+- `sessionId`: identifica una conexión Colyseus concreta y puede cambiar o desaparecer. No forma parte de `PlayerIdentity` ni de `Controller` en C1–C6.
+- `entityId`: identifica una entidad ECS concreta. La nave puede cambiar durante el respawn.
 
-`Bullet.ownerId` debe representar el `playerId` estable, no un `sessionId` ni el ID de la nave.
+`Bullet.ownerId` debe representar el `playerId` estable, no un `sessionId` ni el ID de nave.
 
-Durante una migración, `Ship.sessionId` puede mantenerse como dato de transporte/compatibilidad. No debe convertirse en la fuente de verdad de identidad. El adaptador de red resolverá `sessionId → PlayerSlot → ControlledShip` mediante una asociación validada.
+Durante una migración, `Ship.sessionId` puede mantenerse únicamente como dato de transporte/compatibilidad si sus consumidores actuales lo requieren. No puede convertirse en fuente de identidad. C1 debe enumerar sus lectores y evitar propagarlo al modelo local de `Controller`.
 
 ### 3.3 Controller y propiedad exclusiva
 
-Un `PlayerSlot` tiene exactamente un controlador activo por tick:
+Un `PlayerSlot` tiene exactamente un productor de input por tick:
 
-| `Controller.kind` | Productor de input | Uso |
+| `Controller.kind` | Único productor | Responsabilidad |
 |---|---|---|
-| `human` | Adaptador de input local (teclado/táctil/gamepad) | Jugador local. |
-| `ai` | `AsteroidsAIControllerSystem` | Compañero local; en el futuro, IA autoritativa del servidor. |
-| `remote` | Ingress validado de input de red | Humano conectado a través de una sesión remota. |
+| `human` | `HumanInputSystem` | Lee teclado, touch y gamepad; fusiona todas las fuentes y escribe el input completo del humano. |
+| `ai` | `AsteroidsAIControllerSystem` | Produce el input completo del slot IA. |
 
-El controlador solo escribe el `Input` de la nave enlazada a su propio slot. Ningún controlador puede escribir el input de otro jugador.
+Los adaptadores de dispositivo no escriben componentes ECS. Son lectores/normalizadores invocados por `HumanInputSystem`. Ningún adaptador de teclado, touch o gamepad puede escribir directamente el `Input` del slot.
 
-C2 debe definir un único punto de ownership/dispatch por slot y tick. El sistema que consume el input no debe combinar indiscriminadamente contribuciones de varios controladores. El `Controller.kind` determina qué adaptador está autorizado a producir el input efectivo del slot en ese tick.
+El productor solo puede escribir el input de su propio slot. El sistema que consume input no combina contribuciones de varios controladores: recibe un único `Input` ya resuelto.
 
-El cambio de controlador es una operación atómica en un límite de tick:
-
-1. Desactivar el productor anterior.
-2. Invalidar cualquier input pendiente del productor anterior.
-3. Limpiar `actions` y todos los ejes del `Input` de la nave.
-4. Asociar el nuevo controlador y, si procede, la nueva sesión.
-5. Aceptar input únicamente del nuevo productor.
-
-El handoff no destruye el `PlayerSlot` ni reinicia vidas, score o combo.
-
-Para C7, los inputs remotos deben quedar vinculados a la generación/version del controlador vigente. Un paquete retrasado de una sesión o controlador anterior debe rechazarse. La generación es un requisito de fencing del handoff; no implica modificar el protocolo multiplayer durante C0 ni C1–C6.
+El handoff remoto no forma parte del modelo ni de los criterios de C1–C6. La eventual introducción de un controlador remoto se documenta como trabajo futuro C7, fuera de la aprobación de C0.
 
 ### 3.4 LocalPlayer no es Controller
 
@@ -147,6 +137,19 @@ Para C7, los inputs remotos deben quedar vinculados a la generación/version del
 - En el servidor autoritativo: la selección de naves se realiza por relación de jugador, `Ship` e `Input`, no por `LocalPlayer`.
 
 No etiquetar la nave IA como `LocalPlayer`, ni ampliar `NetworkController.predictLocalPlayer` para predecirla.
+
+### 3.5 Auditoría de supuestos de jugador único
+
+C1 debe buscar consultas que eligen el primer resultado (`query(...)[0]`), singletons con estado de jugador y consumidores que asumen una sola nave. La auditoría debe incluir, como mínimo:
+
+- `queryPlayerEntity`: ningún camino cooperativo puede depender de que devuelva el primer jugador. Resolver por `playerId`/`PlayerOwner`; conservar el helper actual solo para callers que demuestren que requieren exactamente un jugador.
+- **Puntería del UFO:** seleccionar entre naves activas del roster; usar distancia toroidal mínima y desempatar por `playerId` estable. No elegir la primera nave de una query.
+- **Cámara y HUD:** la cámara sigue al humano `LocalPlayer`; el HUD distingue score/vidas individuales y total de equipo. La IA no se convierte en objetivo de cámara por aparecer primero en una query.
+- **Power-ups:** cada pickup debe declarar si su efecto es individual o global. Los efectos individuales se aplican al `PlayerOwner` que recoge el objeto; no al primer jugador ni al primer componente coincidente.
+- **Condición de oleada:** evaluar el estado compartido desde el roster completo y las entidades hostiles; nunca desde la primera nave o jugador.
+- **Score, combo, vidas y estado de partida:** auditar todos los lectores/escritores singleton y clasificarlos como estado global derivado o estado propio de un slot.
+
+La auditoría debe dejar una tabla de lectores/escritores y una prueba por cada ruta cooperativa afectada. No se cambia un helper compartido/Core solo para ocultar un supuesto de primer jugador en un caller de Asteroids.
 
 ## 4. Contrato de input
 
@@ -162,66 +165,58 @@ Input: {
 }
 ```
 
-La IA debe producir acciones canónicas y ejes normalizados que consumen los adaptadores actuales. No debe mutar `Transform`, `Velocity`, `Ship`, proyectiles ni colisiones.
+La IA debe producir acciones canónicas y ejes normalizados. No debe mutar `Transform`, `Velocity`, `Ship`, proyectiles ni colisiones.
 
-`targetAngle`, `rotationAmount` y `thrust` aparecen en el input efectivo que se construye antes de llamar a `computeShipPhysics`, pero no forman parte del `InputComponent` declarado. No añadirlos informalmente al componente. Si la IA necesita apuntado absoluto, definir primero un adaptador tipado y comprobar la API canónica de física/input.
+`targetAngle`, `rotationAmount` y `thrust` aparecen en el input efectivo que se construye antes de llamar a `computeShipPhysics`, pero no forman parte del `InputComponent` declarado. No añadirlos informalmente al componente. C2 debe documentar cómo representar el apuntado absoluto dentro del contrato canónico existente.
 
-Antes de C5 hay que documentar a partir del código real:
+### 4.2 Un único HumanInputSystem
 
-- Acciones canónicas aceptadas por Asteroids para rotación, thrust y disparo.
-- Nombres, rangos y normalización de los ejes utilizados.
-- Conversión de esos datos al input efectivo de `computeShipPhysics`.
-- Si el input relativo existente permite orientar la nave de forma determinista sin añadir campos al componente.
+`HumanInputSystem` es el único escritor de `Input` para el slot `human`. Se ejecuta en `SystemPhase.Input`, lee el estado de teclado, touch y gamepad, normaliza cada fuente y sobrescribe el objeto `Input` completo cada tick, incluidas acciones y todos los ejes. Los adaptadores de dispositivo no escriben en ECS.
 
-C5 no debe inventar una convención paralela para los ejes ni escribir propiedades que el consumidor no reconoce.
+Regla determinista de fusión:
 
-### 4.2 Routing por NetworkRole
+1. **Actions:** unión de las acciones activas producidas por los dispositivos.
+2. **Axes:** normalizar cada contribución a `[-1, 1]`; seleccionar la de mayor valor absoluto por eje.
+3. **Empate de magnitud:** prioridad fija `keyboard > touch > gamepad`. No usar timestamps, orden de eventos ni último dispositivo activo.
+4. **Sin contribución:** escribir `0` para ese eje. No conservar valores del tick anterior.
+5. **Estado incompleto:** al perder foco, pausar o no disponer de un dispositivo, limpiar las acciones y ejes que ese dispositivo aportaba antes de fusionar.
 
-La selección de naves procesadas por `AsteroidInputSystem` será explícita por rol:
+El resultado fusionado se escribe una sola vez en el `Input` del slot humano. Debe existir exactamente un productor por slot y tick: `HumanInputSystem` para humano y `AsteroidsAIControllerSystem` para IA.
 
-| Rol | Naves procesadas |
+### 4.3 Caracterización del joystick táctil antes de migrar ejes
+
+Antes de sustituir la orientación absoluta actual del joystick táctil (`targetAngle`) por ejes relativos, C2 debe añadir tests de caracterización del comportamiento existente. Como mínimo:
+
+- Centro, reposo y zona muerta.
+- Desplazamientos cardinales y diagonales.
+- Límites de magnitud y saturación.
+- Transición angular alrededor del límite `-π/π`.
+- Conversión observable desde `TouchInputState` hasta orientación/input efectivo de física.
+- Thrust y disparo simultáneos con orientación.
+
+Solo después de fijar esa línea base puede cambiarse la representación a ejes relativos. Los tests deben demostrar que el nuevo adaptador conserva la respuesta intencionada; no deben actualizarse para aceptar una regresión accidental.
+
+### 4.4 Touch y routing por NetworkRole
+
+`TouchInputState` es estado global del dispositivo. Solo `HumanInputSystem` puede leerlo y solo cuando el slot humano local tiene `Controller.kind === "human"` y la nave correspondiente es `LocalPlayer`. Las rutas de movimiento, rotación, thrust y disparo deben pasar por el mismo input fusionado.
+
+| Rol | Naves procesadas por `AsteroidInputSystem` |
 |---|---|
-| `single` | Todas las naves controlables asignadas a un `PlayerSlot`, con `PlayerOwner + Ship + Transform + Velocity + Input`. |
-| `server` | Todas las naves controlables asignadas a un `PlayerSlot`, con los componentes requeridos. |
-| `client` | Solo la nave local marcada `LocalPlayer`, con los componentes requeridos. |
+| `single` | Todas las naves controlables asignadas a un `PlayerSlot`. |
+| `server` | Todas las naves autoritativas asignadas a slots. |
+| `client` | Solo la nave local marcada `LocalPlayer`. |
 
-En `single`, se procesan tanto la nave humana como la IA. En `server`, se procesan las naves autoritativas de los jugadores y la IA cuando el servidor sea su dueño. En `client`, no se procesan indiscriminadamente las naves remotas.
+En single se procesan humano e IA. En server solo se procesan naves cuyo input sea autoritativo en ese servidor. En client no se simulan indiscriminadamente naves remotas.
 
-No basta con consultar todas las entidades que tengan componentes similares a una nave: en single/server la relación `PlayerOwner` debe permitir comprobar que la nave pertenece a un slot registrado y controlable.
+### 4.5 Orden de ejecución
 
-### 4.3 TouchInputState
+`HumanInputSystem` y el controlador IA producen input en `SystemPhase.Input`. `AsteroidInputSystem` consume exclusivamente el `Input` ECS en su fase actual de simulación. C2 debe verificar el orden efectivo del schedule y probar Input→Simulation→Physics mediante integración.
 
-`TouchInputState` es estado global del dispositivo, no un input por nave. Solo puede mezclarse en el input efectivo de la nave humana local.
-
-La guarda debe cubrir todas las rutas táctiles:
-
-- Movimiento y rotación.
-- Thrust.
-- `hasAction(..., "shoot", touchState)` y cualquier otra consulta de acciones táctiles.
-
-No basta con condicionar el bloque que calcula `targetAngle`.
-
-El touch se aplica únicamente cuando coinciden el slot del humano local, `Controller.kind === "human"` y la nave `LocalPlayer` correspondiente. Las demás naves consumen exclusivamente su componente `Input`, producido por su controlador asignado.
-
-La introducción de varios gamepads o varios humanos locales queda fuera del primer co-op; cada nuevo dispositivo deberá tener un destino explícito, sin reutilizar un estado táctil global para todas las naves.
-
-### 4.4 Orden de ejecución y ownership de escritura
-
-`AsteroidInputSystem` se ejecuta actualmente en `SystemPhase.Simulation`. Los sistemas que producen input, incluida la IA, deben ejecutarse antes, en `SystemPhase.Input`, para que la física consuma el input del mismo tick.
-
-C2 debe verificar el orden efectivo del schedule y garantizar que los productores autorizados terminan antes de la simulación. No debe existir una carrera en la que teclado, touch, IA o ingress remoto escriban el mismo `Input` sin una regla de prioridad/ownership.
-
-El sistema IA debe:
-
-- Leer el `World` y el `PlayerSlot`/nave asignada.
-- Producir solo el input de esa nave.
-- No guardar estado de gameplay mutable en propiedades de instancia.
-- Usar componentes/recursos ECS si necesita memoria entre ticks.
-- No actuar en `NetworkRole === "client"` para slots IA controlados por el servidor.
+No debe existir carrera entre teclado, touch, gamepad o IA ni más de un escritor del mismo `Input` en un tick.
 
 ## 5. Estado individual y reglas cooperativas
 
-### 5.1 Vidas: componente dedicado
+### 5.1 Vidas y temporizador de respawn
 
 Introducir `Lives` en `PlayerSlot`. No convertir automáticamente `Health.current` en vidas.
 
@@ -231,10 +226,12 @@ La semántica de `Lives.remaining` queda fijada así:
 - Incluye la oportunidad correspondiente a la nave actualmente activa.
 - Una configuración inicial de `3` significa una nave inicial y hasta dos reapariciones.
 - Cada muerte que consume una vida decrementa `remaining` exactamente una vez.
-- Si tras el decremento `remaining > 0`, el slot puede recibir una nave nueva mediante respawn.
-- Si `remaining === 0`, el jugador queda eliminado y no vuelve a recibir nave durante esa partida.
+- Si tras el decremento `remaining > 0`, el slot programa respawn.
+- Si `remaining === 0`, el jugador queda eliminado, pero su `PlayerSlot` permanece en el roster hasta finalizar la partida.
 
 `maximum` representa el máximo de oportunidades configuradas para ese slot. Debe cumplirse `0 <= remaining <= maximum`.
+
+El temporizador de respawn vive en `RespawnState { ticksRemaining }` dentro del `PlayerSlot`, nunca en la nave ni en estado mutable privado del sistema. Así conserva su cuenta mientras la nave no existe y es compatible con snapshot/restore.
 
 La evidencia actual muestra dos semánticas incompatibles:
 
@@ -248,23 +245,15 @@ La migración debe mantener separados estos conceptos:
 |---|---|
 | `Lives.remaining` | Oportunidades de juego restantes del jugador. |
 | `Lives.maximum` | Máximo de oportunidades del jugador. |
+| `RespawnState.ticksRemaining` | Tiempo restante antes de recrear la nave. |
 | `Health.current` | Puntos de salud de la nave actual. |
 | `Health.max` | Salud máxima de la nave actual. |
 | `Player.lives` en Colyseus | Proyección de `Lives.remaining`, si el contrato actual del schema y sus consumidores permiten esa semántica. |
 | `GameState.lives` | Agregado de compatibilidad derivado de los slots, solo mientras existan consumidores que lo necesiten. No es autoridad. |
 
-C3 debe auditar todos los lectores y escritores de `GameState.lives`, `Health.current` y `Player.lives`. No debe reinterpretar silenciosamente un campo de red ni modificar la forma del protocolo. Si la semántica del schema o de sus consumidores no admite la proyección indicada, C3 debe documentar la incompatibilidad y coordinarla con las unidades multiplayer pertinentes antes de cambiarla.
+C3 debe auditar todos los lectores y escritores de `GameState.lives`, `Health.current` y `Player.lives`. No debe reinterpretar silenciosamente un campo de red ni modificar la forma del protocolo.
 
-Al perder una vida:
-
-1. Decrementar solo `Lives` del `PlayerSlot` propietario de la nave que chocó.
-2. Limpiar el combo de ese slot.
-3. Si quedan oportunidades, crear/reutilizar la nave del slot y aplicar invulnerabilidad.
-4. Si no quedan oportunidades, eliminar/desactivar la nave y conservar el `PlayerSlot` en estado eliminado.
-
-`Health.current` puede gestionar daño dentro de la vida actual de la nave, pero no sustituye a `Lives`.
-
-### 5.2 Game-over cooperativo y roster
+### 5.2 Game-over cooperativo, orden y roster
 
 La condición de partida es:
 
@@ -274,38 +263,52 @@ gameOver =
   no registered PlayerSlot has Lives.remaining > 0;
 ```
 
-El roster de una partida local se registra e inicializa antes del primer tick de gameplay. Un slot creado pero todavía sin `Lives` no debe participar en el cálculo: la inicialización incompleta es un error de bootstrap que debe impedir que empiece la partida, no una señal de eliminación.
+El roster local se registra e inicializa antes del primer tick. Es fijo durante C1–C6. Un slot creado pero todavía sin `Lives` es un error de bootstrap y debe impedir el inicio; no cuenta como jugador eliminado.
 
-Un slot sin nave activa durante el respawn no se considera eliminado si todavía tiene `Lives.remaining > 0`.
+Un slot sin nave durante el respawn no está eliminado si conserva `Lives.remaining > 0`. La partida termina únicamente después de que todos los slots registrados se queden sin vidas.
 
-Para el primer co-op local, el roster es fijo durante la partida. La incorporación/salida dinámica de participantes y la política ante desconexiones remotas pertenecen a C7; no deben resolverse implícitamente dentro del cálculo local de game-over.
+**Orden obligatorio de GameRules:**
 
-`BaseGameStateSystem.evaluateGameOverCondition(gameState)` recibe solo el objeto de estado, no el `World`. No diseñar una consulta ECS dentro de ese hook. La implementación puede calcular la condición en `updateGameState(world, gameState, dt)`, que sí recibe el `World`, reflejar el resultado en `gameState.isGameOver` y dejar que `evaluateGameOverCondition` compruebe ese flag. No modificar Core sin demostrar que el hook existente no basta.
+1. Resolver colisiones que puedan destruir naves.
+2. Aplicar una sola vez la pérdida de vida y actualizar el `Lives` del slot propietario.
+3. Evaluar la condición de game-over desde el roster ya actualizado.
+4. Publicar/consumir la transición de estado.
 
-Si no existen slots registrados, la partida no debe iniciar; no se debe interpretar el roster vacío como una partida ganada o perdida.
+C3 debe inspeccionar el schedule real, prioridades y orden de registro de `AsteroidCollisionSystem` y `AsteroidGameStateSystem`; no asumir que el orden del código fuente equivale al orden de ejecución. La evaluación debe ocurrir en el mismo tick que consume la última vida.
 
-### 5.3 Score y Combo
+`updateGameState(world, gameState, dt)` debe calcular la condición derivada antes de cualquier retorno temprano por countdown, intermission u otra rama. `BaseGameStateSystem.evaluateGameOverCondition(gameState)` recibe solo el objeto de estado, no el `World`; no diseñar una query ECS dentro de ese hook. Debe consumir la condición ya calculada.
+
+Debe existir un único escritor autorizado de `isGameOver` para la transición normal. El reset tiene un ownership explícito y no compite con el evaluador. No modificar Core salvo que la inspección demuestre que el hook existente no basta.
+
+### 5.3 Score individual, equipo y bonus colectivo
 
 - `PlayerScore` es la fuente de verdad del score individual y vive en `PlayerSlot`.
-- `Combo` vive en `PlayerSlot`. El multiplicador se resuelve desde el slot dueño de la bala, nunca con `world.query("Combo")[0]`.
-- `Bullet.ownerId` contiene `playerId`; la resolución busca `PlayerIdentity` del `PlayerSlot` correspondiente.
-- `GameState.score` es una proyección agregada de equipo, no una segunda autoridad independiente.
-- La semántica del evento `score:changed` debe ser única y documentada: delta individual y nuevo total de equipo, o un payload versionado con ambos valores. No mezclar ambos contratos sin versión explícita.
-- Los consumidores de HUD/leaderboard deben distinguir score individual y score de equipo antes de migrar.
+- `Combo` vive en `PlayerSlot`. El multiplicador se resuelve desde el slot dueño de `Bullet.ownerId`, nunca con `world.query("Combo")[0]`.
+- `Bullet.ownerId` contiene `playerId`; la resolución busca `PlayerIdentity` del slot correspondiente.
+- `GameState.score` es una proyección agregada de equipo, no una segunda autoridad.
+- Toda escritura pasa por `awardScore(world, points, attribution)`, que actualiza las puntuaciones individuales, incrementa el total del equipo exactamente una vez y emite un único evento `score:changed`.
 
-**Excepción UFO pendiente de U7:** la ruta actual de muerte de UFO incrementa solo el score global y no consulta `Bullet.ownerId`. Por tanto, antes de completar la atribución de UFO no se puede afirmar que `GameState.score === sum(PlayerScore.score)` para todas las fuentes de puntuación.
+La atribución tiene dos variantes conceptuales:
 
-La política de transición es:
+- `{ kind: "individual", playerId }`: el importe completo se asigna al slot indicado.
+- `{ kind: "roster-equal" }`: el importe se distribuye entre todos los slots registrados en el roster de la partida.
 
-1. C3 migra las fuentes de puntuación que ya atribuyen la baja a una bala/jugador y establece la agregación individual correspondiente.
-2. C3 no debe descartar, duplicar ni atribuir arbitrariamente la puntuación de UFO para forzar la igualdad.
-3. La atribución individual de UFO sigue perteneciendo a U7. El ledger no cambia de estado por este documento.
-4. C6 no puede aprobar la invariante global de score ni cerrar la aceptación completa mientras U7 no haya resuelto esa ruta y se haya integrado.
-5. Una vez integrada U7, todas las fuentes de puntuación incluidas en la partida deben actualizar el `PlayerScore` correcto; entonces `GameState.score` debe ser exactamente la suma de los scores individuales.
+`points` es el importe final, entero y no negativo después de aplicar las reglas de score y combo. La distribución colectiva utiliza el tamaño real del roster, no una constante de dos jugadores:
 
-No se introduce un segundo contador autoritativo permanente para ocultar la excepción. Si la implementación de U7 decide otra semántica de puntuación para UFO, deberá documentarla y actualizar explícitamente este contrato antes de C6.
+1. Ordenar todos los slots por `playerId` ascendente con comparación ordinal independiente del locale.
+2. Calcular `base = floor(points / rosterSize)` y `remainder = points % rosterSize`.
+3. Asignar `base` a cada slot.
+4. Asignar un punto adicional a los primeros `remainder` slots del orden estable.
 
-### 5.4 Estado global de partida y restart
+**Los slots eliminados también reciben su parte.** La eliminación retira la nave, no la pertenencia al roster ni el derecho a una recompensa colectiva de misión.
+
+Ejemplo obligatorio de test: con los slots `companion-0` y `local-0`, un bonus de 5 puntos produce deltas 3 y 2, respectivamente; la suma individual aumenta exactamente 5 y el total de equipo aumenta exactamente 5. El resultado no puede depender del orden de iteración de ECS. Añadir también un caso con tres slots y un bonus no divisible, un slot eliminado que recibe su parte y un roster vacío que no debe mutar score.
+
+Un solo evento `score:changed` debe transportar los deltas por `playerId` y el nuevo total de equipo. La suma de los deltas individuales debe ser exactamente igual a `points`.
+
+**Excepción UFO pendiente de U7:** la ruta actual de muerte de UFO incrementa solo el score global y no consulta `Bullet.ownerId`. C3 no debe descartar, duplicar ni atribuir arbitrariamente esa puntuación para forzar la igualdad. La atribución individual de UFO sigue perteneciendo a U7. C6 no puede aprobar la invariante global mientras U7 no se haya integrado.
+
+### 5.4 Estado global y restart
 
 `GameState` conserva estado compartido:
 
@@ -313,54 +316,66 @@ No se introduce un segundo contador autoritativo permanente para ocultar la exce
 - Countdown e intermission.
 - Modo/story y presentación narrativa.
 - `isGameOver`.
-- Agregados de equipo derivados para compatibilidad/UI (`score` y, si un consumidor aún lo necesita, `lives`).
+- Agregados derivados para compatibilidad/UI (`score` y, si un consumidor aún lo necesita, `lives`).
 
-`GameState.lives` no será autoridad de vidas. Cualquier agregado de vidas debe calcularse desde `PlayerSlots` y documentar su semántica. Antes de retirar o reinterpretar campos, auditar todos sus lectores y escritores.
+`GameState.lives` no será autoridad de vidas. Cualquier agregado de vidas se calcula desde `PlayerSlots`.
 
 `resetGameOverState(world)` debe:
 
-- Conservar `playerId` y la pertenencia al roster.
-- Conservar `Controller.kind` y `sessionId` si la sesión sigue siendo válida; no convertir IA en humano ni remoto en IA por efecto del restart.
-- Restaurar `Lives.remaining = Lives.maximum`.
+- Conservar `playerId`, roster y `Controller.kind`.
+- Restaurar `Lives.remaining = Lives.maximum` y limpiar `RespawnState`.
 - Reiniciar `PlayerScore` y `Combo`.
-- Recrear o reasignar las naves y actualizar `ControlledShip`.
-- Restaurar la salud de la nueva nave conforme a su blueprint.
+- Recrear las naves conservando `PlayerOwner.playerId`; el slot no almacena una referencia a la nave.
+- Restaurar la salud de cada nave según su blueprint.
 - Reiniciar el estado compartido de partida.
-- Reiniciar el estado temporal de la IA almacenado en componentes/recursos ECS.
-- Limpiar las acciones y los ejes residuales antes de aceptar input del nuevo ciclo.
+- Reiniciar el `CompanionBrain` del slot IA.
+- Limpiar las acciones y los ejes antes de aceptar input del nuevo ciclo.
 
-La política de participación/controladores es distinta de la política de reinicio de score, vidas y oleadas. Si una sesión remota ya no es válida, el fallback corresponde al mecanismo explícito de C7; no debe inferirse durante un restart local.
+### 5.5 Matriz de colisiones entre aliados
+
+El primer cooperativo local desactiva el daño entre jugadores y el fuego amigo:
+
+| Par de colisión | Comportamiento |
+|---|---|
+| Nave de jugador A vs nave de jugador B | Sin daño, pérdida de vida, empuje ni bloqueo; las naves pueden atravesarse. |
+| Bala de A vs nave de A | Ignorar la nave como objetivo; la bala no se consume y continúa. |
+| Bala de A vs nave de B | Ignorar la nave aliada como objetivo; la bala no se consume y continúa. |
+| Bala de jugador vs asteroide/UFO/enemigo | Mantener la resolución normal y atribuir el resultado al `Bullet.ownerId`. |
+| Asteroide/UFO/enemigo vs nave de jugador | Mantener las reglas normales de daño/vida. |
+
+C3/C4 deben verificar las categorías y filtros reales de colisión y añadir pruebas de cada par. No basta con desactivar el daño si la respuesta física sigue bloqueando las naves o consume balas aliadas.
 
 ## 6. Spawn, respawn y topología
 
-Las posiciones iniciales y los respawns de todas las naves cooperativas deben evitar solapamientos entre jugadores y con obstáculos relevantes. Se usa distancia mínima toroidal por eje, coherente con `Boundary.mode = "wrap"`.
+Las posiciones iniciales y los respawns deben evitar solapamientos con las naves y los obstáculos relevantes. Se usa distancia mínima toroidal por eje, coherente con `Boundary.mode = "wrap"`.
 
-No crear otro algoritmo de spawn. El helper `findSafeSpawnPoint` ya está implementado en U1, pero el ledger mantiene U1 pendiente por sus criterios de cierre. U2 debe adoptarlo en los callsites previstos:
+### 6.1 Spawn inicial de las naves
 
-- `spawnAsteroidWave`.
-- `AsteroidsRoom.spawnAsteroids(6)`.
-- Respawn de nave.
-- Spawn inicial del compañero IA, como callsite adicional que debe incorporarse explícitamente al alcance de U2 antes de ejecutar C4.
+La nave humana conserva su posición inicial actual. El compañero IA aparece en un offset fijo, determinista y separado de la nave humana según sus radios y la distancia mínima acordada. El bootstrap debe crear ambas naves antes de generar la primera oleada de asteroides.
 
-**Secuencia obligatoria de dependencia:**
+El callsite existente de `spawnAsteroidWave` debe recibir ambas naves activas como obstáculos para la oleada inicial. No puede tratar únicamente la nave humana ni depender de `LocalPlayer` para construir la lista de obstáculos.
 
-1. Proponer y aprobar la ampliación de U2 para incluir el spawn inicial del compañero y las pruebas de separación entre naves.
-2. Actualizar formalmente el alcance de U2 en el ledger mediante el proceso habitual; este documento no lo modifica.
-3. Ejecutar U2 con sus prerequisitos y criterios actualizados.
-4. Cerrar U2 mediante su checkpoint humano.
-5. Permitir C4.
+El spawn inicial del compañero no usa `findSafeSpawnPoint`, no añade un callsite nuevo a U2 y no requiere ampliar el alcance ni la API del helper.
 
-Al llamar al helper, el margen debe incorporar el radio de la nave y la separación requerida. El contrato de U1 define clearance desde la superficie del obstáculo; no confundir ese valor con separación entre centros.
+### 6.2 Respawn y dependencia de SafeSpawn
 
-Antes de cerrar U2/C4 hay que verificar que el helper y sus callsites consideran:
+No crear otro algoritmo de spawn. C4 utiliza `findSafeSpawnPoint` para los respawns, sujeto a U1 y a los callsites ya incluidos en U2. La dependencia es la finalización de U1/U2 conforme a sus criterios y checkpoints existentes; este diseño no los amplía ni modifica.
 
-- Naves de jugadores ya activas como obstáculos relevantes.
-- Posiciones reservadas por otros spawns del mismo lote.
+El llamador proporciona los obstáculos actuales y las posiciones reservadas. Después de elegir un spawn, incorpora esa posición reservada a la lista antes de la siguiente selección. No cambiar la firma ni el algoritmo de SafeSpawn desde este plan.
+
+Antes de C4, la inspección debe confirmar que el helper y sus callsites existentes permiten considerar:
+
+- Todas las naves de jugador activas como obstáculos.
+- Posiciones ya reservadas por otros spawns del mismo lote.
 - Radio de colisión de cada nave y separación mínima requerida.
 - Distancia toroidal por eje.
 - Obstáculos relevantes y límites del mundo.
 
-Dos llamadas consecutivas no deben recibir un conjunto de obstáculos idéntico si la primera posición debe quedar reservada para la segunda. No duplicar el algoritmo: ampliar el contrato/entrada del helper si la inspección demuestra que necesita admitir posiciones ocupadas o reservas.
+Si el helper no admite las reservas necesarias desde sus entradas actuales, C4 queda bloqueado. No ampliar ni modificar el contrato de SafeSpawn ni el alcance de U2 dentro de C4; cualquier propuesta distinta requiere una decisión de diseño y planificación independiente antes de continuar.
+
+### 6.3 Temporizador de respawn
+
+`RespawnState.ticksRemaining` vive en `PlayerSlot`, no en la nave. El contador avanza en ticks de simulación, sobrevive a la ausencia de nave y queda incluido en snapshot/restore. Cuando llega a cero, C4 programa la creación de la nave mediante `CommandBuffer`, comprueba que no existe ya una nave activa para ese `playerId` y limpia el estado pendiente.
 
 ## 7. Controlador IA inicial
 
@@ -384,11 +399,20 @@ Prioridades:
 
 No hace falta pathfinding avanzado, ML, modelos externos ni un comportamiento perfecto para la primera versión.
 
-### 7.2 Determinismo y geometría toroidal
+### 7.2 Determinismo, persistencia de objetivo y geometría toroidal
 
-La primera implementación no necesita aleatoriedad. Elegir objetivos con criterios deterministas y desempatar mediante ID estable de entidad. No depender del orden accidental de iteración de `world.query()`; ordenar o seleccionar mediante una regla estable.
+La IA no necesita aleatoriedad en la primera versión. La selección de objetivos debe ser determinista y desempatar mediante identificador estable; no depender del orden accidental de `world.query()`.
 
-Todas las distancias, vectores de orientación, selección y evasión deben respetar la topología toroidal. No basta con calcular una distancia escalar mínima: el controlador necesita el **vector de desplazamiento mínimo firmado por eje**, para orientar la nave correctamente cuando objetivo y nave están a ambos lados de un límite del mundo.
+**Regla obligatoria según la forma de EntityId:**
+
+- Antes de persistir un objetivo, C5 debe comprobar el tipo y las garantías reales de `EntityId`.
+- **Si el identificador incluye una generación válida y esa generación forma parte del estado ECS serializado/snapshot:** se permite guardar `targetRef { entityId, generation }` en `CompanionBrain`. Se hace una selección completa cada **10 ticks de simulación**, se valida en cada tick que coinciden ID y generación y que el objetivo sigue siendo elegible, y se reacquire inmediatamente si deja de serlo.
+- **Si el identificador no incluye generación:** no se persiste `targetRef`. La selección completa de candidatos se recalcula cada tick. No basta con comprobar que el número de ID sigue existiendo, porque ECS podría haberlo reutilizado para otra entidad.
+- Si no puede demostrarse la semántica de generación/snapshot, se aplica la segunda regla: no persistir objetivo y recalcular cada tick.
+
+Los contadores de refresco e histéresis avanzan por ticks enteros de simulación, nunca por reloj o tiempo de pared. No se mantiene estado mutable de gameplay únicamente en propiedades de instancia del sistema.
+
+Todas las distancias, vectores de orientación, selección y evasión deben respetar la topología toroidal. El controlador necesita el **vector de desplazamiento mínimo firmado por eje**, no solo una distancia escalar.
 
 Si una versión posterior introduce decisiones aleatorias:
 
@@ -396,7 +420,7 @@ Si una versión posterior introduce decisiones aleatorias:
 - Para lógica compartida entre servidor/cliente, seguir D2 del ledger: hash local derivado de `(seed, key, index)`.
 - No consumir `world.gameplayRandom` por conveniencia ni alterar sin justificación la secuencia aleatoria de oleadas.
 
-El estado temporal de la máquina de estados (por ejemplo, objetivo elegido, temporizadores discretos o histéresis para evitar cambios continuos entre FOLLOW/ENGAGE/EVADE) debe residir en componentes/recursos ECS compatibles con snapshot/restore. No mantenerlo únicamente en propiedades mutables de la instancia del sistema.
+`CompanionBrain` pertenece al `PlayerSlot` IA, nunca a la nave. Sus modos, histéresis, contador de refresco y eventual `targetRef` sobreviven a la destrucción de la nave y se incluyen en snapshot/restore. Solo se reinician al comenzar una nueva partida mediante restart.
 
 ### 7.3 Reutilización de Gameplay Kit
 
@@ -411,112 +435,107 @@ La referencia de Gameplay Kit documenta un `AISystem` basado en behavior trees y
 
 No asumir que la documentación de referencia garantiza que la implementación actual sea adecuada para una nave cooperativa. Reutilizarla si satisface el contrato; de lo contrario, implementar un sistema acotado de Asteroids sin crear una abstracción genérica prematura.
 
-## 8. Handoff futuro: IA ↔ humano remoto
+## 8. Handoff futuro: IA ↔ humano remoto (apéndice no vinculante)
 
-El handoff no forma parte del primer cooperativo jugable, pero condiciona el contrato:
+Esta sección describe una posible evolución posterior. No forma parte del alcance de C0 ni de los criterios de aprobación de C0/C1–C6. C1–C6 no implementan `remote`, autorización de sesión, generación de controlador, fencing de paquetes ni handoff.
 
-1. Localizar `PlayerSlot` mediante `playerId`.
-2. Validar que la nueva sesión está autorizada para controlar ese slot; recibir un `playerId` en un paquete no demuestra autorización.
+Si se reactiva C7, su diseño deberá resolver como mínimo:
+
+1. Resolver el `PlayerSlot` por `playerId`.
+2. Validar que la sesión está autorizada para ese slot; recibir un `playerId` no demuestra autorización.
 3. Programar el cambio en un límite de tick.
-4. Detener el controlador anterior e invalidar su generación/version.
+4. Detener al productor anterior y evitar que escriba de nuevo.
 5. Limpiar `actions` y todos los ejes residuales.
-6. Asociar el nuevo `sessionId` al controlador remoto.
-7. Aceptar input remoto validado únicamente para el slot y generación vigentes.
-8. Mantener `PlayerSlot`, score, vidas, combo y nave.
+6. Asociar la conexión remota mediante un binding explícito externo al contrato local C1–C6.
+7. Rechazar inputs de sesiones/controladores obsoletos mediante una política de versión/fencing definida en C7.
+8. Mantener `PlayerSlot`, vidas, score, combo y propiedad de nave.
 
-Debe existir exactamente un controlador productor por slot y tick. La desconexión remota debe permitir devolver el slot a IA sin perder su estado, conforme a una política explícita de timeout/autoridad que se definirá en C7.
+El detalle de `sessionId`, generaciones y fencing no condiciona la aprobación de C0. Si se implementa C7, deberá satisfacer U1a–U1f y pruebas reales de dos clientes. También habrá que verificar dónde se registra y ejecuta la IA autoritativa en el servidor; no asumir que comparte automáticamente el schedule de `AsteroidsGame`.
 
-`LocalPlayer` se actualiza por cliente para representar la nave que ese cliente predice; no se usa como sustituto de `Controller.kind`.
-
-El handoff real sobre red queda bloqueado por los contratos multiplayer existentes: input autoritativo (U1b), autoridad (U1a/U1f), predicción/reconciliación (U1c/U1d) y estado autoritativo (U1e). C0 no los cierra.
-
-Antes de implementar C7 hay que verificar además dónde se registra y ejecuta la IA autoritativa en el servidor. No asumir que el servidor ejecuta automáticamente el mismo schedule que `AsteroidsGame`.
+`LocalPlayer` sigue representando la nave que predice cada cliente; no sustituye a `Controller.kind`.
 
 ## 9. Plan de unidades posteriores
 
-C0 es solo el contrato de diseño. Las siguientes unidades son una propuesta de descomposición; deben registrarse y aprobarse en el ledger/proceso de trabajo correspondiente antes de ejecución. Una unidad por invocación, sin adelantar dependencias.
+C0 es el contrato de diseño. Las unidades siguientes son una propuesta de descomposición; deben registrarse y aprobarse en el proceso correspondiente antes de ejecución. Una unidad por invocación, sin adelantar dependencias.
 
 | Unidad | Resultado | Dependencias |
 |---|---|---|
-| C0 — Player Control Contract | Este diseño aprobado por revisión humana. Sin cambios runtime. | — |
-| C1 — PlayerSlot & Identity | `PlayerSlot` persistente, `PlayerIdentity`, relación con nave y separación `playerId`/`sessionId`; referencia ECS segura. | C0 aprobado. |
-| C2 — Input Ownership | `Controller`, asignación exclusiva, routing por `NetworkRole`, ownership de escritura y touch solo para `LocalPlayer` humano. | C1. |
-| C3 — Per-player State | `Lives`, `PlayerScore`, `Combo` por slot; `GameState` como estado compartido/agregado; proyección de schema, game-over y reset cooperativos. | C1. La atribución completa de UFO sigue pendiente de U7 y bloquea la aceptación global de score en C6. |
-| C4 — Cooperative Ship Lifecycle | Segundo slot, spawn inicial y respawn con SafeSpawn; ciclo de vida de nave independiente del slot. | C1, C2, C3, U1 y U2 cerradas según ledger y alcance actualizado. |
-| C5 — AI Companion Controller | FOLLOW/ENGAGE/EVADE determinista que produce `Input` canónico. | C2 y C4. |
-| C6 — Cooperative Acceptance | Partida completa humano + IA: score, vidas, respawn, game-over y reinicio; invariantes de todas las fuentes de score. | C3, C4, C5 y U7 cerrado e integrado. No modifica por sí mismo el estado de U7. |
-| C7 — Controller Handoff | Transferencia IA ↔ humano remoto sin recrear `PlayerSlot` ni duplicar inputs. | C6 y contratos multiplayer U1a–U1f cerrados según sus criterios. |
+| C0 — Player Control Contract | Contrato cooperativo local coherente y aprobado por revisión humana. Sin cambios runtime. | — |
+| C1 — PlayerSlot & Identity | `PlayerSlot` persistente, `PlayerIdentity`, `Controller.kind`, `PlayerOwner` y auditoría de consultas/supuestos de un único jugador. Sin relación inversa slot→nave. | C0 aprobado. |
+| C2 — Human Input Ownership | Un único `HumanInputSystem` fusiona teclado/touch/gamepad; caracterización táctil previa; routing y ownership exclusivo por slot/tick. | C1. |
+| C3 — Per-player State & Rules | `Lives`, `PlayerScore`, `Combo`, `awardScore`, reparto colectivo por roster, game-over y colisiones entre aliados. | C1 y C2. U7 sigue siendo prerequisito para aceptar toda la atribución UFO en C6. |
+| C4 — Cooperative Ship Lifecycle | Segundo slot/nave, offset inicial determinista, `RespawnState` en slot, respawn SafeSpawn y primera oleada que trata ambas naves como obstáculos. | C1–C3 y U1/U2 cerradas según criterios y checkpoints existentes. Sin ampliar U2. |
+| C5 — AI Companion Controller | `CompanionBrain` en el slot IA; FOLLOW/ENGAGE/EVADE determinista y objetivo persistido solo si EntityId lleva generación válida. | C2 y C4. |
+| C6 — Cooperative Acceptance | Partida completa humano + IA: singleton auditado, input, colisiones, vidas, score, respawn, game-over y reinicio; todas las fuentes de score verificadas. | C3–C5 y U7 cerrado e integrado. No modifica por sí mismo el estado de U7. |
+| C7 — Controller Handoff | Futuro handoff IA ↔ humano remoto, fuera del alcance inicial y no vinculante para C0. | Diseño futuro y contratos multiplayer U1a–U1f cerrados según sus criterios. |
 
 ### Relación con el ledger Asteroids existente
 
 | Unidad del ledger | Relación con Cooperative Gameplay |
 |---|---|
-| U1a — Guard de autoridad | Requisito para que la IA compartida se ejecute solo en servidor cuando exista modo remoto. Su checkpoint humano sigue pendiente. |
-| U1b — Input autoritativo | Base del futuro controlador remoto; no se sustituye por la IA local. |
-| U1c — Predicción cliente acotada | No bloquea el primer co-op local; sí forma parte de la preparación para networking remoto. |
-| U1d — Tombstones | No bloquea el primer co-op local; necesario para reconciliación/remoción de naves y entidades remotas. |
-| U1e — GameState autoritativo | Su política de vidas individuales coincide con C3. Coordinar contratos, pero no marcar U1e como resuelta por C3. |
-| U1f — Aislamiento de GameRules | Necesario para evitar resolución duplicada al añadir controlador/IA al modo remoto. |
-| U1 — SafeSpawn | Helper necesario para el spawn cooperativo seguro. Su estado de ledger no cambia con este documento. |
-| U2 — Adoptar SafeSpawn | Debe cubrir los callsites del ledger y el spawn inicial adicional del compañero, mediante actualización explícita de alcance y pruebas de reservas/separación entre naves. |
+| U1a–U1f — Multiplayer | No bloquean el cooperativo local C1–C6. Son requisitos para C7 remoto y conservan sus propios checkpoints. |
+| U1 — SafeSpawn | Helper necesario para el respawn cooperativo. Su estado de ledger no cambia con este documento. |
+| U2 — Adoptar SafeSpawn | C4 consume únicamente los callsites y criterios ya incluidos en U2. No se añade el spawn inicial del compañero como callsite ni se amplía la API de SafeSpawn. El callsite existente `spawnAsteroidWave` debe recibir las dos naves como obstáculos para la primera oleada cooperativa. |
 | U3 — Hyperspace | Fuera del primer compañero funcional; podrá incorporarse después como acción de controlador. |
 | U4–U5 — Tiers/HP | Independientes de C0–C7. |
 | U6–U10 — UFO | Independientes del diseño C0. La atribución del score de UFO a `playerId` sigue perteneciendo a U7 y es prerequisito de la aceptación global de score en C6. |
 
-**Importante:** una partida local humano + IA no cuenta como E2E multiplayer de dos clientes. C7 requiere pruebas de red reales y los criterios del ledger. La dependencia de C6 respecto a U7 es una condición de integración/aceptación; no cambia el estado ni los criterios del ledger de U7.
+Una partida local humano + IA no cuenta como E2E multiplayer de dos clientes. C7 requiere pruebas de red reales y los criterios del ledger. La dependencia de C6 respecto a U7 no cambia el estado ni los criterios del ledger de U7.
 
 ## 10. Matriz mínima de pruebas futuras
 
 | Unidad | Pruebas que deben añadirse |
 |---|---|
-| C1 | Identidad única; slot persiste al destruir/recrear nave; relación slot→nave coherente; `playerId` no cambia al cambiar `sessionId`; una referencia a nave destruida se detecta como inválida; snapshot/restore conserva o reconstruye la relación correctamente. |
-| C2 | En single se procesan ambas naves; en client solo `LocalPlayer`; en server todas las naves autoritativas asignadas; touch afecta solo al humano local en movimiento, thrust y disparo; no hay dos productores sobre el mismo `Input`; se limpian acciones y todos los ejes al cambiar de controlador. |
-| C3 | Perder vida en IA no afecta al humano; perder vida en humano no afecta a IA; combos aislados; score individual correcto; proyección agregada correcta para las fuentes atribuidas; UFO permanece como excepción explícita hasta U7; proyección de `Lives` hacia schema/consumidores validada; game-over solo cuando ningún slot registrado conserva vidas; roster vacío/inicialización incompleta impide comenzar; reset restaura slots y conserva controladores válidos. |
-| C4 | Spawn inicial y respawns no se solapan con naves ni obstáculos; ambos usan SafeSpawn; reservas de un spawn se respetan en los siguientes; respawn actualiza `ControlledShip` sin cambiar `PlayerIdentity`; mutaciones estructurales mediante `CommandBuffer`. |
-| C5 | Mismo estado inicial e inputs producen el mismo input IA y hash de estado; restore/resimulación desde snapshot reproduce el mismo comportamiento; IA escribe `Input` y no muta `Transform`/`Velocity` ni crea proyectiles directamente; evasión/targeting usan vector toroidal firmado; desempates no dependen del orden accidental de query. |
-| C6 | Partida completa humano + IA; bajas atribuidas al jugador correcto para todas las fuentes, incluido UFO tras U7; el humano puede continuar tras eliminarse la IA y viceversa; game-over y restart funcionan con ambos slots; igualdad `GameState.score === sum(PlayerScore.score)` en todos los escenarios incluidos. |
-| C7 | Handoff en límite de tick; input residual limpiado; un único controlador activo; paquete retrasado de generación anterior rechazado; desconexión vuelve a IA; sesión nueva conserva `playerId`; autorización validada; E2E multiplayer de dos clientes; schedule autoritativo del servidor verificado. |
+| C1 | Identidad única; slot persiste al destruir/recrear nave; query `Ship + PlayerOwner` devuelve la nave correcta o cero; `Bullet.ownerId` conserva `playerId`; auditoría de `queryPlayerEntity`, consultas `[0]`, UFO, cámara/HUD, power-ups y condición de oleada; ningún camino cooperativo selecciona el primer jugador arbitrariamente. |
+| C2 | `HumanInputSystem` es el único escritor del input humano; las acciones se fusionan por unión y los ejes por magnitud absoluta con prioridad de empate fija; Input completo sobrescrito cada tick; tests de caracterización del joystick táctil antes del cambio de ejes; equivalencia de la respuesta tras migrar; single procesa humano e IA; no hay dos productores sobre un slot. |
+| C3 | Vidas y combos aislados; fuego amigo desactivado; nave-nave no bloquea ni daña; bala propia/aliada atraviesa naves sin consumirse; `awardScore` conserva la suma de puntos para roster de 2 y 3; bonus impar reparte el resto por `playerId`; slot eliminado recibe su parte; resultado independiente del orden de query; game-over se calcula tras colisiones/vidas en el mismo tick incluso en countdown/intermission; reset conserva identidad/controlador. |
+| C4 | Dos naves con owners distintos; spawn inicial separado; `spawnAsteroidWave` recibe ambas naves como obstáculos en la primera oleada; respawn usa `RespawnState` del slot y SafeSpawn; reservas se respetan; muerte/destrucción no borra el temporizador ni la identidad; CommandBuffer para mutaciones estructurales. |
+| C5 | `CompanionBrain` permanece en PlayerSlot tras destruir la nave; si EntityId lleva generación, refresco cada 10 ticks y validación ID+generación cada tick; si no lleva generación, no se persiste `targetRef` y se recalcula cada tick; snapshot/restore reproduce el mismo resultado; desempate determinista y geometría toroidal. |
+| C6 | Partida completa humano + IA; todos los singleton/first-query auditados tienen comportamiento cooperativo explícito; atribución de score incl. UFO tras U7; eliminación de uno no afecta al otro; respawn, oleadas, game-over y restart funcionan con ambos slots; `GameState.score === sum(PlayerScore.score)`. |
+| C7 | Solo tras reactivar su alcance: handoff en límite de tick, autorización, fencing y E2E real de dos clientes. No es gate de C0–C6. |
 
-No basta con tests unitarios del controlador. C6 necesita integración de ECS con input, física, colisiones, score, vidas y respawn. La aceptación completa también debe cubrir todas las fuentes de puntuación activas, incluida la ruta UFO una vez cerrada U7.
+C6 necesita integración de ECS con input, física, colisiones, score, vidas, respawn y GameRules. La aceptación completa también cubre todas las fuentes de puntuación activas, incluida la ruta UFO una vez cerrada U7.
 
 ## 11. Riesgos y decisiones que no deben anticiparse
 
-- No convertir `sessionId` en `playerId`. Las conexiones son reemplazables; la identidad no.
-- No alojar todo el estado en la nave. La nave se destruye; el `PlayerSlot` persiste.
-- No almacenar una referencia de objeto ECS sin verificar su validez tras snapshot/restore y reutilización de IDs.
-- No reutilizar `Health` como `Lives` sin definir semántica. El estado actual del cliente y del servidor ya diverge.
-- No usar `world.query("Combo")[0]`. Los multiplicadores son por jugador.
-- No aplicar `TouchInputState` a todas las naves. Es una fuente local y global al dispositivo.
-- No permitir que dos productores escriban el input de un slot durante el mismo tick.
-- No hacer que la IA mueva la nave o cree balas directamente. Debe escribir `Input`.
-- No etiquetar la IA como `LocalPlayer`. Es una etiqueta de predicción/localidad, no de identidad.
-- No ejecutar IA cliente y servidor simultáneamente. En remoto, la IA debe tener un único dueño autoritativo.
-- No duplicar SafeSpawn. Reutilizar U1 y coordinar U2.
+- No convertir `sessionId` en `playerId`. En C1–C6, `Controller` no guarda `sessionId`.
+- No alojar en la nave el estado que debe sobrevivir a su destrucción: identidad, vidas, temporizador de respawn, score, combo y `CompanionBrain` pertenecen al slot.
+- No almacenar un objetivo ECS persistente sin generación. Si no existe generación, recalcular candidatos cada tick.
+- No reutilizar `Health` como `Lives` sin definir semántica.
+- No usar `world.query("Combo")[0]` ni otras consultas first-result en caminos cooperativos.
+- No permitir que adaptadores de teclado, touch y gamepad escriban por separado el mismo input. El único escritor humano es `HumanInputSystem`.
+- No migrar el joystick táctil a ejes relativos antes de crear sus tests de caracterización.
+- No permitir colisión dañina/bloqueante entre naves aliadas ni fuego amigo en el primer cooperativo.
+- No lanzar la oleada inicial sin incluir ambas naves como obstáculos de `spawnAsteroidWave`.
+- No añadir el spawn inicial del compañero a U2, cambiar la API de SafeSpawn ni duplicar el algoritmo.
+- No dividir bonus entre un número fijo de dos jugadores: usar el tamaño del roster y una regla determinista para el resto. Los slots eliminados conservan su parte.
 - No dar por resuelto el score global mientras UFO mantenga una ruta de puntuación no atribuida; U7 bloquea la aceptación global de score en C6.
-- No modificar Core o el protocolo de red para resolver un problema exclusivo del co-op local. La extensión compartida requiere una necesidad demostrada y contratos/tests propios.
-- No cambiar de controlador por efecto de `restart`; el reinicio restaura el estado de partida, no la identidad ni el ownership.
+- No convertir el apéndice remoto C7 en requisito de C0 ni ampliar el modelo local con `remote`/sesión antes de diseñar C7.
+- No modificar Core o el protocolo de red para resolver un problema exclusivo del co-op local sin necesidad demostrada, pruebas propias y aprobación explícita.
 
 ## 12. Criterios de aprobación de C0
 
-C0 puede pasar a aprobado únicamente cuando la revisión humana acepte:
+C0 puede pasar a aprobado únicamente cuando la revisión humana acepte el contrato completo y las correspondencias entre este documento y el plan:
 
-- [ ] `PlayerSlot` persistente e identidad separada de conexión y nave.
-- [ ] Composición final de `PlayerSlot` diferenciada del alcance incremental de C1, C2 y C3.
-- [ ] Referencia `ControlledShip` basada en identificador ECS válido y compatible con snapshot/restore.
-- [ ] Contrato `Controller` human/ai/remote y ownership exclusivo del input por slot y tick.
-- [ ] Uso de `Input.actions + axes` como forma canónica; adaptador tipado si se requiere apuntado absoluto.
-- [ ] Routing por `NetworkRole` y `TouchInputState` solo para el humano local en todas las rutas táctiles.
-- [ ] `Lives.remaining` definido como oportunidades restantes, incluida la oportunidad de la nave actual.
-- [ ] `Health`, `Lives`, `Player.lives` y `GameState.lives` con semánticas diferenciadas y migración auditada.
-- [ ] `PlayerScore` y `Combo` por `PlayerSlot`; `GameState` como estado compartido y proyección agregada.
+- [ ] `PlayerSlot` persistente; `PlayerOwner.playerId` como única relación jugador–nave; sin `ControlledShip`, referencia inversa ni caché.
+- [ ] `Controller.kind` es `human | ai` en C1–C6; no incluye `sessionId` ni `remote`.
+- [ ] Un único `HumanInputSystem` lee teclado/touch/gamepad, aplica la regla de fusión y sobrescribe el input humano completo cada tick.
+- [ ] Tests de caracterización del joystick táctil preceden cualquier migración de orientación absoluta a ejes relativos.
+- [ ] `AsteroidInputSystem` consume solo el input ECS; ownership exclusivo por slot y tick.
+- [ ] `Lives`, `RespawnState`, `PlayerScore`, `Combo` y `CompanionBrain` están ubicados en PlayerSlot conforme a su unidad de introducción.
+- [ ] Game-over se evalúa tras colisiones y actualización de vidas en el mismo tick; `updateGameState` no omite la evaluación por retornos tempranos y existe un único escritor normal de `isGameOver`.
+- [ ] `awardScore(world, points, attribution)` actualiza individual/equipo y emite un solo evento; la suma de deltas individuales coincide con el premio completo.
+- [ ] Bonus colectivo distribuido usando el tamaño del roster; resto asignado por orden ordinal ascendente de `playerId`; slots eliminados incluidos.
 - [ ] Excepción UFO explícita; U7 identificado como prerequisito de la invariante global de score en C6.
-- [ ] Roster registrado e inicializado antes del primer tick; game-over y restart cooperativos definidos.
-- [ ] Spawn/respawn con SafeSpawn y ampliación formal de U2 antes de ejecutar C4.
-- [ ] Separación entre naves y reservas de posiciones incluida en el contrato de SafeSpawn.
-- [ ] IA determinista, basada en input, con geometría toroidal y estado compatible con snapshot/restore.
-- [ ] Handoff futuro sin recrear `PlayerSlot`, con autorización y rechazo de inputs de controladores obsoletos.
-- [ ] Roadmap C1–C7 y matriz de pruebas aceptados.
-- [ ] Ninguna unidad del ledger existente cambia de estado por aprobar este diseño.
+- [ ] Fuego amigo desactivado y colisiones entre naves aliadas no dañinas ni bloqueantes.
+- [ ] Supuestos singleton/first-query auditados: `queryPlayerEntity`, UFO aim, cámara/HUD, power-ups y condición de oleada.
+- [ ] Spawn inicial del compañero mediante offset determinista; no usa SafeSpawn ni añade un callsite a U2.
+- [ ] La primera oleada se genera después de crear ambas naves y `spawnAsteroidWave` recibe las dos como obstáculos.
+- [ ] Respawn usa SafeSpawn en los callsites existentes de U2, sin ampliar su alcance/API; reservas aportadas por el caller.
+- [ ] `RespawnState` vive en PlayerSlot. `CompanionBrain` también vive en el slot IA y sobrevive a la destrucción de la nave.
+- [ ] Persistencia de objetivo IA condicional: solo con EntityId generacional snapshot-safe se refresca cada 10 ticks; sin generación no se persiste y se recalcula cada tick.
+- [ ] C7 remoto queda en apéndice no vinculante y no condiciona la aprobación de C0.
+- [ ] Roadmap C1–C6 y matriz de pruebas aceptados; ninguna unidad del ledger existente cambia de estado.
 
 C0 no requiere cambios de runtime ni declara tests de gameplay ejecutados. Tras la aprobación humana, C1 será la primera unidad de implementación; se ejecutará de forma aislada y con las verificaciones exigidas por el contrato de agentes.
 
@@ -541,15 +560,18 @@ Verificado en `master` durante la inspección que originó la versión anterior 
 - `server/src/AsteroidsRoom.ts:150-215,302-305,363-365`.
 - `docs/engine-reference/tiny-aster-gameplay-kit.md`: catálogo documentado de AI Behaviors.
 
-**Pendiente de verificar antes de las unidades correspondientes:**
+**Pendiente de verificar durante las unidades correspondientes (no afirmado como inspección realizada en esta revisión documental):**
 
-- Tipo y garantías del identificador ECS para `ControlledShip`, snapshot/restore y reutilización de IDs (C1).
-- Orden efectivo del schedule y exclusividad de escritura de los adaptadores de input (C2).
-- Todos los lectores/escritores de score, vidas y schema Colyseus (C3).
-- Cobertura real de obstáculos/reservas del helper `findSafeSpawnPoint` y alcance actualizado de U2 (U2/C4).
-- Implementación y exports actuales de `AISystem`/behavior trees en `packages/gameplay-kit`, tests y compatibilidad real con Asteroids/rollback (C5).
+- Tipo de `EntityId`: presencia de generación, validación de referencias y compatibilidad snapshot/restore (C5).
+- Orden efectivo del schedule de GameRules y retornos tempranos de `updateGameState` (C3).
+- Productores reales de teclado/touch/gamepad y salida actual del joystick para construir los tests de caracterización (C2).
+- Lectores/escritores de score, vidas, power-ups, HUD y schema Colyseus (C3/C6).
+- Todas las consultas first-result y supuestos singleton, en particular UFO aim, cámara/HUD, oleadas y `queryPlayerEntity` (C1/C6).
+- Comportamiento real de las categorías de colisión para naves y proyectiles aliados (C3/C4).
+- Obstáculos que recibe `spawnAsteroidWave` en la primera oleada y reservas soportadas por los callsites existentes de `findSafeSpawnPoint` (C4).
+- Implementación y exports de `AISystem`/behavior trees en `packages/gameplay-kit`, tests y compatibilidad real con Asteroids/rollback (C5).
 - Atribución de score de UFO a `playerId` mediante U7 antes de aceptar la invariante completa en C6.
-- Registro y schedule de IA autoritativa en servidor, mecanismo de autorización y fencing de sesión (C7).
+- Schedule de IA autoritativa, autorización y fencing remoto solo si C7 vuelve a priorizarse.
 
 ---
 

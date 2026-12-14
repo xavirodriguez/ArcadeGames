@@ -13,12 +13,14 @@ export interface FlappyThemeModule extends ThemeModuleDescriptor {
     drawBird: ShapeDrawer<CanvasRenderingContext2D, FlappyBirdComponentRegistry>;
     drawPipe: ShapeDrawer<CanvasRenderingContext2D, FlappyBirdComponentRegistry>;
     drawGround: ShapeDrawer<CanvasRenderingContext2D, FlappyBirdComponentRegistry>;
-    scrollingBackground: EffectDrawer<CanvasRenderingContext2D, FlappyBirdComponentRegistry>;
+    screenBackground: EffectDrawer<CanvasRenderingContext2D, FlappyBirdComponentRegistry>;
+    viewportBackground: EffectDrawer<CanvasRenderingContext2D, FlappyBirdComponentRegistry>;
   };
   readonly skia: {
     drawBird: ShapeDrawer<RenderContext, FlappyBirdComponentRegistry>;
     drawPipe: ShapeDrawer<RenderContext, FlappyBirdComponentRegistry>;
     drawGround: ShapeDrawer<RenderContext, FlappyBirdComponentRegistry>;
-    scrollingBackground: EffectDrawer<RenderContext, FlappyBirdComponentRegistry>;
+    screenBackground: EffectDrawer<RenderContext, FlappyBirdComponentRegistry>;
+    viewportBackground: EffectDrawer<RenderContext, FlappyBirdComponentRegistry>;
   };
 }

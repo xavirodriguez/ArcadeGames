@@ -3,13 +3,15 @@ import {
   drawFlappyBird,
   drawFlappyPipe,
   drawFlappyGround,
-  scrollingBackgroundEffect
+  scrollingScreenBackgroundEffect,
+  scrollingViewportBackgroundEffect
 } from "../../rendering/FlappyBirdCanvasVisuals";
 import {
   drawSkiaFlappyBird,
   drawSkiaFlappyPipe,
   drawSkiaFlappyGround,
-  scrollingSkiaBackgroundEffect
+  scrollingSkiaScreenBackgroundEffect,
+  scrollingSkiaViewportBackgroundEffect
 } from "../../rendering/FlappyBirdSkiaVisuals";
 
 /**
@@ -22,12 +24,14 @@ export const neonThemeModule: FlappyThemeModule = {
     drawBird: drawFlappyBird,
     drawPipe: drawFlappyPipe,
     drawGround: drawFlappyGround,
-    scrollingBackground: scrollingBackgroundEffect
+    screenBackground: scrollingScreenBackgroundEffect,
+    viewportBackground: scrollingViewportBackgroundEffect
   },
   skia: {
     drawBird: drawSkiaFlappyBird,
     drawPipe: drawSkiaFlappyPipe,
     drawGround: drawSkiaFlappyGround,
-    scrollingBackground: scrollingSkiaBackgroundEffect
+    screenBackground: scrollingSkiaScreenBackgroundEffect,
+    viewportBackground: scrollingSkiaViewportBackgroundEffect
   }
 };

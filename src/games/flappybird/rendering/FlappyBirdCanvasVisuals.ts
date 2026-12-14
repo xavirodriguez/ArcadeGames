@@ -741,14 +741,12 @@ function drawCanvasMegastructure(ctx: CanvasRenderingContext2D, data: Megastruct
 
 let staticStars: StarfieldStar[] | null = null;
 
-export const scrollingBackgroundEffect: EffectDrawer<CanvasRenderingContext2D, FlappyBirdComponentRegistry> = {
+export const scrollingScreenBackgroundEffect: EffectDrawer<CanvasRenderingContext2D, FlappyBirdComponentRegistry> = {
   draw(ctx, world) {
     const bgSetup = resolveFlappyBackgroundSetup(world);
     if (!bgSetup) return;
 
-    const { gameState, width, height, scenarioTheme, nebulae } = bgSetup;
-
-    updateVisualParticles();
+    const { gameState, screenWidth: width, screenHeight: height, scenarioTheme, nebulae } = bgSetup;
 
     if (!staticStars) {
       staticStars = generateStarfield(width, height);
@@ -784,12 +782,10 @@ export const scrollingBackgroundEffect: EffectDrawer<CanvasRenderingContext2D, F
       ctx.restore();
     }
 
-    maybeSpawnBackgroundDebris(world, width, height, spawnVisualParticle);
-
     const warpState = resolveBackgroundWarpState(world, width, height);
     const { warpFactor, showWarpLines, intensity, cx, cy, lineCount, maxR } = warpState;
-
     const tick = world.presentationTick;
+
     for (let i = 0; i < staticStars.length; i++) {
       const star = staticStars[i];
       const speed = star.layer === 2 ? 0.08 : star.layer === 0 ? 0.2 : 0.8 * warpFactor;
@@ -798,7 +794,6 @@ export const scrollingBackgroundEffect: EffectDrawer<CanvasRenderingContext2D, F
 
       ctx.save();
       ctx.globalAlpha = star.alpha;
-
       if (star.layer === 2) {
         ctx.fillStyle = colors.slate;
         ctx.fillRect(starX, star.y, star.size, star.size);
@@ -821,7 +816,6 @@ export const scrollingBackgroundEffect: EffectDrawer<CanvasRenderingContext2D, F
       ctx.save();
       ctx.strokeStyle = hexToRgba(colors.cyan, 0.15 * intensity);
       ctx.lineWidth = 1.2;
-
       const lines = computeWarpLines(lineCount, tick, cx, cy, maxR, warpFactor);
       for (let l = 0; l < lines.length; l++) {
         const line = lines[l];
@@ -847,8 +841,40 @@ export const scrollingBackgroundEffect: EffectDrawer<CanvasRenderingContext2D, F
       ctx.restore();
     }
 
-    drawCanvasVisualParticles(ctx);
+    const { scanlineColor, vignetteOuter } = resolveFlappyVfxColors(world);
+    ctx.save();
+    ctx.fillStyle = scanlineColor;
+    for (let ly = 0; ly < height; ly += 3) {
+      ctx.fillRect(0, ly, width, 1);
+    }
 
+    const vignetteCornerRadius = Math.hypot(width, height) * 0.5;
+    const vignetteInnerRadius = Math.max(width * 0.4, vignetteCornerRadius * 0.5);
+    const vignetteOuterRadius = Math.max(width * 0.8, vignetteCornerRadius);
+    const vignGrad = getCachedCanvasGradient(ctx, `vign_${width}_${height}`, () => {
+      const g = ctx.createRadialGradient(
+        width / 2, height / 2, vignetteInnerRadius,
+        width / 2, height / 2, vignetteOuterRadius
+      );
+      g.addColorStop(0, "rgba" + "(" + 0 + ", " + 0 + ", " + 0 + ", " + 0 + ")");
+      g.addColorStop(1, vignetteOuter);
+      return g;
+    });
+    ctx.fillStyle = vignGrad;
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
+  },
+};
+
+export const scrollingViewportBackgroundEffect: EffectDrawer<CanvasRenderingContext2D, FlappyBirdComponentRegistry> = {
+  draw(ctx, world) {
+    const bgSetup = resolveFlappyBackgroundSetup(world);
+    if (!bgSetup) return;
+
+    const { gameState, viewportWidth: width, viewportHeight: height } = bgSetup;
+    updateVisualParticles();
+    maybeSpawnBackgroundDebris(world, width, height, spawnVisualParticle);
+    drawCanvasVisualParticles(ctx);
     drawCanvasGlideEnergyBar(ctx, world, width, height, true);
 
     const sectorInfo = resolveSectorEventInfo(gameState.currentSectorEvent ?? "none");
@@ -862,27 +888,5 @@ export const scrollingBackgroundEffect: EffectDrawer<CanvasRenderingContext2D, F
       ctx.fillText(sectorInfo.bannerText, width / 2, 25);
       ctx.restore();
     }
-
-    const { scanlineColor, vignetteOuter } = resolveFlappyVfxColors(world);
-
-    ctx.save();
-    ctx.fillStyle = scanlineColor;
-    for (let ly = 0; ly < height; ly += 3) {
-      ctx.fillRect(0, ly, width, 1);
-    }
-
-    const vignGrad = getCachedCanvasGradient(ctx, `vign_${width}_${height}`, () => {
-      const g = ctx.createRadialGradient(
-        width / 2, height / 2, width * 0.4,
-        width / 2, height / 2, width * 0.8
-      );
-      g.addColorStop(0, "rgba" + "(" + 0 + ", " + 0 + ", " + 0 + ", " + 0 + ")");
-      g.addColorStop(1, vignetteOuter);
-      return g;
-    });
-    ctx.fillStyle = vignGrad;
-    ctx.fillRect(0, 0, width, height);
-
-    ctx.restore();
   },
 };

@@ -4,13 +4,15 @@ import {
   drawOfficePaperBird,
   drawOfficePaperPipe,
   drawOfficePaperGround,
-  scrollingOfficePaperBackgroundEffect
+  scrollingOfficePaperScreenBackgroundEffect,
+  scrollingOfficePaperViewportBackgroundEffect
 } from "./OfficePaperCanvasVisuals";
 import {
   drawSkiaOfficePaperBird,
   drawSkiaOfficePaperPipe,
   drawSkiaOfficePaperGround,
-  scrollingSkiaOfficePaperBackgroundEffect
+  scrollingSkiaOfficePaperScreenBackgroundEffect,
+  scrollingSkiaOfficePaperViewportBackgroundEffect
 } from "./OfficePaperSkiaVisuals";
 
 /**
@@ -23,12 +25,14 @@ export const officePaperThemeModule: FlappyThemeModule = {
     drawBird: drawOfficePaperBird,
     drawPipe: drawOfficePaperPipe,
     drawGround: drawOfficePaperGround,
-    scrollingBackground: scrollingOfficePaperBackgroundEffect
+    screenBackground: scrollingOfficePaperScreenBackgroundEffect,
+    viewportBackground: scrollingOfficePaperViewportBackgroundEffect
   },
   skia: {
     drawBird: drawSkiaOfficePaperBird,
     drawPipe: drawSkiaOfficePaperPipe,
     drawGround: drawSkiaOfficePaperGround,
-    scrollingBackground: scrollingSkiaOfficePaperBackgroundEffect
+    screenBackground: scrollingSkiaOfficePaperScreenBackgroundEffect,
+    viewportBackground: scrollingSkiaOfficePaperViewportBackgroundEffect
   }
 };

@@ -85,6 +85,27 @@ describe("FlappyBird sprite pipeline integration", () => {
     }
   });
 
+  it("fails explicitly when the renderer does not support screen background passes", async () => {
+    const game = new FlappyBirdGame({ gameOptions: { seed: 7 } });
+    await game.init();
+
+    const registeredShapes = new Set<string>();
+    const fakeRenderer: Renderer<FlappyBirdComponentRegistry, RenderContext> = {
+      type: "canvas",
+      render: () => {},
+      registerShape: (name: string) => {
+        registeredShapes.add(name);
+      },
+      registerBackgroundEffect: () => {}
+    };
+
+    expect(() => game.initializeRenderer(fakeRenderer)).toThrow(
+      "FlappyBird requires screen background rendering support"
+    );
+    expect(registeredShapes.size).toBe(0);
+    game.destroy();
+  });
+
   it("registers all 14 Flappy Bird sprite sheets in SpriteRegistry", () => {
     SpriteRegistry.resetForTest();
     SpriteRegistry.init();
@@ -141,12 +162,16 @@ describe("FlappyBird sprite pipeline integration", () => {
     await game.init();
 
     const registeredShapes = new Set<string>();
+    const registeredScreenEffects = new Set<string>();
     const registeredEffects = new Set<string>();
     const fakeRenderer: Renderer<FlappyBirdComponentRegistry, RenderContext> = {
       type: "canvas",
       render: () => {},
       registerShape: (name: string) => {
         registeredShapes.add(name);
+      },
+      registerScreenBackgroundEffect: (name: string) => {
+        registeredScreenEffects.add(name);
       },
       registerBackgroundEffect: (name: string) => {
         registeredEffects.add(name);
@@ -159,8 +184,27 @@ describe("FlappyBird sprite pipeline integration", () => {
     expect(registeredShapes.has("bird")).toBe(true);
     expect(registeredShapes.has("pipe")).toBe(true);
     expect(registeredShapes.has("ground")).toBe(true);
-    expect(registeredEffects.has("scrollingSky")).toBe(true);
+    expect(registeredScreenEffects.has("screenBackground")).toBe(true);
+    expect(registeredEffects.has("viewportBackground")).toBe(true);
     expect(registeredEffects.has("mission_hud")).toBe(true);
+
+    const registeredSkiaScreenEffects = new Set<string>();
+    const registeredSkiaEffects = new Set<string>();
+    const fakeSkiaRenderer: Renderer<FlappyBirdComponentRegistry, RenderContext> = {
+      type: "skia",
+      render: () => {},
+      registerShape: () => {},
+      registerScreenBackgroundEffect: (name: string) => {
+        registeredSkiaScreenEffects.add(name);
+      },
+      registerBackgroundEffect: (name: string) => {
+        registeredSkiaEffects.add(name);
+      }
+    };
+    game.initializeRenderer(fakeSkiaRenderer);
+    expect(registeredSkiaScreenEffects.has("screenBackground")).toBe(true);
+    expect(registeredSkiaEffects.has("viewportBackground")).toBe(true);
+    expect(registeredSkiaEffects.has("mission_hud")).toBe(true);
 
     const world = game.getWorld();
 

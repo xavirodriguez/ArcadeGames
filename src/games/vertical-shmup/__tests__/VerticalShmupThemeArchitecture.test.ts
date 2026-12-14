@@ -25,11 +25,13 @@ describe("Vertical Shmup presentation architecture", () => {
       "ShmupPauseOverlay.tsx",
       "ShmupResultsScreen.tsx",
     ];
-    const legacyTextShadowProperty = /\\btextShadow(?:Color|Offset|Radius)\\s*:/;
+    const legacyProperties = ["textShadowColor:", "textShadowOffset:", "textShadowRadius:"];
 
     for (const file of styleFiles) {
       const source = readFileSync(resolve(__dirname, "../presentation", file), "utf8");
-      expect(source).not.toMatch(legacyTextShadowProperty);
+      for (const property of legacyProperties) {
+        expect(source).not.toContain(property);
+      }
     }
   });
 

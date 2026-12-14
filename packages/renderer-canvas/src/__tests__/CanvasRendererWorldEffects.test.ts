@@ -246,6 +246,7 @@ describe("CanvasRenderer world-effect pass", () => {
     expect(tracker.drawOrigins[0]).toMatchObject({ x: 600, y: 400 });
     expect(tracker.drawOrigins[1]).toMatchObject({ x: 600, y: 400 });
   });
+
   it("draws screen backgrounds after clear but before viewport transforms and clipping", () => {
     const world = createWorld();
     world.setResource("GameConfig", { viewportWidth: 800, viewportHeight: 600 });

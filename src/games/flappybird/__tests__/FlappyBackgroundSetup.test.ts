@@ -37,6 +37,41 @@ describe("Flappy Bird background coordinate spaces", () => {
     }
   });
 
+  it("uses the latest surface dimensions through repeated resizes without changing the logical viewport", async () => {
+    const { game, world } = await createInitializedGame();
+    try {
+      const gameConfig = {
+        worldWidth: 800,
+        worldHeight: 600,
+        viewportWidth: 800,
+        viewportHeight: 600
+      };
+      world.setResource("GameConfig", gameConfig);
+
+      const resizeSequence = [
+        { width: 1280, height: 720, pixelRatio: 1 },
+        { width: 1920, height: 1080, pixelRatio: 1 },
+        { width: 2560, height: 1080, pixelRatio: 2 },
+        { width: 844, height: 390, pixelRatio: 2 },
+        { width: 1280, height: 720, pixelRatio: 1 }
+      ];
+
+      for (const screenConfig of resizeSequence) {
+        world.setResource("ScreenConfig", screenConfig);
+        expect(resolveFlappyBackgroundSetup(world)).toMatchObject({
+          screenWidth: screenConfig.width,
+          screenHeight: screenConfig.height,
+          viewportWidth: 800,
+          viewportHeight: 600
+        });
+      }
+
+      expect(world.getResource("GameConfig")).toEqual(gameConfig);
+    } finally {
+      game.destroy();
+    }
+  });
+
   it("falls back to the logical viewport when ScreenConfig is absent", async () => {
     const { game, world } = await createInitializedGame();
     try {

@@ -3,9 +3,10 @@ import type { SkCanvas, SkPaint, SkPath, SkShader } from "@shopify/react-native-
 import { FlappyBirdComponentRegistry } from "../types/FlappyBirdTypes";
 import { computeFlappyThrusterFlame } from "../../shared/rendering/ProceduralShapeUtils";
 import {
-  StarfieldStar,
-  generateStarfield
+  calculateScreenVignetteGeometry,
+  calculateStarTrailLength
 } from "../../shared/rendering/geometry";
+import { createFlappyStarfieldCache } from "./FlappyStarfieldCache";
 import {
   calculateWarpFactor,
   calculateMegastructureData,
@@ -117,7 +118,7 @@ function resolvePipeGradientColors(variant: string) {
 
 // Zero-allocation shader cache for React Native Skia bridge
 const skiaShaderCache = new Map<string, SkShader>();
-let staticStars: StarfieldStar[] | null = null;
+const getStaticStars = createFlappyStarfieldCache();
 
 export function getCachedSkiaShader(key: string, factory: () => SkShader | null): SkShader | null {
   let shader = skiaShaderCache.get(key);
@@ -761,9 +762,7 @@ export const scrollingSkiaScreenBackgroundEffect: EffectDrawer<RenderContext, Fl
 
     const warpState = resolveBackgroundWarpState(world, width, height);
     const { warpFactor, showWarpLines, intensity, cx, cy, lineCount, maxR } = warpState;
-    if (!staticStars) {
-      staticStars = generateStarfield(width, height);
-    }
+    const staticStars = getStaticStars(width, height);
 
     const tick = world.presentationTick;
     paint.reset();
@@ -782,8 +781,8 @@ export const scrollingSkiaScreenBackgroundEffect: EffectDrawer<RenderContext, Fl
         skCanvas.drawRect(Skia.XYWHRect(sx, star.y, star.size, star.size), paint);
       } else {
         paint.setColor(Skia.Color(colors.blueLight));
-        const pLen = warpFactor > 1.2 ? Math.min(star.size * 3 * warpFactor, 10) : star.size;
-        skCanvas.drawRect(Skia.XYWHRect(sx, star.y, pLen, star.size), paint);
+        const trailLength = calculateStarTrailLength(star.size, warpFactor);
+        skCanvas.drawRect(Skia.XYWHRect(sx, star.y, trailLength, star.size), paint);
       }
     }
 
@@ -823,15 +822,13 @@ export const scrollingSkiaScreenBackgroundEffect: EffectDrawer<RenderContext, Fl
       skCanvas.drawRect(Skia.XYWHRect(0, ly, width, 1), paint);
     }
 
-    const vignetteCornerRadius = Math.hypot(width, height) * 0.5;
-    const vignetteInnerRadius = Math.max(width * 0.4, vignetteCornerRadius * 0.5);
-    const vignetteOuterRadius = Math.max(width * 0.8, vignetteCornerRadius);
+    const vignette = calculateScreenVignetteGeometry(width, height);
     const vignShader = getCachedSkiaShader(`vign_${width}_${height}`, () =>
       Skia.Shader.MakeTwoPointConicalGradient(
-        Skia.Point(width / 2, height / 2),
-        vignetteInnerRadius,
-        Skia.Point(width / 2, height / 2),
-        vignetteOuterRadius,
+        Skia.Point(vignette.centerX, vignette.centerY),
+        vignette.innerRadius,
+        Skia.Point(vignette.centerX, vignette.centerY),
+        vignette.outerRadius,
         [Skia.Color("rgba" + "(" + 0 + ", " + 0 + ", " + 0 + ", " + 0 + ")"), Skia.Color(vignetteOuter)],
         [0, 1.0],
         Skia.TileMode.Clamp

@@ -1,4 +1,8 @@
-import { calculateBirdTiltAngle } from "../../shared/rendering/geometry";
+import {
+  calculateBirdTiltAngle,
+  calculateScreenVignetteGeometry,
+  calculateStarTrailLength
+} from "../../shared/rendering/geometry";
 
 describe("calculateBirdTiltAngle", () => {
   it("should clamp tilt angle to maxAngleDeg", () => {
@@ -18,5 +22,34 @@ describe("calculateBirdTiltAngle", () => {
     const zero = calculateBirdTiltAngle(0, 25, 600);
     expect(zero.angleDeg).toBe(0);
     expect(zero.angleRad).toBe(0);
+  });
+});
+
+
+describe("shared background geometry", () => {
+  it.each([
+    { width: 800, height: 600 },
+    { width: 1280, height: 720 },
+    { width: 1920, height: 1080 },
+    { width: 2560, height: 1080 },
+    { width: 844, height: 390 }
+  ])("resolves vignette geometry from the current surface size (%o)", ({ width, height }) => {
+    const geometry = calculateScreenVignetteGeometry(width, height);
+    const cornerRadius = Math.hypot(width, height) * 0.5;
+
+    expect(geometry).toEqual({
+      centerX: width / 2,
+      centerY: height / 2,
+      innerRadius: Math.max(width * 0.4, cornerRadius * 0.5),
+      outerRadius: Math.max(width * 0.8, cornerRadius)
+    });
+  });
+
+  it("uses the same bounded star-trail geometry below, at and above the warp threshold", () => {
+    expect(calculateStarTrailLength(2, 1.19)).toBe(2);
+    expect(calculateStarTrailLength(2, 1.2)).toBe(2);
+    expect(calculateStarTrailLength(2, 2)).toBe(10);
+    expect(calculateStarTrailLength(1.5, 2)).toBe(9);
+    expect(calculateStarTrailLength(2.4, 3)).toBe(10);
   });
 });

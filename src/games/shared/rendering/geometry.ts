@@ -53,6 +53,34 @@ export function generateStarfield(width: number, height: number): StarfieldStar[
   return stars;
 }
 
+
+
+/** Shared trail length keeps Canvas2D and Skia star geometry identical. */
+export function calculateStarTrailLength(size: number, warpFactor: number): number {
+  return warpFactor > 1.2 ? Math.min(size * 3 * warpFactor, 10) : size;
+}
+
+export interface ScreenVignetteGeometry {
+  centerX: number;
+  centerY: number;
+  innerRadius: number;
+  outerRadius: number;
+}
+
+/** Resolves screen-space vignette geometry from the current surface dimensions. */
+export function calculateScreenVignetteGeometry(
+  width: number,
+  height: number
+): ScreenVignetteGeometry {
+  const cornerRadius = Math.hypot(width, height) * 0.5;
+  return {
+    centerX: width / 2,
+    centerY: height / 2,
+    innerRadius: Math.max(width * 0.4, cornerRadius * 0.5),
+    outerRadius: Math.max(width * 0.8, cornerRadius),
+  };
+}
+
 /**
  * Calculates squash and stretch scale factors based on vertical velocity.
  */

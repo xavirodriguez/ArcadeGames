@@ -143,6 +143,7 @@ describe("CanvasRenderer drawer contract", () => {
     const invalidEffect = toEffectDrawer(() => undefined);
 
     expect(() => renderer.registerBackgroundEffect("bg", invalidEffect)).not.toThrow();
+    expect(() => renderer.registerScreenBackgroundEffect("screen-bg", invalidEffect)).not.toThrow();
     expect(() => renderer.registerWorldEffect("world", invalidEffect)).not.toThrow();
     expect(() => renderer.registerForegroundEffect("fg", invalidEffect)).not.toThrow();
     expect(() => renderer.registerPostProcessEffect("pp", invalidEffect)).not.toThrow();
@@ -151,7 +152,7 @@ describe("CanvasRenderer drawer contract", () => {
     const invalidDrawerMessages = errorSpy.mock.calls
       .map((call) => String(call[0]))
       .filter((message) => message.includes("Invalid"));
-    expect(invalidDrawerMessages).toHaveLength(4);
+    expect(invalidDrawerMessages).toHaveLength(5);
 
     errorSpy.mockRestore();
     traceSpy.mockRestore();

@@ -12,6 +12,7 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
   /** Reusable buffer passed to buildRenderPlan (zero-alloc path). */
   private entriesBuffer: RenderQueueEntry[] = [];
   public readonly type = "skia";
+  private readonly screenBackgroundEffects: Map<string, EffectDrawer<SkCanvas, TRegistry>> = new Map();
   private readonly backgroundEffects: Map<string, EffectDrawer<SkCanvas, TRegistry>> = new Map();
   private readonly worldEffects: Map<string, EffectDrawer<SkCanvas, TRegistry>> = new Map();
   private readonly foregroundEffects: Map<string, EffectDrawer<SkCanvas, TRegistry>> = new Map();
@@ -68,6 +69,11 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
     registerValidatedDrawer(this.backgroundEffects, this.warnedDrawerKeys, "SkiaRenderer", "background effect", name, drawer);
   }
 
+  /** Draws across the complete canvas surface before viewport fitting and clipping. */
+  public registerScreenBackgroundEffect(name: string, drawer: EffectDrawer<SkCanvas, TRegistry>): void {
+    registerValidatedDrawer(this.screenBackgroundEffects, this.warnedDrawerKeys, "SkiaRenderer", "screen background effect", name, drawer);
+  }
+
   /**
    * World-space pass: drawn after the camera transform (position, zoom, VisualOffset)
    * and before entities. Drawers receive world coordinates. Use for world-anchored
@@ -119,6 +125,14 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
       canvas.drawRect(Skia.XYWHRect(0, 0, screenConfig.width, screenConfig.height), this.paint);
     } else {
       canvas.drawRect(Skia.XYWHRect(0, 0, viewportWidth, viewportHeight), this.paint);
+    }
+
+    // Surface-space backgrounds run before letterboxing, viewport clipping and camera transforms.
+    // Avoid save/restore work on every frame when no screen-space drawer is registered.
+    if (this.screenBackgroundEffects.size > 0) {
+      canvas.save();
+      executeEffectPass(this.screenBackgroundEffects, canvas, world, this.warnedDrawerKeys, "SkiaRenderer", "screen background effect");
+      canvas.restore();
     }
 
     skiaViewportAdapter.translate(canvas, offsetX, offsetY);

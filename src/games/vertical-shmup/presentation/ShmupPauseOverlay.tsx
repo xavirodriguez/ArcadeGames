@@ -8,7 +8,7 @@
 
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { colors } from "@/theme";
+import { colors, neonTextGlow } from "@/theme";
 import { SHMUP_COLOR_TOKENS, colorWithAlpha } from "../rendering/ShmupColorTokens";
 import { useTranslation } from "@/hooks/useTranslation";
 import { hapticSelection } from "@/utils/haptics";
@@ -83,9 +83,7 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
     marginBottom: 20,
     textAlign: "center",
-    textShadowColor: colorWithAlpha(C.ui.ink, 0.6),
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 2,
+    ...neonTextGlow(colorWithAlpha(C.ui.ink, 0.6), 2, 1, 1),
   },
   buttonGroup: {
     gap: 10,

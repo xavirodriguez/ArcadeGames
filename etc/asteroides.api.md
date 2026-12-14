@@ -5062,6 +5062,7 @@ export interface Renderer<TRegistry extends ComponentRegistry = ComponentRegistr
     registerBackgroundEffect(name: string, drawer: EffectDrawer<TContext, TRegistry>): void;
     registerForegroundEffect?(name: string, drawer: EffectDrawer<TContext, TRegistry>): void;
     registerPostProcessEffect?(name: string, drawer: EffectDrawer<TContext, TRegistry>): void;
+    registerScreenBackgroundEffect?(name: string, drawer: EffectDrawer<TContext, TRegistry>): void;
     // (undocumented)
     registerShape(name: string, drawer: ShapeDrawer<TContext, TRegistry>): void;
     registerWorldEffect?(name: string, drawer: EffectDrawer<TContext, TRegistry>): void;

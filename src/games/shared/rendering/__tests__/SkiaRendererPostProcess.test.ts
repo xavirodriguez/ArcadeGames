@@ -41,6 +41,44 @@ function invokeRender(
 }
 
 describe("SkiaRenderer post-process & adaptive frame-time parity", () => {
+  it("draws screen backgrounds after clear but before viewport transforms and clipping", () => {
+    const renderer = new SkiaRenderer<CoreComponentRegistry>();
+    const world = new World<CoreComponentRegistry>();
+    world.setResource("GameConfig", { viewportWidth: 800, viewportHeight: 600 });
+    world.setResource("ScreenConfig", { width: 400, height: 600 });
+
+    const callOrder: string[] = [];
+    const skCanvas = {
+      save: jest.fn(() => callOrder.push("save")),
+      restore: jest.fn(() => callOrder.push("restore")),
+      translate: jest.fn(() => callOrder.push("translate")),
+      scale: jest.fn(() => callOrder.push("scale")),
+      clipRect: jest.fn(() => callOrder.push("clip")),
+      drawRect: jest.fn(() => callOrder.push("clear")),
+      drawCircle: jest.fn(),
+    };
+
+    renderer.registerScreenBackgroundEffect("bleed", {
+      draw: () => callOrder.push("screenBackground")
+    });
+    renderer.registerBackgroundEffect("viewport", {
+      draw: () => callOrder.push("viewportBackground")
+    });
+
+    invokeRender(renderer, world, skCanvas);
+
+    const clearIndex = callOrder.indexOf("clear");
+    const screenBackgroundIndex = callOrder.indexOf("screenBackground");
+    const transformIndex = callOrder.indexOf("translate");
+    const clipIndex = callOrder.indexOf("clip");
+    const viewportBackgroundIndex = callOrder.indexOf("viewportBackground");
+
+    expect(screenBackgroundIndex).toBeGreaterThan(clearIndex);
+    expect(screenBackgroundIndex).toBeLessThan(transformIndex);
+    expect(screenBackgroundIndex).toBeLessThan(clipIndex);
+    expect(viewportBackgroundIndex).toBeGreaterThan(clipIndex);
+  });
+
   it("registers and executes post-process effects after camera/viewport restores", () => {
     const renderer = new SkiaRenderer<CoreComponentRegistry>();
     const world = new World<CoreComponentRegistry>();
@@ -85,6 +123,7 @@ describe("SkiaRenderer post-process & adaptive frame-time parity", () => {
       world.setResource("ScreenConfig", { width: 800, height: 600 });
 
       const invalidDrawer = () => undefined;
+      expect(() => Reflect.apply(renderer.registerScreenBackgroundEffect, renderer, ["bad_screen_bg", invalidDrawer])).not.toThrow();
       expect(() => Reflect.apply(renderer.registerPostProcessEffect, renderer, ["bad_pp", invalidDrawer])).not.toThrow();
 
       const skCanvas = {
@@ -96,6 +135,10 @@ describe("SkiaRenderer post-process & adaptive frame-time parity", () => {
         drawRect: jest.fn(),
       };
       expect(() => invokeRender(renderer, world, skCanvas)).not.toThrow();
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining('Invalid screen background effect drawer "bad_screen_bg"'),
+        invalidDrawer
+      );
       expect(errorSpy).toHaveBeenCalledWith(
         expect.stringContaining('Invalid post-process effect drawer "bad_pp"'),
         invalidDrawer

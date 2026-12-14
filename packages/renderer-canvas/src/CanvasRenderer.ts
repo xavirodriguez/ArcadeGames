@@ -16,6 +16,7 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
   /** Reusable buffer passed to buildRenderPlan (zero-alloc path). */
   private entriesBuffer: RenderQueueEntry[] = [];
   public readonly type = "canvas";
+  private readonly screenBackgroundEffects: Map<string, EffectDrawer<CanvasRenderingContext2D, TRegistry>> = new Map();
   private readonly backgroundEffects: Map<string, EffectDrawer<CanvasRenderingContext2D, TRegistry>> = new Map();
   private readonly worldEffects: Map<string, EffectDrawer<CanvasRenderingContext2D, TRegistry>> = new Map();
   private readonly foregroundEffects: Map<string, EffectDrawer<CanvasRenderingContext2D, TRegistry>> = new Map();
@@ -132,6 +133,11 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
 
   public registerBackgroundEffect(name: string, drawer: EffectDrawer<CanvasRenderingContext2D, TRegistry>): void {
     registerValidatedDrawer(this.backgroundEffects, this.warnedDrawerKeys, "CanvasRenderer", "background effect", name, drawer);
+  }
+
+  /** Draws across the complete canvas surface before viewport fitting and clipping. */
+  public registerScreenBackgroundEffect(name: string, drawer: EffectDrawer<CanvasRenderingContext2D, TRegistry>): void {
+    registerValidatedDrawer(this.screenBackgroundEffects, this.warnedDrawerKeys, "CanvasRenderer", "screen background effect", name, drawer);
   }
 
   /**
@@ -281,6 +287,14 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
     canvasViewportAdapter.setTransform(ctx, dpr, 0, 0, dpr, 0, 0);
 
     canvasViewportAdapter.fillRect(ctx, 0, 0, logicalWidth, logicalHeight, RENDERER_COLOR_TOKENS.clear);
+
+    // Surface-space backgrounds run before letterboxing, viewport clipping and camera transforms.
+    // Avoid save/restore work on every frame when no screen-space drawer is registered.
+    if (this.screenBackgroundEffects.size > 0) {
+      ctx.save();
+      executeEffectPass(this.screenBackgroundEffects, ctx, world, this.warnedDrawerKeys, "CanvasRenderer", "screen background effect");
+      ctx.restore();
+    }
 
     canvasViewportAdapter.save(ctx);
     canvasViewportAdapter.translate(ctx, offsetX, offsetY);

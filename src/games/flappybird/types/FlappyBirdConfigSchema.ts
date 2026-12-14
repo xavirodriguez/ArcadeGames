@@ -5,6 +5,10 @@ import { z } from "zod";
 export const FlappyBirdConfigSchema = BaseConfigSchema.extend({
   ...ScreenDimensionsSchema.shape,
 
+  /** Logical render viewport; defaults to the configured world dimensions. */
+  viewportWidth: z.number().positive().optional(),
+  viewportHeight: z.number().positive().optional(),
+
   BIRD_X: z.number().default(100),
   BIRD_START_Y: z.number().default(300),
   BIRD_RADIUS: z.number().default(15),
@@ -49,7 +53,11 @@ export const FlappyBirdConfigSchema = BaseConfigSchema.extend({
   DIFFICULTY_GAP_REDUCTION_PER_LAP: z.number().min(0).max(1).default(0.03),
   MAX_DIFFICULTY_SPEED_MULTIPLIER: z.number().min(1).default(1.2),
   MIN_GAP_SIZE: z.number().min(1).default(90)
-});
+}).transform((config) => ({
+  ...config,
+  viewportWidth: config.viewportWidth ?? config.worldWidth,
+  viewportHeight: config.viewportHeight ?? config.worldHeight
+}));
 
 export type FlappyBirdConfig = z.infer<typeof FlappyBirdConfigSchema>;
 

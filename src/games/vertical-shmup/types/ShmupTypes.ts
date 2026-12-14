@@ -7,6 +7,8 @@ import type { BossPhase } from "../boss/bossPhase";
 export type ShmupStageSectionId = "A" | "B" | "C" | "WARNING" | "BOSS" | "CLEAR";
 /** Terminal stage outcome, consumed from the boss result (ST-095A owns the rules). */
 export type ShmupStageResult = "CAPTURED" | "TIMEOUT";
+/** Visual theme choices exposed by the Vertical Shmup app shell. */
+export type ShmupVisualThemeOption = "sumi-e" | "aerial-fantasy";
 
 export interface ShmupEventRegistry extends CoreEvents, Record<string, unknown> {
   "combat:hit": CombatHitEvent;

@@ -289,9 +289,12 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
     canvasViewportAdapter.fillRect(ctx, 0, 0, logicalWidth, logicalHeight, RENDERER_COLOR_TOKENS.clear);
 
     // Surface-space backgrounds run before letterboxing, viewport clipping and camera transforms.
-    ctx.save();
-    executeEffectPass(this.screenBackgroundEffects, ctx, world, this.warnedDrawerKeys, "CanvasRenderer", "screen background effect");
-    ctx.restore();
+    // Avoid save/restore work on every frame when no screen-space drawer is registered.
+    if (this.screenBackgroundEffects.size > 0) {
+      ctx.save();
+      executeEffectPass(this.screenBackgroundEffects, ctx, world, this.warnedDrawerKeys, "CanvasRenderer", "screen background effect");
+      ctx.restore();
+    }
 
     canvasViewportAdapter.save(ctx);
     canvasViewportAdapter.translate(ctx, offsetX, offsetY);

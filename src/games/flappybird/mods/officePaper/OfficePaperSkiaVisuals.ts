@@ -207,18 +207,15 @@ export const drawSkiaOfficePaperGround: ShapeDrawer<unknown, FlappyBirdComponent
   }
 };
 
-export const scrollingSkiaOfficePaperBackgroundEffect: EffectDrawer<unknown, FlappyBirdComponentRegistry> = {
+export const scrollingSkiaOfficePaperScreenBackgroundEffect: EffectDrawer<unknown, FlappyBirdComponentRegistry> = {
   draw(canvas, world) {
     if (!Skia) return;
     const bgSetup = resolveFlappyBackgroundSetup(world);
     if (!bgSetup) return;
 
-    const { width, height } = bgSetup;
+    const { screenWidth: width, screenHeight: height } = bgSetup;
     const skCanvas = canvas as SkCanvas;
     const paint = getPaint();
-
-    updateVisualParticles();
-
     const bgShader = getCachedSkiaShader(`office_skia_bg_${width}_${height}`, () =>
       Skia.Shader.MakeLinearGradient(
         Skia.Point(0, 0),
@@ -239,9 +236,7 @@ export const scrollingSkiaOfficePaperBackgroundEffect: EffectDrawer<unknown, Fla
     paint.setStyle(Skia.PaintStyle.Stroke);
     paint.setColor(Skia.Color("rgba(148, 163, 184, 0.08)"));
     paint.setStrokeWidth(1.0);
-
     const gridOffset = (world.presentationTick * 0.5) % 20;
-
     for (let gx = -20 + gridOffset; gx < width + 20; gx += 20) {
       skCanvas.drawLine(gx, 0, gx, height, paint);
     }
@@ -249,9 +244,20 @@ export const scrollingSkiaOfficePaperBackgroundEffect: EffectDrawer<unknown, Fla
       skCanvas.drawLine(0, gy, width, gy, paint);
     }
     skCanvas.restore();
+  }
+};
 
+export const scrollingSkiaOfficePaperViewportBackgroundEffect: EffectDrawer<unknown, FlappyBirdComponentRegistry> = {
+  draw(canvas, world) {
+    if (!Skia) return;
+    const bgSetup = resolveFlappyBackgroundSetup(world);
+    if (!bgSetup) return;
+
+    const { viewportWidth: width, viewportHeight: height } = bgSetup;
+    const skCanvas = canvas as SkCanvas;
+    const paint = getPaint();
+    updateVisualParticles();
     drawSkiaVisualParticles(skCanvas, paint);
-
     drawSkiaGlideEnergyBar(skCanvas, paint, world, width, height);
   }
 };

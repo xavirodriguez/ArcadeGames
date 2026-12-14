@@ -24,11 +24,51 @@ describe("Flappy Bird theme presentation separation", () => {
     );
   });
 
+  it("provides complete independent background effects for both themes and backends", () => {
+    for (const module of [neonThemeModule, officePaperThemeModule]) {
+      expect(typeof module.canvas.screenBackground.draw).toBe("function");
+      expect(typeof module.canvas.viewportBackground.draw).toBe("function");
+      expect(typeof module.skia.screenBackground.draw).toBe("function");
+      expect(typeof module.skia.viewportBackground.draw).toBe("function");
+      expect(module.canvas.screenBackground).not.toBe(module.canvas.viewportBackground);
+      expect(module.skia.screenBackground).not.toBe(module.skia.viewportBackground);
+    }
+  });
+
   it("preserves legacy resolveFlappyCanvasVisuals / resolveFlappySkiaVisuals APIs", () => {
     expect(resolveFlappyCanvasVisuals(OFFICE_PAPER_THEME_ID).drawBird).toBe(drawOfficePaperBird);
     expect(resolveFlappySkiaVisuals(OFFICE_PAPER_THEME_ID).drawBird).toBe(drawSkiaOfficePaperBird);
     expect(resolveFlappyCanvasVisuals("neon").drawBird).toBe(drawFlappyBird);
     expect(resolveFlappySkiaVisuals(undefined).drawBird).toBe(drawSkiaFlappyBird);
+    expect(resolveFlappyCanvasVisuals(OFFICE_PAPER_THEME_ID).scrollingBackground).toBe(
+      officePaperThemeModule.canvas.viewportBackground
+    );
+    expect(resolveFlappySkiaVisuals("neon").scrollingBackground).toBe(
+      neonThemeModule.skia.viewportBackground
+    );
+  });
+
+  it("updates the shared visual particle pool only from the viewport passes", () => {
+    const passPairs = [
+      ["../rendering/FlappyBirdCanvasVisuals.ts", "scrollingScreenBackgroundEffect", "scrollingViewportBackgroundEffect"],
+      ["../rendering/FlappyBirdSkiaVisuals.ts", "scrollingSkiaScreenBackgroundEffect", "scrollingSkiaViewportBackgroundEffect"],
+      ["../mods/officePaper/OfficePaperCanvasVisuals.ts", "scrollingOfficePaperScreenBackgroundEffect", "scrollingOfficePaperViewportBackgroundEffect"],
+      ["../mods/officePaper/OfficePaperSkiaVisuals.ts", "scrollingSkiaOfficePaperScreenBackgroundEffect", "scrollingSkiaOfficePaperViewportBackgroundEffect"]
+    ] as const;
+
+    for (const [file, screenEffect, viewportEffect] of passPairs) {
+      const source = fs.readFileSync(path.resolve(__dirname, file), "utf8");
+      const screenStart = source.indexOf(`export const ${screenEffect}`);
+      const viewportStart = source.indexOf(`export const ${viewportEffect}`);
+      expect(screenStart).toBeGreaterThanOrEqual(0);
+      expect(viewportStart).toBeGreaterThan(screenStart);
+
+      const screenPass = source.slice(screenStart, viewportStart);
+      const viewportPass = source.slice(viewportStart);
+      expect(screenPass).not.toContain("updateVisualParticles()");
+      expect(screenPass).not.toMatch(/draw(?:Canvas|Skia)VisualParticles|draw(?:Canvas|Skia)GlideEnergyBar/);
+      expect(viewportPass.match(/updateVisualParticles\(\)/g)).toHaveLength(1);
+    }
   });
 
   it("keeps theme modules free of gameplay system registration", () => {

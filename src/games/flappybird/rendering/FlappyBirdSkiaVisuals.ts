@@ -47,6 +47,10 @@ import {
   resolvePipeSpriteSheetId
 } from "./FlappyBirdSpriteAssets";
 
+function resolveSkiaCanvas(canvas: RenderContext): SkCanvas {
+  return canvas as unknown as SkCanvas;
+}
+
 function drawSkiaStretchedSprite(
   skCanvas: SkCanvas,
   paint: SkPaint,
@@ -261,7 +265,7 @@ function getArrowheadPath(size: number): SkPath | null {
 export const drawSkiaFlappyBird: ShapeDrawer<RenderContext, FlappyBirdComponentRegistry> = {
   draw(canvas, world, entity) {
     if (!Skia) return;
-    const skCanvas = canvas as unknown as SkCanvas;
+    const skCanvas = resolveSkiaCanvas(canvas);
     const drawCtx = resolveFlappyBirdDrawContext(world, entity, FLAPPY_PARTICLE_POOL);
     if (!drawCtx) return;
 
@@ -402,7 +406,7 @@ export const drawSkiaFlappyBird: ShapeDrawer<RenderContext, FlappyBirdComponentR
 export const drawSkiaFlappyPipe: ShapeDrawer<RenderContext, FlappyBirdComponentRegistry> = {
   draw(canvas, world, entity) {
     if (!Skia) return;
-    const skCanvas = canvas as unknown as SkCanvas;
+    const skCanvas = resolveSkiaCanvas(canvas);
     const pipeCtx = resolveFlappyPipeDrawContext(world, entity);
     if (!pipeCtx) return;
 
@@ -537,7 +541,7 @@ export const drawSkiaFlappyPipe: ShapeDrawer<RenderContext, FlappyBirdComponentR
 export const drawSkiaFlappyGround: ShapeDrawer<RenderContext, FlappyBirdComponentRegistry> = {
   draw(canvas, world, entity) {
     if (!Skia) return;
-    const skCanvas = canvas as unknown as SkCanvas;
+    const skCanvas = resolveSkiaCanvas(canvas);
     const render = world.getComponent(entity, "Render");
     if (!render) return;
 
@@ -715,33 +719,22 @@ function drawSkiaMegastructure(canvas: SkCanvas, paint: SkPaint, data: Megastruc
   canvas.restore();
 }
 
-export const scrollingSkiaBackgroundEffect: EffectDrawer<RenderContext, FlappyBirdComponentRegistry> = {
+export const scrollingSkiaScreenBackgroundEffect: EffectDrawer<RenderContext, FlappyBirdComponentRegistry> = {
   draw(canvas, world) {
     if (!Skia) return;
     const bgSetup = resolveFlappyBackgroundSetup(world);
     if (!bgSetup) return;
 
-    const { gameState, width, height, scenarioTheme, nebulae } = bgSetup;
-    const skCanvas = canvas as unknown as SkCanvas;
+    const { gameState, screenWidth: width, screenHeight: height, scenarioTheme, nebulae } = bgSetup;
+    const skCanvas = resolveSkiaCanvas(canvas);
     const paint = getPaint();
-
-    updateVisualParticles();
 
     paint.reset();
     paint.setStyle(Skia.PaintStyle.Fill);
     paint.setColor(Skia.Color(colors.backgroundDark));
     skCanvas.drawRect(Skia.XYWHRect(0, 0, width, height), paint);
 
-    drawSkiaStretchedSprite(
-      skCanvas,
-      paint,
-      "flappybird_bg_nebula_set",
-      0,
-      0,
-      width,
-      height,
-      0.25
-    );
+    drawSkiaStretchedSprite(skCanvas, paint, "flappybird_bg_nebula_set", 0, 0, width, height, 0.25);
 
     for (let n = 0; n < nebulae.length; n++) {
       const neb = nebulae[n];
@@ -766,11 +759,8 @@ export const scrollingSkiaBackgroundEffect: EffectDrawer<RenderContext, FlappyBi
       }
     }
 
-    maybeSpawnBackgroundDebris(world, width, height, spawnVisualParticle);
-
     const warpState = resolveBackgroundWarpState(world, width, height);
     const { warpFactor, showWarpLines, intensity, cx, cy, lineCount, maxR } = warpState;
-
     if (!staticStars) {
       staticStars = generateStarfield(width, height);
     }
@@ -778,13 +768,11 @@ export const scrollingSkiaBackgroundEffect: EffectDrawer<RenderContext, FlappyBi
     const tick = world.presentationTick;
     paint.reset();
     paint.setStyle(Skia.PaintStyle.Fill);
-
     for (let i = 0; i < staticStars.length; i++) {
       const star = staticStars[i];
       const speed = star.layer === 2 ? 0.08 : star.layer === 0 ? 0.2 : 0.8 * warpFactor;
       let sx = (star.x - tick * speed) % width;
       if (sx < 0) sx += width;
-
       paint.setAlphaf(star.alpha);
       if (star.layer === 2) {
         paint.setColor(Skia.Color(colors.slate));
@@ -806,7 +794,6 @@ export const scrollingSkiaBackgroundEffect: EffectDrawer<RenderContext, FlappyBi
       paint.setColor(Skia.Color(colors.cyan));
       paint.setAlphaf(0.15 * intensity);
       paint.setStrokeWidth(1.2);
-
       const lines = computeWarpLines(lineCount, tick, cx, cy, maxR, warpFactor);
       for (let l = 0; l < lines.length; l++) {
         const line = lines[l];
@@ -829,32 +816,22 @@ export const scrollingSkiaBackgroundEffect: EffectDrawer<RenderContext, FlappyBi
       skCanvas.drawRect(Skia.XYWHRect(0, 0, width, height), paint);
     }
 
-    drawSkiaVisualParticles(skCanvas, paint);
-
-    drawSkiaGlideEnergyBar(skCanvas, paint, world, width, height);
-
-    const sectorInfo = resolveSectorEventInfo(gameState.currentSectorEvent ?? "none");
-    if (sectorInfo) {
-      paint.reset();
-      paint.setStyle(Skia.PaintStyle.Fill);
-      paint.setColor(Skia.Color(hexToRgba(colors.cyan, 0.15)));
-      skCanvas.drawRect(Skia.XYWHRect(0, 10, width, 22), paint);
-    }
-
     const { scanlineColor, vignetteOuter } = resolveFlappyVfxColors(world);
-
     paint.reset();
     paint.setColor(Skia.Color(scanlineColor));
     for (let ly = 0; ly < height; ly += 3) {
       skCanvas.drawRect(Skia.XYWHRect(0, ly, width, 1), paint);
     }
 
+    const vignetteCornerRadius = Math.hypot(width, height) * 0.5;
+    const vignetteInnerRadius = Math.max(width * 0.4, vignetteCornerRadius * 0.5);
+    const vignetteOuterRadius = Math.max(width * 0.8, vignetteCornerRadius);
     const vignShader = getCachedSkiaShader(`vign_${width}_${height}`, () =>
       Skia.Shader.MakeTwoPointConicalGradient(
         Skia.Point(width / 2, height / 2),
-        width * 0.4,
+        vignetteInnerRadius,
         Skia.Point(width / 2, height / 2),
-        width * 0.8,
+        vignetteOuterRadius,
         [Skia.Color("rgba" + "(" + 0 + ", " + 0 + ", " + 0 + ", " + 0 + ")"), Skia.Color(vignetteOuter)],
         [0, 1.0],
         Skia.TileMode.Clamp
@@ -865,6 +842,31 @@ export const scrollingSkiaBackgroundEffect: EffectDrawer<RenderContext, FlappyBi
       paint.setStyle(Skia.PaintStyle.Fill);
       paint.setShader(vignShader);
       skCanvas.drawRect(Skia.XYWHRect(0, 0, width, height), paint);
+    }
+  },
+};
+
+export const scrollingSkiaViewportBackgroundEffect: EffectDrawer<RenderContext, FlappyBirdComponentRegistry> = {
+  draw(canvas, world) {
+    if (!Skia) return;
+    const bgSetup = resolveFlappyBackgroundSetup(world);
+    if (!bgSetup) return;
+
+    const { gameState, viewportWidth: width, viewportHeight: height } = bgSetup;
+    const skCanvas = resolveSkiaCanvas(canvas);
+    const paint = getPaint();
+
+    updateVisualParticles();
+    maybeSpawnBackgroundDebris(world, width, height, spawnVisualParticle);
+    drawSkiaVisualParticles(skCanvas, paint);
+    drawSkiaGlideEnergyBar(skCanvas, paint, world, width, height);
+
+    const sectorInfo = resolveSectorEventInfo(gameState.currentSectorEvent ?? "none");
+    if (sectorInfo) {
+      paint.reset();
+      paint.setStyle(Skia.PaintStyle.Fill);
+      paint.setColor(Skia.Color(hexToRgba(colors.cyan, 0.15)));
+      skCanvas.drawRect(Skia.XYWHRect(0, 10, width, 22), paint);
     }
   },
 };

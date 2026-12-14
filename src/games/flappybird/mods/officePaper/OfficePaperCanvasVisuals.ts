@@ -208,15 +208,12 @@ export const drawOfficePaperGround: ShapeDrawer<CanvasRenderingContext2D, Flappy
 /**
  * Office Ambient Room Background effect for Office Paper Theme (Canvas2D).
  */
-export const scrollingOfficePaperBackgroundEffect: EffectDrawer<CanvasRenderingContext2D, FlappyBirdComponentRegistry> = {
+export const scrollingOfficePaperScreenBackgroundEffect: EffectDrawer<CanvasRenderingContext2D, FlappyBirdComponentRegistry> = {
   draw(ctx, world) {
     const bgSetup = resolveFlappyBackgroundSetup(world);
     if (!bgSetup) return;
 
-    const { width, height } = bgSetup;
-
-    updateVisualParticles();
-
+    const { screenWidth: width, screenHeight: height } = bgSetup;
     const bgGrad = getCachedCanvasGradient(ctx, `office_bg_${width}_${height}`, () => {
       const g = ctx.createLinearGradient(0, 0, 0, height);
       g.addColorStop(0, "#0F172A");
@@ -231,7 +228,6 @@ export const scrollingOfficePaperBackgroundEffect: EffectDrawer<CanvasRenderingC
     ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
     ctx.lineWidth = 1.0;
     const gridOffset = (world.presentationTick * 0.5) % 20;
-
     for (let gx = -20 + gridOffset; gx < width + 20; gx += 20) {
       ctx.beginPath();
       ctx.moveTo(gx, 0);
@@ -245,9 +241,17 @@ export const scrollingOfficePaperBackgroundEffect: EffectDrawer<CanvasRenderingC
       ctx.stroke();
     }
     ctx.restore();
+  }
+};
 
+export const scrollingOfficePaperViewportBackgroundEffect: EffectDrawer<CanvasRenderingContext2D, FlappyBirdComponentRegistry> = {
+  draw(ctx, world) {
+    const bgSetup = resolveFlappyBackgroundSetup(world);
+    if (!bgSetup) return;
+
+    const { viewportWidth: width, viewportHeight: height } = bgSetup;
+    updateVisualParticles();
     drawCanvasVisualParticles(ctx);
-
     drawCanvasGlideEnergyBar(ctx, world, width, height);
   }
 };

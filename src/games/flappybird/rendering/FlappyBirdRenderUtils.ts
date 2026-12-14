@@ -1,4 +1,4 @@
-import { World, TransformComponent, RenderComponent, HealthComponent, ComboComponent, THEME_RESOURCE_KEY, Theme } from "@tiny-aster/core";
+import { World, TransformComponent, RenderComponent, HealthComponent, ComboComponent, THEME_RESOURCE_KEY, Theme, resolveViewportDimensions } from "@tiny-aster/core";
 import { hexToRgba } from "../../shared/rendering/CosmicPalette";
 import {
   FlappyBirdComponentRegistry,
@@ -358,11 +358,19 @@ export interface WarpLine {
 
 export interface FlappyBackgroundSetup {
   gameState: FlappyBirdState;
-  width: number;
-  height: number;
+  screenWidth: number;
+  screenHeight: number;
+  viewportWidth: number;
+  viewportHeight: number;
   scenarioTheme: ReturnType<typeof getThemeForScenario>;
   nebulae: ReturnType<typeof getThemeForScenario>["nebulae"];
   showScenarioElements: boolean;
+}
+
+function resolveSurfaceDimension(value: number | undefined, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0
+    ? value
+    : fallback;
 }
 
 export function resolveFlappyBackgroundSetup(
@@ -370,7 +378,17 @@ export function resolveFlappyBackgroundSetup(
 ): FlappyBackgroundSetup | null {
   const gameState = world.getSingleton("FlappyState");
   if (!gameState) return null;
-  const { width = 400, height = 600 } = world.getResource<{ width: number; height: number }>("ScreenConfig") || { width: 400, height: 600 };
+
+  const screenConfig = world.getResource<{ width?: number; height?: number }>("ScreenConfig");
+  const gameConfig = world.getResource<{
+    worldWidth?: number;
+    worldHeight?: number;
+    viewportWidth?: number;
+    viewportHeight?: number;
+  }>("GameConfig");
+  const { viewportWidth, viewportHeight } = resolveViewportDimensions(gameConfig, screenConfig);
+  const screenWidth = resolveSurfaceDimension(screenConfig?.width, viewportWidth);
+  const screenHeight = resolveSurfaceDimension(screenConfig?.height, viewportHeight);
 
   const theme = world.getResource<Theme>(THEME_RESOURCE_KEY);
   const layers = theme?.vfxProfile?.backgroundLayers;
@@ -379,7 +397,16 @@ export function resolveFlappyBackgroundSetup(
   const scenarioTheme = getThemeForScenario(gameState.currentScenario);
   const nebulae = isBackgroundDisabled ? [] : scenarioTheme.nebulae;
   const showScenarioElements = !isBackgroundDisabled;
-  return { gameState, width, height, scenarioTheme, nebulae, showScenarioElements };
+  return {
+    gameState,
+    screenWidth,
+    screenHeight,
+    viewportWidth,
+    viewportHeight,
+    scenarioTheme,
+    nebulae,
+    showScenarioElements
+  };
 }
 
 export function maybeSpawnLaserGateSparks(

@@ -549,39 +549,45 @@ export class FlappyBirdGame
   }
 
   public initializeRenderer(renderer: Renderer<FlappyBirdComponentRegistry, RenderContext>): void {
+    const screenBackgroundRegistration = renderer.registerScreenBackgroundEffect;
+    if (typeof screenBackgroundRegistration !== "function") {
+      throw new Error("FlappyBird requires screen background rendering support");
+    }
+    const registerScreenBackgroundEffect = screenBackgroundRegistration.bind(renderer);
+
     registerSharedVFX(renderer);
     registerPixelFxProceduralVFX(renderer);
     SpriteRegistry.init();
     const theme = this.world.getResource<Theme>(THEME_RESOURCE_KEY);
     const packId = theme?.conceptPack?.id;
+    const { resolveFlappyTheme } = require("./mods/registry");
+    const drawers = resolveFlappyTheme(packId);
 
     if (renderer.type === "canvas") {
       this.activeRendererType = "canvas";
       if (packId !== "office-paper") {
         void preloadAllSpriteSheets(FLAPPY_SPRITE_IDS, "canvas");
       }
-      const { resolveFlappyCanvasVisuals } = require("./mods/registry");
       const { drawFlappyBirdMissionHUD } = require("./rendering/FlappyBirdMissionHUD");
-      const drawers = resolveFlappyCanvasVisuals(packId);
 
-      renderer.registerShape("bird", drawers.drawBird);
-      renderer.registerShape("pipe", drawers.drawPipe);
-      renderer.registerShape("ground", drawers.drawGround);
-      renderer.registerBackgroundEffect("scrollingSky", drawers.scrollingBackground);
+      renderer.registerShape("bird", drawers.canvas.drawBird);
+      renderer.registerShape("pipe", drawers.canvas.drawPipe);
+      renderer.registerShape("ground", drawers.canvas.drawGround);
+      registerScreenBackgroundEffect("screenBackground", drawers.canvas.screenBackground);
+      renderer.registerBackgroundEffect("viewportBackground", drawers.canvas.viewportBackground);
       renderer.registerBackgroundEffect("mission_hud", drawFlappyBirdMissionHUD);
     } else if (renderer.type === "skia") {
       this.activeRendererType = "skia";
       if (packId !== "office-paper") {
         void preloadAllSpriteSheets(FLAPPY_SPRITE_IDS, "skia");
       }
-      const { resolveFlappySkiaVisuals } = require("./mods/registry");
       const { drawSkiaFlappyBirdMissionHUD } = require("./rendering/FlappyBirdSkiaMissionHUD");
-      const drawers = resolveFlappySkiaVisuals(packId);
 
-      renderer.registerShape("bird", drawers.drawBird);
-      renderer.registerShape("pipe", drawers.drawPipe);
-      renderer.registerShape("ground", drawers.drawGround);
-      renderer.registerBackgroundEffect("scrollingSky", drawers.scrollingBackground);
+      renderer.registerShape("bird", drawers.skia.drawBird);
+      renderer.registerShape("pipe", drawers.skia.drawPipe);
+      renderer.registerShape("ground", drawers.skia.drawGround);
+      registerScreenBackgroundEffect("screenBackground", drawers.skia.screenBackground);
+      renderer.registerBackgroundEffect("viewportBackground", drawers.skia.viewportBackground);
       renderer.registerBackgroundEffect("mission_hud", drawSkiaFlappyBirdMissionHUD);
     }
   }

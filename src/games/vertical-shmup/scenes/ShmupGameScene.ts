@@ -24,6 +24,7 @@ import { ScoringSystem } from "../systems/ScoringSystem";
 import { ShmupOptionSystem } from "../systems/ShmupOptionSystem";
 import { grantLives, DEFAULT_PLAYER_MAX_LIVES, DEFAULT_PLAYER_START_LIVES } from "../player/powerMath";
 import { ShmupBombSystem } from "../systems/ShmupBombSystem";
+import { RESOLVED_INPUT_FRAME_RESOURCE } from "../input/arbitration";
 import { ShmupParticleFadeSystem } from "../systems/ShmupParticleFadeSystem";
 import { ShmupJuicePresentationSystem } from "../systems/ShmupJuicePresentationSystem";
 import { ShmupWaveAnnouncementSystem } from "../systems/ShmupWaveAnnouncementSystem";
@@ -104,21 +105,40 @@ export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegi
       }
     }
 
+    // ADR-012 / ST-098A: the resolved input frame is the `prev` input for
+    // `ShmupInputSystem` arbitration. Register it as a snapshot resource so it
+    // survives snapshot restore during ghost playback, keeping `prev.bomb`
+    // edge detection bit-identical across the restore boundary.
+    if (!this.world.isSnapshotResourceRegistered(RESOLVED_INPUT_FRAME_RESOURCE)) {
+      this.world.registerSnapshotResource(RESOLVED_INPUT_FRAME_RESOURCE);
+    }
+
+    const practiceMode = this.gameOptions?.practiceMode as "arcade" | "training" | undefined;
+    const isTraining = practiceMode === "training";
+    const isArcade = practiceMode === "arcade";
+
     const state = this.world.createEntity();
     this.world.addComponent(state, {
       type: "ShmupGameState",
       score: 0,
       wave: 1,
-      lives: grantLives(
-        0,
-        this.config.PLAYER_START_LIVES ?? DEFAULT_PLAYER_START_LIVES,
-        this.config.PLAYER_MAX_LIVES ?? DEFAULT_PLAYER_MAX_LIVES
-      ),
+      lives: isTraining
+        ? Number.MAX_SAFE_INTEGER
+        : grantLives(
+            0,
+            this.config.PLAYER_START_LIVES ?? DEFAULT_PLAYER_START_LIVES,
+            this.config.PLAYER_MAX_LIVES ?? DEFAULT_PLAYER_MAX_LIVES
+          ),
       scrollDistance: 0,
       isGameOver: false,
       spawnTimer: 0,
       grazeCount: 0,
-      bombsRemaining: this.config.BOMB_STOCK_INITIAL ?? 3,
+      bombsRemaining: isTraining
+        ? Number.MAX_SAFE_INTEGER
+        : this.config.BOMB_STOCK_INITIAL ?? 3,
+      practiceMode,
+      ghostEligible: isArcade ? true : isTraining ? false : undefined,
+      rankingEligible: isArcade ? true : isTraining ? false : undefined,
       ...(stageConfig
         ? {
             stageId: stageConfig.stageId,

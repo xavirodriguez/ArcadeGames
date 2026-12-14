@@ -1,7 +1,8 @@
 # ST-099A: Touch Input — Drag/Focus/Bomb Arbitration (Mobile-First)
 
 > **Epic:** EP-009A (Vertical Shmup v1.0 Vertical Slice)
-> **Status:** Ready
+> **Status:** DONE (2026-12-13). Pure arbitration module input/arbitration.ts (bomb > focus > drag, dead zone 10 px, ResolvedInputFrame for ST-098A), ShmupInputSystem consumes resolved frame, zero setState, haptics behind ShmupHapticsEnabled toggle. Verified: 24 suites / 195 tests green, typecheck exit 0.
+> Deviation: auto-fire default-on only while touch source active; unconditional auto-fire deferred to ST-102A settings.
 > **Type:** Integration
 > **Estimate:** 2 days
 > **Assignee:** ui-programmer

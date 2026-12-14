@@ -1,0 +1,24 @@
+{
+  "id": "shmup_player_ships",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  },
+  "animations": {
+    "idle": {
+      "loop": true
+    },
+    "type_b": {
+      "loop": true
+    },
+    "type_c": {
+      "loop": true
+    },
+    "option": {
+      "loop": true
+    }
+  }
+}

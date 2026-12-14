@@ -1,0 +1,10 @@
+{
+  "id": "shmup_midbosses",
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  }
+}

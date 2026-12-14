@@ -1,7 +1,8 @@
 # ST-094A: Bullet Patterns + 512/128 Budget + Spatial Hash
 
 > **Epic:** EP-009A (Vertical Shmup v1.0 Vertical Slice)
-> **Status:** Ready (2026-12-13 — ADR-011 Accepted; unblocked)
+> **Status:** DONE (2026-12-13 — ADR-011 Accepted). Bullet budget 512 enemy / 128 player enforced via tryAcquireBullet with deterministic rejection (→ undefined at cap, no FIFO/RNG), prewarm at init, ShmupBulletBudgetSystem reconciles counters in SystemPhase.Input, shmup:bullet_rejected rate-limited 1/pattern/60 ticks. Verified: 24 suites / 195 tests green, typecheck exit 0.
+> Note: most files landed via external commit 989f6b163; residual diffs only. check:agent-guardrails exit 1 is preexisting duplication in galaxian/ (unrelated to this slice).
 > **Type:** Logic
 > **Estimate:** 4 days
 > **Assignee:** engine-programmer

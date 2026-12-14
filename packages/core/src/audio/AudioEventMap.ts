@@ -97,7 +97,17 @@ export const DEFAULT_AUDIO_PRESETS: Record<string, AudioPlayOptions> = {
   car_explosion: { pitchRange: 0.03, volume: 1.0, cooldownMs: 500 },
   race_countdown: { volume: 0.9 },
   race_go: { volume: 1.0 },
-  checkpoint: { pitchRange: 0.03, volume: 0.85 }
+  checkpoint: { pitchRange: 0.03, volume: 0.85 },
+
+  // Vertical Shmup cues (ST-101A) — kit SFX only, no FM/soundtrack
+  shmup_shot: { pitchRange: 0.05, cooldownMs: 70, volume: 0.75 },
+  shmup_death: { pitchRange: 0.03, volume: 1.0, cooldownMs: 1000 },
+  shmup_graze: { pitchRange: 0.12, cooldownMs: 50, volume: 0.55 },
+  shmup_bomb: { pitchRange: 0.03, volume: 1.0, cooldownMs: 500 },
+  shmup_deathbomb: { pitchRange: 0.04, volume: 0.95, cooldownMs: 200 },
+  shmup_extend: { pitchRange: 0.03, volume: 0.95, cooldownMs: 1000 },
+  shmup_warning: { volume: 0.9, cooldownMs: 2000 },
+  shmup_stage_clear: { volume: 0.95, cooldownMs: 2000 }
 };
 
 /**
@@ -190,6 +200,16 @@ export const SHARED_AUDIO_MANIFEST: AudioAssetDefinition[] = [
   { id: "race_countdown", path: "/assets/audio/ui/race_countdown.wav" },
   { id: "race_go", path: "/assets/audio/ui/race_go.wav" },
   { id: "checkpoint", path: "/assets/audio/ui/checkpoint.wav" },
+
+  // Vertical Shmup cues (ST-101A) — kit SFX only, no FM/soundtrack
+  { id: "shmup_shot", path: "/assets/audio/shmup/combat/shmup_shot.wav" },
+  { id: "shmup_death", path: "/assets/audio/shmup/combat/shmup_death.wav" },
+  { id: "shmup_graze", path: "/assets/audio/shmup/progression/shmup_graze.wav" },
+  { id: "shmup_bomb", path: "/assets/audio/shmup/combat/shmup_bomb.wav" },
+  { id: "shmup_deathbomb", path: "/assets/audio/shmup/combat/shmup_deathbomb.wav" },
+  { id: "shmup_extend", path: "/assets/audio/shmup/progression/shmup_extend.wav" },
+  { id: "shmup_warning", path: "/assets/audio/shmup/ui/shmup_warning.wav" },
+  { id: "shmup_stage_clear", path: "/assets/audio/shmup/ui/shmup_stage_clear.wav" },
 
   // Atmosphere / BGM
   { id: "dark_atmosphere", path: "/assets/audio/dark-atmosphere.wav" },

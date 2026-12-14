@@ -174,6 +174,12 @@ export interface ShmupGameStateComponent extends Component {
   continueCount?: number;
   /** True once a continue has been used; excludes the run from the top-10 ranking. */
   isContinueRun?: boolean;
+  /** Practice sub-mode: "arcade" (3 lives/3 bombs, ghost recorded) or "training" (infinite, no ghost, no ranking). */
+  practiceMode?: "arcade" | "training";
+  /** Whether this run is eligible for ghost recording (Arcade rules only). */
+  ghostEligible?: boolean;
+  /** Whether this run is eligible for ranking publication (ST-102A isolation: Training is not). */
+  rankingEligible?: boolean;
 }
 export interface ShmupComponentRegistry extends CoreComponentRegistry {
   Input:ShmupInputComponent; ShmupPlayer:ShmupPlayerComponent; ShmupPower:ShmupPowerComponent; ShmupOption:ShmupOptionComponent; ShmupEnemy:ShmupEnemyComponent; ShmupPlayerBullet:ShmupPlayerBulletComponent; ShmupEnemyBullet:ShmupEnemyBulletComponent; EnemyPath:EnemyPathComponent; BulletPattern:BulletPatternComponent; BossPhase:BossPhaseComponent; ShmupGameState:ShmupGameStateComponent; ShmupPowerPickup:ShmupPowerPickupComponent; Damage:DamageComponent; Faction:FactionComponent; SpawnDirector:SpawnDirectorComponent; WaveMember:WaveMemberComponent; Combo:ComboComponent; LocalPlayer:{type:"LocalPlayer"}; RemotePlayer:{type:"RemotePlayer";sessionId?:string};

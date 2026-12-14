@@ -208,6 +208,14 @@ export class ScoringSystem extends System<ShmupComponentRegistry, ShmupEventRegi
         s.lives = lives;
         s.extendsGranted = nextGranted;
       });
+      if (!world.isReSimulating) {
+        world.getEventBus()?.emitDeferred("PlaySFX", {
+          name: "shmup_extend",
+          volume: 0.95,
+          pitchRange: 0.03,
+          cooldownMs: 1000
+        });
+      }
     }
   }
 }

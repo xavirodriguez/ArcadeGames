@@ -1,0 +1,102 @@
+{
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "duration": 120
+    },
+    {
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "duration": 120
+    },
+    {
+      "frame": {
+        "x": 512,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "duration": 120
+    },
+    {
+      "frame": {
+        "x": 768,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "duration": 120
+    },
+    {
+      "frame": {
+        "x": 0,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "duration": 120
+    },
+    {
+      "frame": {
+        "x": 256,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "duration": 120
+    },
+    {
+      "frame": {
+        "x": 512,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "duration": 120
+    },
+    {
+      "frame": {
+        "x": 768,
+        "y": 256,
+        "w": 256,
+        "h": 256
+      },
+      "duration": 120
+    }
+  ],
+  "meta": {
+    "size": {
+      "w": 1024,
+      "h": 512
+    },
+    "frameTags": [
+      {
+        "name": "idle",
+        "from": 0,
+        "to": 1,
+        "direction": "forward"
+      },
+      {
+        "name": "wind_attack",
+        "from": 2,
+        "to": 4,
+        "direction": "forward"
+      },
+      {
+        "name": "phase_break",
+        "from": 5,
+        "to": 7,
+        "direction": "forward"
+      }
+    ]
+  }
+}

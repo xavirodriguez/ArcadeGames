@@ -45,6 +45,18 @@ export const SHMUP_COLOR_TOKENS = {
   ui: {
     primary: "#EAF5FF",    // Bluish white main HUD text
     secondary: "#A6C3DE",  // Pale blue labels, secondary info, and frames
+    surface: "#050814",    // Deep background for screens and panels
+    panel: "rgba(10, 20, 40, 0.6)",    // Translucent panel surface
+    panelStrong: "rgba(10, 20, 40, 0.85)", // Stronger panel surface
+    overlay: "rgba(2, 6, 12, 0.55)",   // Modal overlay backdrop
+    label: "#A6C3DE",      // Secondary labels and frames
+    labelMuted: "#8FA3C7", // Muted secondary text
+    border: "rgba(85, 232, 255, 0.2)",     // Subtle cyan border
+    borderBright: "rgba(85, 232, 255, 0.35)", // Brighter cyan border
+    borderFade: "rgba(85, 232, 255, 0.15)", // Faint cyan border
+    ink: "#000000", // Pure black for drop shadows and text shadows
+    scanline: "rgba(0, 232, 255, 0.02)",   // Subtle scanline overlay
+    scanlineBorder: "rgba(0, 232, 255, 0.06)",
   },
 } as const;
 

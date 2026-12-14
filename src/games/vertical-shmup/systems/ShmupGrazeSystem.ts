@@ -74,7 +74,7 @@ export class ShmupGrazeSystem extends System<ShmupComponentRegistry, ShmupEventR
           0.55
         );
         world.getEventBus()?.emitDeferred("PlaySFX", {
-          name: "score",
+          name: "shmup_graze",
           volume: 0.55,
           pitchRange: 0.12,
           cooldownMs: 50

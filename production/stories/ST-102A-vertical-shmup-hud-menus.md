@@ -1,7 +1,7 @@
 # ST-102A: HUD, Title, Practice, Ranking, Pause Screens
 
 > **Epic:** EP-009A (Vertical Shmup v1.0 Vertical Slice)
-> **Status:** Ready
+> **Status:** DONE (2026-12-13). HUD (sim-state read-only), title/mode-select/results/ranking/pause/settings screens, ranking top-10 per ship with CONTINUE flag + Practice exclusion, en/es externalized strings, pause preserves replay state. Verified: 26 suites / 215 tests green, guardrails exit 0, typecheck exit 0. Evidence: production/qa/evidence/ST-102A/.
 > **Type:** UI
 > **Estimate:** 2 days
 > **Assignee:** ui-programmer

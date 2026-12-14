@@ -1,7 +1,8 @@
 # ST-103A: QA + Balance — Seeds, Boss, Deathbomb, Perf, Ghost (Gate Evidence)
 
 > **Epic:** EP-009A (Vertical Shmup v1.0 Vertical Slice)
-> **Status:** Ready (evidence production depends on ST-094A / ST-098A unblocking)
+> **Status:** DONE (automated evidence complete, 2026-12-14). AC-01/02/03/05/07/08/09R/10 programmatically evidenced: M5-perf.md (p95 5.656ms @512 bullets, no leak trend), stage1-10-seeds.json (10/10 pairwise identical, CLEAR), M5-renderer-parity.md (state-parity proxy), M5-lod-soak.md, VerticalShmupDeterminism/RendererParity/PerfSoak tests; test:ci exit 0 (575 suites/3323 tests), guardrails exit 0, typecheck exit 0. 29 suites / 220 tests green.
+> Remaining human/device (cannot be done here): AC-04 signed PT-vshmup-boss.md (designer no-miss), ×3 human playtests PT-<NNN>-vertical-shmup-*.md on identifiable slice build, real-device iPhone 12/Pixel 5 profiling (AC-01/09R), real-device pixel diff (AC-08), and a single slice-identifiable commit capturing all EP-009A work before re-running /gate-check.
 > **Type:** Integration
 > **Estimate:** 3 days
 > **Assignee:** qa-lead

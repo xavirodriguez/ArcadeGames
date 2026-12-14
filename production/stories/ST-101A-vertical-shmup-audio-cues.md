@@ -1,7 +1,7 @@
 # ST-101A: Audio Cues — Shot, Death, Graze, Bomb, Extend, Warning
 
 > **Epic:** EP-009A (Vertical Shmup v1.0 Vertical Slice)
-> **Status:** Ready
+> **Status:** DONE (2026-12-13). 8 deterministic kit cues (shot, death, graze, bomb, deathbomb, extend, warning, stage_clear) + generated WAVs; AudioEventMap/SHARED_AUDIO_MANIFEST entries; all emission points guarded by isReSimulating with per-cue cooldowns; kit cues only (no FM/soundtrack). Verified: 25 shmup suites / 206 tests + 20 core audio tests green, guardrails exit 0, typecheck exit 0.
 > **Type:** Visual/Feel
 > **Estimate:** 1 day
 > **Assignee:** sound-designer

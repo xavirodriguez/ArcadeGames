@@ -1,3 +1,13 @@
+/**
+ * ST-102A — Vertical Shmup app shell with screen flow.
+ *
+ * Flow: title → mode select → playing → results (CAPTURED/TIMEOUT) → ranking
+ * entry → rankings → title. Pause overlay sits on top of playing.
+ *
+ * All player-facing text is externalized to src/locales/{en,es}.ts
+ * (namespace "vertical-shmup"). The HUD reads sim state only.
+ */
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -10,20 +20,70 @@ import { TouchVirtualJoystick, TouchActionButton } from "@/components/controls";
 import { TouchInputState } from "@tiny-aster/core";
 import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
 import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
-import { GameLayoutShell, GameScreen, GameTitle, GameInstructions, BackButton, NeonButton } from "@/components/ui";
+import { GameLayoutShell, GameTitle, GameInstructions, BackButton, NeonButton } from "@/components/ui";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { hapticSelection } from "@/utils/haptics";
+import { useTranslation } from "@/hooks/useTranslation";
 
-const SHMUP_THEME_OPTIONS: ReadonlyArray<{ key: ShmupVisualThemeOption; label: string }> = [
-  { key: "sumi-e", label: "Sumi-e" },
-  { key: "aerial-fantasy", label: "Fantasía Aérea" },
-];
+import {
+  ShmupHUD,
+} from "../../games/vertical-shmup/presentation/ShmupHUD";
+import { ShmupTitleScreen } from "../../games/vertical-shmup/presentation/ShmupTitleScreen";
+import { ShmupModeSelect } from "../../games/vertical-shmup/presentation/ShmupModeSelect";
+import { ShmupResultsScreen } from "../../games/vertical-shmup/presentation/ShmupResultsScreen";
+import { ShmupRankingScreen } from "../../games/vertical-shmup/presentation/ShmupRankingScreen";
+import { ShmupPauseOverlay } from "../../games/vertical-shmup/presentation/ShmupPauseOverlay";
+import { ShmupSettingsScreen } from "../../games/vertical-shmup/presentation/ShmupSettingsScreen";
+
+import stage1Raw from "../../games/vertical-shmup/config/stage-1.json";
+import stage1WavesRaw from "../../games/vertical-shmup/config/stage1-waves.json";
+
+import { SHMUP_THEME_OPTIONS } from "./themeOptions";
+
+type Screen = "title" | "modeSelect" | "playing" | "results" | "ranking" | "settings";
+
+interface RunResult {
+  result: "CAPTURED" | "TIMEOUT";
+  score: number;
+  stageId: string;
+  extendsGranted: number;
+  continueCount: number;
+  isContinueRun: boolean;
+  practiceMode: "arcade" | "training" | undefined;
+  seed: number;
+}
 
 export default function VerticalShmupScreen() {
-  const [started, setStarted] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
+  const { t } = useTranslation();
+  const ts = t["vertical-shmup"];
+  const [screen, setScreen] = useState<Screen>("title");
   const [selectedTheme, setSelectedTheme] = useState<ShmupVisualThemeOption>("sumi-e");
-  const { game, gameState, handleInput, isReady } = useVerticalShmupGame(started, undefined, selectedTheme);
+  const [practiceMode, setPracticeMode] = useState<"arcade" | "training" | undefined>(undefined);
+  const [settings, setSettings] = useState({
+    autoFire: true,
+    haptics: true,
+    reducedMotion: false,
+  });
+  const [runResult, setRunResult] = useState<RunResult | null>(null);
+
+  const seedRef = useRef<number>(1);
+  const hasCapturedResult = useRef(false);
+
+  const started = screen === "playing";
+  const {
+    game,
+    gameState,
+    handleInput,
+    isReady,
+    isPaused,
+    togglePause,
+    restart,
+  } = useVerticalShmupGame(started, seedRef.current, selectedTheme, {
+    sliceMode: true,
+    practiceMode,
+    stageConfig: stage1Raw,
+    wavesConfig: stage1WavesRaw,
+  });
 
   const touchStateRef = useRef<TouchInputState | null>(null);
   if (!touchStateRef.current) {
@@ -31,153 +91,214 @@ export default function VerticalShmupScreen() {
   }
 
   const getActiveWorld = useActiveWorldGetter(game, "[VerticalShmupScreen]");
-
   useTouchInputStateResource(game, touchStateRef);
-
   useKeyboardControls(game, isReady);
 
+  // Generate a fresh seed when entering play mode.
   useEffect(() => {
-    if (!game || !isReady) return;
-    const id = setInterval(() => {
-      const paused = typeof game.isPausedState === "function" ? game.isPausedState() : false;
-      setIsPaused((prev) => (prev === paused ? prev : paused));
-    }, 100);
-    return () => clearInterval(id);
-  }, [game, isReady]);
-
-  useEffect(() => {
-    if (Platform.OS !== "web" || !game) return;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.code === "Escape") {
-        if (gameState?.isGameOver) return;
-        e.preventDefault();
-        hapticSelection();
-        if (game.isPausedState()) {
-          game.resume();
-          setIsPaused(false);
-        } else {
-          game.pause();
-          setIsPaused(true);
-        }
-        return;
-      }
-      if (e.code === "KeyB" && !gameState?.isGameOver && !game.isPausedState()) {
-        e.preventDefault();
-        game.setInputState({ bomb: true });
-        return;
-      }
-      if (!gameState?.isGameOver) return;
-      if (e.code === "KeyR" || e.code === "Enter") {
-        e.preventDefault();
-        hapticSelection();
-        void game.restart();
-      }
-    };
-
-    const onKeyUp = (e: KeyboardEvent) => {
-      if (e.code === "KeyB") {
-        game.setInputState({ bomb: false });
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("keyup", onKeyUp);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("keyup", onKeyUp);
-    };
-  }, [game, gameState?.isGameOver]);
-
-  const setInput = useCallback((patch: Partial<{ moveX: number; moveY: number; shoot: boolean; bomb: boolean }>) => {
-    handleInput(patch as never);
-    if (game) {
-      const inputUpdate: Partial<import("@/games/vertical-shmup/types/ShmupTypes").ShmupInputState> & { bomb?: boolean; shoot?: boolean } = {};
-      const axes: { moveX?: number; moveY?: number } = {};
-      if (patch.moveX !== undefined) axes.moveX = patch.moveX;
-      if (patch.moveY !== undefined) axes.moveY = patch.moveY;
-      if (Object.keys(axes).length > 0) inputUpdate.axes = axes;
-      if (patch.shoot !== undefined || patch.bomb !== undefined) {
-        game.setInputState({
-          ...(patch.shoot !== undefined ? { shoot: patch.shoot } : {}),
-          ...(patch.bomb !== undefined ? { bomb: patch.bomb } : {})
-        });
-        return;
-      }
-      if (Object.keys(inputUpdate).length > 0) game.setInputState(inputUpdate);
+    if (screen === "playing") {
+      seedRef.current = Math.floor(Math.random() * 1_000_000) + 1;
+      hasCapturedResult.current = false;
     }
-  }, [game, handleInput]);
+  }, [screen]);
+
+  // Capture final run state when the run ends and transition to results.
+  useEffect(() => {
+    if (screen !== "playing") return;
+    if (!gameState?.isGameOver) return;
+    if (hasCapturedResult.current) return;
+
+    const state = gameState;
+    const result: RunResult = {
+      result: (state.stageResult ?? "TIMEOUT") as "CAPTURED" | "TIMEOUT",
+      score: state.score ?? 0,
+      stageId: state.stageId ?? "stage-1",
+      extendsGranted: state.extendsGranted ?? 0,
+      continueCount: state.continueCount ?? 0,
+      isContinueRun: state.isContinueRun === true,
+      practiceMode: state.practiceMode,
+      seed: seedRef.current,
+    };
+    hasCapturedResult.current = true;
+    setRunResult(result);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen, gameState?.isGameOver, gameState?.stageResult, gameState?.score]);
+
+  const setInput = useCallback(
+    (patch: Partial<{ moveX: number; moveY: number; shoot: boolean; bomb: boolean }>) => {
+      handleInput(patch as never);
+      if (game) {
+        const inputUpdate: Partial<import("../../games/vertical-shmup/types/ShmupTypes").ShmupInputState> & { bomb?: boolean; shoot?: boolean } = {};
+        const axes: { moveX?: number; moveY?: number } = {};
+        if (patch.moveX !== undefined) axes.moveX = patch.moveX;
+        if (patch.moveY !== undefined) axes.moveY = patch.moveY;
+        if (Object.keys(axes).length > 0) inputUpdate.axes = axes;
+        if (patch.shoot !== undefined || patch.bomb !== undefined) {
+          game.setInputState({
+            ...(patch.shoot !== undefined ? { shoot: patch.shoot } : {}),
+            ...(patch.bomb !== undefined ? { bomb: patch.bomb } : {}),
+          });
+          return;
+        }
+        if (Object.keys(inputUpdate).length > 0) game.setInputState(inputUpdate);
+      }
+    },
+    [game, handleInput]
+  );
+
+  const handleStartArcade = useCallback(() => {
+    setPracticeMode(undefined);
+    setScreen("playing");
+  }, []);
+
+  const handleStartPractice = useCallback((mode: "arcade" | "training") => {
+    setPracticeMode(mode);
+    setScreen("playing");
+  }, []);
 
   const handleRestart = useCallback(() => {
     hapticSelection();
-    if (game) void game.restart();
+    if (game) {
+      void game.restart();
+    }
+    setRunResult(null);
+    hasCapturedResult.current = false;
   }, [game]);
 
   const handleResume = useCallback(() => {
     hapticSelection();
-    if (game) {
-      game.resume();
-      setIsPaused(false);
-    }
-  }, [game]);
+    togglePause();
+  }, [togglePause]);
 
-  const handlePause = useCallback(() => {
+  const handleQuitToTitle = useCallback(() => {
     hapticSelection();
-    if (game && !gameState?.isGameOver) {
-      game.pause();
-      setIsPaused(true);
-    }
-  }, [game, gameState?.isGameOver]);
+    setScreen("title");
+    setRunResult(null);
+    hasCapturedResult.current = false;
+  }, []);
 
-  if (!started) return (
-    <GameScreen>
-      <BackButton label="Menu" />
-      <GameTitle glowColor="#00e5ff">1942 // VERTICAL SHMUP</GameTitle>
-      <GameInstructions>WASD: move · Space: fire · B: bomb · Esc: pause</GameInstructions>
-      <View style={styles.themeSelectorContainer}>
-        <Text style={styles.themeSelectorLabel}>THEME:</Text>
-        <View style={styles.themeSelectorRow}>
-          {SHMUP_THEME_OPTIONS.map((option) => (
-            <TouchableOpacity
-              key={option.key}
-              style={[
-                styles.themeOptionButton,
-                selectedTheme === option.key && styles.themeOptionActive,
-              ]}
-              onPress={() => {
-                hapticSelection();
-                setSelectedTheme(option.key);
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={option.label}
-            >
-              <Text
-                style={[
-                  styles.themeOptionText,
-                  selectedTheme === option.key && styles.themeOptionTextActive,
-                ]}
-              >
-                {option.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
-      <NeonButton variant="cyan" onPress={() => setStarted(true)}>START MISSION</NeonButton>
-    </GameScreen>
-  );
+  const handleContinueToRanking = useCallback(() => {
+    setScreen("ranking");
+  }, []);
 
+  const handleBackToTitle = useCallback(() => {
+    hapticSelection();
+    setScreen("title");
+    setRunResult(null);
+    hasCapturedResult.current = false;
+  }, []);
+
+  const handleOpenSettings = useCallback(() => {
+    setScreen("settings");
+  }, []);
+
+  const handleSettingsBack = useCallback(() => {
+    setScreen("title");
+  }, []);
+
+  const handleToggleAutoFire = useCallback((v: boolean) => {
+    setSettings((s) => ({ ...s, autoFire: v }));
+  }, []);
+  const handleToggleHaptics = useCallback((v: boolean) => {
+    setSettings((s) => ({ ...s, haptics: v }));
+  }, []);
+  const handleToggleReducedMotion = useCallback((v: boolean) => {
+    setSettings((s) => ({ ...s, reducedMotion: v }));
+  }, []);
+
+  const world = game ? game.getWorld() : undefined;
+
+  // Title screen
+  if (screen === "title") {
+    return (
+      <SafeAreaProvider>
+        <ShmupTitleScreen
+          onStartArcade={handleStartArcade}
+          onOpenPractice={() => setScreen("modeSelect")}
+          onOpenRankings={() => setScreen("ranking")}
+          onOpenSettings={handleOpenSettings}
+        />
+      </SafeAreaProvider>
+    );
+  }
+
+  // Mode select screen
+  if (screen === "modeSelect") {
+    return (
+      <SafeAreaProvider>
+        <ShmupModeSelect
+          onStartArcade={handleStartArcade}
+          onStartPractice={handleStartPractice}
+          onBack={() => setScreen("title")}
+        />
+      </SafeAreaProvider>
+    );
+  }
+
+  // Settings screen
+  if (screen === "settings") {
+    return (
+      <SafeAreaProvider>
+        <ShmupSettingsScreen
+          autoFire={settings.autoFire}
+          haptics={settings.haptics}
+          reducedMotion={settings.reducedMotion}
+          onToggleAutoFire={handleToggleAutoFire}
+          onToggleHaptics={handleToggleHaptics}
+          onToggleReducedMotion={handleToggleReducedMotion}
+          onBack={handleSettingsBack}
+        />
+      </SafeAreaProvider>
+    );
+  }
+
+  // Ranking screen (standalone from title, or after results)
+  if (screen === "ranking") {
+    const eligible = runResult ? runResult.practiceMode !== "training" : false;
+    return (
+      <SafeAreaProvider>
+        <ShmupRankingScreen
+          eligible={eligible && !!runResult}
+          score={runResult?.score ?? 0}
+          stageId={runResult?.stageId ?? "stage-1"}
+          stageResult={runResult?.result ?? "TIMEOUT"}
+          continueCount={runResult?.continueCount ?? 0}
+          isContinueRun={runResult?.isContinueRun ?? false}
+          practiceMode={runResult?.practiceMode}
+          seed={runResult?.seed ?? seedRef.current}
+          onBackToTitle={handleBackToTitle}
+        />
+      </SafeAreaProvider>
+    );
+  }
+
+  // Results screen
+  if (screen === "results") {
+    return (
+      <SafeAreaProvider>
+        <ShmupResultsScreen
+          result={runResult?.result ?? "TIMEOUT"}
+          score={runResult?.score ?? 0}
+          stageId={runResult?.stageId ?? "stage-1"}
+          extendsGranted={runResult?.extendsGranted ?? 0}
+          onContinueRanking={handleContinueToRanking}
+          onBackToTitle={handleBackToTitle}
+        />
+      </SafeAreaProvider>
+    );
+  }
+
+  // Playing
   if (!game || !isReady) return null;
 
   const lives = Math.max(0, gameState?.lives ?? 3);
   const bombs = Math.max(0, gameState?.bombsRemaining ?? 3);
   const isGameOver = gameState?.isGameOver === true;
   const showControls = !isGameOver && !isPaused;
-  const world = game.getWorld();
-  const bossEntity = world.query("ShmupEnemy", "Health").find(
-    (entity) => world.getComponent(entity, "ShmupEnemy")?.archetype === "boss"
-  );
-  const bossHealth = bossEntity === undefined ? undefined : world.getComponent(bossEntity, "Health");
+  const bossEntity = world
+    ? world.query("ShmupEnemy", "Health").find((e) => world.getComponent(e, "ShmupEnemy")?.archetype === "boss")
+    : undefined;
+  const bossHealth = bossEntity ? world!.getComponent(bossEntity, "Health") : undefined;
   const bossHealthPercent = bossHealth && bossHealth.max > 0
     ? Math.max(0, Math.min(100, (bossHealth.current / bossHealth.max) * 100))
     : 0;
@@ -188,67 +309,29 @@ export default function VerticalShmupScreen() {
         <GameLayoutShell
           style={sharedScreenStyles.container}
           topLeftSlot={
-            <View style={styles.topBar}>
-              <BackButton label="Menu" />
-              {!isGameOver && (
-                <TouchableOpacity
-                  style={styles.pauseChip}
-                  onPress={isPaused ? handleResume : handlePause}
-                  accessibilityRole="button"
-                  accessibilityLabel={isPaused ? "Resume mission" : "Pause mission"}
-                >
-                  <Text style={styles.pauseChipText}>{isPaused ? "▶" : "❚❚"}</Text>
-                </TouchableOpacity>
-              )}
-            </View>
+            <BackButton label={ts.back} onPress={handleQuitToTitle} />
+          }
+          topRightSlot={
+            <TouchableOpacity
+              style={styles.pauseChip}
+              onPress={togglePause}
+              accessibilityRole="button"
+              accessibilityLabel={isPaused ? ts.resume : ts.pause}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Text style={styles.pauseChipText}>{isPaused ? "▶" : "❚❚"}</Text>
+            </TouchableOpacity>
           }
           centerHudSlot={
-            <View style={styles.hudStack} pointerEvents="none">
-              <View style={styles.hud}>
-                <View style={styles.statGroup}>
-                  <Text style={styles.statLabel}>SCORE</Text>
-                  <Text style={styles.scoreValue}>{String(gameState?.score ?? 0).padStart(6, "0")}</Text>
-                </View>
-                <View style={styles.hudDivider} />
-                <View style={styles.statGroup}>
-                  <Text style={styles.statLabel}>WAVE</Text>
-                  <Text style={styles.waveValue}>{String(gameState?.wave ?? 1).padStart(2, "0")}</Text>
-                </View>
-                <View style={styles.hudDivider} />
-                <View style={styles.statGroup}>
-                  <Text style={styles.statLabel}>LIVES</Text>
-                  <Text style={styles.livesValue}>{String(lives).padStart(2, "0")}</Text>
-                </View>
-                <View style={styles.hudDivider} />
-                <View style={styles.statGroup}>
-                  <Text style={styles.statLabel}>BOMBS</Text>
-                  <Text style={styles.bombsValue}>{String(bombs).padStart(2, "0")}</Text>
-                </View>
-              </View>
-              {bossHealth && (
-                <View
-                  style={styles.bossPanel}
-                  accessibilityLabel={`Boss health: ${bossHealth.current} of ${bossHealth.max}`}
-                >
-                  <View style={styles.bossTopRow}>
-                    <Text style={styles.bossTag}>WARNING</Text>
-                    <Text style={styles.bossHeading}>BOSS ENCOUNTER</Text>
-                    <Text style={styles.bossWave}>WAVE {String(gameState?.wave ?? 5).padStart(2, "0")}</Text>
-                  </View>
-                  <View style={styles.bossNameRow}>
-                    <Text style={styles.bossName}>CELESTIAL WARDEN</Text>
-                    <Text style={styles.bossHealthText}>
-                      {Math.max(0, bossHealth.current)} / {bossHealth.max}
-                    </Text>
-                  </View>
-                  <View style={styles.bossHealthTrack}>
-                    <View style={[styles.bossHealthFill, { width: `${bossHealthPercent}%` }]} />
-                  </View>
-                </View>
-              )}
-            </View>
+            <ShmupHUD world={world!} />
           }
-          canvasSlot={<CanvasRenderer world={getActiveWorld} gameLoop={game.getGameLoop()} onInitialize={(renderer) => game.initializeRenderer(renderer)} />}
+          canvasSlot={
+            <CanvasRenderer
+              world={getActiveWorld}
+              gameLoop={game.getGameLoop()}
+              onInitialize={(renderer) => game.initializeRenderer(renderer)}
+            />
+          }
           controlsSlot={
             showControls ? (
               <View style={styles.controls} pointerEvents="box-none">
@@ -290,40 +373,12 @@ export default function VerticalShmupScreen() {
           }
           debugSlot={<DebugOverlay game={game} />}
           overlaySlot={
-            isGameOver ? (
-              <View style={sharedScreenStyles.overlay} accessibilityRole="summary">
-                <Text style={sharedScreenStyles.overlayText}>GAME OVER</Text>
-                <Text style={styles.gameOverMeta}>
-                  SCORE {String(gameState?.score ?? 0).padStart(6, "0")} · WAVE {String(gameState?.wave ?? 1).padStart(2, "0")}
-                </Text>
-                <TouchableOpacity
-                  style={styles.restartButton}
-                  onPress={handleRestart}
-                  accessibilityRole="button"
-                  accessibilityLabel="Restart mission"
-                >
-                  <Text style={styles.restartButtonText}>REINICIAR</Text>
-                </TouchableOpacity>
-                {Platform.OS === "web" && (
-                  <Text style={styles.restartHint}>R / Enter</Text>
-                )}
-              </View>
-            ) : isPaused ? (
-              <View style={sharedScreenStyles.overlay} accessibilityRole="summary">
-                <Text style={sharedScreenStyles.overlayText}>PAUSA</Text>
-                <Text style={styles.gameOverMeta}>MISSION SUSPENDED</Text>
-                <TouchableOpacity
-                  style={styles.restartButton}
-                  onPress={handleResume}
-                  accessibilityRole="button"
-                  accessibilityLabel="Resume mission"
-                >
-                  <Text style={styles.restartButtonText}>CONTINUAR</Text>
-                </TouchableOpacity>
-                {Platform.OS === "web" && (
-                  <Text style={styles.restartHint}>Esc</Text>
-                )}
-              </View>
+            isPaused ? (
+              <ShmupPauseOverlay
+                onResume={handleResume}
+                onRestart={handleRestart}
+                onQuit={handleQuitToTitle}
+              />
             ) : null
           }
         />
@@ -333,7 +388,6 @@ export default function VerticalShmupScreen() {
 }
 
 const styles = StyleSheet.create({
-  topBar: { flexDirection: "row", alignItems: "center", gap: 8 },
   pauseChip: {
     marginLeft: 4,
     paddingHorizontal: 10,
@@ -344,74 +398,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(8, 17, 42, 0.85)",
   },
   pauseChipText: { color: "#55E8FF", fontFamily: "monospace", fontSize: 12, fontWeight: "bold" },
-  hudStack: { width: "100%", maxWidth: 460, alignSelf: "center" },
-  hud: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: "rgba(85, 232, 255, 0.55)",
-    borderRadius: 10,
-    backgroundColor: "rgba(8, 17, 42, 0.92)",
-  },
-  statGroup: { flex: 1, minWidth: 0 },
-  statLabel: { color: "#A6C3DE", fontFamily: "monospace", fontSize: 8, fontWeight: "bold", letterSpacing: 1.5, marginBottom: 3 },
-  scoreValue: { color: "#EAF5FF", fontFamily: "monospace", fontSize: 13, fontWeight: "bold" },
-  waveValue: { color: "#FFD18A", fontFamily: "monospace", fontSize: 14, fontWeight: "bold" },
-  livesValue: { color: "#55E8FF", fontFamily: "monospace", fontSize: 14, fontWeight: "bold" },
-  bombsValue: { color: "#FFD166", fontFamily: "monospace", fontSize: 14, fontWeight: "bold" },
-  hudDivider: { width: 1, height: 26, backgroundColor: "rgba(166, 195, 222, 0.3)", marginHorizontal: 6 },
-  bossPanel: {
-    marginTop: 6, paddingHorizontal: 11, paddingTop: 8, paddingBottom: 9,
-    borderWidth: 1, borderColor: "rgba(255, 209, 102, 0.68)", borderRadius: 9, backgroundColor: "rgba(20, 17, 39, 0.94)",
-  },
-  bossTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  bossTag: { color: "#FFD166", fontFamily: "monospace", fontSize: 8, fontWeight: "bold", letterSpacing: 1.4 },
-  bossHeading: { color: "#F3FCFF", fontFamily: "monospace", fontSize: 9, fontWeight: "bold", letterSpacing: 1.1 },
-  bossWave: { color: "#A6C3DE", fontFamily: "monospace", fontSize: 8, fontWeight: "bold" },
-  bossNameRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 7 },
-  bossName: { color: "#A6C3DE", fontFamily: "monospace", fontSize: 8, fontWeight: "bold", letterSpacing: 1.1 },
-  bossHealthText: { color: "#FFF4E6", fontFamily: "monospace", fontSize: 9, fontWeight: "bold" },
-  bossHealthTrack: { height: 7, marginTop: 6, overflow: "hidden", borderRadius: 4, backgroundColor: "rgba(166, 195, 222, 0.18)" },
-  bossHealthFill: { height: "100%", borderRadius: 4, backgroundColor: "#F25DBB" },
-  controls: { ...StyleSheet.absoluteFill, flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", padding: 24 },
-  leftControlArea: { flex: 1, height: "100%" },
-  rightControlArea: { width: 120, height: "100%", justifyContent: "flex-end", alignItems: "center", paddingBottom: 20, gap: 12 },
-  gameOverMeta: { color: "#A6C3DE", fontFamily: "monospace", fontSize: 14, marginTop: 12, letterSpacing: 1 },
-  restartButton: { marginTop: 24, backgroundColor: "#55E8FF", paddingHorizontal: 28, paddingVertical: 12, borderRadius: 8 },
-  restartButtonText: { color: "#08112a", fontFamily: "monospace", fontSize: 16, fontWeight: "bold", letterSpacing: 1.2 },
-  restartHint: { color: "#8FA3C7", fontFamily: "monospace", fontSize: 12, marginTop: 10 },
-  themeSelectorContainer: { alignItems: "center", marginVertical: 12 },
-  themeSelectorLabel: {
-    color: "#A6C3DE",
-    fontFamily: "monospace",
-    fontSize: 11,
-    fontWeight: "bold",
-    letterSpacing: 1.4,
-    marginBottom: 8,
-  },
-  themeSelectorRow: { flexDirection: "row", gap: 10 },
-  themeOptionButton: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "rgba(85, 232, 255, 0.35)",
-    backgroundColor: "rgba(8, 17, 42, 0.72)",
-  },
-  themeOptionActive: {
-    borderColor: "#55E8FF",
-    backgroundColor: "rgba(85, 232, 255, 0.2)",
-  },
-  themeOptionText: {
-    color: "#A6C3DE",
-    fontFamily: "monospace",
-    fontSize: 12,
-    fontWeight: "bold",
-  },
-  themeOptionTextActive: {
-    color: "#EAF5FF",
-  },
+  controls: { ...StyleSheet.absoluteFill, flexDirection: "row", justifyContent: "space-between", alignItems: "stretch", padding: 24 },
+  leftControlArea: { flex: 1 },
+  rightControlArea: { width: 120, flex: 1, justifyContent: "flex-end", alignItems: "center", paddingBottom: 24, gap: 12 },
 });

@@ -13,6 +13,8 @@ import { initializeShmupRenderer } from "./rendering/ShmupRenderer";
 import { registerSharedVFX } from "../shared/rendering/SharedVFX";
 import { Renderer, RenderContext } from "@tiny-aster/core";
 import { ShmupGameScene } from "./scenes/ShmupGameScene";
+import { SpriteRegistry, preloadAllSpriteSheets } from "../shared/sprites";
+import { SHMUP_SPRITE_ASSET_ENTRIES, SHMUP_SPRITE_IDS } from "./rendering/ShmupSpriteAssets";
 import configRaw from "./config/vertical-shmup.json";
 
 export class VerticalShmupGame extends BaseGame<ShmupGameStateComponent, ShmupInputState, ShmupComponentRegistry, ShmupEventRegistry> {
@@ -202,6 +204,11 @@ export class VerticalShmupGame extends BaseGame<ShmupGameStateComponent, ShmupIn
   public initializeRenderer(renderer: Renderer<ShmupComponentRegistry, RenderContext>): void {
     registerSharedVFX(renderer);
     initializeShmupRenderer(renderer);
+    SpriteRegistry.init();
+    void preloadAllSpriteSheets(
+      SHMUP_SPRITE_IDS,
+      renderer.type === "canvas" ? "canvas" : "skia"
+    );
   }
 }
 
@@ -216,7 +223,7 @@ export const VerticalShmupDefinition: GameDefinition = {
   name: "vertical-shmup",
   createSimulation: (seed: number) => new VerticalShmupGame({ gameOptions: { seed } }),
   inputSchema: { actions: ["shoot", "pause", "bomb"], axes: ["moveX", "moveY"] },
-  assets: { sprites: [], sounds: SHARED_AUDIO_MANIFEST }
+  assets: { sprites: SHMUP_SPRITE_ASSET_ENTRIES, sounds: SHARED_AUDIO_MANIFEST }
 };
 
 registerMutatorHook("shmup_speed", (world: World<ShmupComponentRegistry>) => {

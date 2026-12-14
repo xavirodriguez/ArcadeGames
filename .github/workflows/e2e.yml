@@ -37,6 +37,8 @@ jobs:
             spec: e2e/vfx-lab.spec.ts
           - id: shell-geometry
             spec: e2e/shell-geometry.spec.ts
+          - id: webaudio-lifecycle
+            spec: e2e/basegame-webaudio-lifecycle.spec.ts
     steps:
       - name: Checkout
         uses: actions/checkout@v7

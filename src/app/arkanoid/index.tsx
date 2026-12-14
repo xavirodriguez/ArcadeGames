@@ -16,6 +16,8 @@ import { useArkanoidGame } from "@/hooks/useArkanoidGame";
 import { useTranslation } from "@/hooks/useTranslation";
 import { TouchDragZone, TouchActionButton } from "@/components/controls";
 import { TouchInputState } from "@tiny-aster/core";
+import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
+import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
 import { GameErrorBoundary } from "@/components/GameErrorBoundary";
 import { useKeyboardControls } from "../../hooks/useKeyboardControls";
 import { RadialBackground } from "@/components/RadialBackground";
@@ -68,11 +70,9 @@ function ArkanoidContent() {
     touchStateRef.current = new TouchInputState();
   }
 
-  useEffect(() => {
-    if (game && touchStateRef.current) {
-      game.getWorld().setResource("TouchInputState", touchStateRef.current);
-    }
-  }, [game]);
+  const getActiveWorld = useActiveWorldGetter(game, "[ArkanoidScreen]");
+
+  useTouchInputStateResource(game, touchStateRef);
 
   useKeyboardControls(game, isReady);
 
@@ -172,7 +172,7 @@ function ArkanoidContent() {
         }
         canvasSlot={
           <CanvasRenderer
-            world={game.getWorld()}
+            world={getActiveWorld}
             gameLoop={game.getGameLoop()}
             onInitialize={(renderer) => game.initializeRenderer(renderer)}
           />

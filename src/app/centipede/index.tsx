@@ -9,6 +9,8 @@ import { useCentipedeGame } from "@/hooks/useCentipedeGame";
 import { useTranslation } from "@/hooks/useTranslation";
 import { TouchDragZone, TouchActionButton } from "@/components/controls";
 import { TouchInputState } from "@tiny-aster/core";
+import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
+import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
 import { GameErrorBoundary } from "@/components/GameErrorBoundary";
 import { useKeyboardControls } from "../../hooks/useKeyboardControls";
 import { RadialBackground } from "@/components/RadialBackground";
@@ -59,11 +61,9 @@ function CentipedeContent() {
     touchStateRef.current = new TouchInputState();
   }
 
-  useEffect(() => {
-    if (game && touchStateRef.current) {
-      game.getWorld().setResource("TouchInputState", touchStateRef.current);
-    }
-  }, [game]);
+  const getActiveWorld = useActiveWorldGetter(game, "[CentipedeScreen]");
+
+  useTouchInputStateResource(game, touchStateRef);
 
   useKeyboardControls(game, isReady);
 
@@ -153,7 +153,7 @@ function CentipedeContent() {
         }
         canvasSlot={
           <CanvasRenderer
-            world={game.getWorld()}
+            world={getActiveWorld}
             gameLoop={game.getGameLoop()}
             onInitialize={(renderer) => game.initializeRenderer(renderer)}
           />

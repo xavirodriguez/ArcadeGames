@@ -9,6 +9,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { useFroggerGame } from "@/hooks/useFroggerGame";
+import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
 import { SeedWidget } from "@/components/SeedWidget";
 import { DailyChallengeBanner } from "@/components/DailyChallengeBanner";
 import { DailyResultsOverlay } from "@/components/DailyResultsOverlay";
@@ -82,6 +83,8 @@ export default function FroggerScreen() {
   const [started, setStarted] = useState(false);
   const [isDaily, setIsDaily] = useState(false);
   const { game, gameState, handleInput, isReady, highScore, seed, restartWithSeed } = useFroggerGame(started || isE2E, false, initialSeed ?? debugSeed);
+
+  const getActiveWorld = useActiveWorldGetter(game, "[FroggerScreen]");
 
   useKeyboardControls(game, isReady);
 
@@ -217,7 +220,7 @@ export default function FroggerScreen() {
           }
           canvasSlot={
             <CanvasRenderer
-              world={game.getWorld()}
+              world={getActiveWorld}
               gameLoop={game.getGameLoop()}
               onInitialize={(renderer) => game.initializeRenderer(renderer)}
             />

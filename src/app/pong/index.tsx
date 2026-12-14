@@ -20,6 +20,8 @@ import { useGameSession } from "@/hooks/useGameSession";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useKeyboardControls } from "@/hooks/useKeyboardControls";
 import { TouchInputState } from "@tiny-aster/core";
+import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
+import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
 import { hapticSelection } from "../../utils/haptics";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { colors } from "../../theme";
@@ -65,11 +67,9 @@ export default function PongScreen() {
     touchStateRef.current = new TouchInputState();
   }
 
-  useEffect(() => {
-    if (game && touchStateRef.current) {
-      game.getWorld().setResource("TouchInputState", touchStateRef.current);
-    }
-  }, [game]);
+  const getActiveWorld = useActiveWorldGetter(game, "[PongScreen]");
+
+  useTouchInputStateResource(game, touchStateRef);
 
   const handleGameInput = (input: Record<string, boolean>) => {
       if (isMulti && room) {
@@ -224,7 +224,7 @@ export default function PongScreen() {
         }
         canvasSlot={
           <CanvasRenderer
-            world={game.getWorld()}
+            world={getActiveWorld}
             gameLoop={game.getGameLoop()}
             onInitialize={(renderer) => game.initializeRenderer(renderer)}
           />

@@ -10,6 +10,7 @@ import { PlayerProfileService } from "../../services/PlayerProfileService";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { TouchVirtualJoystick, TouchActionButton } from "@/components/controls";
 import { TouchInputState } from "@tiny-aster/core";
+import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
 import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { SpaceInvadersHud, extractSpaceInvadersHudData } from "../../games/space-invaders/presentation/SpaceInvadersHud";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
@@ -91,11 +92,7 @@ export default function SpaceInvadersScreen() {
     touchStateRef.current = new TouchInputState();
   }
 
-  useEffect(() => {
-    if (game && touchStateRef.current) {
-      game.getWorld().setResource("TouchInputState", touchStateRef.current);
-    }
-  }, [game]);
+  useTouchInputStateResource(game, touchStateRef);
 
   const [activeMutators, setActiveMutators] = useState<Mutator[]>([]);
 

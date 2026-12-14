@@ -45,13 +45,15 @@ export function createFroggerE2EDebugApi(
   game: FroggerE2EDebugGame,
   actions: FroggerE2EDebugActions
 ): FroggerE2EDebugApi {
-  const world = game.getWorld();
+  // ST-012: resolve the world per call — `restart()` swaps the instance and
+  // a captured reference would read/write the torn-down world.
+  const resolveWorld = () => game.getWorld();
 
   const applyFixture = (): void => {
     const config: FroggerConfig =
-      world.getResource<FroggerConfig>("GameConfig") ?? DEFAULT_FROGGER_CONFIG;
+      resolveWorld().getResource<FroggerConfig>("GameConfig") ?? DEFAULT_FROGGER_CONFIG;
 
-    world.mutateSingleton("FroggerState", (state) => {
+    resolveWorld().mutateSingleton("FroggerState", (state) => {
       state.level = 3;
       state.lives = config.INITIAL_LIVES;
       state.occupiedLilyPads = 2;
@@ -61,24 +63,24 @@ export function createFroggerE2EDebugApi(
       state.isWin = false;
     });
 
-    const pads = world.query("GoalLilyPad");
+    const pads = resolveWorld().query("GoalLilyPad");
     pads.forEach((entity, index) => {
-      world.mutateComponent(entity, "GoalLilyPad", (pad) => {
+      resolveWorld().mutateComponent(entity, "GoalLilyPad", (pad) => {
         pad.occupied = index === 0 || index === 3;
       });
     });
 
-    const frogEntities = world.query("Frogger", "Transform");
+    const frogEntities = resolveWorld().query("Frogger", "Transform");
     const frogEntity = frogEntities[0];
-    const logEntities = world.query("Log", "Transform");
+    const logEntities = resolveWorld().query("Log", "Transform");
     const logEntity = logEntities[0];
 
     if (frogEntity !== undefined && logEntity !== undefined) {
-      const logTransform = world.getComponent(logEntity, "Transform") as
+      const logTransform = resolveWorld().getComponent(logEntity, "Transform") as
         | { x?: number; y?: number; worldX?: number; worldY?: number }
         | undefined;
-      const frogComponent = world.getMutableComponent(frogEntity, "Frogger");
-      const frogTransform = world.getMutableComponent(frogEntity, "Transform");
+      const frogComponent = resolveWorld().getMutableComponent(frogEntity, "Frogger");
+      const frogTransform = resolveWorld().getMutableComponent(frogEntity, "Transform");
 
       if (frogComponent && frogTransform) {
         frogComponent.cooldownRemaining = config.INPUT_COOLDOWN_TICKS / 2;
@@ -95,17 +97,17 @@ export function createFroggerE2EDebugApi(
     }
 
     const turtleEntities = logEntities.filter((entity) => {
-      const component = world.getComponent(entity, "Log");
+      const component = resolveWorld().getComponent(entity, "Log");
       return component?.logType === "turtle";
     });
 
     if (turtleEntities.length > 0) {
-      world.mutateComponent(turtleEntities[0], "Log", (component) => {
+      resolveWorld().mutateComponent(turtleEntities[0], "Log", (component) => {
         component.divePhase = "warning";
       });
     }
     if (turtleEntities.length > 1) {
-      world.mutateComponent(turtleEntities[1], "Log", (component) => {
+      resolveWorld().mutateComponent(turtleEntities[1], "Log", (component) => {
         component.divePhase = "submerged";
       });
     }
@@ -114,11 +116,11 @@ export function createFroggerE2EDebugApi(
   };
 
   const getState = () => {
-    const state = world.getSingleton("FroggerState");
-    const frogEntities = world.query("Frogger", "Transform");
+    const state = resolveWorld().getSingleton("FroggerState");
+    const frogEntities = resolveWorld().query("Frogger", "Transform");
     const frogEntity = frogEntities[0];
     const frogComponent =
-      frogEntity !== undefined ? world.getComponent(frogEntity, "Frogger") : undefined;
+      frogEntity !== undefined ? resolveWorld().getComponent(frogEntity, "Frogger") : undefined;
 
     return {
       seed: game.getSeed(),
@@ -135,7 +137,7 @@ export function createFroggerE2EDebugApi(
 
   const getLayout = () => {
     const config: FroggerConfig =
-      world.getResource<FroggerConfig>("GameConfig") ?? DEFAULT_FROGGER_CONFIG;
+      resolveWorld().getResource<FroggerConfig>("GameConfig") ?? DEFAULT_FROGGER_CONFIG;
     return {
       viewportWidth: config.worldWidth,
       viewportHeight: config.worldHeight,

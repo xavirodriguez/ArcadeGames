@@ -12,12 +12,13 @@ export type ShmupVisualThemeOption = "sumi-e" | "aerial-fantasy";
 export function useVerticalShmupGame(
   started: boolean,
   seed?: number,
-  visualTheme: ShmupVisualThemeOption = "sumi-e"
+  visualTheme: ShmupVisualThemeOption = "sumi-e",
+  gameOptions?: Record<string, unknown>
 ) {
   const [activeMutators] = useState<readonly never[]>([]);
   const options = useMemo(
-    () => ({ activeMutators, visualTheme }),
-    [activeMutators, visualTheme]
+    () => ({ activeMutators, visualTheme, ...(gameOptions ?? {}) }),
+    [activeMutators, visualTheme, gameOptions]
   );
   return useGame<VerticalShmupGame, ShmupGameStateComponent, ShmupInputState>(
     started ? VerticalShmupGame : null,

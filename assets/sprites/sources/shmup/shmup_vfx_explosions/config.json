@@ -1,0 +1,10 @@
+{
+  "id": "shmup_vfx_explosions",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  }
+}

@@ -1,0 +1,89 @@
+import { World } from "@tiny-aster/core";
+import type { ActiveMissionState } from "@/games/shared/missions/MissionTypes";
+import {
+  createMissionHudPoller,
+  pollMissionHudWorld,
+  resolveMissionHudWorld,
+} from "../useMissionHud";
+
+const ACTIVE_MISSION: ActiveMissionState = {
+  id: "test-mission",
+  titleKey: "mission.test.title",
+  descriptionKey: "mission.test.description",
+  title: "Test Mission",
+  description: "Destroy targets",
+  currentCount: 1,
+  targetCount: 4,
+  currentTimer: 0,
+  targetTimer: 0,
+  completed: false,
+  failed: false,
+  customData: {},
+  definition: {
+    id: "test-mission",
+    titleKey: "mission.test.title",
+    descriptionKey: "mission.test.description",
+    title: "Test Mission",
+    description: "Destroy targets",
+    conditionType: "event_count",
+    targetCount: 4,
+  },
+};
+
+/**
+ * ST-012 (AC-03): the mission HUD poller must resolve the world per tick so
+ * that after `BaseGame.restart()` swaps the World instance it reads the new
+ * world's resources instead of polling the torn-down one.
+ */
+describe("ST-012 useMissionHud poller world resolution", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("resolveMissionHudWorld accepts values and getters", () => {
+    const world = new World();
+    expect(resolveMissionHudWorld(world)).toBe(world);
+    expect(resolveMissionHudWorld(() => world)).toBe(world);
+    expect(resolveMissionHudWorld(null)).toBeNull();
+  });
+
+  it("pollMissionHudWorld emits null without an active mission", () => {
+    const world = new World();
+    const emit = jest.fn();
+    pollMissionHudWorld(() => world, emit);
+    expect(emit).toHaveBeenCalledWith(null);
+  });
+
+  it("poller follows the world swap after restart", () => {
+    const worldBefore = new World();
+    const worldAfter = new World();
+    worldAfter.setResource("ActiveMission", ACTIVE_MISSION);
+
+    let current: World = worldBefore;
+    const onModel = jest.fn();
+    const cleanup = createMissionHudPoller({
+      getWorld: () => current,
+      onModel,
+    });
+
+    // Initial synchronous check against the pre-restart world.
+    expect(onModel).toHaveBeenLastCalledWith(null);
+
+    current = worldAfter; // BaseGame.restart() swap
+    jest.advanceTimersByTime(66);
+
+    const lastModel = onModel.mock.calls[onModel.mock.calls.length - 1][0];
+    expect(lastModel).not.toBeNull();
+    expect(lastModel.statusText).toContain("TEST MISSION");
+    expect(lastModel.ratio).toBeCloseTo(0.25);
+
+    cleanup();
+    onModel.mockClear();
+    jest.advanceTimersByTime(200);
+    expect(onModel).not.toHaveBeenCalled();
+  });
+});

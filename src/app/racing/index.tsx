@@ -9,6 +9,8 @@ import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { TouchVirtualJoystick, TouchHoldButton, TouchActionButton } from "@/components/controls";
 import { TouchInputState, hasInputAction } from "@tiny-aster/core";
 import { useRacingGame } from "@/hooks/useRacingGame";
+import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
+import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
 import { useKeyboardControls } from "@/hooks/useKeyboardControls";
 import { GameLayoutShell, GameScreen, GameTitle, GameInstructions, BackButton, NeonButton } from "@/components/ui";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
@@ -41,14 +43,16 @@ export default function RacingScreen() {
   }
   const canvasSizeRef = useRef<{ width: number; height: number } | null>(null);
 
+  const getActiveWorld = useActiveWorldGetter(game, "[RacingScreen]");
+
+  useTouchInputStateResource(game, touchStateRef);
+
+  const screenConfigWorld = game?.getWorld();
   useEffect(() => {
-    if (game && touchStateRef.current) {
-      game.getWorld().setResource("TouchInputState", touchStateRef.current);
+    if (screenConfigWorld && canvasSizeRef.current) {
+      screenConfigWorld.setResource("ScreenConfig", canvasSizeRef.current);
     }
-    if (game && canvasSizeRef.current) {
-      game.getWorld().setResource("ScreenConfig", canvasSizeRef.current);
-    }
-  }, [game]);
+  }, [screenConfigWorld]);
 
   const handleCanvasLayout = useCallback((event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
@@ -259,7 +263,7 @@ export default function RacingScreen() {
           canvasSlot={
             <View style={{ flex: 1 }} onLayout={handleCanvasLayout}>
               <CanvasRenderer
-                world={game.getWorld()}
+                world={getActiveWorld}
                 gameLoop={game.getGameLoop()}
                 onInitialize={(renderer) => game.initializeRenderer(renderer)}
               />

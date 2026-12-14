@@ -201,7 +201,9 @@ export class ShmupInputSystem extends System<ShmupComponentRegistry, ShmupEventR
             rotation: -Math.PI / 2
           });
         }
-        world.getEventBus()?.emitDeferred("PlaySFX", { name: "shoot", cooldownMs: 70 });
+        if (!world.isReSimulating) {
+          world.getEventBus()?.emitDeferred("PlaySFX", { name: "shmup_shot", cooldownMs: 70 });
+        }
       };
 
       const interval = config.PLAYER_SHOOT_COOLDOWN / 1000;

@@ -8,6 +8,8 @@ import { GameHudLives, GameHudScore, formatLevel } from "@/components/ui/hud/Gam
 import { ReadyOverlay, IntermissionOverlay, GameOverOverlay, DialogueOverlay, LevelUpOverlay } from "@/components/ui/overlays";
 import { HudCombo, HudNotification } from "@/components/ui/hud";
 import { useMissionHud } from "@/hooks/useMissionHud";
+import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
+import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { useAsteroidsGame } from "@/hooks/useAsteroidsGame";
 import { useMultiplayerGame } from "@/hooks/useMultiplayerGame";
@@ -102,11 +104,7 @@ export default function AsteroidsScreen() {
     touchStateRef.current = new TouchInputState();
   }
 
-  useEffect(() => {
-    if (game && touchStateRef.current) {
-      game.getWorld().setResource("TouchInputState", touchStateRef.current);
-    }
-  }, [game]);
+  useTouchInputStateResource(game, touchStateRef);
 
   // Activate keyboard controls for Web
   useKeyboardControls(game, isReady);
@@ -114,7 +112,7 @@ export default function AsteroidsScreen() {
   const isE2E = process.env.EXPO_PUBLIC_E2E_HOOKS === "true";
   useEffect(() => {
     if (!isE2E || !game || !isReady) return;
-    window.__hudDebug = createAsteroidsHudDebugApi(game.getWorld());
+    window.__hudDebug = createAsteroidsHudDebugApi(() => game.getWorld());
     return () => {
       delete window.__hudDebug;
     };
@@ -326,7 +324,8 @@ function AsteroidsGameContent({
   const kernel = game.kernel;
   const eventBus = game.getEventBus();
   const { canvasBlur, pauseOverlayOpacity } = useArcadeTransition(kernel, eventBus);
-  const missionModel = useMissionHud({ world: game.getWorld() });
+  const getActiveWorld = useActiveWorldGetter(game, "[AsteroidsScreen]");
+  const missionModel = useMissionHud({ world: getActiveWorld });
   const missionSignature = missionModel?.statusText ?? null;
   const [dismissedMissionKey, setDismissedMissionKey] = useState<string | null>(null);
   const prevMissionSignatureRef = useRef<string | null>(null);
@@ -451,7 +450,7 @@ function AsteroidsGameContent({
           }
           canvasSlot={
             <CanvasRenderer
-              world={game.getWorld()}
+              world={getActiveWorld}
               gameLoop={game.getGameLoop()}
               onInitialize={(renderer) => game.initializeRenderer(renderer)}
             />

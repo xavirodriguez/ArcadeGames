@@ -12,6 +12,18 @@ import type {
   TowerDefenseEventRegistry,
 } from "../games/tower-defense/types/TowerDefenseTypes";
 
+/**
+ * ST-012: a HUD debug API receives the world as a value or a lazy getter.
+ * Prefer a getter (`() => game.getWorld()`): `BaseGame.restart()` swaps the
+ * World instance, and getter consumers resolve the current world on every
+ * call instead of reading/writing the torn-down one.
+ */
+export type HudDebugWorld<TWorld> = TWorld | (() => TWorld);
+
+export function resolveHudDebugWorld<TWorld>(world: HudDebugWorld<TWorld>): TWorld {
+  return typeof world === "function" ? (world as () => TWorld)() : world;
+}
+
 export interface HudDebugRect {
   left: number;
   top: number;
@@ -176,11 +188,12 @@ function readWorldRectFromResources(
 }
 
 export function createAsteroidsHudDebugApi(
-  world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>
+  world: HudDebugWorld<World<AsteroidsComponentRegistry, AsteroidsEventRegistry>>
 ): HudE2EDebugApi {
+  const resolveWorld = () => resolveHudDebugWorld(world);
   const getWorldRect = (): HudWorldDebugInfo | null => {
-    const screenConfig = world.getResource<ScreenConfigResource>("ScreenConfig");
-    const gameConfig = world.getResource<GameConfigSizeResource>("GameConfig");
+    const screenConfig = resolveWorld().getResource<ScreenConfigResource>("ScreenConfig");
+    const gameConfig = resolveWorld().getResource<GameConfigSizeResource>("GameConfig");
     return readWorldRectFromResources(screenConfig, gameConfig);
   };
 
@@ -203,8 +216,8 @@ export function createAsteroidsHudDebugApi(
   };
 
   const getBorderRect = (): HudBorderDebugInfo | null => {
-    const screenConfig = world.getResource<ScreenConfigResource>("ScreenConfig");
-    const gameConfig = world.getResource<GameConfigSizeResource>("GameConfig");
+    const screenConfig = resolveWorld().getResource<ScreenConfigResource>("ScreenConfig");
+    const gameConfig = resolveWorld().getResource<GameConfigSizeResource>("GameConfig");
     const metrics = getCanvasViewportMetrics(screenConfig, gameConfig);
     if (!metrics) return null;
 
@@ -269,15 +282,15 @@ export function createAsteroidsHudDebugApi(
   };
 
   const getShipPosition = (): HudShipPositionInfo | null => {
-    const localShips = world.query("LocalPlayer", "Ship", "Transform");
-    const ships = localShips.length > 0 ? localShips : world.query("Ship", "Transform");
+    const localShips = resolveWorld().query("LocalPlayer", "Ship", "Transform");
+    const ships = localShips.length > 0 ? localShips : resolveWorld().query("Ship", "Transform");
     const shipEntity = ships[0];
     if (shipEntity === undefined) return null;
 
-    const transform = world.getComponent(shipEntity, "Transform");
+    const transform = resolveWorld().getComponent(shipEntity, "Transform");
     if (!transform) return null;
 
-    const gameConfig = world.getResource<GameConfigSizeResource>("GameConfig");
+    const gameConfig = resolveWorld().getResource<GameConfigSizeResource>("GameConfig");
     const worldWidth = gameConfig?.worldWidth ?? 800;
     const worldHeight = gameConfig?.worldHeight ?? 600;
 
@@ -306,12 +319,13 @@ export function createAsteroidsHudDebugApi(
 }
 
 export function createTowerDefenseHudDebugApi(
-  world: World<TowerDefenseComponentRegistry, TowerDefenseEventRegistry>,
+  world: HudDebugWorld<World<TowerDefenseComponentRegistry, TowerDefenseEventRegistry>>,
   getLastTapSample: () => HudTapInputSample | null
 ): HudE2EDebugApi {
+  const resolveWorld = () => resolveHudDebugWorld(world);
   const getWorldRect = (): HudWorldDebugInfo | null => {
-    const screenConfig = world.getResource<ScreenConfigResource>("ScreenConfig");
-    const gameConfig = world.getResource<GameConfigSizeResource>("GameConfig");
+    const screenConfig = resolveWorld().getResource<ScreenConfigResource>("ScreenConfig");
+    const gameConfig = resolveWorld().getResource<GameConfigSizeResource>("GameConfig");
     return readWorldRectFromResources(screenConfig, gameConfig);
   };
 
@@ -319,9 +333,9 @@ export function createTowerDefenseHudDebugApi(
     const sample = getLastTapSample();
     if (!sample) return null;
 
-    const players = world.query("LocalPlayer", "Player");
-    const playerEntity = players[0] ?? world.query("Player")[0];
-    const player = playerEntity !== undefined ? world.getComponent(playerEntity, "Player") : undefined;
+    const players = resolveWorld().query("LocalPlayer", "Player");
+    const playerEntity = players[0] ?? resolveWorld().query("Player")[0];
+    const player = playerEntity !== undefined ? resolveWorld().getComponent(playerEntity, "Player") : undefined;
 
     return {
       ...sample,

@@ -1,7 +1,7 @@
 # ST-098A: Practice Modes + Ghost Record/Load/Playback
 
 > **Epic:** EP-009A (Vertical Shmup v1.0 Vertical Slice)
-> **Status:** Ready (2026-12-13 — ADR-012 Accepted; unblocked)
+> **Status:** DONE (2026-12-13 — ADR-012 Accepted). Practice Arcade (3 lives/3 bombs, ghost+ranking eligible) and Training (infinite, no ghost/no ranking) sub-modes; ShmupReplayV1 records resolved input per tick + per-600-tick checkpoint hashes; INCOMPATIBLE version gate; versioned local persistence. Verified: 25 suites / 206 tests green, check:agent-guardrails exit 0, typecheck exit 0.
 > **Type:** Integration
 > **Estimate:** 3 days
 > **Assignee:** engine-programmer
@@ -16,7 +16,7 @@
 | Field | Value |
 |-------|-------|
 | **TR-ID** | `GDD-VSHMUP-07` (Practice/Ghost — per epic scope matrix) |
-| **ADR Refs** | **ADR-012 (replay/ghost format, resolved-input recording) — NOT YET ACCEPTED** |
+| **ADR Refs** | **ADR-012 (replay/ghost format, resolved-input recording) — Accepted (2026-12-13)** |
 | **GDD Coverage** | `design/gdds/GDD-VERTICAL_SHMUP.md` §7; slice modes `design/vertical-slice-v1.md` §4 |
 | **Epic** | EP-009A |
 
@@ -76,4 +76,4 @@
 
 ## Notes
 
-> ⛔ **Blocked on ADR-012 formal acceptance.** The ADR (`docs/architecture/ADR-012-shmup-replay-ghost.md`) has direction approval (resolved-input recording) but no formal sign-off. Technical-director action required.
+> ✅ ADR-012 formally Accepted (2026-12-13). ST-098A unblocked and implemented.

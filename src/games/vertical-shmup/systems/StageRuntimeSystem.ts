@@ -127,6 +127,13 @@ export class StageRuntimeSystem extends System<ShmupComponentRegistry, ShmupEven
         stageTick,
         warningTicks: stage.boss.warningTicks
       });
+      if (!world.isReSimulating) {
+        eventBus?.emitDeferred("PlaySFX", {
+          name: "shmup_warning",
+          volume: 0.9,
+          cooldownMs: 2000
+        });
+      }
     }
     if (enteredBoss) {
       const config = world.getResource<ShmupConfig>("GameConfig");
@@ -137,6 +144,13 @@ export class StageRuntimeSystem extends System<ShmupComponentRegistry, ShmupEven
     }
     if (stageResult) {
       eventBus?.emitDeferred("shmup:stage_clear", { result: stageResult, stageTick });
+      if (!world.isReSimulating) {
+        eventBus?.emitDeferred("PlaySFX", {
+          name: "shmup_stage_clear",
+          volume: 0.95,
+          cooldownMs: 2000
+        });
+      }
     }
   }
 }

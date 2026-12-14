@@ -1,0 +1,17 @@
+PASS src/games/vertical-shmup/__tests__/ShmupRankingRoundTrip.test.ts
+  ST-102A AC-03: Shmup local ranking persistence
+    ✓ records an eligible Arcade run and persists it (round-trip) (7 ms)
+    ✓ caps the table at RANKING_MAX_ENTRIES (top 10 per ship) (2 ms)
+    ✓ rejects Training runs (never written) (2 ms)
+    ✓ records a Continue run but flags it (excluded from top-10 display)
+    ✓ resets safely on corrupt payload and never crashes (1 ms)
+    ✓ resets safely on wrong-schema-version payload (1 ms)
+    ✓ resets safely on wrong shipId payload
+    ✓ trims and clamps player name to max length (1 ms)
+    ✓ clears ranking data on demand (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        0.714 s, estimated 1 s
+Ran all test suites matching /src\/games\/vertical-shmup\/__tests__\/ShmupRankingRoundTrip.test.ts/i.

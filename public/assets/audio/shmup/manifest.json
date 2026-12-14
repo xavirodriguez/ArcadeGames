@@ -1,0 +1,120 @@
+{
+  "version": "0.3.1",
+  "sampleRate": 22050,
+  "bitDepth": 16,
+  "generatedAt": "2026-12-13T22:52:10.034Z",
+  "sounds": [
+    {
+      "name": "shmup_shot",
+      "category": "combat",
+      "duration": 0.14,
+      "loop": false,
+      "tags": [
+        "shmup",
+        "player",
+        "weapon"
+      ],
+      "file": "combat/shmup_shot.wav",
+      "hash": "d06e5906943aa9bc83da2225f6604d9048d0bf0f1b2c3a9e137a6896a00fe2f4",
+      "gainDb": 0
+    },
+    {
+      "name": "shmup_death",
+      "category": "combat",
+      "duration": 0.9,
+      "loop": false,
+      "tags": [
+        "shmup",
+        "death",
+        "player"
+      ],
+      "file": "combat/shmup_death.wav",
+      "hash": "4a5267b26e109d3cc6a11073be0db4e969ba849d993449707346c3e52be1f3d7",
+      "gainDb": 0
+    },
+    {
+      "name": "shmup_graze",
+      "category": "progression",
+      "duration": 0.12,
+      "loop": false,
+      "tags": [
+        "shmup",
+        "graze",
+        "reward"
+      ],
+      "file": "progression/shmup_graze.wav",
+      "hash": "507bb780a749bac70b438dd527022e204377039551c92c3c01fbfa7a24003510",
+      "gainDb": 0
+    },
+    {
+      "name": "shmup_bomb",
+      "category": "combat",
+      "duration": 0.7,
+      "loop": false,
+      "tags": [
+        "shmup",
+        "bomb",
+        "explosion"
+      ],
+      "file": "combat/shmup_bomb.wav",
+      "hash": "07c818007978257cec6d2c5f7920e52616d72f28fc9d459e33f0b1b2702e9490",
+      "gainDb": 0
+    },
+    {
+      "name": "shmup_deathbomb",
+      "category": "combat",
+      "duration": 0.5,
+      "loop": false,
+      "tags": [
+        "shmup",
+        "deathbomb",
+        "save"
+      ],
+      "file": "combat/shmup_deathbomb.wav",
+      "hash": "3686e88a9509e528e62bc2ad3e193fdcebb7f2efa81207271084385927744bbf",
+      "gainDb": 0
+    },
+    {
+      "name": "shmup_extend",
+      "category": "progression",
+      "duration": 0.4,
+      "loop": false,
+      "tags": [
+        "shmup",
+        "extend",
+        "reward"
+      ],
+      "file": "progression/shmup_extend.wav",
+      "hash": "2ca5456e4927d6e127bddf5e93c3a1656267c6ad895214e61d82fb473479e719",
+      "gainDb": 0
+    },
+    {
+      "name": "shmup_warning",
+      "category": "ui",
+      "duration": 0.95,
+      "loop": false,
+      "tags": [
+        "shmup",
+        "boss",
+        "warning"
+      ],
+      "file": "ui/shmup_warning.wav",
+      "hash": "d29f34e724ef954c84447dcdaf684ac8511220ba3739ce79b1162c809b96a1f6",
+      "gainDb": 0
+    },
+    {
+      "name": "shmup_stage_clear",
+      "category": "ui",
+      "duration": 0.6,
+      "loop": false,
+      "tags": [
+        "shmup",
+        "stage",
+        "clear"
+      ],
+      "file": "ui/shmup_stage_clear.wav",
+      "hash": "c70c141d3f98eccd67aaa4bf74ebecbf7e4ca6a1b7b85b9fcd6c097bd0a3845f",
+      "gainDb": 0
+    }
+  ]
+}

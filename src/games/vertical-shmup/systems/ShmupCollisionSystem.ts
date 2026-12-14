@@ -182,7 +182,9 @@ export class ShmupCollisionSystem extends System<ShmupComponentRegistry, ShmupEv
       // player is in a lethal state (health.current <= 0): the miss pipeline
       // owns the life decrement there to avoid double-decrementing on the hit
       // tick. health.current > 0 means the player is alive and in sync.
-      if (state && health.current > 0) {
+      // Training mode (infinite lives) keeps lives at MAX_SAFE_INTEGER and
+      // skips this sync so it is never clamped to the health value.
+      if (state && health.current > 0 && state.practiceMode !== "training") {
         world.mutateSingleton("ShmupGameState", (s) => {
           s.lives = grantLives(health.current, 0, config?.PLAYER_MAX_LIVES ?? DEFAULT_PLAYER_MAX_LIVES);
         });
@@ -286,7 +288,7 @@ export class ShmupCollisionSystem extends System<ShmupComponentRegistry, ShmupEv
     if (transform) {
       spawnLayeredExplosion(world, respawnX, respawnY, { type: "ship" });
       Juice.playDeathJuice(world, player, { shakeIntensity: 6.0, shakeDuration: 180 });
-      playSfx(world, "explosion_large", { volume: 1.0 });
+      playSfx(world, "shmup_death", { volume: 1.0 });
     }
 
     if (newLives <= 0) {

@@ -6,6 +6,7 @@ import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { HudCombo, HudSlot } from "@/components/ui/hud";
 import { GameErrorBoundary } from "@/src/components/GameErrorBoundary";
 import { useGeometryWarsGame } from "@/src/hooks/useGeometryWarsGame";
+import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
 import { useTranslation } from "@/src/hooks/useTranslation";
 import { TouchVirtualJoystick } from "@/components/controls";
 import { DEFAULT_AIM_FIRE_THRESHOLD } from "@/src/components/controls/MobileControlsOverlay";
@@ -60,6 +61,8 @@ export default function GeometryWarsScreen() {
     seed,
     restartWithSeed
   } = useGeometryWarsGame(started, isMulti && started);
+
+  const getActiveWorld = useActiveWorldGetter(game, "[GeometryWarsScreen]");
 
   const { room, connected, handleMultiplayerInput: sendNetInput } = useMultiplayerGame<GeometryWarsGame, Record<string, unknown>>({
     game,
@@ -303,7 +306,7 @@ export default function GeometryWarsScreen() {
           }
           canvasSlot={
             <CanvasRenderer
-              world={game.getWorld()}
+              world={getActiveWorld}
               gameLoop={game.getGameLoop()}
               onInitialize={(renderer) => game.initializeRenderer(renderer)}
             />

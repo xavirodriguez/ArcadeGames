@@ -4,14 +4,24 @@ import { GameLoop } from "@tiny-aster/core";
 import type { CoreComponentRegistry, World } from "@tiny-aster/core";
 import { SkiaRenderer } from "@tiny-aster/renderer-skia";
 import { useFrameCallback, runOnJS } from "react-native-reanimated";
-import { subscribeRenderFrames } from "@/src/games/shared/rendering/subscribeRenderFrames";
+import {
+  subscribeRenderFrames,
+  resolveWorldProp,
+  type WorldProp,
+} from "@/src/games/shared/rendering/subscribeRenderFrames";
 import { HUD_SURFACE_TOKENS } from "@/src/theme";
 
 type SkiaModule = typeof import("@shopify/react-native-skia");
 type SkiaPicture = React.ComponentProps<SkiaModule["Picture"]>["picture"];
 
 interface GameRendererProps<TRegistry extends CoreComponentRegistry> {
-  world: World<TRegistry>;
+  /**
+   * World value or lazy getter (ST-012). Prefer a memoized
+   * `() => game.getWorld()` getter: `BaseGame.restart()` swaps the World
+   * instance, and getter consumers resolve the current world per frame
+   * instead of rendering the torn-down one.
+   */
+  world: WorldProp<World<TRegistry>>;
   gameLoop?: GameLoop;
   onInitialize?: (renderer: SkiaRenderer<TRegistry>) => void | Promise<void>;
 }
@@ -76,7 +86,7 @@ export const GameRenderer = <TRegistry extends CoreComponentRegistry>({
 
     const unsubscribe = subscribeRenderFrames(
       gameLoop,
-      () => world,
+      () => resolveWorldProp(world),
       (activeWorld, alpha) => {
         const renderer = rendererRef.current;
         if (!renderer) return;

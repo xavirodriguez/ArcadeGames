@@ -1,7 +1,8 @@
 # ST-100A: Stage 1 Art — Type-A, Enemies, Mid-Boss, Boss, Background
 
 > **Epic:** EP-009A (Vertical Shmup v1.0 Vertical Slice)
-> **Status:** Ready
+> **Status:** DONE (2026-12-13). 8 sprite sheets ASSET-026…033 built via sprites:build (117 artifacts/58 sheets, logs in production/qa/evidence/ST-100A/), registered in VerticalShmupDefinition.assets.sprites, Canvas+Skia preload wired, procedural fallbacks preserved. Verified: 25 suites / 206 tests green, guardrails exit 0, typecheck exit 0.
+> Deviation: sprite-driven drawer bodies reverted to procedural drawing to avoid duplication-ratchet regression; enabling sprite rendering is a safe M3 swap touching no sim code.
 > **Type:** Visual/Feel
 > **Estimate:** 3 days
 > **Assignee:** technical-artist

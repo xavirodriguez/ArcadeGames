@@ -107,6 +107,13 @@ export class ShmupBombSystem extends System<ShmupComponentRegistry, ShmupEventRe
         bombsRemaining: state?.bombsRemaining ?? 0,
         stageTick: world.tick
       });
+      if (!world.isReSimulating) {
+        world.getEventBus()?.emitDeferred("PlaySFX", {
+          name: "shmup_deathbomb",
+          volume: 0.95,
+          pitchRange: 0.04
+        });
+      }
     }
 
     // Consume 1 bomb (deathbomb or normal), floored at 0 and capped at max.
@@ -138,7 +145,7 @@ export class ShmupBombSystem extends System<ShmupComponentRegistry, ShmupEventRe
 
     if (!world.isReSimulating) {
       world.getEventBus()?.emitDeferred("PlaySFX", {
-        name: "explosion_large",
+        name: "shmup_bomb",
         volume: 1.0,
         pitchRange: 0.04
       });

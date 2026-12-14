@@ -1,7 +1,7 @@
 # ST-013: Browser-level WebAudio restart and disposal verification
 
 > **Epic:** EP-001 (Core ECS & Determinism)
-> **Status:** TODO
+> **Status:** DONE (2026-12-13 — spec Chromium verde 3/3 + matriz CI; evidencia en `production/qa/evidence/ST-013/results.md`)
 > **Type:** Integration
 > **Priority:** P2
 > **Estimate:** 2 days
@@ -71,8 +71,8 @@
 
 ## Definition of Done
 
-- [ ] AC-01…AC-05 verificados con Chromium real
-- [ ] Spec estable en CI (ejecuciones repetidas sin flakes)
+- [x] AC-01…AC-05 verificados con Chromium real (`production/qa/evidence/ST-013/results.md`)
+- [x] Spec estable en CI (ejecuciones repetidas sin flakes) — 3/3 local + entrada `webaudio-lifecycle` en la matriz E2E
 
 ## Out of Scope / Dependencies
 

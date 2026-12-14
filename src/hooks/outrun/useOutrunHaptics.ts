@@ -159,40 +159,73 @@ export function useOutrunHaptics(
 
   // Monitor RaceState for off-road detection and steering direction changes
   useEffect(() => {
-    if (!gameRef.current || !isReadyRef.current) return;
-
-    const world = gameRef.current.getWorld();
-    let lastPlayerX = 0;
-    let lastSteerDirection: "left" | "right" | null = null;
-
-    const interval = setInterval(() => {
-      if (!mountedRef.current || !isReadyRef.current || isPausedRef.current) return;
-      if (!shouldHapticsBeEnabled()) return;
-
-      const raceState = world.getSingleton("RaceState");
-      if (!raceState) return;
-
-      // Off-road detection: |playerX| > 1 means on verge/grass
-      const isOffRoad = Math.abs(raceState.playerX) > 1.0;
-      if (isOffRoad && raceState.speed > 2000) {
-        triggerOffRoadHaptic();
-      }
-
-      // Steering direction change detection
-      // We need to track the actual steer input - approximate from playerX change
-      const steerDelta = raceState.playerX - lastPlayerX;
-      const currentSteerDirection = steerDelta > 0.001 ? "right" : steerDelta < -0.001 ? "left" : null;
-      
-      if (currentSteerDirection && currentSteerDirection !== lastSteerDirection) {
-        triggerSteerHaptic(currentSteerDirection);
-        lastSteerDirection = currentSteerDirection;
-      }
-
-      lastPlayerX = raceState.playerX;
-    }, 100); // Check every 100ms (10Hz)
-
-    return () => {
-      clearInterval(interval);
-    };
+    return setupOutrunHapticsPolling({
+      getWorld: () => gameRef.current?.getWorld() ?? null,
+      isMounted: () => mountedRef.current,
+      isReady: () => isReadyRef.current,
+      isPaused: () => isPausedRef.current,
+      shouldHapticsBeEnabled,
+      onOffRoad: triggerOffRoadHaptic,
+      onSteerDirection: triggerSteerHaptic,
+    });
   }, [triggerOffRoadHaptic, triggerSteerHaptic, shouldHapticsBeEnabled]);
+}
+
+export interface OutrunHapticsPollingWorld {
+  getSingleton: (type: "RaceState") => { playerX: number; speed: number } | undefined;
+}
+
+export interface OutrunHapticsPollingDeps {
+  /** Resolves the game's *current* world. Called on every tick (ST-012). */
+  getWorld: () => OutrunHapticsPollingWorld | null;
+  isMounted: () => boolean;
+  isReady: () => boolean;
+  isPaused: () => boolean;
+  shouldHapticsBeEnabled: () => boolean;
+  onOffRoad: () => void;
+  onSteerDirection: (direction: "left" | "right") => void;
+}
+
+/**
+ * ST-012: polls `RaceState` every 100ms (10Hz) for off-road detection and
+ * steering direction changes. The world is resolved through `getWorld()` on
+ * every tick — capturing it once at setup would keep reading the torn-down
+ * world after `BaseGame.restart()` swaps the instance. Returns the cleanup.
+ */
+export function setupOutrunHapticsPolling(deps: OutrunHapticsPollingDeps): () => void {
+  let lastPlayerX = 0;
+  let lastSteerDirection: "left" | "right" | null = null;
+
+  const interval = setInterval(() => {
+    if (!deps.isMounted() || !deps.isReady() || deps.isPaused()) return;
+    if (!deps.shouldHapticsBeEnabled()) return;
+
+    const world = deps.getWorld();
+    if (!world) return;
+
+    const raceState = world.getSingleton("RaceState");
+    if (!raceState) return;
+
+    // Off-road detection: |playerX| > 1 means on verge/grass
+    const isOffRoad = Math.abs(raceState.playerX) > 1.0;
+    if (isOffRoad && raceState.speed > 2000) {
+      deps.onOffRoad();
+    }
+
+    // Steering direction change detection
+    // We need to track the actual steer input - approximate from playerX change
+    const steerDelta = raceState.playerX - lastPlayerX;
+    const currentSteerDirection = steerDelta > 0.001 ? "right" : steerDelta < -0.001 ? "left" : null;
+
+    if (currentSteerDirection && currentSteerDirection !== lastSteerDirection) {
+      deps.onSteerDirection(currentSteerDirection);
+      lastSteerDirection = currentSteerDirection;
+    }
+
+    lastPlayerX = raceState.playerX;
+  }, 100); // Check every 100ms (10Hz)
+
+  return () => {
+    clearInterval(interval);
+  };
 }

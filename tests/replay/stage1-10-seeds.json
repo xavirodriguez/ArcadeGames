@@ -1,0 +1,52 @@
+[
+  {
+    "seed": 1,
+    "finalHash": "f0e642d9",
+    "tickCount": 1023
+  },
+  {
+    "seed": 2,
+    "finalHash": "250af86e",
+    "tickCount": 992
+  },
+  {
+    "seed": 3,
+    "finalHash": "e073f1ac",
+    "tickCount": 864
+  },
+  {
+    "seed": 4,
+    "finalHash": "3b0da39e",
+    "tickCount": 802
+  },
+  {
+    "seed": 5,
+    "finalHash": "8771428e",
+    "tickCount": 746
+  },
+  {
+    "seed": 6,
+    "finalHash": "6121e205",
+    "tickCount": 692
+  },
+  {
+    "seed": 7,
+    "finalHash": "e6d8d5a5",
+    "tickCount": 733
+  },
+  {
+    "seed": 8,
+    "finalHash": "18dacd68",
+    "tickCount": 759
+  },
+  {
+    "seed": 9,
+    "finalHash": "29b3b43a",
+    "tickCount": 1003
+  },
+  {
+    "seed": 10,
+    "finalHash": "78a82bac",
+    "tickCount": 788
+  }
+]

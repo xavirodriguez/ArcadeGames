@@ -113,6 +113,10 @@ These are observed failure classes from the 2026-11-03 logs. They are evidence f
 
 For every recurrence, add the confirmed root cause, exact regression test/guard, and CI command here. Do not record speculative explanations as facts.
 
+
+| React Native Web deprecates `textShadow*` style props | The legacy `textShadowColor`, `textShadowOffset`, and `textShadowRadius` keys in a web-loaded `StyleSheet` trigger runtime warnings. Use `neonTextGlow()`: it returns CSS `textShadow` on web and native properties on native platforms. | `src/theme/effects.test.ts`, `src/games/vertical-shmup/__tests__/VerticalShmupThemeArchitecture.test.ts`, and `e2e/frogger-baseline.spec.ts`. |
+| Expo Router reports a non-screen module as a route without a default export | Every module under `src/app` is part of route discovery; keep constants and helper modules outside that tree and import them from the screen. | `VerticalShmupThemeArchitecture.test.ts` asserts the Shmup theme-options module stays outside `src/app`. |
+
 ## 8. Naming and project identity
 
 Follow [the project identity and naming contract](../PROJECT_IDENTITY_AND_NAMING.md) for product branding, package scopes, game IDs, scripts and Expo identifiers. Do not rename existing game directories or app/native identifiers as a cosmetic cleanup: trace routes, manifests, imports, persisted/deep-link surfaces and deployment configuration, then provide an explicit migration plan. Use one canonical script per operation and keep compatibility aliases only when a real consumer requires them.

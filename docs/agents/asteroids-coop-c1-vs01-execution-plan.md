@@ -1,7 +1,7 @@
 # Asteroids Cooperative — Plan de ejecución C1 + VS-01
 
-**Estado:** propuesta de ejecución  
-**Base inspeccionada:** `master`  
+**Estado:** aprobado el 2026-12-14 (C0 aprobado; C1 incluye `Controller` según §3.1/§4 del diseño C0)  
+**Base inspeccionada:** `master` (`1f624808a`)  
 **Rama documental:** `docs/asteroids-coop-c1-vs01-plan`  
 **Alcance:** definir y ejecutar primero la identidad mínima compatible con servidor; después, validar en un spike aislado si una segunda nave controlada por IA puede jugar junto al humano en el mismo `World`.
 
@@ -52,7 +52,7 @@ Los detalles exactos de los contratos y consumidores deben volver a inspeccionar
 #### Incluye
 
 1. **Contrato ECS mínimo**
-   - Definir `PlayerSlot`, `PlayerIdentity` y `PlayerOwner` según el contrato aprobado de C0.
+   - Definir `PlayerSlot` (entidad con `PlayerIdentity` + `Controller { kind: "human" | "ai" }`) y `PlayerOwner` en la nave, según el contrato aprobado de C0 (§3.1, §4 del plan de implementación). `Controller` no contiene `sessionId`.
    - `PlayerOwner` será la relación de propiedad de la nave; no añadir un puntero inverso a la identidad.
    - No usar `sessionId` como identidad de gameplay.
    - Mantener la asociación `sessionId → playerId` en el límite de transporte/servidor.
@@ -206,3 +206,36 @@ Informar comandos no ejecutados y su causa exacta. No presentar un check no ejec
 El plan se considera ejecutado cuando C1 supera su aceptación y VS-01 produce evidencia suficiente para decidir el siguiente paso. Esto **no** significa que el cooperativo esté terminado ni que C2–C6 estén aprobadas.
 
 El éxito de VS-01 se mide por la interacción jugable entre dos naves, no por el número de componentes, adaptadores o documentos implementados.
+
+## 8. Anexo C1 — auditoría de identidad y jugador único (2026-12-14)
+
+Inspección al implementar C1 (`feat/asteroids-coop-c1-identity`). Clasificación según C0 §3.5.
+
+### `sessionId` / `Bullet.ownerId`: lectores y escritores
+
+| Rol | Ubicación | Clasificación C1 |
+|---|---|---|
+| Escritor | `server/src/AsteroidsRoom.ts` `spawnPlayer` → `sessionPlayerIds` (mapa privado) + `createShip({ playerId, sessionId })` | Frontera de transporte: asigna `player-N` determinista por orden de unión y crea el slot. El mapa muere en `despawnPlayer`/`onDispose`. |
+| Escritor | `EntityFactory` blueprint `ship` (`sessionId: args.sessionId ?? ""`) | Dato de transporte replicado; nunca identidad de gameplay. |
+| Escritor | `AsteroidInputSystem` → `createBullet({ ownerId })` | **Gameplay:** ahora `PlayerOwner.playerId`; sin `PlayerOwner` la nave no dispara (sin fallback `"player"` ni `sessionId`). |
+| Escritor | `EntityPool.BulletPool` acquire/reset (`ownerId` param / `undefined`) | Portal de paso; el pool no inventa identidad. |
+| Lector | `AsteroidCollisionSystem.resolveScoreAndCombo` | **Gameplay:** resuelve por `findShipByPlayerId` (query `Ship + PlayerOwner`, sin caché en el sistema). Un `ownerId` con forma de `sessionId` no resuelve a nadie (guard en test). |
+| Lector | `AsteroidsRoom.syncWorldToSchema` (`Bullet.ownerId` → schema) | Replicación: copia el `playerId` ya resuelto en ECS. |
+| Lector | `AsteroidsGame.updateFromServer` (`ship.sessionId !== localSessionId`) | **Transporte (cliente):** etiqueta `LocalPlayer` en la réplica propia. Único lector de `sessionId` que queda; no alimenta gameplay. |
+| Lector | tests (`AsteroidsMultiplayer`, `AsteroidsRoom`) | Fixtures de la frontera de transporte; actualizados al nuevo contrato donde afirmaban ownership. |
+
+Eliminados en C1: la caché mutable `playerCache` de `AsteroidCollisionSystem` (fuente de identidad por `sessionId` y estado oculto en sistema) y el fallback `ship?.sessionId || "player"`.
+
+### Consultas de primer resultado (`query(...)[0]`) en producción
+
+| Ubicación | Uso | Clasificación |
+|---|---|---|
+| `AsteroidsGame.getGameState` (`query("Combo")[0]`, cacheado) | Proyección HUD de combo | Estado individual diferido a **C3** (el `Combo` se mueve al slot). Sin ruta cooperativa activa en C1. |
+| `AsteroidCollisionSystem` (`query("Combo")[0]`, ×2) | Multiplicador al destruir asteroide/UFO | Idem C3: resolver desde el slot dueño de `Bullet.ownerId`. Diferido explícito, no oculto. |
+| `AsteroidsMissions` (`ships[0]`, ×2) | Transform de la nave para objetivos de misión | Camino estrictamente single-player hoy; debe resolver por `LocalPlayer`/`playerId` antes de activar cooperativo en misiones (C4/C6). |
+| `queryPlayerEntity` (helper compartido) | — | Asteroids **no** lo usa (verificado por grep); ningún camino cooperativo C1 depende de él. No se modifica Core. |
+
+### Decisiones de identidad registradas
+
+- `playerId` de partida (`local-0`, `player-N`) ≠ UUID de perfil/leaderboard (ver `docs/agents/types-ledger.md`, entrada 2026-12-14).
+- `createShip` sin `playerId` asume el slot local `local-0` (compatibilidad de fixtures single-ship); los bootstraps autoritativos (single y sala) siempre pasan id explícito y la sala ids únicos por conexión.

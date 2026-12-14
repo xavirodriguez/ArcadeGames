@@ -1,5 +1,5 @@
 import { AsteroidsRoom } from "../AsteroidsRoom";
-import { type Client } from "@colyseus/core";
+import { type Client, CloseCode } from "@colyseus/core";
 import { World } from "@tiny-aster/core";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry, findPlayerSlotByPlayerId, findShipByPlayerId } from "../../../src/games/asteroids";
 import { InputFrame } from "../NetTypes";
@@ -155,6 +155,34 @@ describe("AsteroidsRoom authoritative input", () => {
     expect(room.getPlayerIdForSession(clientA.sessionId)).toBe("player-1");
     expect(findPlayerSlotByPlayerId(internal.world, "player-1")).toBeDefined();
     expect(findShipByPlayerId(internal.world, "player-1")).toBeDefined();
+    expect(internal.world.query("PlayerIdentity")).toHaveLength(1);
+  });
+
+  it("C1: onLeave with reconnection refused cleans up ship, slot and mapping, preserving the other player", async () => {
+    const { clientA, clientB, entityA, entityB } = joinTwoClients();
+    const internal = getRoomInternal(room);
+    const slotB = findPlayerSlotByPlayerId(internal.world, "player-2");
+    if (slotB === undefined) throw new Error("slot B missing before disconnect");
+
+    // Real disconnect flow: BaseRoom.onLeave awaits allowReconnection and
+    // runs cleanupClient -> despawnPlayer when reconnection is refused.
+    room.allowReconnection = jest.fn().mockRejectedValue(new Error("reconnection window expired"));
+    await room.onLeave(clientB, CloseCode.GOING_AWAY);
+    internal.world.flush();
+
+    expect(room.allowReconnection).toHaveBeenCalledWith(clientB, 10);
+    expect(room.getPlayerIdForSession(clientB.sessionId)).toBeUndefined();
+    expect(internal.playerEntities.has(clientB.sessionId)).toBe(false);
+    expect(room.state.players.has(clientB.sessionId)).toBe(false);
+    expect(internal.world.hasEntity(entityB)).toBe(false);
+    expect(internal.world.hasEntity(slotB)).toBe(false);
+    expect(findPlayerSlotByPlayerId(internal.world, "player-2")).toBeUndefined();
+
+    // Player A is untouched and still resolvable.
+    expect(room.getPlayerIdForSession(clientA.sessionId)).toBe("player-1");
+    expect(internal.world.hasEntity(entityA)).toBe(true);
+    expect(findPlayerSlotByPlayerId(internal.world, "player-1")).toBeDefined();
+    expect(findShipByPlayerId(internal.world, "player-1")).toBe(entityA);
     expect(internal.world.query("PlayerIdentity")).toHaveLength(1);
   });
 });

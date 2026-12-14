@@ -1,4 +1,4 @@
-import { World, EventBus } from "@tiny-aster/core";
+import { World, EventBus, System, SystemPhase } from "@tiny-aster/core";
 import { AsteroidsGame } from "../AsteroidsGame";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 import {
@@ -195,5 +195,39 @@ describe("Asteroids C1 player identity", () => {
   it("createPlayerSlot rejects an empty playerId at the boundary", () => {
     const world = new World<AsteroidsComponentRegistry, AsteroidsEventRegistry>();
     expect(() => createPlayerSlot(world, { playerId: "", kind: "human" })).toThrow(/non-empty playerId/);
+  });
+
+  it("createPlayerSlot rejects a duplicate playerId in the same World", () => {
+    const world = new World<AsteroidsComponentRegistry, AsteroidsEventRegistry>();
+    const slot = createPlayerSlot(world, { playerId: "player-1", kind: "human" });
+    expect(() => createPlayerSlot(world, { playerId: "player-1", kind: "human" })).toThrow(/duplicate playerId/);
+    // The rejected call must not have created a second slot.
+    expect(world.query("PlayerIdentity")).toEqual([slot]);
+    // A different playerId in the same World is still allowed.
+    const other = createPlayerSlot(world, { playerId: "player-2", kind: "human" });
+    expect(world.query("PlayerIdentity")).toEqual([slot, other]);
+  });
+
+  it("createPlayerSlot rejects a duplicate playerId queued during World.update (deferred creation)", () => {
+    const world = new World<AsteroidsComponentRegistry, AsteroidsEventRegistry>();
+    let caught: unknown;
+    class SpawnSlotSystem extends System<AsteroidsComponentRegistry, AsteroidsEventRegistry> {
+      public update(w: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>): void {
+        createPlayerSlot(w, { playerId: "player-1", kind: "human" });
+        try {
+          createPlayerSlot(w, { playerId: "player-1", kind: "human" });
+        } catch (err) {
+          caught = err;
+        }
+      }
+    }
+    world.addSystem(new SpawnSlotSystem(), { phase: SystemPhase.Simulation });
+
+    world.update(1 / 60);
+
+    expect(caught).toBeInstanceOf(Error);
+    expect((caught as Error).message).toMatch(/duplicate playerId/);
+    // Only the first (deferred) creation materializes after the flush.
+    expect(world.query("PlayerIdentity")).toHaveLength(1);
   });
 });

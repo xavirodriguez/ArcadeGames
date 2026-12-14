@@ -180,6 +180,13 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
     spawnScorePopup(world, transform.x, transform.y, `x${nextMultiplier}`, multiplierColor);
   }
 
+  /**
+   * Bullet vs UFO. C1 characterization: the UFO score is team/global only
+   * (existing behaviour, preserved). Individual attribution from
+   * `Bullet.ownerId` (the stable `playerId`) is deliberately deferred to
+   * C4/U7 per the C0 cooperative contract — do not attribute UFO score to
+   * the shooting player here yet.
+   */
   private resolveBulletUfoCollision(
     world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>,
     bullet: number,

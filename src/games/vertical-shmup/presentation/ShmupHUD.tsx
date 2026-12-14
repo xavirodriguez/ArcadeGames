@@ -251,9 +251,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "bold",
     letterSpacing: 0.5,
-    textShadowColor: colorWithAlpha(C.ui.ink, 0.5),
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 1,
+    ...neonTextGlow(colorWithAlpha(C.ui.ink, 0.5), 1, 1, 1),
   },
   bossPanel: {
     position: "absolute",

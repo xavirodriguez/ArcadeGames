@@ -1,0 +1,679 @@
+{
+  "id": "stress-load16-run09",
+  "suite": "stress",
+  "condition": "load16",
+  "runIndex": 9,
+  "timestampIso": "2026-12-14T21:22:17.139Z",
+  "env": {
+    "gitSha": "1f624808a6b5d94d5263453d743461acb0c78d55",
+    "node": "v24.21.0",
+    "platform": "darwin x64",
+    "cpuModel": "Intel(R) Core(TM) i5-8210Y CPU @ 1.60GHz",
+    "cores": 4,
+    "hostname": "MacBook-Air-de-Javier.local"
+  },
+  "command": "pnpm exec jest --config packages/core/jest.config.cjs --runInBand packages/core/tests/stress.test.ts",
+  "nodeOptions": "--max-old-space-size=4096",
+  "spinners": 16,
+  "spinnersPerCore": 4,
+  "load1Before": 120.7,
+  "contaminatedPre": false,
+  "exitCode": 1,
+  "passed": false,
+  "wallMs": 52613,
+  "loadDuring": {
+    "meanLoad1": 130.44952380952375,
+    "maxLoad1": 134.76,
+    "samples": [
+      {
+        "tMs": 500,
+        "load1": 120.7,
+        "load5": 56.97,
+        "load15": 30.34
+      },
+      {
+        "tMs": 1002,
+        "load1": 120.7,
+        "load5": 56.97,
+        "load15": 30.34
+      },
+      {
+        "tMs": 1501,
+        "load1": 120.7,
+        "load5": 56.97,
+        "load15": 30.34
+      },
+      {
+        "tMs": 2002,
+        "load1": 120.7,
+        "load5": 56.97,
+        "load15": 30.34
+      },
+      {
+        "tMs": 2502,
+        "load1": 120.7,
+        "load5": 56.97,
+        "load15": 30.34
+      },
+      {
+        "tMs": 3002,
+        "load1": 124.64,
+        "load5": 58.84,
+        "load15": 31.16
+      },
+      {
+        "tMs": 3503,
+        "load1": 124.64,
+        "load5": 58.84,
+        "load15": 31.16
+      },
+      {
+        "tMs": 4004,
+        "load1": 124.64,
+        "load5": 58.84,
+        "load15": 31.16
+      },
+      {
+        "tMs": 4505,
+        "load1": 124.64,
+        "load5": 58.84,
+        "load15": 31.16
+      },
+      {
+        "tMs": 5004,
+        "load1": 124.64,
+        "load5": 58.84,
+        "load15": 31.16
+      },
+      {
+        "tMs": 5506,
+        "load1": 124.64,
+        "load5": 58.84,
+        "load15": 31.16
+      },
+      {
+        "tMs": 6007,
+        "load1": 124.64,
+        "load5": 58.84,
+        "load15": 31.16
+      },
+      {
+        "tMs": 6507,
+        "load1": 124.64,
+        "load5": 58.84,
+        "load15": 31.16
+      },
+      {
+        "tMs": 7007,
+        "load1": 124.64,
+        "load5": 58.84,
+        "load15": 31.16
+      },
+      {
+        "tMs": 7507,
+        "load1": 124.64,
+        "load5": 58.84,
+        "load15": 31.16
+      },
+      {
+        "tMs": 8007,
+        "load1": 128.52,
+        "load5": 60.74,
+        "load15": 31.99
+      },
+      {
+        "tMs": 8508,
+        "load1": 128.52,
+        "load5": 60.74,
+        "load15": 31.99
+      },
+      {
+        "tMs": 9010,
+        "load1": 128.52,
+        "load5": 60.74,
+        "load15": 31.99
+      },
+      {
+        "tMs": 9511,
+        "load1": 128.52,
+        "load5": 60.74,
+        "load15": 31.99
+      },
+      {
+        "tMs": 10011,
+        "load1": 128.52,
+        "load5": 60.74,
+        "load15": 31.99
+      },
+      {
+        "tMs": 10511,
+        "load1": 128.52,
+        "load5": 60.74,
+        "load15": 31.99
+      },
+      {
+        "tMs": 11012,
+        "load1": 128.52,
+        "load5": 60.74,
+        "load15": 31.99
+      },
+      {
+        "tMs": 11513,
+        "load1": 128.52,
+        "load5": 60.74,
+        "load15": 31.99
+      },
+      {
+        "tMs": 12014,
+        "load1": 128.52,
+        "load5": 60.74,
+        "load15": 31.99
+      },
+      {
+        "tMs": 12515,
+        "load1": 128.52,
+        "load5": 60.74,
+        "load15": 31.99
+      },
+      {
+        "tMs": 13015,
+        "load1": 131.84,
+        "load5": 62.55,
+        "load15": 32.8
+      },
+      {
+        "tMs": 13516,
+        "load1": 131.84,
+        "load5": 62.55,
+        "load15": 32.8
+      },
+      {
+        "tMs": 14016,
+        "load1": 131.84,
+        "load5": 62.55,
+        "load15": 32.8
+      },
+      {
+        "tMs": 14517,
+        "load1": 131.84,
+        "load5": 62.55,
+        "load15": 32.8
+      },
+      {
+        "tMs": 15018,
+        "load1": 131.84,
+        "load5": 62.55,
+        "load15": 32.8
+      },
+      {
+        "tMs": 15519,
+        "load1": 131.84,
+        "load5": 62.55,
+        "load15": 32.8
+      },
+      {
+        "tMs": 16019,
+        "load1": 131.84,
+        "load5": 62.55,
+        "load15": 32.8
+      },
+      {
+        "tMs": 16521,
+        "load1": 131.84,
+        "load5": 62.55,
+        "load15": 32.8
+      },
+      {
+        "tMs": 17022,
+        "load1": 131.84,
+        "load5": 62.55,
+        "load15": 32.8
+      },
+      {
+        "tMs": 17522,
+        "load1": 131.84,
+        "load5": 62.55,
+        "load15": 32.8
+      },
+      {
+        "tMs": 18021,
+        "load1": 130.17,
+        "load5": 63.36,
+        "load15": 33.26
+      },
+      {
+        "tMs": 18522,
+        "load1": 130.17,
+        "load5": 63.36,
+        "load15": 33.26
+      },
+      {
+        "tMs": 19023,
+        "load1": 130.17,
+        "load5": 63.36,
+        "load15": 33.26
+      },
+      {
+        "tMs": 19524,
+        "load1": 130.17,
+        "load5": 63.36,
+        "load15": 33.26
+      },
+      {
+        "tMs": 20024,
+        "load1": 130.17,
+        "load5": 63.36,
+        "load15": 33.26
+      },
+      {
+        "tMs": 20525,
+        "load1": 130.17,
+        "load5": 63.36,
+        "load15": 33.26
+      },
+      {
+        "tMs": 21026,
+        "load1": 130.17,
+        "load5": 63.36,
+        "load15": 33.26
+      },
+      {
+        "tMs": 21526,
+        "load1": 130.17,
+        "load5": 63.36,
+        "load15": 33.26
+      },
+      {
+        "tMs": 22026,
+        "load1": 130.17,
+        "load5": 63.36,
+        "load15": 33.26
+      },
+      {
+        "tMs": 22526,
+        "load1": 130.17,
+        "load5": 63.36,
+        "load15": 33.26
+      },
+      {
+        "tMs": 23027,
+        "load1": 133.04,
+        "load5": 65.06,
+        "load15": 34.03
+      },
+      {
+        "tMs": 23527,
+        "load1": 133.04,
+        "load5": 65.06,
+        "load15": 34.03
+      },
+      {
+        "tMs": 24029,
+        "load1": 133.04,
+        "load5": 65.06,
+        "load15": 34.03
+      },
+      {
+        "tMs": 24530,
+        "load1": 133.04,
+        "load5": 65.06,
+        "load15": 34.03
+      },
+      {
+        "tMs": 25031,
+        "load1": 133.04,
+        "load5": 65.06,
+        "load15": 34.03
+      },
+      {
+        "tMs": 25532,
+        "load1": 133.04,
+        "load5": 65.06,
+        "load15": 34.03
+      },
+      {
+        "tMs": 26033,
+        "load1": 133.04,
+        "load5": 65.06,
+        "load15": 34.03
+      },
+      {
+        "tMs": 26534,
+        "load1": 133.04,
+        "load5": 65.06,
+        "load15": 34.03
+      },
+      {
+        "tMs": 27035,
+        "load1": 133.04,
+        "load5": 65.06,
+        "load15": 34.03
+      },
+      {
+        "tMs": 27536,
+        "load1": 133.04,
+        "load5": 65.06,
+        "load15": 34.03
+      },
+      {
+        "tMs": 28037,
+        "load1": 131.11,
+        "load5": 65.79,
+        "load15": 34.47
+      },
+      {
+        "tMs": 28538,
+        "load1": 131.11,
+        "load5": 65.79,
+        "load15": 34.47
+      },
+      {
+        "tMs": 29039,
+        "load1": 131.11,
+        "load5": 65.79,
+        "load15": 34.47
+      },
+      {
+        "tMs": 29540,
+        "load1": 131.11,
+        "load5": 65.79,
+        "load15": 34.47
+      },
+      {
+        "tMs": 30040,
+        "load1": 131.11,
+        "load5": 65.79,
+        "load15": 34.47
+      },
+      {
+        "tMs": 30541,
+        "load1": 131.11,
+        "load5": 65.79,
+        "load15": 34.47
+      },
+      {
+        "tMs": 31042,
+        "load1": 131.11,
+        "load5": 65.79,
+        "load15": 34.47
+      },
+      {
+        "tMs": 31543,
+        "load1": 131.11,
+        "load5": 65.79,
+        "load15": 34.47
+      },
+      {
+        "tMs": 32044,
+        "load1": 131.11,
+        "load5": 65.79,
+        "load15": 34.47
+      },
+      {
+        "tMs": 32544,
+        "load1": 131.11,
+        "load5": 65.79,
+        "load15": 34.47
+      },
+      {
+        "tMs": 33045,
+        "load1": 130.94,
+        "load5": 66.84,
+        "load15": 35.03
+      },
+      {
+        "tMs": 33545,
+        "load1": 130.94,
+        "load5": 66.84,
+        "load15": 35.03
+      },
+      {
+        "tMs": 34046,
+        "load1": 130.94,
+        "load5": 66.84,
+        "load15": 35.03
+      },
+      {
+        "tMs": 34546,
+        "load1": 130.94,
+        "load5": 66.84,
+        "load15": 35.03
+      },
+      {
+        "tMs": 35047,
+        "load1": 130.94,
+        "load5": 66.84,
+        "load15": 35.03
+      },
+      {
+        "tMs": 35548,
+        "load1": 130.94,
+        "load5": 66.84,
+        "load15": 35.03
+      },
+      {
+        "tMs": 36049,
+        "load1": 130.94,
+        "load5": 66.84,
+        "load15": 35.03
+      },
+      {
+        "tMs": 36550,
+        "load1": 130.94,
+        "load5": 66.84,
+        "load15": 35.03
+      },
+      {
+        "tMs": 37051,
+        "load1": 130.94,
+        "load5": 66.84,
+        "load15": 35.03
+      },
+      {
+        "tMs": 37551,
+        "load1": 130.94,
+        "load5": 66.84,
+        "load15": 35.03
+      },
+      {
+        "tMs": 38052,
+        "load1": 132.39,
+        "load5": 68.2,
+        "load15": 35.69
+      },
+      {
+        "tMs": 38553,
+        "load1": 132.39,
+        "load5": 68.2,
+        "load15": 35.69
+      },
+      {
+        "tMs": 39054,
+        "load1": 132.39,
+        "load5": 68.2,
+        "load15": 35.69
+      },
+      {
+        "tMs": 39554,
+        "load1": 132.39,
+        "load5": 68.2,
+        "load15": 35.69
+      },
+      {
+        "tMs": 40055,
+        "load1": 132.39,
+        "load5": 68.2,
+        "load15": 35.69
+      },
+      {
+        "tMs": 40556,
+        "load1": 132.39,
+        "load5": 68.2,
+        "load15": 35.69
+      },
+      {
+        "tMs": 41057,
+        "load1": 132.39,
+        "load5": 68.2,
+        "load15": 35.69
+      },
+      {
+        "tMs": 41558,
+        "load1": 132.39,
+        "load5": 68.2,
+        "load15": 35.69
+      },
+      {
+        "tMs": 42058,
+        "load1": 132.39,
+        "load5": 68.2,
+        "load15": 35.69
+      },
+      {
+        "tMs": 42557,
+        "load1": 132.39,
+        "load5": 68.2,
+        "load15": 35.69
+      },
+      {
+        "tMs": 43058,
+        "load1": 131.96,
+        "load5": 69.18,
+        "load15": 36.23
+      },
+      {
+        "tMs": 43558,
+        "load1": 131.96,
+        "load5": 69.18,
+        "load15": 36.23
+      },
+      {
+        "tMs": 44057,
+        "load1": 131.96,
+        "load5": 69.18,
+        "load15": 36.23
+      },
+      {
+        "tMs": 44558,
+        "load1": 131.96,
+        "load5": 69.18,
+        "load15": 36.23
+      },
+      {
+        "tMs": 45058,
+        "load1": 131.96,
+        "load5": 69.18,
+        "load15": 36.23
+      },
+      {
+        "tMs": 45558,
+        "load1": 131.96,
+        "load5": 69.18,
+        "load15": 36.23
+      },
+      {
+        "tMs": 46058,
+        "load1": 131.96,
+        "load5": 69.18,
+        "load15": 36.23
+      },
+      {
+        "tMs": 46559,
+        "load1": 131.96,
+        "load5": 69.18,
+        "load15": 36.23
+      },
+      {
+        "tMs": 47060,
+        "load1": 131.96,
+        "load5": 69.18,
+        "load15": 36.23
+      },
+      {
+        "tMs": 47562,
+        "load1": 131.96,
+        "load5": 69.18,
+        "load15": 36.23
+      },
+      {
+        "tMs": 48062,
+        "load1": 134.76,
+        "load5": 70.8,
+        "load15": 36.99
+      },
+      {
+        "tMs": 48563,
+        "load1": 134.76,
+        "load5": 70.8,
+        "load15": 36.99
+      },
+      {
+        "tMs": 49064,
+        "load1": 134.76,
+        "load5": 70.8,
+        "load15": 36.99
+      },
+      {
+        "tMs": 49565,
+        "load1": 134.76,
+        "load5": 70.8,
+        "load15": 36.99
+      },
+      {
+        "tMs": 50066,
+        "load1": 134.76,
+        "load5": 70.8,
+        "load15": 36.99
+      },
+      {
+        "tMs": 50566,
+        "load1": 134.76,
+        "load5": 70.8,
+        "load15": 36.99
+      },
+      {
+        "tMs": 51066,
+        "load1": 134.76,
+        "load5": 70.8,
+        "load15": 36.99
+      },
+      {
+        "tMs": 51568,
+        "load1": 134.76,
+        "load5": 70.8,
+        "load15": 36.99
+      },
+      {
+        "tMs": 52068,
+        "load1": 134.76,
+        "load5": 70.8,
+        "load15": 36.99
+      },
+      {
+        "tMs": 52569,
+        "load1": 134.76,
+        "load5": 70.8,
+        "load15": 36.99
+      }
+    ]
+  },
+  "summary": {
+    "suitesPassed": null,
+    "suitesFailed": 1,
+    "testsPassed": null,
+    "testsFailed": 1,
+    "jestTimeSec": 43.771
+  },
+  "testDurations": [
+    {
+      "name": "should handle 1000 entities with movement and collisions",
+      "passed": false,
+      "ms": 7435
+    }
+  ],
+  "metricName": "msPerFrame",
+  "msPerFrame": 118.02,
+  "durationMsLogged": 7081,
+  "budget": 50,
+  "failureSnippet": "● TinyAster Core Stress Test › should handle 1000 entities with movement and collisions\n\n    expect(received).toBeLessThan(expected)\n\n    Expected: < 50\n    Received:   118.01666666666667\n\n      56 |\n      57 |     // Loose performance budget: < 50ms per frame for 1000 entities in Jest environment\n    > 58 |     expect(msPerFrame).toBeLessThan(50);\n         |                        ^\n      59 |   });\n      60 | });\n      61 |\n\n      at Object.<anonymous> (tests/stress.test.ts:58:24)\n\nTest Suites: 1 failed, 1 total\nTests:       1 failed, 1 total\nSnapshots:   0 total\nTime:        43.771 s\nRan all test suites matching /packages\\/core\\/tests\\/stress.test.ts/i.\n"
+}

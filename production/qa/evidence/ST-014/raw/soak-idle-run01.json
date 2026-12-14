@@ -1,0 +1,352 @@
+{
+  "id": "soak-idle-run01",
+  "suite": "soak",
+  "condition": "idle",
+  "runIndex": 1,
+  "timestampIso": "2026-12-14T21:11:03.665Z",
+  "env": {
+    "gitSha": "1f624808a6b5d94d5263453d743461acb0c78d55",
+    "node": "v24.21.0",
+    "platform": "darwin x64",
+    "cpuModel": "Intel(R) Core(TM) i5-8210Y CPU @ 1.60GHz",
+    "cores": 4,
+    "hostname": "MacBook-Air-de-Javier.local"
+  },
+  "command": "pnpm exec jest --runInBand OnboardingSoakStress",
+  "nodeOptions": "--max-old-space-size=4096",
+  "spinners": 0,
+  "spinnersPerCore": 0,
+  "load1Before": 4.43,
+  "contaminatedPre": false,
+  "exitCode": 0,
+  "passed": true,
+  "wallMs": 23300,
+  "loadDuring": {
+    "meanLoad1": 4.420217391304349,
+    "maxLoad1": 4.49,
+    "samples": [
+      {
+        "tMs": 501,
+        "load1": 4.43,
+        "load5": 12,
+        "load15": 11.16
+      },
+      {
+        "tMs": 1002,
+        "load1": 4.43,
+        "load5": 12,
+        "load15": 11.16
+      },
+      {
+        "tMs": 1502,
+        "load1": 4.43,
+        "load5": 12,
+        "load15": 11.16
+      },
+      {
+        "tMs": 2004,
+        "load1": 4.43,
+        "load5": 12,
+        "load15": 11.16
+      },
+      {
+        "tMs": 2504,
+        "load1": 4.39,
+        "load5": 11.87,
+        "load15": 11.11
+      },
+      {
+        "tMs": 3005,
+        "load1": 4.39,
+        "load5": 11.87,
+        "load15": 11.11
+      },
+      {
+        "tMs": 3505,
+        "load1": 4.39,
+        "load5": 11.87,
+        "load15": 11.11
+      },
+      {
+        "tMs": 4007,
+        "load1": 4.39,
+        "load5": 11.87,
+        "load15": 11.11
+      },
+      {
+        "tMs": 4507,
+        "load1": 4.39,
+        "load5": 11.87,
+        "load15": 11.11
+      },
+      {
+        "tMs": 5009,
+        "load1": 4.39,
+        "load5": 11.87,
+        "load15": 11.11
+      },
+      {
+        "tMs": 5509,
+        "load1": 4.39,
+        "load5": 11.87,
+        "load15": 11.11
+      },
+      {
+        "tMs": 6009,
+        "load1": 4.39,
+        "load5": 11.87,
+        "load15": 11.11
+      },
+      {
+        "tMs": 6510,
+        "load1": 4.39,
+        "load5": 11.87,
+        "load15": 11.11
+      },
+      {
+        "tMs": 7012,
+        "load1": 4.39,
+        "load5": 11.87,
+        "load15": 11.11
+      },
+      {
+        "tMs": 7514,
+        "load1": 4.44,
+        "load5": 11.76,
+        "load15": 11.08
+      },
+      {
+        "tMs": 8015,
+        "load1": 4.44,
+        "load5": 11.76,
+        "load15": 11.08
+      },
+      {
+        "tMs": 8516,
+        "load1": 4.44,
+        "load5": 11.76,
+        "load15": 11.08
+      },
+      {
+        "tMs": 9018,
+        "load1": 4.44,
+        "load5": 11.76,
+        "load15": 11.08
+      },
+      {
+        "tMs": 9520,
+        "load1": 4.44,
+        "load5": 11.76,
+        "load15": 11.08
+      },
+      {
+        "tMs": 10021,
+        "load1": 4.44,
+        "load5": 11.76,
+        "load15": 11.08
+      },
+      {
+        "tMs": 10521,
+        "load1": 4.44,
+        "load5": 11.76,
+        "load15": 11.08
+      },
+      {
+        "tMs": 11022,
+        "load1": 4.44,
+        "load5": 11.76,
+        "load15": 11.08
+      },
+      {
+        "tMs": 11523,
+        "load1": 4.44,
+        "load5": 11.76,
+        "load15": 11.08
+      },
+      {
+        "tMs": 12024,
+        "load1": 4.44,
+        "load5": 11.76,
+        "load15": 11.08
+      },
+      {
+        "tMs": 12525,
+        "load1": 4.49,
+        "load5": 11.64,
+        "load15": 11.04
+      },
+      {
+        "tMs": 13027,
+        "load1": 4.49,
+        "load5": 11.64,
+        "load15": 11.04
+      },
+      {
+        "tMs": 13527,
+        "load1": 4.49,
+        "load5": 11.64,
+        "load15": 11.04
+      },
+      {
+        "tMs": 14028,
+        "load1": 4.49,
+        "load5": 11.64,
+        "load15": 11.04
+      },
+      {
+        "tMs": 14528,
+        "load1": 4.49,
+        "load5": 11.64,
+        "load15": 11.04
+      },
+      {
+        "tMs": 15029,
+        "load1": 4.49,
+        "load5": 11.64,
+        "load15": 11.04
+      },
+      {
+        "tMs": 15532,
+        "load1": 4.49,
+        "load5": 11.64,
+        "load15": 11.04
+      },
+      {
+        "tMs": 16033,
+        "load1": 4.49,
+        "load5": 11.64,
+        "load15": 11.04
+      },
+      {
+        "tMs": 16533,
+        "load1": 4.49,
+        "load5": 11.64,
+        "load15": 11.04
+      },
+      {
+        "tMs": 17034,
+        "load1": 4.49,
+        "load5": 11.64,
+        "load15": 11.04
+      },
+      {
+        "tMs": 17534,
+        "load1": 4.37,
+        "load5": 11.5,
+        "load15": 11
+      },
+      {
+        "tMs": 18036,
+        "load1": 4.37,
+        "load5": 11.5,
+        "load15": 11
+      },
+      {
+        "tMs": 18536,
+        "load1": 4.37,
+        "load5": 11.5,
+        "load15": 11
+      },
+      {
+        "tMs": 19037,
+        "load1": 4.37,
+        "load5": 11.5,
+        "load15": 11
+      },
+      {
+        "tMs": 19538,
+        "load1": 4.37,
+        "load5": 11.5,
+        "load15": 11
+      },
+      {
+        "tMs": 20039,
+        "load1": 4.37,
+        "load5": 11.5,
+        "load15": 11
+      },
+      {
+        "tMs": 20540,
+        "load1": 4.37,
+        "load5": 11.5,
+        "load15": 11
+      },
+      {
+        "tMs": 21044,
+        "load1": 4.37,
+        "load5": 11.5,
+        "load15": 11
+      },
+      {
+        "tMs": 21545,
+        "load1": 4.37,
+        "load5": 11.5,
+        "load15": 11
+      },
+      {
+        "tMs": 22046,
+        "load1": 4.37,
+        "load5": 11.5,
+        "load15": 11
+      },
+      {
+        "tMs": 22547,
+        "load1": 4.37,
+        "load5": 11.5,
+        "load15": 11
+      },
+      {
+        "tMs": 23048,
+        "load1": 4.34,
+        "load5": 11.38,
+        "load15": 10.95
+      }
+    ]
+  },
+  "summary": {
+    "suitesPassed": 1,
+    "suitesFailed": null,
+    "testsPassed": 7,
+    "testsFailed": null,
+    "jestTimeSec": 21.13
+  },
+  "testDurations": [
+    {
+      "name": "runs 10 minutes of simulated play without degradation or memory growth",
+      "passed": true,
+      "ms": 12668
+    },
+    {
+      "name": "performs rollback resimulation every tick for extended duration without divergence",
+      "passed": true,
+      "ms": 6343
+    },
+    {
+      "name": "survives rapid segment transitions across all 10 segments back-to-back",
+      "passed": true,
+      "ms": 14
+    },
+    {
+      "name": "survives repeated skip mid-segment then resume without state corruption",
+      "passed": true,
+      "ms": 6
+    },
+    {
+      "name": "survives pause during hint display then resume without stuck hint",
+      "passed": true,
+      "ms": 5
+    },
+    {
+      "name": "hint max shows cap: after ONBOARDING_HINT_MAX_SHOWS, no more hints of that type",
+      "passed": true,
+      "ms": 231
+    },
+    {
+      "name": "input gating under rapid fire: dash ignored in segment 1 even with rapid toggling",
+      "passed": true,
+      "ms": 23
+    }
+  ],
+  "metricName": "postAvgMs",
+  "note": "not observable on PASS (no log in test)"
+}

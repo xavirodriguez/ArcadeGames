@@ -1,0 +1,114 @@
+{
+  "id": "stress-idle-run05",
+  "suite": "stress",
+  "condition": "idle",
+  "runIndex": 5,
+  "timestampIso": "2026-12-14T21:09:55.422Z",
+  "env": {
+    "gitSha": "1f624808a6b5d94d5263453d743461acb0c78d55",
+    "node": "v24.21.0",
+    "platform": "darwin x64",
+    "cpuModel": "Intel(R) Core(TM) i5-8210Y CPU @ 1.60GHz",
+    "cores": 4,
+    "hostname": "MacBook-Air-de-Javier.local"
+  },
+  "command": "pnpm exec jest --config packages/core/jest.config.cjs --runInBand packages/core/tests/stress.test.ts",
+  "nodeOptions": "--max-old-space-size=4096",
+  "spinners": 0,
+  "spinnersPerCore": 0,
+  "load1Before": 5.26,
+  "contaminatedPre": false,
+  "exitCode": 0,
+  "passed": true,
+  "wallMs": 5779,
+  "loadDuring": {
+    "meanLoad1": 5.16181818181818,
+    "maxLoad1": 5.26,
+    "samples": [
+      {
+        "tMs": 500,
+        "load1": 5.26,
+        "load5": 13.47,
+        "load15": 11.59
+      },
+      {
+        "tMs": 1001,
+        "load1": 5.26,
+        "load5": 13.47,
+        "load15": 11.59
+      },
+      {
+        "tMs": 1508,
+        "load1": 5.26,
+        "load5": 13.47,
+        "load15": 11.59
+      },
+      {
+        "tMs": 2010,
+        "load1": 5.26,
+        "load5": 13.47,
+        "load15": 11.59
+      },
+      {
+        "tMs": 2521,
+        "load1": 5.26,
+        "load5": 13.47,
+        "load15": 11.59
+      },
+      {
+        "tMs": 3023,
+        "load1": 5.08,
+        "load5": 13.3,
+        "load15": 11.54
+      },
+      {
+        "tMs": 3530,
+        "load1": 5.08,
+        "load5": 13.3,
+        "load15": 11.54
+      },
+      {
+        "tMs": 4038,
+        "load1": 5.08,
+        "load5": 13.3,
+        "load15": 11.54
+      },
+      {
+        "tMs": 4540,
+        "load1": 5.08,
+        "load5": 13.3,
+        "load15": 11.54
+      },
+      {
+        "tMs": 5040,
+        "load1": 5.08,
+        "load5": 13.3,
+        "load15": 11.54
+      },
+      {
+        "tMs": 5541,
+        "load1": 5.08,
+        "load5": 13.3,
+        "load15": 11.54
+      }
+    ]
+  },
+  "summary": {
+    "suitesPassed": 1,
+    "suitesFailed": null,
+    "testsPassed": 1,
+    "testsFailed": null,
+    "jestTimeSec": 4.646
+  },
+  "testDurations": [
+    {
+      "name": "should handle 1000 entities with movement and collisions",
+      "passed": true,
+      "ms": 501
+    }
+  ],
+  "metricName": "msPerFrame",
+  "msPerFrame": 7.75,
+  "durationMsLogged": 465,
+  "budget": 50
+}

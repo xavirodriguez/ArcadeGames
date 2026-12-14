@@ -7,7 +7,7 @@
 
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { colors } from "@/theme";
+import { colors, neonTextGlow } from "@/theme";
 import { SHMUP_COLOR_TOKENS, colorWithAlpha } from "../rendering/ShmupColorTokens";
 import { useTranslation } from "@/hooks/useTranslation";
 import { hapticSelection } from "@/utils/haptics";
@@ -120,9 +120,7 @@ const styles = StyleSheet.create({
     fontSize: 34,
     fontWeight: "bold",
     letterSpacing: 2.5,
-    textShadowColor: colorWithAlpha(C.player.primary, 0.35),
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 10,
+    ...neonTextGlow(colorWithAlpha(C.player.primary, 0.35), 10),
   },
   buttonGroup: {
     width: "100%",

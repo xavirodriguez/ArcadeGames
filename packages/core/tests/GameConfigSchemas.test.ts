@@ -65,6 +65,8 @@ describe("Arcade Minigame Config Schemas", () => {
       if (parsed.success) {
         expect(parsed.data.worldWidth).toBe(800);
         expect(parsed.data.worldHeight).toBe(600);
+        expect(parsed.data.viewportWidth).toBe(800);
+        expect(parsed.data.viewportHeight).toBe(600);
         expect(parsed.data.BIRD_X).toBe(100);
         expect(parsed.data.BIRD_START_Y).toBe(300);
         expect(parsed.data.BIRD_RADIUS).toBe(15);
@@ -76,6 +78,35 @@ describe("Arcade Minigame Config Schemas", () => {
         expect(parsed.data.GROUND_Y).toBe(580);
         expect(parsed.data).toEqual(DEFAULT_FLAPPY_BIRD_CONFIG);
       }
+    });
+
+    it("derives its logical viewport from custom world dimensions unless explicitly overridden", () => {
+      const inherited = FlappyBirdConfigSchema.safeParse({ worldWidth: 1024, worldHeight: 768 });
+      expect(inherited.success).toBe(true);
+      if (inherited.success) {
+        expect(inherited.data).toMatchObject({
+          worldWidth: 1024,
+          worldHeight: 768,
+          viewportWidth: 1024,
+          viewportHeight: 768
+        });
+      }
+
+      const explicit = FlappyBirdConfigSchema.safeParse({
+        worldWidth: 1024,
+        worldHeight: 768,
+        viewportWidth: 800,
+        viewportHeight: 600
+      });
+      expect(explicit.success).toBe(true);
+      if (explicit.success) {
+        expect(explicit.data).toMatchObject({ viewportWidth: 800, viewportHeight: 600 });
+      }
+    });
+
+    it("rejects non-positive logical viewport dimensions", () => {
+      expect(FlappyBirdConfigSchema.safeParse({ viewportWidth: 0 }).success).toBe(false);
+      expect(FlappyBirdConfigSchema.safeParse({ viewportHeight: -1 }).success).toBe(false);
     });
 
     it("ConfigService.load throws descriptive error on invalid property type", () => {

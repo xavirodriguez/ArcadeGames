@@ -20,22 +20,27 @@ class MatrixTracker {
   public f = 0;
   private stack: Array<[number, number, number, number, number, number]> = [];
   public drawOrigins: Array<{ x: number; y: number; tag?: string }> = [];
+  public operations: string[] = [];
 
   public save(): void {
+    this.operations.push("save");
     this.stack.push([this.a, this.b, this.c, this.d, this.e, this.f]);
   }
 
   public restore(): void {
+    this.operations.push("restore");
     const m = this.stack.pop();
     if (m) [this.a, this.b, this.c, this.d, this.e, this.f] = m;
   }
 
   public translate(x: number, y: number): void {
+    this.operations.push("translate");
     this.e += this.a * x + this.c * y;
     this.f += this.b * x + this.d * y;
   }
 
   public scale(x: number, y: number): void {
+    this.operations.push("scale");
     this.a *= x;
     this.b *= x;
     this.c *= y;
@@ -70,13 +75,14 @@ function createMockCtx(tracker: MatrixTracker): CanvasRenderingContext2D {
     setTransform: noop,
     beginPath: noop,
     rect: noop,
-    clip: noop,
+    clip: () => tracker.operations.push("clip"),
     arc: noop,
     moveTo: noop,
     lineTo: noop,
     fill: () => tracker.recordDraw(),
     stroke: () => tracker.recordDraw(),
     fillRect: (x: number, y: number, w: number, h: number) => {
+      tracker.operations.push("fillRect");
       // Skip the renderer's full-screen black clear at the start of each frame.
       if (x === 0 && y === 0 && w === VIEWPORT.width && h === VIEWPORT.height) return;
       tracker.recordRect(x, y);
@@ -240,4 +246,37 @@ describe("CanvasRenderer world-effect pass", () => {
     expect(tracker.drawOrigins[0]).toMatchObject({ x: 600, y: 400 });
     expect(tracker.drawOrigins[1]).toMatchObject({ x: 600, y: 400 });
   });
+  it("draws screen backgrounds after clear but before viewport transforms and clipping", () => {
+    const world = createWorld();
+    world.setResource("GameConfig", { viewportWidth: 800, viewportHeight: 600 });
+    world.setResource("ScreenConfig", { width: 400, height: 600 });
+
+    const tracker = new MatrixTracker();
+    const renderer = new CanvasRenderer();
+    renderer.registerScreenBackgroundEffect("bleed", {
+      draw(_ctx, activeWorld) {
+        expect(activeWorld.getResource("ScreenConfig")).toEqual({ width: 400, height: 600 });
+        tracker.operations.push("screen-background");
+      }
+    });
+    renderer.registerBackgroundEffect("viewport", {
+      draw() {
+        tracker.operations.push("viewport-background");
+      }
+    });
+
+    renderer.render(world, createMockCtx(tracker));
+
+    const clearIndex = tracker.operations.indexOf("fillRect");
+    const screenBackgroundIndex = tracker.operations.indexOf("screen-background");
+    const viewportTransformIndex = tracker.operations.indexOf("translate");
+    const viewportClipIndex = tracker.operations.indexOf("clip");
+    const viewportBackgroundIndex = tracker.operations.indexOf("viewport-background");
+
+    expect(screenBackgroundIndex).toBeGreaterThan(clearIndex);
+    expect(screenBackgroundIndex).toBeLessThan(viewportTransformIndex);
+    expect(screenBackgroundIndex).toBeLessThan(viewportClipIndex);
+    expect(viewportBackgroundIndex).toBeGreaterThan(viewportClipIndex);
+  });
+
 });

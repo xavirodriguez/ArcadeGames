@@ -14,7 +14,8 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { GameErrorBoundary } from "@/components/GameErrorBoundary";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
-import { useVerticalShmupGame, type ShmupVisualThemeOption } from "@/hooks/useVerticalShmupGame";
+import { useVerticalShmupGame } from "@/hooks/useVerticalShmupGame";
+import type { ShmupVisualThemeOption } from "../../games/vertical-shmup";
 import { useKeyboardControls } from "@/hooks/useKeyboardControls";
 import { TouchVirtualJoystick, TouchActionButton } from "@/components/controls";
 import { TouchInputState } from "@tiny-aster/core";
@@ -38,7 +39,7 @@ import { ShmupSettingsScreen } from "../../games/vertical-shmup/presentation/Shm
 import stage1Raw from "../../games/vertical-shmup/config/stage-1.json";
 import stage1WavesRaw from "../../games/vertical-shmup/config/stage1-waves.json";
 
-import { SHMUP_THEME_OPTIONS } from "./themeOptions";
+import { SHMUP_THEME_OPTIONS } from "../../games/vertical-shmup/presentation/themeOptions";
 
 type Screen = "title" | "modeSelect" | "playing" | "results" | "ranking" | "settings";
 

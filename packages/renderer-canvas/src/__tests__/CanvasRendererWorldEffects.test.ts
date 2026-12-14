@@ -4,8 +4,9 @@
  * registerWorldEffect drawers must run AFTER the camera transform (position,
  * zoom and camera VisualOffset) and BEFORE entities, so world-anchored geometry
  * (walkable floors, ground decals) shares the exact transform applied to
- * entities. Background effects stay in screen space; foreground effects draw
- * above entities in camera space.
+ * entities. Screen backgrounds draw before viewport transforms and clipping;
+ * viewport backgrounds remain clipped; foreground effects draw above entities
+ * in camera space.
  */
 import { World, CoreComponentRegistry, EffectDrawer, ShapeDrawer } from "@tiny-aster/core";
 import { CanvasRenderer } from "../CanvasRenderer";

@@ -3,8 +3,6 @@ import { GeometryWarsComponentRegistry } from "../types/GeometryWarsRegistry";
 import { BULLET_COORDS } from "../../shared/rendering/ProceduralShapeUtils";
 import { getRenderGuard, getDrawableTransform } from "../../shared/rendering/renderingUtils";
 
-export { monitorBulletsAndSpawnTrails } from "./GeometryWarsVisualLogic";
-
 const SCRATCH_GRID_CONTEXT = { playerX: 0, playerY: 0, bulletCount: 0 };
 
 /**

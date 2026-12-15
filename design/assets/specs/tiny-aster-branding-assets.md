@@ -445,7 +445,7 @@ Manifest: `src/games/shared/sprites/generated/platformer_heart.generated.ts`
 | Texture Res | 32 px — Art Bible §8 Icon tier |
 
 **Visual Description:**
-Vertical ink flagpole on a small mountain-grey `#8FA3B3` stone base, triangular waving flag in safeGround `#7FA38A` with one paperLight star cutout at flag centre, flag tip pointing right. Pole taller than flag for 32 px legibility.
+Vertical ink flagpole on a small mountain-grey #8FA3B3 stone base, triangular safeGround green #7FA38A flag pointing right, with a paperLight star cutout. The pole and base remain distinct at 32 px.
 
 **Art Bible Anchors:**
 - §2 Semantic tokens: `landscape.safeGround` = safe/progress; `landscape.mountain` base
@@ -474,7 +474,7 @@ Manifest: `src/games/shared/sprites/generated/platformer_checkpoint.generated.ts
 | Texture Res | 32 px — Art Bible §8 Icon tier |
 
 **Visual Description:**
-Single oversized ornate key placed diagonally (bow top-left, bit bottom-right): bow is a thick gold ring `#E3A92F` with a dark centre hole (≥4 px), shaft ink-outlined gold, bit with two square teeth (≥2 px). No door leaf — the key alone reads at 32 px; square teeth oversized to survive the pixel floor.
+Single oversized diagonal gold key: thick ring bow with a dark centre hole, ink-outlined shaft and two square teeth. No door leaf; the key alone forms the silhouette.
 
 **Art Bible Anchors:**
 - §2 Semantic tokens: `reward.primary` gold lock/key signal
@@ -503,7 +503,7 @@ Manifest: `src/games/shared/sprites/generated/platformer_key_door.generated.ts`
 | Texture Res | 32 px — Art Bible §8 Icon tier |
 
 **Visual Description:**
-Cluster of 3 overlapping upward triangles, centre tallest. Fill secondary grey `#5F6466`, paperLight highlight facet on the left face of each spike, thin threat-red `#B3261E` band along the shared base line. Ink outlines separate the overlapping spikes.
+Three overlapping grey #5F6466 triangular spikes, centre tallest, with paperLight facets on their left faces and a thin threat-red #B3261E band along the shared base.
 
 **Art Bible Anchors:**
 - §2 Semantic tokens: `threat.body` banding; `text.secondary` spike fill
@@ -532,7 +532,7 @@ Manifest: `src/games/shared/sprites/generated/platformer_spike.generated.ts`
 | Texture Res | 32 px — Art Bible §8 Icon tier |
 
 **Visual Description:**
-Identical geometry to 062 (two equal ink brush bars). Accent edge stroke in safeGround `#7FA38A` instead of vermillion, so the glyph is learned once across games and only the accent reskins.
+Two equal vertical ink brush bars with narrow safeGround green #7FA38A accent strokes on their outer edges. Geometry matches the shared pause glyph.
 
 **Art Bible Anchors:**
 - §4.3 UI: cross-game functional glyph consistency
@@ -561,7 +561,7 @@ Manifest: `src/games/shared/sprites/generated/platformer_pause.generated.ts`
 | Texture Res | 32 px — Art Bible §8 Icon tier |
 
 **Visual Description:**
-Identical geometry to 063 (ink speaker cone, two sound arcs). Arcs in safeGround `#7FA38A`.
+Side-view ink speaker cone with two crisp safeGround green #7FA38A sound arcs. Keep the cone and arcs separated for legibility.
 
 **Art Bible Anchors:**
 - §4.3 UI: shared functional glyph family
@@ -590,7 +590,7 @@ Manifest: `src/games/shared/sprites/generated/platformer_sound.generated.ts`
 | Texture Res | 32 px — Art Bible §8 Icon tier |
 
 **Visual Description:**
-Identical geometry to 064 (ink circular brush ring, clockwise arrowhead). Arrowhead in safeGround `#7FA38A`, dry-brush tail thinning suggested by solid notches.
+Clockwise circular ink brush ring with a safeGround green #7FA38A arrowhead and a tapered dry-brush tail. Arrowhead remains axis-aligned.
 
 **Art Bible Anchors:**
 - §1 Style Pillars: 墨 Sumi dry-brush edges
@@ -619,7 +619,7 @@ Manifest: `src/games/shared/sprites/generated/platformer_restart.generated.ts`
 | Texture Res | 32 px — Art Bible §8 Icon tier |
 
 **Visual Description:**
-Open laurel wreath (two curved leaf branches, gap at top) in foliage `#4A5A52` with ink outline, centred upward reward-gold `#E3A92F` four-point star, two small gold dots at branch tips. Axis-aligned in the sprite; seal tilt is a runtime transform (resolution #2).
+Open dark-green #4A5A52 laurel wreath with an upward reward-gold #E3A92F four-point star in the centre and two small gold dots at the branch tips.
 
 **Art Bible Anchors:**
 - §2 Semantic tokens: `landscape.foliage` + `reward.primary` completion signal
@@ -648,7 +648,7 @@ Manifest: `src/games/shared/sprites/generated/platformer_level_complete.generate
 | Texture Res | 32 px — Art Bible §8 Icon tier |
 
 **Visual Description:**
-Action glyph, not a character: vertical wall strip at left (3 stacked ink bricks with paper mortar gaps), a boot pressed against the wall mid-height, blue `#4DA3FF` leg stub above the boot, one curved safeGround `#7FA38A` motion arrow arcing up-right away from the wall. Static icon; any animation is a runtime transform.
+Abstract wall-jump action glyph: three stacked grey wall bricks at left, a boot pressed against the wall, a blue #4DA3FF leg stub and a safeGround green #7FA38A motion arrow curving up-right.
 
 **Art Bible Anchors:**
 - §1 Style Pillars: 動 Motion as Ink
@@ -1029,3 +1029,8 @@ Manifest: `src/games/shared/sprites/generated/racing_lap_counter.generated.ts`
 ASSET-067–070 have been redrawn as crisp 32×32 RGBA pixel sprites. Runtime IDs, full-image configs, centered anchors, and generated import paths remain unchanged. Palette roles follow the Tiny Aster Art Bible: player blue for the hero, threat red for the enemy, reward gold for the coin, and hanko vermillion for the life heart. Each source Aseprite file contains one editable RGBA layer and one compressed cel; runtime image.png and generated atlas files are byte-identical copies of the source PNG.
 
 Art refresh — 2026-12-15 (ASSET-071–078, ASSET-079–090): redrawn as programmatic 32×32 pixel maps (pixel grids following the Visual Descriptions above; Racing bands hard-stepped cyan→red→gold, pause/sound/restart value-inverted for the dark base), converted to editable `.aseprite` sources via the LibreSprite bridge. Runtime IDs, full-image configs, centered anchors, and generated import paths are unchanged.
+
+
+### Platformer sprite delivery — ASSET-071–078
+
+Eight 32×32 RGBA pixel-art sprites were delivered with editable Aseprite sources. Each PNG is installed at the product source path, the existing full-image UI source path, and the generated atlas path. Runtime IDs and centered anchors remain unchanged. The illustrations follow the approved descriptions and palette tokens for checkpoint, key, hazard, pause, audio, restart, completion, and wall-jump glyphs.

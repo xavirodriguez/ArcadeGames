@@ -1,5 +1,5 @@
 import { ShapeDrawer, EffectDrawer, World, THEME_RESOURCE_KEY, Theme } from "@tiny-aster/core";
-import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
+import { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
 import { colors } from "../../../theme/colors";
 import {
   applyHitFlash,

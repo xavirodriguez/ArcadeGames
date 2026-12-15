@@ -3,7 +3,7 @@ import { AsteroidsState, Player, Asteroid, Bullet } from "./schema/GameState";
 import { ReplayFrame, InputFrame } from "./NetTypes";
 import { World, InterestManagerSystem, ReplicationStateTracker, NetworkDeltaSystem, NetworkBudgetManager, WorldSnapshot, Schedule, SystemPhase } from "@tiny-aster/core";
 import { InputValidator } from "@tiny-aster/core";
-import { AsteroidsGame, createShip, createAsteroid, createPlayerSlot, findPlayerSlotByPlayerId, AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../../src/games/asteroids";
+import { AsteroidsGame, createShip, createAsteroid, createPlayerSlot, findPlayerSlotByPlayerId, AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@tiny-aster/games";
 import { z } from "zod";
 import { BaseRoom } from "./BaseRoom";
 import { LegacyReplicationStrategy } from "./replication/LegacyReplicationStrategy";

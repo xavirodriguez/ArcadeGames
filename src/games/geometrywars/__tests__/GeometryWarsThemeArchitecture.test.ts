@@ -22,9 +22,9 @@ describe("Geometry Wars theme presentation separation", () => {
 
   it("wires canonical tokens into entity creation, pooling and both render backends", () => {
     const consumers = [
-      ["../GeometryWarsGame.ts", "GEOMETRY_WARS_VISUAL_TOKENS.player"],
-      ["../entities/GeometryWarsEntities.ts", "GEOMETRY_WARS_VISUAL_TOKENS.chaser"],
-      ["../EntityPool.ts", "GEOMETRY_WARS_VISUAL_TOKENS.bullet"],
+      ["../../../../packages/games/src/geometrywars/GeometryWarsGame.ts", "GEOMETRY_WARS_VISUAL_TOKENS.player"],
+      ["../../../../packages/games/src/geometrywars/entities/GeometryWarsEntities.ts", "GEOMETRY_WARS_VISUAL_TOKENS.chaser"],
+      ["../../../../packages/games/src/geometrywars/EntityPool.ts", "GEOMETRY_WARS_VISUAL_TOKENS.bullet"],
       ["../rendering/GeometryWarsVisualLogic.ts", "GEOMETRY_WARS_VISUAL_TOKENS.trailPrimary"],
       ["../rendering/GeometryWarsCanvasVisuals.ts", "GEOMETRY_WARS_VISUAL_TOKENS.fallbacks.canvas"],
       ["../rendering/GeometryWarsSkiaVisuals.ts", "GEOMETRY_WARS_VISUAL_TOKENS.fallbacks.skia"]

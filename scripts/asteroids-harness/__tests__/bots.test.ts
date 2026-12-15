@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createBot } from "../bots";
-import { AsteroidConfigSchema } from "../../../src/games/asteroids/types/AsteroidConfigSchema";
+import { AsteroidConfigSchema } from "@tiny-aster/games";
 import type { Observation } from "../types";
 
 function makeObs(overrides: Partial<Observation> = {}): Observation {

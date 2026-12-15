@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, EventBus } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, EventBus, EventRegistry } from "@tiny-aster/core";
 import {
   CaptureSystem,
   createCapturable,
@@ -6,7 +6,16 @@ import {
   createPathPattern,
   LapTimerSystem,
   createLapTracker,
+  type CapturableComponent,
+  type CaptureEvents,
+  type PathPatternComponent,
 } from "../index";
+
+/** Payload shapes emitted by LapTimerSystem (mirrors LapTimerSystem emits). */
+interface LapTimerTestEvents extends EventRegistry {
+  "lap:completed": { entity: number; lap: number; lapTime: number; bestLapTime?: number; isNewBest: boolean };
+  "race:finished": { entity: number; totalRaceTime: number; bestLapTime?: number };
+}
 
 describe("Shared Gameplay Patterns Tests (Phase 6)", () => {
   let world: World<CoreComponentRegistry>;
@@ -45,9 +54,10 @@ describe("Shared Gameplay Patterns Tests (Phase 6)", () => {
       let escapedEvent: any = null;
       let poppedEvent: any = null;
 
-      eventBus.on("capture:trapped" as any, (p) => (trappedEvent = p));
-      eventBus.on("capture:escaped" as any, (p) => (escapedEvent = p));
-      eventBus.on("capture:popped" as any, (p) => (poppedEvent = p));
+      const captureBus = eventBus as EventBus<CaptureEvents>;
+      captureBus.on("capture:trapped", (p) => (trappedEvent = p));
+      captureBus.on("capture:escaped", (p) => (escapedEvent = p));
+      captureBus.on("capture:popped", (p) => (poppedEvent = p));
 
       const captor = world.createEntity();
 
@@ -64,8 +74,8 @@ describe("Shared Gameplay Patterns Tests (Phase 6)", () => {
 
       // Update 1.5s -> elapsed = 2.5s >= maxDuration 2.0s -> escaped!
       captureSystem.update(world, 1.5);
-      const capturable = world.getComponent(target, "Capturable" as any) as any;
-      expect(capturable.state).toBe("escaped");
+      const capturable = world.getComponent(target, "Capturable") as CapturableComponent | undefined;
+      expect(capturable?.state).toBe("escaped");
       expect(escapedEvent).toEqual({ entity: target, captorEntity: captor });
 
       // Re-trap and Pop
@@ -159,8 +169,8 @@ describe("Shared Gameplay Patterns Tests (Phase 6)", () => {
       expect(trans2.x).toBeCloseTo(100);
       expect(trans2.y).toBeCloseTo(0);
 
-      const pattern = world.getComponent(entity, "PathPattern" as any) as any;
-      expect(pattern.currentWaypointIndex).toBe(1);
+      const pattern = world.getComponent(entity, "PathPattern") as PathPatternComponent | undefined;
+      expect(pattern?.currentWaypointIndex).toBe(1);
     });
   });
 
@@ -172,11 +182,12 @@ describe("Shared Gameplay Patterns Tests (Phase 6)", () => {
       const racer = world.createEntity();
       world.addComponent(racer, createLapTracker({ totalLaps: 2, totalCheckpoints: 2 }));
 
-      let completedLaps: any[] = [];
-      let raceFinished: any = null;
+      let completedLaps: LapTimerTestEvents["lap:completed"][] = [];
+      const raceResult: { event: LapTimerTestEvents["race:finished"] | null } = { event: null };
 
-      eventBus.on("lap:completed" as any, (p) => completedLaps.push(p));
-      eventBus.on("race:finished" as any, (p) => (raceFinished = p));
+      const lapBus = eventBus as EventBus<LapTimerTestEvents>;
+      lapBus.on("lap:completed", (p) => completedLaps.push(p));
+      lapBus.on("race:finished", (p) => (raceResult.event = p));
 
       // Advance time 10s
       lapSystem.update(world, 10.0);
@@ -206,9 +217,9 @@ describe("Shared Gameplay Patterns Tests (Phase 6)", () => {
       expect(completedLaps[1].lapTime).toBeCloseTo(8.0);
       expect(completedLaps[1].isNewBest).toBe(true);
 
-      expect(raceFinished).not.toBeNull();
-      expect(raceFinished.totalRaceTime).toBeCloseTo(18.0);
-      expect(raceFinished.bestLapTime).toBeCloseTo(8.0);
+      expect(raceResult.event).not.toBeNull();
+      expect(raceResult.event?.totalRaceTime).toBeCloseTo(18.0);
+      expect(raceResult.event?.bestLapTime).toBeCloseTo(8.0);
     });
   });
 });

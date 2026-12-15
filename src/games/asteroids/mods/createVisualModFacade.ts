@@ -1,5 +1,5 @@
 import type { ThemeModule } from "../presentation/types";
-import type { AsteroidsGameplayMod } from "./gameplayTypes";
+import type { AsteroidsGameplayMod } from "@tiny-aster/games";
 import type { AsteroidsVisualModFacade } from "./types";
 
 /**

@@ -76,7 +76,7 @@ export class VerticalShmupGame extends BaseGame<ShmupGameStateComponent, ShmupIn
     this.world.mutateComponent(player, "Input", i => {
       if (hasStructuredInput) {
         if (structuredAxes) i.axes = { ...i.axes, ...structuredAxes };
-        if (structuredActions !== undefined) i.actions = [...structuredActions] as never;
+        if (structuredActions !== undefined) i.actions = [...structuredActions];
         return;
       }
 
@@ -95,12 +95,12 @@ export class VerticalShmupGame extends BaseGame<ShmupGameStateComponent, ShmupIn
       let acts = Array.isArray(i.actions) ? [...i.actions] : [];
       if (typeof keyboardInput.shoot === "boolean") {
         acts = keyboardInput.shoot
-          ? (acts.includes("shoot") ? acts : [...acts, "shoot" as never])
+          ? (acts.includes("shoot") ? acts : [...acts, "shoot"])
           : acts.filter((action: string) => action !== "shoot");
       }
       if (typeof keyboardInput.bomb === "boolean") {
         acts = keyboardInput.bomb
-          ? (acts.includes("bomb") ? acts : [...acts, "bomb" as never])
+          ? (acts.includes("bomb") ? acts : [...acts, "bomb"])
           : acts.filter((action: string) => action !== "bomb");
       }
       if (typeof keyboardInput.pause === "boolean") {
@@ -108,7 +108,7 @@ export class VerticalShmupGame extends BaseGame<ShmupGameStateComponent, ShmupIn
           ? (acts.includes("pause") ? acts : [...acts, "pause"])
           : acts.filter((action) => action !== "pause");
       }
-      i.actions = acts as never;
+      i.actions = acts;
     });
 
     // Focus flag read-path (ST-092A minimal seam; ST-099A owns arbitration):

@@ -1,4 +1,4 @@
-import { AsteroidsGame } from "../AsteroidsGame";
+import { AsteroidsGame } from "@tiny-aster/games";
 import { HitStopPriority, requestHitStop } from "../../shared/rendering/HitStopSystem";
 import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
 

@@ -1,5 +1,5 @@
 import { ShapeType, CircleShape, ColliderComponent, RenderComponent, World, Theme, THEME_RESOURCE_KEY, EntityGeometryProfile, SeededRandom, hasInputAction } from "@tiny-aster/core";
-import type { AsteroidsComponentRegistry } from "../types/AsteroidRegistry";
+import type { AsteroidsComponentRegistry } from "@tiny-aster/games";
 import { computeMotionSecondaryEffect } from "../../shared/rendering/ProceduralShapeUtils";
 
 /**

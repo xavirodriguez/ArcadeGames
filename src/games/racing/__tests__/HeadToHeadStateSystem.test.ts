@@ -2,12 +2,12 @@ import { World, BlueprintRegistry } from "@tiny-aster/core";
 import { SystemPhase } from "@tiny-aster/core";
 import { HeadToHeadStateSystem } from "../systems/HeadToHeadStateSystem";
 import { registerRacingBlueprints, spawnBlueprint } from "../EntityFactory";
-import type { RacingComponentRegistry, RacingEventRegistry } from "../types/RacingRegistry";
+import type { RacingComponentRegistry, RacingEventRegistry, RacingBlueprintMap } from "../types/RacingRegistry";
 
 describe("HeadToHeadStateSystem", () => {
   it("scores point when trailing car falls out of camera viewport and triggers round end", () => {
-    const world = new World<RacingComponentRegistry, RacingEventRegistry>();
-    const registry = new BlueprintRegistry<RacingComponentRegistry, RacingEventRegistry>();
+    const world = new World<RacingComponentRegistry, RacingEventRegistry, RacingBlueprintMap>();
+    const registry = new BlueprintRegistry<RacingComponentRegistry, RacingEventRegistry, RacingBlueprintMap>();
     world.setResource("BlueprintRegistry", registry);
 
     const h2hSystem = new HeadToHeadStateSystem();

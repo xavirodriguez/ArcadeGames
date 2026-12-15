@@ -100,7 +100,7 @@ export class RacingGame extends BaseGame<
     this.config = loadAndMutateConfig(this.gameId, RacingConfigSchema, racingConfigRaw, this._config.gameOptions);
     this.world.setResource("GameConfig", this.config);
 
-    registerRacingBlueprints(this.world, this.blueprints as never);
+    registerRacingBlueprints(this.world, this.blueprints);
 
     this.network ??= new NetworkController<RacingComponentRegistry>(this.world);
     this.networkManager ??= NetworkManager.registerGame(this.gameId, this, {
@@ -135,21 +135,21 @@ export class RacingGame extends BaseGame<
     }
 
     if (this._config.isMultiplayer && this.networkManager) {
-      this.world.addSystem(new LocalPredictionSystem(this.networkManager as never, {
-        simulateFn: (world, input, dt) => {
-          const state = world.getSingleton("RacingState") as RacingGameState | undefined;
+      this.world.addSystem(new LocalPredictionSystem<RacingComponentRegistry>(this.networkManager, {
+        simulateFn: (world, _input, dt) => {
+          const state = world.getSingleton("RacingState");
           if (!state || state.phase !== "racing") return;
 
-          const cars = world.query("LocalPlayer" as never, "Transform" as never, "Velocity" as never);
+          const cars = world.query("LocalPlayer", "Transform", "Velocity");
           for (let i = 0; i < cars.length; i += 1) {
             const entity = cars[i];
-            const transform = world.getComponent(entity, "Transform" as never);
-            const velocity = world.getComponent(entity, "Velocity" as never);
-            const inputComp = world.getComponent(entity, "Input" as never) as { axes?: { moveX?: number; moveY?: number }; actions?: readonly CanonicalActionName[] } | undefined;
+            const transform = world.getComponent(entity, "Transform");
+            const velocity = world.getComponent(entity, "Velocity");
+            const inputComp = world.getComponent(entity, "Input");
             if (!transform || !velocity) continue;
             const result = computeCarPhysics(
-              transform as unknown as { rotation: number },
-              velocity as unknown as { vx: number; vy: number },
+              transform,
+              velocity,
               {
                 moveX: inputComp?.axes?.moveX ?? 0,
                 moveY: inputComp?.axes?.moveY ?? 0,
@@ -159,8 +159,8 @@ export class RacingGame extends BaseGame<
               this.config,
               dt
             );
-            const nextVelocity = world.getMutableComponent(entity, "Velocity" as never) as { vx: number; vy: number } | undefined;
-            const nextTransform = world.getMutableComponent(entity, "Transform" as never) as { rotation: number; dirty: boolean } | undefined;
+            const nextVelocity = world.getMutableComponent(entity, "Velocity");
+            const nextTransform = world.getMutableComponent(entity, "Transform");
             if (nextVelocity) {
               nextVelocity.vx = result.vx;
               nextVelocity.vy = result.vy;
@@ -171,8 +171,8 @@ export class RacingGame extends BaseGame<
             }
           }
         }
-      }) as never, { phase: SystemPhase.Input });
-      this.world.addSystem(new RemoteInterpolationSystem(this.networkManager as never) as never, { phase: SystemPhase.Presentation });
+      }), { phase: SystemPhase.Input });
+      this.world.addSystem(new RemoteInterpolationSystem<RacingComponentRegistry>(this.networkManager), { phase: SystemPhase.Presentation });
     }
   }
 

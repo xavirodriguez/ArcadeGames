@@ -1,7 +1,7 @@
 # ADR-015: Games Simulation Package (`@tiny-aster/games`)
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-15

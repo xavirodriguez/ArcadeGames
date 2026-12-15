@@ -1,5 +1,5 @@
 import { StoryGraph } from "@tiny-aster/core";
-import { keplersGhostStoryGraph } from "../../../../../src/games/asteroids/story/KeplersGhostGraph"; // TODO(2.3.3): pasa a ../../../asteroids tras mover asteroids
+import { keplersGhostStoryGraph } from "../../asteroids/story/KeplersGhostGraph";
 
 export const asteroidsStoryGraph: StoryGraph = keplersGhostStoryGraph;
 export { keplersGhostStoryGraph };

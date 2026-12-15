@@ -1,5 +1,5 @@
 import { createAsteroidsVisualModFacade } from "../createVisualModFacade";
-import { icebergGameplayMod } from "./IcebergGameplayMod";
+import { icebergGameplayMod } from "@tiny-aster/games";
 import { icebergTheme } from "./IcebergTheme";
 
 /** Legacy compatibility facade; presentation and gameplay responsibilities are split. */

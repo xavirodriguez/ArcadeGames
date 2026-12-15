@@ -1,10 +1,10 @@
 import type { ShapeDrawer } from "@tiny-aster/core";
 import type { ShmupComponentRegistry } from "../types/ShmupTypes";
-import { Skia, getPaint, type SkCanvas } from "../../shared/rendering/SkiaContext";
+import { Skia, getPaint, type SkCanvas, type SkImage } from "../../shared/rendering/SkiaContext";
 import { SHMUP_SUMI_E_THEME, resolveShmupPlayerDrawContext } from "./ShmupVisualHelpers";
 
 
-const sumiESkiaImages = new Map<string, unknown>();
+const sumiESkiaImages = new Map<string, SkImage>();
 const sumiESkiaPendingImages = new Set<string>();
 
 function tryDrawBundledPlayerSprite(
@@ -29,7 +29,7 @@ function tryDrawBundledPlayerSprite(
     Skia.Data.fromURI(uri)
       .then((data: unknown) => {
         if (!data) return;
-        const decoded = Skia.Image.MakeImageFromEncoded(data as never);
+        const decoded = Skia.Image.MakeImageFromEncoded(data) as SkImage | null;
         if (decoded) sumiESkiaImages.set(uri, decoded);
       })
       .catch(() => undefined)
@@ -49,7 +49,7 @@ function tryDrawBundledPlayerSprite(
   canvas.save();
   canvas.rotate(moveX * 0.12 * 180 / Math.PI, 0, 0);
   canvas.drawImageRect(
-    image as never,
+    image,
     Skia.XYWHRect(0, 0, imageWidth, imageHeight),
     Skia.XYWHRect(-size * 1.1, -size * 1.4, size * 2.2, size * 2.8),
     paint

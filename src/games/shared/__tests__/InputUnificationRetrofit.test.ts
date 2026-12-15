@@ -1,6 +1,6 @@
-import { GeometryWarsGame } from "../../geometrywars/GeometryWarsGame";
-import { SpaceInvadersGame } from "../../space-invaders/SpaceInvadersGame";
-import { AsteroidsGame } from "../../asteroids/AsteroidsGame";
+import { GeometryWarsGame } from "@tiny-aster/games";
+import { SpaceInvadersGame } from "@tiny-aster/games";
+import { AsteroidsGame } from "@tiny-aster/games";
 import { FlappyBirdGame } from "../../flappybird/FlappyBirdGame";
 import { createEmptyCanonicalInputState } from "@tiny-aster/core";
 

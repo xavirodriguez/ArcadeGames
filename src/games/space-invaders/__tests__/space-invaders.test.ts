@@ -1,13 +1,13 @@
 import { World, SystemPhase, CollisionEventsComponent, BlueprintRegistry, EventBus } from "@tiny-aster/core";
 import { BENEFICIAL_MUTATORS, NEGATIVE_MUTATORS } from "../../../utils/MutatorRegistry";
 import { CombatSystem } from "@tiny-aster/gameplay-kit";
-import { SpaceInvadersCollisionSystem } from "../systems/SpaceInvadersCollisionSystem";
-import { SpaceInvadersGameStateSystem } from "../systems/SpaceInvadersGameStateSystem";
+import { SpaceInvadersCollisionSystem } from "@tiny-aster/games";
+import { SpaceInvadersGameStateSystem } from "@tiny-aster/games";
 import { ComboSystem } from "@tiny-aster/core";
-import { GameStateComponent, SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../types/SpaceInvadersTypes";
-import { createGameState } from "../EntityFactory";
-import { ParticlePool, EnemyBulletPool } from "../EntityPool";
-import { SpaceInvadersFormationSystem } from "../systems/SpaceInvadersFormationSystem";
+import { GameStateComponent, SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "@tiny-aster/games";
+import { createGameState } from "@tiny-aster/games";
+import { ParticlePool, EnemyBulletPool } from "@tiny-aster/games";
+import { SpaceInvadersFormationSystem } from "@tiny-aster/games";
 import { HitStopSystem } from "../../shared/rendering/HitStopSystem";
 
 const getGameState = (w: World<any>) => {
@@ -639,7 +639,7 @@ describe("Space Invaders Combo Logic & Performance", () => {
 
   describe("Unified World Single Source of Truth", () => {
     it("verifies BaseGame.snapshot(), BaseGame.hash(), and BaseGame.restore() operate on the same World used by active systems", async () => {
-      const { SpaceInvadersGame } = await import("../SpaceInvadersGame");
+      const { SpaceInvadersGame } = await import("@tiny-aster/games");
       const game = new SpaceInvadersGame({ headless: true, seed: 12345 });
       await game.init();
 

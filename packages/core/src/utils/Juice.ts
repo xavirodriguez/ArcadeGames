@@ -43,7 +43,7 @@ export class Juice {
     TEvents extends EventRegistry = EventRegistry,
     TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>
   >(world: World<TComponents, TEvents, TBlueprints>, entity: Entity, frames: number = 5): void {
-    const coreWorld = world as unknown as World<CoreComponentRegistry>;
+    const coreWorld = world as World<CoreComponentRegistry>;
     coreWorld.mutateComponent(entity, "Render", (render) => {
       render.hitFlashFrames = frames;
     });
@@ -61,7 +61,7 @@ export class Juice {
     if (intensity <= 0 || durationMs <= 0 || !Number.isFinite(intensity) || !Number.isFinite(durationMs)) {
       return;
     }
-    const coreWorld = world as unknown as World<CoreComponentRegistry>;
+    const coreWorld = world as World<CoreComponentRegistry>;
     const durationSec = durationMs / 1000;
     const shake = coreWorld.getSingleton("ScreenShake");
     if (shake) {
@@ -120,7 +120,7 @@ export class Juice {
     delay?: number;
     repeat?: number;
   }): void {
-    const coreWorld = world as unknown as World<CoreComponentRegistry>;
+    const coreWorld = world as World<CoreComponentRegistry>;
     if (!coreWorld.hasComponent(entity, "Juice")) {
         coreWorld.addComponent(entity, { type: "Juice", active: true, animations: [] });
     }
@@ -190,7 +190,7 @@ export class Juice {
     entity: Entity,
     config?: ShootJuiceConfig
   ): void {
-    const coreWorld = world as unknown as World<CoreComponentRegistry>;
+    const coreWorld = world as World<CoreComponentRegistry>;
     const muzzleFrames = config?.muzzleFrames ?? 3;
     const recoilPx = config?.recoilPx ?? 6;
     const intensity = config?.shakeIntensity ?? 1.2;

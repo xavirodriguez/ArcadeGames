@@ -6,7 +6,7 @@ import {
 } from "../../../theme/conceptPacks/aquiHayDragonesConceptPack";
 import { availableConceptPacks } from "../../../theme/conceptPacks";
 import { resolveInvaderColor, resolveInvaderRenderSetup } from "../rendering/SpaceInvadersVisualUtils";
-import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
+import { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
 
 describe("Aquí hay dragones Concept Pack (nautical-chart)", () => {
   it("registers under both aqui_hay_dragones and nautical-chart ids", () => {

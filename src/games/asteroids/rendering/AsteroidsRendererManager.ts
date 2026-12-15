@@ -4,7 +4,7 @@ import {
   Renderer,
   RendererUtils
 } from "@tiny-aster/core";
-import { AsteroidsComponentRegistry } from "../types/AsteroidRegistry";
+import { AsteroidsComponentRegistry } from "@tiny-aster/games";
 import {
   drawAsteroidsPlayerShip as canvasDrawAsteroidsPlayerShip,
   drawAsteroidsAsteroid as canvasDrawAsteroidsAsteroid,

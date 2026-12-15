@@ -17,7 +17,7 @@
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "build": "pnpm exec tsup src/index.ts --format esm,cjs --dts --sourcemap --clean",
+    "build": "pnpm exec tsup src/index.ts --format esm,cjs --dts --sourcemap --clean --external react-native --external @shopify/react-native-skia --external zod",
     "typecheck": "pnpm exec tsc -p tsconfig.json --noEmit",
     "test": "pnpm exec jest",
     "clean:artifacts": "[ -d src ] && find src -type f \\( -name \"*.js\" -o -name \"*.js.map\" \\) -delete || true"

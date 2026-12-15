@@ -31,7 +31,7 @@ import {
   escapeRoute01Encounter,
   keplerPhase2Encounter,
   keplerPhase3Encounter
-} from "../src/games/asteroids/story/KeplerEncounters";
+} from "@tiny-aster/games";
 import { registerDefaultCampaignGames } from "../src/services/CampaignGameRegistryService";
 import { useStoryRuntime } from "../src/hooks/useStoryRuntime";
 import { useTranslation } from "../src/hooks/useTranslation";

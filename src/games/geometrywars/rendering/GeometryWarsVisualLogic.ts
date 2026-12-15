@@ -1,5 +1,5 @@
 import { World, RenderComponent } from "@tiny-aster/core";
-import { GeometryWarsComponentRegistry } from "../types/GeometryWarsRegistry";
+import { GeometryWarsComponentRegistry } from "@tiny-aster/games";
 import { GEOMETRY_WARS_VISUAL_TOKENS } from "../presentation/GeometryWarsVisualTokens";
 import { createParticlePool, VisualParticlePool, VisualParticle } from "../../shared/rendering/VisualParticlePool";
 import { resolveGridDisplacementContext } from "./GeometryWarsRenderUtils";

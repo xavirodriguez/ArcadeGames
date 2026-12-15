@@ -8,11 +8,12 @@ import {
   resolveSpaceInvadersTheme
 } from "../mods";
 import { classicTheme } from "../mods/classic/ClassicTheme";
-import { classicGameplayMod } from "../mods/classic/ClassicGameplayMod";
+import { classicGameplayMod } from "@tiny-aster/games";
 import { nauticalTheme } from "../mods/nautical/NauticalTheme";
-import { nauticalGameplayMod } from "../mods/nautical/NauticalGameplayMod";
-import { SpaceInvadersGame } from "../SpaceInvadersGame";
-import type { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
+import { nauticalGameplayMod } from "@tiny-aster/games";
+import { SpaceInvadersGame } from "@tiny-aster/games";
+import { SpaceInvadersGameClient } from "../SpaceInvadersGameClient";
+import type { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
 
 describe("Space Invaders theme/gameplay separation", () => {
   it("keeps classic and nautical modules independently resolvable", () => {
@@ -40,20 +41,26 @@ describe("Space Invaders theme/gameplay separation", () => {
   });
 
   it("leaves Nautical simulation systems in the gameplay module", () => {
-    const source = fs.readFileSync(path.resolve(__dirname, "../mods/nautical/NauticalGameplayMod.ts"), "utf-8");
+    const source = fs.readFileSync(
+      path.resolve(__dirname, "../../../../packages/games/src/space-invaders/mods/nautical/NauticalGameplayMod.ts"),
+      "utf-8"
+    );
     expect(source).toContain("NauticalWindSystem");
     expect(source).toContain("IslandErosionSystem");
     expect(source).not.toContain("registerNauticalChartCanvasEffects");
   });
 
   it("keeps SpaceInvadersGame and gameplayRegistry free of static presentation/sprite imports", () => {
-    const gameSource = fs.readFileSync(path.resolve(__dirname, "../SpaceInvadersGame.ts"), "utf-8");
+    const gameSource = fs.readFileSync(
+      path.resolve(__dirname, "../../../../packages/games/src/space-invaders/SpaceInvadersGame.ts"),
+      "utf-8"
+    );
     expect(gameSource).toContain('from "./mods/gameplayRegistry"');
     expect(gameSource).not.toMatch(/import\s+\{[^}]*\}\s+from\s+["']\.\/mods["']/);
     expect(gameSource).not.toContain("NauticalTheme");
 
     const gameplayRegistrySource = fs.readFileSync(
-      path.resolve(__dirname, "../mods/gameplayRegistry.ts"),
+      path.resolve(__dirname, "../../../../packages/games/src/space-invaders/mods/gameplayRegistry.ts"),
       "utf-8"
     );
     expect(gameplayRegistrySource).not.toContain("NauticalTheme");
@@ -83,18 +90,23 @@ describe("Space Invaders theme/gameplay separation", () => {
       }
     };
 
+    // Simulación pura (sin hook de presentación registrado): no-op por diseño.
     await headlessGame.initializeRenderer(fakeRenderer);
-    expect(registeredShapes.has("sea_dragon")).toBe(true);
-    expect(registeredEffects.has("parchment_chart")).toBe(true);
+    expect(registeredShapes.has("sea_dragon")).toBe(false);
+    expect(registeredEffects.has("parchment_chart")).toBe(false);
     headlessGame.destroy();
 
-    const visualGame = new SpaceInvadersGame({
+    const visualGame = new SpaceInvadersGameClient({
       headless: false,
       gameOptions: { seed: 1234, mod: "nautical" }
     });
     await visualGame.init();
     expect(visualGame.getWorld().getResource("GameplayMod")).toBe(nauticalGameplayMod);
     expect(visualGame.getWorld().getResource("SpaceInvadersThemeModule")).toBe(nauticalTheme);
+
+    await visualGame.initializeRenderer(fakeRenderer);
+    expect(registeredShapes.has("sea_dragon")).toBe(true);
+    expect(registeredEffects.has("parchment_chart")).toBe(true);
     visualGame.destroy();
   });
 });

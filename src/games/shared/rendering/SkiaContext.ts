@@ -14,7 +14,7 @@ try {
 }
 
 export { Skia, BlendMode };
-export type { SkCanvas, SkPaint } from "@shopify/react-native-skia";
+export type { SkCanvas, SkPaint, SkImage } from "@shopify/react-native-skia";
 
 let cachedPaint: SkPaint | null = null;
 

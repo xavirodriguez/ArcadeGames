@@ -1,10 +1,10 @@
 import { NullAudioPlayer } from "@tiny-aster/core";
 import { FlappyBirdGame } from "../../../flappybird/FlappyBirdGame";
-import { GeometryWarsGame } from "../../../geometrywars/GeometryWarsGame";
-import { SpaceInvadersGame } from "../../../space-invaders/SpaceInvadersGame";
+import { GeometryWarsGame } from "@tiny-aster/games";
+import { SpaceInvadersGame } from "@tiny-aster/games";
 import { FlappyBirdComponentRegistry } from "../../../flappybird/types/FlappyBirdTypes";
-import { GeometryWarsComponentRegistry } from "../../../geometrywars/types/GeometryWarsRegistry";
-import { SpaceInvadersComponentRegistry } from "../../../space-invaders/types/SpaceInvadersTypes";
+import { GeometryWarsComponentRegistry } from "@tiny-aster/games";
+import { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
 
 describe("UpdateFromServer Golden Master Tests", () => {
   describe("FlappyBirdGame.updateFromServer", () => {

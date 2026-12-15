@@ -8,7 +8,7 @@
  * GeometryWarsGame / SpaceInvadersGame.
  */
 import { Renderer, RendererUtils, type RenderContext } from "@tiny-aster/core";
-import type { AsteroidsComponentRegistry } from "../types/AsteroidRegistry";
+import type { AsteroidsComponentRegistry } from "@tiny-aster/games";
 import type { ThemeModule } from "../presentation/types";
 import { initializeAsteroidsRenderer } from "./AsteroidsRendererManager";
 import * as SharedVFX from "../../shared/rendering/SharedVFX";

@@ -2,8 +2,8 @@ import { GeometryWarsRoom } from "../GeometryWarsRoom";
 import { type Client, CloseCode } from "@colyseus/core";
 import { GeometryWarsState } from "../schema/GeometryWarsState";
 import { World } from "@tiny-aster/core";
-import { GeometryWarsComponentRegistry } from "../../../src/games/geometrywars/types/GeometryWarsRegistry";
-import { HitStopSystem, requestHitStop, HitStopPriority } from "../../../src/games/shared/rendering/HitStopSystem";
+import { GeometryWarsComponentRegistry } from "@tiny-aster/games";
+import { HitStopSystem, requestHitStop, HitStopPriority } from "@tiny-aster/gameplay-kit";
 
 type GeometryWarsRoomInternalAccess = GeometryWarsRoom & {
   world: World<GeometryWarsComponentRegistry>;

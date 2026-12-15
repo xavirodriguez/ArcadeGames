@@ -1,5 +1,5 @@
 import { ShapeDrawer, RenderComponent, SHIP_FORWARD_AXIS, THEME_RESOURCE_KEY, Theme, resolveThemeColorWithFallback } from "@tiny-aster/core";
-import { AsteroidsComponentRegistry } from "../types/AsteroidRegistry";
+import { AsteroidsComponentRegistry } from "@tiny-aster/games";
 import { colors } from "../../../theme/colors";
 import { computeAsteroidSilhouette, computeThrustFlame } from "../../shared/rendering/ProceduralShapeUtils";
 import { resolveHitFlash, resolveInvulnerabilityPulse, resolveAsteroidHitFlash } from "../../shared/rendering/RenderUtils";

@@ -1,16 +1,16 @@
 import fs from "fs";
 import path from "path";
 import { World, Renderer } from "@tiny-aster/core";
-import { AsteroidCollisionSystem } from "../systems/AsteroidCollisionSystem";
+import { AsteroidCollisionSystem } from "@tiny-aster/games";
 import { registerVisualMod } from "../mods/registry";
 import { icebergMod } from "../mods/iceberg/IcebergMod";
 import { initializeAsteroidsRenderer } from "../rendering/AsteroidsRendererManager";
 import type { AsteroidsVisualMod } from "../mods/types";
-import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
+import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@tiny-aster/games";
 
 describe("Decoupled Asteroids Visual Mods Architecture", () => {
   it("verifies AsteroidCollisionSystem source file has zero references to IcebergFracture", () => {
-    const collisionSystemPath = path.resolve(__dirname, "../systems/AsteroidCollisionSystem.ts");
+    const collisionSystemPath = path.resolve(__dirname, "../../../../packages/games/src/asteroids/systems/AsteroidCollisionSystem.ts");
     const sourceContent = fs.readFileSync(collisionSystemPath, "utf-8");
     expect(sourceContent).not.toContain("IcebergFracture");
     expect(sourceContent).not.toContain("spawnIceShardFracture");

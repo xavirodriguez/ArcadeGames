@@ -5,7 +5,7 @@ import { useGameTheme, useHudProfile } from "@/hooks";
 import { colors, semanticColors, DEFAULT_HUD_TOKENS } from "@/theme";
 import { useMissionHud } from "@/hooks/useMissionHud";
 import { World } from "@tiny-aster/core";
-import type { GameStateComponent } from "../types/SpaceInvadersTypes";
+import type { GameStateComponent } from "@tiny-aster/games";
 
 interface SpaceInvadersHudProps {
   world: World<any>;

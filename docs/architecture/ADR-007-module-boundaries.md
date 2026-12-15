@@ -32,7 +32,7 @@ Monorepo with 8 packages + root app + server needs:
 @tiny-aster/arcade-sound-kit ← standalone (core/audio only)
 
 Root (asteroides) → consumes ALL
-Server → consumes core, network, gameplay-kit ONLY
+Server → consumes core, network, gameplay-kit, games ONLY (ver ADR-015)
 ```
 
 ### Enforcement Scripts

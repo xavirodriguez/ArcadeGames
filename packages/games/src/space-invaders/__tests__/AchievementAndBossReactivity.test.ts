@@ -3,7 +3,7 @@ import { AchievementSystem } from "@tiny-aster/gameplay-kit";
 import { BossSystem } from "../systems/BossSystem";
 import { PersistenceService } from "../../../../../src/services/PersistenceService";
 
-jest.mock("../../../services/PersistenceService", () => ({
+jest.mock("../../../../../src/services/PersistenceService", () => ({
   PersistenceService: {
     save: jest.fn().mockResolvedValue(undefined),
     load: jest.fn().mockResolvedValue({})

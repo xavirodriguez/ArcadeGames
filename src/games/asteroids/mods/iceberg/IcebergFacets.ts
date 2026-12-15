@@ -1,8 +1,8 @@
 import {
   ICEBERG_LIGHT_DIR,
   type IcebergFacetTone
-} from "./IcebergPalette";
-import type { IcebergVertex } from "./IcebergGeometry";
+} from "@tiny-aster/games";
+import type { IcebergVertex } from "@tiny-aster/games";
 
 /**
  * Pure facet shading helpers for Borealis drawers (Phase 2).

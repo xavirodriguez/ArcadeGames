@@ -1,10 +1,10 @@
 import type { World } from "@tiny-aster/core";
-import { AsteroidsGame } from "../../src/games/asteroids/AsteroidsGame";
-import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../../src/games/asteroids/types/AsteroidRegistry";
+import { AsteroidsGame } from "@tiny-aster/games";
+import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@tiny-aster/games";
 import type { DeathCause, Observation, RunConfig, RunMetrics } from "./types";
 import { buildObservation, toroidalDelta } from "./observation";
 import { createBuyPolicy, applyMagnetPolicy, tryPurchase, getMineralOnlyUpgrades } from "./policies";
-import { ROGUELITE_UPGRADES } from "../../src/games/asteroids/economy/UpgradeCatalog";
+import { ROGUELITE_UPGRADES } from "@tiny-aster/games";
 
 const ASTEROID_DEATH_CAUSE: Record<"large" | "medium" | "small", DeathCause> = {
   large: "asteroid-large",

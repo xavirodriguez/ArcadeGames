@@ -16,7 +16,7 @@ import {
   updateSpriteAnimator,
   type SpriteAnimatorComponent,
 } from "../../shared/sprites";
-import type { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
+import type { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
 import { AQUI_HAY_DRAGONES_PALETTE } from "../../../theme/conceptPacks/aquiHayDragonesConceptPack";
 import { createCanvasPreloadKicker, readVisibleRender } from "./RenderHelper";
 

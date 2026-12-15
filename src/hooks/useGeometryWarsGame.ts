@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { useGame } from "@tiny-aster/react-native";
 import { useHighScore } from "./useHighScore";
-import { GeometryWarsGame } from "../games/geometrywars/GeometryWarsGame";
+import { GeometryWarsGame } from "../games/geometrywars";
 
 const INITIAL_STATE = {
   type: "GeometryWarsState",

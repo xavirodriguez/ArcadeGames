@@ -1,10 +1,10 @@
 import { World, SystemPhase, CollisionEventsComponent, HealthComponent, EventBus, TransformComponent, RenderComponent, Entity } from "@tiny-aster/core";
-import { SpaceInvadersCollisionSystem } from "../systems/SpaceInvadersCollisionSystem";
-import { KamikazeSystem } from "../systems/KamikazeSystem";
+import { SpaceInvadersCollisionSystem } from "@tiny-aster/games";
+import { KamikazeSystem } from "@tiny-aster/games";
 import { CombatSystem } from "@tiny-aster/gameplay-kit";
 import { HitStopSystem } from "../../shared/rendering/HitStopSystem";
-import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
-import { ParticlePool, EnemyBulletPool, PlayerBulletPool } from "../EntityPool";
+import { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
+import { ParticlePool, EnemyBulletPool, PlayerBulletPool } from "@tiny-aster/games";
 
 describe("Space Invaders Pilot Combat Integration", () => {
   let world: World<SpaceInvadersComponentRegistry>;

@@ -1,4 +1,4 @@
-import { CoreComponentRegistry, CoreEvents, BlueprintDefinition } from "@tiny-aster/core";
+import { CoreComponentRegistry, CoreEvents, BlueprintDefinition, MultiplayerRegistry } from "@tiny-aster/core";
 import type {
   RacingComponentRegistry as LocalRacingComponentRegistry,
   RacingEventRegistry as LocalRacingEventRegistry,
@@ -8,7 +8,10 @@ import type {
 } from "./RacingTypes";
 import type { VehicleSpec } from "./TrackSpecSchema";
 
-export interface RacingComponentRegistry extends CoreComponentRegistry, LocalRacingComponentRegistry {}
+// Extends MultiplayerRegistry (RemotePlayer/LocalPlayer/Input) so the core
+// LocalPredictionSystem/RemoteInterpolationSystem accept this registry
+// without casts; RacingInputComponent is structurally the multiplayer Input.
+export interface RacingComponentRegistry extends MultiplayerRegistry, LocalRacingComponentRegistry {}
 export interface RacingEventRegistry extends CoreEvents, LocalRacingEventRegistry {}
 
 export interface RacingBlueprintMap extends Record<string, BlueprintDefinition<RacingComponentRegistry, RacingEventRegistry, unknown>> {

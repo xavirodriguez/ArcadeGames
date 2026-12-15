@@ -1,4 +1,4 @@
-import { createIcebergVerts, type IcebergSize, type IcebergVertex } from "./IcebergGeometry";
+import { createIcebergVerts, type IcebergSize, type IcebergVertex } from "@tiny-aster/games";
 
 /**
  * Deterministic PRNG seeded by entity id (same LCG family as classic silhouette).

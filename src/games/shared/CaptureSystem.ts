@@ -1,4 +1,16 @@
-import { System, World, CoreComponentRegistry, ComponentRegistry, Component, Entity } from "@tiny-aster/core";
+import { System, World, CoreComponentRegistry, ComponentRegistry, Component, Entity, EventBus, EventRegistry, VelocityComponent } from "@tiny-aster/core";
+
+/**
+ * Event registry requirement for capture lifecycle events emitted by
+ * {@link CaptureSystem}. Games whose event registry extends this can listen
+ * with full payload typing.
+ * @public
+ */
+export interface CaptureEvents extends EventRegistry {
+  "capture:trapped": { entity: Entity; captorEntity?: Entity };
+  "capture:popped": { entity: Entity; captorEntity?: Entity; popSourceEntity?: Entity };
+  "capture:escaped": { entity: Entity; captorEntity?: Entity };
+}
 
 /**
  * Capture state discriminator union.
@@ -94,9 +106,9 @@ export class CaptureSystem<TRegistry extends ComponentRegistry = CoreComponentRe
       capturable.maxDuration = maxDuration;
     }
 
-    const eventBus = world.getEventBus();
+    const eventBus = world.getEventBus() as EventBus<CaptureEvents>;
     if (eventBus) {
-      eventBus.emit("capture:trapped" as any, {
+      eventBus.emit("capture:trapped", {
         entity: target,
         captorEntity: captor,
       });
@@ -124,9 +136,9 @@ export class CaptureSystem<TRegistry extends ComponentRegistry = CoreComponentRe
 
     capturable.state = "popped";
 
-    const eventBus = world.getEventBus();
+    const eventBus = world.getEventBus() as EventBus<CaptureEvents>;
     if (eventBus) {
-      eventBus.emit("capture:popped" as any, {
+      eventBus.emit("capture:popped", {
         entity: target,
         captorEntity: capturable.captorEntity,
         popSourceEntity: source,
@@ -154,7 +166,7 @@ export class CaptureSystem<TRegistry extends ComponentRegistry = CoreComponentRe
       if (!capturable || capturable.state !== "trapped") continue;
 
       // Apply floating upward movement while trapped
-      const vel = world.getMutableComponent(entity, "Velocity" as Extract<keyof TRegistry, string>) as unknown as { vx: number; vy: number } | undefined;
+      const vel = world.getMutableComponent(entity, "Velocity" as Extract<keyof TRegistry, string>) as VelocityComponent | undefined;
       if (vel) {
         vel.vx = 0;
         vel.vy = capturable.floatVelocityY ?? -20;
@@ -166,9 +178,9 @@ export class CaptureSystem<TRegistry extends ComponentRegistry = CoreComponentRe
       if (capturable.elapsed >= capturable.maxDuration) {
         capturable.state = "escaped";
 
-        const eventBus = world.getEventBus();
+        const eventBus = world.getEventBus() as EventBus<CaptureEvents>;
         if (eventBus) {
-          eventBus.emit("capture:escaped" as any, {
+          eventBus.emit("capture:escaped", {
             entity,
             captorEntity: capturable.captorEntity,
           });

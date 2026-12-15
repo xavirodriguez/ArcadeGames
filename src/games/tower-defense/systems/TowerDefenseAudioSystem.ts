@@ -3,14 +3,10 @@ import type { TowerDefenseComponentRegistry, TowerDefenseEventRegistry } from ".
 import { TowerDefenseEventBindingSystem } from "./TowerDefenseSystemUtils";
 
 function play(world: World, name: string): void {
-  if ((world as any).isReSimulating) return;
-  const bus = world.getEventBus?.() ?? (world as any).eventBus;
+  if (world.isReSimulating) return;
+  const bus = world.getEventBus();
   if (!bus) return;
-  if (typeof bus.emitDeferred === "function") {
-    bus.emitDeferred("PlaySFX", { name });
-  } else {
-    bus.emit?.("PlaySFX", { name });
-  }
+  bus.emitDeferred("PlaySFX", { name });
 }
 
 /**
@@ -20,8 +16,8 @@ export class TowerDefenseAudioSystem extends TowerDefenseEventBindingSystem {
   readonly phase = SystemPhase.Presentation;
 
   protected override bindEvents(world: World<TowerDefenseComponentRegistry, TowerDefenseEventRegistry>): void {
-    const bus = world.getEventBus?.() ?? (world as any).eventBus;
-    if (!bus?.on) return;
+    const bus = world.getEventBus();
+    if (!bus) return;
 
     bus.on("tower:built", () => play(world, "menu_confirm"));
     bus.on("tower:sold", () => play(world, "menu_confirm"));

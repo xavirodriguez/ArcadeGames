@@ -5,8 +5,8 @@ import {
   EventRegistry,
   BlueprintRegistryMap,
   RunState,
-  CoreComponentRegistry,
   ConfigService,
+  EventBus,
   World,
   SegmentTemplate
 } from "@tiny-aster/core";
@@ -136,8 +136,8 @@ export abstract class PlatformerArcadeGame<
       gameOptions,
       levelDataOverride
     );
-    this.baseConfig = baseConfig as never as TConfig;
-    this.config = baseConfig as never as TConfig;
+    this.baseConfig = baseConfig;
+    this.config = baseConfig;
     this.customLevelData = customLevelData;
     return baseConfig;
   }
@@ -154,9 +154,11 @@ export abstract class PlatformerArcadeGame<
     currentlyGameOver: boolean,
     predicate: (rs: RunState) => boolean = (rs) => rs.collectedPermanentIds.includes("archive_core_1")
   ): boolean {
-    const isComplete = updateRunProgress(this.world as unknown as World<CoreComponentRegistry>, dt, predicate);
+    const isComplete = updateRunProgress(this.world, dt, predicate);
     if (isComplete && !currentlyGameOver) {
-      (this.eventBus as unknown as { emit: (event: string, payload: unknown) => void }).emit("game:over", {
+      // game:over is a CoreEvents event; view the bus through the raw
+      // EventBus so the payload checks against the core shape.
+      (this.eventBus as EventBus).emit("game:over", {
         state: this.getGameState()
       });
       return true;

@@ -1,5 +1,5 @@
 import { World, Entity, RenderComponent } from "@tiny-aster/core";
-import type { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
+import type { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
 import { colors } from "../../../theme/colors";
 import { Skia } from "../../shared/rendering/SkiaContext";
 import { preloadSpriteSheetCanvas } from "../../shared/sprites/SpriteDrawer";

@@ -11,10 +11,10 @@ const PLAYER_LAYER = 1;
 const TRACK_LAYER = 2;
 
 export function registerRacingBlueprints(
-  world: World<RacingComponentRegistry, RacingEventRegistry>,
-  registry?: BlueprintRegistry<RacingComponentRegistry, RacingEventRegistry>
+  world: World<RacingComponentRegistry, RacingEventRegistry, RacingBlueprintMap>,
+  registry?: BlueprintRegistry<RacingComponentRegistry, RacingEventRegistry, RacingBlueprintMap>
 ): void {
-  const targetRegistry = registry ?? world.getResource<BlueprintRegistry<RacingComponentRegistry, RacingEventRegistry>>("BlueprintRegistry");
+  const targetRegistry = registry ?? world.getResource<BlueprintRegistry<RacingComponentRegistry, RacingEventRegistry, RacingBlueprintMap>>("BlueprintRegistry");
   if (!targetRegistry) {
     throw new Error("[Racing] BlueprintRegistry resource is not set on world and no registry was provided.");
   }

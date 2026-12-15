@@ -1,5 +1,5 @@
 // Simulación Space Invaders (paquete @tiny-aster/games, ADR-015 / Paso 2.3).
-export { SpaceInvadersGame } from "./SpaceInvadersGame";
+export { SpaceInvadersGame, SpaceInvadersDefinition } from "./SpaceInvadersGame";
 export * from "./types/SpaceInvadersTypes";
 export * from "./types/SpaceInvadersConfigSchema";
 export * from "./types/GameInterfaces";

@@ -1,4 +1,4 @@
-import { World, ComponentRegistry, CoreComponentRegistry, RenderComponent, SeededRandom, Theme, THEME_RESOURCE_KEY } from "@tiny-aster/core";
+import { World, ComponentRegistry, CoreComponentRegistry, RenderComponent, SeededRandom, Theme, THEME_RESOURCE_KEY, resolveViewportDimensions } from "@tiny-aster/core";
 import type { SkColor, SkPath, SkShader } from "@shopify/react-native-skia";
 import { Skia } from "./SkiaContext";
 import { computeAsteroidSilhouette } from "./ProceduralShapeUtils";
@@ -303,11 +303,18 @@ export function getScreenAndVFXState<TComponents extends ComponentRegistry = Com
   height: number;
   state: VFXWorldState;
 } {
-  const screen = world.getResource<{ width: number; height: number }>("ScreenConfig") || { width: 800, height: 600 };
+  const screenConfig = world.getResource<{ width: number; height: number }>("ScreenConfig");
+  const gameConfig = world.getResource<{
+    worldWidth?: number;
+    worldHeight?: number;
+    viewportWidth?: number;
+    viewportHeight?: number;
+  }>("GameConfig");
+  const { viewportWidth, viewportHeight } = resolveViewportDimensions(gameConfig, screenConfig);
   const state = getVFXState(world);
   return {
-    width: screen.width,
-    height: screen.height,
+    width: viewportWidth,
+    height: viewportHeight,
     state
   };
 }

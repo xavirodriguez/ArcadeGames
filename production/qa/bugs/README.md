@@ -8,7 +8,8 @@
 ```
 production/qa/bugs/
 ├── README.md                      ← this index
-├── BUG-001-determinism-divergence.md   ← OPEN (reopened 2026-12-15)
+├── BUG-001-determinism-divergence.md   ← OPEN (reopened 2026-12-15; Phase C fix applied, human MP session pending)
+├── BUG-006-asteroids-post-refactor-suite-regressions.md ← OPEN (fix applied @c0820c076; rerun pending unrelated TS breakage)
 ├── ANALISIS-DETALLADO-BUGS-2026-12-10.md   ← consolidation analysis (superseded — see banner)
 └── closed/                        ← resolved bugs, kept for traceability
     ├── BUG-002-typecast-ratchet-ci-failure.md     (CLOSED 2026-12-09)
@@ -29,7 +30,8 @@ production/qa/bugs/
 
 | ID | Severity | Priority | Status | Area | Regression test | Notes |
 |----|----------|----------|--------|------|-----------------|-------|
-| BUG-001 | CRITICAL | P0 (blocks multiplayer) | **OPEN (reopened 2026-12-15)** | Rollback netcode / Asteroids | `packages/network/src/__tests__/determinism-rollback.test.ts` (PASS) vs `src/games/asteroids/__tests__/AsteroidsRollbackDeterminism.test.ts` (**FAIL**: hash mismatch after rollback) | 2026-12-09 CLOSED tag not confirmed on HEAD `7aa1d02bb`; formally reopened by team decision (waiver declined); moved back out of `closed/`. Closure criteria inside the bug file. See `production/qa/bug-triage-2026-12-15.md`. |
+| BUG-001 | CRITICAL | P0 (blocks multiplayer) | **OPEN (reopened 2026-12-15; Phase C fix applied)** | Rollback netcode / Asteroids | `packages/games/src/asteroids/__tests__/AsteroidsRollbackDeterminism.test.ts` ✅ PASS post-fix; `packages/network/src/__tests__/determinism-rollback.test.ts` ✅ PASS | Phase B probe pinpointed resim input dead-end (`HumanInputSystem` guard vs resource path); fix in `onApplyInputFrame` verified. Remaining closure gate: human multiplayer session. See bug file + triage. |
+| BUG-006 | HIGH | P1 (blocks test:ci green) | **OPEN (fix applied @c0820c076)** | Asteroids tests post-refactor (C2 input + package move) | `AsteroidPoolAndInput` / `AsteroidsGameplay` / `AsteroidsPlayerIdentityC1` — 42/42 ✅ at `c0820c076` | Test-side canonical-path fixes (no prod diff). Rerun blocked by unrelated TS2345 in `DialogueSystem.ts` from concurrent commit `b42bb119f`. See bug file. |
 | BUG-002 | HIGH | P1 (blocks M0 CI) | CLOSED | 2026-12-09 | `@tiny-aster/core` renderer + test harness | `pnpm run check:ratchet` ✅ PASS; archived `production/qa/bugs/closed/BUG-002-typecast-ratchet-ci-failure.md` |
 | BUG-003 | HIGH | P1 (blocks M0 CI evidence) | CLOSED | 2026-12-09 | `renderer-canvas` + shared UI test config | `CanvasRendererDrawerContract.test.ts` ✅ 4/4; `CampaignScreen.test.ts` ✅ 8/8; archived `production/qa/bugs/closed/BUG-003-test-ci-baseline-failures.md` |
 | BUG-004 | MEDIUM | P1 (blocks `pnpm run ci`) | CLOSED | 2026-12-09 | `docs/TECHNICAL_DEBT_RATCHETS.md` vs baselines | `pnpm run docs:check` ✅ PASS; archived `production/qa/bugs/closed/BUG-004-docs-check-stale-ratchet-baselines.md` |

@@ -18,8 +18,8 @@ export function queryPlayerEntity(world: World): Entity | undefined {
 
 export function markLocalPlayerEntity(world: World, entity: Entity): void {
   const commands = world.getCommandBuffer();
-  if (!world.hasComponent(entity, "LocalPlayer" as never)) {
-    commands.addComponent(entity, { type: "LocalPlayer" } as never);
+  if (!world.hasComponent(entity, "LocalPlayer")) {
+    commands.addComponent(entity, { type: "LocalPlayer" });
   }
 }
 

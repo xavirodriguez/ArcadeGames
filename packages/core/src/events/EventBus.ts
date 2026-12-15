@@ -84,6 +84,12 @@ export interface CoreEvents {
   "spawn:wave_start": { waveIndex?: number; waveId?: string; isBossWave?: boolean; [key: string]: unknown };
   /** Emitted when a wave is completed. */
   "spawn:wave_complete": { wave?: number; [key: string]: unknown };
+
+  /** Emitted when kinetic energy burst is activated (shockwave). */
+  "kinetic:burst": { entity: number; x: number; y: number; radius: number };
+
+  /** Emitted on a graze / near-miss against a hostile target. */
+  "kinetic:graze": { entity: number; hostileEntity: number; x: number; y: number };
   /** Emitted when a hierarchy cycle or error is detected. */
   "hierarchy:warning": { message: string };
   /** Emitted when simulation stalls. */
@@ -134,6 +140,9 @@ export interface CoreEvents {
   "dialogue:line_advanced": { index: number; line: string };
   /** Emitted when a level is completed. */
   "level:completed": { level: number; nextLevel?: number; [key: string]: unknown };
+
+  /** Emitted when an arcade minigame match is completed. */
+  "match:completed": { score?: number; completed?: boolean; [key: string]: unknown };
 
   /** Emitted when narrative torch is acquired. */
   "adventure:torch_acquired": Record<string, unknown>;

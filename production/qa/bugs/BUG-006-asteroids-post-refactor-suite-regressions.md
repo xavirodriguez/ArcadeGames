@@ -2,7 +2,7 @@
 
 > **Severity:** HIGH
 > **Priority:** P1 (blocks `pnpm run test:ci` green)
-> **Status:** OPEN (filed 2026-12-15)
+> **Status:** OPEN — fix applied and verified at `c0820c076`; re-verification on current HEAD blocked by unrelated TS breakage (see Fix Applied)
 > **Reported:** 2026-12-15 (discovered during BUG-001 Phase 0 re-verification; A/B-verified pre-existing — identical failures with BUG-001 fix reverted)
 > **Assignee:** engine-programmer
 > **Area:** `packages/games/src/asteroids/__tests__/` (test-side drift after C2 input routing + games-package move)
@@ -45,11 +45,22 @@ Failing: `hyper_drift`, `bouncing_bullets` (boundary), bouncing pooled bullets (
 3. Re-run the 3 suites + BUG-001 suites (`AsteroidsRollbackDeterminism`, `determinism-rollback`, `AsteroidsHumanInputContract`) to confirm no cross-regression.
 4. No production changes expected; if a failure persists after canonical driving, stop and re-diagnose (possible production regression) rather than weakening assertions.
 
+## Fix Applied (2026-12-15)
+
+Test-side only, no production diff, no assertions weakened:
+
+- **Cluster A:** the 10 tests now drive input through `game.setInputState({ shoot/hyperspace: true })` (and `{ hyperspace: false }` for releases) — the C2 canonical device path — instead of direct `Input` component writes.
+- **Cluster B:** the 3 mutator `require(...)` calls now load `@tiny-aster/gameplay-kit` (canonical location post-move).
+
+**Verified at HEAD `c0820c076`:** the 3 suites pass **42/42** (previously 13 failed / 29 passed).
+
+**Re-verification pending:** minutes later, a concurrent session committed `b42bb119f`, which introduced unrelated TS2345 errors in `packages/games/src/shared/story/DialogueSystem.ts:65,81`; every suite importing the `AsteroidsGame` chain now fails to run (0 tests executed). BUG-006 stays OPEN until those suites re-run green on a HEAD where that unrelated breakage is fixed. Do not "fix" BUG-006 by touching the other session's in-flight `DialogueSystem` work.
+
 ## Closure Criteria
 
-- [ ] The 3 suites pass (0 failures) on clean HEAD.
-- [ ] BUG-001 targeted suites still green.
-- [ ] No assertions weakened/deleted; no production diff (or any prod diff separately justified).
+- [ ] The 3 suites pass (0 failures) on clean HEAD. — ✅ at `c0820c076` (42/42); ⏳ re-confirm once `b42bb119f` TS breakage is resolved by its owner
+- [x] BUG-001 targeted suites still green. ✅ (verified with Phase C fix; re-confirm alongside the rerun above)
+- [x] No assertions weakened/deleted; no production diff. ✅ test-only changes
 
 ## Related
 

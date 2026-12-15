@@ -65,7 +65,7 @@ export abstract class BaseArcadeAdapter<TGame extends AnyBaseGame = AnyBaseGame>
       const handleCompletion = (payload: unknown) => this.emitResult(context, payload);
       eventBus.on("game:over", handleCompletion);
       eventBus.on("level:completed", handleCompletion);
-      eventBus.on("match:completed" as never, handleCompletion);
+      eventBus.on("match:completed", handleCompletion);
     }
   }
 

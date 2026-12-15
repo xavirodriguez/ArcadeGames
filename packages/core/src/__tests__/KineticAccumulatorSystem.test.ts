@@ -104,7 +104,7 @@ describe("KineticAccumulatorSystem", () => {
     world.addComponent(enemy, { type: "Faction", value: "enemy" } as FactionComponent);
 
     let grazeEventFired = false;
-    world.getEventBus()?.on("kinetic:graze" as never, () => {
+    world.getEventBus()?.on("kinetic:graze", () => {
       grazeEventFired = true;
     });
 
@@ -187,7 +187,7 @@ describe("KineticAccumulatorSystem", () => {
     world.addComponent(player, { type: "Velocity", vx: 0, vy: 0, angularVelocity: 0 });
 
     let burstPayload: any = null;
-    world.getEventBus()?.on("kinetic:burst" as never, (data: unknown) => {
+    world.getEventBus()?.on("kinetic:burst", (data: unknown) => {
       burstPayload = data;
     });
 

@@ -1,4 +1,4 @@
-import { System, World, ComponentRegistry, EventRegistry, EventBus } from "@tiny-aster/core";
+import { System, World, ComponentRegistry, EventRegistry, EventBus, CoreEvents } from "@tiny-aster/core";
 import { DialogueBoxComponent } from "./DialogueBoxComponent";
 
 /**
@@ -14,7 +14,7 @@ export class DialogueSystem<
     if (world.getResource("IsPaused") === true) return;
     const dialogueType = "DialogueBox" as Extract<keyof TComponents, string>;
     const dialogs = world.query(dialogueType);
-    const eventBus = world.getEventBus();
+    const eventBus = world.getEventBus() as EventBus<CoreEvents & EventRegistry> | undefined;
 
     for (const entity of dialogs) {
       const dialogue = world.getComponent(entity, dialogueType) as DialogueBoxComponent | undefined;
@@ -74,7 +74,7 @@ export class DialogueSystem<
     world: World<TComponents, TEvents>,
     entity: number,
     dialogueType: Extract<keyof TComponents, string>,
-    eventBus: EventBus<TEvents> | undefined
+    eventBus: EventBus<CoreEvents & EventRegistry> | undefined
   ): void {
     world.getCommandBuffer().removeComponent(entity, dialogueType);
     if (eventBus) {

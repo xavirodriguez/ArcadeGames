@@ -454,7 +454,13 @@ Vertical ink flagpole on a small mountain-grey `#8FA3B3` stone base, triangular 
 **Generation Prompt:**
 `checkpoint flag icon, tall ink pole, grey stone base, triangular green flag with pale star cutout, tip pointing right` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-071-platformer-ui-checkpoint.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_checkpoint/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_checkpoint.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_checkpoint.generated.ts`
 
 ### ASSET-072 — Platformer Key / Door
 
@@ -477,7 +483,13 @@ Single oversized ornate key placed diagonally (bow top-left, bit bottom-right): 
 **Generation Prompt:**
 `large ornate pixel-art key diagonal, thick gold ring bow with dark centre hole, shaft with two square teeth, heavy ink outline` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-072-platformer-ui-key-door.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_key_door/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_key_door.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_key_door.generated.ts`
 
 ### ASSET-073 — Platformer Spike / Hazard
 
@@ -500,7 +512,13 @@ Cluster of 3 overlapping upward triangles, centre tallest. Fill secondary grey `
 **Generation Prompt:**
 `three overlapping triangular spikes pixel-art, grey fill, pale left facets, thin red band along base, heavy ink outlines` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-073-platformer-ui-spike.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_spike/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_spike.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_spike.generated.ts`
 
 ### ASSET-074 — Platformer Pause
 
@@ -523,7 +541,13 @@ Identical geometry to 062 (two equal ink brush bars). Accent edge stroke in safe
 **Generation Prompt:**
 `pause icon, two vertical ink brush bars, thin safe-green edge stroke` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-074-platformer-ui-pause.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_pause/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_pause.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_pause.generated.ts`
 
 ### ASSET-075 — Platformer Sound / Audio
 
@@ -546,7 +570,13 @@ Identical geometry to 063 (ink speaker cone, two sound arcs). Arcs in safeGround
 **Generation Prompt:**
 `speaker icon side view, ink cone, two safe-green sound arcs, bold brush strokes` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-075-platformer-ui-sound.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_sound/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_sound.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_sound.generated.ts`
 
 ### ASSET-076 — Platformer Restart
 
@@ -569,7 +599,13 @@ Identical geometry to 064 (ink circular brush ring, clockwise arrowhead). Arrowh
 **Generation Prompt:**
 `circular clockwise restart arrow icon, ink brush ring, safe-green arrowhead, dry-brush tapered tail` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-076-platformer-ui-restart.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_restart/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_restart.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_restart.generated.ts`
 
 ### ASSET-077 — Platformer Level Complete
 
@@ -592,7 +628,13 @@ Open laurel wreath (two curved leaf branches, gap at top) in foliage `#4A5A52` w
 **Generation Prompt:**
 `open laurel wreath seal icon, dark green foliage leaves, central gold four-point star, gold dots at branch tips, axis-aligned, no text` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-077-platformer-ui-level-complete.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_level_complete/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_level_complete.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_level_complete.generated.ts`
 
 ### ASSET-078 — Platformer Wall Jump
 
@@ -616,7 +658,13 @@ Action glyph, not a character: vertical wall strip at left (3 stacked ink bricks
 **Generation Prompt:**
 `wall-jump action icon, vertical brick wall strip left, boot pressed to wall, blue leg stub, curved green motion arrow arcing up-right` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-078-platformer-ui-wall-jump.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_wall_jump/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_wall_jump.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_wall_jump.generated.ts`
 
 ---
 
@@ -644,7 +692,13 @@ Side-profile low sleek sports car, long nose right, cabin hump centre. Body ink 
 **Generation Prompt:**
 `side-profile pixel-art sports car, dark ink body, single hard-stepped synthwave stripe cyan red gold along flank, flat blue windshield, pale wheel hubs` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-079-racing-ui-player-car.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_player_car/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_player_car.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_player_car.generated.ts`
 
 ### ASSET-080 — Racing Checkpoint / Lap
 
@@ -667,7 +721,13 @@ Waving rectangular flag on an ink pole flying right: field simplified to 4 large
 **Generation Prompt:**
 `waving checkered flag on ink pole, four large pale and dark squares, hard-stepped synthwave top trim` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-080-racing-ui-checkpoint.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_checkpoint/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_checkpoint.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_checkpoint.generated.ts`
 
 ### ASSET-081 — Racing Speed / Speedometer
 
@@ -691,7 +751,13 @@ Semicircular gauge: ink arc housing, paperLight dial face, 5 short tick marks (n
 **Generation Prompt:**
 `semicircular speedometer gauge icon, pale dial face, ink tick marks no numbers, ink hub dot, hard-stepped synthwave arc segment top-right` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-081-racing-ui-speedometer.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_speedometer/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_speedometer.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_speedometer.generated.ts`
 
 ### ASSET-082 — Racing Nitro / Boost
 
@@ -714,7 +780,13 @@ Horizontal flame teardrop pointing right with ink outline. Body is the sole step
 **Generation Prompt:**
 `horizontal flame teardrop icon pointing right, hard-stepped gold red cyan bands, pale inner core streak, ink outline, three trailing speed lines` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-082-racing-ui-nitro.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_nitro/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_nitro.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_nitro.generated.ts`
 
 ### ASSET-083 — Racing Position / Rank
 
@@ -738,7 +810,13 @@ Three podium blocks ascending left-to-right (small / medium / tall), ink bodies 
 **Generation Prompt:**
 `three ascending podium blocks icon, ink bodies pale tops, gold star on tallest block, stepped synthwave front edge line, axis-aligned, no numbers` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-083-racing-ui-position.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_position/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_position.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_position.generated.ts`
 
 ### ASSET-084 — Racing Finish Line
 
@@ -761,7 +839,13 @@ Diagonal perspective band, 2 rows × 4 columns of large alternating ink/paperLig
 **Generation Prompt:**
 `diagonal checkered finish band, large alternating dark and pale squares in perspective, hard-stepped synthwave stroke along top edge` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-084-racing-ui-finish-line.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_finish_line/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_finish_line.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_finish_line.generated.ts`
 
 ### ASSET-085 — Racing Oil Slick / Hazard
 
@@ -784,7 +868,13 @@ Irregular flat puddle blob wider than tall, ink base fill, stepped cyan→red sh
 **Generation Prompt:**
 `irregular oil puddle blob icon wider than tall, black fill, hard-stepped cyan-red sheen patch, pale diagonal highlight slash, broken ink outline` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-085-racing-ui-oil-slick.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_oil_slick/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_oil_slick.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_oil_slick.generated.ts`
 
 ### ASSET-086 — Racing Power-up / Item
 
@@ -808,7 +898,13 @@ Hexagonal badge (family of ASSET-059 but vehicular): ink field, centred lightnin
 **Generation Prompt:**
 `hexagonal badge icon with centred gold lightning bolt, ink field, hard-stepped synthwave rim stroke, axis-aligned` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-086-racing-ui-powerup.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_powerup/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_powerup.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_powerup.generated.ts`
 
 ### ASSET-087 — Racing Pause
 
@@ -831,7 +927,13 @@ Identical geometry to 062/074, value-inverted for the dark Racing base: bars in 
 **Generation Prompt:**
 `pause icon, two vertical pale brush bars, thin cyan edge stroke, dark presentation` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-087-racing-ui-pause.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_pause/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_pause.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_pause.generated.ts`
 
 ### ASSET-088 — Racing Sound / Audio
 
@@ -854,7 +956,13 @@ Identical geometry to 063/075, value-inverted: speaker cone in paperLight, two s
 **Generation Prompt:**
 `speaker icon side view, pale cone, two sound arcs in hard-stepped red to cyan bands` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-088-racing-ui-sound.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_sound/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_sound.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_sound.generated.ts`
 
 ### ASSET-089 — Racing Restart
 
@@ -877,7 +985,13 @@ Identical geometry to 064/076, value-inverted: brush ring in paperLight, arrowhe
 **Generation Prompt:**
 `circular clockwise restart arrow icon, pale brush ring, flat cyan arrowhead` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-089-racing-ui-restart.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_restart/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_restart.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_restart.generated.ts`
 
 ### ASSET-090 — Racing Lap Counter / Timer
 
@@ -901,9 +1015,17 @@ Top-down oval racetrack ring: dark track band, paperLight centre infield, tiny 2
 **Generation Prompt:**
 `top-down oval racetrack ring icon, dark track band, pale infield, tiny checkered start segment, three cyan direction chevrons, hard-stepped synthwave arc segment top-right, no numbers` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-090-racing-ui-lap-counter.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_lap_counter/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_lap_counter.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_lap_counter.generated.ts`
 
 
 ### Art refresh — 2026-12-14 (ASSET-067–070)
 
 ASSET-067–070 have been redrawn as crisp 32×32 RGBA pixel sprites. Runtime IDs, full-image configs, centered anchors, and generated import paths remain unchanged. Palette roles follow the Tiny Aster Art Bible: player blue for the hero, threat red for the enemy, reward gold for the coin, and hanko vermillion for the life heart. Each source Aseprite file contains one editable RGBA layer and one compressed cel; runtime image.png and generated atlas files are byte-identical copies of the source PNG.
+
+Art refresh — 2026-12-15 (ASSET-071–078, ASSET-079–090): redrawn as programmatic 32×32 pixel maps (pixel grids following the Visual Descriptions above; Racing bands hard-stepped cyan→red→gold, pause/sound/restart value-inverted for the dark base), converted to editable `.aseprite` sources via the LibreSprite bridge. Runtime IDs, full-image configs, centered anchors, and generated import paths are unchanged.

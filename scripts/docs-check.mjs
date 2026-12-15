@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import {
   calculateTenPercentTarget,
   summarizeTypecastBaseline,
+  validateAssetManifestConsistency,
   validateJscpdConfig,
 } from "./docs-check-metrics.mjs";
 
@@ -43,6 +44,7 @@ const [
   duplicationBaseline,
   colorBaseline,
   jscpdConfig,
+  assetManifestMarkdown,
   gameEntries,
   packageEntries,
 ] = await Promise.all([
@@ -65,6 +67,7 @@ const [
   readJson("scripts/duplication-baseline.json"),
   readJson("scripts/color-literals-baseline.json"),
   readJson(".jscpd.json"),
+  readFile(path.join(rootDir, "design/assets/asset-manifest.md"), "utf8"),
   readdir(path.join(rootDir, "src/games"), { withFileTypes: true }),
   readdir(path.join(rootDir, "packages"), { withFileTypes: true }),
 ]);
@@ -239,6 +242,7 @@ for (const [expected, label] of baselineChecks) {
   if (!ratchetPolicy.includes(expected)) failures.push(`Technical-debt policy is stale: ${label}.`);
 }
 failures.push(...validateJscpdConfig(jscpdConfig));
+failures.push(...validateAssetManifestConsistency(assetManifestMarkdown));
 
 const requiredTargets = [
   ["| Total `as any` / `as unknown` assertions | " + historicalTypecastTotal + " | **" + historicalTypecastTarget + " or fewer** |", "historical type-assertion reduction target"],

@@ -1,6 +1,6 @@
 import { AsteroidsRoom } from "../AsteroidsRoom";
 import { type Client, CloseCode } from "@colyseus/core";
-import { World } from "@tiny-aster/core";
+import { World, TouchInputState } from "@tiny-aster/core";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry, findPlayerSlotByPlayerId, findShipByPlayerId } from "../../../src/games/asteroids";
 import { InputFrame } from "../NetTypes";
 
@@ -184,5 +184,44 @@ describe("AsteroidsRoom authoritative input", () => {
     expect(findPlayerSlotByPlayerId(internal.world, "player-1")).toBeDefined();
     expect(findShipByPlayerId(internal.world, "player-1")).toBe(entityA);
     expect(internal.world.query("PlayerIdentity")).toHaveLength(1);
+  });
+
+  it("C2: server ignores TouchInputState and applies remote input only to its own ship", async () => {
+    const { clientA, clientB, entityA, entityB } = joinTwoClients();
+    const internal = getRoomInternal(room);
+
+    const startHandler = messageHandlers.get("start_game");
+    const inputHandler = messageHandlers.get("input");
+    if (!startHandler || !inputHandler) throw new Error("room handlers not registered");
+    startHandler(clientA, undefined);
+    for (const asteroid of internal.world.query("Asteroid")) internal.world.getCommandBuffer().removeEntity(asteroid);
+    internal.world.flush();
+
+    // A TouchInputState present in the SERVER world must not drive any ship:
+    // touch is a local-device source bound to the local human ship only.
+    const touchState = new TouchInputState();
+    internal.world.setResource("TouchInputState", touchState);
+    touchState.setMoveAxis(1, 0);
+    touchState.setButton("shoot", true);
+
+    const rotationA0 = internal.world.getComponent(entityA, "Transform")!.rotation;
+    const rotationB0 = internal.world.getComponent(entityB, "Transform")!.rotation;
+
+    // A thrusts through the real transport path; B sends a neutral frame so
+    // its (empty) Input component exists on the server.
+    inputHandler(clientA, { protocolVersion: 1, tick: 1, timestamp: 1, actions: ["thrust"], axes: {} } satisfies InputFrame);
+    inputHandler(clientB, { protocolVersion: 1, tick: 1, timestamp: 1, actions: [], axes: {} } satisfies InputFrame);
+    room.update(16.66);
+
+    // Touch neither rotated either ship nor fired any bullet.
+    expect(internal.world.getComponent(entityA, "Transform")!.rotation).toBe(rotationA0);
+    expect(internal.world.getComponent(entityB, "Transform")!.rotation).toBe(rotationB0);
+    expect(internal.world.query("Bullet")).toHaveLength(0);
+
+    // A's own thrust applied only to A; B remains untouched.
+    const velA = internal.world.getComponent(entityA, "Velocity")!;
+    const velB = internal.world.getComponent(entityB, "Velocity")!;
+    expect(Math.hypot(velA.vx, velA.vy)).toBeGreaterThan(0);
+    expect(Math.hypot(velB.vx, velB.vy)).toBe(0);
   });
 });

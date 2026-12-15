@@ -3,11 +3,32 @@ Current section: art-generate complete for Platformer + Racing (24 placeholders)
 File: design/assets/specs/tiny-aster-branding-assets.md; assets/source/platformer/; assets/source/racing/; assets/sprites/sources/ui/
 Key decisions: 36 launcher/UI icons specced (12 Asteroids, 12 Platformer, 12 Racing); all 32x32 per Art Bible §8 (full-image pipeline); Racing synthwave as hard stepped bands only; no baked rotation or numerals; ASSET-057 keeps semantic blue projectile; exported sprites use transparent padding (HUD panel supplies paper/dark background). Platformer+Racing placeholders generated via LibreSprite bridge; manifest rows 067-090 = Placeholder Created (Progress Summary recount deferred until concurrent Asteroids work closes)
 Completed sections: asset-spec Phases 1-5; art-generate Platformer+Racing (24/24, sprites:validate passed 71 sheets); manual review + polish pass on 10 flagged assets (068, 070, 071, 073, 076, 078, 083, 084, 085, 089); rebuild of 068/070/078/083 verified — user confirmed no manual GUI edits, placeholders accepted as-is (build --check passed, 101 artifacts)
-Next section: Open — final art production pass, /asset-audit, finish Asteroids (056-066), or resume Onboarding UX spec Section D
+Next section: Open — /asset-audit (all branding placeholders 055-090 now Done; remaining Placeholder Created = Flappy Bird 001-014 block), final art for Flappy 001-014, or resume Onboarding UX spec Section D
 
 Previous task (paused): Designing onboarding UX spec — Sections B, B2, B3, C written in design/ux/onboarding.md; next was Section D - States & Variants
 
 ---
+
+## Update 2026-12-15 — Final art pass Racing ASSET-079–090 (programmatic pixel-maps)
+
+- **079–090 promoted Placeholder Created → Done** (player car, checkpoint, speedometer, nitro, position, finish line, oil slick, powerup, pause, sound, restart, lap counter), same programmatic method as 071–078: pin maps per spec, hard-stepped synthwave bands cyan→red→gold confined per spec, pause/sound/restart value-inverted for the dark base, speedometer needle left as runtime overlay (no baked rotation/numerals). Reviewed on dark+paper proof sheets (2 iterations; nitro reshaped to horizontal teardrop, paperLight rims added so ink bodies read on dark panels). Diff confined to the 12 sheets (aseprite/png/atlas/image.png ×12, 48 files), no generated TS changes.
+- **Manifest recount:** Total 90 | Needed 40 | In Progress 0 | Placeholder Created **14** | Done **36**. Remaining placeholders are the Flappy Bird 001–014 block.
+- **Verification:** `sprites:ci` exit 0, targeted shared-sprites Jest 7 suites/39 PASS, `docs:check` PASS (recount guard), `check:agent-guardrails` exit 0, `bench:asteroids:smoke` 6/6 PASS. **`pnpm run ci` exit 2 at `typecheck:app`** — failure is in the concurrent C1/C2 session's uncommitted WIP (`src/games/asteroids/AsteroidsGame.ts`, `AsteroidInputSystem.ts`; TS2345/TS2352/TS2304 `getWorldSize`), not in this batch (zero `.ts` changes from the sprite work); all ci steps before typecheck passed. Re-run `pnpm run ci` once that WIP lands.
+
+## Update 2026-12-15 — Final art pass Platformer ASSET-071–078 (programmatic pixel-maps)
+
+- **071–078 promoted Placeholder Created → Done** (checkpoint, key/door, spike, pause, sound, restart, level-complete, wall-jump), drawn programmatically as 32×32 pixel maps per `tiny-aster-branding-assets.md` specs and the 067–070 palette precedent (thick ink outlines, semantic base + one shadow + one highlight step), converted PNG→`.aseprite` via the LibreSprite bridge (`sprites:export convert`), atlases rebuilt (`sprites:build`, diff = exactly the 8 sheets × aseprite/png/atlas/image.png). Spec sections flipped to Done with Source/Source UI/Generated/Manifest lines (070 pattern).
+- **Manifest recount updated:** Total 90 | Needed 40 | In Progress 0 | Placeholder Created **26** | Done **24** (guard `docs:check` re-validates). Remaining placeholders: Racing 079–090 (12) + Flappy Bird 001–014 block within the 26.
+- **Verification:** `sprites:ci` exit 0 (build --check + validate 79 sheets + eslint), targeted shared-sprites Jest 7 suites/39 tests PASS, `docs:check` PASS, `check:agent-guardrails` exit 0, `pnpm run ci` exit 0. The `.aseprite` files remain GUI-editable for a manual polish pass (same status as the 067–070 refresh before user review).
+- **Next sprite task (open):** final art pass Racing 079–090, or /asset-audit.
+
+## Update 2026-12-15 — Manifest recount (deferred recount closed)
+
+- **Progress Summary reconciled** in `design/assets/asset-manifest.md`: recount from unique Asset IDs = **Total 90 | Needed 40 | In Progress 0 | Placeholder Created 34 | Done 16** (was stale `90 | 76 | 0 | Done 0 | Approved 14 (placeholder)`). Asteroids 055–066 Done 12/12 and Platformer 067–070 Done (refresh `9aa243b65`) are now reflected; Platformer 071–078 (8) and Racing 079–090 (12) remain Placeholder Created with sources on disk.
+- **Duplicate rows removed:** ASSET-052/053 were each listed twice (consecutive identical rows in the Onboarding table).
+- **Disk verification:** all 16 Done + 34 Placeholder Created rows have their source file on disk and every row's spec file exists. Only `Needed` rows 034–054 declare intended paths not yet on disk (incl. audio 052–054, whose manifest routes still mismatch the real files under `public/assets/audio/onboarding/` — B003 coordinator item, unchanged).
+- **Executable guard added:** `validateAssetManifestConsistency` in `scripts/docs-check-metrics.mjs` (duplicate IDs, unknown statuses, Progress Summary vs recount), wired into `scripts/docs-check.mjs` and covered by `scripts/docs-check.test.mjs` — the summary can no longer drift silently. Pipeline re-verified green: `sprites:validate` (79 sheets), `sprites:build -- --check` (117 artifacts).
+- **Next sprite task (open):** /asset-audit, or final art pass on placeholders 071–078 / 079–090 (pattern of the 067–070 refresh), pending user choice.
 
 ## Update 2026-12-12 — AGENT 2 (Assets & Visual Identity): B002/B003 release launcher icons
 

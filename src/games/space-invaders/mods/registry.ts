@@ -6,7 +6,7 @@ import {
   NAUTICAL_CONCEPT_PACK_IDS,
   resolveSpaceInvadersGameplayMod,
   resolveSpaceInvadersModId
-} from "./gameplayRegistry";
+} from "@tiny-aster/games";
 
 /** Single canonical registry: each ID owns one bundle with independent theme/gameplay modules. */
 const MODS: Record<SpaceInvadersModId, SpaceInvadersMod> = {

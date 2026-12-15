@@ -1,0 +1,221 @@
+// Fallow config para el monorepo Tiny Aster
+// Fase 1: publicPackages, ignorePatterns y boundaries de arquitectura
+{
+  "publicPackages": [
+    "@tiny-aster/core",
+    "@tiny-aster/gameplay-kit",
+    "@tiny-aster/network",
+    "@tiny-aster/network-colyseus",
+    "@tiny-aster/react-native",
+    "@tiny-aster/renderer-canvas",
+    "@tiny-aster/renderer-skia",
+    "@tiny-aster/arcade-sound-kit"
+  ],
+
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/compiled-js/**",
+    "**/temp/**",
+    "**/etc/**",
+    "**/*.generated.*",
+    "**/sprites/generated/**",
+    "**/jest.config.cjs",
+    "**/jest.setup.js",
+    "**/__mocks__/**",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.test.mjs",
+    "**/e2e/**"
+  ],
+
+  "ignoreDependencies": [],
+
+  "ignoreExports": [],
+
+  "boundaries": {
+    "zones": [
+      {
+        "name": "core",
+        "patterns": ["packages/core/src/**"],
+        "root": null,
+        "description": "ECS engine puro. Sin deps de RN, Expo, Colyseus o Skia."
+      },
+      {
+        "name": "gameplay-kit",
+        "patterns": ["packages/gameplay-kit/src/**"],
+        "root": null,
+        "description": "Sistemas arcade reutilizables. Depende solo de core."
+      },
+      {
+        "name": "network",
+        "patterns": ["packages/network/src/**"],
+        "root": null,
+        "description": "Netcode puro. Depende solo de core."
+      },
+      {
+        "name": "network-colyseus",
+        "patterns": ["packages/network-colyseus/src/**"],
+        "root": null,
+        "description": "Adaptador Colyseus. Conecta network y core al protocolo Colyseus."
+      },
+      {
+        "name": "renderer-canvas",
+        "patterns": ["packages/renderer-canvas/src/**"],
+        "root": null,
+        "description": "Renderer Web Canvas2D."
+      },
+      {
+        "name": "renderer-skia",
+        "patterns": ["packages/renderer-skia/src/**"],
+        "root": null,
+        "description": "Renderer nativo GPU con @shopify/react-native-skia."
+      },
+      {
+        "name": "react-native",
+        "patterns": ["packages/react-native/src/**"],
+        "root": null,
+        "description": "Hooks y puentes React lifecycle."
+      },
+      {
+        "name": "arcade-sound-kit",
+        "patterns": ["packages/arcade-sound-kit/src/**"],
+        "root": null,
+        "description": "Generador DSP de audio procedural puro."
+      },
+      {
+        "name": "server",
+        "patterns": ["server/src/**"],
+        "root": null,
+        "description": "Headless Colyseus. Sin imports de UI, React o Skia."
+      },
+      {
+        "name": "games-pkg",
+        "patterns": ["packages/games/src/**"],
+        "root": null,
+        "description": "Simulación de juegos en paquete workspace (ADR-015, Paso 2.3)."
+      },
+      {
+        "name": "games-pres",
+        "patterns": ["src/games/**/rendering/**", "src/games/**/presentation/**", "src/games/shared/rendering/**"],
+        "root": null,
+        "description": "Capa de presentación de los juegos (rendering/presentation). No importable por el servidor."
+      },
+      {
+        "name": "games-sim",
+        "patterns": ["src/games/**"],
+        "root": null,
+        "description": "Capa de simulación pura de los juegos (clases *Game, systems, types). Sin presentación ni render."
+      },
+      {
+        "name": "app-ui",
+        "patterns": ["src/app/**", "src/components/**", "src/hooks/**", "src/context/**", "src/services/**", "src/story-ui/**", "src/ui/**", "src/locales/**", "src/theme/**", "src/styles/**", "src/utils/**", "src/registry/**", "src/manifests/**"],
+        "root": null,
+        "description": "Capa de UI y ensamblado de la app Expo. No debe ser importada por el servidor headless."
+      }
+    ],
+
+    "rules": [
+      {
+        "from": "core",
+        "allow": ["core"],
+        "description": "core solo depende de sí mismo (y stdlib).",
+        "severity": "error"
+      },
+      {
+        "from": "gameplay-kit",
+        "allow": ["core"],
+        "description": "gameplay-kit depende solo de core.",
+        "severity": "error"
+      },
+      {
+        "from": "network",
+        "allow": ["core"],
+        "description": "network depende solo de core.",
+        "severity": "error"
+      },
+      {
+        "from": "network-colyseus",
+        "allow": ["core", "network"],
+        "description": "network-colyseus conecta core y network con Colyseus.",
+        "severity": "error"
+      },
+      {
+        "from": "arcade-sound-kit",
+        "allow": ["arcade-sound-kit"],
+        "description": "arcade-sound-kit es puro, sin dependencias del monorepo.",
+        "severity": "error"
+      },
+      {
+        "from": "renderer-canvas",
+        "allow": ["core", "renderer-canvas"],
+        "description": "renderer-canvas depende de la API pública de core.",
+        "severity": "error"
+      },
+      {
+        "from": "renderer-skia",
+        "allow": ["core", "renderer-skia"],
+        "description": "renderer-skia depende de la API pública de core.",
+        "severity": "error"
+      },
+      {
+        "from": "react-native",
+        "allow": ["core"],
+        "description": "react-native puentea con core.",
+        "severity": "error"
+      },
+      {
+        "from": "server",
+        "allow": ["core", "network", "network-colyseus", "games-sim", "games-pkg"],
+        "description": "server importa core, network, network-colyseus y la simulación de juegos (games-sim/games-pkg). Prohibido importar app-ui/games-pres (UI/render).",
+        "severity": "error"
+      },
+      {
+        "from": "games-pkg",
+        "allow": ["core", "gameplay-kit", "games-pkg", "games-sim"],
+        "description": "El paquete de simulación depende solo de core/gameplay-kit (games-sim = deuda temporal hasta mover los 3 juegos).",
+        "severity": "warn"
+      },
+      {
+        "from": "games-pres",
+        "allow": ["core", "gameplay-kit", "games-sim", "games-pres", "games-pkg", "app-ui"],
+        "description": "La presentación de juegos usa core/gameplay-kit, la simulación y utilidades de app (deuda decreciente).",
+        "severity": "warn"
+      },
+      {
+        "from": "games-sim",
+        "allow": ["core", "gameplay-kit", "app-ui", "games-pres", "games-pkg"],
+        "description": "La simulación depende de core/gameplay-kit. Dependencias de app-ui/games-pres = deuda 2.2 decreciente (warn).",
+        "severity": "warn"
+      },
+      {
+        "from": "app-ui",
+        "allow": ["core", "gameplay-kit", "network", "network-colyseus", "react-native", "renderer-canvas", "renderer-skia", "arcade-sound-kit", "games-sim", "games-pres", "games-pkg", "app-ui"],
+        "description": "La app-ui ensambla paquetes, simulación y presentación de juegos.",
+        "severity": "warn"
+      }
+    ]
+  },
+
+  "rules": {
+    "unused-exports": "warn",
+    "unused-files": "warn",
+    "unused-types": "warn",
+    "unused-dependencies": "warn",
+    "circular-dependencies": "error",
+    "boundary-violation": "error",
+    "unresolved-imports": "error",
+    "complexity-cyclomatic": "error",
+    "complexity-cognitive": "error",
+    "complexity-crap": "error",
+    "re-export-cycle": "warn",
+    "package-cycle": "warn"
+  },
+
+  "health": {
+    "maxCyclomatic": 20,
+    "maxCognitive": 15,
+    "maxCrap": 30,
+    "maxUnitSize": 60
+  }
+}

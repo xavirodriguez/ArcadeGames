@@ -38,7 +38,7 @@ import { GeometryWarsConfig, GeometryWarsConfigSchema, DEFAULT_CONFIG } from "./
 import { GeometryWarsGameScene } from "./scenes/GeometryWarsGameScene";
 import { registerSharedJuiceSystems } from "../shared/rendering/registerSharedJuiceSystems";
 import { GEOMETRY_WARS_VISUAL_TOKENS } from "./presentation/GeometryWarsVisualTokens";
-import { createThemeFromGameAccents } from "../../theme/gameAccents";
+import { createThemeFromGameAccents } from "@tiny-aster/gameplay-kit";
 import { markLocalPlayerEntity, NO_OP_SYNC, applyServerSnapshot } from "../shared/networkUtils";
 
 function createTransformComponent(x: number, y: number, rotation: number): TransformComponent {

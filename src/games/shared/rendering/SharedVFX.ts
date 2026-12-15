@@ -86,7 +86,13 @@ export type {
   MissionHudOptions
 } from "./SharedMissionHUD";
 
-interface SkiaCanvasOps {
+/**
+ * Structural subset of the Skia canvas surface used by the Skia VFX drawers
+ * in this module. Declaring drawers against it (instead of `RenderContext`)
+ * removes the per-drawer `canvas as unknown as SkiaCanvasOps` casts.
+ * @public
+ */
+export interface SkiaCanvasOps {
   save(): void;
   restore(): void;
   drawLine(x1: number, y1: number, x2: number, y2: number, paint: unknown): void;
@@ -307,8 +313,8 @@ export function registerSharedVFXAssets(renderer: Renderer<CoreComponentRegistry
     skia: (r) => {
       r.registerShape("shield_bubble", SkiaEnergyShieldBubbleEffect as ShapeDrawer<RenderContext, CoreComponentRegistry>);
       r.registerShape("shockwave", SkiaDebrisShockwaveEffect as ShapeDrawer<RenderContext, CoreComponentRegistry>);
-      r.registerShape("thruster_flame", SkiaThrusterPlumeFlameEffect as ShapeDrawer<RenderContext, CoreComponentRegistry>);
-      r.registerShape("laser_beam", SkiaLaserRailBeamEffect as ShapeDrawer<RenderContext, CoreComponentRegistry>);
+      r.registerShape("thruster_flame", SkiaThrusterPlumeFlameEffect);
+      r.registerShape("laser_beam", SkiaLaserRailBeamEffect);
       r.registerShape("singularity", SkiaSingularityVortexEffect as ShapeDrawer<RenderContext, CoreComponentRegistry>);
       r.registerShape("comet_trail", SkiaCometMotionTrailEffect as ShapeDrawer<RenderContext, CoreComponentRegistry>);
       r.registerShape("hologram_glitch", SkiaRGBHologramGlitchEffect as ShapeDrawer<RenderContext, CoreComponentRegistry>);
@@ -545,14 +551,14 @@ export const RetroCRTScanlinesEffect: EffectDrawer<CanvasRenderingContext2D, Cor
   }
 };
 
-export const SkiaRetroCRTScanlinesEffect: EffectDrawer<RenderContext, CoreComponentRegistry> = {
-  draw(canvas: RenderContext, world) {
+export const SkiaRetroCRTScanlinesEffect: EffectDrawer<SkiaCanvasOps, CoreComponentRegistry> = {
+  draw(canvas: SkiaCanvasOps, world) {
     if (!Skia) return;
     const { width, height, state } = getScreenAndVFXState(world);
     const scanlineYs = getOrCreateCached<number[]>(state, "scanlines", width, height, () => initializeCRTScanlines(width, height));
     const timePhase = state.timePhase;
 
-    const skCanvas = canvas as unknown as SkiaCanvasOps;
+    const skCanvas = canvas;
     skCanvas.save();
     const paint = Skia.Paint();
     paint.setStyle(Skia.PaintStyle.Stroke);
@@ -723,13 +729,13 @@ export const MatrixDigitalRainEffect: EffectDrawer<CanvasRenderingContext2D, Cor
   }
 };
 
-export const SkiaMatrixDigitalRainEffect: EffectDrawer<RenderContext, CoreComponentRegistry> = {
-  draw(canvas: RenderContext, world) {
+export const SkiaMatrixDigitalRainEffect: EffectDrawer<SkiaCanvasOps, CoreComponentRegistry> = {
+  draw(canvas: SkiaCanvasOps, world) {
     if (!Skia) return;
     const { width, height, state } = getScreenAndVFXState(world);
     const columns = getOrCreateCached<MatrixColumn[]>(state, "matrixCols", width, height, () => initializeMatrixColumns(width, height, world.renderRandom));
 
-    const skCanvas = canvas as unknown as SkiaCanvasOps;
+    const skCanvas = canvas;
     skCanvas.save();
     const paintLead = Skia.Paint();
     paintLead.setColor(Skia.Color(COSMIC_ARCADE_PALETTE.white));
@@ -773,14 +779,14 @@ export const CRTGlitchShudderEffect: EffectDrawer<CanvasRenderingContext2D, Core
   }
 };
 
-export const SkiaCRTGlitchShudderEffect: EffectDrawer<RenderContext, CoreComponentRegistry> = {
-  draw(canvas: RenderContext, world) {
+export const SkiaCRTGlitchShudderEffect: EffectDrawer<SkiaCanvasOps, CoreComponentRegistry> = {
+  draw(canvas: SkiaCanvasOps, world) {
     if (!Skia) return;
     const glitchCtx = getGlitchContext(world);
     if (!glitchCtx) return;
     const { width, height, timePhase } = glitchCtx;
 
-    const skCanvas = canvas as unknown as SkiaCanvasOps;
+    const skCanvas = canvas;
     skCanvas.save();
     const paint = Skia.Paint();
     paint.setColor(Skia.Color(COSMIC_ARCADE_PALETTE.neonCyan));
@@ -830,8 +836,8 @@ export const ThrusterPlumeFlameEffect: ShapeDrawer<CanvasRenderingContext2D, Cor
   }
 };
 
-export const SkiaThrusterPlumeFlameEffect: ShapeDrawer<RenderContext, CoreComponentRegistry> = {
-  draw(canvas: RenderContext, world, entity) {
+export const SkiaThrusterPlumeFlameEffect: ShapeDrawer<SkiaCanvasOps, CoreComponentRegistry> = {
+  draw(canvas: SkiaCanvasOps, world, entity) {
     const dCtx = getDrawerContext(world, entity, 10, true);
     if (!dCtx) return;
 
@@ -840,7 +846,7 @@ export const SkiaThrusterPlumeFlameEffect: ShapeDrawer<RenderContext, CoreCompon
     const flameColors = getThrusterFlameColors();
     const glowStyle = getGlowStyle(flameColors.inner, "normal");
 
-    const skCanvas = canvas as unknown as SkiaCanvasOps;
+    const skCanvas = canvas;
     skCanvas.save();
     renderSkiaGlow(skCanvas, glowStyle, (paint, isHighlight) => {
       paint.setStyle(Skia.PaintStyle.Fill);
@@ -910,15 +916,15 @@ export const LaserRailBeamEffect: ShapeDrawer<CanvasRenderingContext2D, CoreComp
   }
 };
 
-export const SkiaLaserRailBeamEffect: ShapeDrawer<RenderContext, CoreComponentRegistry> = {
-  draw(canvas: RenderContext, world, entity) {
+export const SkiaLaserRailBeamEffect: ShapeDrawer<SkiaCanvasOps, CoreComponentRegistry> = {
+  draw(canvas: SkiaCanvasOps, world, entity) {
     const dCtx = getDrawerContext(world, entity, 300, true);
     if (!dCtx) return;
 
     const { size: length, timePhase } = dCtx;
     const glowStyle = getGlowStyle(COSMIC_ARCADE_PALETTE.neonCyan, "strong");
 
-    const skCanvas = canvas as unknown as SkiaCanvasOps;
+    const skCanvas = canvas;
     skCanvas.save();
     renderSkiaGlow(skCanvas, glowStyle, (paint, isHighlight) => {
       paint.setStyle(Skia.PaintStyle.Stroke);

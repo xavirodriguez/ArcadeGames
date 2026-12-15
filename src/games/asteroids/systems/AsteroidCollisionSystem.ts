@@ -4,10 +4,10 @@ import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/Ast
 import { CombatDeathEvent, CombatHitEvent } from "@tiny-aster/gameplay-kit";
 import { fragmentAsteroid, createResourcePickup } from "../EntityFactory";
 import { spawnScorePopup } from "@tiny-aster/gameplay-kit";
-import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
-import { spawnLayeredExplosion } from "../../shared/rendering/SharedVFX";
+import { getJuiceSpawner, type JuiceSpawner } from "@tiny-aster/gameplay-kit";
+import { spawnLayeredExplosion } from "@tiny-aster/gameplay-kit";
 import { getLogsForLevel } from "../story/StoryBeats";
-import { colors } from "../../../theme/colors";
+import { colors } from "@tiny-aster/gameplay-kit";
 import { applyComboKill } from "../../shared/arcade/ComboUtils";
 import { findShipByPlayerId } from "../PlayerIdentity";
 import type { AsteroidsGameplayMod } from "../mods/gameplayTypes";
@@ -24,7 +24,7 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
   private processedDeaths = new Set<number>();
   private destroyedEntities = new Set<number>();
 
-  private juice: JuiceOrchestrator<AsteroidsComponentRegistry> | undefined;
+  private juice: JuiceSpawner<AsteroidsComponentRegistry> | undefined;
 
   constructor() {
     super();
@@ -50,7 +50,7 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
         if (world.isReSimulating || !world.hasComponent(event.targetEntity, "Ship")) return;
         const transform = world.getComponent(event.targetEntity, "Transform");
         if (!transform) return;
-        this.juice ??= new JuiceOrchestrator(world);
+        this.juice ??= getJuiceSpawner(world);
         this.juice.triggerEvent("asteroids", "ship:damage", {
           x: transform.x,
           y: transform.y
@@ -136,7 +136,7 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
   ): void {
     const scale = size === "ship" || size === "large" ? 0.95 : size === "medium" ? 0.72 : 0.55;
     if (size === "ship") {
-      this.juice ??= new JuiceOrchestrator(world);
+      this.juice ??= getJuiceSpawner(world);
       this.juice.spawn("pixelfx_explosion", {
         x: transform.x,
         y: transform.y,
@@ -284,7 +284,7 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
     if (!world.isReSimulating) {
       if (shipTransform) {
         this.spawnExplosionParticles(world, shipTransform, "ship");
-        this.juice ??= new JuiceOrchestrator(world);
+        this.juice ??= getJuiceSpawner(world);
         this.juice.triggerEvent("asteroids", "ship:damage", {
           x: shipTransform.x,
           y: shipTransform.y
@@ -354,7 +354,7 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
       }
       // Catalog hit-stop + shake for rock destruction (JuiceOrchestrator → requestHitStop)
       // Note: JuiceOrchestrator handles isReSimulating internally by allowing hit-stop while suppressing shake & particles
-      this.juice ??= new JuiceOrchestrator(world);
+      this.juice ??= getJuiceSpawner(world);
       this.juice.triggerEvent("asteroids", "rock:destroyed", {
         x: asteroidTransform.x,
         y: asteroidTransform.y

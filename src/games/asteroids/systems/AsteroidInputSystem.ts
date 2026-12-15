@@ -11,12 +11,12 @@ import {
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 import { AsteroidConfig } from "../types/AsteroidConfigSchema";
 import { createBullet } from "../EntityFactory";
-import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
+import { getJuiceSpawner, type JuiceSpawner } from "@tiny-aster/gameplay-kit";
 
 /** @public */
 export class AsteroidInputSystem extends System<AsteroidsComponentRegistry, AsteroidsEventRegistry> {
   private config: AsteroidConfig;
-  private juice: JuiceOrchestrator<AsteroidsComponentRegistry> | undefined;
+  private juice: JuiceSpawner<AsteroidsComponentRegistry> | undefined;
 
   constructor(config: AsteroidConfig) {
     super();
@@ -133,7 +133,7 @@ export class AsteroidInputSystem extends System<AsteroidsComponentRegistry, Aste
         // los hashes FNV-1a de snapshots deterministas).
         const isHeadless = world.getResource<boolean>("IsHeadless") === true;
         if (!world.isReSimulating && !isHeadless && networkRole !== "server" && networkRole !== "client") {
-          this.juice ??= new JuiceOrchestrator(world);
+          this.juice ??= getJuiceSpawner(world);
           this.juice.triggerEvent("asteroids", "ship:fire", {
             x: transform.x + forward.x * 13,
             y: transform.y + forward.y * 13,

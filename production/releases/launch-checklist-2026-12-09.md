@@ -4,6 +4,8 @@ Generated: 2026-12-09
 Product: Tiny Aster (repo: ArcadeGames) | Root app: `asteroides` (Expo/React Native) | Server: Colyseus (headless)
 Version: 1.0.0
 
+> ⚠️ **SUPERSEDED** — Dry-run checklist de 2026-12-09 que lista BUG-001..004 como BLOCKER/OPEN. Los cuatro bugs fueron cerrados el 2026-12-09 y archivados en `production/qa/bugs/closed/` el 2026-12-15 (ver índice en `production/qa/bugs/README.md` y triage `production/qa/bug-triage-2026-12-15.md`). No se consideran bloqueos abiertos para el lanzamiento. Este documento se conserva solo como registro histórico.
+
 ---
 
 ## 1. Code Readiness

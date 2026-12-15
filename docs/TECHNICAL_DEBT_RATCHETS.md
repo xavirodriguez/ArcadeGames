@@ -2,19 +2,19 @@
 
 This document defines the baseline semantics, no-regression rules and measurable reduction targets for the three debt ratchets included in `pnpm run check:agent-guardrails`.
 
-## Current enforced baseline snapshot (2026-12-13)
+## Current enforced baseline snapshot (2026-12-15)
 
 These values are calculated from the committed baseline JSON files on `master`; they describe the current ratchet inputs, not the historical starting point for the 90-day reduction programme.
 
 | Metric | Current baseline | Source |
 | --- | ---: | --- |
 | Current `as any` type assertions | 619 | `scripts/typecast-baseline.json` |
-| Current `as unknown` type assertions | 176 | `scripts/typecast-baseline.json` |
-| Current `as never` type assertions | 392 | `scripts/typecast-baseline.json` |
-| Current `as any` / `as unknown` assertions | 795 | `scripts/typecast-baseline.json` |
-| Current `as any` / `as unknown` / `as never` total | 1,187 | Sum of the three per-file counters in `scripts/typecast-baseline.json` |
-| Files with current `as any` / `as unknown` assertions | 190 | `scripts/typecast-baseline.json` |
-| Files with current `as never` assertions | 112 | `scripts/typecast-baseline.json` |
+| Current `as unknown` type assertions | 157 | `scripts/typecast-baseline.json` |
+| Current `as never` type assertions | 337 | `scripts/typecast-baseline.json` |
+| Current `as any` / `as unknown` assertions | 776 | `scripts/typecast-baseline.json` |
+| Current `as any` / `as unknown` / `as never` total | 1,113 | Sum of the three per-file counters in `scripts/typecast-baseline.json` |
+| Files with current `as any` / `as unknown` assertions | 187 | `scripts/typecast-baseline.json` |
+| Files with current `as never` assertions | 103 | `scripts/typecast-baseline.json` |
 | Duplicated lines | 1,366 | `scripts/duplication-baseline.json` |
 | Duplicate clones | 181 | `scripts/duplication-baseline.json` |
 | Duplication ratio | 0.84% | `scripts/duplication-baseline.json` |
@@ -22,7 +22,7 @@ These values are calculated from the committed baseline JSON files on `master`; 
 | Color-literal occurrences | 412 | `scripts/color-literals-baseline.json`, generated 2026-12-13 |
 | Unique color-literal location keys | 411 | `scripts/color-literals-baseline.json` |
 
-The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount` and `neverCount`. The two-category value (795) is reported separately so it is not confused with the full three-category total (1,187). The color baseline's `count` is the number of scanner hits; `keys` is a set of path/line/value keys, so the counts can differ when repeated hits share the same key.
+The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount` and `neverCount`. The two-category value (776) is reported separately so it is not confused with the full three-category total (1,113). The color baseline's `count` is the number of scanner hits; `keys` is a set of path/line/value keys, so the counts can differ when repeated hits share the same key.
 
 ### Historical reduction baseline
 

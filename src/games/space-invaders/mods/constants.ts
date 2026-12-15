@@ -1,2 +1,2 @@
-/** Canonical set of concept pack IDs that enable the nautical theme/mod. */
-export const NAUTICAL_CONCEPT_PACK_IDS = new Set(["aqui_hay_dragones", "nautical-chart"]);
+/** Shim (Fase 2.3): ver `packages/games/src/space-invaders/mods/constants.ts`. */
+export * from "../../../../packages/games/src/space-invaders/mods/constants";

@@ -14,7 +14,7 @@ import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { useFlappyBirdGame } from "@/hooks/useFlappyBirdGame";
 import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
 import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
-import { useMultiplayer } from "@tiny-aster/react-native";
+import { useMultiplayer } from "@/hooks/useMultiplayer";
 import { SeedWidget } from "@/components/SeedWidget";
 import { DailyChallengeBanner } from "@/components/DailyChallengeBanner";
 import { DailyResultsOverlay } from "@/components/DailyResultsOverlay";

@@ -1,7 +1,7 @@
 import { System, World, Entity, Juice, CoreComponentRegistry, getWorldSize } from "@tiny-aster/core";
 import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../types/GeometryWarsRegistry";
 import { CombatDeathEvent } from "@tiny-aster/gameplay-kit";
-import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
+import { getJuiceSpawner } from "@tiny-aster/gameplay-kit";
 import { ComboComponent } from "@tiny-aster/core";
 import { GWParticlePool } from "../EntityPool";
 
@@ -67,7 +67,7 @@ export class GeometryWarsGameStateSystem extends System<GeometryWarsComponentReg
           audio.playSFX("explosion2");
         }
         const transform = world.getComponent(deadEntity, "Transform");
-        const orchestrator = new JuiceOrchestrator(world);
+        const orchestrator = getJuiceSpawner(world);
         orchestrator.triggerEvent("geometry-wars", "player:death", { x: transform?.x, y: transform?.y });
       }
 
@@ -143,7 +143,7 @@ export class GeometryWarsGameStateSystem extends System<GeometryWarsComponentReg
         if (transform) {
           const px = transform.worldX ?? transform.x;
           const py = transform.worldY ?? transform.y;
-          const orchestrator = new JuiceOrchestrator(world);
+          const orchestrator = getJuiceSpawner(world);
           orchestrator.triggerEvent("geometry-wars", "enemy:destroyed", { x: px, y: py });
         }
 

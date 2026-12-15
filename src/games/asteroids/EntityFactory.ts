@@ -22,8 +22,8 @@ import { DamageComponent, FactionComponent } from "@tiny-aster/gameplay-kit";
 import { attachEnemyDefaults } from "../shared/enemyHelpers";
 import { PowerUpComponent } from "@tiny-aster/gameplay-kit";
 import { BulletPool, AsteroidPool } from "./EntityPool";
-import { colors } from "../../theme/colors";
-import { getGameplayColor } from "../../theme/GameplayColorMap";
+import { colors } from "@tiny-aster/gameplay-kit";
+import { getGameplayColor } from "@tiny-aster/gameplay-kit";
 import { ResourceType, CollectibleResourceComponent, PlayerInventoryComponent, MagneticCollectorComponent } from "./types/EconomyTypes";
 
 /**

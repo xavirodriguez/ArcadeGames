@@ -22,8 +22,7 @@
     "clean:artifacts": "[ -d src ] && find src -type f \\( -name \"*.js\" -o -name \"*.js.map\" \\) -delete || true"
   },
   "dependencies": {
-    "@tiny-aster/core": "workspace:*",
-    "@tiny-aster/network-colyseus": "workspace:*"
+    "@tiny-aster/core": "workspace:*"
   },
   "peerDependencies": {
     "expo-asset": "~57.0.20",

@@ -7,8 +7,15 @@
  */
 
 import { SystemPhase, type World, type CoreComponentRegistry } from "@tiny-aster/core";
-import { HitStopSystem, isHitStopSystemRegistered } from "./HitStopSystem";
+import {
+  HitStopSystem,
+  isHitStopSystemRegistered,
+  JUICE_PROFILE_RESOLVER_RESOURCE,
+  JUICE_SPAWNER_RESOURCE,
+} from "@tiny-aster/gameplay-kit";
 import { KineticFlowSystem } from "./KineticFlowSystem";
+import { JuiceOrchestrator } from "./JuiceOrchestrator";
+import { resolveActiveVFXProfileId } from "./VFXEffectIR";
 
 export interface RegisterSharedJuiceSystemsOptions {
   /**
@@ -56,4 +63,13 @@ export function registerSharedJuiceSystems<
       priority: -40
     });
   }
+
+  // Costura de juice (Fase 2.3 WP-A): registra el spawner de presentación y el
+  // resolver de perfil VFX para que los systems usen getJuiceSpawner(world).
+  // En servidor headless nadie llama aquí (o se llama sin renderer): el
+  // fallback de gameplay-kit aplica hit-stop + entidades deterministas.
+  if (!world.getResource(JUICE_SPAWNER_RESOURCE)) {
+    world.setResource(JUICE_SPAWNER_RESOURCE, new JuiceOrchestrator<TComponents>(world));
+  }
+  world.setResource(JUICE_PROFILE_RESOLVER_RESOURCE, () => resolveActiveVFXProfileId(world));
 }

@@ -1,6 +1,6 @@
 import { System, World, ComboComponent, Juice, TransformComponent, RenderComponent, TTLComponent, CoreComponentRegistry, PhysicsUtils } from "@tiny-aster/core";
 import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../types/GeometryWarsRegistry";
-import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
+import { getJuiceSpawner } from "@tiny-aster/gameplay-kit";
 import { GeometryWarsConfig } from "../config/GeometryWarsConfig";
 import { GWParticlePool } from "../EntityPool";
 
@@ -167,7 +167,7 @@ export class KineticAccumulatorSystem extends System<GeometryWarsComponentRegist
       if (audio) {
         audio.playSFX("explosion2");
       }
-      const orchestrator = new JuiceOrchestrator(world);
+      const orchestrator = getJuiceSpawner(world);
       orchestrator.triggerEvent("geometry-wars", "bomb:trigger", { x: px, y: py });
     }
 

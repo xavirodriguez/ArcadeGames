@@ -95,12 +95,12 @@ export class VerticalShmupGame extends BaseGame<ShmupGameStateComponent, ShmupIn
       let acts = Array.isArray(i.actions) ? [...i.actions] : [];
       if (typeof keyboardInput.shoot === "boolean") {
         acts = keyboardInput.shoot
-          ? (acts.includes("shoot" as never) ? acts : [...acts, "shoot" as never])
+          ? (acts.includes("shoot") ? acts : [...acts, "shoot" as never])
           : acts.filter((action: string) => action !== "shoot");
       }
       if (typeof keyboardInput.bomb === "boolean") {
         acts = keyboardInput.bomb
-          ? (acts.includes("bomb" as never) ? acts : [...acts, "bomb" as never])
+          ? (acts.includes("bomb") ? acts : [...acts, "bomb" as never])
           : acts.filter((action: string) => action !== "bomb");
       }
       if (typeof keyboardInput.pause === "boolean") {

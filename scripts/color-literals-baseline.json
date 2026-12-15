@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T21:13:08.771Z",
+  "generatedAt": "2026-12-15T19:56:20.999Z",
   "count": 412,
   "keys": [
     "components/CampaignScreen.tsx:794:rgba(10, 15, 30, 0.95)",
@@ -60,6 +60,7 @@
     "packages/core/src/story/NarrativePresenter.ts:100:#00f0ff",
     "packages/core/src/story/NarrativePresenter.ts:101:#00ff66",
     "packages/gameplay-kit/src/arcade/helpers/spawnScorePopup.ts:19:#ffff00",
+    "packages/gameplay-kit/src/mutators/MutatorRegistry.ts:333:#00f3ff",
     "src/app/_layout.tsx:58:#000",
     "src/app/_layout.tsx:59:#00f0ff",
     "src/app/_layout.tsx:60:#fff",
@@ -411,8 +412,7 @@
     "src/ui/narrative/ModifierInspector.tsx:36:#888888",
     "src/ui/narrative/ModifierInspector.tsx:41:#00ffff",
     "src/ui/narrative/ModifierInspector.tsx:49:#00ff00",
-    "src/ui/narrative/ModifierInspector.tsx:55:#ffff00",
-    "src/utils/MutatorRegistry.ts:333:#00f3ff"
+    "src/ui/narrative/ModifierInspector.tsx:55:#ffff00"
   ],
   "byFile": {
     "src/app/_layout.tsx": 3,
@@ -515,7 +515,6 @@
     "src/games/vertical-shmup/rendering/ShmupDamageVignettePostProcess.ts": 4,
     "src/styles/SharedGameScreenStyles.ts": 1,
     "src/ui/narrative/ModifierInspector.tsx": 6,
-    "src/utils/MutatorRegistry.ts": 1,
     "components/CampaignScreen.tsx": 7,
     "components/GameUI.tsx": 36,
     "packages/core/src/rendering/procedural/BackdropGenerator.ts": 1,
@@ -526,6 +525,7 @@
     "packages/core/src/scenes/transitions/IrisTransition.ts": 1,
     "packages/core/src/scenes/transitions/ScanlineWipeTransition.ts": 3,
     "packages/core/src/story/NarrativePresenter.ts": 2,
-    "packages/gameplay-kit/src/arcade/helpers/spawnScorePopup.ts": 1
+    "packages/gameplay-kit/src/arcade/helpers/spawnScorePopup.ts": 1,
+    "packages/gameplay-kit/src/mutators/MutatorRegistry.ts": 1
   }
 }

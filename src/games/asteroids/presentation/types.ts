@@ -24,7 +24,7 @@ export interface ThemeModule extends ThemeModuleDescriptor {
     register: (
       backend: "canvas" | "skia",
       name: string,
-      effect: (ctx: unknown, width: number, height: number, ...args: unknown[]) => void
+      effect: EffectDrawer<unknown, AsteroidsComponentRegistry>
     ) => void
   ) => void;
   registerHud?: (

@@ -7,7 +7,7 @@
  * when registering so consumers get the full residual feature set by default.
  */
 
-import type { Renderer, RenderContext, CoreComponentRegistry } from "@tiny-aster/core";
+import type { Renderer, CoreComponentRegistry } from "@tiny-aster/core";
 import {
   getAestheticTheme,
   type AestheticId,
@@ -75,7 +75,9 @@ function landscapeToRegion(landscape?: SumiELandscapeVariant): SumiERegionId {
  * Returns the resolved AestheticThemeConfig so callers can also apply palette/juice.
  */
 export function registerSumiEBackground(
-  renderer: Renderer<CoreComponentRegistry, RenderContext>,
+  // Context is intentionally `unknown`: registration branches on
+  // `renderer.type` and each branch registers drawers typed for that backend.
+  renderer: Renderer<CoreComponentRegistry, unknown>,
   options: RegisterSumiEBackgroundOptions = {}
 ): AestheticThemeConfig {
   const theme = getAestheticTheme(options.aesthetic ?? "sumi-e", {
@@ -114,7 +116,7 @@ export function registerSumiEBackground(
   if (renderer.type === "canvas") {
     renderer.registerBackgroundEffect(name, createInkWashCanvasEffect(effectOpts));
   } else if (renderer.type === "skia") {
-    renderer.registerBackgroundEffect(name, createInkWashSkiaEffect(effectOpts) as never);
+    renderer.registerBackgroundEffect(name, createInkWashSkiaEffect(effectOpts));
   }
 
   return theme;

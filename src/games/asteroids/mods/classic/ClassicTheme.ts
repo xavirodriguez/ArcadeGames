@@ -22,12 +22,12 @@ export const classicTheme: ThemeModule = {
   },
 
   registerDrawers(register) {
-    register("canvas", "player_ship", canvasDrawAsteroidsPlayerShip as never);
-    register("canvas", "asteroid", canvasDrawAsteroidsAsteroid as never);
-    register("canvas", "bullet", canvasDrawAsteroidsBullet as never);
+    register("canvas", "player_ship", canvasDrawAsteroidsPlayerShip);
+    register("canvas", "asteroid", canvasDrawAsteroidsAsteroid);
+    register("canvas", "bullet", canvasDrawAsteroidsBullet);
 
-    register("skia", "player_ship", skiaDrawAsteroidsPlayerShip as never);
-    register("skia", "asteroid", skiaDrawAsteroidsAsteroid as never);
-    register("skia", "bullet", skiaDrawAsteroidsBullet as never);
+    register("skia", "player_ship", skiaDrawAsteroidsPlayerShip);
+    register("skia", "asteroid", skiaDrawAsteroidsAsteroid);
+    register("skia", "bullet", skiaDrawAsteroidsBullet);
   }
 };

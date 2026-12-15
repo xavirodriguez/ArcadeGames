@@ -124,6 +124,15 @@ export class SceneManager<
     this.eventBus = eventBus ?? world.getResource<EventBus<SceneEventRegistry>>("EventBus");
   }
 
+  /**
+   * Returns the event bus resolved at construction (explicit argument or the
+   * world's `EventBus` resource), or `undefined` if none was registered.
+   * Scenes should consume this accessor instead of reaching into internals.
+   */
+  public getEventBus(): EventBus<SceneEventRegistry> | undefined {
+    return this.eventBus;
+  }
+
   /** Returns the currently active scene. */
   public getCurrentScene(): Scene<TComponents, TEvents> | null {
     return this.currentScene;

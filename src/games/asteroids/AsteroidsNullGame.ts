@@ -2,7 +2,7 @@ import { NullBaseGame, World } from "@tiny-aster/core";
 import type { IAsteroidsGame } from "./types/GameInterfaces";
 import { INITIAL_GAME_STATE, type GameStateComponent, type InputState } from "./types/AsteroidTypes";
 import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "./types/AsteroidRegistry";
-import { registerMutatorHook } from "../../utils/MutatorRegistry";
+import { registerMutatorHook } from "@tiny-aster/gameplay-kit";
 
 /** @public */
 export class NullAsteroidsGame

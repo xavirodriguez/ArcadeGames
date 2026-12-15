@@ -1,5 +1,6 @@
 import {
   ShapeDrawer,
+  EffectDrawer,
   Renderer,
   RendererUtils
 } from "@tiny-aster/core";
@@ -26,7 +27,7 @@ function registerBackendAssets<TContext>(
   targetBackend: "canvas" | "skia",
   r: {
     registerShape: (name: string, drawer: ShapeDrawer<TContext, AsteroidsComponentRegistry>) => void;
-    registerBackgroundEffect: (name: string, effect: never) => void;
+    registerBackgroundEffect: (name: string, effect: EffectDrawer<TContext, AsteroidsComponentRegistry>) => void;
   },
   defaults: BackendShapeDefaults<TContext>,
   themeModule?: ThemeModule,
@@ -39,10 +40,10 @@ function registerBackendAssets<TContext>(
       }
     });
     themeModule.registerBackgroundEffects?.((b, name, effect) => {
-      if (b === targetBackend) r.registerBackgroundEffect(name, effect as never);
+      if (b === targetBackend) r.registerBackgroundEffect(name, effect);
     });
     themeModule.registerHud?.((b, name, effect) => {
-      if (b === targetBackend) r.registerBackgroundEffect(name, effect as never);
+      if (b === targetBackend) r.registerBackgroundEffect(name, effect);
     });
   } else {
     for (const [shapeKey, drawer] of Object.entries(defaults)) {

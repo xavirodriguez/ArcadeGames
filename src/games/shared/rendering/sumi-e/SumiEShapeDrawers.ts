@@ -9,7 +9,6 @@ import type {
   CoreComponentRegistry,
   ShapeDrawer,
   Renderer,
-  RenderContext,
   ComponentRegistry
 } from "@tiny-aster/core";
 import { Skia, getPaint } from "../SkiaContext";
@@ -259,7 +258,9 @@ export const SkiaFloatingKanjiDrawer = SkiaSealStampDrawer;
  * Registers all sumi-e shape drawers on the given renderer.
  */
 export function registerSumiEVFX(
-  renderer: Renderer<CoreComponentRegistry, RenderContext>
+  // Context is intentionally `unknown`: registration branches on
+  // `renderer.type` and each branch registers drawers typed for that backend.
+  renderer: Renderer<CoreComponentRegistry, unknown>
 ): void {
   if (renderer.type === "canvas") {
     const map: Record<string, ShapeDrawer<CanvasRenderingContext2D, CoreComponentRegistry>> = {
@@ -273,7 +274,7 @@ export function registerSumiEVFX(
       floating_kanji: CanvasFloatingKanjiDrawer
     };
     for (const [name, drawer] of Object.entries(map)) {
-      renderer.registerShape(name, drawer as never);
+      renderer.registerShape(name, drawer);
     }
   } else if (renderer.type === "skia") {
     const map: Record<string, ShapeDrawer<SkCanvas, CoreComponentRegistry>> = {
@@ -287,7 +288,7 @@ export function registerSumiEVFX(
       floating_kanji: SkiaFloatingKanjiDrawer
     };
     for (const [name, drawer] of Object.entries(map)) {
-      renderer.registerShape(name, drawer as never);
+      renderer.registerShape(name, drawer);
     }
   }
 }

@@ -79,6 +79,24 @@ describe("Scene Transitions", () => {
     manager.destroy();
   });
 
+  test("getEventBus returns the constructor bus, the world resource fallback, or undefined", () => {
+    // Explicit constructor argument wins.
+    expect(manager.getEventBus()).toBe(eventBus);
+
+    // Without an explicit argument, the world's EventBus resource is used.
+    const resourceWorld = new World();
+    const resourceBus = new EventBus();
+    resourceWorld.setResource("EventBus", resourceBus);
+    const resourceManager = new SceneManager(resourceWorld);
+    expect(resourceManager.getEventBus()).toBe(resourceBus);
+    resourceManager.destroy();
+
+    // No bus registered anywhere: undefined (callers fall back explicitly).
+    const bareManager = new SceneManager(new World());
+    expect(bareManager.getEventBus()).toBeUndefined();
+    bareManager.destroy();
+  });
+
   test("Easing resolver resolves built-in and custom easing functions", () => {
     const linear = getEasingFunction("linear");
     expect(linear(0.5)).toBe(0.5);

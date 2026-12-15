@@ -35,7 +35,7 @@ import { KineticFlowSystem } from "../../shared/rendering/KineticFlowSystem";
  * Main gameplay scene for Geometry Wars.
  * @public
  */
-export class GeometryWarsGameScene extends Scene<GeometryWarsComponentRegistry> {
+export class GeometryWarsGameScene extends Scene<GeometryWarsComponentRegistry, GeometryWarsEventRegistry> {
   private config: GeometryWarsConfig;
   private bulletPool: GWBulletPool;
   private particlePool: GWParticlePool;
@@ -71,8 +71,8 @@ export class GeometryWarsGameScene extends Scene<GeometryWarsComponentRegistry> 
     // Ensure EventBus is registered on this scene's world
     if (!this.gworld.getResource("EventBus")) {
       const sceneManager = this.world.getResource<SceneManager>("SceneManager");
-      const eventBus = sceneManager ? (sceneManager as unknown as { eventBus?: EventBus }).eventBus : new EventBus();
-      this.gworld.setResource("EventBus", eventBus || new EventBus());
+      const eventBus = sceneManager?.getEventBus();
+      this.gworld.setResource("EventBus", eventBus ?? new EventBus());
     }
 
     // 2. Register blueprints
@@ -183,7 +183,7 @@ export class GeometryWarsGameScene extends Scene<GeometryWarsComponentRegistry> 
       x: this.config.worldWidth / 2,
       y: this.config.worldHeight / 2,
       isMain: true
-    } as GeometryWarsComponentRegistry["Camera2D"]);
+    });
 
     // Initialize ScreenShake singleton entity
     const shakeEntity = this.gworld.createEntity();
@@ -192,7 +192,7 @@ export class GeometryWarsGameScene extends Scene<GeometryWarsComponentRegistry> 
       intensity: 0,
       duration: 0,
       remaining: 0
-    } as GeometryWarsComponentRegistry["ScreenShake"]);
+    });
 
     // Initialize Wave definitions and SpawnDirector
     const waves = generateGeometryWarsWaves(this.config.worldWidth, this.config.worldHeight);
@@ -207,7 +207,7 @@ export class GeometryWarsGameScene extends Scene<GeometryWarsComponentRegistry> 
       waveElapsedTime: 0,
       enemiesRemaining: 0,
       status: "idle"
-    } as GeometryWarsComponentRegistry["SpawnDirector"]);
+    });
   }
 
   public override onExit(): void {

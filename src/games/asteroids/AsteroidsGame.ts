@@ -25,7 +25,6 @@ import {
   AnimationSystem,
   InputFrame,
   Renderer,
-  RendererUtils,
   NetworkManager,
   NetworkTransport,
   NullTransport,
@@ -69,7 +68,6 @@ import { DialogueSystem } from "../shared/story/DialogueSystem";
 import { StoryRuntime } from "@tiny-aster/core";
 import type { StoryGraph } from "@tiny-aster/core";
 import type { AsteroidsGameOptions } from "./types/AsteroidsGameOptions";
-import * as SharedVFX from "../shared/rendering/SharedVFX";
 import { registerSharedJuiceSystems } from "../shared/rendering/registerSharedJuiceSystems";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBlueprintMap } from "./types/AsteroidRegistry";
 import { AsteroidGameStateSystem } from "./systems/AsteroidGameStateSystem";
@@ -85,16 +83,15 @@ import { createPlayerSlot } from "./PlayerIdentity";
 import { LOCAL_HUMAN_PLAYER_ID } from "./types/AsteroidTypes";
 import type { IAsteroidsGame } from "./types/GameInterfaces";
 import { BulletPool, ParticlePool, AsteroidPool } from "./EntityPool";
-import { initializeAsteroidsRenderer } from "./rendering/AsteroidsRendererManager";
 import { applyVisualMod } from "./mods/applyVisualMod";
 import type { AsteroidsVisualMod } from "./mods/types";
 import { classicMod } from "./mods/classic/ClassicMod";
 import { AsteroidConfigSchema, AsteroidConfig } from "./types/AsteroidConfigSchema";
 import { GameStateComponent, InputState } from "./types/AsteroidTypes";
 import { getStoryBeatForLevel } from "./story/StoryBeats";
-import { registerMutatorHook } from "../../utils/MutatorRegistry";
+import { registerMutatorHook } from "@tiny-aster/gameplay-kit";
 import { loadAndMutateConfig, runWithUnlockedRandomAndMutators } from "../shared/configHelper";
-import { createThemeFromGameAccents } from "../../theme/gameAccents";
+import { createThemeFromGameAccents } from "@tiny-aster/gameplay-kit";
 import { markLocalPlayerEntity } from "../shared/networkUtils";
 import asteroidsConfigRaw from "./config/asteroids.json";
 
@@ -468,6 +465,8 @@ export class AsteroidsGame
   public setVisualMod(id: string): void {
     this.visualMod = applyVisualMod(this.world, this.config, { mod: id }, this._config.theme);
     if (this.activeRenderer && !this.isHeadless) {
+      // Lazy: la simulación no importa la capa de rendering en estático (Fase 2.2).
+      const { initializeAsteroidsRenderer } = require("./rendering/AsteroidsRendererManager");
       initializeAsteroidsRenderer(this.activeRenderer, this.visualMod.theme ?? this.visualMod);
     }
   }
@@ -475,31 +474,9 @@ export class AsteroidsGame
   public initializeRenderer(renderer: Renderer<AsteroidsComponentRegistry, RenderContext>): void {
     if (this.isHeadless) return;
     this.activeRenderer = renderer;
-    initializeAsteroidsRenderer(renderer, this.visualMod.theme ?? this.visualMod);
-    SharedVFX.registerSharedVFX(renderer);
-
-    // Asteroids visual identity is cosmic / neon (SharedVFX layers below).
-    // Sumi-e belongs to Hit & Run — do not register ink-wash here.
-
-    if (renderer.type === "canvas") {
-      renderer.registerBackgroundEffect("diffuse_milky_way", SharedVFX.DiffuseMilkyWayBackgroundEffect);
-      renderer.registerBackgroundEffect("drifting_nebula", SharedVFX.DriftingNebulaBackgroundEffect);
-      renderer.registerBackgroundEffect("starfield", SharedVFX.ScrollingStarfieldEffect);
-      renderer.registerBackgroundEffect("distant_space_station", SharedVFX.DistantSpaceStationBackgroundEffect);
-      renderer.registerBackgroundEffect("distant_asteroid_belt", SharedVFX.DistantAsteroidBeltBackgroundEffect);
-      renderer.registerBackgroundEffect("ringing_planet", SharedVFX.RingingPlanetBackgroundEffect);
-    } else if (renderer.type === "skia") {
-      RendererUtils.registerAssets(renderer, {
-        skia: (r) => {
-          r.registerBackgroundEffect("diffuse_milky_way", SharedVFX.SkiaDiffuseMilkyWayBackgroundEffect);
-          r.registerBackgroundEffect("drifting_nebula", SharedVFX.SkiaDriftingNebulaBackgroundEffect);
-          r.registerBackgroundEffect("starfield", SharedVFX.SkiaScrollingStarfieldEffect);
-          r.registerBackgroundEffect("distant_space_station", SharedVFX.SkiaDistantSpaceStationBackgroundEffect);
-          r.registerBackgroundEffect("distant_asteroid_belt", SharedVFX.SkiaDistantAsteroidBeltBackgroundEffect);
-          r.registerBackgroundEffect("ringing_planet", SharedVFX.SkiaRingingPlanetBackgroundEffect);
-        }
-      });
-    }
+    // Lazy: el registro de visuals/VFX vive en presentación y solo se carga en cliente.
+    const { registerAsteroidsRendererEffects } = require("./rendering/registerAsteroidsRendererEffects");
+    registerAsteroidsRendererEffects(renderer, this.visualMod.theme ?? this.visualMod);
   }
 
   public isGameOver(): boolean {

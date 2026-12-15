@@ -182,12 +182,12 @@ export function registerHitRunRenderers(
   } else {
     renderer.registerBackgroundEffect(
       "hit_run_procedural_backdrop",
-      drawHitRunProceduralBackdrop as never as import("@tiny-aster/core").EffectDrawer<RenderContext, CoreComponentRegistry>
+      drawHitRunProceduralBackdrop as import("@tiny-aster/core").EffectDrawer<RenderContext, CoreComponentRegistry>
     );
     renderer.registerBackgroundEffect("hit_run_hud", drawHitRunHud);
     renderer.registerWorldEffect(
       "hit_run_walkable_floor",
-      drawHitRunWalkableFloor as never as import("@tiny-aster/core").EffectDrawer<RenderContext, CoreComponentRegistry>
+      drawHitRunWalkableFloor as import("@tiny-aster/core").EffectDrawer<RenderContext, CoreComponentRegistry>
     );
     renderer.registerWorldEffect(
       "hit_run_sprite_shadows",
@@ -197,7 +197,7 @@ export function registerHitRunRenderers(
   renderer.registerBackgroundEffect("hit_run_debug_overlay", drawHitRunDebugOverlay);
   renderer.registerWorldEffect(
     "hit_run_debug_world",
-    drawHitRunDebugWorldOverlay as never as import("@tiny-aster/core").EffectDrawer<RenderContext, CoreComponentRegistry>
+    drawHitRunDebugWorldOverlay as import("@tiny-aster/core").EffectDrawer<RenderContext, CoreComponentRegistry>
   );
 
   if (renderer.type === "skia") {
@@ -239,7 +239,7 @@ export function registerHitRunRenderers(
   SpriteRegistry.init();
   renderer.registerShape(
     LANCERO_SHAPE,
-    renderer.type === "skia" ? (drawSkiaLanceroSprite as never) : drawLanceroSpriteCanvas
+    renderer.type === "skia" ? (drawSkiaLanceroSprite) : drawLanceroSpriteCanvas
   );
 }
 

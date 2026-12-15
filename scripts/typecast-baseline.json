@@ -101,12 +101,6 @@
     "neverCount": 0,
     "total": 2
   },
-  "packages/core/src/physics/systems/PlatformerMovementSystem.ts": {
-    "anyCount": 0,
-    "unknownCount": 5,
-    "neverCount": 0,
-    "total": 5
-  },
   "packages/core/src/rendering/RendererUtils.ts": {
     "anyCount": 0,
     "unknownCount": 1,
@@ -479,6 +473,12 @@
     "neverCount": 2,
     "total": 2
   },
+  "packages/gameplay-kit/src/mutators/MutatorRegistry.ts": {
+    "anyCount": 0,
+    "unknownCount": 2,
+    "neverCount": 0,
+    "total": 2
+  },
   "packages/gameplay-kit/src/spawn/__tests__/SpawnDirectorSystem.test.ts": {
     "anyCount": 25,
     "unknownCount": 0,
@@ -493,9 +493,9 @@
   },
   "packages/renderer-canvas/src/CanvasRenderer.ts": {
     "anyCount": 0,
-    "unknownCount": 6,
+    "unknownCount": 1,
     "neverCount": 0,
-    "total": 6
+    "total": 1
   },
   "packages/renderer-canvas/src/CanvasSpriteDrawer.ts": {
     "anyCount": 0,
@@ -767,24 +767,6 @@
     "neverCount": 0,
     "total": 1
   },
-  "src/games/asteroids/mods/classic/ClassicTheme.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 6,
-    "total": 6
-  },
-  "src/games/asteroids/mods/iceberg/IcebergTheme.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 12,
-    "total": 12
-  },
-  "src/games/asteroids/rendering/AsteroidsRendererManager.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 2,
-    "total": 2
-  },
   "src/games/asteroids/story/EscapeRouteEncounter.ts": {
     "anyCount": 0,
     "unknownCount": 1,
@@ -823,9 +805,9 @@
   },
   "src/games/flappybird/rendering/FlappyBirdSkiaVisuals.ts": {
     "anyCount": 0,
-    "unknownCount": 4,
+    "unknownCount": 1,
     "neverCount": 0,
-    "total": 4
+    "total": 1
   },
   "src/games/flappybird/systems/FlappyBirdCollisionSystem.ts": {
     "anyCount": 1,
@@ -887,12 +869,6 @@
     "neverCount": 0,
     "total": 1
   },
-  "src/games/geometrywars/scenes/GeometryWarsGameScene.ts": {
-    "anyCount": 0,
-    "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
-  },
   "src/games/geometrywars/story/GeometryWarsEncounter.ts": {
     "anyCount": 0,
     "unknownCount": 2,
@@ -910,12 +886,6 @@
     "unknownCount": 0,
     "neverCount": 0,
     "total": 1
-  },
-  "src/games/hitandrun/HitAndRunGame.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 4,
-    "total": 4
   },
   "src/games/hitandrun/__tests__/HitAndRun.test.ts": {
     "anyCount": 0,
@@ -1145,17 +1115,17 @@
     "neverCount": 0,
     "total": 2
   },
-  "src/games/platformer/systems/PlatformerDashSystem.ts": {
-    "anyCount": 2,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 2
-  },
   "src/games/platformer/mods/sumi-e/SumiETheme.ts": {
     "anyCount": 0,
     "unknownCount": 1,
     "neverCount": 0,
     "total": 1
+  },
+  "src/games/platformer/systems/PlatformerDashSystem.ts": {
+    "anyCount": 2,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 2
   },
   "src/games/pong/PongGame.ts": {
     "anyCount": 0,
@@ -1222,12 +1192,6 @@
     "unknownCount": 0,
     "neverCount": 2,
     "total": 2
-  },
-  "src/games/racing/rendering/RacingRenderer.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 10,
-    "total": 10
   },
   "src/games/racing/systems/HeadToHeadStateSystem.ts": {
     "anyCount": 0,
@@ -1349,23 +1313,11 @@
     "neverCount": 0,
     "total": 1
   },
-  "src/games/shared/rendering/PixelFxProceduralVFX.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 2,
-    "total": 2
-  },
   "src/games/shared/rendering/SharedMissionHUD.ts": {
     "anyCount": 1,
     "unknownCount": 0,
     "neverCount": 0,
     "total": 1
-  },
-  "src/games/shared/rendering/SharedVFX.ts": {
-    "anyCount": 0,
-    "unknownCount": 5,
-    "neverCount": 0,
-    "total": 5
   },
   "src/games/shared/rendering/SharedVFXInternal.ts": {
     "anyCount": 0,
@@ -1426,18 +1378,6 @@
     "unknownCount": 0,
     "neverCount": 2,
     "total": 2
-  },
-  "src/games/shared/rendering/sumi-e/SumiEShapeDrawers.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 2,
-    "total": 2
-  },
-  "src/games/shared/rendering/sumi-e/registerSumiEBackground.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 1,
-    "total": 1
   },
   "src/games/shared/rendering/visual-composition/__tests__/resolveVisualScene.test.ts": {
     "anyCount": 0,
@@ -1652,8 +1592,8 @@
   "src/games/vertical-shmup/EntityFactory.ts": {
     "anyCount": 0,
     "unknownCount": 0,
-    "neverCount": 3,
-    "total": 3
+    "neverCount": 1,
+    "total": 1
   },
   "src/games/vertical-shmup/EntityPool.ts": {
     "anyCount": 0,
@@ -1664,8 +1604,8 @@
   "src/games/vertical-shmup/VerticalShmupGame.ts": {
     "anyCount": 0,
     "unknownCount": 0,
-    "neverCount": 6,
-    "total": 6
+    "neverCount": 4,
+    "total": 4
   },
   "src/games/vertical-shmup/__tests__/VerticalShmupBombContract.test.ts": {
     "anyCount": 0,
@@ -1715,12 +1655,6 @@
     "neverCount": 3,
     "total": 3
   },
-  "src/games/vertical-shmup/rendering/ShmupRenderer.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 12,
-    "total": 12
-  },
   "src/games/vertical-shmup/rendering/SumiESkiaEntities.ts": {
     "anyCount": 0,
     "unknownCount": 0,
@@ -1762,11 +1696,5 @@
     "unknownCount": 0,
     "neverCount": 0,
     "total": 1
-  },
-  "src/utils/MutatorRegistry.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
   }
 }

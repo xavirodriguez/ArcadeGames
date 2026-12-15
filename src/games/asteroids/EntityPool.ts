@@ -22,7 +22,7 @@ import {
   createTrailComponent,
   resetTrailComponent
 } from "@tiny-aster/core";
-import { colors } from "../../theme/colors";
+import { colors } from "@tiny-aster/gameplay-kit";
 import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool, FactionComponent, LootTableComponent } from "@tiny-aster/gameplay-kit";
 import { AsteroidsComponentRegistry } from "./types/AsteroidRegistry";
 import { AsteroidConfig } from "./types/AsteroidConfigSchema";

@@ -1,8 +1,7 @@
 import { type Client } from "@colyseus/core";
 import { SpaceInvadersState, SpaceInvadersPlayer, SpaceInvaderEntity, SpaceInvadersBulletEntity } from "./schema/SpaceInvadersState";
 import { z } from "zod";
-import { SpaceInvadersGame } from "../../src/games/space-invaders/SpaceInvadersGame";
-import { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../../src/games/space-invaders/types/SpaceInvadersTypes";
+import { SpaceInvadersGame, type SpaceInvadersComponentRegistry, type SpaceInvadersEventRegistry } from "@tiny-aster/games";
 import { World } from "@tiny-aster/core";
 import { BaseRoom } from "./BaseRoom";
 import { InputValidator } from "@tiny-aster/core";

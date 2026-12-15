@@ -1,7 +1,7 @@
 import { useEffect, useCallback } from "react";
 import { InputFrame, ServerUpdatePayload } from "@tiny-aster/core";
 import { Room } from "@colyseus/sdk";
-import { useMultiplayer } from "@tiny-aster/react-native";
+import { useMultiplayer } from "./useMultiplayer";
 
 /**
  * Interface representing a game instance capable of network synchronization,

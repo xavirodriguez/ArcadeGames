@@ -39,7 +39,9 @@ describe("Asteroids C1 player identity", () => {
       expect(findShipByPlayerId(world, "player-404")).toBeUndefined();
 
       // Human ship fires through the real input system and keeps the playerId.
-      world.mutateComponent(ships[0], "Input", (input) => { input.actions = ["shoot"]; });
+      // C2 canonical path: HumanInputSystem overwrites the Input component from
+      // device state each tick, so drive shoot via setInputState.
+      game.setInputState({ shoot: true });
       world.update(1 / 60);
       world.flush();
       const bullets = world.query("Bullet");

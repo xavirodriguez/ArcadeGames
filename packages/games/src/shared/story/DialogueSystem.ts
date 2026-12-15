@@ -62,7 +62,7 @@ export class DialogueSystem<
               db.isLineFinished = false;
             });
             if (eventBus) {
-              (eventBus as unknown as { emit: (e: string, p?: unknown) => void }).emit("dialogue:line_advanced", { index: nextIndex, line: dialogue.lines[nextIndex] });
+              eventBus.emit("dialogue:line_advanced", { index: nextIndex, line: dialogue.lines[nextIndex] });
             }
           }
         }
@@ -78,7 +78,7 @@ export class DialogueSystem<
   ): void {
     world.getCommandBuffer().removeComponent(entity, dialogueType);
     if (eventBus) {
-      (eventBus as unknown as { emit: (e: string, p?: unknown) => void }).emit("dialogue:completed", {});
+      eventBus.emit("dialogue:completed", {});
     }
   }
 

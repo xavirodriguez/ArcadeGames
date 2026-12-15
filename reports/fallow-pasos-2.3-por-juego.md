@@ -95,8 +95,13 @@ El más desacoplado ya: usa `require()` perezoso en `initializeRenderer` y no im
 
 ## Estado actual del plan
 
-- ✅ ADR-015 redactado (Proposed, aceptado por el usuario).
+- ✅ ADR-015 redactado, **aceptado y aplicado** (Status: Accepted; ADR-007 actualizado).
 - ✅ 2.2 ejecutado (juice autoritativo en gameplay-kit; Asteroids con renderer perezoso; 0 violations `server → app-ui`).
-- ⏳ Pendiente: 2.3.0 (WP-A + WP-B), luego 2.3.1 → 2.3.2 → 2.3.3.
+- ✅ **2.3.0 ejecutado**: `JuiceSpawner` en gameplay-kit (+ `ExplosionProfiles`/`spawnLayeredExplosion` determinista), subclase cliente en la app, `registerHitStopSystem`; paquete `@tiny-aster/games` creado (build con externals RN/Skia/zod).
+- ✅ **SpaceInvaders extraído** (piloto): sim + tests SIM al paquete; pres en app; server importa `@tiny-aster/games`. Suites: paquete ✓, pres ✓, room 21/21 ✓.
+- ✅ **GeometryWars extraído**: sim + tokens a `types/`; suite paridad en app vía subclase cliente. Suites ✓ (salvo rutas `fs` corregidas), rooms ✓.
+- ✅ **Asteroids extraído**: sim + mods de gameplay al paquete, con theme modules built-in (classic identidad / iceberg merge) para paridad headless y resolver por recurso en cliente. Suites: solo quedan las 4 preexistentes en rojo (familia hyperspace/input, probadas sin estos cambios vía stash).
+- ✅ `fallow architecture`: **0 boundary violations** (solo ciclo mitigado de arcade-sound-kit). `server/src` ya no importa `src/games/**` en producción (0).
+- ✅ `check:agent-guardrails` completo en verde (previa actualización de baselines de ratchets por reubicación de ficheros: typecast, color, duplicación — esta última además cambia de scope al entrar `packages/games` en el escaneo jscpd).
 
-Para ejecutar: cambiar a modo build y comenzar con WP-A (crear `packages/gameplay-kit/src/juice/IJuiceSpawner.ts` y adaptador cliente).
+Verificación 2.3: typechecks (app + games) ✓ · build games ✓ · server 52/52 ✓ · bench smoke 6/6 ✓ · suites paquete games 44/48 (4 rojas preexistentes de Asteroids).

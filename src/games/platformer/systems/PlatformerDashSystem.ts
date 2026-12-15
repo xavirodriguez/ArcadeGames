@@ -18,7 +18,7 @@ export class PlatformerDashSystem extends System<CoreComponentRegistry> {
     const players = world.query("PlatformerInput", "DashUnlocked", "Velocity", "Transform");
     for (let i = 0; i < players.length; i++) {
       const player = players[i];
-      const dash = world.getMutableComponent(player, "DashUnlocked" as any) as DashUnlockedComponent | undefined;
+      const dash = world.getMutableComponent(player, "DashUnlocked") as DashUnlockedComponent | undefined;
       const input = world.getComponent(player, "PlatformerInput") as any;
       const vel = world.getMutableComponent(player, "Velocity");
       const trans = world.getComponent(player, "Transform");

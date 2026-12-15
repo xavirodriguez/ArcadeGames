@@ -60,10 +60,7 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
   }
 
   private hasEntity(world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, entity: number): boolean {
-    if (typeof (world as unknown as { hasEntity?: (entity: number) => boolean }).hasEntity === "function") {
-      return (world as unknown as { hasEntity: (entity: number) => boolean }).hasEntity(entity);
-    }
-    return world.hasComponent(entity, "Transform");
+    return world.hasEntity(entity);
   }
 
   private findPlayerByOwnerId(

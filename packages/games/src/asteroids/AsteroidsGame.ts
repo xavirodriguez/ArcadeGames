@@ -528,6 +528,17 @@ export class AsteroidsGame
       hyperspace: (input.b & 16) !== 0,
       ...(input.a && typeof input.a[0] === "number" ? { rotationAmount: input.a[0] } : {})
     };
+    // BUG-001: durante la re-simulación de rollback, HumanInputSystem salta su
+    // merge (guard isReSimulating, contrato C2: no leer dispositivos), así que
+    // delegar en setInputState dejaría el frame corregido solo en el recurso
+    // LocalHumanInput y nunca llegaría al componente Input (la bala del tick
+    // corregido no se respawneaba). El frame de rollback es el único escritor
+    // efectivo del tick: escritura directa al componente, igual que la ruta
+    // locked. La ruta de dispositivos (setInputState) no se toca.
+    if (this.world.isReSimulating === true) {
+      this.mutateLocalPlayerInput(this.world, nextState);
+      return;
+    }
     this.setInputState(nextState);
   }
 

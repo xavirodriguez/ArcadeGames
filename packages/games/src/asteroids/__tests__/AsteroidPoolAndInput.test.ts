@@ -72,6 +72,9 @@ describe("AsteroidPool & AsteroidInputSystem Detailed Tests", () => {
         actions: ["hyperspace"],
         axes: {}
       });
+      // C2 canonical path: HumanInputSystem overwrites the Input component from
+      // device state each tick; drive hyperspace through setInputState.
+      game.setInputState({ hyperspace: true });
       createAsteroid({ world, x: 700, y: 700, size: "large" });
       world.flush();
 
@@ -85,10 +88,8 @@ describe("AsteroidPool & AsteroidInputSystem Detailed Tests", () => {
 
       const previewId = shipComp.hyperspacePreviewEntityId;
 
-      // Release key on frame 2
-      world.mutateComponent(ship, "Input", (inp: any) => {
-        inp.actions = [];
-      });
+      // Release key on frame 2 (canonical path: clear hyperspace device state)
+      game.setInputState({ hyperspace: false });
 
       world.update(0.016);
       world.flush();
@@ -109,6 +110,9 @@ describe("AsteroidPool & AsteroidInputSystem Detailed Tests", () => {
         actions: ["hyperspace"],
         axes: {}
       });
+      // C2 canonical path: HumanInputSystem overwrites the Input component from
+      // device state each tick; drive hyperspace through setInputState.
+      game.setInputState({ hyperspace: true });
       createAsteroid({ world, x: 700, y: 700, size: "large" });
       world.flush();
 
@@ -122,9 +126,7 @@ describe("AsteroidPool & AsteroidInputSystem Detailed Tests", () => {
       expect(shipComp.hyperspaceCooldownRemaining).toBeGreaterThan(4.0);
 
       // Attempting to hold hyperspace again while on cooldown should NOT trigger prep
-      world.mutateComponent(ship, "Input", (inp: any) => {
-        inp.actions = { hyperspace: true };
-      });
+      game.setInputState({ hyperspace: true });
 
       world.update(0.016);
       world.flush();

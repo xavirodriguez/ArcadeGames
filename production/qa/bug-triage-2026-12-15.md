@@ -101,7 +101,7 @@ Per the repository operating contract (`AGENTS.md`), this failure must not be hi
 
 ## Recommended Actions
 
-1. Investigate BUG-001 residual divergence (Phase B diagnostic by sections → Phase C audit) before any production change; closure criteria are defined in the bug file.
+1. BUG-001 Phase C fix **applied** (2026-12-15, HEAD `c0820c076`): `AsteroidsGame.onApplyInputFrame` writes the decoded frame directly via `mutateLocalPlayerInput` when `world.isReSimulating` (a broader `setInputState` variant was rejected by the C2 contract test). Verified: `AsteroidsRollbackDeterminism` ✅, `determinism-rollback` ✅, `AsteroidsHumanInputContract` ✅, `AsteroidInputSystem` ✅, `check:ratchet` ✅. Full Asteroids test folder still has 3 pre-existing failing suites (13 tests, A/B-verified unrelated). BUG-001 remains OPEN pending only the human multiplayer re-test session (closure criteria in bug file); then move it back to `closed/`.
 2. Re-run full `test:ci` on a clean tree and consolidate into this report; if green, BUG-003 fully confirmed on current HEAD. No separate bug for the initially suspected hang — disproven (suite passes in 5s isolated). Do not file the transient vertical-shmup `colors.ts` ENOENT unless it reproduces on a clean tree.
 3. Track the unrelated `check:duplication` regression as a separate tech-debt item — do **not** reopen BUG-002…004 for it.
 4. Execute a real-human multiplayer re-test session for BUG-001 (PT-002 is automated code-side verification only; findings-register §4 requires naive participants for the release row).

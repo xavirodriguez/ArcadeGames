@@ -119,12 +119,6 @@
     "neverCount": 0,
     "total": 1
   },
-  "packages/core/src/runtime/BaseGame.ts": {
-    "anyCount": 0,
-    "unknownCount": 4,
-    "neverCount": 0,
-    "total": 4
-  },
   "packages/core/src/scenes/transitions/PixelateTransition.ts": {
     "anyCount": 0,
     "unknownCount": 1,
@@ -208,12 +202,6 @@
     "unknownCount": 1,
     "neverCount": 0,
     "total": 1
-  },
-  "packages/core/src/utils/Juice.ts": {
-    "anyCount": 0,
-    "unknownCount": 4,
-    "neverCount": 0,
-    "total": 4
   },
   "packages/core/tests/ArcadeDebugRun.test.ts": {
     "anyCount": 1,
@@ -461,12 +449,6 @@
     "neverCount": 0,
     "total": 2
   },
-  "packages/gameplay-kit/src/arcade/powerups/PowerUpEffectRegistry.ts": {
-    "anyCount": 0,
-    "unknownCount": 4,
-    "neverCount": 0,
-    "total": 4
-  },
   "packages/gameplay-kit/src/arcade/systems/LootSystem.ts": {
     "anyCount": 0,
     "unknownCount": 0,
@@ -490,6 +472,216 @@
     "unknownCount": 1,
     "neverCount": 1,
     "total": 2
+  },
+  "packages/games/src/asteroids/AsteroidsGame.ts": {
+    "anyCount": 0,
+    "unknownCount": 1,
+    "neverCount": 0,
+    "total": 1
+  },
+  "packages/games/src/asteroids/__tests__/AsteroidCollisionSystem.test.ts": {
+    "anyCount": 1,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 1
+  },
+  "packages/games/src/asteroids/__tests__/AsteroidPoolAndInput.test.ts": {
+    "anyCount": 6,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 6
+  },
+  "packages/games/src/asteroids/__tests__/AsteroidsGame.test.ts": {
+    "anyCount": 7,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 7
+  },
+  "packages/games/src/asteroids/__tests__/AsteroidsMultiplayer.test.ts": {
+    "anyCount": 0,
+    "unknownCount": 0,
+    "neverCount": 1,
+    "total": 1
+  },
+  "packages/games/src/asteroids/__tests__/AsteroidsStoryMode.test.ts": {
+    "anyCount": 6,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 6
+  },
+  "packages/games/src/asteroids/__tests__/InputBridge.test.ts": {
+    "anyCount": 2,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 2
+  },
+  "packages/games/src/asteroids/story/EscapeRouteEncounter.ts": {
+    "anyCount": 0,
+    "unknownCount": 1,
+    "neverCount": 0,
+    "total": 1
+  },
+  "packages/games/src/asteroids/systems/AsteroidCollisionSystem.ts": {
+    "anyCount": 0,
+    "unknownCount": 2,
+    "neverCount": 0,
+    "total": 2
+  },
+  "packages/games/src/asteroids/systems/AsteroidInputSystem.ts": {
+    "anyCount": 2,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 2
+  },
+  "packages/games/src/geometrywars/__tests__/GeometricWaves.test.ts": {
+    "anyCount": 6,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 6
+  },
+  "packages/games/src/geometrywars/__tests__/GeometryWarsGame.test.ts": {
+    "anyCount": 14,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 14
+  },
+  "packages/games/src/geometrywars/__tests__/GeometryWarsTriggerCombat.test.ts": {
+    "anyCount": 12,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 12
+  },
+  "packages/games/src/geometrywars/__tests__/WeaponAndBroadphase.test.ts": {
+    "anyCount": 1,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 1
+  },
+  "packages/games/src/geometrywars/story/GeometryWarsEncounter.ts": {
+    "anyCount": 0,
+    "unknownCount": 2,
+    "neverCount": 0,
+    "total": 2
+  },
+  "packages/games/src/geometrywars/systems/GeometryWarsGameStateSystem.ts": {
+    "anyCount": 0,
+    "unknownCount": 2,
+    "neverCount": 0,
+    "total": 2
+  },
+  "packages/games/src/geometrywars/systems/WeaponSystem.ts": {
+    "anyCount": 1,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 1
+  },
+  "packages/games/src/shared/missions/MissionHelpers.ts": {
+    "anyCount": 0,
+    "unknownCount": 0,
+    "neverCount": 1,
+    "total": 1
+  },
+  "packages/games/src/shared/networkUtils.ts": {
+    "anyCount": 0,
+    "unknownCount": 0,
+    "neverCount": 2,
+    "total": 2
+  },
+  "packages/games/src/shared/story/DialogueSystem.ts": {
+    "anyCount": 0,
+    "unknownCount": 2,
+    "neverCount": 0,
+    "total": 2
+  },
+  "packages/games/src/shared/story/StoryDirectorSystem.ts": {
+    "anyCount": 0,
+    "unknownCount": 2,
+    "neverCount": 0,
+    "total": 2
+  },
+  "packages/games/src/shared/story/adapters/BaseArcadeAdapter.ts": {
+    "anyCount": 0,
+    "unknownCount": 0,
+    "neverCount": 3,
+    "total": 3
+  },
+  "packages/games/src/space-invaders/EnemyFactory.ts": {
+    "anyCount": 3,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 3
+  },
+  "packages/games/src/space-invaders/EntityPool.ts": {
+    "anyCount": 1,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 1
+  },
+  "packages/games/src/space-invaders/__tests__/AchievementAndBossReactivity.test.ts": {
+    "anyCount": 10,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 10
+  },
+  "packages/games/src/space-invaders/__tests__/SpaceInvadersDraftSystem.test.ts": {
+    "anyCount": 30,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 30
+  },
+  "packages/games/src/space-invaders/__tests__/SpaceInvadersGameOverControls.test.ts": {
+    "anyCount": 0,
+    "unknownCount": 0,
+    "neverCount": 1,
+    "total": 1
+  },
+  "packages/games/src/space-invaders/__tests__/SpaceInvadersInput.test.ts": {
+    "anyCount": 10,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 10
+  },
+  "packages/games/src/space-invaders/__tests__/SpaceInvadersOverlaysAndDemo.test.ts": {
+    "anyCount": 13,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 13
+  },
+  "packages/games/src/space-invaders/__tests__/SpaceInvadersReplayIntegration.test.ts": {
+    "anyCount": 2,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 2
+  },
+  "packages/games/src/space-invaders/__tests__/WaveEvents.test.ts": {
+    "anyCount": 1,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 1
+  },
+  "packages/games/src/space-invaders/scenes/SpaceInvadersGameScene.ts": {
+    "anyCount": 0,
+    "unknownCount": 1,
+    "neverCount": 0,
+    "total": 1
+  },
+  "packages/games/src/space-invaders/story/InvasionEncounter.ts": {
+    "anyCount": 0,
+    "unknownCount": 3,
+    "neverCount": 0,
+    "total": 3
+  },
+  "packages/games/src/space-invaders/systems/SpaceInvadersInputSystem.ts": {
+    "anyCount": 1,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 1
+  },
+  "packages/games/src/space-invaders/systems/WaveTransitionSystem.ts": {
+    "anyCount": 1,
+    "unknownCount": 0,
+    "neverCount": 0,
+    "total": 1
   },
   "packages/renderer-canvas/src/CanvasRenderer.ts": {
     "anyCount": 0,
@@ -575,12 +767,6 @@
     "neverCount": 0,
     "total": 4
   },
-  "server/src/index.ts": {
-    "anyCount": 5,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 5
-  },
   "src/app/blindstation/index.tsx": {
     "anyCount": 2,
     "unknownCount": 0,
@@ -604,12 +790,6 @@
     "unknownCount": 0,
     "neverCount": 2,
     "total": 2
-  },
-  "src/app/index.tsx": {
-    "anyCount": 3,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 3
   },
   "src/app/tower-defense/index.tsx": {
     "anyCount": 0,
@@ -671,41 +851,11 @@
     "neverCount": 0,
     "total": 2
   },
-  "src/games/asteroids/AsteroidsGame.ts": {
-    "anyCount": 0,
-    "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/games/asteroids/__tests__/AsteroidCollisionSystem.test.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/games/asteroids/__tests__/AsteroidPoolAndInput.test.ts": {
-    "anyCount": 6,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 6
-  },
-  "src/games/asteroids/__tests__/AsteroidsGame.test.ts": {
-    "anyCount": 7,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 7
-  },
-  "src/games/asteroids/__tests__/AsteroidsMultiplayer.test.ts": {
+  "src/games/asteroids/AsteroidsGameClient.ts": {
     "anyCount": 0,
     "unknownCount": 0,
     "neverCount": 1,
     "total": 1
-  },
-  "src/games/asteroids/__tests__/AsteroidsStoryMode.test.ts": {
-    "anyCount": 6,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 6
   },
   "src/games/asteroids/__tests__/AsteroidsVisuals.test.ts": {
     "anyCount": 1,
@@ -743,12 +893,6 @@
     "neverCount": 5,
     "total": 5
   },
-  "src/games/asteroids/__tests__/InputBridge.test.ts": {
-    "anyCount": 2,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 2
-  },
   "src/games/asteroids/__tests__/NewCorrections.test.ts": {
     "anyCount": 19,
     "unknownCount": 0,
@@ -767,35 +911,11 @@
     "neverCount": 0,
     "total": 1
   },
-  "src/games/asteroids/story/EscapeRouteEncounter.ts": {
-    "anyCount": 0,
-    "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/games/asteroids/systems/AsteroidCollisionSystem.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
-  "src/games/asteroids/systems/AsteroidInputSystem.ts": {
-    "anyCount": 2,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 2
-  },
   "src/games/echorunner/__tests__/EchoRunner.test.ts": {
     "anyCount": 11,
     "unknownCount": 0,
     "neverCount": 0,
     "total": 11
-  },
-  "src/games/flappybird/FlappyBirdGame.ts": {
-    "anyCount": 0,
-    "unknownCount": 4,
-    "neverCount": 0,
-    "total": 4
   },
   "src/games/flappybird/__tests__/FlappyThemeArchitecture.test.ts": {
     "anyCount": 0,
@@ -839,53 +959,11 @@
     "neverCount": 0,
     "total": 1
   },
-  "src/games/geometrywars/__tests__/GeometricWaves.test.ts": {
-    "anyCount": 6,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 6
-  },
-  "src/games/geometrywars/__tests__/GeometryWarsGame.test.ts": {
-    "anyCount": 14,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 14
-  },
-  "src/games/geometrywars/__tests__/GeometryWarsTriggerCombat.test.ts": {
-    "anyCount": 12,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 12
-  },
   "src/games/geometrywars/__tests__/RendererParity.test.ts": {
     "anyCount": 2,
     "unknownCount": 0,
     "neverCount": 0,
     "total": 2
-  },
-  "src/games/geometrywars/__tests__/WeaponAndBroadphase.test.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/games/geometrywars/story/GeometryWarsEncounter.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
-  "src/games/geometrywars/systems/GeometryWarsGameStateSystem.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
-  "src/games/geometrywars/systems/WeaponSystem.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
   },
   "src/games/hitandrun/__tests__/HitAndRun.test.ts": {
     "anyCount": 0,
@@ -959,12 +1037,6 @@
     "neverCount": 1,
     "total": 1
   },
-  "src/games/hitandrun/combat/HitRunCombatDefense.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 3,
-    "total": 3
-  },
   "src/games/hitandrun/combat/HitRunCombatDefenseSystem.ts": {
     "anyCount": 0,
     "unknownCount": 0,
@@ -988,12 +1060,6 @@
     "unknownCount": 0,
     "neverCount": 2,
     "total": 2
-  },
-  "src/games/hitandrun/pow/HitRunPowSystem.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 16,
-    "total": 16
   },
   "src/games/hitandrun/rendering/HitRunBackdropSkia.ts": {
     "anyCount": 0,
@@ -1072,18 +1138,6 @@
     "unknownCount": 0,
     "neverCount": 9,
     "total": 9
-  },
-  "src/games/hitandrun/waves/HitRunEnemyPool.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 11,
-    "total": 11
-  },
-  "src/games/hitandrun/weapons/HitRunWeaponPickup.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 10,
-    "total": 10
   },
   "src/games/outrun/__tests__/OutrunGameplay.test.ts": {
     "anyCount": 0,
@@ -1169,29 +1223,11 @@
     "neverCount": 1,
     "total": 1
   },
-  "src/games/racing/RacingGame.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 13,
-    "total": 15
-  },
   "src/games/racing/__tests__/RacingGame.test.ts": {
     "anyCount": 0,
     "unknownCount": 1,
     "neverCount": 0,
     "total": 1
-  },
-  "src/games/racing/__tests__/RacingSurfaceSystem.test.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 2,
-    "total": 2
-  },
-  "src/games/racing/__tests__/VehicleCollisionSystem.test.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 2,
-    "total": 2
   },
   "src/games/racing/systems/HeadToHeadStateSystem.ts": {
     "anyCount": 0,
@@ -1199,23 +1235,11 @@
     "neverCount": 1,
     "total": 1
   },
-  "src/games/shared/CaptureSystem.ts": {
-    "anyCount": 3,
-    "unknownCount": 1,
-    "neverCount": 0,
-    "total": 4
-  },
   "src/games/shared/PathPatternsSystem.ts": {
     "anyCount": 2,
     "unknownCount": 0,
     "neverCount": 0,
     "total": 2
-  },
-  "src/games/shared/PlatformerArcadeGame.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 2,
-    "total": 4
   },
   "src/games/shared/__tests__/GameSmokeTest.test.ts": {
     "anyCount": 1,
@@ -1228,12 +1252,6 @@
     "unknownCount": 0,
     "neverCount": 0,
     "total": 15
-  },
-  "src/games/shared/__tests__/SharedGameplayPatterns.test.ts": {
-    "anyCount": 9,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 9
   },
   "src/games/shared/__tests__/UnifiedComboIntegration.test.ts": {
     "anyCount": 12,
@@ -1257,18 +1275,6 @@
     "anyCount": 2,
     "unknownCount": 0,
     "neverCount": 0,
-    "total": 2
-  },
-  "src/games/shared/missions/MissionHelpers.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 1,
-    "total": 1
-  },
-  "src/games/shared/networkUtils.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 2,
     "total": 2
   },
   "src/games/shared/presentation/backends/SkiaPresentationPainter.test.ts": {
@@ -1415,47 +1421,17 @@
     "neverCount": 10,
     "total": 10
   },
-  "src/games/shared/story/DialogueSystem.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
-  "src/games/shared/story/StoryDirectorSystem.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
   "src/games/shared/story/__tests__/StorySystem.test.ts": {
     "anyCount": 3,
     "unknownCount": 0,
     "neverCount": 0,
     "total": 3
   },
-  "src/games/shared/story/adapters/BaseArcadeAdapter.ts": {
+  "src/games/space-invaders/SpaceInvadersGameClient.ts": {
     "anyCount": 0,
     "unknownCount": 0,
-    "neverCount": 3,
-    "total": 3
-  },
-  "src/games/space-invaders/EnemyFactory.ts": {
-    "anyCount": 3,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 3
-  },
-  "src/games/space-invaders/EntityPool.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
+    "neverCount": 1,
     "total": 1
-  },
-  "src/games/space-invaders/__tests__/AchievementAndBossReactivity.test.ts": {
-    "anyCount": 10,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 10
   },
   "src/games/space-invaders/__tests__/NauticalPhase4.test.ts": {
     "anyCount": 0,
@@ -1475,47 +1451,11 @@
     "neverCount": 0,
     "total": 38
   },
-  "src/games/space-invaders/__tests__/SpaceInvadersDraftSystem.test.ts": {
-    "anyCount": 30,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 30
-  },
-  "src/games/space-invaders/__tests__/SpaceInvadersGameOverControls.test.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 1,
-    "total": 1
-  },
-  "src/games/space-invaders/__tests__/SpaceInvadersInput.test.ts": {
-    "anyCount": 10,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 10
-  },
-  "src/games/space-invaders/__tests__/SpaceInvadersOverlaysAndDemo.test.ts": {
-    "anyCount": 13,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 13
-  },
-  "src/games/space-invaders/__tests__/SpaceInvadersReplayIntegration.test.ts": {
-    "anyCount": 2,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 2
-  },
   "src/games/space-invaders/__tests__/SpaceInvadersShootingIntegration.test.ts": {
     "anyCount": 10,
     "unknownCount": 0,
     "neverCount": 0,
     "total": 10
-  },
-  "src/games/space-invaders/__tests__/WaveEvents.test.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
   },
   "src/games/space-invaders/__tests__/space-invaders.test.ts": {
     "anyCount": 33,
@@ -1530,30 +1470,6 @@
     "total": 1
   },
   "src/games/space-invaders/rendering/SpaceInvadersCanvasVisualsB.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/games/space-invaders/scenes/SpaceInvadersGameScene.ts": {
-    "anyCount": 0,
-    "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/games/space-invaders/story/InvasionEncounter.ts": {
-    "anyCount": 0,
-    "unknownCount": 3,
-    "neverCount": 0,
-    "total": 3
-  },
-  "src/games/space-invaders/systems/SpaceInvadersInputSystem.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/games/space-invaders/systems/WaveTransitionSystem.ts": {
     "anyCount": 1,
     "unknownCount": 0,
     "neverCount": 0,
@@ -1577,12 +1493,6 @@
     "neverCount": 0,
     "total": 1
   },
-  "src/games/tower-defense/systems/TowerDefenseAudioSystem.ts": {
-    "anyCount": 3,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 3
-  },
   "src/games/tower-defense/systems/TowerFiringSystem.ts": {
     "anyCount": 1,
     "unknownCount": 0,
@@ -1600,12 +1510,6 @@
     "unknownCount": 0,
     "neverCount": 1,
     "total": 1
-  },
-  "src/games/vertical-shmup/VerticalShmupGame.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 4,
-    "total": 4
   },
   "src/games/vertical-shmup/__tests__/VerticalShmupBombContract.test.ts": {
     "anyCount": 0,
@@ -1647,24 +1551,6 @@
     "anyCount": 0,
     "unknownCount": 2,
     "neverCount": 0,
-    "total": 2
-  },
-  "src/games/vertical-shmup/juice/ShmupJuiceHelpers.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 3,
-    "total": 3
-  },
-  "src/games/vertical-shmup/rendering/SumiESkiaEntities.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 2,
-    "total": 2
-  },
-  "src/games/vertical-shmup/systems/ShmupBombSystem.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 2,
     "total": 2
   },
   "src/hooks/useKeyboardControls.ts": {

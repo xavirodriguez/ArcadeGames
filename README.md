@@ -62,7 +62,7 @@ flowchart TD
 
 ### Monorepo layout
 
-The monorepo currently contains **8 workspace packages** under `packages/`, plus the `server/` workspace. The repository root is the Expo application.
+The monorepo currently contains **9 workspace packages** under `packages/`, plus the `server/` workspace. The repository root is the Expo application.
 
 | Package / workspace | Responsibility |
 | ------------------- | -------------- |
@@ -74,6 +74,7 @@ The monorepo currently contains **8 workspace packages** under `packages/`, plus
 | `packages/network-colyseus` | Colyseus client integration for authoritative multiplayer |
 | `packages/react-native` | React Native hooks, providers and application bindings |
 | `packages/arcade-sound-kit` | Procedural sound-design toolkit; recipe-based SFX generation and offline WAV/manifest export |
+| `packages/games` | Game simulation modules extracted from `src/games/` (simulation-only; presentation stays in the app) |
 | `src/games/*` | Game modules and shared game infrastructure |
 | `server/` | Headless Colyseus authoritative game server |
 | Repository root | Expo / React Native application assembling the workspace packages |

@@ -4,7 +4,7 @@ import { BallComponent, PaddleComponent, PongComponentRegistry } from "../types"
 export class PongSpinSystem extends System<PongComponentRegistry> {
   public update(world: World<PongComponentRegistry>, deltaTime: number): void {
     if (world.getResource("IsPaused") === true) return;
-    const balls = world.query("Ball" as any);
+    const balls = world.query("Ball");
 
     balls.forEach(entity => {
       world.mutateComponent(entity, "Ball", (b: BallComponent) => {
@@ -19,7 +19,7 @@ export class PongSpinSystem extends System<PongComponentRegistry> {
     });
 
     // Track last velocities of paddles to calculate spin force on hit
-    const paddles = world.query("Paddle" as any);
+    const paddles = world.query("Paddle");
     paddles.forEach(entity => {
       world.mutateComponent(entity, "Paddle", (p: PaddleComponent) => {
         const vel = world.getComponent(entity, "Velocity") as VelocityComponent;

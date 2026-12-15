@@ -44,6 +44,9 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
           actions: ["shoot"],
           axes: {}
       });
+      // C2 canonical path: HumanInputSystem overwrites the Input component from
+      // device state each tick; drive shoot through setInputState (keyboard fusion).
+      game.setInputState({ shoot: true });
       world.flush();
 
       // Find the local player ship
@@ -82,6 +85,8 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
           actions: ["shoot"],
           axes: {}
       });
+      // C2 canonical path (see above): direct component writes are overwritten by HumanInputSystem.
+      game.setInputState({ shoot: true });
 
       world.mutateComponent(shipEntity, "Transform", (t) => {
         t.rotation = Math.PI / 4; // 45 degrees
@@ -571,6 +576,8 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
         actions: ["hyperspace"],
         axes: {}
       });
+      // C2 canonical path: drive hyperspace through setInputState (keyboard fusion).
+      game.setInputState({ hyperspace: true });
       createAsteroid({ world, x: 700, y: 700, size: "large" });
       world.flush();
 
@@ -599,6 +606,8 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
         actions: ["hyperspace"],
         axes: {}
       });
+      // C2 canonical path: drive hyperspace through setInputState (keyboard fusion).
+      game.setInputState({ hyperspace: true });
       // Spawn a placeholder asteroid far away to prevent wave spawning
       createAsteroid({ world, x: 700, y: 700, size: "large" });
       world.flush();
@@ -633,6 +642,8 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
         actions: ["hyperspace"],
         axes: {}
       });
+      // C2 canonical path: drive hyperspace through setInputState (keyboard fusion).
+      game.setInputState({ hyperspace: true });
       createAsteroid({ world, x: 700, y: 700, size: "large" });
       world.flush();
 
@@ -643,10 +654,8 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
       let shipComp = world.getComponent(ship, "Ship");
       expect(shipComp?.hyperspacePrepTime).toBeGreaterThan(0);
 
-      // Release key
-      world.mutateComponent(ship, "Input", (inp) => {
-        inp.actions = [];
-      });
+      // Release key (canonical path: clear hyperspace from the keyboard device state)
+      game.setInputState({ hyperspace: false });
 
       world.update(0.016);
       world.flush();
@@ -664,6 +673,8 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
         actions: ["hyperspace"],
         axes: {}
       });
+      // C2 canonical path: drive hyperspace through setInputState (keyboard fusion).
+      game.setInputState({ hyperspace: true });
       createAsteroid({ world, x: 700, y: 700, size: "large" });
       world.flush();
 
@@ -701,6 +712,8 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
         actions: ["hyperspace"],
         axes: {}
       });
+      // C2 canonical path: drive hyperspace through setInputState (keyboard fusion).
+      game.setInputState({ hyperspace: true });
       createAsteroid({ world, x: 700, y: 700, size: "large" });
       world.flush();
 
@@ -739,7 +752,7 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
       const initialConfig = { SHIP_THRUST: 150, FRICTION: 0.99 };
       world.setResource("GameConfig", initialConfig);
 
-      const { BENEFICIAL_MUTATORS } = require("../../../utils/MutatorRegistry");
+      const { BENEFICIAL_MUTATORS } = require("@tiny-aster/gameplay-kit");
       BENEFICIAL_MUTATORS.hyper_drift.apply(world);
 
       const updatedConfig = world.getResource<AsteroidConfig & { FRICTION?: number }>("GameConfig");
@@ -751,7 +764,7 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
       const initialConfig = { BULLET_BOUNDARY_BEHAVIOR: "wrap" };
       world.setResource("GameConfig", initialConfig);
 
-      const { BENEFICIAL_MUTATORS } = require("../../../utils/MutatorRegistry");
+      const { BENEFICIAL_MUTATORS } = require("@tiny-aster/gameplay-kit");
       BENEFICIAL_MUTATORS.bouncing_bullets.apply(world);
 
       const updatedConfig = world.getResource<AsteroidConfig & { BULLET_BOUNDARY_BEHAVIOR?: string }>("GameConfig");
@@ -768,7 +781,7 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
 
     it("should fire bouncing pooled bullets during World.update() without direct structural mutation", () => {
       const { BulletPool } = require("../EntityPool");
-      const { BENEFICIAL_MUTATORS } = require("../../../utils/MutatorRegistry");
+      const { BENEFICIAL_MUTATORS } = require("@tiny-aster/gameplay-kit");
 
       world.setResource("BulletPool", new BulletPool());
       world.setResource("GameConfig", {
@@ -786,6 +799,8 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
         actions: ["shoot"],
         axes: {}
       });
+      // C2 canonical path (see above): drive shoot through setInputState.
+      game.setInputState({ shoot: true });
       world.mutateComponent(shipEntity, "Ship", (s) => {
         s.shootCooldownRemaining = 0;
       });

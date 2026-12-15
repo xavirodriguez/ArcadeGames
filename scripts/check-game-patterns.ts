@@ -28,7 +28,7 @@ function checkGameplayRandomLockdown(): string[] {
   const files = getAllFiles(ROOT_DIR);
 
   const ALLOWLIST = [
-    path.join("src", "games", "shared", "configHelper.ts"),
+    path.join("packages", "games", "src", "shared", "configHelper.ts"),
     path.join("packages", "core", "src", "ecs", "Schedule.ts"),
     path.join("packages", "core", "src", "ecs", "World.ts"),
     path.join("packages", "core", "src", "runtime", "BaseGame.ts"),
@@ -57,7 +57,7 @@ function checkGameplayRandomLockdown(): string[] {
 
     const content = fs.readFileSync(filePath, "utf-8");
     if (content.includes("gameplayRandom." + "unlock(") || content.includes("gameplayRandom." + "lock(")) {
-      errors.push(`[3a] Manual gameplayRandom unlock/lock detected in '${relPath}'. Use 'runWithUnlockedRandomAndMutators' from 'src/games/shared/configHelper.ts' instead.`);
+      errors.push(`[3a] Manual gameplayRandom unlock/lock detected in '${relPath}'. Use 'runWithUnlockedRandomAndMutators' from 'packages/games/src/shared/configHelper.ts' instead.`);
     }
   });
 

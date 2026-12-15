@@ -1,12 +1,14 @@
 # Asset Manifest
 
-> Last updated: 2026-12-14
+> Last updated: 2026-12-15
 
 ## Progress Summary
 
-| Total | Needed | In Progress | Done | Approved |
-|-------|--------|-------------|------|----------|
-| 90 | 76 | 0 | 0 | 14 (placeholder) |
+| Total | Needed | In Progress | Placeholder Created | Done |
+|-------|--------|-------------|---------------------|------|
+| 90 | 40 | 0 | 34 | 16 |
+
+> Recount 2026-12-15: counts derived from the unique Asset IDs below (ASSET-052/053 deduplicated). Rows with status `Needed` (ASSET-034–054) declare intended source paths that are not on disk yet. This table is validated by `pnpm run docs:check` (`validateAssetManifestConsistency` in `scripts/docs-check-metrics.mjs`).
 
 ## Assets by Context
 
@@ -80,8 +82,6 @@
 | ASSET-049 | Onboarding Progress Panel | UI | Needed | design/assets/specs/onboarding-system-assets.md | assets/source/platformer/ASSET-049-platformer-ui-onboarding-progress-panel.aseprite |
 | ASSET-050 | Controls Reminder Panel | UI | Needed | design/assets/specs/onboarding-system-assets.md | assets/source/platformer/ASSET-050-platformer-ui-controls-reminder-panel.aseprite |
 | ASSET-051 | Skip Tutorial Button | UI | Needed | design/assets/specs/onboarding-system-assets.md | assets/source/platformer/ASSET-051-platformer-ui-skip-tutorial-button.aseprite |
-| ASSET-052 | Hint Appear Pop SFX | Audio | Needed | design/assets/specs/onboarding-system-assets.md | public/assets/audio/ui/onboarding_hint_pop.wav |
-| ASSET-053 | Segment Complete Chime SFX | Audio | Needed | design/assets/specs/onboarding-system-assets.md | public/assets/audio/progression/onboarding_segment_complete.wav |
 | ASSET-052 | Hint Appear Pop SFX | Audio | Needed | design/assets/specs/onboarding-system-assets.md | public/assets/audio/ui/onboarding_hint_pop.wav |
 | ASSET-053 | Segment Complete Chime SFX | Audio | Needed | design/assets/specs/onboarding-system-assets.md | public/assets/audio/progression/onboarding_segment_complete.wav |
 | ASSET-054 | Onboarding Complete Fanfare SFX | Audio | Needed | design/assets/specs/onboarding-system-assets.md | public/assets/audio/progression/onboarding_complete_fanfare.wav |

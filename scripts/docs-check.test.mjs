@@ -4,6 +4,7 @@ import {
   calculateTenPercentTarget,
   REQUIRED_JSCPD_IGNORES,
   summarizeTypecastBaseline,
+  validateAssetManifestConsistency,
   validateJscpdConfig,
 } from "./docs-check-metrics.mjs";
 
@@ -46,6 +47,42 @@ test("reports missing generated-file exclusions in .jscpd.json", () => {
   assert.equal(issues.length, 2);
   assert.match(issues[0], /\*\*\/generated\/\*\*/);
   assert.match(issues[1], /\*\*\/\*\.generated\.ts/);
+});
+
+const MANIFEST_HEADER =
+  "| Total | Needed | In Progress | Placeholder Created | Done |\n" +
+  "|-------|--------|-------------|---------------------|------|\n";
+
+test("accepts an asset manifest whose Progress Summary matches a recount of its rows", () => {
+  const markdown =
+    MANIFEST_HEADER +
+    "| 3 | 1 | 0 | 1 | 1 |\n\n" +
+    "| ASSET-001 | A | UI | Needed | spec.md | — |\n" +
+    "| ASSET-002 | B | UI | Placeholder Created | spec.md | assets/source/b.aseprite |\n" +
+    "| ASSET-003 | C | UI | Done | spec.md | assets/source/c.aseprite |\n";
+  assert.deepEqual(validateAssetManifestConsistency(markdown), []);
+});
+
+test("reports duplicated Asset IDs and stale Progress Summary counts in the asset manifest", () => {
+  const markdown =
+    MANIFEST_HEADER +
+    "| 90 | 76 | 0 | 14 | 0 |\n\n" +
+    "| ASSET-052 | Hint Appear Pop SFX | Audio | Needed | spec.md | audio.wav |\n" +
+    "| ASSET-052 | Hint Appear Pop SFX | Audio | Needed | spec.md | audio.wav |\n";
+  const issues = validateAssetManifestConsistency(markdown);
+  assert.ok(issues.some((issue) => issue.includes("ASSET-052") && issue.includes("single row")));
+  assert.ok(issues.some((issue) => issue.includes("'Total' is stale")));
+  assert.ok(issues.some((issue) => issue.includes("'Needed' is stale")));
+  assert.ok(issues.some((issue) => issue.includes("'Placeholder Created' is stale")));
+});
+
+test("reports unknown asset manifest statuses", () => {
+  const markdown =
+    MANIFEST_HEADER +
+    "| 1 | 0 | 0 | 0 | 1 |\n\n" +
+    "| ASSET-001 | A | UI | Shipped-ish | spec.md | — |\n";
+  const issues = validateAssetManifestConsistency(markdown);
+  assert.ok(issues.some((issue) => issue.includes("unknown status 'Shipped-ish'")));
 });
 
 test("rejects malformed .jscpd.json configs without an ignore array", () => {

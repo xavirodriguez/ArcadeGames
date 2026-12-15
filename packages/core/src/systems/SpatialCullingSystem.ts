@@ -1,6 +1,7 @@
 import { ComponentRegistry } from "../ecs/Component";
 import { System } from "../ecs/System";
 import { World } from "../ecs/World";
+import { resolveViewportDimensions } from "../rendering/RendererUtils";
 import { CoreComponentRegistry, Camera2DComponent, TransformComponent } from "../ecs/CoreComponents";
 import { TagComponent } from "../ecs/TagComponent";
 import { Entity } from "../ecs/Entity";
@@ -44,8 +45,14 @@ export class SpatialCullingSystem extends System<CoreComponentRegistry> {
     world: World<TRegistry>
   ): { minX: number; minY: number; maxX: number; maxY: number } {
     const screen = world.getResource<{ width: number; height: number }>("ScreenConfig");
-    const screenWidth = screen?.width ?? 800;
-    const screenHeight = screen?.height ?? 600;
+    const gameConfig = world.getResource<{
+      worldWidth?: number;
+      worldHeight?: number;
+      viewportWidth?: number;
+      viewportHeight?: number;
+    }>("GameConfig");
+    const { viewportWidth: screenWidth, viewportHeight: screenHeight } =
+      resolveViewportDimensions(gameConfig, screen);
 
     const cameraType = "Camera2D" as Extract<keyof TRegistry, string>;
     const cameras = world.query(cameraType);

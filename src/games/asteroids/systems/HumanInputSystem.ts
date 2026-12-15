@@ -203,6 +203,7 @@ export class HumanInputSystem extends System<AsteroidsComponentRegistry, Asteroi
     const sortedActions: CanonicalActionName[] = Array.from(actionsSet)
       .filter(isCanonicalActionName)
       .sort();
+    console.error("HUMAN DEBUG writing Input.actions=", sortedActions, "axes=", axes, "entities=", entities.length);
 
     for (const entity of entities) {
       const inputComp = world.getComponent(entity, "Input");

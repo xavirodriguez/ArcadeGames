@@ -28,6 +28,10 @@ describe("Asteroids Input Bridge (React Bridge)", () => {
       axes: {}
     });
 
+    // C0 §4.2: `HumanInputSystem` (fase Input) es el único escritor del
+    // componente `Input`; materializa el recurso adaptador en el tick.
+    game.getWorld().update(1 / 60);
+
     // Verify component in ECS is updated
     const updatedInput = world.getComponent(playerEntity, "Input") as any;
     expect(updatedInput.actions).toContain("rotateLeft");

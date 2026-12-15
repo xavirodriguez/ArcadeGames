@@ -240,60 +240,61 @@ Eliminados en C1: la caché mutable `playerCache` de `AsteroidCollisionSystem` (
 - `playerId` de partida (`local-0`, `player-N`) ≠ UUID de perfil/leaderboard (ver `docs/agents/types-ledger.md`, entrada 2026-12-14).
 - `createShip` sin `playerId` asume el slot local `local-0` (compatibilidad de fixtures single-ship); los bootstraps autoritativos (single y sala) siempre pasan id explícito y la sala ids únicos por conexión.
 
-## 9. Anexo C2 — Contrato de control humano (2026-12-15)
+## 9. Anexo C2 — Contrato de control humano (implementado, C0 §4.2)
 
-Base de trabajo: `dc58b9838` (C1) sobre `feat/asteroids-coop-c1-identity`. Caracterización previa a cualquier cambio (C0 §4.3); los tests de caracterización se escribieron contra el comportamiento real y solo fallaron donde el comportamiento contradecía el contrato (fuga táctil en servidor y doble aplicación en single-player; ver §9.4).
+Base de trabajo: `dc58b9838` (C1) sobre `feat/asteroids-coop-c1-identity`. Implementado con un `HumanInputSystem` conforme al contrato C0 §4.2 (único escritor del `Input` del slot humano). No existen divergencias respecto al contrato aprobado; el Anexo C2 §9.5 anterior (no crear `HumanInputSystem`) queda sustituido por la implementación real.
 
 ### 9.1 Trazabilidad del pipeline de input (verificado en código)
 
 | Origen | Dato producido | Almacenamiento | Consumidor | Efecto en la nave |
 |---|---|---|---|---|
-| Teclado web (`useKeyboardControls`) | Acciones booleanas por tecla (`rotateLeft/Right`, `thrust`, `shoot`, `hyperspace`) | `AsteroidGame.setInputState` → componente `Input` de la nave `LocalPlayer` (`actions` ordenado; `axes.rotate_x/horizontal` desde `rotationAmount`) | `AsteroidInputSystem` → `computeShipPhysics` | Rotación por botones, thrust, disparo, hyperspace de la nave local |
-| Joystick táctil (`VirtualJoystick` en la pantalla Asteroids) | Vector normalizado radial `[0,1]`, `y+` hacia abajo; la pantalla además deriva acciones con umbrales `±0.25` y `rotationAmount = x` | (a) recurso `TouchInputState.moveX/moveY`; (b) payload a `setInputState`/red | `AsteroidInputSystem` rama táctil (solo roles `≠ server`, solo nave `LocalPlayer` por query) | Orientación absoluta o rotación relativa según el eje dominante (§9.2) |
-| Botones táctiles (`GestureActionButton`/`TouchActionButton`) | `shoot`, `hyperspace`, `thrust` pulsados | `TouchInputState.buttons` + payload a `setInputState`/red | `AsteroidInputSystem.hasAction` (unión OR con `Input.actions`) | Disparo/hyperspace/thrust de la nave local |
-| Gamepad | — | — | — | **Sin cableado en Asteroids**: `useCanonicalInputControls` no se monta en la pantalla; los frames canónicos llegan solo por predicción de red (`onApplyInputFrame → setInputState`) |
-| Red (cliente) | `InputFrame` por sesión | `InputRingBuffer` (`BaseRoom`, clave `sessionId`, capa de transporte) | `AsteroidsRoom.collectInputsForTick` → `applyInputToEntity(entity)` → componente `Input` de **esa** nave | La nave del remitente; `sessionId` nunca entra en gameplay (C1) |
-| Red (servidor) | Mismo `Input` por entidad | `AsteroidInputSystem`, query `Ship+Transform+Velocity+Input` | Rol `server`: cada nave consume exclusivamente su `Input` propio | Sin lectura de `TouchInputState` (§9.4) |
+| Teclado web (`useKeyboardControls`) | Acciones booleanas por tecla (`rotateLeft/Right`, `thrust`, `shoot`, `hyperspace`) | `AsteroidGame.setInputState` → recurso `LocalHumanInput` (teclado) | `HumanInputSystem` fusiona y sobrescribe `Input` de `LocalPlayer` | Rotación, thrust, disparo, hyperspace de la nave local |
+| Joystick táctil (`VirtualJoystick` en la pantalla Asteroids) | Vector normalizado radial `[0,1]` (`moveX`, `moveY`) | Recurso `TouchInputState` + `LocalHumanInput` (touch) | `HumanInputSystem` (fusión) → `AsteroidInputSystem` | `target_angle` (absoluto) o `rotate_x` (relativo) |
+| Botones táctiles (`GestureActionButton`/`TouchActionButton`) | `shoot`, `hyperspace`, `thrust` | `TouchInputState.buttons` + `LocalHumanInput` (touch) | `HumanInputSystem` (fusión) → `AsteroidInputSystem` | Disparo/hyperspace/thrust de la nave local |
+| Gamepad | — | `LocalHumanInput` (gamepad) | `HumanInputSystem` (fusión) | Pendiente de cableado en pantalla |
+| Red (cliente / servidor) | `InputFrame` por sesión | `InputRingBuffer` → `applyInputToEntity(entity)` → `Input` de esa nave | `AsteroidInputSystem` por entidad propia | La nave del remitente; `sessionId` nunca entra en gameplay (C1) |
 
-### 9.2 Caracterización del joystick (código y ejecución; sin evidencia de dispositivo físico)
+### 9.2 Caracterización del joystick (código; sin evidencia de dispositivo físico)
 
-Convención global: coordenadas de pantalla (`y` crece hacia abajo); `rotation = 0` mira a `+X`; rotación positiva gira en sentido horario en pantalla; unidades angulares en radianes en toda la simulación.
+Convención global: coordenadas de pantalla (`y` crece hacia abajo); `rotation = 0` mira a `+X`; rotación positiva gira en sentido horario; unidades en radianes.
 
-- **Centro/magnitud**: `VirtualJoystick` (el de la pantalla Asteroids) usa clamp radial al círculo (`MAX_OFFSET`); magnitud de salida en `[0,1]`, dirección conservada (diagonal no se normaliza por eje). Su `deadZone` por defecto es **0** (la pantalla no lo pasa); con `deadZone = 0` la remapeada es identidad. `TouchVirtualJoystick` (otro componente, no usado en Asteroids) usa `applyDeadzone2D` radial con `deadZone = 0.1` por defecto: radio `≤ deadzone → (0,0)`, resto remapeado `(dist−dz)/(1−dz)`.
-- **Semántica por eje en `AsteroidInputSystem`** (la magnitud producida por el componente no es la semántica final):
-  - `moveY ≠ 0` y `hypot(moveX,moveY) > 0.15` → **orientación absoluta**: `targetAngle = atan2(moveY, moveX)`; la nave gira hacia ese ángulo por el arco más corto, limitado a `SHIP_ROTATION_SPEED · dt` por tick (`rotateTowardsAngle`; cruce `±π` por el camino corto, verificado en test).
-  - `moveY = 0` y `moveX ≠ 0` → **rotación relativa**: `rotationAmount = moveX`; `rotation += moveX · SHIP_ROTATION_SPEED · dt` (sin deadzone en esta rama: `moveX = 0.1` gira un 10 % del paso).
-  - `moveY ≠ 0` pero `hypot ≤ 0.15` → **banda muerta del sistema**: no aplica ninguna rama (la rama `rotationAmount` queda consumida por la condición de `moveY`); solo pueden actuar las acciones del componente `Input`.
-  - `targetAngle` y `rotationAmount` **no son intercambiables** y no se convierten entre sí: el primero es orientación absoluta en radianes; la segunda es una cantidad de giro relativa adimensional multiplicada por la velocidad de giro.
-- **Thrust**: en la rama absoluta, thrust si `moveY < −0.25` **o** `dist > 0.5` **o** botón `thrust` (empujar abajo del todo también empuja hacia adelante tras girar). En la rama X pura, thrust solo por botón.
-- **Liberación/cancelación**: `onFinalize` del gesto (incluye cancelación/pérdida de captura según `react-native-gesture-handler`) llama a `onRelease`: la pantalla escribe `setMoveAxis(0,0)` y payload neutro; los botones escriben `setButton(name,false)` en su `onFinalize`. No se pudo verificar en dispositivo real en esta unidad (los tests de componentes existentes son de render); la neutralización a nivel de estado/sistema sí está cubierta por tests.
-- **Cambios bruscos de dirección**: el ángulo objetivo puede saltar en un tick; la velocidad de giro por tick lo limita (sin inercia adicional).
-- **Temporal**: los eventos de dispositivo son asíncronos (gestos/teclado DOM) y el input se lee una vez por tick a paso fijo `1/60` s (`deltaTime` siempre en segundos). El estado continuo es por nivel (último valor), sin expiración por antigüedad en `TouchInputState`. Un press+release completo entre dos ticks puede no muestrearse (limitación registrada, sin cambios en C2).
+- **Centro/magnitud**: `VirtualJoystick` usa clamp radial al círculo (`MAX_OFFSET`); magnitud de salida en `[0,1]`, dirección conservada (diagonal no se normaliza por eje). `deadZone` de Asteroids = **0** (pantalla no lo pasa); remapeada identidad.
+- **Semántica por eje en `HumanInputSystem` → `AsteroidInputSystem`**:
+  - `moveY ≠ 0` y `hypot > 0.15` → `axes["target_angle"] = atan2(moveY, moveX)` (orientación absoluta, arco más corto, paso limitado a `SHIP_ROTATION_SPEED·dt` en `computeShipPhysics`).
+  - `moveY = 0` y `moveX ≠ 0` → `axes["rotate_x"] = moveX` (rotación relativa).
+  - `moveY ≠ 0` y `hypot ≤ 0.15` → banda muerta, no aplica rotación.
+  - Thrust si `moveY < −0.25` o `dist > 0.5` o botón `thrust`.
+- `targetAngle` (`axes["target_angle"]`) y `rotationAmount` (`axes["rotate_x"]`) no son intercambiables.
+- **Liberación/cancelación**: `onFinalize` del gesto llama a `onRelease`; la pantalla escribe `setMoveAxis(0,0)` y payload neutro; los botones escriben `setButton(name,false)`. La neutralización de touch está cubierta por tests de componente y de ECS.
 
 ### 9.3 Contrato de control humano resultante
 
-1. **Qué produce cada dispositivo**: teclado, acciones booleanas discretas; joystick, un vector continuo normalizado (sin unidades angulares); botones táctiles, flags. Ningún dispositivo produce ángulos: el ángulo nace en el consumidor.
-2. **Qué necesita la simulación**: acciones canónicas y ejes (`rotate_x`) en el componente `Input`, más un input efectivo transitorio por nave (`targetAngle` absoluto | `rotationAmount` relativo | botones) que consume `computeShipPhysics`. La representación canónica persistible del apuntado absoluto ya existe si hiciera falta: `axes.target_angle` (lo consume `computeShipPhysics`); no se añade al componente `Input` en C2 (C0 §170).
-3. **Quién convierte**: `AsteroidInputSystem` es el único aplicador a física/proyectiles; construye el input efectivo exclusivamente para las naves de su query por rol.
-4. **Quién escribe el input humano**: productores mutuamente excluyentes por rol yslot — el bridge local `setInputState` escribe el `Input` de la nave `LocalPlayer` (teclado/predicción); los adaptadores táctiles escriben solo `TouchInputState` (dato de dispositivo, no ECS); el puente de transporte escribe el `Input` de la nave remota correspondiente. Exactamente un productor efectivo por slot y tick; un único aplicador.
-5. **Nave receptora**: servidor → mapa de transporte `sessionId → entidad` → `Input` propio de esa nave (la identidad de gameplay es `playerId` vía `PlayerOwner`, C1). Local/cliente → query `LocalPlayer` (en single, la nave del slot `local-0`; en cliente, la réplica propia etiquetada en `updateFromServer`, frontera de transporte).
-6. **Entradas simultáneas**: acciones por **unión** (teclado/control × touch). Rotación por **precedencia fija por tipo** dentro de `computeShipPhysics` y la rama táctil: `targetAngle` absoluto (touch con `moveY≠0`) > `axes.rotate_x` (bridge/predicción) > botones `rotateLeft/Right`. Se descarta «último dispositivo activo» (exige marcas temporales/estado que hoy no existen y cambiaría la sensación sin evidencia de dispositivo) y se descarta la fusión por magnitud absoluta de C0 §4.2 para ejes porque mezclaría orientación absoluta con rotación relativa, magnitudes incompatibles (C0 §170/§186). Precedencia fijada por tests de caracterización.
-7. **Pérdida de dispositivo**: teclado — `blur`/desmontaje limpian el payload completo; joystick/botones — `onFinalize` neutraliza ejes y botones; servidor — la desconexión borra el buffer de entrada y despawnea la nave sin tocar a otras (C1). Limitación registrada: `TouchInputState` no tiene watchdog de obsolescencia; un productor que desaparezca sin `onFinalize` dejaría el último eje hasta el reinicio del mundo.
-8. **Anti-contaminación**: `TouchInputState` no se lee en rol `server` (fix C2); en roles locales la query limita el consumo a la nave `LocalPlayer`. Ninguna resolución de gameplay usa `sessionId`.
+1. **Quién escribe el input humano**: `HumanInputSystem` es el único escritor del `Input` del slot humano (`LocalPlayer`), fase `SystemPhase.Input`, prioridad alta. Los adaptadores de dispositivo (teclado, touch, gamepad) solo escriben recursos de dispositivo, nunca `Input` directamente. En `server`, `HumanInputSystem` no se registra y el puente de transporte (`collectInputsForTick` → `applyInputToEntity`) es el único escritor por slot.
+2. **Un productor efectivo por slot y tick**: `setInputState`/`predictLocalPlayer` de red bloquean `HumanInputSystem` durante su tick (`LocalHumanInputLocked`), para que el frame de predicción/reconciliación sea el único escritor del `Input`.
+3. **Fusión C0 §4.2**: unión de acciones; ejes por mayor |valor| con empate `keyboard > touch > gamepad`; sin contribución → eje no escrito (cero, sin conservar valor anterior); pérdida de foco/pausa/dispositivo limpia las contribuciones de ese dispositivo antes de fusionar.
+4. **Sobrescritura completa del `Input` cada tick** (`actions` ordenado + `axes` completo).
+5. **Durante re-simulación** (`world.isReSimulating`) `HumanInputSystem` no lee dispositivos: el `Input` repuesto desde la cola/snapshot es el input de ese tick.
+6. **`target_angle`** es la representación canónica persistible del apuntado absoluto (ya consumida por `computeShipPhysics`); no se añaden propiedades informales al componente `Input`.
 
-### 9.4 Hallazgos e implementación C2
+### 9.4 Un único aplicador de física por nave y tick
 
-- **Fuga táctil en servidor** (C0 §49): `AsteroidInputSystem` leía `TouchInputState` una sola vez y lo aplicaba dentro del bucle de todas las naves procesadas. En el servidor real el recurso no se registra, pero el contrato quedaba implícito y cualquier mundo servidor con el recurso presente contaminaba todas las naves. **Fix**: no leer el recurso cuando `NetworkRole === "server"` (test de regresión en `AsteroidsRoom.test.ts` que fallaba antes del fix: touch rotaba/disparaba naves autoritativas).
-- **Doble aplicación en single-player**: `LocalPredictionSystem` estaba registrado siempre que existiera `networkManager` (también en single-player con `NullTransport`) y aplicaba `computeShipPhysics` en fase `Input`; `AsteroidInputSystem` lo reaplicaba en `Simulation`. Resultado caracterizado por tests: rotación/thrust de teclado y ejes ×2 por tick, touch ×1, y la precedencia rota (la predicción giraba por `axes.rotate_x` antes de que la rama táctil pidiera `targetAngle`). **Fix**: registrar predicción solo con `isMultiplayer`; en single, `AsteroidInputSystem` es el único aplicador. En cliente multiplayer la predicción se mantiene (su reconciliación con snapshots del servidor es preexistente) y la doble aplicación local+touch queda como limitación registrada para la unidad de red, sin tocarla en C2.
+- **single**: `LocalPredictionSystem` no se registra (solo `networkRole === "client"`); `AsteroidInputSystem` es el único aplicador de física y proyectiles sobre `LocalPlayer`.
+- **client**: `LocalPredictionSystem` (fase `Input`) es propietario de la física viva de `LocalPlayer` y posee la cola de inputs para reconciliación/resimulation; `AsteroidInputSystem` omite `computeShipPhysics` para `LocalPlayer` (sigue gestionando disparo, cooldowns, hiperspace una sola vez).
+- **server**: `LocalPredictionSystem` no se registra; cada nave consume exclusivamente su `Input` propio; `AsteroidInputSystem` es el único aplicador.
+- Determinismo: `world.gameplayRandom` solo dentro de `update`; `computeShipPhysics` es pura.
+
+### 9.5 Hallazgos corregidos en C2
+
+- **Fuga táctil en servidor**: `AsteroidInputSystem` no lee `TouchInputState` en rol `server`; antes aplicaba touch a todas las naves de la query. Regresión cubierta en `server/src/__tests__/AsteroidsRoom.test.ts`.
+- **Doble aplicación en cliente multiplayer**: corregida haciendo de `LocalPredictionSystem` el propietario de la física de `LocalPlayer` en cliente y omitiéndola en `AsteroidInputSystem` para esa nave/rol (un único aplicador por nave y tick).
 - Sin cambios de semántica del joystick, sin nuevo framework de dispositivos y sin tocar Core.
-
-### 9.5 Divergencias explícitas respecto a C0 §4.2 (decisiones C2)
-
-- **No se crea `HumanInputSystem` como clase separada que sobrescriba el `Input` completo cada tick.** Motivo: persistir la fusión en el componente `Input` mezcla aportes sin ownership por campo (las acciones en unión no distinguen origen) y es insegura ante rollback/restore (el componente sí está en snapshot; el estado táctil no), mientras que la lectura por tick en el único aplicador ya cumple el invariante «un productor por slot/tick». Reevaluar en C5: cuando la IA escriba su `Input` (fase `Input`, como el transporte), si el humano local necesita fusión persistente se introducirá el escritor único acotado a la nave `LocalPlayer` y los campos táctiles con ownership explícito.
-- **Single procesa solo al humano** (no «todas las naves asignadas a slot» de la tabla C0 §4.4): la query local sigue `LocalPlayer`; procesar una futura nave IA en single es cambio de VS-01/C5, no de C2. Dependencia registrada.
-- La extensión para IA queda acotada por el contrato: un controlador IA escribirá el `Input` de **su** nave (nunca `TouchInputState` ni la nave `LocalPlayer`), igual que hoy hace el puente de transporte para humanos remotos.
 
 ### 9.6 Tests de caracterización e integración (C2)
 
-- `src/games/asteroids/__tests__/AsteroidInputSystem.test.ts`: +16 tests — centro/neutral, cardinales (X±, arriba, abajo), diagonal, banda muerta `0.15` vs rama X sin deadzone, liberación a centro, arco corto cruzando `±π`, giro+disparo simultáneos con `ownerId = local-0`, unión teclado×touch, precedencias (axes > rotationAmount táctil; targetAngle > axes), aislamiento de la segunda nave y reinicio sin input residual. Ejecución previa al fix de predicción: 3 de estos tests fallaron exponiendo la doble aplicación.
-- `server/src/__tests__/AsteroidsRoom.test.ts`: +1 test C2 — con `TouchInputState` presente en el mundo servidor, touch no rota ni dispara ninguna nave y el thrust de A por transporte solo afecta a A (fallaba antes del fix).
+- `src/components/controls/__tests__/VirtualJoystick.test.tsx`: centro, cardinales, diagonal, magnitud normalizada, clamp visual a `MAX_OFFSET`, saturación conservando dirección, `deadZone` 0 y 0.5, liberación normal (`onRelease`, `setMoveAxis(0,0)`), cancelación vía `onFinalize`, integración con `TouchInputState`.
+- `src/games/asteroids/__tests__/AsteroidsHumanInputContract.test.ts`: fusión C0, cero sin contribución, guard `isReSimulating`, guard `LocalHumanInputLocked`, servidor no lee touch, un paso de rotación/thrust (no dos), teclado y touch no ×2, nave remota aislada, snapshot + reconciliación + resimulation sin duplicar, single-player intacto.
+- `src/games/asteroids/__tests__/AsteroidInputSystem.test.ts`: +16 tests C2 (caracterización).
+- `server/src/__tests__/AsteroidsRoom.test.ts`: +1 test C2 (servidor no rotado por touch).
+- `src/games/asteroids/__tests__/InputBridge.test.ts`: alineado al nuevo contrato (`setInputState` escribe recurso; `HumanInputSystem` materializa `Input` en el `update`).
+
+Limitación registrada: la pérdida real de pointer capture en dispositivo físico y un press+release completo entre dos ticks no se verificaron en hardware; no se afirman como cubiertas.

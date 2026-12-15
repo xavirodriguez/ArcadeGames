@@ -583,37 +583,48 @@ export class AsteroidsGame
     kb.axes = {};
     const inputObj = input as Record<string, unknown>;
 
-    const add = (act: string, active: boolean) => {
-      if (isCanonicalActionName(act)) {
-        if (active) kb.actions.add(act); else kb.actions.delete(act);
-      }
-    };
-
-    if (Array.isArray(inputObj.actions)) {
-      for (const act of inputObj.actions) {
-        if (typeof act === "string") kb.actions.add(act);
-      }
-    }
-    add("thrust", inputObj.thrust === true);
-    add("rotateLeft", inputObj.rotateLeft === true);
-    add("rotateRight", inputObj.rotateRight === true);
-    add("shoot", inputObj.shoot === true);
-    add("hyperspace", inputObj.hyperspace === true);
-    if (hasInputAction(inputObj.actions, "fire")) kb.actions.add("shoot");
-    if (hasInputAction(inputObj.actions, "hyperspace")) kb.actions.add("hyperspace");
-
-    if (typeof inputObj.rotationAmount === "number") kb.axes["rotate_x"] = inputObj.rotationAmount;
+    // Camino de ejes/array (bridge de teclado / red): las acciones del array
+    // definen el conjunto; no hay borrados por campos booleanos ausentes.
     if (inputObj.axes && typeof inputObj.axes === "object") {
+      if (Array.isArray(inputObj.actions)) {
+        for (const act of inputObj.actions) {
+          if (typeof act === "string") kb.actions.add(act);
+        }
+      }
+      const actions = inputObj.actions as readonly CanonicalActionName[] | undefined;
+      if (hasInputAction(actions, "fire")) kb.actions.add("shoot");
+      if (hasInputAction(actions, "hyperspace")) kb.actions.add("hyperspace");
+      if (typeof inputObj.rotationAmount === "number") kb.axes["rotate_x"] = inputObj.rotationAmount;
       const axes = inputObj.axes as Record<string, number>;
       if (typeof axes.moveX === "number") kb.axes["moveX"] = axes.moveX;
       if (typeof axes.moveY === "number") kb.axes["moveY"] = axes.moveY;
       if (typeof axes.target_angle === "number") kb.axes["target_angle"] = axes.target_angle;
+    } else {
+      // Camino de booleanos individuales (pantalla táctil / teclado directo).
+      const add = (act: string, active: boolean) => {
+        if (isCanonicalActionName(act)) {
+          if (active) kb.actions.add(act); else kb.actions.delete(act);
+        }
+      };
+      if (Array.isArray(inputObj.actions)) {
+        for (const act of inputObj.actions) {
+          if (typeof act === "string") kb.actions.add(act);
+        }
+      }
+      add("thrust", inputObj.thrust === true);
+      add("rotateLeft", inputObj.rotateLeft === true);
+      add("rotateRight", inputObj.rotateRight === true);
+      add("shoot", inputObj.shoot === true);
+      add("hyperspace", inputObj.hyperspace === true);
+      if (hasInputAction(inputObj.actions as readonly CanonicalActionName[], "fire")) kb.actions.add("shoot");
+      if (hasInputAction(inputObj.actions as readonly CanonicalActionName[], "hyperspace")) kb.actions.add("hyperspace");
+      if (typeof inputObj.rotationAmount === "number") kb.axes["rotate_x"] = inputObj.rotationAmount;
     }
   }
 
   private isCompactInputFrame(input: InputState | CompactInputFrame | CanonicalInputState | Record<string, unknown>): boolean {
     const obj = input as Record<string, unknown>;
-    return obj !== null && typeof obj === "object" && typeof (obj as CompactInputFrame).b === "number";
+    return obj !== null && typeof obj === "object" && typeof obj.b === "number";
   }
 
   private mutateLocalPlayerInput(world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, input: InputState | CompactInputFrame | CanonicalInputState | Record<string, unknown>): void {
@@ -627,8 +638,8 @@ export class AsteroidsGame
         const inputObj = input as Record<string, unknown>;
 
         if (this.isCompactInputFrame(input)) {
-          const b = (inputObj as CompactInputFrame).b;
-          const a = (inputObj as CompactInputFrame).a;
+          const b = inputObj.b;
+          const a = inputObj.a;
           if (typeof b === "number") {
             if ((b & 1) !== 0) actsSet.add("thrust"); else actsSet.delete("thrust");
             if ((b & 2) !== 0) actsSet.add("rotateLeft"); else actsSet.delete("rotateLeft");
@@ -636,7 +647,7 @@ export class AsteroidsGame
             if ((b & 8) !== 0) actsSet.add("shoot"); else actsSet.delete("shoot");
             if ((b & 16) !== 0) actsSet.add("hyperspace"); else actsSet.delete("hyperspace");
           }
-          if (a && typeof a[0] === "number") {
+          if (Array.isArray(a) && typeof a[0] === "number") {
             comp.axes["rotate_x"] = a[0];
             comp.axes["horizontal"] = a[0];
           }

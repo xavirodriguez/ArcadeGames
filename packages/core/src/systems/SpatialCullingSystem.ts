@@ -139,6 +139,22 @@ export class SpatialCullingSystem extends System<CoreComponentRegistry> {
   }
 
   /**
+   * Keeps player entities and gameplay bullets in the active simulation set.
+   * Bullets remain collision- and TTL-driven after leaving the viewport.
+   */
+  public static isCullingExemptEntity<TRegistry extends ComponentRegistry = CoreComponentRegistry>(
+    world: World<TRegistry>,
+    entity: Entity
+  ): boolean {
+    if (this.isPlayerEntity(world, entity)) {
+      return true;
+    }
+
+    const bulletType = "Bullet" as Extract<keyof TRegistry, string>;
+    return world.hasComponent(entity, bulletType);
+  }
+
+  /**
    * Checks if an entity is within the active viewport bounds plus a margin.
    *
    * @precondition La entidad provista debe ser válida en el World y poseer el componente `Transform` (salvo que sea jugador).
@@ -149,7 +165,7 @@ export class SpatialCullingSystem extends System<CoreComponentRegistry> {
     entity: Entity,
     margin: number = 100
   ): boolean {
-    if (this.isPlayerEntity(world, entity)) {
+    if (this.isCullingExemptEntity(world, entity)) {
       return true;
     }
 
@@ -171,7 +187,7 @@ export class SpatialCullingSystem extends System<CoreComponentRegistry> {
     const bounds = this.getExpandedViewport(world, margin);
 
     return entities.filter((entity) => {
-      if (this.isPlayerEntity(world, entity)) {
+      if (this.isCullingExemptEntity(world, entity)) {
         return true;
       }
       return this.isEntityInViewportBounds(world, entity, bounds);
@@ -233,7 +249,7 @@ export class SpatialCullingSystem extends System<CoreComponentRegistry> {
     this.candidateBuffer.length = 0;
 
     for (const entity of allEntities) {
-      if (SpatialCullingSystem.isPlayerEntity(world, entity)) {
+      if (SpatialCullingSystem.isCullingExemptEntity(world, entity)) {
         this.candidateBuffer.push(entity);
         continue;
       }

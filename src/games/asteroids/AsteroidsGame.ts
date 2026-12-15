@@ -75,6 +75,7 @@ import { AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBlueprintM
 import { AsteroidGameStateSystem } from "./systems/AsteroidGameStateSystem";
 import { AsteroidInputSystem } from "./systems/AsteroidInputSystem";
 import { AsteroidCollisionSystem } from "./systems/AsteroidCollisionSystem";
+import { HumanInputSystem, LOCAL_HUMAN_INPUT_LOCKED, LocalHumanInputResource } from "./systems/HumanInputSystem";
 import { CombatSystem } from "@tiny-aster/gameplay-kit";
 import { MagneticCollectionSystem } from "./systems/MagneticCollectionSystem";
 import { ResourceCollectionSystem } from "./systems/ResourceCollectionSystem";
@@ -185,6 +186,11 @@ export class AsteroidsGame
     this.world.setResource("GameConfig", this.config);
     this.world.setResource("NetworkRole", this.networkRole);
     this.world.setResource("IsHeadless", this.isHeadless);
+    this.world.setResource("LocalHumanInput", {
+      keyboard: { actions: new Set<string>(), axes: {} },
+      touch: { actions: new Set<string>(), axes: {} },
+      gamepad: { actions: new Set<string>(), axes: {} }
+    } as LocalHumanInputResource);
     this.world.setResource("PowerUpEffects", new PowerUpRegistry());
 
     this.eventBus.on("loot:spawn", (event) => {
@@ -197,6 +203,15 @@ export class AsteroidsGame
     });
 
     this.setupCommonArcadeResources();
+
+    // C2: `HumanInputSystem` es el único escritor del componente `Input` del
+    // slot humano (LocalPlayer). Corre en fase Input con prioridad alta para
+    // escribir el input fusionado (teclado + touch + gamepad) antes de que
+    // LocalPredictionSystem lo consuma para la física del cliente.
+    this.world.addSystem(new HumanInputSystem(), {
+      phase: SystemPhase.Input,
+      priority: 1000
+    });
 
     // Hit-stop is authoritative simulation state: collision producers request it even
     // when running headless on the server, so the policy system must exist in every world.
@@ -303,13 +318,11 @@ export class AsteroidsGame
       this.world.addSystem(new AnimationSystem(), { phase: SystemPhase.Presentation });
     }
 
-    // C2: client-side prediction only exists when there is a server to
-    // reconcile against. In single-player (NullTransport) registering it made
-    // computeShipPhysics run twice per tick on the local ship (Input-phase
-    // prediction + Simulation-phase AsteroidInputSystem), doubling keyboard
-    // rotation/thrust while touch stayed single-applied. Gate it to
-    // multiplayer so AsteroidInputSystem is the sole applier locally.
-    if (this.networkManager && this.isMultiplayer) {
+    // C2: client-side prediction solo tiene sentido cuando hay un servidor al
+    // que reconciliar (rol client). En single (rol single / NullTransport)
+    // registrarla hacía que computeShipPhysics se ejecutara dos veces por tick
+    // (fase Input de predicción + fase Simulation de AsteroidInputSystem).
+    if (this.networkManager && this.networkRole === "client") {
       this.world.addSystem(new LocalPredictionSystem(this.networkManager, {
         simulateFn: (world, input, dt) => {
           const localQuery = world.query("Transform", "LocalPlayer", "Velocity");
@@ -416,8 +429,16 @@ export class AsteroidsGame
     this.network.applyInputToEntity(entityId, input);
   }
 
-  public predictLocalPlayer(input: InputFrame, deltaTime: number) {
-    this.network.predictLocalPlayer(input, deltaTime);
+  public predictLocalPlayer(input: InputFrame, deltaTime: number): void {
+    // C2: durante la predicción local de red el frame recibido es el único
+    // escritor efectivo del tick para LocalPlayer. Bloquea HumanInputSystem
+    // para que no fusione dispositivos y sobreescriba el Input.
+    this.world.setResource(LOCAL_HUMAN_INPUT_LOCKED, true);
+    try {
+      this.network.predictLocalPlayer(input, deltaTime);
+    } finally {
+      this.world.setResource(LOCAL_HUMAN_INPUT_LOCKED, false);
+    }
   }
 
   public runSimulationStep(deltaTime: number, isResimulating: boolean) {
@@ -535,53 +556,129 @@ export class AsteroidsGame
   }
 
   public setInputState(input: InputState | CompactInputFrame | CanonicalInputState | Record<string, unknown>): void {
-    const players = this.world.query("LocalPlayer", "Input");
+    const world = this.world;
+    const locked = world.getResource(LOCAL_HUMAN_INPUT_LOCKED) === true;
+    const networkRole = this.networkRole;
+
+    // Durante predicción/reconciliación de red (predictLocalPlayer) o para
+    // frames de red crudos (CompactInputFrame) el input es el único escritor
+    // efectivo del tick: se escribe directamente en el componente Input y
+    // HumanInputSystem salta para no sobreescribirlo ni mezclar dispositivos.
+    if (locked || this.isCompactInputFrame(input)) {
+      this.mutateLocalPlayerInput(world, input);
+      return;
+    }
+
+    // Rol local (single / client): el teclado se escribe en el recurso
+    // adaptador LocalHumanInput para que HumanInputSystem lo fusione con
+    // touch/gamepad y sobrescriba el Input una sola vez por tick (C0 §4.2).
+    // El servidor nunca escribe input local aquí: su único escritor es el
+    // puente de transporte (sessionId -> entidad).
+    if (networkRole === "server") return;
+    const resource = world.getResource<LocalHumanInputResource>("LocalHumanInput");
+    if (!resource) return;
+
+    const kb = resource.keyboard;
+    kb.actions.clear();
+    kb.axes = {};
+    const inputObj = input as Record<string, unknown>;
+
+    const add = (act: string, active: boolean) => {
+      if (isCanonicalActionName(act)) {
+        if (active) kb.actions.add(act); else kb.actions.delete(act);
+      }
+    };
+
+    if (Array.isArray(inputObj.actions)) {
+      for (const act of inputObj.actions) {
+        if (typeof act === "string") kb.actions.add(act);
+      }
+    }
+    add("thrust", inputObj.thrust === true);
+    add("rotateLeft", inputObj.rotateLeft === true);
+    add("rotateRight", inputObj.rotateRight === true);
+    add("shoot", inputObj.shoot === true);
+    add("hyperspace", inputObj.hyperspace === true);
+    if (hasInputAction(inputObj.actions, "fire")) kb.actions.add("shoot");
+    if (hasInputAction(inputObj.actions, "hyperspace")) kb.actions.add("hyperspace");
+
+    if (typeof inputObj.rotationAmount === "number") kb.axes["rotate_x"] = inputObj.rotationAmount;
+    if (inputObj.axes && typeof inputObj.axes === "object") {
+      const axes = inputObj.axes as Record<string, number>;
+      if (typeof axes.moveX === "number") kb.axes["moveX"] = axes.moveX;
+      if (typeof axes.moveY === "number") kb.axes["moveY"] = axes.moveY;
+      if (typeof axes.target_angle === "number") kb.axes["target_angle"] = axes.target_angle;
+    }
+  }
+
+  private isCompactInputFrame(input: InputState | CompactInputFrame | CanonicalInputState | Record<string, unknown>): boolean {
+    const obj = input as Record<string, unknown>;
+    return obj !== null && typeof obj === "object" && typeof (obj as CompactInputFrame).b === "number";
+  }
+
+  private mutateLocalPlayerInput(world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, input: InputState | CompactInputFrame | CanonicalInputState | Record<string, unknown>): void {
+    const players = world.query("LocalPlayer", "Input");
     for (const entity of players) {
-      const inputComp = this.world.getComponent(entity, "Input");
+      const inputComp = world.getComponent(entity, "Input");
       if (!inputComp) continue;
 
-      this.world.mutateComponent(entity, "Input", (comp) => {
+      world.mutateComponent(entity, "Input", (comp) => {
         const actsSet = new Set<string>(comp.actions || []);
         const inputObj = input as Record<string, unknown>;
 
-        if (inputObj && typeof inputObj === "object" && inputObj.axes && typeof inputObj.axes === "object") {
-          const axes = inputObj.axes as Record<string, number>;
-          if (typeof axes.moveX === "number") {
-            if (axes.moveX < 0) actsSet.add("rotateLeft"); else actsSet.delete("rotateLeft");
-            if (axes.moveX > 0) actsSet.add("rotateRight"); else actsSet.delete("rotateRight");
+        if (this.isCompactInputFrame(input)) {
+          const b = (inputObj as CompactInputFrame).b;
+          const a = (inputObj as CompactInputFrame).a;
+          if (typeof b === "number") {
+            if ((b & 1) !== 0) actsSet.add("thrust"); else actsSet.delete("thrust");
+            if ((b & 2) !== 0) actsSet.add("rotateLeft"); else actsSet.delete("rotateLeft");
+            if ((b & 4) !== 0) actsSet.add("rotateRight"); else actsSet.delete("rotateRight");
+            if ((b & 8) !== 0) actsSet.add("shoot"); else actsSet.delete("shoot");
+            if ((b & 16) !== 0) actsSet.add("hyperspace"); else actsSet.delete("hyperspace");
           }
-          if (typeof axes.moveY === "number") {
-            if (axes.moveY < 0) actsSet.add("thrust"); else actsSet.delete("thrust");
+          if (a && typeof a[0] === "number") {
+            comp.axes["rotate_x"] = a[0];
+            comp.axes["horizontal"] = a[0];
           }
-
-          if (Array.isArray(inputObj.actions)) {
-            for (const act of inputObj.actions) {
-              if (typeof act === "string") actsSet.add(act);
+        } else {
+          if (inputObj && typeof inputObj.axes === "object") {
+            const axes = inputObj.axes as Record<string, number>;
+            if (typeof axes.moveX === "number") {
+              if (axes.moveX < 0) actsSet.add("rotateLeft"); else actsSet.delete("rotateLeft");
+              if (axes.moveX > 0) actsSet.add("rotateRight"); else actsSet.delete("rotateRight");
             }
-          }
-          const actions = inputObj.actions as readonly CanonicalActionName[] | undefined;
-          if (hasInputAction(actions, "fire")) actsSet.add("shoot");
-          if (hasInputAction(actions, "hyperspace")) actsSet.add("hyperspace");
-        } else if (inputObj) {
-          if (typeof inputObj.rotateLeft === "boolean") {
-            if (inputObj.rotateLeft) actsSet.add("rotateLeft"); else actsSet.delete("rotateLeft");
-          }
-          if (typeof inputObj.rotateRight === "boolean") {
-            if (inputObj.rotateRight) actsSet.add("rotateRight"); else actsSet.delete("rotateRight");
-          }
-          if (typeof inputObj.thrust === "boolean") {
-            if (inputObj.thrust) actsSet.add("thrust"); else actsSet.delete("thrust");
-          }
-          if (typeof inputObj.shoot === "boolean") {
-            if (inputObj.shoot) actsSet.add("shoot"); else actsSet.delete("shoot");
-          }
-          if (typeof inputObj.hyperspace === "boolean") {
-            if (inputObj.hyperspace) actsSet.add("hyperspace"); else actsSet.delete("hyperspace");
-          }
+            if (typeof axes.moveY === "number") {
+              if (axes.moveY < 0) actsSet.add("thrust"); else actsSet.delete("thrust");
+            }
+            if (Array.isArray(inputObj.actions)) {
+              for (const act of inputObj.actions) {
+                if (typeof act === "string") actsSet.add(act);
+              }
+            }
+            const actions = inputObj.actions as readonly CanonicalActionName[] | undefined;
+            if (hasInputAction(actions, "fire")) actsSet.add("shoot");
+            if (hasInputAction(actions, "hyperspace")) actsSet.add("hyperspace");
+          } else if (inputObj) {
+            if (typeof inputObj.rotateLeft === "boolean") {
+              if (inputObj.rotateLeft) actsSet.add("rotateLeft"); else actsSet.delete("rotateLeft");
+            }
+            if (typeof inputObj.rotateRight === "boolean") {
+              if (inputObj.rotateRight) actsSet.add("rotateRight"); else actsSet.delete("rotateRight");
+            }
+            if (typeof inputObj.thrust === "boolean") {
+              if (inputObj.thrust) actsSet.add("thrust"); else actsSet.delete("thrust");
+            }
+            if (typeof inputObj.shoot === "boolean") {
+              if (inputObj.shoot) actsSet.add("shoot"); else actsSet.delete("shoot");
+            }
+            if (typeof inputObj.hyperspace === "boolean") {
+              if (inputObj.hyperspace) actsSet.add("hyperspace"); else actsSet.delete("hyperspace");
+            }
 
-          if (typeof inputObj.rotationAmount === "number") {
-            comp.axes["rotate_x"] = inputObj.rotationAmount;
-            comp.axes["horizontal"] = inputObj.rotationAmount;
+            if (typeof inputObj.rotationAmount === "number") {
+              comp.axes["rotate_x"] = inputObj.rotationAmount;
+              comp.axes["horizontal"] = inputObj.rotationAmount;
+            }
           }
         }
 

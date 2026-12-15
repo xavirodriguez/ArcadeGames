@@ -6,7 +6,7 @@
 
 | Total | Needed | In Progress | Placeholder Created | Done |
 |-------|--------|-------------|---------------------|------|
-| 90 | 40 | 0 | 26 | 24 |
+| 90 | 40 | 0 | 14 | 36 |
 
 > Recount 2026-12-15: counts derived from the unique Asset IDs below (ASSET-052/053 deduplicated). Rows with status `Needed` (ASSET-034–054) declare intended source paths that are not on disk yet. This table is validated by `pnpm run docs:check` (`validateAssetManifestConsistency` in `scripts/docs-check-metrics.mjs`).
 
@@ -121,15 +121,15 @@
 ### System: Racing
 | Asset ID | Name | Category | Status | Spec File | Source |
 |----------|------|----------|--------|-----------|--------|
-| ASSET-079 | Racing Player Car | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-079-racing-ui-player-car.aseprite |
-| ASSET-080 | Racing Checkpoint / Lap | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-080-racing-ui-checkpoint.aseprite |
-| ASSET-081 | Racing Speed / Speedometer | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-081-racing-ui-speedometer.aseprite |
-| ASSET-082 | Racing Nitro / Boost | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-082-racing-ui-nitro.aseprite |
-| ASSET-083 | Racing Position / Rank | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-083-racing-ui-position.aseprite |
-| ASSET-084 | Racing Finish Line | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-084-racing-ui-finish-line.aseprite |
-| ASSET-085 | Racing Oil Slick / Hazard | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-085-racing-ui-oil-slick.aseprite |
-| ASSET-086 | Racing Power-up / Item | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-086-racing-ui-powerup.aseprite |
-| ASSET-087 | Racing Pause | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-087-racing-ui-pause.aseprite |
-| ASSET-088 | Racing Sound / Audio | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-088-racing-ui-sound.aseprite |
-| ASSET-089 | Racing Restart | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-089-racing-ui-restart.aseprite |
-| ASSET-090 | Racing Lap Counter / Timer | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-090-racing-ui-lap-counter.aseprite |
+| ASSET-079 | Racing Player Car | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-079-racing-ui-player-car.aseprite |
+| ASSET-080 | Racing Checkpoint / Lap | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-080-racing-ui-checkpoint.aseprite |
+| ASSET-081 | Racing Speed / Speedometer | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-081-racing-ui-speedometer.aseprite |
+| ASSET-082 | Racing Nitro / Boost | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-082-racing-ui-nitro.aseprite |
+| ASSET-083 | Racing Position / Rank | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-083-racing-ui-position.aseprite |
+| ASSET-084 | Racing Finish Line | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-084-racing-ui-finish-line.aseprite |
+| ASSET-085 | Racing Oil Slick / Hazard | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-085-racing-ui-oil-slick.aseprite |
+| ASSET-086 | Racing Power-up / Item | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-086-racing-ui-powerup.aseprite |
+| ASSET-087 | Racing Pause | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-087-racing-ui-pause.aseprite |
+| ASSET-088 | Racing Sound / Audio | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-088-racing-ui-sound.aseprite |
+| ASSET-089 | Racing Restart | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-089-racing-ui-restart.aseprite |
+| ASSET-090 | Racing Lap Counter / Timer | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/racing/ASSET-090-racing-ui-lap-counter.aseprite |

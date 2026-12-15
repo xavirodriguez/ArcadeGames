@@ -692,7 +692,13 @@ Side-profile low sleek sports car, long nose right, cabin hump centre. Body ink 
 **Generation Prompt:**
 `side-profile pixel-art sports car, dark ink body, single hard-stepped synthwave stripe cyan red gold along flank, flat blue windshield, pale wheel hubs` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-079-racing-ui-player-car.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_player_car/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_player_car.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_player_car.generated.ts`
 
 ### ASSET-080 — Racing Checkpoint / Lap
 
@@ -715,7 +721,13 @@ Waving rectangular flag on an ink pole flying right: field simplified to 4 large
 **Generation Prompt:**
 `waving checkered flag on ink pole, four large pale and dark squares, hard-stepped synthwave top trim` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-080-racing-ui-checkpoint.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_checkpoint/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_checkpoint.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_checkpoint.generated.ts`
 
 ### ASSET-081 — Racing Speed / Speedometer
 
@@ -739,7 +751,13 @@ Semicircular gauge: ink arc housing, paperLight dial face, 5 short tick marks (n
 **Generation Prompt:**
 `semicircular speedometer gauge icon, pale dial face, ink tick marks no numbers, ink hub dot, hard-stepped synthwave arc segment top-right` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-081-racing-ui-speedometer.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_speedometer/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_speedometer.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_speedometer.generated.ts`
 
 ### ASSET-082 — Racing Nitro / Boost
 
@@ -762,7 +780,13 @@ Horizontal flame teardrop pointing right with ink outline. Body is the sole step
 **Generation Prompt:**
 `horizontal flame teardrop icon pointing right, hard-stepped gold red cyan bands, pale inner core streak, ink outline, three trailing speed lines` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-082-racing-ui-nitro.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_nitro/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_nitro.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_nitro.generated.ts`
 
 ### ASSET-083 — Racing Position / Rank
 
@@ -786,7 +810,13 @@ Three podium blocks ascending left-to-right (small / medium / tall), ink bodies 
 **Generation Prompt:**
 `three ascending podium blocks icon, ink bodies pale tops, gold star on tallest block, stepped synthwave front edge line, axis-aligned, no numbers` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-083-racing-ui-position.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_position/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_position.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_position.generated.ts`
 
 ### ASSET-084 — Racing Finish Line
 
@@ -809,7 +839,13 @@ Diagonal perspective band, 2 rows × 4 columns of large alternating ink/paperLig
 **Generation Prompt:**
 `diagonal checkered finish band, large alternating dark and pale squares in perspective, hard-stepped synthwave stroke along top edge` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-084-racing-ui-finish-line.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_finish_line/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_finish_line.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_finish_line.generated.ts`
 
 ### ASSET-085 — Racing Oil Slick / Hazard
 
@@ -832,7 +868,13 @@ Irregular flat puddle blob wider than tall, ink base fill, stepped cyan→red sh
 **Generation Prompt:**
 `irregular oil puddle blob icon wider than tall, black fill, hard-stepped cyan-red sheen patch, pale diagonal highlight slash, broken ink outline` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-085-racing-ui-oil-slick.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_oil_slick/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_oil_slick.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_oil_slick.generated.ts`
 
 ### ASSET-086 — Racing Power-up / Item
 
@@ -856,7 +898,13 @@ Hexagonal badge (family of ASSET-059 but vehicular): ink field, centred lightnin
 **Generation Prompt:**
 `hexagonal badge icon with centred gold lightning bolt, ink field, hard-stepped synthwave rim stroke, axis-aligned` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-086-racing-ui-powerup.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_powerup/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_powerup.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_powerup.generated.ts`
 
 ### ASSET-087 — Racing Pause
 
@@ -879,7 +927,13 @@ Identical geometry to 062/074, value-inverted for the dark Racing base: bars in 
 **Generation Prompt:**
 `pause icon, two vertical pale brush bars, thin cyan edge stroke, dark presentation` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-087-racing-ui-pause.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_pause/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_pause.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_pause.generated.ts`
 
 ### ASSET-088 — Racing Sound / Audio
 
@@ -902,7 +956,13 @@ Identical geometry to 063/075, value-inverted: speaker cone in paperLight, two s
 **Generation Prompt:**
 `speaker icon side view, pale cone, two sound arcs in hard-stepped red to cyan bands` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-088-racing-ui-sound.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_sound/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_sound.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_sound.generated.ts`
 
 ### ASSET-089 — Racing Restart
 
@@ -925,7 +985,13 @@ Identical geometry to 064/076, value-inverted: brush ring in paperLight, arrowhe
 **Generation Prompt:**
 `circular clockwise restart arrow icon, pale brush ring, flat cyan arrowhead` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-089-racing-ui-restart.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_restart/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_restart.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_restart.generated.ts`
 
 ### ASSET-090 — Racing Lap Counter / Timer
 
@@ -949,9 +1015,17 @@ Top-down oval racetrack ring: dark track band, paperLight centre infield, tiny 2
 **Generation Prompt:**
 `top-down oval racetrack ring icon, dark track band, pale infield, tiny checkered start segment, three cyan direction chevrons, hard-stepped synthwave arc segment top-right, no numbers` + [R]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/racing/ASSET-090-racing-ui-lap-counter.aseprite`
+Source UI: `assets/sprites/sources/ui/racing_lap_counter/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/racing_lap_counter.atlas.png`
+Manifest: `src/games/shared/sprites/generated/racing_lap_counter.generated.ts`
 
 
 ### Art refresh — 2026-12-14 (ASSET-067–070)
 
 ASSET-067–070 have been redrawn as crisp 32×32 RGBA pixel sprites. Runtime IDs, full-image configs, centered anchors, and generated import paths remain unchanged. Palette roles follow the Tiny Aster Art Bible: player blue for the hero, threat red for the enemy, reward gold for the coin, and hanko vermillion for the life heart. Each source Aseprite file contains one editable RGBA layer and one compressed cel; runtime image.png and generated atlas files are byte-identical copies of the source PNG.
+
+Art refresh — 2026-12-15 (ASSET-071–078, ASSET-079–090): redrawn as programmatic 32×32 pixel maps (pixel grids following the Visual Descriptions above; Racing bands hard-stepped cyan→red→gold, pause/sound/restart value-inverted for the dark base), converted to editable `.aseprite` sources via the LibreSprite bridge. Runtime IDs, full-image configs, centered anchors, and generated import paths are unchanged.

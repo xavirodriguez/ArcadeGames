@@ -3,11 +3,17 @@ Current section: art-generate complete for Platformer + Racing (24 placeholders)
 File: design/assets/specs/tiny-aster-branding-assets.md; assets/source/platformer/; assets/source/racing/; assets/sprites/sources/ui/
 Key decisions: 36 launcher/UI icons specced (12 Asteroids, 12 Platformer, 12 Racing); all 32x32 per Art Bible §8 (full-image pipeline); Racing synthwave as hard stepped bands only; no baked rotation or numerals; ASSET-057 keeps semantic blue projectile; exported sprites use transparent padding (HUD panel supplies paper/dark background). Platformer+Racing placeholders generated via LibreSprite bridge; manifest rows 067-090 = Placeholder Created (Progress Summary recount deferred until concurrent Asteroids work closes)
 Completed sections: asset-spec Phases 1-5; art-generate Platformer+Racing (24/24, sprites:validate passed 71 sheets); manual review + polish pass on 10 flagged assets (068, 070, 071, 073, 076, 078, 083, 084, 085, 089); rebuild of 068/070/078/083 verified — user confirmed no manual GUI edits, placeholders accepted as-is (build --check passed, 101 artifacts)
-Next section: Open — final art pass Racing 079-090 (12 placeholders, pattern of 067-070/071-078), /asset-audit, or resume Onboarding UX spec Section D
+Next section: Open — /asset-audit (all branding placeholders 055-090 now Done; remaining Placeholder Created = Flappy Bird 001-014 block), final art for Flappy 001-014, or resume Onboarding UX spec Section D
 
 Previous task (paused): Designing onboarding UX spec — Sections B, B2, B3, C written in design/ux/onboarding.md; next was Section D - States & Variants
 
 ---
+
+## Update 2026-12-15 — Final art pass Racing ASSET-079–090 (programmatic pixel-maps)
+
+- **079–090 promoted Placeholder Created → Done** (player car, checkpoint, speedometer, nitro, position, finish line, oil slick, powerup, pause, sound, restart, lap counter), same programmatic method as 071–078: pin maps per spec, hard-stepped synthwave bands cyan→red→gold confined per spec, pause/sound/restart value-inverted for the dark base, speedometer needle left as runtime overlay (no baked rotation/numerals). Reviewed on dark+paper proof sheets (2 iterations; nitro reshaped to horizontal teardrop, paperLight rims added so ink bodies read on dark panels). Diff confined to the 12 sheets (aseprite/png/atlas/image.png ×12, 48 files), no generated TS changes.
+- **Manifest recount:** Total 90 | Needed 40 | In Progress 0 | Placeholder Created **14** | Done **36**. Remaining placeholders are the Flappy Bird 001–014 block.
+- **Verification:** `sprites:ci` exit 0, targeted shared-sprites Jest 7 suites/39 PASS, `docs:check` PASS (recount guard), `check:agent-guardrails` exit 0, `bench:asteroids:smoke` 6/6 PASS. **`pnpm run ci` exit 2 at `typecheck:app`** — failure is in the concurrent C1/C2 session's uncommitted WIP (`src/games/asteroids/AsteroidsGame.ts`, `AsteroidInputSystem.ts`; TS2345/TS2352/TS2304 `getWorldSize`), not in this batch (zero `.ts` changes from the sprite work); all ci steps before typecheck passed. Re-run `pnpm run ci` once that WIP lands.
 
 ## Update 2026-12-15 — Final art pass Platformer ASSET-071–078 (programmatic pixel-maps)
 

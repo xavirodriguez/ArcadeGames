@@ -19,6 +19,9 @@ export type AsteroidTier = z.infer<typeof AsteroidTierSchema>;
 export const AsteroidConfigSchema = BaseConfigSchema.extend({
   USE_SPRITES: z.boolean().default(true),
   ...ScreenDimensionsSchema.shape,
+  /** Logical render viewport; defaults to the configured world dimensions. */
+  viewportWidth: z.number().positive().optional(),
+  viewportHeight: z.number().positive().optional(),
   INITIAL_ASTEROID_COUNT: z.number().default(3),
   TRAIL_MAX_LENGTH: z.number().default(10),
   // Paso 2: Ship physical parameters extracted and unified
@@ -59,7 +62,11 @@ export const AsteroidConfigSchema = BaseConfigSchema.extend({
   MAGNETIC_BASE_RADIUS: z.number().default(120),
   MAGNETIC_BASE_FORCE: z.number().default(180),
   RESOURCE_LIFETIME_TICKS: z.number().int().default(600)
-});
+}).transform((config) => ({
+  ...config,
+  viewportWidth: config.viewportWidth ?? config.worldWidth,
+  viewportHeight: config.viewportHeight ?? config.worldHeight,
+}));
 
 /** @public */
 export type AsteroidConfig = z.infer<typeof AsteroidConfigSchema>;

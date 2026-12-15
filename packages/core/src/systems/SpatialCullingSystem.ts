@@ -142,7 +142,7 @@ export class SpatialCullingSystem extends System<CoreComponentRegistry> {
    * Keeps player entities and gameplay bullets in the active simulation set.
    * Bullets remain collision- and TTL-driven after leaving the viewport.
    */
-  public static isCullingExemptEntity<TRegistry extends ComponentRegistry = CoreComponentRegistry>(
+  private static isCullingExemptEntity<TRegistry extends ComponentRegistry = CoreComponentRegistry>(
     world: World<TRegistry>,
     entity: Entity
   ): boolean {

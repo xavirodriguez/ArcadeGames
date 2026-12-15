@@ -115,20 +115,26 @@ import { resolveGridDisplacementContext } from "./GeometryWarsRenderUtils";
 
 **Ningún consumidor externo importa desde `GeometryWarsRenderUtils.ts`.** La única importación de `monitorBulletsAndSpawnTrails` desde `GeometryWarsRenderUtils.ts` sería a través del re-export, pero no hay evidencia de que se use así fuera del propio ciclo.
 
-### Veredicto: SÍ requiere trabajo
+### Veredicto: SÍ requiere trabajo — RESUELTO
 
-Este ciclo no está mitigado y representa un acoplamiento circular estático entre dos módulos del mismo dominio. Se recomienda romperlo.
+Este ciclo no estaba mitigado y representaba un acoplamiento circular estático entre dos módulos del mismo dominio. Se ha resuelto aplicando la **Opción A**: eliminación del re-export innecesario en `GeometryWarsRenderUtils.ts:6`.
 
-### Opciones de corrección
+### Cambio realizado
 
-**Opción A (recomendada, más simple):** Eliminar el re-export de `GeometryWarsRenderUtils.ts`. Como nadie importa `monitorBulletsAndSpawnTrails` desde `GeometryWarsRenderUtils.ts` externamente, y `GeometryWarsVisualLogic.ts` ya lo define, los consumidores pueden importarlo directamente desde `GeometryWarsVisualLogic.ts`.
+**Archivo:** `src/games/geometrywars/rendering/GeometryWarsRenderUtils.ts`  
+**Acción:** Se eliminó la línea:
+```typescript
+export { monitorBulletsAndSpawnTrails } from "./GeometryWarsVisualLogic";
+```
 
-- En `GeometryWarsRenderUtils.ts`: eliminar la línea `export { monitorBulletsAndSpawnTrails } from "./GeometryWarsVisualLogic";`.
-- Esto deja `GeometryWarsRenderUtils.ts` como módulo propietario de `resolveGridDisplaceContext`, y `GeometryWarsVisualLogic.ts` como dependiente unidireccional. Ciclo roto.
+**Justificación:** Un grep en todo el repo confirmó que el único importador de `GeometryWarsRenderUtils` es `GeometryWarsVisualLogic.ts:5` (que importa `resolveGridDisplacementContext`). Ningún consumidor externo usa el re-export de `monitorBulletsAndSpawnTrails` desde `GeometryWarsRenderUtils.ts`; los consumidores reales (`GeometryWarsSkiaVisuals.ts`, `GeometryWarsCanvasVisuals.ts`) importan directamente desde `GeometryWarsVisualLogic.ts`.
 
-**Opción B:** Mover `resolveGridDisplacementContext` a `GeometryWarsVisualLogic.ts` y dejar `GeometryWarsRenderUtils.ts` como archivo sin contenido útil (o eliminarlo si no exporta nada más).
+**Resultado:** La dependencia ahora es unidireccional (`GeometryWarsVisualLogic.ts → GeometryWarsRenderUtils.ts`), rompiendo el ciclo.
 
-**Opción C:** Extraer el código compartido (por ejemplo, `resolveGridDisplacementContext`) a un tercer módulo `GeometryWarsRenderShared.ts` del que ambos importen, eliminando la dependencia directa entre ellos.
+### Validación
+
+- `fallow architecture --cycles`: el ciclo de geometrywars desapareció. Solo permanece el de `arcade-sound-kit` (ya mitigado, no requiere trabajo).
+- Tests de Geometry Wars: **11 suites / 31 tests pasados** sin regressiones.
 
 ---
 
@@ -139,6 +145,6 @@ De los 2 hallazgos reportados por `fallow architecture --cycles`:
 | Hallazgo | Estado | Acción |
 |----------|--------|--------|
 | `render.ts` ↔ `renderMusic.ts` (arcade-sound-kit) | **Ya mitigado** — importación dinámica intencional | Ninguna |
-| `GeometryWarsRenderUtils.ts` ↔ `GeometryWarsVisualLogic.ts` (geometrywars) | **Activo** — ciclo estático sin mitigación | Romper el ciclo (Opción A recomendada) |
+| `GeometryWarsRenderUtils.ts` ↔ `GeometryWarsVisualLogic.ts` (geometrywars) | **RESUELTO** — re-export eliminado, dependencia ahora unidireccional | Completado |
 
-Solo el hallazgo 2 justifica trabajo de refactorización. El hallazgo 1 es un diseño consciente y documentado que no representa riesgo operativo.
+El único ciclo restante (`arcade-sound-kit`) es un diseño consciente y documentado que no representa riesgo operativo. No requiere trabajo adicional.

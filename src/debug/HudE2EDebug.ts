@@ -121,7 +121,7 @@ function getCanvasViewportMetrics(
     width: canvasRect.width,
     height: canvasRect.height,
   };
-  const { viewportWidth, viewportHeight } = resolveViewportDimensions(gameConfig);
+  const { viewportWidth, viewportHeight } = resolveViewportDimensions(gameConfig, screenConfig);
   const { scale, offsetX, offsetY } = computeViewportFit(
     screen,
     viewportWidth,
@@ -221,12 +221,12 @@ export function createAsteroidsHudDebugApi(
     const metrics = getCanvasViewportMetrics(screenConfig, gameConfig);
     if (!metrics) return null;
 
-    // Matches SharedVFX.drawScreenBorderGlow: strokeRect(7, 7, screen.width - 14, screen.height - 14)
+    // Matches viewport-space SharedVFX.drawScreenBorderGlow dimensions.
     const drawnViewportRect = {
       x: 7,
       y: 7,
-      width: metrics.screen.width - 14,
-      height: metrics.screen.height - 14,
+      width: metrics.viewportWidth - 14,
+      height: metrics.viewportHeight - 14,
     };
     // Matches CanvasRenderer clipRect(0, 0, viewportWidth, viewportHeight)
     const clipViewportRect = {

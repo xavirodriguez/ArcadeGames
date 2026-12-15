@@ -477,4 +477,29 @@ describe("Deterministic Zero-Allocation Shared VFX (All 19 Effects)", () => {
       expect(resolveNebulaCloudColor({ nebulaPalette: [] }, 0, "#default")).toBe("#default");
     });
   });
+
+  describe("Viewport-space VFX dimensions", () => {
+    it("uses the logical viewport instead of ScreenConfig surface dimensions", () => {
+      world.setResource("GameConfig", {
+        worldWidth: 800,
+        worldHeight: 600,
+        viewportWidth: 800,
+        viewportHeight: 600,
+      });
+      world.setResource("ScreenConfig", { width: 844, height: 390 });
+
+      const { width, height } = SharedVFX.getScreenAndVFXState(world);
+
+      expect({ width, height }).toEqual({ width: 800, height: 600 });
+    });
+
+    it("preserves the ScreenConfig fallback when no logical viewport is declared", () => {
+      world.setResource("GameConfig", { worldWidth: 800, worldHeight: 600 });
+      world.setResource("ScreenConfig", { width: 844, height: 390 });
+
+      const { width, height } = SharedVFX.getScreenAndVFXState(world);
+
+      expect({ width, height }).toEqual({ width: 844, height: 390 });
+    });
+  });
 });

@@ -24,6 +24,15 @@ describe("Spatial Culling System Tests", () => {
       expect(viewport.maxY).toBe(768);
     });
 
+    it("should prefer the logical GameConfig viewport over physical ScreenConfig dimensions", () => {
+      world.setResource("GameConfig", { viewportWidth: 800, viewportHeight: 600 });
+      world.setResource("ScreenConfig", { width: 844, height: 390 });
+
+      const viewport = SpatialCullingSystem.getViewport(world);
+
+      expect(viewport).toEqual({ minX: 0, minY: 0, maxX: 800, maxY: 600 });
+    });
+
     it("debería calcular el viewport basándose en la Camera2D principal y zoom", () => {
       world.setResource("ScreenConfig", { width: 800, height: 600 });
 
@@ -48,6 +57,26 @@ describe("Spatial Culling System Tests", () => {
   });
 
   describe("Entity Filtering", () => {
+    it("keeps toroidal-world entities inside the logical viewport eligible for simulation", () => {
+      world.setResource("GameConfig", { worldWidth: 800, worldHeight: 600, viewportWidth: 800, viewportHeight: 600 });
+      world.setResource("ScreenConfig", { width: 844, height: 390 });
+      world.setResource("SpatialCullingEnabled", true);
+
+      const entity = world.createEntity();
+      world.addComponent(entity, {
+        type: "Transform", x: 400, y: 550, rotation: 0, scaleX: 1, scaleY: 1,
+        worldX: 400, worldY: 550, worldRotation: 0, worldScaleX: 1, worldScaleY: 1, dirty: false,
+      });
+      world.addComponent(entity, { type: "Velocity", vx: 0, vy: 100, angularVelocity: 0 });
+
+      const candidates = SpatialCullingSystem.filterInViewport(world, [entity], 100);
+      expect(candidates).toContain(entity);
+
+      const movementSystem = new MovementSystem();
+      movementSystem.update(world, 0.1);
+      expect(world.getComponent(entity, "Transform")!.y).toBe(560);
+    });
+
     it("debería clasificar correctamente entidades dentro y fuera del viewport", () => {
       world.setResource("ScreenConfig", { width: 800, height: 600 });
 

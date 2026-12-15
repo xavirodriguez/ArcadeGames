@@ -1,4 +1,4 @@
-import { World, computeShipPhysics, TransformComponent, VelocityComponent, RenderComponent, ColliderComponent, TTLComponent, BoundaryComponent, CollisionEventsComponent, InvulnerableComponent } from "@tiny-aster/core";
+import { World, computeShipPhysics, TransformComponent, VelocityComponent, RenderComponent, ColliderComponent, TTLComponent, BoundaryComponent, CollisionEventsComponent, InvulnerableComponent, MovementSystem, SpatialCullingSystem } from "@tiny-aster/core";
 import { CollisionLayers } from "@tiny-aster/gameplay-kit";
 import { AsteroidsGame } from "../AsteroidsGame";
 import { createShip, createAsteroid, createBullet, fragmentAsteroid, spawnAsteroidWave } from "../EntityFactory";
@@ -115,6 +115,42 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
         const expectedAtan2 = Math.atan2(bulletVelocity.vy, bulletVelocity.vx);
         expect(bulletTransform?.rotation).toBeCloseTo(expectedAtan2, 5);
       }
+    });
+
+    it("should keep bullets moving after they leave the expanded viewport", () => {
+      const bullet = createBullet({
+        world,
+        x: 899,
+        y: 300,
+        vx: 300,
+        vy: 0,
+        ttl: 3
+      });
+      world.flush();
+
+      const culling = new SpatialCullingSystem({ margin: 100 });
+      const movement = new MovementSystem();
+
+      // The first step moves the bullet beyond the viewport's right edge (800 + 100 margin).
+      culling.update(world, 0.016);
+      movement.update(world, 0.1);
+
+      const movedTransform = world.getMutableComponent(bullet, "Transform");
+      expect(movedTransform).toBeDefined();
+      if (!movedTransform) return;
+      expect(movedTransform.x).toBeGreaterThan(900);
+
+      // Match the root transform cache refresh performed by HierarchySystem in the game schedule.
+      movedTransform.worldX = movedTransform.x;
+      movedTransform.worldY = movedTransform.y;
+
+      culling.update(world, 0.016);
+      expect(world.getResource<number[]>("SpatialCullingCandidates")).toContain(bullet);
+
+      const positionBeforeSecondStep = movedTransform.x;
+      movement.update(world, 0.1);
+
+      expect(world.getComponent(bullet, "Transform")?.x).toBeCloseTo(positionBeforeSecondStep + 30, 5);
     });
 
     it("should set render.rotation to 0 on bullets so rotation is not doubled", () => {

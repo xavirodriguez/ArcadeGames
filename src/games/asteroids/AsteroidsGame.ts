@@ -303,7 +303,13 @@ export class AsteroidsGame
       this.world.addSystem(new AnimationSystem(), { phase: SystemPhase.Presentation });
     }
 
-    if (this.networkManager) {
+    // C2: client-side prediction only exists when there is a server to
+    // reconcile against. In single-player (NullTransport) registering it made
+    // computeShipPhysics run twice per tick on the local ship (Input-phase
+    // prediction + Simulation-phase AsteroidInputSystem), doubling keyboard
+    // rotation/thrust while touch stayed single-applied. Gate it to
+    // multiplayer so AsteroidInputSystem is the sole applier locally.
+    if (this.networkManager && this.isMultiplayer) {
       this.world.addSystem(new LocalPredictionSystem(this.networkManager, {
         simulateFn: (world, input, dt) => {
           const localQuery = world.query("Transform", "LocalPlayer", "Velocity");

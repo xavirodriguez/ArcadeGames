@@ -23,10 +23,18 @@ export class AsteroidInputSystem extends System<AsteroidsComponentRegistry, Aste
 
       const dtSec = deltaTime; // deltaTime is already strictly in units of seconds (e.g. 0.016s)
       const config = world.getResource<AsteroidConfig>("GameConfig") || this.config;
-      const touchState = world.getResource<TouchInputState>("TouchInputState");
 
       // The server owns every connected Ship; clients and local games process only their LocalPlayer.
       const networkRole = world.getResource<"server" | "client" | "single">("NetworkRole");
+
+      // C2 human-input contract: TouchInputState is a LOCAL device source bound
+      // to the local human ship (LocalPlayer) only. It must never drive
+      // authoritative ships: on the server each ship consumes exclusively its
+      // own entity Input component (written via the sessionId -> playerId
+      // transport bridge), so touch is not even read in the server role.
+      const touchState = networkRole === "server"
+        ? undefined
+        : world.getResource<TouchInputState>("TouchInputState");
       const entities = networkRole === "server"
         ? world.query("Ship", "Transform", "Velocity", "Input")
         : world.query("LocalPlayer", "Transform", "Velocity", "Input");

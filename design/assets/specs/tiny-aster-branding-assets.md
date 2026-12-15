@@ -454,7 +454,13 @@ Vertical ink flagpole on a small mountain-grey `#8FA3B3` stone base, triangular 
 **Generation Prompt:**
 `checkpoint flag icon, tall ink pole, grey stone base, triangular green flag with pale star cutout, tip pointing right` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-071-platformer-ui-checkpoint.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_checkpoint/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_checkpoint.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_checkpoint.generated.ts`
 
 ### ASSET-072 — Platformer Key / Door
 
@@ -477,7 +483,13 @@ Single oversized ornate key placed diagonally (bow top-left, bit bottom-right): 
 **Generation Prompt:**
 `large ornate pixel-art key diagonal, thick gold ring bow with dark centre hole, shaft with two square teeth, heavy ink outline` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-072-platformer-ui-key-door.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_key_door/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_key_door.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_key_door.generated.ts`
 
 ### ASSET-073 — Platformer Spike / Hazard
 
@@ -500,7 +512,13 @@ Cluster of 3 overlapping upward triangles, centre tallest. Fill secondary grey `
 **Generation Prompt:**
 `three overlapping triangular spikes pixel-art, grey fill, pale left facets, thin red band along base, heavy ink outlines` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-073-platformer-ui-spike.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_spike/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_spike.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_spike.generated.ts`
 
 ### ASSET-074 — Platformer Pause
 
@@ -523,7 +541,13 @@ Identical geometry to 062 (two equal ink brush bars). Accent edge stroke in safe
 **Generation Prompt:**
 `pause icon, two vertical ink brush bars, thin safe-green edge stroke` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-074-platformer-ui-pause.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_pause/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_pause.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_pause.generated.ts`
 
 ### ASSET-075 — Platformer Sound / Audio
 
@@ -546,7 +570,13 @@ Identical geometry to 063 (ink speaker cone, two sound arcs). Arcs in safeGround
 **Generation Prompt:**
 `speaker icon side view, ink cone, two safe-green sound arcs, bold brush strokes` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-075-platformer-ui-sound.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_sound/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_sound.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_sound.generated.ts`
 
 ### ASSET-076 — Platformer Restart
 
@@ -569,7 +599,13 @@ Identical geometry to 064 (ink circular brush ring, clockwise arrowhead). Arrowh
 **Generation Prompt:**
 `circular clockwise restart arrow icon, ink brush ring, safe-green arrowhead, dry-brush tapered tail` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-076-platformer-ui-restart.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_restart/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_restart.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_restart.generated.ts`
 
 ### ASSET-077 — Platformer Level Complete
 
@@ -592,7 +628,13 @@ Open laurel wreath (two curved leaf branches, gap at top) in foliage `#4A5A52` w
 **Generation Prompt:**
 `open laurel wreath seal icon, dark green foliage leaves, central gold four-point star, gold dots at branch tips, axis-aligned, no text` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-077-platformer-ui-level-complete.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_level_complete/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_level_complete.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_level_complete.generated.ts`
 
 ### ASSET-078 — Platformer Wall Jump
 
@@ -616,7 +658,13 @@ Action glyph, not a character: vertical wall strip at left (3 stacked ink bricks
 **Generation Prompt:**
 `wall-jump action icon, vertical brick wall strip left, boot pressed to wall, blue leg stub, curved green motion arrow arcing up-right` + [P]
 
-**Status:** Needed
+**Status:** Done
+
+
+Source: `assets/source/platformer/ASSET-078-platformer-ui-wall-jump.aseprite`
+Source UI: `assets/sprites/sources/ui/platformer_wall_jump/image.png` (full-image, 32×32)
+Generated: `assets/sprites/generated/ui/platformer_wall_jump.atlas.png`
+Manifest: `src/games/shared/sprites/generated/platformer_wall_jump.generated.ts`
 
 ---
 

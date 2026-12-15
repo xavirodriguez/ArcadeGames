@@ -6,7 +6,7 @@
 
 | Total | Needed | In Progress | Placeholder Created | Done |
 |-------|--------|-------------|---------------------|------|
-| 90 | 40 | 0 | 34 | 16 |
+| 90 | 40 | 0 | 26 | 24 |
 
 > Recount 2026-12-15: counts derived from the unique Asset IDs below (ASSET-052/053 deduplicated). Rows with status `Needed` (ASSET-034–054) declare intended source paths that are not on disk yet. This table is validated by `pnpm run docs:check` (`validateAssetManifestConsistency` in `scripts/docs-check-metrics.mjs`).
 
@@ -109,14 +109,14 @@
 | ASSET-068 | Platformer Enemy | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-068-platformer-ui-enemy.aseprite |
 | ASSET-069 | Platformer Coin / Reward | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-069-platformer-ui-coin.aseprite |
 | ASSET-070 | Platformer Heart / Life | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-070-platformer-ui-heart.aseprite |
-| ASSET-071 | Platformer Checkpoint | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-071-platformer-ui-checkpoint.aseprite |
-| ASSET-072 | Platformer Key / Door | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-072-platformer-ui-key-door.aseprite |
-| ASSET-073 | Platformer Spike / Hazard | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-073-platformer-ui-spike.aseprite |
-| ASSET-074 | Platformer Pause | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-074-platformer-ui-pause.aseprite |
-| ASSET-075 | Platformer Sound / Audio | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-075-platformer-ui-sound.aseprite |
-| ASSET-076 | Platformer Restart | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-076-platformer-ui-restart.aseprite |
-| ASSET-077 | Platformer Level Complete | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-077-platformer-ui-level-complete.aseprite |
-| ASSET-078 | Platformer Wall Jump | UI | Placeholder Created | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-078-platformer-ui-wall-jump.aseprite |
+| ASSET-071 | Platformer Checkpoint | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-071-platformer-ui-checkpoint.aseprite |
+| ASSET-072 | Platformer Key / Door | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-072-platformer-ui-key-door.aseprite |
+| ASSET-073 | Platformer Spike / Hazard | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-073-platformer-ui-spike.aseprite |
+| ASSET-074 | Platformer Pause | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-074-platformer-ui-pause.aseprite |
+| ASSET-075 | Platformer Sound / Audio | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-075-platformer-ui-sound.aseprite |
+| ASSET-076 | Platformer Restart | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-076-platformer-ui-restart.aseprite |
+| ASSET-077 | Platformer Level Complete | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-077-platformer-ui-level-complete.aseprite |
+| ASSET-078 | Platformer Wall Jump | UI | Done | design/assets/specs/tiny-aster-branding-assets.md | assets/source/platformer/ASSET-078-platformer-ui-wall-jump.aseprite |
 
 ### System: Racing
 | Asset ID | Name | Category | Status | Spec File | Source |

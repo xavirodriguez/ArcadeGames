@@ -1,0 +1,129 @@
+{
+  "id": "onboardingperf-idle-run03",
+  "suite": "onboardingperf",
+  "condition": "idle",
+  "runIndex": 3,
+  "timestampIso": "2026-12-14T22:27:13.266Z",
+  "env": {
+    "gitSha": "16fda0952c9e4fa3d432b728f96dcf8cd4d2bef6",
+    "node": "v24.21.0",
+    "platform": "darwin x64",
+    "cpuModel": "Intel(R) Core(TM) i5-8210Y CPU @ 1.60GHz",
+    "cores": 4,
+    "hostname": "MacBook-Air-de-Javier.local"
+  },
+  "command": "pnpm exec jest --config src/games/platformer/jest.config.cjs --runInBand PlatformerOnboarding",
+  "nodeOptions": "--max-old-space-size=4096",
+  "spinners": 0,
+  "spinnersPerCore": 0,
+  "load1Before": 7.14,
+  "contaminatedPre": true,
+  "externalJestPidsAtStart": [],
+  "exitCode": 0,
+  "passed": true,
+  "wallMs": 4081,
+  "loadDuring": {
+    "meanLoad1": 7.485,
+    "maxLoad1": 7.6,
+    "samples": [
+      {
+        "tMs": 505,
+        "load1": 7.14,
+        "load5": 9.73,
+        "load15": 20.61
+      },
+      {
+        "tMs": 1018,
+        "load1": 7.14,
+        "load5": 9.73,
+        "load15": 20.61
+      },
+      {
+        "tMs": 1526,
+        "load1": 7.6,
+        "load5": 9.79,
+        "load15": 20.57
+      },
+      {
+        "tMs": 2027,
+        "load1": 7.6,
+        "load5": 9.79,
+        "load15": 20.57
+      },
+      {
+        "tMs": 2527,
+        "load1": 7.6,
+        "load5": 9.79,
+        "load15": 20.57
+      },
+      {
+        "tMs": 3027,
+        "load1": 7.6,
+        "load5": 9.79,
+        "load15": 20.57
+      },
+      {
+        "tMs": 3529,
+        "load1": 7.6,
+        "load5": 9.79,
+        "load15": 20.57
+      },
+      {
+        "tMs": 4028,
+        "load1": 7.6,
+        "load5": 9.79,
+        "load15": 20.57
+      }
+    ]
+  },
+  "summary": {
+    "suitesPassed": 1,
+    "suitesFailed": null,
+    "testsPassed": 8,
+    "testsFailed": null,
+    "jestTimeSec": 2.588
+  },
+  "testDurations": [
+    {
+      "name": "validates level-onboarding.json with all 10 fixed segments in order",
+      "passed": true,
+      "ms": 5
+    },
+    {
+      "name": "gates unlearned inputs in first_steps (dash ignored) and unlocks dash in the_dash",
+      "passed": true,
+      "ms": 35
+    },
+    {
+      "name": "advances segments, records mechanicsLearned, emits events, and updates segment respawn point",
+      "passed": true,
+      "ms": 6
+    },
+    {
+      "name": "grants infinite lives during onboarding and respawns at the current segment start",
+      "passed": true,
+      "ms": 11
+    },
+    {
+      "name": "shows contextual hints on first encounter, stuck detection, cooldown/max cap, and suppresses during resimulation",
+      "passed": true,
+      "ms": 420
+    },
+    {
+      "name": "completes onboarding on segment 10 goal and transitions to level-01 with all mechanics unlocked",
+      "passed": true,
+      "ms": 9
+    },
+    {
+      "name": "supports skipOnboarding() mid-segment and ONBOARDING_ENABLED=false config bypass",
+      "passed": true,
+      "ms": 8
+    },
+    {
+      "name": "is deterministic under rollback resimulation and stays within performance budgets",
+      "passed": true,
+      "ms": 55
+    }
+  ],
+  "metricName": "onboardingPerfBudgets (best-of-5, durations only)"
+}

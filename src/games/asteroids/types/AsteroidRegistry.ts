@@ -5,6 +5,9 @@ import { DialogueBoxComponent } from "../../shared/story/DialogueBoxComponent";
 import {
   GameStateComponent,
   InputComponent,
+  PlayerIdentityComponent,
+  ControllerComponent,
+  PlayerOwnerComponent,
   UfoComponent
 } from "./AsteroidTypes";
 import {
@@ -26,9 +29,13 @@ export interface AsteroidsComponentRegistry extends CoreComponentRegistry {
   Input: InputComponent;
   Ufo: UfoComponent;
   Asteroid: { type: "Asteroid"; size: string };
+  PlayerIdentity: PlayerIdentityComponent;
+  Controller: ControllerComponent;
+  PlayerOwner: PlayerOwnerComponent;
   Ship: {
     type: "Ship";
-    sessionId: string;
+    /** Transport-only (see ShipComponent.sessionId); gameplay ownership is PlayerOwner.playerId. */
+    sessionId?: string;
     shootCooldownRemaining: number;
     hyperspaceCooldownRemaining?: number;
     hyperspacePrepTime?: number;
@@ -36,6 +43,7 @@ export interface AsteroidsComponentRegistry extends CoreComponentRegistry {
     hyperspacePreviewY?: number;
     hyperspacePreviewEntityId?: number;
   };
+  /** ownerId is the firing player's `playerId`, never a sessionId. */
   Bullet: { type: "Bullet"; ownerId?: string };
   LocalPlayer: { type: "LocalPlayer" };
   RemotePlayer: { type: "RemotePlayer"; sessionId: string };
@@ -61,7 +69,7 @@ export interface AsteroidsEventRegistry extends CoreEvents, Record<string, unkno
 
 /** @public */
 export interface AsteroidsBlueprintMap extends Record<string, import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, any, any>> {
-  ship: import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number }>;
+  ship: import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; playerId?: string; sessionId?: string }>;
   bullet: import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; vx: number; vy: number; ownerId?: string; ttl?: number }>;
   asteroid: import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; size: string; vx?: number; vy?: number; angularVelocity?: number }>;
   powerup: import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; lootType: string }>;

@@ -1,7 +1,7 @@
 # ST-014: Investigate performance test instability
 
 > **Epic:** EP-001 (Core ECS & Determinism)
-> **Status:** TODO
+> **Status:** DONE (2026-12-14 — diagnóstico cerrado en `production/qa/evidence/ST-014/report.md`; corrección derivada a ST-014A)
 > **Type:** spike
 > **Priority:** P3
 > **Estimate:** 2 days (fase de medición; la corrección se re-estima con datos)
@@ -71,8 +71,8 @@ Opciones según el diagnóstico: aislar presupuestos del ruido (más holgura jus
 
 ## Definition of Done
 
-- [ ] AC-01…AC-05 verificados (diagnóstico cerrado; corrección derivada a su historia si aplica)
-- [ ] Ningún presupuesto temporal modificado por esta historia
+- [x] AC-01…AC-05 verificados (diagnóstico cerrado; corrección derivada a ST-014A) — evidencia y mapa AC en `production/qa/evidence/ST-014/report.md` §8
+- [x] Ningún presupuesto temporal modificado por esta historia (sin cambios en tests ni configs de Jest)
 
 ## Out of Scope / Dependencies
 
@@ -81,3 +81,5 @@ Opciones según el diagnóstico: aislar presupuestos del ruido (más holgura jus
 ## Notes
 
 > Regla de la historia: primero medir, después decidir. Bajar un umbral para que CI deje de fallar sin saber por qué convertiría estos tests en decoración.
+
+**Cierre (2026-12-14):** diagnóstico en `production/qa/evidence/ST-014/report.md`. Veredictos: H1 (contención sostenida) confirmada para `stress.test` (0 %→60 %→100 % de fallo idle→load8→load16); H3 (ventana de muestreo de ~0,12 ms dominada por cualquier stall) confirmada para el soak (5 % de falso fallo en idle en el probe nulo de 200 pares); H2 descartada como primaria; H4 contribuyente menor. Hallazgo extra: guarda de tendencia de `VerticalShmupPerfSoak` falló 1/3 en idle. Ejecución completa idle: PASS 578/578. Corrección derivada: **ST-014A**.

@@ -80,6 +80,8 @@ import { MagneticCollectionSystem } from "./systems/MagneticCollectionSystem";
 import { ResourceCollectionSystem } from "./systems/ResourceCollectionSystem";
 import { INITIAL_GAME_STATE } from "./types/AsteroidTypes";
 import { createShip, createPowerUp, spawnAsteroidWave, registerAsteroidsBlueprints } from "./EntityFactory";
+import { createPlayerSlot } from "./PlayerIdentity";
+import { LOCAL_HUMAN_PLAYER_ID } from "./types/AsteroidTypes";
 import type { IAsteroidsGame } from "./types/GameInterfaces";
 import { BulletPool, ParticlePool, AsteroidPool } from "./EntityPool";
 import { initializeAsteroidsRenderer } from "./rendering/AsteroidsRendererManager";
@@ -348,10 +350,14 @@ export class AsteroidsGame
       } as GameStateComponent);
 
       const worldSize = getWorldSize(this.world);
+      // C1: persistent local slot. The slot survives ship destruction/respawn;
+      // the ship only carries PlayerOwner back to this identity.
+      createPlayerSlot(this.world, { playerId: LOCAL_HUMAN_PLAYER_ID, kind: "human" });
       const ship = createShip({
         world: this.world,
         x: worldSize.width / 2,
-        y: worldSize.height / 2
+        y: worldSize.height / 2,
+        playerId: LOCAL_HUMAN_PLAYER_ID
       });
 
       this.world.addComponent(ship, { type: "LocalPlayer" });

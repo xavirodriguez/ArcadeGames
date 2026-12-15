@@ -1,0 +1,173 @@
+{
+  "id": "corestress-idle-run01",
+  "suite": "corestress",
+  "condition": "idle",
+  "runIndex": 1,
+  "timestampIso": "2026-12-14T22:25:44.068Z",
+  "env": {
+    "gitSha": "16fda0952c9e4fa3d432b728f96dcf8cd4d2bef6",
+    "node": "v24.21.0",
+    "platform": "darwin x64",
+    "cpuModel": "Intel(R) Core(TM) i5-8210Y CPU @ 1.60GHz",
+    "cores": 4,
+    "hostname": "MacBook-Air-de-Javier.local"
+  },
+  "command": "pnpm exec jest --config packages/core/jest.config.cjs --runInBand packages/core/src/tests/stress.test.ts",
+  "nodeOptions": "--max-old-space-size=4096",
+  "spinners": 0,
+  "spinnersPerCore": 0,
+  "load1Before": 5.74,
+  "contaminatedPre": false,
+  "externalJestPidsAtStart": [],
+  "exitCode": 0,
+  "passed": true,
+  "wallMs": 10481,
+  "loadDuring": {
+    "meanLoad1": 7.4845,
+    "maxLoad1": 7.6,
+    "samples": [
+      {
+        "tMs": 507,
+        "load1": 5.74,
+        "load5": 10.55,
+        "load15": 22.16
+      },
+      {
+        "tMs": 1009,
+        "load1": 7.6,
+        "load5": 10.86,
+        "load15": 22.2
+      },
+      {
+        "tMs": 1511,
+        "load1": 7.6,
+        "load5": 10.86,
+        "load15": 22.2
+      },
+      {
+        "tMs": 2013,
+        "load1": 7.6,
+        "load5": 10.86,
+        "load15": 22.2
+      },
+      {
+        "tMs": 2514,
+        "load1": 7.6,
+        "load5": 10.86,
+        "load15": 22.2
+      },
+      {
+        "tMs": 3015,
+        "load1": 7.6,
+        "load5": 10.86,
+        "load15": 22.2
+      },
+      {
+        "tMs": 3517,
+        "load1": 7.6,
+        "load5": 10.86,
+        "load15": 22.2
+      },
+      {
+        "tMs": 4021,
+        "load1": 7.6,
+        "load5": 10.86,
+        "load15": 22.2
+      },
+      {
+        "tMs": 4530,
+        "load1": 7.6,
+        "load5": 10.86,
+        "load15": 22.2
+      },
+      {
+        "tMs": 5031,
+        "load1": 7.6,
+        "load5": 10.86,
+        "load15": 22.2
+      },
+      {
+        "tMs": 5535,
+        "load1": 7.6,
+        "load5": 10.86,
+        "load15": 22.2
+      },
+      {
+        "tMs": 6039,
+        "load1": 7.55,
+        "load5": 10.79,
+        "load15": 22.11
+      },
+      {
+        "tMs": 6541,
+        "load1": 7.55,
+        "load5": 10.79,
+        "load15": 22.11
+      },
+      {
+        "tMs": 7044,
+        "load1": 7.55,
+        "load5": 10.79,
+        "load15": 22.11
+      },
+      {
+        "tMs": 7546,
+        "load1": 7.55,
+        "load5": 10.79,
+        "load15": 22.11
+      },
+      {
+        "tMs": 8047,
+        "load1": 7.55,
+        "load5": 10.79,
+        "load15": 22.11
+      },
+      {
+        "tMs": 8547,
+        "load1": 7.55,
+        "load5": 10.79,
+        "load15": 22.11
+      },
+      {
+        "tMs": 9046,
+        "load1": 7.55,
+        "load5": 10.79,
+        "load15": 22.11
+      },
+      {
+        "tMs": 9548,
+        "load1": 7.55,
+        "load5": 10.79,
+        "load15": 22.11
+      },
+      {
+        "tMs": 10048,
+        "load1": 7.55,
+        "load5": 10.79,
+        "load15": 22.11
+      }
+    ]
+  },
+  "summary": {
+    "suitesPassed": 1,
+    "suitesFailed": null,
+    "testsPassed": 1,
+    "testsFailed": null,
+    "jestTimeSec": 9.051
+  },
+  "testDurations": [
+    {
+      "name": "should handle 1000 entities with movement simulation efficiently",
+      "passed": true,
+      "ms": 1828
+    }
+  ],
+  "metricName": "medianMsPerTick",
+  "medianMsPerTick": 5.5445,
+  "perTickSamples": [
+    5.3012,
+    5.5445,
+    5.746
+  ],
+  "budget": 25
+}

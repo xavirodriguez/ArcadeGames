@@ -1,0 +1,165 @@
+{
+  "id": "bolt-idle-run01",
+  "suite": "bolt",
+  "condition": "idle",
+  "runIndex": 1,
+  "timestampIso": "2026-12-14T22:26:14.171Z",
+  "env": {
+    "gitSha": "16fda0952c9e4fa3d432b728f96dcf8cd4d2bef6",
+    "node": "v24.21.0",
+    "platform": "darwin x64",
+    "cpuModel": "Intel(R) Core(TM) i5-8210Y CPU @ 1.60GHz",
+    "cores": 4,
+    "hostname": "MacBook-Air-de-Javier.local"
+  },
+  "command": "pnpm exec jest --config packages/core/jest.config.cjs --runInBand src/tests/BoltPerformance.test.ts",
+  "nodeOptions": "--max-old-space-size=4096",
+  "spinners": 0,
+  "spinnersPerCore": 0,
+  "load1Before": 6.64,
+  "contaminatedPre": true,
+  "externalJestPidsAtStart": [],
+  "exitCode": 0,
+  "passed": true,
+  "wallMs": 6155,
+  "loadDuring": {
+    "meanLoad1": 7.022500000000001,
+    "maxLoad1": 7.15,
+    "samples": [
+      {
+        "tMs": 505,
+        "load1": 6.64,
+        "load5": 10.31,
+        "load15": 21.6
+      },
+      {
+        "tMs": 1006,
+        "load1": 6.64,
+        "load5": 10.31,
+        "load15": 21.6
+      },
+      {
+        "tMs": 1507,
+        "load1": 6.64,
+        "load5": 10.31,
+        "load15": 21.6
+      },
+      {
+        "tMs": 2007,
+        "load1": 7.15,
+        "load5": 10.36,
+        "load15": 21.55
+      },
+      {
+        "tMs": 2508,
+        "load1": 7.15,
+        "load5": 10.36,
+        "load15": 21.55
+      },
+      {
+        "tMs": 3008,
+        "load1": 7.15,
+        "load5": 10.36,
+        "load15": 21.55
+      },
+      {
+        "tMs": 3509,
+        "load1": 7.15,
+        "load5": 10.36,
+        "load15": 21.55
+      },
+      {
+        "tMs": 4010,
+        "load1": 7.15,
+        "load5": 10.36,
+        "load15": 21.55
+      },
+      {
+        "tMs": 4510,
+        "load1": 7.15,
+        "load5": 10.36,
+        "load15": 21.55
+      },
+      {
+        "tMs": 5011,
+        "load1": 7.15,
+        "load5": 10.36,
+        "load15": 21.55
+      },
+      {
+        "tMs": 5512,
+        "load1": 7.15,
+        "load5": 10.36,
+        "load15": 21.55
+      },
+      {
+        "tMs": 6018,
+        "load1": 7.15,
+        "load5": 10.36,
+        "load15": 21.55
+      }
+    ]
+  },
+  "summary": {
+    "suitesPassed": 1,
+    "suitesFailed": null,
+    "testsPassed": 10,
+    "testsFailed": null,
+    "jestTimeSec": 4.639
+  },
+  "testDurations": [
+    {
+      "name": "PlatformerCoyoteSystem & EnemyBehaviorRegistry: constant patrol state update produces zero stateVersion increases",
+      "passed": true,
+      "ms": 29
+    },
+    {
+      "name": "ComboSystem & CheckpointSystem & EnemySensorSystem: idle state produces zero stateVersion increases",
+      "passed": true,
+      "ms": 22
+    },
+    {
+      "name": "FrictionSystem: resting entities (vx=0, vy=0) produce zero stateVersion increases",
+      "passed": true,
+      "ms": 1
+    },
+    {
+      "name": "PlatformerGravitySystem & TileCollisionSystem: deterministic physics simulation",
+      "passed": true,
+      "ms": 5
+    },
+    {
+      "name": "SpatialPartitioningSystem: stationary entities produce zero stateVersion increases",
+      "passed": true,
+      "ms": 1
+    },
+    {
+      "name": "InvulnerabilitySystem & StateMachineSystem: deterministic simulation & rollback safety",
+      "passed": true,
+      "ms": 6
+    },
+    {
+      "name": "EnemySensorSystem & RespawnSystem & SpatialCullingSystem: determinism & rollback safety",
+      "passed": true,
+      "ms": 2
+    },
+    {
+      "name": "TilemapRenderSystem & JuiceSystem: stationary camera and static juice produces zero stateVersion increases",
+      "passed": true,
+      "ms": 18
+    },
+    {
+      "name": "PongCollisionSystem & CombatSystem & SpatialCullingSystem: benchmark and state retention check",
+      "passed": true,
+      "ms": 2
+    },
+    {
+      "name": "HitDetectionSystem & FeedbackSystem: high throughput benchmark",
+      "passed": true,
+      "ms": 26
+    }
+  ],
+  "metricName": "boltBenchmarkTestMs",
+  "boltTestMs": 26,
+  "budget": 250
+}

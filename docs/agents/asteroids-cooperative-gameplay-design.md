@@ -1,6 +1,6 @@
 # Asteroids Cooperative Gameplay — Diseño formal
 
-**Estado:** propuesta de arquitectura revisada tras auditoría C0; pendiente de aprobación humana.  
+**Estado:** contrato C0 aprobado por el humano el 2026-12-14; C1 puede ejecutarse sobre este contrato.  
 **Alcance:** contrato de jugador/controlador, cooperativo local humano + IA y camino de sustitución futura por un jugador remoto.  
 **No alcance:** implementación runtime, cambios en `packages/core`, migración del protocolo multiplayer, predicción/reconciliación, hyperspace, tiers o UFO.  
 **Regla de ejecución:** este documento no cierra ni modifica estados de `asteroids-gameplay-ledger.md`. Las unidades futuras conservan sus propios prerequisitos, pruebas, CI y checkpoints humanos.
@@ -575,4 +575,4 @@ Verificado en `master` durante la inspección que originó la versión anterior 
 
 ---
 
-**Resultado de esta revisión:** C0 queda como **propuesta revisada pendiente de aprobación humana**. La revisión no aprueba automáticamente C0, no inicia C1 y no modifica ningún estado del `asteroids-gameplay-ledger.md`.
+**Resultado de esta revisión:** C0 quedó como propuesta revisada y fue **aprobado por el humano el 2026-12-14**. Esta aprobación no modifica ningún estado del `asteroids-gameplay-ledger.md`; C1 se ejecuta como unidad separada con su propio checkpoint.

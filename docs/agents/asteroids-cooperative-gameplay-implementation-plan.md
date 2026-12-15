@@ -1,6 +1,6 @@
 # Asteroids Cooperative Gameplay — Plan de implementación
 
-**Estado:** plan propuesto; no autoriza ejecución hasta aprobar C0 y cada checkpoint humano.
+**Estado:** C0 aprobado por el humano el 2026-12-14. Autoriza C1; cada unidad conserva su checkpoint humano (C1 requiere revisión antes de VS-01).
 **Diseño de referencia:** `docs/agents/asteroids-cooperative-gameplay-design.md`.
 **Ledger:** `docs/agents/asteroids-gameplay-ledger.md` permanece independiente. Este plan no cambia estados ni criterios de U1a–U1f o U1–U10.
 **Alcance:** cooperativo local humano + IA, desde identidad persistente hasta aceptación integrada.
@@ -49,7 +49,7 @@ C2 y C3 pueden desarrollarse en ramas de trabajo separadas después de C1, pero 
 
 **Objetivo:** mantener un único contrato coherente entre diseño y plan.
 
-C0 queda documentalmente alineado cuando ambos archivos expresan las mismas reglas sobre identidad, input, bonus, objetivos IA, spawn, aliados, singleton y GameRules. La aprobación humana sigue pendiente y no se presume por esta actualización.
+C0 queda documentalmente alineado cuando ambos archivos expresan las mismas reglas sobre identidad, input, bonus, objetivos IA, spawn, aliados, singleton y GameRules. La aprobación humana de C0 se registró el 2026-12-14.
 
 **Checklist de reconciliación que debe verificarse en el diff:**
 - No existe relación slot→nave inversa ni referencias positivas a `ControlledShip`.
@@ -63,7 +63,7 @@ C0 queda documentalmente alineado cuando ambos archivos expresan las mismas regl
 - La matriz de colisiones aliadas y la auditoría de singletons están reflejadas en diseño, plan y tests.
 - El spawn fijo IA no añade callsite a U2; `spawnAsteroidWave` recibe ambas naves como obstáculos; SafeSpawn no cambia de API.
 
-**Salida:** documentos coherentes y C0 pendiente de aprobación humana. No implica runtime, CI ni cambios en el ledger.
+**Salida:** documentos coherentes y C0 aprobado (2026-12-14). No implica runtime, CI ni cambios en el ledger.
 
 ## 4. C1 — PlayerSlot & Identity
 

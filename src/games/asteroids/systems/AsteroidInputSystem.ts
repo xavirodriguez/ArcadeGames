@@ -100,7 +100,11 @@ export class AsteroidInputSystem extends System<AsteroidsComponentRegistry, Aste
           const currentShip = world.getComponent(entity, "Ship");
           const cooldown = currentShip ? currentShip.shootCooldownRemaining : 0;
 
-          if (this.hasAction(input, "shoot", touchState) && cooldown <= 0) {
+          // C1: projectile ownership is the stable playerId (PlayerOwner), never
+          // the transport sessionId and never a generic fallback. A ship with
+          // no PlayerOwner cannot produce owned projectiles and does not fire.
+          const ownerId = world.getComponent(entity, "PlayerOwner")?.playerId;
+          if (ownerId !== undefined && this.hasAction(input, "shoot", touchState) && cooldown <= 0) {
               const bulletSpeed = config.BULLET_SPEED ?? 300;
               const forward = getForwardVector(transform.rotation);
               const vx = forward.x * bulletSpeed;
@@ -113,7 +117,7 @@ export class AsteroidInputSystem extends System<AsteroidsComponentRegistry, Aste
                   vx,
                   vy,
                   rotation: transform.rotation,
-                  ownerId: ship?.sessionId || "player"
+                  ownerId
               });
 
               Juice.playShootJuice(world, entity, {

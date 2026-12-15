@@ -9,6 +9,7 @@ import { spawnLayeredExplosion } from "../../shared/rendering/SharedVFX";
 import { getLogsForLevel } from "../story/StoryBeats";
 import { colors } from "../../../theme/colors";
 import { applyComboKill } from "../../shared/arcade/ComboUtils";
+import { findShipByPlayerId } from "../PlayerIdentity";
 import type { AsteroidsGameplayMod } from "../mods/gameplayTypes";
 
 /**
@@ -23,9 +24,6 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
   private processedDeaths = new Set<number>();
   private destroyedEntities = new Set<number>();
 
-  // Rollback-safe per-tick player session cache
-  private playerCache = new Map<string, number>();
-  private playerCacheTick = -1;
   private juice: JuiceOrchestrator<AsteroidsComponentRegistry> | undefined;
 
   constructor() {
@@ -72,35 +70,10 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
     world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>,
     ownerId: string
   ): number | undefined {
-    // Rebuild cache if world tick has changed (e.g., new frame or rollback resimulation)
-    if (this.playerCacheTick !== world.tick) {
-      this.playerCache.clear();
-      this.playerCacheTick = world.tick;
-
-      const ships = world.query("Ship");
-      for (let i = 0; i < ships.length; i++) {
-        const ent = ships[i];
-        const remote = world.getComponent(ent, "RemotePlayer");
-        if (remote && remote.sessionId) {
-          this.playerCache.set(remote.sessionId, ent);
-        }
-        const ship = world.getComponent(ent, "Ship");
-        if (ship && ship.sessionId) {
-          this.playerCache.set(ship.sessionId, ent);
-        }
-      }
-
-      const remotes = world.query("RemotePlayer");
-      for (let i = 0; i < remotes.length; i++) {
-        const ent = remotes[i];
-        const remote = world.getComponent(ent, "RemotePlayer");
-        if (remote && remote.sessionId && !this.playerCache.has(remote.sessionId)) {
-          this.playerCache.set(remote.sessionId, ent);
-        }
-      }
-    }
-
-    return this.playerCache.get(ownerId);
+    // C1: ownerId is the stable gameplay playerId. Resolve statelessly via
+    // Ship + PlayerOwner (no per-system cache, rollback-safe); a sessionId
+    // or an unknown playerId intentionally resolves to no ship.
+    return findShipByPlayerId(world, ownerId);
   }
 
   private resolveScoreAndCombo(
@@ -207,6 +180,13 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
     spawnScorePopup(world, transform.x, transform.y, `x${nextMultiplier}`, multiplierColor);
   }
 
+  /**
+   * Bullet vs UFO. C1 characterization: the UFO score is team/global only
+   * (existing behaviour, preserved). Individual attribution from
+   * `Bullet.ownerId` (the stable `playerId`) is deliberately deferred to
+   * C4/U7 per the C0 cooperative contract — do not attribute UFO score to
+   * the shooting player here yet.
+   */
   private resolveBulletUfoCollision(
     world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>,
     bullet: number,

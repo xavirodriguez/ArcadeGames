@@ -3,7 +3,7 @@ import { AsteroidsState, Player, Asteroid, Bullet } from "./schema/GameState";
 import { ReplayFrame, InputFrame } from "./NetTypes";
 import { World, InterestManagerSystem, ReplicationStateTracker, NetworkDeltaSystem, NetworkBudgetManager, WorldSnapshot, Schedule, SystemPhase } from "@tiny-aster/core";
 import { InputValidator } from "@tiny-aster/core";
-import { AsteroidsGame, createShip, createAsteroid, AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../../src/games/asteroids";
+import { AsteroidsGame, createShip, createAsteroid, createPlayerSlot, findPlayerSlotByPlayerId, AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../../src/games/asteroids";
 import { z } from "zod";
 import { BaseRoom } from "./BaseRoom";
 import { LegacyReplicationStrategy } from "./replication/LegacyReplicationStrategy";
@@ -33,6 +33,10 @@ export class AsteroidsRoom extends BaseRoom<AsteroidsState, AsteroidsComponentRe
   private stateHistory = new Map<number, WorldSnapshot>();
   private replayFrames: ReplayFrame[] = [];
   private nextPlayerNumber = 1;
+  /** Deterministic per-room gameplay ids: `player-1`, `player-2`, ... in join order (C1). */
+  private nextPlayerIdNumber = 1;
+  /** Transport boundary only: Colyseus sessionId -> stable gameplay playerId. Never stored in ECS gameplay components. */
+  private sessionPlayerIds = new Map<string, string>();
   private networkMetrics = new NetworkMetricsCollector();
   private replicationTracker = new ReplicationStateTracker();
   private budgetManager = new NetworkBudgetManager();
@@ -171,15 +175,33 @@ export class AsteroidsRoom extends BaseRoom<AsteroidsState, AsteroidsComponentRe
     player.alive = true;
     this.state.players.set(client.sessionId, player);
 
-    const entity = createShip({ world: this.world, x: player.x, y: player.y });
+    // C1 identity bridge: allocate a stable gameplay playerId (deterministic
+    // join order, no RNG), create its persistent slot once per transport
+    // session, and bind the ship via PlayerOwner. Ship.sessionId remains
+    // transport-only data so clients can tag their own replicated ship.
+    let playerId = this.sessionPlayerIds.get(client.sessionId);
+    if (playerId === undefined) {
+      playerId = `player-${this.nextPlayerIdNumber++}`;
+      this.sessionPlayerIds.set(client.sessionId, playerId);
+    }
+    if (findPlayerSlotByPlayerId(this.world, playerId) === undefined) {
+      createPlayerSlot(this.world, { playerId, kind: "human" });
+    }
 
-    // The ship blueprint already owns the authoritative Ship component. Mutate it
-    // instead of replacing it so fields such as shootCooldownRemaining survive.
-    this.world.mutateComponent(entity, "Ship", (ship) => {
-      ship.sessionId = client.sessionId;
+    const entity = createShip({
+      world: this.world,
+      x: player.x,
+      y: player.y,
+      playerId,
+      sessionId: client.sessionId
     });
 
     return entity;
+  }
+
+  /** Resolves the stable gameplay playerId for a transport session, if connected. */
+  public getPlayerIdForSession(sessionId: string): string | undefined {
+    return this.sessionPlayerIds.get(sessionId);
   }
 
   protected despawnPlayer(client: Client, entity?: number): void {
@@ -192,6 +214,18 @@ export class AsteroidsRoom extends BaseRoom<AsteroidsState, AsteroidsComponentRe
 
     if (entity !== undefined) {
       this.world.getCommandBuffer().removeEntity(entity);
+    }
+
+    // C1: drop the transport mapping and the persistent slot so neither is
+    // orphaned after disconnect. The ship removal above is deferred through
+    // the same command buffer and flushes with the slot on the next flush.
+    const playerId = this.sessionPlayerIds.get(client.sessionId);
+    this.sessionPlayerIds.delete(client.sessionId);
+    if (playerId !== undefined) {
+      const slot = findPlayerSlotByPlayerId(this.world, playerId);
+      if (slot !== undefined) {
+        this.world.getCommandBuffer().removeEntity(slot);
+      }
     }
   }
 
@@ -266,6 +300,7 @@ export class AsteroidsRoom extends BaseRoom<AsteroidsState, AsteroidsComponentRe
       console.log(`[AsteroidsRoom] Disposing room ${this.roomId}`);
     }
     this.stateHistory.clear();
+    this.sessionPlayerIds.clear();
     this.replayFrames = [];
     if (this.gameOverUnsubscribe) {
       this.gameOverUnsubscribe();

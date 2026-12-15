@@ -133,6 +133,7 @@ Historias independientes derivadas de la corrección principal de lifecycle (`21
 | 2 | **ST-011** | Define GAME_OVER → PLAYING transition ownership | P1 | feature | DONE |
 | 3 | **ST-012** | Audit and migrate cached World references | P2 | tech-debt | DONE |
 | 4 | **ST-013** | Browser-level WebAudio restart and disposal verification | P2 | Integration | DONE |
-| 5 | **ST-014** | Investigate performance test instability | P3 | spike | TODO |
+| 5 | **ST-014** | Investigate performance test instability | P3 | spike | DONE (2026-12-14 — diagnóstico en `production/qa/evidence/ST-014/report.md`) |
+| 6 | **ST-014A** | Harden temporal-budget tests against runner load | P3 | tech-debt | TODO (derivada de ST-014) |
 
-Orden de ejecución recomendado: ST-010 inmediatamente después de la corrección principal (protege el diseño recién introducido); ST-011 requiere ADR previa; ST-012 audita antes de migrar; ST-013 es validación de navegador; ST-014 es medición antes que corrección.
+Orden de ejecución recomendado: ST-010 inmediatamente después de la corrección principal (protege el diseño recién introducido); ST-011 requiere ADR previa; ST-012 audita antes de migrar; ST-013 es validación de navegador; ST-014 es medición antes que corrección; ST-014A ejecuta la corrección con los datos de ST-014.

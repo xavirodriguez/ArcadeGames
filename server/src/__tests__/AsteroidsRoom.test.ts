@@ -1,10 +1,10 @@
 import { AsteroidsRoom } from "../AsteroidsRoom";
-import { type Client } from "@colyseus/core";
+import { type Client, CloseCode } from "@colyseus/core";
 import { World } from "@tiny-aster/core";
-import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../../../src/games/asteroids";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry, findPlayerSlotByPlayerId, findShipByPlayerId } from "../../../src/games/asteroids";
 import { InputFrame } from "../NetTypes";
 
-type AsteroidsRoomInternalAccess = AsteroidsRoom & { world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>; playerEntities: Map<string, number> };
+type AsteroidsRoomInternalAccess = AsteroidsRoom & { world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>; playerEntities: Map<string, number>; despawnPlayer(client: Client, entity?: number): void };
 function getRoomInternal(room: AsteroidsRoom): AsteroidsRoomInternalAccess { return room as unknown as AsteroidsRoomInternalAccess; }
 type MessageHandler = (client: Client, message: unknown) => void;
 type MockClient = Pick<Client, "sessionId" | "send">;
@@ -31,7 +31,7 @@ describe("AsteroidsRoom authoritative input", () => {
   });
   afterEach(() => { room.onDispose(); });
 
-  it("processes the real spawned Ship input and attributes bullets to its session", () => {
+  it("processes the real spawned Ship input and attributes bullets to its playerId (C1)", () => {
     const client = createMockClient("asteroids-session-1");
     room.onJoin(client, { name: 'Player One' });
     const internal = getRoomInternal(room);
@@ -67,6 +67,122 @@ describe("AsteroidsRoom authoritative input", () => {
     room.update(16.66);
     const bullets = internal.world.query("Bullet");
     expect(bullets).toHaveLength(1);
-    expect(internal.world.getComponent(bullets[0], "Bullet")?.ownerId).toBe(client.sessionId);
+    // C1: bullets carry the stable gameplay playerId, never the transport sessionId.
+    expect(room.getPlayerIdForSession(client.sessionId)).toBe("player-1");
+    expect(internal.world.getComponent(bullets[0], "Bullet")?.ownerId).toBe("player-1");
+    expect(internal.world.getComponent(bullets[0], "Bullet")?.ownerId).not.toBe(client.sessionId);
+  });
+
+  // ---- C1 identity bridge -------------------------------------------------
+  function joinTwoClients(): { clientA: Client; clientB: Client; entityA: number; entityB: number } {
+    const clientA = createMockClient("session-alpha");
+    const clientB = createMockClient("session-beta");
+    room.onJoin(clientA, { name: "Alpha" });
+    room.onJoin(clientB, { name: "Beta" });
+    const internal = getRoomInternal(room);
+    const entityA = internal.playerEntities.get(clientA.sessionId);
+    const entityB = internal.playerEntities.get(clientB.sessionId);
+    if (entityA === undefined || entityB === undefined) throw new Error("room did not spawn both ships");
+    return { clientA, clientB, entityA, entityB };
+  }
+
+  it("C1: assigns distinct stable playerIds, one human slot per player, ship owns exactly that player", () => {
+    const { clientA, clientB, entityA, entityB } = joinTwoClients();
+    const world = getRoomInternal(room).world;
+
+    expect(room.getPlayerIdForSession(clientA.sessionId)).toBe("player-1");
+    expect(room.getPlayerIdForSession(clientB.sessionId)).toBe("player-2");
+
+    for (const [entity, playerId, sessionId] of [
+      [entityA, "player-1", clientA.sessionId],
+      [entityB, "player-2", clientB.sessionId]
+    ] as const) {
+      expect(world.getComponent(entity, "PlayerOwner")?.playerId).toBe(playerId);
+      // sessionId stays transport-only on Ship (client self-tagging), never the owner identity.
+      expect(world.getComponent(entity, "Ship")?.sessionId).toBe(sessionId);
+      expect(findShipByPlayerId(world, playerId)).toBe(entity);
+
+      const slot = findPlayerSlotByPlayerId(world, playerId);
+      expect(slot).toBeDefined();
+      if (slot === undefined) throw new Error(`missing slot for ${playerId}`);
+      expect(world.getComponent(slot, "Controller")?.kind).toBe("human");
+      expect(world.getComponent(slot, "Controller")).not.toHaveProperty("sessionId");
+      expect(world.hasComponent(slot, "Ship")).toBe(false);
+    }
+
+    expect(world.query("PlayerIdentity")).toHaveLength(2);
+  });
+
+  it("C1: both players' bullets keep their own playerId through the authoritative room tick", () => {
+    const { clientA, clientB } = joinTwoClients();
+    const internal = getRoomInternal(room);
+
+    const startHandler = messageHandlers.get("start_game");
+    const inputHandler = messageHandlers.get("input");
+    if (!startHandler || !inputHandler) throw new Error("room handlers not registered");
+    startHandler(clientA, undefined);
+    for (const asteroid of internal.world.query("Asteroid")) internal.world.getCommandBuffer().removeEntity(asteroid);
+    internal.world.flush();
+
+    const shoot = (client: Client) => inputHandler(client, {
+      protocolVersion: 1, tick: 1, timestamp: 1, actions: ["shoot"], axes: {}
+    } satisfies InputFrame);
+    shoot(clientA);
+    shoot(clientB);
+    room.update(16.66);
+
+    const owners = internal.world.query("Bullet")
+      .map((b) => internal.world.getComponent(b, "Bullet")?.ownerId)
+      .sort();
+    expect(owners).toEqual(["player-1", "player-2"]);
+  });
+
+  it("C1: disconnect removes ship, slot and session mapping without touching the other player", () => {
+    const { clientA, clientB, entityB } = joinTwoClients();
+    const internal = getRoomInternal(room);
+    const slotB = findPlayerSlotByPlayerId(internal.world, "player-2");
+    if (slotB === undefined) throw new Error("slot B missing before disconnect");
+
+    internal.despawnPlayer(clientB, entityB);
+    internal.world.flush();
+
+    expect(room.getPlayerIdForSession(clientB.sessionId)).toBeUndefined();
+    expect(internal.world.hasEntity(entityB)).toBe(false);
+    expect(internal.world.hasEntity(slotB)).toBe(false);
+    expect(findPlayerSlotByPlayerId(internal.world, "player-2")).toBeUndefined();
+
+    // Player A is untouched and still resolvable.
+    expect(room.getPlayerIdForSession(clientA.sessionId)).toBe("player-1");
+    expect(findPlayerSlotByPlayerId(internal.world, "player-1")).toBeDefined();
+    expect(findShipByPlayerId(internal.world, "player-1")).toBeDefined();
+    expect(internal.world.query("PlayerIdentity")).toHaveLength(1);
+  });
+
+  it("C1: onLeave with reconnection refused cleans up ship, slot and mapping, preserving the other player", async () => {
+    const { clientA, clientB, entityA, entityB } = joinTwoClients();
+    const internal = getRoomInternal(room);
+    const slotB = findPlayerSlotByPlayerId(internal.world, "player-2");
+    if (slotB === undefined) throw new Error("slot B missing before disconnect");
+
+    // Real disconnect flow: BaseRoom.onLeave awaits allowReconnection and
+    // runs cleanupClient -> despawnPlayer when reconnection is refused.
+    room.allowReconnection = jest.fn().mockRejectedValue(new Error("reconnection window expired"));
+    await room.onLeave(clientB, CloseCode.GOING_AWAY);
+    internal.world.flush();
+
+    expect(room.allowReconnection).toHaveBeenCalledWith(clientB, 10);
+    expect(room.getPlayerIdForSession(clientB.sessionId)).toBeUndefined();
+    expect(internal.playerEntities.has(clientB.sessionId)).toBe(false);
+    expect(room.state.players.has(clientB.sessionId)).toBe(false);
+    expect(internal.world.hasEntity(entityB)).toBe(false);
+    expect(internal.world.hasEntity(slotB)).toBe(false);
+    expect(findPlayerSlotByPlayerId(internal.world, "player-2")).toBeUndefined();
+
+    // Player A is untouched and still resolvable.
+    expect(room.getPlayerIdForSession(clientA.sessionId)).toBe("player-1");
+    expect(internal.world.hasEntity(entityA)).toBe(true);
+    expect(findPlayerSlotByPlayerId(internal.world, "player-1")).toBeDefined();
+    expect(findShipByPlayerId(internal.world, "player-1")).toBe(entityA);
+    expect(internal.world.query("PlayerIdentity")).toHaveLength(1);
   });
 });

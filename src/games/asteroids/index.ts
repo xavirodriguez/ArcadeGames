@@ -3,6 +3,7 @@ export * from "./AsteroidsGame";
 import "./AsteroidsNullGame";
 export * from "./AsteroidsNullGame";
 export * from "./EntityFactory";
+export * from "./PlayerIdentity";
 export * from "./types/AsteroidRegistry";
 export * from "./types/AsteroidTypes";
 export * from "./types/AsteroidConfigSchema";

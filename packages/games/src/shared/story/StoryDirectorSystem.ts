@@ -27,7 +27,7 @@ export class StoryDirectorSystem<
     }
 
     if (this.storyRuntime) {
-      this.storyRuntime.bindWorld(world as unknown as World);
+      this.storyRuntime.bindWorld(world as World<TComponents, EventRegistry>);
     }
 
     if (!eventBus) return;
@@ -53,17 +53,17 @@ export class StoryDirectorSystem<
 
   private evaluateBeats(world: World<TComponents, TEvents>, trigger: string, eventPayload: unknown): void {
     const beats = world.query("StoryBeat" as Extract<keyof TComponents, string>);
-    const eventBus = world.getEventBus() as EventBus;
+    const eventBus = world.getEventBus();
 
     for (const entity of beats) {
-      const beat = world.getComponent(entity, "StoryBeat" as Extract<keyof TComponents, string>) as unknown as StoryBeatComponent;
+      const beat = world.getComponent(entity, "StoryBeat" as Extract<keyof TComponents, string>) as StoryBeatComponent | undefined;
       if (!beat || beat.isTriggered) continue;
 
       if (beat.conditionTrigger === trigger) {
         let shouldTrigger = true;
 
         if (shouldTrigger) {
-          world.mutateComponent(entity, "StoryBeat" as Extract<keyof TComponents, string>, (b: unknown) => {
+          world.mutateComponent(entity, "StoryBeat" as Extract<keyof TComponents, string>, (b: StoryBeatComponent) => {
             (b as StoryBeatComponent).isTriggered = true;
           });
 

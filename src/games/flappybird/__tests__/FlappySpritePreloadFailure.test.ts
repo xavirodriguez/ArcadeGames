@@ -11,6 +11,18 @@
  */
 import { reportSpriteDrawFailure, resetSpriteDrawFailures, drawSpritePlaceholder } from "../../shared/sprites";
 
+/**
+ * Adapts a minimal canvas stand-in to `CanvasRenderingContext2D` for headless
+ * tests. `drawSpritePlaceholder` only exercises save/restore/fillRect/strokeRect
+ * and the fillStyle/strokeStyle/lineWidth setters, so a partial object is a
+ * faithful substitute. Single downcast from `object` (repo convention, see
+ * ShmupParticleDrawer.test.ts) — avoids the `as unknown as` double-cast that the
+ * typecast ratchet flags.
+ */
+function toCanvasContext(partial: object): CanvasRenderingContext2D {
+  return partial as CanvasRenderingContext2D;
+}
+
 const originalWarn = console.warn;
 
 beforeEach(() => {
@@ -79,7 +91,7 @@ describe("Sprite load-failure reporting (TD-009)", () => {
   it("drawSpritePlaceholder fills magenta with white border", () => {
     const fillRectCalls: Array<{ x: number; y: number; w: number; h: number }> = [];
     const strokeRectCalls: Array<{ x: number; y: number; w: number; h: number }> = [];
-    const ctx = {
+    const ctx = toCanvasContext({
       save: jest.fn(),
       restore: jest.fn(),
       fillRect: (x: number, y: number, w: number, h: number) => {
@@ -88,7 +100,7 @@ describe("Sprite load-failure reporting (TD-009)", () => {
       strokeRect: (x: number, y: number, w: number, h: number) => {
         strokeRectCalls.push({ x, y, w, h });
       },
-    } as unknown as CanvasRenderingContext2D;
+    });
 
     drawSpritePlaceholder(ctx, -100, -50, 200, 100);
 

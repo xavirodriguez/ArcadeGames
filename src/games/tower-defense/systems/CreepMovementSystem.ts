@@ -100,7 +100,7 @@ export class CreepMovementSystem extends System<TowerDefenseComponentRegistry, T
       x: transform?.worldX ?? transform?.x,
       y: transform?.worldY ?? transform?.y,
     });
-    if (bus && !(world as any).isReSimulating) {
+    if (bus && !world.isReSimulating) {
       bus.emitDeferred?.("PlaySFX", { name: "hit" }) ?? bus.emit?.("PlaySFX", { name: "hit" });
     }
     world.mutateSingleton("GameState", (gs: GameStateComponent) => {

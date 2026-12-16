@@ -301,7 +301,7 @@ export class FroggerGameStateSystem extends System<FroggerComponentRegistry> {
     config: FroggerConfig,
     level: number
   ): void {
-    const rng = (world as any).getResource?.("RNG") as { next: () => number } | undefined;
+    const rng = world.getResource<{ next: () => number }>("RNG");
     const rand = () => (rng ? rng.next() : ((level * 17 + 31) % 100) / 100);
     const pads = world.query("GoalLilyPad");
     const freePads = pads.filter((e) => {

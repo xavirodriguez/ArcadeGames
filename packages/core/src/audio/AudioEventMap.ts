@@ -109,6 +109,16 @@ export const DEFAULT_AUDIO_PRESETS: Record<string, AudioPlayOptions> = {
   shmup_extend: { pitchRange: 0.03, volume: 0.95, cooldownMs: 1000 },
   shmup_warning: { volume: 0.9, cooldownMs: 2000 },
   shmup_stage_clear: { volume: 0.95, cooldownMs: 2000 }
+  // Extra audio pack
+  launch: { pitchRange: 0.03, cooldownMs: 80, volume: 0.8 },
+  level_up: { pitchRange: 0.02, cooldownMs: 500, volume: 0.9 },
+  pulse: { pitchRange: 0.05, cooldownMs: 100, volume: 0.75 },
+  drown: { pitchRange: 0.04, cooldownMs: 300, volume: 0.9 },
+  goal: { pitchRange: 0.03, cooldownMs: 200, volume: 0.9 },
+  item_pickup: { pitchRange: 0.04, cooldownMs: 60, volume: 0.85 },
+  wave_clear: { pitchRange: 0.03, cooldownMs: 300, volume: 0.9 },
+  emp_blast: { pitchRange: 0.03, cooldownMs: 500, volume: 1.0 },
+  level_complete: { pitchRange: 0.02, cooldownMs: 1000, volume: 0.95 },
 };
 
 /**
@@ -212,6 +222,17 @@ export const SHARED_AUDIO_MANIFEST: AudioAssetDefinition[] = [
   { id: "shmup_extend", path: "/assets/audio/shmup/progression/shmup_extend.wav" },
   { id: "shmup_warning", path: "/assets/audio/shmup/ui/shmup_warning.wav" },
   { id: "shmup_stage_clear", path: "/assets/audio/shmup/ui/shmup_stage_clear.wav" },
+
+  // Extra audio pack
+  { id: "launch", path: "/assets/audio/movement/launch.wav" },
+  { id: "pulse", path: "/assets/audio/movement/pulse.wav" },
+  { id: "drown", path: "/assets/audio/movement/drown.wav" },
+  { id: "level_up", path: "/assets/audio/progression/level_up.wav" },
+  { id: "goal", path: "/assets/audio/progression/goal.wav" },
+  { id: "item_pickup", path: "/assets/audio/progression/item_pickup.wav" },
+  { id: "emp_blast", path: "/assets/audio/combat/emp_blast.wav" },
+  { id: "wave_clear", path: "/assets/audio/ui/wave_clear.wav" },
+  { id: "level_complete", path: "/assets/audio/ui/level_complete.wav" },
 
   // Atmosphere / BGM
   { id: "dark_atmosphere", path: "/assets/audio/dark-atmosphere.wav" },

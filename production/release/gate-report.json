@@ -1,0 +1,161 @@
+{
+  "manifest": "production/release/release-targets.json",
+  "generatedAt": "2026-12-16T14:13:54.252Z",
+  "status": "NOT VERIFIED",
+  "targets": [
+    {
+      "id": "asteroids",
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "manifest-valid",
+          "status": "PASS",
+          "detail": "validator OK"
+        },
+        {
+          "name": "gdd",
+          "status": "PASS",
+          "detail": "design/gdds/GDD-ASTEROIDS.md (532 líneas, 24632 bytes)"
+        },
+        {
+          "name": "release-notes",
+          "status": "PASS",
+          "detail": "production/release/release-notes-asteroids.md"
+        },
+        {
+          "name": "identity",
+          "status": "PASS",
+          "detail": "scheme=tinyaster-asteroids androidPackage=com.ensable.asteroids iosBundleIdentifier=com.ensable.asteroids"
+        },
+        {
+          "name": "entrypoint",
+          "status": "PASS",
+          "detail": "src/app/asteroids/index.tsx"
+        },
+        {
+          "name": "icons",
+          "status": "PASS",
+          "detail": "./assets/icons/asteroids.png, ./assets/icons/asteroids-adaptive.png, ./assets/icons/asteroids-splash.png, ./assets/icons/asteroids-favicon.png"
+        },
+        {
+          "name": "required-assets",
+          "status": "PASS",
+          "detail": "assetPolicy.status=READY"
+        },
+        {
+          "name": "direct-start-no-cross-imports",
+          "status": "PASS",
+          "detail": "sin imports cruzados src/app/<otro> ni src/games/<otro>"
+        },
+        {
+          "name": "i18n",
+          "status": "PASS",
+          "detail": "usa useTranslation sobre src/locales/{en,es}"
+        }
+      ]
+    },
+    {
+      "id": "platformer",
+      "status": "NOT VERIFIED",
+      "checks": [
+        {
+          "name": "manifest-valid",
+          "status": "PASS",
+          "detail": "validator OK"
+        },
+        {
+          "name": "gdd",
+          "status": "PASS",
+          "detail": "design/gdds/GDD-PLATFORMER.md (705 líneas, 37700 bytes)"
+        },
+        {
+          "name": "release-notes",
+          "status": "PASS",
+          "detail": "production/release/release-notes-platformer.md"
+        },
+        {
+          "name": "identity",
+          "status": "PASS",
+          "detail": "scheme=tinyaster-platformer androidPackage=com.ensable.platformer iosBundleIdentifier=com.ensable.platformer"
+        },
+        {
+          "name": "entrypoint",
+          "status": "PASS",
+          "detail": "src/app/platformer/index.tsx"
+        },
+        {
+          "name": "icons",
+          "status": "PASS",
+          "detail": "./assets/icons/platformer.png, ./assets/icons/platformer-adaptive.png, ./assets/icons/platformer-splash.png, ./assets/icons/platformer-favicon.png"
+        },
+        {
+          "name": "required-assets",
+          "status": "NOT VERIFIED",
+          "detail": "assetPolicy.status=UNKNOWN (target no liberado: informativo, no bloquea calidad)"
+        },
+        {
+          "name": "direct-start-no-cross-imports",
+          "status": "PASS",
+          "detail": "sin imports cruzados src/app/<otro> ni src/games/<otro>"
+        },
+        {
+          "name": "i18n",
+          "status": "PASS",
+          "detail": "usa useTranslation sobre src/locales/{en,es}"
+        }
+      ]
+    },
+    {
+      "id": "racing",
+      "status": "NOT VERIFIED",
+      "checks": [
+        {
+          "name": "manifest-valid",
+          "status": "PASS",
+          "detail": "validator OK"
+        },
+        {
+          "name": "gdd",
+          "status": "PASS",
+          "detail": "design/gdds/GDD-RACING.md (439 líneas, 19647 bytes)"
+        },
+        {
+          "name": "release-notes",
+          "status": "PASS",
+          "detail": "production/release/release-notes-racing.md"
+        },
+        {
+          "name": "identity",
+          "status": "PASS",
+          "detail": "scheme=tinyaster-racing androidPackage=com.ensable.racing iosBundleIdentifier=com.ensable.racing"
+        },
+        {
+          "name": "entrypoint",
+          "status": "PASS",
+          "detail": "src/app/racing/index.tsx"
+        },
+        {
+          "name": "icons",
+          "status": "PASS",
+          "detail": "./assets/icons/racing.png, ./assets/icons/racing-adaptive.png, ./assets/icons/racing-splash.png, ./assets/icons/racing-favicon.png"
+        },
+        {
+          "name": "required-assets",
+          "status": "NOT VERIFIED",
+          "detail": "assetPolicy.status=UNKNOWN (target no liberado: informativo, no bloquea calidad)"
+        },
+        {
+          "name": "direct-start-no-cross-imports",
+          "status": "PASS",
+          "detail": "sin imports cruzados src/app/<otro> ni src/games/<otro>"
+        },
+        {
+          "name": "i18n",
+          "status": "PASS",
+          "detail": "usa useTranslation sobre src/locales/{en,es}"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

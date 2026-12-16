@@ -129,7 +129,7 @@ export class SpaceInvadersArcadeAdapter extends BaseMiniGameEncounter<SpaceInvad
     const game = new SpaceInvadersGame({ seed: context.seed });
     this.game = game;
 
-    const storyModifiers = game as unknown as SpaceInvadersStoryModifiers;
+    const storyModifiers = game as SpaceInvadersStoryModifiers;
 
     for (const modifier of context.modifiers) {
       if (modifier.targetProperty === "extraLives" && typeof modifier.value === "number") {
@@ -155,7 +155,7 @@ export class SpaceInvadersArcadeAdapter extends BaseMiniGameEncounter<SpaceInvad
   }
 
   protected buildResultPayload(context: MiniGameRunContext, payload?: Record<string, unknown>) {
-    const gameSI = this.game as unknown as SpaceInvadersStoryModifiers | null;
+    const gameSI = this.game as SpaceInvadersStoryModifiers | null;
     const damageTaken = typeof payload?.damageTaken === "number" ? payload.damageTaken : (gameSI?.damageTaken ?? 0);
     const secretsFound: string[] = Array.isArray(payload?.secretsFound) ? (payload.secretsFound as string[]) : [];
 

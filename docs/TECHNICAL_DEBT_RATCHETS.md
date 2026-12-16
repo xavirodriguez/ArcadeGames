@@ -16,13 +16,13 @@ These values are calculated from the committed baseline JSON files on `master`; 
 
 | Metric | Current baseline | Source |
 | --- | ---: | --- |
-| Current `as any` type assertions | 567 | `scripts/typecast-baseline.json` |
+| Current `as any` type assertions | 442 | `scripts/typecast-baseline.json` |
 | Current `as unknown` type assertions | 110 | `scripts/typecast-baseline.json` |
-| Current `as never` type assertions | 251 | `scripts/typecast-baseline.json` |
-| Current `as any` / `as unknown` assertions | 677 | `scripts/typecast-baseline.json` |
-| Current `as any` / `as unknown` / `as never` total | 928 | Sum of the three per-file counters in `scripts/typecast-baseline.json` |
-| Files with current `as any` / `as unknown` assertions | 145 | `scripts/typecast-baseline.json` |
-| Files with current `as never` assertions | 84 | `scripts/typecast-baseline.json` |
+| Current `as never` type assertions | 250 | `scripts/typecast-baseline.json` |
+| Current `as any` / `as unknown` assertions | 552 | `scripts/typecast-baseline.json` |
+| Current `as any` / `as unknown` / `as never` total | 802 | Sum of the three per-file counters in `scripts/typecast-baseline.json` |
+| Files with current `as any` / `as unknown` assertions | 126 | `scripts/typecast-baseline.json` |
+| Files with current `as never` assertions | 83 | `scripts/typecast-baseline.json` |
 | Duplicated lines | 1,379 | `scripts/duplication-baseline.json` |
 | Duplicate clones | 181 | `scripts/duplication-baseline.json` |
 | Duplication ratio | 0.93% | `scripts/duplication-baseline.json` |

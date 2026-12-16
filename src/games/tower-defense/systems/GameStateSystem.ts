@@ -27,7 +27,7 @@ export class GameStateSystem extends System<TowerDefenseComponentRegistry, Tower
         g.phase = "game_over";
       });
       const bus = world.getEventBus();
-      if (bus && !(world as any).isReSimulating) {
+      if (bus && !world.isReSimulating) {
         bus.emitDeferred?.("PlaySFX", { name: "game_over" }) ?? bus.emit?.("PlaySFX", { name: "game_over" });
       }
       bus?.emit("game:over", { completed: false, score: gs.score, phase: "game_over" });

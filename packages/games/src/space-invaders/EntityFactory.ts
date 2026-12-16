@@ -1,18 +1,9 @@
-import { World, Entity, Component, createDeferredEntity, spawnBlueprintEntity, resolveThemeColorWithFallback } from "@tiny-aster/core";
+import { World, Entity, spawnBlueprintEntity, resolveThemeColorWithFallback } from "@tiny-aster/core";
 import { SpaceInvadersConfig } from "./types/SpaceInvadersConfigSchema";
 import { GAME_CONFIG, SpaceInvadersComponentRegistry } from "./types/SpaceInvadersTypes";
-import { PlayerBulletPool, EnemyBulletPool, ParticlePool } from "./EntityPool";
-import { createEmitter } from "@tiny-aster/core";
-import { CollisionLayers } from "@tiny-aster/gameplay-kit";
-import { Collider2DComponent, BoundaryComponent, TransformComponent, VelocityComponent, RenderComponent, HealthComponent } from "@tiny-aster/core";
-import { LootTableComponent } from "@tiny-aster/gameplay-kit";
+import { PlayerBulletPool, EnemyBulletPool } from "./EntityPool";
 import {
   InputComponent,
-  PlayerComponent,
-  InvaderComponent,
-  ShieldComponent,
-  GameStateComponent,
-  FormationComponent,
 } from "./types/SpaceInvadersTypes";
 import { EnemyFactory } from "./EnemyFactory";
 import { getGameplayColor } from "@tiny-aster/gameplay-kit";
@@ -47,7 +38,7 @@ export function createInputComponent(): InputComponent {
  * Includes input handling, health, and boundary constraints.
  * @param deferred - Currently unused; reserved parameter, ignored by this function.
  */
-export function createPlayer(world: World<SpaceInvadersComponentRegistry>, x: number, y: number, deferred?: boolean): Entity {
+export function createPlayer(world: World<SpaceInvadersComponentRegistry>, x: number, y: number, _deferred?: boolean): Entity {
   return spawnBlueprintEntity(world, "player", { x, y });
 }
 
@@ -58,7 +49,7 @@ export function createPlayer(world: World<SpaceInvadersComponentRegistry>, x: nu
  * @remarks Actual component composition lives in `./EnemyFactory`, not here —
  * this function only forwards to the "invader" blueprint.
  */
-export function createInvader(world: World<SpaceInvadersComponentRegistry>, x: number, y: number, row: number, col: number, deferred?: boolean): Entity {
+export function createInvader(world: World<SpaceInvadersComponentRegistry>, x: number, y: number, row: number, col: number, _deferred?: boolean): Entity {
   return spawnBlueprintEntity(world, "invader", { x, y, row, col });
 }
 
@@ -108,7 +99,7 @@ export function createEnemyBullet(world: World<SpaceInvadersComponentRegistry>, 
  * Creates a single destructible block of a shield/bunker.
  * @param deferred - Currently unused; reserved parameter, ignored by this function.
  */
-export function createShieldSegment(world: World<SpaceInvadersComponentRegistry>, x: number, y: number, row: number, col: number, deferred?: boolean): Entity {
+export function createShieldSegment(world: World<SpaceInvadersComponentRegistry>, x: number, y: number, row: number, col: number, _deferred?: boolean): Entity {
   return spawnBlueprintEntity(world, "shield", { x, y, row, col });
 }
 
@@ -116,7 +107,7 @@ export function createShieldSegment(world: World<SpaceInvadersComponentRegistry>
  * Creates the global game state entity.
  * @param deferred - Currently unused; reserved parameter, ignored by this function.
  */
-export function createGameState(world: World<SpaceInvadersComponentRegistry>, deferred?: boolean): Entity {
+export function createGameState(world: World<SpaceInvadersComponentRegistry>, _deferred?: boolean): Entity {
   return spawnBlueprintEntity(world, "state", {});
 }
 
@@ -124,7 +115,7 @@ export function createGameState(world: World<SpaceInvadersComponentRegistry>, de
  * Creates the singleton entity that coordinates the invader grid movement.
  * @param deferred - Currently unused; reserved parameter, ignored by this function.
  */
-export function createFormationController(world: World<SpaceInvadersComponentRegistry>, deferred?: boolean): Entity {
+export function createFormationController(world: World<SpaceInvadersComponentRegistry>, _deferred?: boolean): Entity {
   return spawnBlueprintEntity(world, "formation", {});
 }
 

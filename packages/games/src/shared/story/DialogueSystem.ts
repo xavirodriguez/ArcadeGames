@@ -28,7 +28,7 @@ export class DialogueSystem<
       }
 
       // 1. Update Typewriter Time
-      let elapsed = dialogue.elapsedTime + deltaTime;
+      const elapsed = dialogue.elapsedTime + deltaTime;
       const totalCharsNeeded = currentLine.length;
       const charsTyped = Math.floor(elapsed * dialogue.typingSpeed);
       const isFinished = charsTyped >= totalCharsNeeded;

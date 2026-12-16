@@ -2,9 +2,9 @@ import { ConfigService } from "../src/config/ConfigService";
 import { PlatformerConfigSchema, DEFAULT_PLATFORMER_CONFIG } from "../../../src/games/platformer/types/PlatformerConfigSchema";
 import { EchoRunnerConfigSchema, DEFAULT_ECHO_RUNNER_CONFIG } from "../../../src/games/echorunner/types/EchoRunnerConfigSchema";
 import { FlappyBirdConfigSchema, DEFAULT_FLAPPY_BIRD_CONFIG } from "../../../src/games/flappybird/types/FlappyBirdConfigSchema";
-import { SpaceInvadersConfigSchema, DEFAULT_SPACE_INVADERS_CONFIG } from "../../../src/games/space-invaders/types/SpaceInvadersConfigSchema";
-import { AsteroidConfigSchema, DEFAULT_ASTEROID_CONFIG } from "../../../src/games/asteroids/types/AsteroidConfigSchema";
-import { GeometryWarsConfigSchema, DEFAULT_GEOMETRYWARS_CONFIG } from "../../../src/games/geometrywars/config/GeometryWarsConfig";
+import { SpaceInvadersConfigSchema, DEFAULT_SPACE_INVADERS_CONFIG } from "../../../packages/games/src/space-invaders/types/SpaceInvadersConfigSchema";
+import { AsteroidConfigSchema, DEFAULT_ASTEROID_CONFIG } from "../../../packages/games/src/asteroids/types/AsteroidConfigSchema";
+import { GeometryWarsConfigSchema, DEFAULT_GEOMETRYWARS_CONFIG } from "../../../packages/games/src/geometrywars/config/GeometryWarsConfig";
 import { PongConfigSchema, DEFAULT_PONG_CONFIG } from "../../../src/games/pong/types/PongConfigSchema";
 
 describe("Arcade Minigame Config Schemas", () => {

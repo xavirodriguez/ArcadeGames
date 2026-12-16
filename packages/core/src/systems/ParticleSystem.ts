@@ -3,6 +3,7 @@ import { World, BlueprintRegistryMap } from "../ecs/World";
 import { EventRegistry } from "../events/EventBus";
 import { ParticleEmitterComponent, ParticleEmitterConfig, Entity, CoreComponentRegistry } from "../ecs/CoreComponents";
 import { createDeferredEntity } from "../ecs/EntityHelpers";
+import { asCoreWorld } from "../utils/guards";
 
 /**  
  * Shape of the params passed to the particle pool's `acquire()` on each spawn.  
@@ -156,7 +157,7 @@ export function createEmitter<
     elapsed: 0,
   } as ParticleEmitterComponent;
 
-  const { entity, add } = createDeferredEntity(world as unknown as World<CoreComponentRegistry>);
+  const { entity, add } = createDeferredEntity(asCoreWorld(world));
   add(component);
   return entity;
 }

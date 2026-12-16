@@ -2,11 +2,31 @@ import {
   ArcadeGameAdapter,
   MiniGameResult,
   MiniGameRunContext,
-  BaseGame
+  EventBus,
+  EventRegistry
 } from "@tiny-aster/core";
 import { applyStandardEncounterModifiers } from "../helpers/encounterHelpers";
 
-type AnyBaseGame = BaseGame<any, any, any, any, any>;
+/**
+ * Minimal structural contract every minigame managed by an adapter must satisfy.
+ * The base class only drives the lifecycle (`start`/`destroy`), binds completion
+ * events through `getEventBus()`, and reads an optional `score` off the game
+ * state (see `buildRunnerResult`). Concrete adapters parameterize `TGame` with
+ * their real `BaseGame` subclass; a structural contract avoids coupling the
+ * base to one game's registry variance.
+ */
+interface AnyBaseGame {
+  start(): void;
+  destroy(): void;
+  getEventBus(): EventBus<EventRegistry>;
+  /**
+   * Typed as `object` (not `{ score?: number }`) because TypeScript's weak-type
+   * rule rejects game states that share no property with an all-optional shape
+   * (e.g. PongState exposes scoreP1/scoreP2 instead of score). `buildRunnerResult`
+   * narrows `score` with an `in`-guard instead.
+   */
+  getGameState(): object;
+}
 
 /**
  * Abstract base class for ArcadeGameAdapter implementations in story/campaign encounters.
@@ -106,7 +126,12 @@ export abstract class BaseArcadeAdapter<TGame extends AnyBaseGame = AnyBaseGame>
     secretId: string,
     payload?: Record<string, unknown>
   ): MiniGameResult {
-    const score = (payload?.score as number | undefined) ?? this.game?.getGameState()?.score ?? 0;
+    const gameState = this.game?.getGameState();
+    const rawStateScore =
+      typeof gameState === "object" && gameState !== null && "score" in gameState
+        ? gameState.score
+        : undefined;
+    const score = (payload?.score as number | undefined) ?? (typeof rawStateScore === "number" ? rawStateScore : 0);
     const completed = (payload?.completed as boolean | undefined) ?? (score >= (context.config.targetScore ?? 1500));
     const durationMs = (payload?.durationMs as number | undefined) ?? 35000;
     const collisions = (payload?.collisions as number | undefined) ?? 0;

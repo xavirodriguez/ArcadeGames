@@ -15,6 +15,21 @@ function listTypeScriptFiles(directory: string): string[] {
   });
 }
 
+// Los sistemas de asteroides viven en packages/games desde la migración al
+// monorepo; resolvemos la raíz del workspace para no acoplar el test a la
+// profundidad del directorio actual.
+function findWorkspaceRoot(startDir: string): string {
+  let dir = startDir;
+  for (;;) {
+    if (fs.existsSync(path.join(dir, "pnpm-workspace.yaml"))) return dir;
+    const parent = path.dirname(dir);
+    if (parent === dir) {
+      throw new Error(`Workspace root not found from ${startDir}`);
+    }
+    dir = parent;
+  }
+}
+
 describe("Asteroids theme/gameplay split", () => {
   it("registers Classic and Iceberg as independent theme modules and gameplay modules", () => {
     expect(listAsteroidsThemes().map(({ id }) => id)).toEqual(expect.arrayContaining(["classic", "iceberg"]));
@@ -40,7 +55,10 @@ describe("Asteroids theme/gameplay split", () => {
   });
 
   it("keeps systems independent from presentation module imports", () => {
-    const systemsDirectory = path.resolve(__dirname, "../systems");
+    const systemsDirectory = path.join(
+      findWorkspaceRoot(__dirname),
+      "packages/games/src/asteroids/systems"
+    );
     const sources = listTypeScriptFiles(systemsDirectory).map((file) =>
       fs.readFileSync(file, "utf-8")
     );

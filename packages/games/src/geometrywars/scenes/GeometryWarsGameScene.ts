@@ -12,8 +12,7 @@ import {
   SceneManager,
   Camera2DSystem,
   ScreenShakeSystem,
-  JuiceSystem,
-  System
+  JuiceSystem
 } from "@tiny-aster/core";
 import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../types/GeometryWarsRegistry";
 import { GeometryWarsConfig } from "../config/GeometryWarsConfig";

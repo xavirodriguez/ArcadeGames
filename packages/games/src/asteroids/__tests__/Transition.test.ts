@@ -11,8 +11,8 @@ describe('Arcade Transitions & Game Accents Integration', () => {
   });
 
   it('subscribes to arcade:state_changed and fires state change handlers', () => {
-    let receivedData: any = null;
-    const unsubscribe = eventBus.on('arcade:state_changed', (data: any) => {
+    let receivedData: { from: string; to: string } | null = null;
+    const unsubscribe = eventBus.on('arcade:state_changed', (data) => {
       receivedData = data;
     });
 

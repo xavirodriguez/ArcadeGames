@@ -244,7 +244,7 @@ test("(f) detects a missing required icon", () => {
   }
 });
 
-test("positive: real manifest reports the 3 targets with honest icon/asset FAILs (B002/UNKNOWN)", () => {
+test("positive: real manifest passes quality checks; required-assets is honest per release status", () => {
   const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
   const repoRoot = path.resolve(scriptsDir, "..");
   const realManifest = path.join(repoRoot, "production", "release", "release-targets.json");
@@ -263,15 +263,68 @@ test("positive: real manifest reports the 3 targets with honest icon/asset FAILs
     assert.equal(checkOf(report, id, "gdd").status, "PASS", `${id} gdd PASS`);
     assert.equal(checkOf(report, id, "release-notes").status, "PASS", `${id} release-notes PASS`);
     assert.equal(checkOf(report, id, "entrypoint").status, "PASS", `${id} entrypoint PASS`);
-    // Honest failures today: icons do not exist yet (B002) and assetPolicy is UNKNOWN.
-    assert.equal(checkOf(report, id, "icons").status, "FAIL", `${id} icons FAIL honesto`);
+    // B002 cerrado (2026-12-12): los iconos existen en disco para los tres targets.
+    assert.equal(checkOf(report, id, "icons").status, "PASS", `${id} icons PASS`);
+  }
+
+  // asteroids: assetPolicy READY -> PASS.
+  assert.equal(checkOf(report, "asteroids", "required-assets").status, "PASS");
+
+  // platformer/racing: NOT RELEASED + assetPolicy UNKNOWN -> NOT VERIFIED
+  // (informativo; NO bloquea el pipeline de calidad de código).
+  for (const id of ["platformer", "racing"] as const) {
     const assets = checkOf(report, id, "required-assets");
-    assert.equal(assets.status, "FAIL", `${id} required-assets FAIL honesto`);
+    assert.equal(assets.status, "NOT VERIFIED", `${id} required-assets NOT VERIFIED`);
     assert.match(assets.detail, /UNKNOWN/);
   }
-  assert.equal(report.status, "FAIL");
+
+  // El release-gate no puede dejar FAILs de release-readiness que bloqueen la
+  // calidad de código: ningún check puede estar en FAIL para este manifest.
+  const anyFail = report.targets.some((target) =>
+    target.checks.some((check) => check.status === "FAIL"),
+  );
+  assert.equal(anyFail, false, "no release-readiness FAIL blocks code quality");
+  assert.notEqual(report.status, "FAIL");
 
   // Sanity: the fixture manifest content is the one the gate read.
   const parsed: unknown = JSON.parse(readFileSync(realManifest, "utf8"));
   assert.ok(parsed !== null && typeof parsed === "object");
+});
+
+test("required-assets: hard FAIL only for a released target missing approved assets", () => {
+  // Target declarado listo para release pero sin assets aprobados -> FAIL duro.
+  const released = buildFixture((manifest) => {
+    const platformer = manifest.targets[1];
+    assert.ok(platformer !== undefined);
+    platformer["status"] = "RELEASED";
+    const assetPolicy = platformer["assetPolicy"];
+    assert.ok(assetPolicy !== null && typeof assetPolicy === "object");
+    (assetPolicy as Record<string, unknown>)["status"] = "UNKNOWN";
+  });
+  try {
+    const report = runReleaseGate({ manifestPath: released.manifestPath, rootDir: released.rootDir });
+    const assets = checkOf(report, "platformer", "required-assets");
+    assert.equal(assets.status, "FAIL");
+    assert.match(assets.detail, /listo para release/);
+  } finally {
+    released.cleanup();
+  }
+
+  // Target aún no liberado con assets UNKNOWN -> NOT VERIFIED (no bloquea).
+  const notReleased = buildFixture((manifest) => {
+    const racing = manifest.targets[2];
+    assert.ok(racing !== undefined);
+    racing["status"] = "NOT RELEASED";
+    const assetPolicy = racing["assetPolicy"];
+    assert.ok(assetPolicy !== null && typeof assetPolicy === "object");
+    (assetPolicy as Record<string, unknown>)["status"] = "UNKNOWN";
+  });
+  try {
+    const report = runReleaseGate({ manifestPath: notReleased.manifestPath, rootDir: notReleased.rootDir });
+    const assets = checkOf(report, "racing", "required-assets");
+    assert.equal(assets.status, "NOT VERIFIED");
+    assert.match(assets.detail, /no liberado/);
+  } finally {
+    notReleased.cleanup();
+  }
 });

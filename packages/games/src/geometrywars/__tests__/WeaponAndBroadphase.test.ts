@@ -77,7 +77,7 @@ describe("Weapon and Broadphase Scale & Correctness Tests", () => {
 
     // 2. Calculate Sweep and Prune BroadPhase pairs
     const startSP = Date.now();
-    const spPairs = BroadPhase.sweepAndPrune(entities, world as any);
+    const spPairs = BroadPhase.sweepAndPrune(entities, world);
     const endSP = Date.now();
     const spDuration = endSP - startSP;
 

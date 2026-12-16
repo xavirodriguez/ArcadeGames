@@ -80,9 +80,8 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
   ): { newScore: number; scoreGain: number; nextMultiplier: number } {
     const config = world.getResource<any>("GameConfig") || {};
     const tier = config.ASTEROID_TIERS?.find((t: any) => t.size === size);
-    let points = tier ? tier.score : (size === "medium" ? (config.ASTEROID_SCORE_MEDIUM ?? 50) : size === "small" ? (config.ASTEROID_SCORE_SMALL ?? 100) : (config.ASTEROID_SCORE_LARGE ?? 20));
+    const points = tier ? tier.score : (size === "medium" ? (config.ASTEROID_SCORE_MEDIUM ?? 50) : size === "small" ? (config.ASTEROID_SCORE_SMALL ?? 100) : (config.ASTEROID_SCORE_LARGE ?? 20));
 
-    let nextCombo = 0;
     let nextMultiplier = 1;
 
     const comboEntities = world.query("Combo");
@@ -92,7 +91,6 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
         COMBO_TIMEOUT: config.COMBO_TIMEOUT ?? 2000,
         MAX_MULTIPLIER: config.MAX_MULTIPLIER ?? 10
       });
-      nextCombo = comboResult.nextCombo;
       nextMultiplier = comboResult.nextMultiplier;
     }
 

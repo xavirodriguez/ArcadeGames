@@ -1,9 +1,9 @@
 import { World } from "@tiny-aster/core";
-import { PlayerRoleComponent } from "../types/SpaceInvadersTypes";
+import { PlayerRoleComponent, SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
 
 describe("PlayerRolesAndHUD", () => {
   it("should create and query PlayerRoleComponent correctly", () => {
-    const world = new World<any>();
+    const world = new World<SpaceInvadersComponentRegistry>();
     const playerEntity = world.createEntity();
 
     world.addComponent(playerEntity, {

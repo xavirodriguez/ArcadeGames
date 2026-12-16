@@ -1,17 +1,15 @@
 /**
  * Encounter ID for the debris field escape sequence in Asteroids.
  */
-export var ESCAPE_ROUTE_01_ENCOUNTER_ID = "escape_route_01";
+export const ESCAPE_ROUTE_01_ENCOUNTER_ID = "escape_route_01";
 
 import {
   MiniGameEncounter,
   MiniGameResult,
   MiniGameRunContext,
-  ArcadeGameAdapter,
   StoryRuntimeSnapshot
 } from "@tiny-aster/core";
 import { AsteroidsGame } from "../AsteroidsGame";
-import { applyStandardEncounterModifiers } from "../../shared/story/helpers/encounterHelpers";
 import { BaseArcadeAdapter } from "../../shared/story/adapters/BaseArcadeAdapter";
 
 /**

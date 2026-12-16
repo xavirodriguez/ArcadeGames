@@ -1,9 +1,19 @@
-import { World, ComboComponent } from "@tiny-aster/core";
+import { World, ComponentRegistry, ComboComponent } from "@tiny-aster/core";
 import { MissionDefinition, ActiveMissionState } from "../shared/missions/MissionTypes";
 import { createComboMultiplierMissionOnUpdate } from "../shared/missions/MissionHelpers";
 import { FlappyBirdState, BirdComponent } from "./types/FlappyBirdTypes";
 
-function isBirdGliding(world: World): boolean {
+/**
+ * Reads a numeric field from the mission scratchpad (`customData`) with a 0
+ * default. `customData` is an untyped bag by design (each mission stores its
+ * own fields), so numeric fields must be narrowed before arithmetic.
+ */
+function numField(state: ActiveMissionState, key: string): number {
+  const value = state.customData[key];
+  return typeof value === "number" ? value : 0;
+}
+
+function isBirdGliding(world: World<ComponentRegistry>): boolean {
   const birds = world.query("Bird");
   if (birds.length > 0) {
     const b = world.getComponent(birds[0], "Bird") as BirdComponent | undefined;
@@ -144,10 +154,11 @@ export const FLAPPY_BIRD_MINI_MISSIONS: MissionDefinition[] = [
         state.failed = true;
         return;
       }
-      state.customData.flightTimer += deltaTime;
-      state.currentCount = Math.min(20, Math.floor(state.customData.flightTimer));
-      state.currentTimer = Math.max(0, 20 - state.customData.flightTimer);
-      if (state.customData.flightTimer >= 20) {
+      const flightTimer = numField(state, "flightTimer") + deltaTime;
+      state.customData.flightTimer = flightTimer;
+      state.currentCount = Math.min(20, Math.floor(flightTimer));
+      state.currentTimer = Math.max(0, 20 - flightTimer);
+      if (flightTimer >= 20) {
         state.completed = true;
       }
     }
@@ -166,9 +177,10 @@ export const FLAPPY_BIRD_MINI_MISSIONS: MissionDefinition[] = [
     },
     onUpdate: (world, state, deltaTime) => {
       if (isBirdGliding(world)) {
-        state.customData.glideTimer += deltaTime;
-        state.currentCount = Math.min(5, Math.floor(state.customData.glideTimer));
-        if (state.customData.glideTimer >= 5) {
+        const glideTimer = numField(state, "glideTimer") + deltaTime;
+        state.customData.glideTimer = glideTimer;
+        state.currentCount = Math.min(5, Math.floor(glideTimer));
+        if (glideTimer >= 5) {
           state.completed = true;
         }
       }

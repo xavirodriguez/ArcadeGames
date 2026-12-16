@@ -15,7 +15,7 @@ describe("Space Invaders Player Shooting & Input System with Collision", () => {
   beforeEach(() => {
     world = new World<SpaceInvadersComponentRegistry>();
 
-    const eventBus = new EventBus<any>();
+    const eventBus = new EventBus();
     world.setResource("EventBus", eventBus);
 
     const mockConfig = {
@@ -56,10 +56,12 @@ describe("Space Invaders Player Shooting & Input System with Collision", () => {
       level: 1,
       invadersRemaining: 0,
       isGameOver: false,
+      kamikazesActive: 0,
       readyRemaining: 0,
       intermissionRemaining: 0,
       continueCountdownRemaining: 0,
-    } as any);
+      continuesRemaining: 3,
+    });
 
     // 2. Create InputState singleton
     const inputState = world.createEntity();
@@ -67,27 +69,48 @@ describe("Space Invaders Player Shooting & Input System with Collision", () => {
       type: "InputState",
       buttons: { shoot: true },
       axes: {}
-    } as any);
+    });
 
     // 3. Create Player entity
     const player = world.createEntity();
-    world.addComponent(player, { type: "Player" } as any);
-    world.addComponent(player, { type: "Transform", x: 100, y: 500, rotation: 0, scaleX: 1, scaleY: 1 } as any);
-    world.addComponent(player, { type: "Velocity", vx: 0, vy: 0, angularVelocity: 0 } as any);
-    world.addComponent(player, { type: "Input", moveLeft: false, moveRight: false, shoot: false, shootCooldownRemaining: 0 } as any);
+    world.addComponent(player, { type: "Player" });
+    world.addComponent(player, {
+      type: "Transform",
+      x: 100,
+      y: 500,
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      worldX: 100,
+      worldY: 500,
+      worldRotation: 0,
+      worldScaleX: 1,
+      worldScaleY: 1,
+      dirty: false
+    });
+    world.addComponent(player, { type: "Velocity", vx: 0, vy: 0, angularVelocity: 0 });
+    world.addComponent(player, {
+      type: "Input",
+      moveLeft: false,
+      moveRight: false,
+      shoot: false,
+      shootCooldownRemaining: 0,
+      actions: [],
+      axes: {}
+    });
     world.addComponent(player, {
       type: "Collider",
       shape: { type: 0, radius: 15 }, // Circle
       layer: 1, // PLAYER
       mask: 2 | 8, // ENEMY | DEBRIS
       offsetX: 0, offsetY: 0, isTrigger: false, enabled: true
-    } as any);
+    });
     world.addComponent(player, {
       type: "CollisionEvents",
       collisions: [], activeTriggers: [], triggersEntered: [], triggersExited: []
-    } as any);
-    world.addComponent(player, { type: "Health", current: 3, max: 3 } as any);
-    world.addComponent(player, { type: "Faction", faction: "player" } as any);
+    });
+    world.addComponent(player, { type: "Health", current: 3, max: 3 });
+    world.addComponent(player, { type: "Faction", faction: "player", value: "player" });
 
     // Run first update to process shooting and spawn bullet
     world.update(0.016);

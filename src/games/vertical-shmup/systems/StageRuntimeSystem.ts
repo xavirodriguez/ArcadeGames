@@ -150,6 +150,13 @@ export class StageRuntimeSystem extends System<ShmupComponentRegistry, ShmupEven
           volume: 0.95,
           cooldownMs: 2000
         });
+        if (stageResult === "CAPTURED") {
+          eventBus?.emitDeferred("PlaySFX", {
+            name: "level_complete",
+            volume: 0.95,
+            cooldownMs: 2000
+          });
+        }
       }
     }
   }

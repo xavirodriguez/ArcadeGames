@@ -60,37 +60,41 @@ function createAsteroidsBulletPoolConfig(): PrefabConfig<PooledBulletComponents,
     damageCategory: "player_bullet",
     faction: "player",
     order: 2,
-    extraComponents: (data: Record<string, any>, p: AsteroidsBulletParams, world: World, entity: Entity) => {
+    extraComponents: (data: Record<string, unknown>, p: AsteroidsBulletParams, world: World, entity: Entity) => {
+      // El pool entrega `data` con la forma borrada a Record<string, unknown>
+      // (createProjectilePoolConfig solo es genérico sobre params); el contrato
+      // real de componentes del pool es PooledBulletComponents.
+      const comps = data as PooledBulletComponents;
       const tint = p.color || resolveThemeColorStrict(world, "bullet", "player-bullet");
       const gameConfig = world.getResource<AsteroidConfig>("GameConfig");
 
-      data.position.rotation = p.rotation ?? 0;
-      data.render.color = p.color || tint;
-      data.render.rotation = 0;
-      if (!data.bullet || Object.isFrozen(data.bullet)) {
-        data.bullet = { type: "Bullet", ownerId: p.ownerId };
+      comps.position.rotation = p.rotation ?? 0;
+      comps.render.color = p.color || tint;
+      comps.render.rotation = 0;
+      if (!comps.bullet || Object.isFrozen(comps.bullet)) {
+        comps.bullet = { type: "Bullet", ownerId: p.ownerId };
       } else {
-        data.bullet.ownerId = p.ownerId;
+        comps.bullet.ownerId = p.ownerId;
       }
 
       const ttlVal = p.ttl ?? gameConfig?.BULLET_TTL ?? 2.0;
-      data.ttl.remaining = ttlVal;
-      data.ttl.timeLeft = ttlVal;
+      comps.ttl.remaining = ttlVal;
+      comps.ttl.timeLeft = ttlVal;
 
-      if (!data.trail || Object.isFrozen(data.trail)) {
-        data.trail = createTrailComponent({
+      if (!comps.trail || Object.isFrozen(comps.trail)) {
+        comps.trail = createTrailComponent({
           maxLength: 7,
           width: 2.2,
-          color: data.render.color,
+          color: comps.render.color,
           innerColor: colors.white,
           minDistanceSq: 4,
           maxDiscontinuitySq: 16000,
           hotBlend: true
         });
       } else {
-        resetTrailComponent(data.trail);
-        data.trail.color = data.render.color;
-        data.trail.innerColor = colors.white;
+        resetTrailComponent(comps.trail);
+        comps.trail.color = comps.render.color;
+        comps.trail.innerColor = colors.white;
       }
 
       if (gameConfig?.BULLET_BOUNDARY_BEHAVIOR === "bounce") {

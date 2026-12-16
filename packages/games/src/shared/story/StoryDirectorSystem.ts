@@ -27,7 +27,7 @@ export class StoryDirectorSystem<
     }
 
     if (this.storyRuntime) {
-      this.storyRuntime.bindWorld(world as unknown as World);
+      this.storyRuntime.bindWorld(world as World<TComponents, EventRegistry>);
     }
 
     if (!eventBus) return;
@@ -53,14 +53,14 @@ export class StoryDirectorSystem<
 
   private evaluateBeats(world: World<TComponents, TEvents>, trigger: string, eventPayload: unknown): void {
     const beats = world.query("StoryBeat" as Extract<keyof TComponents, string>);
-    const eventBus = world.getEventBus() as EventBus;
+    const eventBus = world.getEventBus() as EventBus<EventRegistry>;
 
     for (const entity of beats) {
       const beat = world.getComponent(entity, "StoryBeat" as Extract<keyof TComponents, string>) as unknown as StoryBeatComponent;
       if (!beat || beat.isTriggered) continue;
 
       if (beat.conditionTrigger === trigger) {
-        let shouldTrigger = true;
+        const shouldTrigger = true;
 
         if (shouldTrigger) {
           world.mutateComponent(entity, "StoryBeat" as Extract<keyof TComponents, string>, (b: unknown) => {
@@ -79,7 +79,7 @@ export class StoryDirectorSystem<
     }
   }
 
-  public update(world: World<TComponents, TEvents>, deltaTime: number): void {
+  public update(world: World<TComponents, TEvents>, _deltaTime: number): void {
     if (world.getResource("IsPaused") === true) return;
     // Evaluation is purely event-driven
   }

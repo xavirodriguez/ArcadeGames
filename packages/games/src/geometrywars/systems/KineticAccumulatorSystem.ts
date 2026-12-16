@@ -1,4 +1,4 @@
-import { System, World, ComboComponent, Juice, TransformComponent, RenderComponent, TTLComponent, CoreComponentRegistry, PhysicsUtils } from "@tiny-aster/core";
+import { System, World, ComboComponent, Juice, TransformComponent, RenderComponent, TTLComponent, PhysicsUtils } from "@tiny-aster/core";
 import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../types/GeometryWarsRegistry";
 import { getJuiceSpawner } from "@tiny-aster/gameplay-kit";
 import { GeometryWarsConfig } from "../config/GeometryWarsConfig";
@@ -18,7 +18,6 @@ export class KineticAccumulatorSystem extends System<GeometryWarsComponentRegist
       this.config = world.getResource<GeometryWarsConfig>("GameConfig")!;
     }
 
-    const maxEnergy = this.config?.KINETIC_MAX_ENERGY ?? 100;
     const chargeRate = this.config?.KINETIC_CHARGE_ON_MOVE_RATE ?? 15;
     const grazeRadius = this.config?.KINETIC_GRAZE_RADIUS ?? 40;
     const grazeChargeAmount = this.config?.KINETIC_GRAZE_CHARGE_AMOUNT ?? 10;
@@ -184,7 +183,6 @@ export class KineticAccumulatorSystem extends System<GeometryWarsComponentRegist
     // Find and destroy/damage all enemies within burstRadius
     const candidates = world.query("Faction", "Transform");
     const count = candidates.length;
-    let enemiesDestroyed = 0;
 
     for (let i = 0; i < count; i++) {
       const target = candidates[i];
@@ -202,7 +200,6 @@ export class KineticAccumulatorSystem extends System<GeometryWarsComponentRegist
       const dy = ty - py;
 
       if (dx * dx + dy * dy <= burstRadiusSq) {
-        enemiesDestroyed++;
         commands.removeEntity(target);
 
         // Spawn burst particles for destroyed enemies

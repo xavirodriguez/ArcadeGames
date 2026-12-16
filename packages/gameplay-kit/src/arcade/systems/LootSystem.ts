@@ -47,7 +47,7 @@ export class LootSystem<TComponents extends LootComponents = LootComponents> ext
                   y: transform.y,
                   lootType: drop.type,
                   config: drop.config
-                } as never);
+                });
               }
               break; // Limit to 1 item drop per entity
             }
@@ -84,7 +84,7 @@ export class LootSystem<TComponents extends LootComponents = LootComponents> ext
                   x: transform.x,
                   y: transform.y,
                   lootType: selectedType
-                } as never);
+                });
               }
             }
           }

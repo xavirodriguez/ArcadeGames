@@ -1,7 +1,7 @@
 import { World, Theme, THEME_RESOURCE_KEY, RenderComponent, SpriteComponent, BlueprintRegistry, getMissionTitle, getMissionDescription, resolveThemeColor, resolveThemeColorStrict, resolveThemeColorWithFallback } from "../src";
-import { registerAsteroidsBlueprints } from "../../../src/games/asteroids/EntityFactory";
+import { registerAsteroidsBlueprints } from "../../../packages/games/src/asteroids/EntityFactory";
 import { createThemeFromGameAccents } from "../../../src/theme/gameAccents";
-import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../../../src/games/asteroids/types/AsteroidRegistry";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../../../packages/games/src/asteroids/types/AsteroidRegistry";
 import { ww2DogfightConceptPack } from "../../../src/theme/conceptPacks/ww2DogfightConceptPack";
 import { zombieSurvivalConceptPack } from "../../../src/theme/conceptPacks/zombieSurvivalConceptPack";
 import { resolvePlayerRoleVisual, calculateBossPhase } from "../../../src/games/shared/rendering/spaceInvadersMath";

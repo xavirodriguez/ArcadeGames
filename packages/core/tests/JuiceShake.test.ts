@@ -2,7 +2,7 @@ import { World } from "../src/ecs/World";
 import { CoreComponentRegistry } from "../src/ecs/CoreComponents";
 import { Juice } from "../src/utils/Juice";
 import { ScreenShakeSystem } from "../src/systems/ScreenShakeSystem";
-import type { SpaceInvadersComponentRegistry, GameStateComponent } from "../../../src/games/space-invaders/types/SpaceInvadersTypes";
+import type { SpaceInvadersComponentRegistry, GameStateComponent } from "../../../packages/games/src/space-invaders/types/SpaceInvadersTypes";
 
 describe("Juice.shake & ScreenShakeSystem Contract (Fase 2)", () => {
   let world: World<CoreComponentRegistry>;

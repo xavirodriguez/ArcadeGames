@@ -1,5 +1,3 @@
-import { colors } from "./colors";
-
 /**
  * Shared semantic color mapping where colors reflect explicit gameplay roles.
  * @public

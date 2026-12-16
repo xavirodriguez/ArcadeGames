@@ -36,7 +36,7 @@ export class WaveTransitionSystem extends System<SpaceInvadersComponentRegistry>
             options: choices.map(m => m.id),
             hasChosen: false,
             selectedMutatorId: null
-          } as any);
+          });
         });
       }
     });

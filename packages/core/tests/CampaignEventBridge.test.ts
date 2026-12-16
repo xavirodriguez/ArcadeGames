@@ -1,5 +1,5 @@
-import { AsteroidsDefinition } from "../../../src/games/asteroids/AsteroidsDefinition";
-import { AsteroidsGame } from "../../../src/games/asteroids/AsteroidsGame";
+import { AsteroidsDefinition } from "../../../packages/games/src/asteroids/AsteroidsDefinition";
+import { AsteroidsGame } from "../../../packages/games/src/asteroids/AsteroidsGame";
 import { EventBus, MiniGameModifier } from "../src";
 
 describe("Event Bridge & Campaign Context (Hypothesis C)", () => {

@@ -1,6 +1,5 @@
 import { World } from "@tiny-aster/core";
-import { TransformComponent, VelocityComponent, RenderComponent, Component } from "@tiny-aster/core";
-import { GameStateComponent, KamikazeComponent, SpaceInvadersComponentRegistry, GAME_CONFIG } from "../types/SpaceInvadersTypes";
+import { KamikazeComponent, SpaceInvadersComponentRegistry, GAME_CONFIG } from "../types/SpaceInvadersTypes";
 import { GameSystem } from "./GameSystem";
 
 export class KamikazeSystem extends GameSystem {

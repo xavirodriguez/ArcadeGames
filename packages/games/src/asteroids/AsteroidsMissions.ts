@@ -1,7 +1,17 @@
-import { World, TransformComponent, ComboComponent } from "@tiny-aster/core";
+import { ComboComponent, TransformComponent } from "@tiny-aster/core";
 import { MissionDefinition, ActiveMissionState } from "../shared/missions/MissionTypes";
 import { createComboMultiplierMissionOnUpdate } from "../shared/missions/MissionHelpers";
 import { GameStateComponent } from "./types/AsteroidTypes";
+
+/**
+ * Reads a numeric field from the mission scratchpad (`customData`) with a 0
+ * default. `customData` is an untyped bag by design (each mission stores its
+ * own fields), so numeric fields must be narrowed before arithmetic.
+ */
+function numField(state: ActiveMissionState, key: string): number {
+  const value = state.customData[key];
+  return typeof value === "number" ? value : 0;
+}
 
 /**
  * Registry of the 12 Asteroids minimissions.
@@ -23,10 +33,10 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
     },
     onEvent: (world, state, _eventName, payload) => {
       if (!state.customData.cloudActive && payload && (payload.size === "large" || payload.asteroidSize === "large")) {
-        let x = payload.x;
-        let y = payload.y;
-        if (x === undefined && payload.entity !== undefined) {
-          const t = world.getComponent(payload.entity, "Transform");
+        let x = typeof payload.x === "number" ? payload.x : undefined;
+        let y = typeof payload.y === "number" ? payload.y : undefined;
+        if (x === undefined && typeof payload.entity === "number") {
+          const t = world.getComponent(payload.entity, "Transform") as TransformComponent | undefined;
           if (t) {
             x = t.x;
             y = t.y;
@@ -46,17 +56,18 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
       const ships = world.query("Ship", "Transform");
       if (ships.length === 0) return;
 
-      const shipTransform = world.getComponent(ships[0], "Transform");
+      const shipTransform = world.getComponent(ships[0], "Transform") as TransformComponent | undefined;
       if (!shipTransform) return;
 
-      const dx = shipTransform.x - state.customData.cloudX;
-      const dy = shipTransform.y - state.customData.cloudY;
+      const dx = shipTransform.x - numField(state, "cloudX");
+      const dy = shipTransform.y - numField(state, "cloudY");
       const dist = Math.hypot(dx, dy);
 
       if (dist <= 150) {
-        state.customData.stayTimer += deltaTime;
-        state.currentCount = Math.min(5, Math.floor(state.customData.stayTimer));
-        if (state.customData.stayTimer >= 5) {
+        const stayTimer = numField(state, "stayTimer") + deltaTime;
+        state.customData.stayTimer = stayTimer;
+        state.currentCount = Math.min(5, Math.floor(stayTimer));
+        if (stayTimer >= 5) {
           state.completed = true;
         }
       } else {
@@ -82,10 +93,11 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
       if (!gs) return;
 
       if (gs.lives === 1) {
-        state.customData.surviveTimer += deltaTime;
-        state.currentCount = Math.min(15, Math.floor(state.customData.surviveTimer));
-        state.currentTimer = Math.max(0, 15 - state.customData.surviveTimer);
-        if (state.customData.surviveTimer >= 15) {
+        const surviveTimer = numField(state, "surviveTimer") + deltaTime;
+        state.customData.surviveTimer = surviveTimer;
+        state.currentCount = Math.min(15, Math.floor(surviveTimer));
+        state.currentTimer = Math.max(0, 15 - surviveTimer);
+        if (surviveTimer >= 15) {
           state.completed = true;
         }
       } else if (gs.lives === 0) {
@@ -110,13 +122,13 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
 
       const ships = world.query("Ship", "Transform");
       if (ships.length === 0) return;
-      const shipTransform = world.getComponent(ships[0], "Transform");
+      const shipTransform = world.getComponent(ships[0], "Transform") as TransformComponent | undefined;
       if (!shipTransform) return;
 
-      let astX = payload.x;
-      let astY = payload.y;
-      if ((astX === undefined || astY === undefined) && payload.entity !== undefined) {
-        const t = world.getComponent(payload.entity, "Transform");
+      let astX = typeof payload.x === "number" ? payload.x : undefined;
+      let astY = typeof payload.y === "number" ? payload.y : undefined;
+      if ((astX === undefined || astY === undefined) && typeof payload.entity === "number") {
+        const t = world.getComponent(payload.entity, "Transform") as TransformComponent | undefined;
         if (t) {
           astX = t.x;
           astY = t.y;
@@ -157,9 +169,10 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
       }
     },
     onUpdate: (_world, state, deltaTime) => {
-      state.customData.remainingTimer -= deltaTime;
-      state.currentTimer = Math.max(0, state.customData.remainingTimer);
-      if (state.customData.remainingTimer <= 0 && !state.completed) {
+      const remainingTimer = numField(state, "remainingTimer") - deltaTime;
+      state.customData.remainingTimer = remainingTimer;
+      state.currentTimer = Math.max(0, remainingTimer);
+      if (remainingTimer <= 0 && !state.completed) {
         state.failed = true;
       }
     }
@@ -192,9 +205,10 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
       if (combos.length > 0) {
         const c = world.getComponent(combos[0], "Combo") as ComboComponent | undefined;
         if (c && c.multiplier >= 3) {
-          state.customData.holdTimer += deltaTime;
-          state.currentCount = Math.min(8, Math.floor(state.customData.holdTimer));
-          if (state.customData.holdTimer >= 8) {
+          const holdTimer = numField(state, "holdTimer") + deltaTime;
+          state.customData.holdTimer = holdTimer;
+          state.currentCount = Math.min(8, Math.floor(holdTimer));
+          if (holdTimer >= 8) {
             state.completed = true;
           }
         } else {
@@ -219,12 +233,14 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
     },
     onEvent: (_world, state, eventName, payload) => {
       if (eventName === "asteroid:destroyed" || (eventName === "combat:death" && (payload?.type === "Asteroid" || payload?.size))) {
-        state.customData.asteroids++;
+        state.customData.asteroids = numField(state, "asteroids") + 1;
       } else if (eventName === "loot:collected" || eventName === "powerup:collected") {
-        state.customData.powerups++;
+        state.customData.powerups = numField(state, "powerups") + 1;
       }
-      state.currentCount = Math.min(5, state.customData.asteroids) + Math.min(2, state.customData.powerups);
-      if (state.customData.asteroids >= 5 && state.customData.powerups >= 2) {
+      const asteroids = numField(state, "asteroids");
+      const powerups = numField(state, "powerups");
+      state.currentCount = Math.min(5, asteroids) + Math.min(2, powerups);
+      if (asteroids >= 5 && powerups >= 2) {
         state.completed = true;
       }
     }
@@ -247,9 +263,10 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
       state.currentCount = 0;
     },
     onUpdate: (_world, state, deltaTime) => {
-      state.customData.ghostTimer += deltaTime;
-      state.currentCount = Math.min(15, Math.floor(state.customData.ghostTimer));
-      if (state.customData.ghostTimer >= 15) {
+      const ghostTimer = numField(state, "ghostTimer") + deltaTime;
+      state.customData.ghostTimer = ghostTimer;
+      state.currentCount = Math.min(15, Math.floor(ghostTimer));
+      if (ghostTimer >= 15) {
         state.completed = true;
       }
     }
@@ -296,18 +313,20 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
         state.customData.ufoKilled = true;
       }
       if (payload.size === "large" || payload.asteroidSize === "large") {
-        state.customData.largeAsteroids++;
+        state.customData.largeAsteroids = numField(state, "largeAsteroids") + 1;
       }
-      const count = (state.customData.ufoKilled ? 1 : 0) + Math.min(1, state.customData.largeAsteroids);
-      state.currentCount = Math.max(count, Math.min(2, state.customData.largeAsteroids));
-      if ((state.customData.ufoKilled && state.customData.largeAsteroids >= 1) || state.customData.largeAsteroids >= 2) {
+      const largeAsteroids = numField(state, "largeAsteroids");
+      const count = (state.customData.ufoKilled ? 1 : 0) + Math.min(1, largeAsteroids);
+      state.currentCount = Math.max(count, Math.min(2, largeAsteroids));
+      if ((state.customData.ufoKilled && largeAsteroids >= 1) || largeAsteroids >= 2) {
         state.completed = true;
       }
     },
     onUpdate: (_world, state, deltaTime) => {
-      state.customData.timer -= deltaTime;
-      state.currentTimer = Math.max(0, state.customData.timer);
-      if (state.customData.timer <= 0 && !state.completed) {
+      const timer = numField(state, "timer") - deltaTime;
+      state.customData.timer = timer;
+      state.currentTimer = Math.max(0, timer);
+      if (timer <= 0 && !state.completed) {
         state.failed = true;
       }
     }
@@ -333,9 +352,10 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
     onUpdate: (world, state, deltaTime) => {
       const ships = world.query("Ship", "Invulnerable");
       if (ships.length > 0) {
-        state.customData.shieldTimer += deltaTime;
-        state.currentCount = Math.min(1, state.customData.shieldTimer / 5.0);
-        if (state.customData.shieldTimer >= 4.5 && state.customData.hitAbsorbed) {
+        const shieldTimer = numField(state, "shieldTimer") + deltaTime;
+        state.customData.shieldTimer = shieldTimer;
+        state.currentCount = Math.min(1, shieldTimer / 5.0);
+        if (shieldTimer >= 4.5 && state.customData.hitAbsorbed) {
           state.completed = true;
         }
       }

@@ -1,11 +1,11 @@
 import {
   spaceInvadersInvasionEncounter,
   SpaceInvadersArcadeAdapter
-} from "../../../src/games/space-invaders/story/InvasionEncounter";
+} from "../../../packages/games/src/space-invaders/story/InvasionEncounter";
 import {
   geometryWarsOverdriveEncounter,
   GeometryWarsArcadeAdapter
-} from "../../../src/games/geometrywars/story/GeometryWarsEncounter";
+} from "../../../packages/games/src/geometrywars/story/GeometryWarsEncounter";
 import {
   pongChampionshipEncounter,
   PongArcadeAdapter

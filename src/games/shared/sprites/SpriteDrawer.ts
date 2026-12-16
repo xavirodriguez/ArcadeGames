@@ -11,6 +11,56 @@ import { SpriteRegistry } from "./SpriteRegistry";
 import { getCurrentFrameRect } from "./SpriteAnimator";
 import type { SpriteAnimatorComponent } from "./SpriteAnimator";
 import type { SpriteSheetDef, SpriteFrameRect } from "./SpriteTypes";
+import { logger } from "../../../utils/logger";
+
+const isDev = typeof __DEV__ !== "undefined" ? __DEV__ : process.env.NODE_ENV !== "production";
+
+// ---------------------------------------------------------------------------
+// Sprite load-failure reporting (regression guard #106)
+// ---------------------------------------------------------------------------
+// Tracks persistent per-sheet, per-backend draw failures so that after a
+// bounded number of frames a visible magenta placeholder is shown instead of
+// leaving the entity silently invisible. Reuses canvasFailedLoads / skiaFailedLoads
+// from this module as the source of truth for whether a load has failed.
+const SPRITE_DRAW_FAILURE_THRESHOLD = 30;
+const spriteDrawFailureCounts = new Map<string, number>();
+
+/**
+ * Reports a persistent sprite draw failure for `sheetId` on `backend`.
+ * Emits a throttled dev warning on the first failure and returns `true` once
+ * the failure has persisted for `SPRITE_DRAW_FAILURE_THRESHOLD` frames, so
+ * callers can draw a visible magenta placeholder instead of staying invisible.
+ */
+export function reportSpriteDrawFailure(sheetId: string, backend: "canvas" | "skia"): boolean {
+  const key = `${backend}:${sheetId}`;
+  const count = (spriteDrawFailureCounts.get(key) ?? 0) + 1;
+  spriteDrawFailureCounts.set(key, count);
+
+  if (count === 1 && isDev) {
+    logger.warn(
+      `[Sprite] Persistent load failure for sheet "${sheetId}" (${backend}). ` +
+        `Procedural fallback is active; magenta placeholder after ${SPRITE_DRAW_FAILURE_THRESHOLD} frames.`
+    );
+  }
+
+  return count >= SPRITE_DRAW_FAILURE_THRESHOLD;
+}
+
+/** Resets failure counters. Used by tests to isolate failure scenarios. */
+export function resetSpriteDrawFailures(): void {
+  spriteDrawFailureCounts.clear();
+}
+
+/** Draws a visible magenta placeholder with a white border at the given rect. */
+export function drawSpritePlaceholder(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
+  ctx.save();
+  ctx.fillStyle = "#FF00FF";
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = "#FFFFFF";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, y, w, h);
+  ctx.restore();
+}
 
 /**
  * Lazily loads the expo-asset module. Kept out of the static imports so

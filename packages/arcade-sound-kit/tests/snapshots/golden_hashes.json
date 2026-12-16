@@ -195,6 +195,13 @@
       "50ab70b63c2f075dd0ee95e598421efc5938c9b99830ed9a4f56731906d77015"
     ]
   },
+  "pickup_generic": {
+    "variants": [
+      "2b19f84369139b3387c940357453d7c25b3fc35f47f58cf54de15ad6040992f3",
+      "5c365db34da53103b2949ea4a40ddf2c6f032867181b2570571e3799f388ada8",
+      "85cac63c985e7f247550eb0661e7b19f93ac3ccbf2a0c52134ca8bc7e39a3728"
+    ]
+  },
   "achievement_unlock": {
     "variants": [
       "feb793d2a3293bbba5367dddf8992946e7d0373a1ac7bf9280f8fe03f05d19e5",

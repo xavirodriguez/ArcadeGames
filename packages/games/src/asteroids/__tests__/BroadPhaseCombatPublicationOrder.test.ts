@@ -1,7 +1,6 @@
 import {
   ColliderComponent,
   CollisionEventsComponent,
-  CoreComponentRegistry,
   EventBus,
   HealthComponent,
   ShapeType,

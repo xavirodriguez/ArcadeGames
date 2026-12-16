@@ -1,4 +1,4 @@
-import { System, World, TransformComponent, PhysicsUtils, getAudioPlayer } from "@tiny-aster/core";
+import { System, World, PhysicsUtils, getAudioPlayer } from "@tiny-aster/core";
 import { GeometryWarsComponentRegistry } from "../types/GeometryWarsRegistry";
 import { GeometryWarsConfig } from "../config/GeometryWarsConfig";
 import { GWBulletPool } from "../EntityPool";

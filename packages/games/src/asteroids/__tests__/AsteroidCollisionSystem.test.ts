@@ -1,12 +1,12 @@
 import { World, EventBus } from "@tiny-aster/core";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 import { AsteroidCollisionSystem } from "../systems/AsteroidCollisionSystem";
-import { ParticlePool } from "../EntityPool";
+
 import { createBullet, createAsteroid, registerAsteroidsBlueprints } from "../EntityFactory";
 
 describe("AsteroidCollisionSystem & Bullet Tests", () => {
   let world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>;
-  let particlePool: ParticlePool;
+
   let collisionSystem: AsteroidCollisionSystem;
   let eventBus: EventBus<AsteroidsEventRegistry>;
 
@@ -14,7 +14,6 @@ describe("AsteroidCollisionSystem & Bullet Tests", () => {
     world = new World<AsteroidsComponentRegistry, AsteroidsEventRegistry>();
     eventBus = new EventBus<AsteroidsEventRegistry>();
     world.setResource("EventBus", eventBus);
-    particlePool = new ParticlePool();
     collisionSystem = new AsteroidCollisionSystem();
     world.gameplayRandom.unlock(); // Unlock random for the test simulation
     registerAsteroidsBlueprints(world);
@@ -59,7 +58,7 @@ describe("AsteroidCollisionSystem & Bullet Tests", () => {
     const bulletComp = world.getComponent(bullet, "Bullet")!;
     expect(bulletComp.ownerId).toBe("player-1");
 
-    const ttl = world.getComponent(bullet, "TTL") as any;
+    const ttl = world.getComponent(bullet, "TTL")!;
     expect(ttl.timeLeft).toBe(3);
     expect(ttl.remaining).toBe(3);
   });

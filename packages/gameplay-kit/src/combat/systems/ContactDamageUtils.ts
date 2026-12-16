@@ -132,13 +132,15 @@ export function updatePlayerInvulnerabilityAndContactDamage(
         }
       }
 
-      const audio = world.getResource<IAudioPlayer>("AudioPlayer") || world.getResource<IAudioPlayer>("Audio");
-      if (audio) {
-        audio.playSFX(config.sfxName ?? "hit");
-      } else {
-        const eventBus = world.getEventBus();
-        if (eventBus) {
-          eventBus.emit("PlaySFX", { name: config.sfxName ?? "hit" });
+      if (!world.isReSimulating) {
+        const audio = world.getResource<IAudioPlayer>("AudioPlayer") || world.getResource<IAudioPlayer>("Audio");
+        if (audio) {
+          audio.playSFX(config.sfxName ?? "hit");
+        } else {
+          const eventBus = world.getEventBus();
+          if (eventBus) {
+            eventBus.emit("PlaySFX", { name: config.sfxName ?? "hit" });
+          }
         }
       }
     }

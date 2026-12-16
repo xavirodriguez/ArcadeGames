@@ -3,8 +3,6 @@ import path from "path";
 import { OFFICE_PAPER_THEME_ID } from "../theme/FlappyThemeShared";
 import {
   resolveFlappyTheme,
-  resolveFlappyCanvasVisuals,
-  resolveFlappySkiaVisuals,
   neonThemeModule,
   officePaperThemeModule
 } from "../mods/registry";
@@ -35,15 +33,15 @@ describe("Flappy Bird theme presentation separation", () => {
     }
   });
 
-  it("preserves legacy resolveFlappyCanvasVisuals / resolveFlappySkiaVisuals APIs", () => {
-    expect(resolveFlappyCanvasVisuals(OFFICE_PAPER_THEME_ID).drawBird).toBe(drawOfficePaperBird);
-    expect(resolveFlappySkiaVisuals(OFFICE_PAPER_THEME_ID).drawBird).toBe(drawSkiaOfficePaperBird);
-    expect(resolveFlappyCanvasVisuals("neon").drawBird).toBe(drawFlappyBird);
-    expect(resolveFlappySkiaVisuals(undefined).drawBird).toBe(drawSkiaFlappyBird);
-    expect(resolveFlappyCanvasVisuals(OFFICE_PAPER_THEME_ID).scrollingBackground).toBe(
+  it("resolves drawers from the canonical resolveFlappyTheme contract", () => {
+    expect(resolveFlappyTheme(OFFICE_PAPER_THEME_ID).canvas.drawBird).toBe(drawOfficePaperBird);
+    expect(resolveFlappyTheme(OFFICE_PAPER_THEME_ID).skia.drawBird).toBe(drawSkiaOfficePaperBird);
+    expect(resolveFlappyTheme("neon").canvas.drawBird).toBe(drawFlappyBird);
+    expect(resolveFlappyTheme(undefined).skia.drawBird).toBe(drawSkiaFlappyBird);
+    expect(resolveFlappyTheme(OFFICE_PAPER_THEME_ID).canvas.viewportBackground).toBe(
       officePaperThemeModule.canvas.viewportBackground
     );
-    expect(resolveFlappySkiaVisuals("neon").scrollingBackground).toBe(
+    expect(resolveFlappyTheme("neon").skia.viewportBackground).toBe(
       neonThemeModule.skia.viewportBackground
     );
   });

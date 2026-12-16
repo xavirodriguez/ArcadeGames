@@ -9,6 +9,7 @@ import { CoreComponentRegistry, CollisionEventsComponent } from "../../ecs/CoreC
 import { ShapeType } from "../shapes/Shapes";
 import { SpatialCullingSystem } from "../../systems/SpatialCullingSystem";
 import { toShapeDefinition } from "../utils/ColliderShapeUtils";
+import { asCoreWorld } from "../../utils/guards";
 
 /**
  * Signature for a callback invoked when a physical collision occurs between two entities.
@@ -160,7 +161,7 @@ export class CollisionSystem2D<
   ): void {
     if (world.getResource("IsPaused") === true) return;
 
-    const w = world as unknown as World<CoreComponentRegistry>;
+    const w = asCoreWorld(world);
     const resourceCandidates = world.getResource<Entity[]>("SpatialCullingCandidates");
     const candidatesInput =
       candidatesOverride !== undefined ? candidatesOverride : this.candidateEntities;
@@ -231,9 +232,9 @@ export class CollisionSystem2D<
           component.triggersEntered.length > 0 ||
           component.triggersExited.length > 0
         ) {
-          (component.collisions as unknown[]).length = 0;
-          (component.triggersEntered as unknown[]).length = 0;
-          (component.triggersExited as unknown[]).length = 0;
+          component.collisions.length = 0;
+          component.triggersEntered.length = 0;
+          component.triggersExited.length = 0;
         }
       }
     }
@@ -329,7 +330,7 @@ export class CollisionSystem2D<
   ): void {
     const eComp = world.getComponent(entity, "CollisionEvents") as CollisionEventsComponent | undefined;
     if (eComp) {
-      (eComp.collisions as unknown[]).push({
+      eComp.collisions.push({
         otherEntity: other,
         normalX: flipNormal ? -manifold.normalX : manifold.normalX,
         normalY: flipNormal ? -manifold.normalY : manifold.normalY,
@@ -358,15 +359,15 @@ export class CollisionSystem2D<
     const eComp = world.getComponent(entity, "CollisionEvents") as CollisionEventsComponent | undefined;
     if (eComp) {
       if (phase === "enter") {
-        (eComp.triggersEntered as Entity[]).push(other);
+        eComp.triggersEntered.push(other);
         if (!eComp.activeTriggers.includes(other)) {
-          (eComp.activeTriggers as Entity[]).push(other);
+          eComp.activeTriggers.push(other);
         }
       } else {
-        (eComp.triggersExited as Entity[]).push(other);
+        eComp.triggersExited.push(other);
         const idx = eComp.activeTriggers.indexOf(other);
         if (idx !== -1) {
-          (eComp.activeTriggers as Entity[]).splice(idx, 1);
+          eComp.activeTriggers.splice(idx, 1);
         }
       }
     }
@@ -399,7 +400,7 @@ export class CCDSystem<
   }
 
   public update(world: World<TRegistry>, deltaTime: number): void {
-    const w = world as unknown as World<CoreComponentRegistry>;
+    const w = asCoreWorld(world);
     const resourceCandidates = world.getResource<Entity[]>("SpatialCullingCandidates");
     const candidatesList =
       this.candidateEntities !== null
@@ -587,7 +588,7 @@ export class CCDSystem<
   ): void {
     const compA = world.getComponent(entityA, "CollisionEvents") as CollisionEventsComponent | undefined;
     if (compA) {
-      (compA.collisions as unknown[]).push({
+      compA.collisions.push({
         otherEntity: entityB,
         normalX: 0,
         normalY: 0,
@@ -597,7 +598,7 @@ export class CCDSystem<
     }
     const compB = world.getComponent(entityB, "CollisionEvents") as CollisionEventsComponent | undefined;
     if (compB) {
-      (compB.collisions as unknown[]).push({
+      compB.collisions.push({
         otherEntity: entityA,
         normalX: 0,
         normalY: 0,

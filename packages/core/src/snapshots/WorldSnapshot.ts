@@ -294,11 +294,7 @@ export function filterSoASnapshot(snapshot: WorldSnapshot, interestIds: Set<numb
 
     let numEntities = 0;
     if (entities) {
-      if (typeof (entities as unknown as { length?: number }).length === "number") {
-        numEntities = (entities as unknown as { length: number }).length;
-      } else {
-        numEntities = Object.keys(entities).filter(k => !isNaN(Number(k))).length;
-      }
+      numEntities = entities.length;
     }
 
     // Find indices of matching entities

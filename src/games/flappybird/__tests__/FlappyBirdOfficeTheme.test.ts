@@ -4,7 +4,7 @@ import { officePaperTheme } from "../../../theme/officePaperTheme";
 import { createThemeFromGameAccents } from "../../../theme/gameAccents";
 import { DEFAULT_FLAPPY_BIRD_CONFIG } from "../types/FlappyBirdConfigSchema";
 import { isOfficeTheme, OFFICE_PAPER_THEME_ID } from "../theme/FlappyThemeShared";
-import { resolveFlappyCanvasVisuals, resolveFlappySkiaVisuals } from "../mods/registry";
+import { resolveFlappyTheme } from "../mods/registry";
 import { drawOfficePaperBird } from "../mods/officePaper/OfficePaperCanvasVisuals";
 import { drawSkiaOfficePaperBird } from "../mods/officePaper/OfficePaperSkiaVisuals";
 
@@ -30,13 +30,13 @@ describe("Flappy Bird Office Paper Theme ('Oficina 8:47')", () => {
   });
 
   test("should resolve dedicated office paper drawers from mod registry when conceptPack.id is office-paper", () => {
-    const canvasDrawers = resolveFlappyCanvasVisuals(OFFICE_PAPER_THEME_ID);
+    const canvasDrawers = resolveFlappyTheme(OFFICE_PAPER_THEME_ID).canvas;
     expect(canvasDrawers.drawBird).toBe(drawOfficePaperBird);
 
-    const skiaDrawers = resolveFlappySkiaVisuals(OFFICE_PAPER_THEME_ID);
+    const skiaDrawers = resolveFlappyTheme(OFFICE_PAPER_THEME_ID).skia;
     expect(skiaDrawers.drawBird).toBe(drawSkiaOfficePaperBird);
 
-    const defaultCanvasDrawers = resolveFlappyCanvasVisuals("default");
+    const defaultCanvasDrawers = resolveFlappyTheme("default").canvas;
     expect(defaultCanvasDrawers.drawBird).not.toBe(drawOfficePaperBird);
   });
 

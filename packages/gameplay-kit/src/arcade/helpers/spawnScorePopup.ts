@@ -1,4 +1,4 @@
-import { World, ComponentRegistry, CoreComponentRegistry, TransformComponent, RenderComponent, TTLComponent, Entity } from "@tiny-aster/core";
+import { World, ComponentRegistry, CoreComponentRegistry, TransformComponent, RenderComponent, TTLComponent, Entity, asCoreWorld } from "@tiny-aster/core";
 
 /**
  * Spawns a floating score or combo popup text at (x, y) coordinates.
@@ -19,7 +19,7 @@ export function spawnScorePopup<TComponents extends ComponentRegistry = CoreComp
   color: string = "#FFFF00"
 ): Entity {
   const isUpdating = world.isUpdating;
-  const coreWorld = world as unknown as World<CoreComponentRegistry>;
+  const coreWorld = asCoreWorld(world);
   const commands = coreWorld.getCommandBuffer();
 
   let popup: Entity;
@@ -65,7 +65,7 @@ export function spawnScorePopup<TComponents extends ComponentRegistry = CoreComp
     angularVelocity: 0,
     hitFlashFrames: 0,
     data: { content: text }
-  } as unknown as RenderComponent);
+  } as RenderComponent);
 
   // If the game registry supports UIText, we also attach it
   addComp({

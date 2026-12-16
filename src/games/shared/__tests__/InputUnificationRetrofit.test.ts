@@ -71,14 +71,22 @@ describe("Input Unification Retrofit Non-Regression Tests", () => {
 
       game.setInputState(canonicalState);
 
+      // HumanInputSystem (Input phase) propaga LocalHumanInputResource -> componente Input.
+      game.getWorld().update(0.016);
+
       const player = game.getWorld().query("LocalPlayer" as any)[0];
       const inputComp = game.getWorld().getComponent(player, "Input" as any) as any;
 
-      expect(inputComp.actions).toContain("rotateRight");
-      expect(inputComp.actions).not.toContain("rotateLeft");
-      expect(inputComp.actions).toContain("thrust");
+      // moveX/moveY viajan a los ejes, no a acciones de rotación.
+      expect(inputComp.axes.moveX).toBe(1);
+      expect(inputComp.axes.moveY).toBe(-1);
+      // Las acciones canónicas se traducen: fire -> shoot, hyperspace se conserva.
+      expect(inputComp.actions).toContain("fire");
       expect(inputComp.actions).toContain("shoot");
       expect(inputComp.actions).toContain("hyperspace");
+      expect(inputComp.actions).not.toContain("rotateLeft");
+      expect(inputComp.actions).not.toContain("rotateRight");
+      expect(inputComp.actions).not.toContain("thrust");
 
       game.destroy();
     });

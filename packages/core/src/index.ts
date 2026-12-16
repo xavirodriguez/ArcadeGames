@@ -151,6 +151,7 @@ export * from "./rendering/RenderTypes";
 export * from "./rendering/Camera2D";
 export * from "./rendering/procedural";
 export * from "./renderer/RendererUtils";
+export * from "./renderer/shared/SpriteUtils";
 export * from "./rendering/RenderSnapshot";
 export * from "./rendering/RenderCommandBuffer";
 export * from "./rendering/RenderPipeline";

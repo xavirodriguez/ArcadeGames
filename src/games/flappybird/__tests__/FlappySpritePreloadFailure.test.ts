@@ -9,7 +9,12 @@
  * 4. `drawSpritePlaceholder` draws a visible magenta rectangle.
  * 5. `resetSpriteDrawFailures` clears counters between scenarios.
  */
-import { reportSpriteDrawFailure, resetSpriteDrawFailures, drawSpritePlaceholder } from "../../shared/sprites";
+import {
+  reportSpriteDrawFailure,
+  resetSpriteDrawFailures,
+  drawSpritePlaceholder,
+  SpriteRegistry,
+} from "../../shared/sprites";
 
 /**
  * Adapts a minimal canvas stand-in to `CanvasRenderingContext2D` for headless
@@ -112,14 +117,16 @@ describe("Sprite load-failure reporting (TD-009)", () => {
 });
 
 describe("Sprite load state (TD-009)", () => {
-  it("getCanvasSpriteLoadState returns 'failed' after a load failure", async () => {
-    const { getCanvasSpriteLoadState, preloadSpriteSheetCanvas } = await import("../../shared/sprites");
+  it("getCanvasSpriteLoadState distinguishes unregistered from registered-not-loaded sheets", async () => {
+    const { getCanvasSpriteLoadState } = await import("../../shared/sprites");
 
     // A sheetId that is not registered will never enter loading state.
     expect(getCanvasSpriteLoadState("nonexistent-sheet")).toBe("unregistered");
 
     // A registered sheet that has never been loaded is "not-loaded".
-    // flappybird_pipe_standard is registered via SpriteRegistry.init().
+    // flappybird_pipe_standard enters the registry via SpriteRegistry.init().
+    SpriteRegistry.resetForTest();
+    SpriteRegistry.init();
     expect(getCanvasSpriteLoadState("flappybird_pipe_standard")).toBe("not-loaded");
   });
 });

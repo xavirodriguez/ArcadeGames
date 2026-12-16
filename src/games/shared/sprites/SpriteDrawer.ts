@@ -11,7 +11,7 @@ import { SpriteRegistry } from "./SpriteRegistry";
 import { getCurrentFrameRect } from "./SpriteAnimator";
 import type { SpriteAnimatorComponent } from "./SpriteAnimator";
 import type { SpriteSheetDef, SpriteFrameRect } from "./SpriteTypes";
-import { logger } from "../../utils/logger";
+import { logger } from "../../../utils/logger";
 
 const isDev = typeof __DEV__ !== "undefined" ? __DEV__ : process.env.NODE_ENV !== "production";
 

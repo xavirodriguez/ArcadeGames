@@ -108,7 +108,7 @@ export const DEFAULT_AUDIO_PRESETS: Record<string, AudioPlayOptions> = {
   shmup_deathbomb: { pitchRange: 0.04, volume: 0.95, cooldownMs: 200 },
   shmup_extend: { pitchRange: 0.03, volume: 0.95, cooldownMs: 1000 },
   shmup_warning: { volume: 0.9, cooldownMs: 2000 },
-  shmup_stage_clear: { volume: 0.95, cooldownMs: 2000 }
+  shmup_stage_clear: { volume: 0.95, cooldownMs: 2000 },
   // Extra audio pack
   launch: { pitchRange: 0.03, cooldownMs: 80, volume: 0.8 },
   level_up: { pitchRange: 0.02, cooldownMs: 500, volume: 0.9 },
@@ -119,6 +119,22 @@ export const DEFAULT_AUDIO_PRESETS: Record<string, AudioPlayOptions> = {
   wave_clear: { pitchRange: 0.03, cooldownMs: 300, volume: 0.9 },
   emp_blast: { pitchRange: 0.03, cooldownMs: 500, volume: 1.0 },
   level_complete: { pitchRange: 0.02, cooldownMs: 1000, volume: 0.95 },
+  // Racing extra pack
+  car_hit_car: { pitchRange: 0.05, cooldownMs: 80, volume: 0.85 },
+  car_hit_wall: { pitchRange: 0.05, cooldownMs: 80, volume: 0.9 },
+  car_scrape_wall: { volume: 0.5 },
+  off_track_grass: { volume: 0.4 },
+  surface_change: { pitchRange: 0.04, cooldownMs: 200, volume: 0.7 },
+  lap_complete: { pitchRange: 0.03, cooldownMs: 500, volume: 0.9 },
+  best_lap: { pitchRange: 0.02, cooldownMs: 1000, volume: 0.95 },
+  final_lap: { pitchRange: 0.03, cooldownMs: 500, volume: 0.9 },
+  race_finished: { volume: 0.95, cooldownMs: 2000 },
+  position_up: { pitchRange: 0.04, cooldownMs: 100, volume: 0.7 },
+  position_down: { pitchRange: 0.04, cooldownMs: 100, volume: 0.7 },
+  countdown_beep: { volume: 0.8, cooldownMs: 200 },
+  engine_start: { volume: 0.8 },
+  engine_stop: { volume: 0.7 },
+  turbo_activate: { pitchRange: 0.05, cooldownMs: 300, volume: 0.9 },
 };
 
 /**
@@ -233,6 +249,23 @@ export const SHARED_AUDIO_MANIFEST: AudioAssetDefinition[] = [
   { id: "emp_blast", path: "/assets/audio/combat/emp_blast.wav" },
   { id: "wave_clear", path: "/assets/audio/ui/wave_clear.wav" },
   { id: "level_complete", path: "/assets/audio/ui/level_complete.wav" },
+
+  // Racing extra pack
+  { id: "car_hit_car", path: "/assets/audio/combat/car_hit_car.wav" },
+  { id: "car_hit_wall", path: "/assets/audio/combat/car_hit_wall.wav" },
+  { id: "car_scrape_wall", path: "/assets/audio/combat/car_scrape_wall.wav" },
+  { id: "off_track_grass", path: "/assets/audio/movement/off_track_grass.wav" },
+  { id: "surface_change", path: "/assets/audio/movement/surface_change.wav" },
+  { id: "engine_start", path: "/assets/audio/movement/engine_start.wav" },
+  { id: "engine_stop", path: "/assets/audio/movement/engine_stop.wav" },
+  { id: "turbo_activate", path: "/assets/audio/movement/turbo_activate.wav" },
+  { id: "lap_complete", path: "/assets/audio/progression/lap_complete.wav" },
+  { id: "best_lap", path: "/assets/audio/progression/best_lap.wav" },
+  { id: "position_up", path: "/assets/audio/ui/position_up.wav" },
+  { id: "position_down", path: "/assets/audio/ui/position_down.wav" },
+  { id: "countdown_beep", path: "/assets/audio/ui/countdown_beep.wav" },
+  { id: "final_lap", path: "/assets/audio/ui/final_lap.wav" },
+  { id: "race_finished", path: "/assets/audio/ui/race_finished.wav" },
 
   // Atmosphere / BGM
   { id: "dark_atmosphere", path: "/assets/audio/dark-atmosphere.wav" },

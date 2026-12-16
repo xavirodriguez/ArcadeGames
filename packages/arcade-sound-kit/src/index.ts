@@ -5,7 +5,7 @@ export * from './effects/primitives';
 export * from './design/pack';
 export * from './design/examplesPack';
 export * from './design/racingPack';
-export * from './design/extraAudioPack';
+export * from './design/racingExtraPack';
 export * from './design/generator';
 export * from './music';
 export * from './core/analysis';

@@ -40,10 +40,6 @@ export class SpaceInvadersRoom extends BaseRoom<SpaceInvadersState> {
     const world = gameSimulation.getWorld();
     world.setResource("UseNetworkInputs", true);
 
-    if ((gameSimulation as any).world) {
-      (gameSimulation as any).world.setResource("UseNetworkInputs", true);
-    }
-
     return { world, gameSimulation };
   }
 

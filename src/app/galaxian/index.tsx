@@ -127,7 +127,7 @@ export default function GalaxianScreen() {
                   gameLoop={game.getGameLoop()}
                   onInitialize={(renderer) =>
                     game.initializeRenderer(
-                      renderer as never as Renderer<GalaxianComponentRegistry>
+                      renderer as unknown as Renderer<GalaxianComponentRegistry>
                     )
                   }
                 />
@@ -137,7 +137,7 @@ export default function GalaxianScreen() {
                   gameLoop={game.getGameLoop()}
                   onInitialize={(renderer) =>
                     game.initializeRenderer(
-                      renderer as never as Renderer<GalaxianComponentRegistry>
+                      renderer as unknown as Renderer<GalaxianComponentRegistry>
                     )
                   }
                 />

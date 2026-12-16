@@ -1,9 +1,9 @@
-import { System, World } from "@tiny-aster/core";
+import { System, World, IAudioPlayer } from "@tiny-aster/core";
 import type { RacingComponentRegistry, RacingEventRegistry } from "../types/RacingRegistry";
 import type { RacingConfig } from "../types/RacingConfigSchema";
 
 export class RacingAudioSystem extends System<RacingComponentRegistry, RacingEventRegistry> {
-  private audio: any;
+  private audio: IAudioPlayer;
   private engineRunning = false;
   private skidRunning = false;
   private scrapeRunning = false;
@@ -14,7 +14,7 @@ export class RacingAudioSystem extends System<RacingComponentRegistry, RacingEve
   private lastPhase: string | null = null;
   private lastLap = 0;
 
-  constructor(audio: any) {
+  constructor(audio: IAudioPlayer) {
     super();
     this.audio = audio;
   }
@@ -25,7 +25,7 @@ export class RacingAudioSystem extends System<RacingComponentRegistry, RacingEve
   ): void {
     if (!this.audio) return;
 
-    const state = world.getSingleton("RacingState") as any;
+    const state = world.getSingleton("RacingState");
     if (!state) return;
 
     const phase = state.phase ?? "countdown";
@@ -60,6 +60,7 @@ export class RacingAudioSystem extends System<RacingComponentRegistry, RacingEve
       this.audio.stopLoop?.("car_scrape_wall");
       this.scrapeRunning = false;
     }
+    const carEntity = world.query("LocalPlayer", "Transform", "Velocity")[0];
     const velocity = carEntity !== undefined ? world.getComponent(carEntity, "Velocity") : null;
     const vx = velocity?.vx ?? 0;
     const vy = velocity?.vy ?? 0;
@@ -112,7 +113,7 @@ export class RacingAudioSystem extends System<RacingComponentRegistry, RacingEve
     });
 
     bus.on("lap:completed", (event: { lap: number; lapTime: number }) => {
-      const state = world.getSingleton("RacingState") as any;
+      const state = world.getSingleton("RacingState");
       const totalLaps = state?.totalLaps ?? 3;
       if (event.lap >= totalLaps) {
         this.audio?.playSFX?.("final_lap");

@@ -68,7 +68,7 @@ export interface AsteroidsEventRegistry extends CoreEvents, Record<string, unkno
 }
 
 /** @public */
-export interface AsteroidsBlueprintMap extends Record<string, import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, any, any>> {
+export interface AsteroidsBlueprintMap extends Record<string, import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, unknown>> {
   ship: import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; playerId?: string; sessionId?: string }>;
   bullet: import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; vx: number; vy: number; ownerId?: string; ttl?: number }>;
   asteroid: import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; size: string; vx?: number; vy?: number; angularVelocity?: number }>;

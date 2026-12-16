@@ -1,6 +1,7 @@
 import { World, SystemPhase, EventBus } from "@tiny-aster/core";
-import { AchievementSystem } from "@tiny-aster/gameplay-kit";
+import { AchievementSystem, Achievement } from "@tiny-aster/gameplay-kit";
 import { BossSystem } from "../systems/BossSystem";
+import { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../types/SpaceInvadersTypes";
 import { PersistenceService } from "../../../../../src/services/PersistenceService";
 
 jest.mock("../../../../../src/services/PersistenceService", () => ({
@@ -11,15 +12,15 @@ jest.mock("../../../../../src/services/PersistenceService", () => ({
 }));
 
 describe("AchievementSystem and BossSystem Reactivity", () => {
-  let world: World<any>;
-  let eventBus: EventBus<any>;
+  let world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>;
+  let eventBus: EventBus;
   let achievementSystem: AchievementSystem;
   let bossSystem: BossSystem;
 
   beforeEach(() => {
     jest.clearAllMocks();
-    world = new World<any>();
-    eventBus = new EventBus<any>();
+    world = new World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>();
+    eventBus = new EventBus();
     world.setResource("EventBus", eventBus);
 
     // Set up default GameConfig for BossSystem
@@ -49,7 +50,7 @@ describe("AchievementSystem and BossSystem Reactivity", () => {
       // Setup load mock to return that combo_king is already unlocked
       (PersistenceService.load as jest.Mock).mockResolvedValueOnce({ combo_king: true });
 
-      const testWorld = new World<any>();
+      const testWorld = new World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>();
       testWorld.setResource("EventBus", eventBus);
       const storageAdapter = {
         getItem: async (key: string) => {
@@ -73,8 +74,9 @@ describe("AchievementSystem and BossSystem Reactivity", () => {
 
     it("should unlock combo_king when combo chain reaches 10 and persist it", () => {
       let unlockedEventEmitted = false;
-      eventBus.on("achievement:unlocked", (payload: any) => {
-        expect(payload.achievement.id).toBe("combo_king");
+      eventBus.on("achievement:unlocked", (payload) => {
+        const achievement = payload.achievement as Achievement;
+        expect(achievement.id).toBe("combo_king");
         unlockedEventEmitted = true;
       });
 
@@ -88,8 +90,9 @@ describe("AchievementSystem and BossSystem Reactivity", () => {
 
     it("should unlock invader_slayer when 50 invaders are killed", () => {
       let unlockedEventEmitted = false;
-      eventBus.on("achievement:unlocked", (payload: any) => {
-        expect(payload.achievement.id).toBe("invader_slayer");
+      eventBus.on("achievement:unlocked", (payload) => {
+        const achievement = payload.achievement as Achievement;
+        expect(achievement.id).toBe("invader_slayer");
         unlockedEventEmitted = true;
       });
 
@@ -115,7 +118,7 @@ describe("AchievementSystem and BossSystem Reactivity", () => {
         maxHp: 100,
         timer: 0,
         phase: 1
-      } as any);
+      });
       world.addComponent(bossEntity, {
         type: "Transform",
         x: 400,
@@ -129,55 +132,66 @@ describe("AchievementSystem and BossSystem Reactivity", () => {
         worldScaleX: 1,
         worldScaleY: 1,
         dirty: false
-      } as any);
+      });
       world.addComponent(bossEntity, {
         type: "Render",
         shape: "boss",
         size: 50,
         color: "#F0F",
         visible: true,
-        opacity: 1
-      } as any);
+        opacity: 1,
+        order: 0,
+        rotation: 0,
+        angularVelocity: 0,
+        hitFlashFrames: 0
+      });
       world.addComponent(bossEntity, {
         type: "GameState",
         lives: 3,
+        score: 0,
         level: 1,
-        isGameOver: false
-      } as any);
+        invadersRemaining: 0,
+        isGameOver: false,
+        kamikazesActive: 0,
+        readyRemaining: 0,
+        intermissionRemaining: 0,
+        continueCountdownRemaining: 0,
+        continuesRemaining: 3
+      });
     });
 
     it("should enter Fury Mode when high-value kills are emitted", () => {
-      const bossBefore = world.getComponent(bossEntity, "Boss") as any;
+      const bossBefore = world.getComponent(bossEntity, "Boss")!;
       expect(bossBefore.fury ?? 0).toBe(0);
 
       // Emit high combo kill
       eventBus.emit("si:kill", { chain: 5 });
 
-      const bossAfter = world.getComponent(bossEntity, "Boss") as any;
+      const bossAfter = world.getComponent(bossEntity, "Boss")!;
       expect(bossAfter.fury).toBe(40); // fury increased!
 
       // Emit another to cross fury threshold (> 50)
       eventBus.emit("si:kill", { chain: 6 });
 
-      const bossFurious = world.getComponent(bossEntity, "Boss") as any;
+      const bossFurious = world.getComponent(bossEntity, "Boss")!;
       expect(bossFurious.fury).toBe(80);
       expect(bossFurious.furyDuration).toBe(3.0);
     });
 
     it("should trigger counterFirePending when a Shield segment is destroyed", () => {
-      const bossBefore = world.getComponent(bossEntity, "Boss") as any;
+      const bossBefore = world.getComponent(bossEntity, "Boss")!;
       expect(bossBefore.counterFirePending).toBeUndefined();
 
       // Emit shield segment destroyed
       eventBus.emit("entity:destroyed", { type: "Shield" });
 
-      const bossAfter = world.getComponent(bossEntity, "Boss") as any;
+      const bossAfter = world.getComponent(bossEntity, "Boss")!;
       expect(bossAfter.counterFirePending).toBe(true);
 
       // Running update should process and reset the counter fire trigger
       world.update(0.016);
 
-      const bossReset = world.getComponent(bossEntity, "Boss") as any;
+      const bossReset = world.getComponent(bossEntity, "Boss")!;
       expect(bossReset.counterFirePending).toBe(false);
     });
   });

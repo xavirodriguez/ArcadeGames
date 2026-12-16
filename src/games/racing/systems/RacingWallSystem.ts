@@ -64,6 +64,8 @@ export class RacingWallSystem extends System<RacingComponentRegistry, RacingEven
         velocity.vx *= 0.82;
         velocity.vy *= 0.82;
       }
+    }
+
     world.setResource("RacingWallContact", anyHit);
     if (anyHit) {
       const bus = world.getEventBus?.();

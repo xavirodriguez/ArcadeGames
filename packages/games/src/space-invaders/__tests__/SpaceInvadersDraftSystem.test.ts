@@ -15,7 +15,7 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
     world.setResource("EventBus", eventBus);
 
     // Register simple blueprints
-    const blueprints = new BlueprintRegistry<SpaceInvadersComponentRegistry, any, any>();
+    const blueprints = new BlueprintRegistry<SpaceInvadersComponentRegistry>();
 
     blueprints.register("state", {
       spawn: (w: World<SpaceInvadersComponentRegistry>, entity: number) => {
@@ -34,7 +34,7 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
           intermissionRemaining: 0,
           continueCountdownRemaining: 0,
           continuesRemaining: 3
-        } as any);
+        });
 
         w.addComponent(entity, {
           type: "SpawnDirector",
@@ -44,7 +44,7 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
           waveElapsedTime: 0,
           enemiesRemaining: 0,
           status: "idle"
-        } as any);
+        });
       }
     });
 
@@ -66,43 +66,43 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
 
     // 1. Create GameState
     const stateEntity = world.createEntity();
-    const blueprints = world.getResource<any>("BlueprintRegistry");
-    blueprints.get("state").spawn(world, stateEntity, {});
+    const blueprints = world.getResource<BlueprintRegistry<SpaceInvadersComponentRegistry>>("BlueprintRegistry")!;
+    blueprints.get("state")!.spawn(world, stateEntity, {});
 
-    const gs = world.getSingleton("GameState") as any;
+    const gs = world.getSingleton("GameState")!;
     expect(gs.phase).toBe("PLAYING");
 
     // Create a player
     const playerEntity = world.createEntity();
-    world.addComponent(playerEntity, { type: "Player" } as any);
-    world.addComponent(playerEntity, { type: "Health", current: 3, max: 3 } as any);
-    world.addComponent(playerEntity, { type: "Combo", combo: 0, multiplier: 1, timerRemaining: 0 } as any);
+    world.addComponent(playerEntity, { type: "Player" });
+    world.addComponent(playerEntity, { type: "Health", current: 3, max: 3 });
+    world.addComponent(playerEntity, { type: "Combo", combo: 0, multiplier: 1, timerRemaining: 0, timerDuration: 0 });
 
     // 2. Complete a wave -> Set GameState to WAVE_TRANSITION (duration 0.8s)
-    world.mutateSingleton("GameState", (state: any) => {
+    world.mutateSingleton("GameState", (state) => {
       state.phase = "WAVE_TRANSITION";
       state.waveTransitionRemaining = 0.8;
     });
 
     // Run update for 0.4s
     world.update(0.4);
-    expect((world.getSingleton("GameState") as any).phase).toBe("WAVE_TRANSITION");
-    expect((world.getSingleton("GameState") as any).waveTransitionRemaining).toBeCloseTo(0.4, 5);
+    expect((world.getSingleton("GameState")!).phase).toBe("WAVE_TRANSITION");
+    expect((world.getSingleton("GameState")!).waveTransitionRemaining).toBeCloseTo(0.4, 5);
 
     // Check that during WAVE_TRANSITION, spawn director didn't update since it is in "simulation" group (which is gated!)
-    const director = world.getComponent(stateEntity, "SpawnDirector" as any) as any;
+    const director = world.getComponent(stateEntity, "SpawnDirector")!;
     expect(director.waveIndex).toBe(0);
 
     // Run another 0.45s to expire the timer
     world.update(0.45);
 
     // 3. Must transition to MUTATOR_DRAFT
-    const finalGs = world.getSingleton("GameState") as any;
+    const finalGs = world.getSingleton("GameState")!;
     expect(finalGs.phase).toBe("MUTATOR_DRAFT");
     expect(finalGs.waveTransitionRemaining).toBe(0);
 
     // Player should now have a distinct DraftState attached
-    const draft = world.getComponent(playerEntity, "DraftState" as any) as any;
+    const draft = world.getComponent(playerEntity, "DraftState")!;
     expect(draft).toBeDefined();
     expect(draft.options.length).toBe(3);
     expect(draft.hasChosen).toBe(false);
@@ -124,7 +124,7 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
     expect(playerEntity).toBeDefined();
 
     // Force MUTATOR_DRAFT phase
-    gameWorld.mutateSingleton("GameState", (state: any) => {
+    gameWorld.mutateSingleton("GameState", (state) => {
       state.phase = "MUTATOR_DRAFT";
     });
 
@@ -134,7 +134,7 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
       options: ["extra_life", "faster_bullets"],
       hasChosen: false,
       selectedMutatorId: null
-    } as any);
+    });
 
     // Trigger select with invalid/unoffered mutator -> validation must reject it
     const consoleWarnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
@@ -143,22 +143,22 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
     consoleWarnSpy.mockRestore();
 
     // Verify player is unchanged
-    let health = gameWorld.getComponent(playerEntity, "Health" as any) as any;
+    let health = gameWorld.getComponent(playerEntity, "Health")!;
     const initialHp = health.current;
 
     // Select valid mutator: extra_life
     game.selectRunMutator("extra_life");
 
     // Check mutator was applied: health increased
-    health = gameWorld.getComponent(playerEntity, "Health" as any) as any;
+    health = gameWorld.getComponent(playerEntity, "Health")!;
     expect(health.current).toBe(initialHp + 1);
 
     // GameState phase must return to 'PLAYING'
     const gs = game.getGameState();
-    expect((gs as any).phase).toBe("PLAYING");
+    expect(gs.phase).toBe("PLAYING");
 
     // DraftState should be removed from player once chosen
-    expect(gameWorld.hasComponent(playerEntity, "DraftState" as any)).toBe(false);
+    expect(gameWorld.hasComponent(playerEntity, "DraftState")).toBe(false);
 
     game.destroy();
   });
@@ -166,9 +166,9 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
   it("should generate deterministic draft options based on gameplayRandom seed and rarity weights", () => {
     // Generate draft options for player context
     const playerEntity = world.createEntity();
-    world.addComponent(playerEntity, { type: "Player" } as any);
-    world.addComponent(playerEntity, { type: "Health", current: 3, max: 3 } as any);
-    world.addComponent(playerEntity, { type: "Combo", combo: 0, multiplier: 1, timerRemaining: 0 } as any);
+    world.addComponent(playerEntity, { type: "Player" });
+    world.addComponent(playerEntity, { type: "Health", current: 3, max: 3 });
+    world.addComponent(playerEntity, { type: "Combo", combo: 0, multiplier: 1, timerRemaining: 0, timerDuration: 0 });
 
     const context = {
       playerId: "player_test",
@@ -194,14 +194,14 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
   it("should support snapshot and restore of draft state and gameplayRandom internal LCG seed", () => {
     // 1. Create a draft in progress
     const stateEntity = world.createEntity();
-    const blueprints = world.getResource<any>("BlueprintRegistry");
-    blueprints.get("state").spawn(world, stateEntity, {});
+    const blueprints = world.getResource<BlueprintRegistry<SpaceInvadersComponentRegistry>>("BlueprintRegistry")!;
+    blueprints.get("state")!.spawn(world, stateEntity, {});
 
     const playerEntity = world.createEntity();
-    world.addComponent(playerEntity, { type: "Player" } as any);
-    world.addComponent(playerEntity, { type: "Health", current: 3, max: 3 } as any);
+    world.addComponent(playerEntity, { type: "Player" });
+    world.addComponent(playerEntity, { type: "Health", current: 3, max: 3 });
 
-    world.mutateSingleton("GameState", (state: any) => {
+    world.mutateSingleton("GameState", (state) => {
       state.phase = "MUTATOR_DRAFT";
     });
 
@@ -210,7 +210,7 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
       options: ["faster_bullets", "combo_head_start"],
       hasChosen: false,
       selectedMutatorId: null
-    } as any);
+    });
 
     // Consume some RNG calls to advance LCG
     world.gameplayRandom.unlock();
@@ -226,11 +226,11 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
     secondWorld.gameplayRandom.unlock();
 
     // Verify components and draft state are fully restored
-    const restoredGs = secondWorld.getSingleton("GameState") as any;
+    const restoredGs = secondWorld.getSingleton("GameState")!;
     expect(restoredGs.phase).toBe("MUTATOR_DRAFT");
 
     const restoredPlayer = secondWorld.query("Player")[0];
-    const restoredDraft = secondWorld.getComponent(restoredPlayer, "DraftState" as any) as any;
+    const restoredDraft = secondWorld.getComponent(restoredPlayer, "DraftState")!;
     expect(restoredDraft).toBeDefined();
     expect(restoredDraft.options).toEqual(["faster_bullets", "combo_head_start"]);
 
@@ -299,7 +299,7 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
       options: ["extra_life", "faster_bullets"],
       hasChosen: false,
       selectedMutatorId: null
-    } as any);
+    });
 
     // 3. Player selects mutator
     game.selectRunMutator("extra_life");

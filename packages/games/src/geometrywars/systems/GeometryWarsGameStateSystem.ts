@@ -1,8 +1,7 @@
-import { System, World, Entity, Juice, CoreComponentRegistry, getWorldSize, getAudioPlayer } from "@tiny-aster/core";
+import { System, World, Juice, getWorldSize, getAudioPlayer } from "@tiny-aster/core";
 import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../types/GeometryWarsRegistry";
 import { CombatDeathEvent } from "@tiny-aster/gameplay-kit";
 import { getJuiceSpawner } from "@tiny-aster/gameplay-kit";
-import { ComboComponent } from "@tiny-aster/core";
 import { GWParticlePool } from "../EntityPool";
 
 /**
@@ -45,7 +44,6 @@ export class GeometryWarsGameStateSystem extends System<GeometryWarsComponentReg
 
   private handleDeath(world: World<GeometryWarsComponentRegistry, GeometryWarsEventRegistry>, event: CombatDeathEvent): void {
     const deadEntity = event.entity;
-    const killerEntity = event.sourceEntity;
 
     const stateEntity = world.query("GeometryWarsState")[0];
     if (stateEntity === undefined) return;

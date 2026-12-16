@@ -1,5 +1,5 @@
 import { AsteroidsGame } from "../AsteroidsGame";
-import { WorldSnapshot, ServerUpdatePayload } from "@tiny-aster/core";
+import { ServerUpdatePayload } from "@tiny-aster/core";
 import { createPowerUp } from "../EntityFactory";
 import { colors } from "../../../../../src/theme/colors";
 
@@ -19,7 +19,7 @@ describe("AsteroidsGame Network & Prediction Tests", () => {
     // Create a local player entity
     const world = game.getWorld();
     const localPlayer = world.createEntity();
-    world.addComponent(localPlayer, { type: "LocalPlayer" } as any);
+    world.addComponent(localPlayer, { type: "LocalPlayer" });
     world.addComponent(localPlayer, {
       type: "Transform",
       x: 0,
@@ -33,12 +33,12 @@ describe("AsteroidsGame Network & Prediction Tests", () => {
       worldScaleX: 1,
       worldScaleY: 1,
       dirty: false
-    } as any);
+    });
     world.addComponent(localPlayer, {
       type: "Input",
       actions: [],
       axes: {}
-    } as any);
+    });
 
     // Call predictLocalPlayer with thrust action
     const inputFrame = {
@@ -50,7 +50,7 @@ describe("AsteroidsGame Network & Prediction Tests", () => {
     game.predictLocalPlayer(inputFrame, 0.016);
 
     // Verify player Input component is updated
-    const inputComp = world.getComponent(localPlayer, "Input") as any;
+    const inputComp = world.getComponent(localPlayer, "Input")!;
     expect(inputComp.actions.includes("thrust")).toBe(true);
     expect(inputComp.axes.horizontal).toBe(1.0);
   });
@@ -66,7 +66,7 @@ describe("AsteroidsGame Network & Prediction Tests", () => {
       tick: 42,
       delta: {
         stateVersion: 100
-      } as any
+      }
     };
 
     game.updateFromServer(payload, "my-session-id");
@@ -92,13 +92,13 @@ describe("AsteroidsGame Network & Prediction Tests", () => {
     };
 
     // Spy on processServerUpdate to verify it gets called
-    const networkManager = (game as any).networkManager;
+    const networkManager = game.networkManager!;
     const processSpy = jest.spyOn(networkManager, "processServerUpdate");
 
     game.updateFromServer(payload, "my-session-id");
 
     expect(processSpy).toHaveBeenCalledWith(100, payload.fullWorldState, "my-session-id");
-    expect((game as any).lastProcessedFullStateVersion).toBe(200);
+    expect(game.lastProcessedFullStateVersion).toBe(200);
   });
 });
 

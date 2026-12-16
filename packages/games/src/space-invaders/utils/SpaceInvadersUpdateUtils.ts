@@ -1,5 +1,5 @@
 import { World } from "@tiny-aster/core";
-import { GameStateComponent } from "../types/SpaceInvadersTypes";
+import { GameStateComponent, SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
 
 /**
  * Checks whether the current game frame is in a paused, game over, ready, or intermission state.
@@ -9,7 +9,7 @@ import { GameStateComponent } from "../types/SpaceInvadersTypes";
  * @returns `true` if the game is paused, in game over, ready, or intermission state.
  */
 export function isIntermissionOrPaused(
-  world: World<any>,
+  world: World<SpaceInvadersComponentRegistry>,
   gameState?: GameStateComponent | null
 ): boolean {
   if (world.getResource("IsPaused") === true) return true;

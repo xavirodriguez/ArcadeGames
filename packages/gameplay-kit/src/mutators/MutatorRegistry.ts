@@ -140,10 +140,10 @@ export const BENEFICIAL_MUTATORS: Record<string, BeneficialMutator> = {
     tags: ["combat", "bullet"],
     supportedGames: ["ALL"],
     xpCost: 500,
-    canDraft: (world, context) => {
+    canDraft: (_world, _context) => {
       return true;
     },
-    apply: (world, context) => {
+    apply: (world, _context) => {
       const config = world.getResource<Record<string, unknown>>("GameConfig");
       if (config) {
         const newConfig = { ...config };
@@ -302,8 +302,8 @@ export const BENEFICIAL_MUTATORS: Record<string, BeneficialMutator> = {
     tags: ["physics", "movement"],
     supportedGames: ["flappybird", "flappy_bird"],
     xpCost: 400,
-    canDraft: (world, context) => true,
-    apply: (world, context) => {
+    canDraft: (_world, _context) => true,
+    apply: (world, _context) => {
       const config = world.getResource<Record<string, unknown>>("GameConfig");
       if (config) {
         const newConfig = { ...config };
@@ -326,8 +326,8 @@ export const BENEFICIAL_MUTATORS: Record<string, BeneficialMutator> = {
     tags: ["cosmetic", "visual"],
     supportedGames: ["flappybird", "flappy_bird"],
     xpCost: 200,
-    canDraft: (world, context) => true,
-    apply: (world, context) => {
+    canDraft: (_world, _context) => true,
+    apply: (world, _context) => {
       world.setResource("CosmeticTrailConfig", {
         enabled: true,
         color: "#00F3FF",
@@ -345,8 +345,8 @@ export const BENEFICIAL_MUTATORS: Record<string, BeneficialMutator> = {
     tags: ["physics", "movement"],
     supportedGames: ["asteroids"],
     xpCost: 600,
-    canDraft: (world, context) => true,
-    apply: (world, context) => {
+    canDraft: (_world, _context) => true,
+    apply: (world, _context) => {
       const config = world.getResource<Record<string, unknown>>("GameConfig");
       if (config) {
         const newConfig = { ...config };
@@ -369,8 +369,8 @@ export const BENEFICIAL_MUTATORS: Record<string, BeneficialMutator> = {
     tags: ["combat", "bullet"],
     supportedGames: ["asteroids"],
     xpCost: 700,
-    canDraft: (world, context) => true,
-    apply: (world, context) => {
+    canDraft: (_world, _context) => true,
+    apply: (world, _context) => {
       const config = world.getResource<Record<string, unknown>>("GameConfig");
       if (config) {
         const newConfig = { ...config };
@@ -422,8 +422,8 @@ export const BENEFICIAL_MUTATORS: Record<string, BeneficialMutator> = {
     tags: ["combat", "bullet", "pierce"],
     supportedGames: ["space-invaders"],
     xpCost: 800,
-    canDraft: (world, context) => true,
-    apply: (world, context) => {
+    canDraft: (_world, _context) => true,
+    apply: (world, _context) => {
       world.setResource("HasPlasmaPierce", true);
       runMutatorHooks(world, "plasma_pierce");
     }
@@ -442,8 +442,8 @@ export const NEGATIVE_MUTATORS: Record<string, BeneficialMutator> = {
     tags: ["challenge"],
     supportedGames: ["space-invaders"],
     xpCost: 0,
-    canDraft: (world, context) => true,
-    apply: (world, context) => {
+    canDraft: (_world, _context) => true,
+    apply: (world, _context) => {
       const config = world.getResource<Record<string, unknown>>("GameConfig");
       if (config) {
         const newConfig = { ...config };
@@ -511,8 +511,8 @@ export const NEGATIVE_MUTATORS: Record<string, BeneficialMutator> = {
     tags: ["challenge"],
     supportedGames: ["space-invaders", "asteroids"],
     xpCost: 0,
-    canDraft: (world, context) => true,
-    apply: (world, context) => {
+    canDraft: (_world, _context) => true,
+    apply: (world, _context) => {
       const config = world.getResource<Record<string, unknown>>("GameConfig");
       if (config) {
         const newConfig = { ...config };

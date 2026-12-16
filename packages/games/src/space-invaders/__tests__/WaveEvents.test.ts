@@ -1,12 +1,13 @@
 import { SpaceInvadersGame } from "../SpaceInvadersGame";
+import { WaveDefinition } from "../types/SpaceInvadersTypes";
 
 describe("WaveEvents and Timeline", () => {
   it("should generate procedural wave definitions with event types across 50 levels", () => {
     const game = new SpaceInvadersGame({ headless: true });
-    const scene = (game as any).sceneManager?.currentScene;
+    const scene = game.sceneManager.getCurrentScene();
     if (scene) {
-      scene.onEnter();
-      const waveDefs = scene.world.getResource("WaveDefinitions") as any[];
+      scene.onEnter(scene.getWorld());
+      const waveDefs = scene.getWorld().getResource<Array<WaveDefinition & { eventType?: string }>>("WaveDefinitions");
       expect(waveDefs).toBeDefined();
       expect(waveDefs.length).toBe(50);
 

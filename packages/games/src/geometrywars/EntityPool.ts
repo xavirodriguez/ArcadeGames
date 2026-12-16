@@ -1,14 +1,12 @@
 import {
   World,
   Entity,
+  ShapeType,
   TransformComponent,
-  VelocityComponent,
   RenderComponent,
   ColliderComponent,
-  CollisionEventsComponent,
-  ReclaimableComponent,
-  ShapeType,
-  CircleShape,
+  ProjectileComponents,
+  PrefabConfig,
   ProjectilePool,
   ProjectileParams
 } from "@tiny-aster/core";
@@ -16,33 +14,54 @@ import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool } from 
 import { GEOMETRY_WARS_VISUAL_TOKENS } from "./types/GeometryWarsVisualTokens";
 
 /**
+ * Builds the GWBulletPool configuration, wrapping the shared projectile-pool
+ * defaults with a factory typed to the engine's canonical pooled projectile
+ * component set. The shared initializer already adds the Damage and Faction
+ * components required by the combat pipeline.
+ */
+function createGWBulletPoolConfig(): PrefabConfig<ProjectileComponents, ProjectileParams> {
+  const base = createProjectilePoolConfig({
+    shape: "gw_bullet",
+    layer: CollisionLayers.PROJECTILE,
+    mask: CollisionLayers.ENEMY,
+    poolId: "GWBulletPool",
+    damageCategory: "player_bullet",
+    faction: "player",
+    isTrigger: true,
+    order: 2,
+    extraComponents: (data: Record<string, unknown>, p: ProjectileParams) => {
+      const position = data.position as TransformComponent;
+      position.rotation = p.shape ? parseFloat(p.shape) : 0;
+      position.worldRotation = position.rotation;
+
+      const render = data.render as RenderComponent;
+      render.color = p.color || GEOMETRY_WARS_VISUAL_TOKENS.bullet;
+      render.rotation = position.rotation;
+
+      const collider = data.collider as ColliderComponent;
+      if (collider.shape.type === ShapeType.Circle) {
+        collider.shape.radius = p.size / 2;
+      }
+    }
+  });
+
+  return {
+    ...base,
+    factory: () => base.factory() as ProjectileComponents,
+    reset: (data: ProjectileComponents) => base.reset(data),
+    initializer: (data: ProjectileComponents, params: ProjectileParams, world: World, entity: Entity) =>
+      base.initializer(data, params, world, entity)
+  };
+}
+
+/**
  * Standardized GWBulletPool for Geometry Wars.
  * Extends the engine's ProjectilePool to leverage high-performance entity reuse.
  * @public
  */
-export class GWBulletPool extends ProjectilePool<any, ProjectileParams> {
+export class GWBulletPool extends ProjectilePool<ProjectileComponents, ProjectileParams> {
   constructor() {
-    super(
-      createProjectilePoolConfig({
-        shape: "gw_bullet",
-        layer: CollisionLayers.PROJECTILE,
-        mask: CollisionLayers.ENEMY,
-        poolId: "GWBulletPool",
-        damageCategory: "player_bullet",
-        faction: "player",
-        isTrigger: true,
-        order: 2,
-        extraComponents: (data: any, p: ProjectileParams) => {
-          data.position.rotation = p.shape ? parseFloat(p.shape) : 0;
-          data.position.worldRotation = data.position.rotation;
-          data.render.color = p.color || GEOMETRY_WARS_VISUAL_TOKENS.bullet;
-          data.render.rotation = data.position.rotation;
-          if (data.collider.shape.type === ShapeType.Circle) {
-            (data.collider.shape as CircleShape).radius = p.size / 2;
-          }
-        }
-      })
-    );
+    super(createGWBulletPoolConfig());
   }
 
   public acquireBullet(world: World, x: number, y: number, dx: number, dy: number, size: number, color: string, ttl: number, rotation: number): Entity {

@@ -2,10 +2,11 @@ import { World } from "@tiny-aster/core";
 import { AsteroidsGame } from "../AsteroidsGame";
 import { AsteroidPool } from "../EntityPool";
 import { createAsteroid, createShip } from "../EntityFactory";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 
 describe("AsteroidPool & AsteroidInputSystem Detailed Tests", () => {
   let game: AsteroidsGame;
-  let world: World<any, any, any>;
+  let world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>;
 
   beforeEach(async () => {
     game = new AsteroidsGame({ headless: true });
@@ -46,11 +47,11 @@ describe("AsteroidPool & AsteroidInputSystem Detailed Tests", () => {
       world.flush();
 
       expect(world.hasEntity(asteroidEntity)).toBe(true);
-      const transform = world.getComponent(asteroidEntity, "Transform") as any;
+      const transform = world.getComponent(asteroidEntity, "Transform")!;
       expect(transform.x).toBe(150);
       expect(transform.y).toBe(250);
 
-      const asteroidComp = world.getComponent(asteroidEntity, "Asteroid") as any;
+      const asteroidComp = world.getComponent(asteroidEntity, "Asteroid")!;
       expect(asteroidComp.size).toBe("large");
 
       // Reclaim and destroy entity to return to pool
@@ -82,11 +83,11 @@ describe("AsteroidPool & AsteroidInputSystem Detailed Tests", () => {
       world.update(0.016);
       world.flush();
 
-      let shipComp = world.getComponent(ship, "Ship") as any;
+      let shipComp = world.getComponent(ship, "Ship")!;
       expect(shipComp.hyperspacePrepTime).toBeGreaterThan(0);
       expect(shipComp.hyperspacePreviewEntityId).toBeDefined();
 
-      const previewId = shipComp.hyperspacePreviewEntityId;
+      const previewId = shipComp.hyperspacePreviewEntityId!;
 
       // Release key on frame 2 (canonical path: clear hyperspace device state)
       game.setInputState({ hyperspace: false });
@@ -94,7 +95,7 @@ describe("AsteroidPool & AsteroidInputSystem Detailed Tests", () => {
       world.update(0.016);
       world.flush();
 
-      shipComp = world.getComponent(ship, "Ship") as any;
+      shipComp = world.getComponent(ship, "Ship")!;
       expect(shipComp.hyperspacePrepTime).toBe(0);
       expect(shipComp.hyperspacePreviewEntityId).toBeUndefined();
 
@@ -122,7 +123,7 @@ describe("AsteroidPool & AsteroidInputSystem Detailed Tests", () => {
         world.flush();
       }
 
-      let shipComp = world.getComponent(ship, "Ship") as any;
+      let shipComp = world.getComponent(ship, "Ship")!;
       expect(shipComp.hyperspaceCooldownRemaining).toBeGreaterThan(4.0);
 
       // Attempting to hold hyperspace again while on cooldown should NOT trigger prep
@@ -131,7 +132,7 @@ describe("AsteroidPool & AsteroidInputSystem Detailed Tests", () => {
       world.update(0.016);
       world.flush();
 
-      shipComp = world.getComponent(ship, "Ship") as any;
+      shipComp = world.getComponent(ship, "Ship")!;
       expect(shipComp.hyperspacePrepTime).toBe(0);
       expect(shipComp.hyperspacePreviewEntityId).toBeUndefined();
     });

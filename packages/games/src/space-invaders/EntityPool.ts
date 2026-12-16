@@ -1,8 +1,27 @@
-import { World } from "@tiny-aster/core";
-import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool } from "@tiny-aster/gameplay-kit";
-import { Entity, BoundaryComponent } from "@tiny-aster/core";
+import {
+  World,
+  Entity,
+  BoundaryComponent,
+  ProjectilePool,
+  ProjectileParams,
+  PrefabConfig,
+  Component,
+  TransformComponent,
+  VelocityComponent,
+  RenderComponent,
+  Collider2DComponent,
+  CollisionEventsComponent,
+  TTLComponent,
+  ReclaimableComponent
+} from "@tiny-aster/core";
+import {
+  CollisionLayers,
+  createProjectilePoolConfig,
+  SharedParticlePool,
+  DamageComponent,
+  FactionComponent
+} from "@tiny-aster/gameplay-kit";
 import { GAME_CONFIG } from "./types/SpaceInvadersTypes";
-import { ProjectilePool, ProjectileParams } from "@tiny-aster/core";
 
 export type BulletPoolConfig = {
   shape: string;
@@ -14,7 +33,27 @@ export type BulletPoolConfig = {
   faction: "player" | "enemy";
 };
 
-function createBulletPoolConfig(config: BulletPoolConfig) {
+/**
+ * Component set attached to pooled Space Invaders projectiles.
+ * Mirrors the base projectile components plus the SI-specific extras
+ * (collision events, damage, faction, bullet tag and boundary) that the
+ * pool factory and initializer attach to every pooled instance.
+ */
+export interface SpaceInvadersBulletComponents extends Record<string, Component> {
+  position: TransformComponent;
+  velocity: VelocityComponent;
+  render: RenderComponent;
+  collider: Collider2DComponent;
+  collisionEvents: CollisionEventsComponent;
+  damage: DamageComponent;
+  faction: FactionComponent;
+  bullet: { type: string };
+  ttl: TTLComponent;
+  boundary: BoundaryComponent;
+  reclaimable: ReclaimableComponent;
+}
+
+function createBulletPoolConfig(config: BulletPoolConfig): PrefabConfig<SpaceInvadersBulletComponents, ProjectileParams> {
   const baseConfig = createProjectilePoolConfig({
     shape: config.shape,
     layer: config.layer,
@@ -24,27 +63,27 @@ function createBulletPoolConfig(config: BulletPoolConfig) {
     faction: config.faction,
     bulletType: config.bulletType,
     order: 10,
-    extraComponents: (data: any) => {
+    extraComponents: (data: Record<string, unknown>) => {
       data.boundary = {
         type: "Boundary",
         width: GAME_CONFIG.worldWidth,
         height: GAME_CONFIG.worldHeight,
         mode: "destroy"
-      } as BoundaryComponent;
+      };
     }
   });
 
   const baseFactory = baseConfig.factory;
   return {
     ...baseConfig,
-    factory: () => {
-      const obj = baseFactory() as any;
+    factory: (): SpaceInvadersBulletComponents => {
+      const obj = baseFactory() as SpaceInvadersBulletComponents;
       obj.boundary = {
         type: "Boundary",
         width: GAME_CONFIG.worldWidth,
         height: GAME_CONFIG.worldHeight,
         mode: "destroy"
-      } as BoundaryComponent;
+      };
       return obj;
     }
   };
@@ -53,7 +92,7 @@ function createBulletPoolConfig(config: BulletPoolConfig) {
 /**
  * Abstract base bullet pool for Space Invaders projectiles.
  */
-export abstract class SpaceInvadersBulletPool extends ProjectilePool<any, ProjectileParams> {
+export abstract class SpaceInvadersBulletPool extends ProjectilePool<SpaceInvadersBulletComponents, ProjectileParams> {
   public acquireInvaderBullet(
     world: World,
     x: number,

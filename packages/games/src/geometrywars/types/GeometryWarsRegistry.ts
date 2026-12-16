@@ -56,7 +56,7 @@ export interface KineticAccumulatorComponent extends CoreKineticAccumulatorCompo
   overdriveRemaining: number;
 }
 
-export interface GeometryWarsInput extends Record<string, any> {
+export interface GeometryWarsInput extends Record<string, unknown> {
   moveX: number;
   moveY: number;
   aimX: number;

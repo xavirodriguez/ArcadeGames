@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World, ComponentRegistry } from "@tiny-aster/core";
 
 /**
  * Type of mission condition logic.
@@ -50,16 +50,16 @@ export interface MissionDefinition {
    * Callback invoked when a subscribed event fires.
    */
   onEvent?: (
-    world: World<any>,
+    world: World<ComponentRegistry>,
     state: ActiveMissionState,
     eventName: string,
-    payload: any
+    payload: Record<string, unknown> | undefined
   ) => void;
   /**
    * Callback invoked every frame tick for continuous state or time checks.
    */
   onUpdate?: (
-    world: World<any>,
+    world: World<ComponentRegistry>,
     state: ActiveMissionState,
     deltaTime: number
   ) => void;
@@ -67,7 +67,7 @@ export interface MissionDefinition {
    * Callback invoked when the mission is initialized/activated.
    */
   onInit?: (
-    world: World<any>,
+    world: World<ComponentRegistry>,
     state: ActiveMissionState
   ) => void;
 }
@@ -89,7 +89,12 @@ export interface ActiveMissionState {
   completed: boolean;
   failed: boolean;
   reward?: MissionReward;
-  customData: Record<string, any>;
+  /**
+   * Per-mission scratchpad. Values are untyped by design (each mission stores
+   * its own fields); implementations must narrow with `typeof` guards before
+   * arithmetic instead of relying on `any`.
+   */
+  customData: Record<string, unknown>;
   definition: MissionDefinition;
 }
 

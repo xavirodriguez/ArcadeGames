@@ -1,7 +1,8 @@
 import { World, SystemPhase, EventBus } from "@tiny-aster/core";
 import { SpaceInvadersGameStateSystem } from "../systems/SpaceInvadersGameStateSystem";
-import { GameStateComponent, SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../types/SpaceInvadersTypes";
+import { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../types/SpaceInvadersTypes";
 import { AttractModeController } from "@tiny-aster/gameplay-kit";
+import { NullSpaceInvadersGame } from "../SpaceInvadersGame";
 
 describe("Space Invaders HUD Overlays & Attract Mode Demo", () => {
   let world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>;
@@ -12,12 +13,8 @@ describe("Space Invaders HUD Overlays & Attract Mode Demo", () => {
     const eventBus = new EventBus();
     world.setResource("EventBus", eventBus);
 
-    const mockGame = {
-      isMultiplayer: false,
-      isPaused: false,
-      getWorld: () => world,
-      setInputState: jest.fn(),
-    } as any;
+    // Null Object game stub: the state system only consumes game.pause().
+    const mockGame = new NullSpaceInvadersGame();
 
     gameStateSystem = new SpaceInvadersGameStateSystem(mockGame);
     world.addSystem(gameStateSystem, { phase: SystemPhase.GameRules });
@@ -38,21 +35,21 @@ describe("Space Invaders HUD Overlays & Attract Mode Demo", () => {
       intermissionRemaining: 0,
       continueCountdownRemaining: 0,
       continuesRemaining: 3,
-    } as any);
+    });
   });
 
   it("should decrement readyRemaining timer on tick and stop when it reaches 0", () => {
-    let state = world.getSingleton("GameState") as any;
+    let state = world.getSingleton("GameState")!;
     expect(state.readyRemaining).toBe(3.0);
 
     // Update 1.0 second
     world.update(1.0);
-    state = world.getSingleton("GameState") as any;
+    state = world.getSingleton("GameState")!;
     expect(state.readyRemaining).toBe(2.0);
 
     // Update 2.5 seconds -> should reach 0
     world.update(2.5);
-    state = world.getSingleton("GameState") as any;
+    state = world.getSingleton("GameState")!;
     expect(state.readyRemaining).toBe(0.0);
   });
 
@@ -67,13 +64,13 @@ describe("Space Invaders HUD Overlays & Attract Mode Demo", () => {
     eventBus.emit("spawn:wave_complete", {});
     world.update(0.016);
 
-    const state = world.getSingleton("GameState") as any;
+    const state = world.getSingleton("GameState")!;
     expect(state.intermissionRemaining).toBeCloseTo(3.0 - 0.016, 5);
     expect(stageClearedEmitted).toBe(true);
 
     // Let it countdown
     world.update(1.0);
-    expect((world.getSingleton("GameState") as any).intermissionRemaining).toBeCloseTo(3.0 - 1.016, 5);
+    expect((world.getSingleton("GameState")!).intermissionRemaining).toBeCloseTo(3.0 - 1.016, 5);
   });
 
   it("should start continue countdown when lives reach 0, and player:continue event should restore state", () => {
@@ -81,13 +78,13 @@ describe("Space Invaders HUD Overlays & Attract Mode Demo", () => {
 
     // Spawn a mock player with Health component
     const playerEntity = world.createEntity();
-    world.addComponent(playerEntity, { type: "Player" } as any);
+    world.addComponent(playerEntity, { type: "Player" });
     world.addComponent(playerEntity, {
       type: "Health",
       current: 0,
       max: 3,
       invulnerableRemaining: 0,
-    } as any);
+    });
 
     // Let state system process lives change
     world.mutateSingleton("GameState", (gs) => {
@@ -96,25 +93,25 @@ describe("Space Invaders HUD Overlays & Attract Mode Demo", () => {
 
     world.update(0.1);
 
-    let state = world.getSingleton("GameState") as any;
+    let state = world.getSingleton("GameState")!;
     expect(state.continueCountdownRemaining).toBe(9.0);
     expect(state.continuesRemaining).toBe(2); // decremented from 3 to 2
 
     // Decrement continues timer
     world.update(2.0);
-    state = world.getSingleton("GameState") as any;
+    state = world.getSingleton("GameState")!;
     expect(state.continueCountdownRemaining).toBeCloseTo(9.0 - 2.0, 5);
 
     // Trigger player:continue
     eventBus.emit("player:continue", {});
     world.update(0.016);
 
-    state = world.getSingleton("GameState") as any;
+    state = world.getSingleton("GameState")!;
     expect(state.lives).toBe(3);
     expect(state.continueCountdownRemaining).toBe(0.0);
     expect(state.isGameOver).toBe(false);
 
-    const health = world.getComponent(playerEntity, "Health") as any;
+    const health = world.getComponent(playerEntity, "Health")!;
     expect(health.current).toBe(3);
     expect(health.invulnerableRemaining).toBe(3.0);
   });

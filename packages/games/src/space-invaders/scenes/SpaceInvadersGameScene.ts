@@ -2,7 +2,6 @@ import {
   Scene,
   World,
   EventBus,
-  BaseGame,
   MovementSystem,
   TTLSystem,
   JuiceSystem,
@@ -11,7 +10,6 @@ import {
   CollisionSystem2D,
   MutatorSystem,
   Mutator,
-  System,
   SystemPhase,
   HierarchySystem,
   BlueprintRegistryMap
@@ -25,7 +23,6 @@ import { SpaceInvadersFormationSystem } from "../systems/SpaceInvadersFormationS
 import { SpaceInvadersCollisionSystem } from "../systems/SpaceInvadersCollisionSystem";
 import { SpaceInvadersGameStateSystem } from "../systems/SpaceInvadersGameStateSystem";
 import { SpaceInvadersRenderSystem } from "../systems/SpaceInvadersRenderSystem";
-import { THEME_RESOURCE_KEY, Theme } from "@tiny-aster/core";
 import type { SpaceInvadersGameplayMod, SpaceInvadersThemeModuleLike, RegisterPresentationSystems } from "../mods/types";
 import { InvulnerabilitySystem } from "../systems/InvulnerabilitySystem";
 import { CombatSystem } from "@tiny-aster/gameplay-kit";
@@ -38,7 +35,6 @@ import {
   createPlayer,
   createGameState,
   createFormationController,
-  spawnInvaderWave,
   spawnShields
 } from "../EntityFactory";
 import { SpaceInvadersConfig } from "../types/SpaceInvadersConfigSchema";

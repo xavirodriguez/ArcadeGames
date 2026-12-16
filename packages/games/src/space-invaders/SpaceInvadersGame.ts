@@ -1,10 +1,10 @@
-import { World, GameLoop, BaseGame, WorldSnapshot, Component, EventBus, UnifiedInputSystem, InputSystem, ConfigService, Renderer, NetworkManager, LocalPredictionSystem, RemoteInterpolationSystem, MutatorSystem, SystemPhase, createEmitter, RendererUtils, NetworkController, InputFrame, WebAudioPlayer, ReplayRecorder, ReplayPlayer, NullBaseGame, loadAudioAssets, InterpolationSnapshotEntry, EntitySyncDescriptor, applyServerState, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, System, BaseGameConfig, CanonicalInputState, hasInputAction, CanonicalActionName } from "@tiny-aster/core";
+import { World, BaseGame, ConfigService, Renderer, NetworkManager, LocalPredictionSystem, RemoteInterpolationSystem, SystemPhase, createEmitter, NetworkController, InputFrame, WebAudioPlayer, ReplayRecorder, ReplayPlayer, NullBaseGame, EntitySyncDescriptor, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, BaseGameConfig, CanonicalInputState, hasInputAction, CanonicalActionName } from "@tiny-aster/core";
 import { PowerUpEffectRegistry, registerHitStopSystem } from "@tiny-aster/gameplay-kit";
 import { EnemyFactory } from "./EnemyFactory";
 import { BENEFICIAL_MUTATORS, NEGATIVE_MUTATORS, MutatorRegistry, registerMutatorHook } from "@tiny-aster/gameplay-kit";
 import { loadAndMutateConfig } from "../shared/configHelper";
-/* eslint-disable @typescript-eslint/no-require-imports */
-import { GameStateComponent, InputState, INITIAL_GAME_STATE, SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, GAME_CONFIG, BossComponent, WaveDefinition, InputComponent, PlayerComponent, InvaderComponent, EnemyBulletComponent, PlayerBulletComponent, ShieldComponent, FormationComponent, SpawnDirectorComponent } from "./types/SpaceInvadersTypes";
+ 
+import { GameStateComponent, InputState, INITIAL_GAME_STATE, SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, GAME_CONFIG, BossComponent, WaveDefinition, InputComponent, PlayerComponent, InvaderComponent, EnemyBulletComponent, PlayerBulletComponent, FormationComponent, SpawnDirectorComponent } from "./types/SpaceInvadersTypes";
 import { createInputComponent } from "./EntityFactory";
 
 function ensureInputComponent(world: World<SpaceInvadersComponentRegistry>, entity: number): void {
@@ -34,7 +34,7 @@ const __DEV__ = process.env.NODE_ENV !== "production";
  * Unlike Asteroids, it uses a rigid formation system where the movement
  * of one entity affects the whole group (Swarm movement).
  */
-import { TransformComponent, VelocityComponent, RenderComponent, ColliderComponent, CircleShape, BoxShape, ShapeType, CollisionEventsComponent, HealthComponent, BoundaryComponent, BlueprintDefinition, Theme, resolveThemeColorWithFallback, EntityBuilder, THEME_RESOURCE_KEY } from "@tiny-aster/core";
+import { CircleShape, BoxShape, ShapeType, HealthComponent, BoundaryComponent, BlueprintDefinition, Theme, resolveThemeColorWithFallback, EntityBuilder, THEME_RESOURCE_KEY } from "@tiny-aster/core";
 import { CollisionLayers } from "@tiny-aster/gameplay-kit";
 import { FactionComponent, DamageComponent } from "@tiny-aster/gameplay-kit";
 
@@ -101,7 +101,7 @@ export class SpaceInvadersGame
     this.network.predictLocalPlayer(input, deltaTime);
   }
 
-  public runSimulationStep(deltaTime: number, isResimulating: boolean) {
+  public runSimulationStep(deltaTime: number, _isResimulating: boolean) {
     this.runDeterministicStep(deltaTime, this.getWorld());
   }
 
@@ -341,12 +341,8 @@ export class SpaceInvadersGame
     });
 
     this.blueprints.register("state", {
-      spawn: (world, entity, _args: {}) => {
+      spawn: (world, entity) => {
         const config = world.getResource<SpaceInvadersConfig>("GameConfig") || GAME_CONFIG;
-        const hasComboHeadStart = world.getResource("HasComboHeadStart") === true;
-        const initialCombo = hasComboHeadStart ? 5 : 0;
-        const initialMultiplier = hasComboHeadStart ? 2 : 1;
-        const initialTimerRemaining = hasComboHeadStart ? config.COMBO_TIMEOUT / 1000 : 0;
         const isHeadless = this.isHeadless;
 
         world.addComponent(entity, {
@@ -398,7 +394,7 @@ export class SpaceInvadersGame
     });
 
     this.blueprints.register("formation", {
-      spawn: (world, entity, _args: {}) => {
+      spawn: (world, entity) => {
         const config = world.getResource<SpaceInvadersConfig>("GameConfig") || GAME_CONFIG;
         const waveDefs = world.getResource<WaveDefinition[]>("WaveDefinitions");
         const initialTotal = (waveDefs && waveDefs[0] && waveDefs[0].totalInvaders > 0)

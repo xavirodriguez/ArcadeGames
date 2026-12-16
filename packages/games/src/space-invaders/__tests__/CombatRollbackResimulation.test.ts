@@ -13,7 +13,7 @@ import {
   Simulation,
   CompactInputFrame,
 } from "@tiny-aster/core";
-import { CombatSystem, FactionComponent, DamageComponent } from "@tiny-aster/gameplay-kit";
+import { CombatSystem, FactionComponent } from "@tiny-aster/gameplay-kit";
 import { SpaceInvadersCollisionSystem } from "../systems/SpaceInvadersCollisionSystem";
 import { ParticlePool, PlayerBulletPool } from "../EntityPool";
 import {

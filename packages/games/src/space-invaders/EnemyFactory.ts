@@ -1,7 +1,7 @@
-import { World, Entity, Component, createDeferredEntity } from "@tiny-aster/core";
+import { World, Entity, createDeferredEntity } from "@tiny-aster/core";
 import { EnemyBlueprints } from "./config/EnemyBlueprints";
 import { EnemyTagComponent } from "./components/EnemyTagComponent";
-import { TransformComponent, VelocityComponent, RenderComponent, ColliderComponent, CircleShape, BoxShape, ShapeType, CollisionEventsComponent, HealthComponent, BoundaryComponent, SpatialNodeComponent, TagComponent, TTLComponent, FrictionComponent, FactionComponent, Theme, resolveThemeColorWithFallback } from "@tiny-aster/core";
+import { TransformComponent, VelocityComponent, RenderComponent, ColliderComponent, CircleShape, BoxShape, ShapeType, CollisionEventsComponent, HealthComponent, BoundaryComponent, SpatialNodeComponent, TagComponent, TTLComponent, FrictionComponent, FactionComponent, resolveThemeColorWithFallback } from "@tiny-aster/core";
 import { getGameplayColor } from "@tiny-aster/gameplay-kit";
 
 /**
@@ -84,7 +84,7 @@ export class EnemyFactory {
             type: "Boundary",
             width: (gameConfig?.worldWidth as number) ?? 800,
             height: (gameConfig?.worldHeight as number) ?? 600,
-            mode: blueprint.physics.boundaryBehavior as any
+            mode: blueprint.physics.boundaryBehavior
           } as BoundaryComponent);
       }
 

@@ -119,6 +119,8 @@ export const DEFAULT_AUDIO_PRESETS: Record<string, AudioPlayOptions> = {
   wave_clear: { pitchRange: 0.03, cooldownMs: 300, volume: 0.9 },
   emp_blast: { pitchRange: 0.03, cooldownMs: 500, volume: 1.0 },
   level_complete: { pitchRange: 0.02, cooldownMs: 1000, volume: 0.95 },
+  ai_overtake: { pitchRange: 0.06, cooldownMs: 200, volume: 0.75 },
+  ai_crash: { pitchRange: 0.05, cooldownMs: 300, volume: 0.8 },
   // Racing extra pack
   car_hit_car: { pitchRange: 0.05, cooldownMs: 80, volume: 0.85 },
   car_hit_wall: { pitchRange: 0.05, cooldownMs: 80, volume: 0.9 },
@@ -250,6 +252,8 @@ export const SHARED_AUDIO_MANIFEST: AudioAssetDefinition[] = [
   { id: "wave_clear", path: "/assets/audio/ui/wave_clear.wav" },
   { id: "level_complete", path: "/assets/audio/ui/level_complete.wav" },
 
+  { id: "ai_overtake", path: "/assets/audio/movement/ai_overtake.wav" },
+  { id: "ai_crash", path: "/assets/audio/combat/ai_crash.wav" },
   // Racing extra pack
   { id: "car_hit_car", path: "/assets/audio/combat/car_hit_car.wav" },
   { id: "car_hit_wall", path: "/assets/audio/combat/car_hit_wall.wav" },

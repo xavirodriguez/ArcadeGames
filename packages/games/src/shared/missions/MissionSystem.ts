@@ -1,4 +1,4 @@
-import { System, World, ComponentRegistry, EventBus } from "@tiny-aster/core";
+import { System, World, ComponentRegistry, isRecord } from "@tiny-aster/core";
 import { MissionDefinition, ActiveMissionState } from "./MissionTypes";
 
 /**
@@ -50,7 +50,7 @@ export class MissionSystem<TComponents extends ComponentRegistry = ComponentRegi
 
       const def = this.activeMissionState.definition;
       if (def.onEvent) {
-        def.onEvent(world, this.activeMissionState, eventName, payload);
+        def.onEvent(world, this.activeMissionState, eventName, isRecord(payload) ? payload : undefined);
         this.syncState(world);
       }
     };

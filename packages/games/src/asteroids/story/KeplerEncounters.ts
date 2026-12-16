@@ -1,12 +1,12 @@
 /**
  * Encounter ID for Phase 2 (Quarantine Zone / Arcane Project) in Kepler's Ghost campaign.
  */
-export var KEPLER_PHASE2_ENCOUNTER_ID = "kepler_phase2_quarantine";
+export const KEPLER_PHASE2_ENCOUNTER_ID = "kepler_phase2_quarantine";
 
 /**
  * Encounter ID for Phase 3 (The Core / Final Stand) in Kepler's Ghost campaign.
  */
-export var KEPLER_PHASE3_ENCOUNTER_ID = "kepler_phase3_core";
+export const KEPLER_PHASE3_ENCOUNTER_ID = "kepler_phase3_core";
 
 import {
   MiniGameEncounter,

@@ -1,9 +1,9 @@
-import { World, EventBus, TransformComponent, RenderComponent, Component, ColliderComponent, CircleShape, ShapeType, CollisionEventsComponent, PhysicsUtils } from "@tiny-aster/core";
-import { GameStateComponent, BossComponent, SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, GAME_CONFIG } from "../types/SpaceInvadersTypes";
-import { FactionComponent, spawnScorePopup } from "@tiny-aster/gameplay-kit";
+import { World, PhysicsUtils } from "@tiny-aster/core";
+import { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, GAME_CONFIG } from "../types/SpaceInvadersTypes";
+import { spawnScorePopup } from "@tiny-aster/gameplay-kit";
 import { GameSystem } from "./GameSystem";
 import { createEmitter } from "@tiny-aster/core";
-import { CollisionLayers, getJuiceSpawner } from "@tiny-aster/gameplay-kit";
+import { getJuiceSpawner } from "@tiny-aster/gameplay-kit";
 import { Juice } from "@tiny-aster/core";
 
 export class BossSystem extends GameSystem {

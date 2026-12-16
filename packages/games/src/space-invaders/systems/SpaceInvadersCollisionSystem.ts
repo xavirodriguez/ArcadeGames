@@ -1,15 +1,9 @@
-import { World, ComponentType, Juice, CoreComponentRegistry, createEmitter, WorldUtils } from "@tiny-aster/core";
+import { World, Juice, CoreComponentRegistry, createEmitter, WorldUtils } from "@tiny-aster/core";
 import { System } from "@tiny-aster/core";
 import { Entity } from "@tiny-aster/core";
-import { EventBus } from "@tiny-aster/core";
-import { TransformComponent, HealthComponent, RenderComponent, TTLComponent } from "@tiny-aster/core";
 import { spawnScorePopup, CombatHitEvent, CombatDeathEvent, subscribeToCombatEvents } from "@tiny-aster/gameplay-kit";
 import {
   GameStateComponent,
-  InvaderComponent,
-  ShieldComponent,
-  BossComponent,
-  UITextComponent,
   SpaceInvadersComponentRegistry,
   SpaceInvadersEventRegistry,
   GAME_CONFIG

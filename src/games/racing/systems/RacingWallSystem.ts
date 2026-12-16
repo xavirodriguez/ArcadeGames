@@ -33,6 +33,8 @@ export class RacingWallSystem extends System<RacingComponentRegistry, RacingEven
     const cars = world.query("Car", "Transform", "Velocity", "Collider");
     const walls = world.query("RacingWall", "Transform");
 
+    let anyHit = false;
+
     for (let i = 0; i < cars.length; i += 1) {
       const car = cars[i];
       const transform = world.getMutableComponent(car, "Transform");
@@ -50,6 +52,7 @@ export class RacingWallSystem extends System<RacingComponentRegistry, RacingEven
         const resolved = resolveCircleAgainstAabb(transform.x, transform.y, radius, wallTransform.x, wallTransform.y, wallData.width, wallData.height);
         if (!resolved.hit) continue;
 
+        anyHit = true;
         transform.x = resolved.x;
         transform.y = resolved.y;
         transform.dirty = true;
@@ -61,6 +64,10 @@ export class RacingWallSystem extends System<RacingComponentRegistry, RacingEven
         velocity.vx *= 0.82;
         velocity.vy *= 0.82;
       }
+    world.setResource("RacingWallContact", anyHit);
+    if (anyHit) {
+      const bus = world.getEventBus?.();
+      if (bus) bus.emitDeferred("PlaySFX", { name: "car_hit_wall" });
     }
   }
 

@@ -96,7 +96,7 @@ export class MultiGameStoryProofOfConcept {
    */
   public submitGameplayResult(result: MiniGameResult): void {
     // 1. Apply effects calculated by OutcomeRuleEngine via ArcadeOrchestrator
-    const effects = this.orchestrator.submitResult(result);
+    this.orchestrator.submitResult(result);
 
     // 2. Update variables in StoryRuntime if applicable
     if (result.gameId === "space-invaders") {

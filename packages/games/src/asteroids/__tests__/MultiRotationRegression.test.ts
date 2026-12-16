@@ -1,10 +1,11 @@
 import { World, computeShipPhysics, getForwardVector } from "@tiny-aster/core";
 import { AsteroidsGame } from "../AsteroidsGame";
-import { createShip, createBullet } from "../EntityFactory";
+import { createBullet } from "../EntityFactory";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 
 describe("Multi-rotation numerical regression test for thrust and bullet direction", () => {
   let game: AsteroidsGame;
-  let world: World<any, any, any>;
+  let world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>;
 
   beforeEach(async () => {
     game = new AsteroidsGame({ headless: true });

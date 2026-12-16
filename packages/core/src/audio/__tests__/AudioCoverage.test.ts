@@ -81,6 +81,8 @@ const GAME_SFX_NAMES: Record<string, string[]> = {
     "skid_loop",
     "surface_change",
     "turbo_activate",
+    "ai_crash",
+    "ai_overtake",
     "best_lap",
     "final_lap",
     "lap_complete",
@@ -96,7 +98,24 @@ const GAME_SFX_NAMES: Record<string, string[]> = {
   ],
 };
 
-const PUBLIC_DIR = join(process.cwd(), "public");
+/**
+ * Resolves the monorepo root from this test file instead of `process.cwd()`:
+ * the suite runs both from the repository root and from `packages/core`
+ * (turbo/pnpm --filter), and only the former would otherwise resolve `public/`.
+ */
+function findWorkspaceRoot(startDir: string): string {
+  let dir = startDir;
+  for (;;) {
+    if (existsSync(join(dir, "pnpm-workspace.yaml"))) return dir;
+    const parent = join(dir, "..");
+    if (parent === dir) {
+      throw new Error(`Workspace root not found from ${startDir}`);
+    }
+    dir = parent;
+  }
+}
+
+const PUBLIC_DIR = join(findWorkspaceRoot(__dirname), "public");
 
 function wavPathFor(id: string): string {
   const entry = SHARED_AUDIO_MANIFEST.find((e) => e.id === id);

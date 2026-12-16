@@ -2,11 +2,13 @@ import { World } from "@tiny-aster/core";
 import { AsteroidsGame } from "../AsteroidsGame";
 import { createShip, createAsteroid, createBullet, createResourcePickup } from "../EntityFactory";
 import { purchaseRogueliteUpgrade } from "../economy/UpgradeApplier";
-import { PlayerInventoryComponent, MagneticCollectorComponent, CollectibleResourceComponent } from "../types/EconomyTypes";
+import { PlayerInventoryComponent, CollectibleResourceComponent } from "../types/EconomyTypes";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
+import type { AsteroidConfig } from "../types/AsteroidConfigSchema";
 
 describe("Asteroids Salvage & Roguelite Economy", () => {
   let game: AsteroidsGame;
-  let world: World<any, any, any>;
+  let world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>;
 
   beforeEach(async () => {
     game = new AsteroidsGame({ headless: true });
@@ -84,7 +86,7 @@ describe("Asteroids Salvage & Roguelite Economy", () => {
 
   describe("Magnetic Attraction & Physical Collection", () => {
     it("should exert progressive pull force on nearby resources towards ship", () => {
-      const ship = createShip({ world, x: 200, y: 200 });
+      createShip({ world, x: 200, y: 200 });
       const pickup = createResourcePickup({
         world,
         x: 250, // within 120px base radius
@@ -143,7 +145,7 @@ describe("Asteroids Salvage & Roguelite Economy", () => {
         inv.components = 50;
       });
 
-      const configBefore = world.getResource<any>("GameConfig");
+      const configBefore = world.getResource<AsteroidConfig>("GameConfig")!;
       const initialThrust = configBefore.SHIP_THRUST;
 
       // Purchase Thruster MK II (cost: 50 minerals)
@@ -154,7 +156,7 @@ describe("Asteroids Salvage & Roguelite Economy", () => {
       expect(invAfter.minerals).toBe(50);
       expect(invAfter.activeUpgrades).toContain("thruster_mk2");
 
-      const configAfter = world.getResource<any>("GameConfig");
+      const configAfter = world.getResource<AsteroidConfig>("GameConfig")!;
       expect(configAfter.SHIP_THRUST).toBeCloseTo(initialThrust * 1.35, 1);
 
       // Duplicate purchase should fail

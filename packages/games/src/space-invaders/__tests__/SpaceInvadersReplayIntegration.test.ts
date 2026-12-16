@@ -33,7 +33,7 @@ describe("SpaceInvadersGame Replay and Ghost Run Integration", () => {
     playbackGame.update(0.016);
     const world1 = playbackGame.getWorld();
     const player1 = world1.query("Player")[0];
-    const input1 = world1.getComponent(player1, "Input") as any;
+    const input1 = world1.getComponent(player1, "Input")!;
     expect(input1.moveLeft).toBe(true);
     expect(input1.shoot).toBe(false);
 
@@ -41,7 +41,7 @@ describe("SpaceInvadersGame Replay and Ghost Run Integration", () => {
     playbackGame.update(0.016);
     const world2 = playbackGame.getWorld();
     const player2 = world2.query("Player")[0];
-    const input2 = world2.getComponent(player2, "Input") as any;
+    const input2 = world2.getComponent(player2, "Input")!;
     expect(input2.moveLeft).toBe(false);
     expect(input2.shoot).toBe(true);
 

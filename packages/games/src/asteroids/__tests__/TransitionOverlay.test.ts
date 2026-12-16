@@ -1,9 +1,5 @@
-import React from 'react';
 import { ArcadeKernel, ArcadeState, EventBus } from '@tiny-aster/core';
-import { useGameTheme } from "../../../../../src/context/GameThemeContext";
-import { useEventBus } from "../../../../../src/hooks/useEventBus";
-import { useArcadeKernel } from "../../../../../src/hooks/useArcadeKernel";
-import { GAME_ACCENTS, getGameAccentColors } from "../../../../../src/theme/gameAccents";
+import { getGameAccentColors } from "../../../../../src/theme/gameAccents";
 
 describe('Aesthetic Improvements Infrastructure Tests', () => {
   it('correctly retrieves accent colors for mapped games', () => {

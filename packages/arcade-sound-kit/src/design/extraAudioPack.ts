@@ -6,49 +6,13 @@ import {
   sequence,
 } from '../effects/primitives';
 import { SoundRecipe } from '../core/types';
-
-const subBoomLayer = (level: number, startHz: number, endHz: number, duration: number) => ({
-  kind: 'subBoom' as const,
-  level,
-  duration,
-  pitch: { startHz, endHz, curve: 'exponential' as const },
-  wave: 'sine' as const,
-  envelope: { attack: 0.005, decay: duration, release: 0.005 },
-});
-
-const whooshLayer = (level: number, startHz: number, endHz: number, duration: number) => ({
-  kind: 'whoosh' as const,
-  level,
-  duration,
-  pitch: { startHz, endHz },
-  filter: { type: 'bandpass' as const, minHz: 300, maxHz: 8000 },
-  envelope: { attack: 0.01, decay: duration, release: 0.0 },
-});
-
-const chordLayer = (frequencies: number[], level: number, duration: number) => ({
-  kind: 'chord' as const,
-  frequencies,
-  level,
-  duration,
-  wave: 'sine' as const,
-  envelope: { attack: 0.005, decay: duration, release: 0.005 },
-});
-
-const clickLayer = (level: number, frequency: number) => ({
-  kind: 'click' as const,
-  level,
-  frequency,
-  duration: 0.045,
-  envelope: { attack: 0.001, decay: 0.02, release: 0.02 },
-});
-
-const zapLayer = (level: number, startHz: number, endHz: number, duration: number) => ({
-  kind: 'zap' as const,
-  level,
-  duration,
-  pitch: { startHz, endHz, curve: 'exponential' as const },
-  envelope: { attack: 0.005, decay: duration, release: 0.005 },
-});
+import {
+  subBoomLayer,
+  whooshLayer,
+  chordLayer,
+  clickLayer,
+  zapLayer,
+} from './layerHelpers';
 
 export function extraAudioPack(): SoundRecipe[] {
   return [

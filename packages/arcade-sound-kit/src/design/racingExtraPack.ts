@@ -9,49 +9,13 @@ import {
   sequence,
 } from '../effects/primitives';
 import { SoundRecipe } from '../core/types';
-
-const whooshLayer = (level: number, startHz: number, endHz: number, duration: number) => ({
-  kind: 'whoosh' as const,
-  level,
-  duration,
-  pitch: { startHz, endHz },
-  filter: { type: 'bandpass' as const, minHz: 300, maxHz: 8000 },
-  envelope: { attack: 0.01, decay: duration, release: 0.0 },
-});
-
-const clickLayer = (level: number, frequency: number) => ({
-  kind: 'click' as const,
-  level,
-  frequency,
-  duration: 0.045,
-  envelope: { attack: 0.001, decay: 0.02, release: 0.02 },
-});
-
-const zapLayer = (level: number, startHz: number, endHz: number, duration: number) => ({
-  kind: 'zap' as const,
-  level,
-  duration,
-  pitch: { startHz, endHz, curve: 'exponential' as const },
-  envelope: { attack: 0.005, decay: duration, release: 0.005 },
-});
-
-const subBoomLayer = (level: number, startHz: number, endHz: number, duration: number) => ({
-  kind: 'subBoom' as const,
-  level,
-  duration,
-  pitch: { startHz, endHz, curve: 'exponential' as const },
-  wave: 'sine' as const,
-  envelope: { attack: 0.005, decay: duration, release: 0.005 },
-});
-
-const chordLayer = (frequencies: number[], level: number, duration: number) => ({
-  kind: 'chord' as const,
-  frequencies,
-  level,
-  duration,
-  wave: 'sine' as const,
-  envelope: { attack: 0.005, decay: duration, release: 0.005 },
-});
+import {
+  whooshLayer,
+  clickLayer,
+  zapLayer,
+  subBoomLayer,
+  chordLayer,
+} from './layerHelpers';
 
 export function racingExtraPack(): SoundRecipe[] {
   return [
@@ -138,11 +102,18 @@ export function racingExtraPack(): SoundRecipe[] {
       subBoomLayer(-13, 80, 30, 0.3),
     ], { tags: ['racing', 'engine', 'stop'] }),
 
-    d('turbo_activate', 'movement', 0.35, [
-      zapLayer(-9, 400, 2000, 0.25),
-      whooshLayer(-11, 300, 4000, 0.3),
-      clickLayer(-15, 3500),
-    ], { tags: ['racing', 'nitro', 'boost'] }),
+    d('ai_overtake', 'movement', 0.5, [
+      whooshLayer(-10, 300, 3500, 0.45),
+      tone({ wave: 'sawtooth', startHz: 220, endHz: 900, level: -12, decay: 0.4 }),
+      noiseBurst({ level: -14, filter: [500, 4000], decay: 0.35, duration: 0.4 }),
+    ], { tags: ['racing', 'ai', 'overtake', 'doppler'] }),
+
+    d('ai_crash', 'combat', 0.4, [
+      subBoomLayer(-10, 90, 38, 0.3),
+      noiseBurst({ level: -9, filter: [400, 4000], decay: 0.25, duration: 0.3 }),
+      tone({ wave: 'square', startHz: 600, endHz: 200, level: -13, decay: 0.25 }),
+      clickLayer(-16, 2000),
+    ], { tags: ['racing', 'ai', 'crash'] }),
   ];
 }
 

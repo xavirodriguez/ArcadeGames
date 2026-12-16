@@ -1,4 +1,4 @@
-import { World, ComboComponent } from "@tiny-aster/core";
+import { World, ComponentRegistry, ComboComponent } from "@tiny-aster/core";
 import { ActiveMissionState } from "./MissionTypes";
 import { MutatorRegistry } from "@tiny-aster/gameplay-kit";
 
@@ -8,7 +8,7 @@ import { MutatorRegistry } from "@tiny-aster/gameplay-kit";
  * @public
  */
 export function createComboMultiplierMissionOnUpdate(targetMultiplier: number) {
-  return (world: World, state: ActiveMissionState): void => {
+  return (world: World<ComponentRegistry>, state: ActiveMissionState): void => {
     const combos = world.query("Combo");
     if (combos.length > 0) {
       const c = world.getComponent(combos[0], "Combo") as ComboComponent | undefined;
@@ -30,7 +30,7 @@ export function createComboMultiplierMissionOnUpdate(targetMultiplier: number) {
  * @public
  */
 export function applyMissionReward(
-  world: World,
+  world: World<ComponentRegistry>,
   reward?: { scoreBonus?: number; mutatorId?: string },
   stateSingletonName: string = "GameState"
 ): void {

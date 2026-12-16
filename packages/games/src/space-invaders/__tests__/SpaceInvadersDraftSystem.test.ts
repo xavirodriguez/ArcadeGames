@@ -1,10 +1,8 @@
 import { World, SystemPhase, EventBus, BlueprintRegistry } from "@tiny-aster/core";
 import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
 import { WaveTransitionSystem } from "../systems/WaveTransitionSystem";
-import { SpaceInvadersGameStateSystem } from "../systems/SpaceInvadersGameStateSystem";
-import { MutatorRegistry, BENEFICIAL_MUTATORS } from "../../../../../src/utils/MutatorRegistry";
+import { MutatorRegistry } from "../../../../../src/utils/MutatorRegistry";
 import { SpawnDirectorSystem } from "@tiny-aster/gameplay-kit";
-import { ComboSystem } from "@tiny-aster/core";
 import { SpaceInvadersGame } from "../SpaceInvadersGame";
 
 describe("Space Invaders GDD v2 Mutator Draft System", () => {
@@ -20,7 +18,7 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
     const blueprints = new BlueprintRegistry<SpaceInvadersComponentRegistry, any, any>();
 
     blueprints.register("state", {
-      spawn: (w: World<SpaceInvadersComponentRegistry>, entity: number, _args: {}) => {
+      spawn: (w: World<SpaceInvadersComponentRegistry>, entity: number) => {
         w.addComponent(entity, {
           type: "GameState",
           lives: 3,
@@ -216,8 +214,8 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
 
     // Consume some RNG calls to advance LCG
     world.gameplayRandom.unlock();
-    const rng1 = world.gameplayRandom.next();
-    const rng2 = world.gameplayRandom.next();
+    world.gameplayRandom.next();
+    world.gameplayRandom.next();
 
     // Take snapshot of the world
     const snapshot = world.snapshot();

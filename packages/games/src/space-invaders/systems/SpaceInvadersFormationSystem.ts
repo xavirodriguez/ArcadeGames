@@ -1,9 +1,7 @@
 import { World } from "@tiny-aster/core";
-import { TransformComponent } from "@tiny-aster/core";
-import { FormationComponent, InvaderComponent, SpaceInvadersComponentRegistry, GAME_CONFIG } from "../types/SpaceInvadersTypes";
+import { SpaceInvadersComponentRegistry, GAME_CONFIG } from "../types/SpaceInvadersTypes";
 import { EnemyBulletPool } from "../EntityPool";
 import { createEnemyBullet } from "../EntityFactory";
-import { RandomService } from "@tiny-aster/core";
 import { GameSystem } from "./GameSystem";
 
 /**

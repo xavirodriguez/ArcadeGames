@@ -2,6 +2,7 @@ import { World, TouchInputState } from "@tiny-aster/core";
 import { AsteroidsGame } from "../AsteroidsGame";
 import { createShip } from "../EntityFactory";
 import { LOCAL_HUMAN_PLAYER_ID } from "../types/AsteroidTypes";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 
 describe("AsteroidInputSystem TouchInputState Integration", () => {
   let game: AsteroidsGame;
@@ -83,7 +84,7 @@ describe("AsteroidInputSystem TouchInputState Integration", () => {
     const STEP = Math.PI * DT; // SHIP_ROTATION_SPEED (Math.PI) * dt
 
     async function makeLocalGame(): Promise<{
-      world: World<any, any>;
+      world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>;
       touchState: TouchInputState;
       ship: number;
       rotation0: number;
@@ -98,9 +99,9 @@ describe("AsteroidInputSystem TouchInputState Integration", () => {
       return { world, touchState, ship, rotation0: world.getComponent(ship, "Transform")!.rotation };
     }
 
-    const rotationOf = (world: World<any, any>, ship: number): number =>
+    const rotationOf = (world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, ship: number): number =>
       world.getComponent(ship, "Transform")!.rotation;
-    const speedOf = (world: World<any, any>, ship: number): number => {
+    const speedOf = (world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, ship: number): number => {
       const v = world.getComponent(ship, "Velocity")!;
       return Math.hypot(v.vx, v.vy);
     };

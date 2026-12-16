@@ -1,6 +1,7 @@
 import { World, SystemPhase, EventBus } from "@tiny-aster/core";
 import { SpaceInvadersGameStateSystem } from "../systems/SpaceInvadersGameStateSystem";
 import { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../types/SpaceInvadersTypes";
+import { NullSpaceInvadersGame } from "../SpaceInvadersGame";
 
 describe("Space Invaders Game Over & Controls Layer Integration", () => {
   let world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>;
@@ -11,14 +12,10 @@ describe("Space Invaders Game Over & Controls Layer Integration", () => {
     const eventBus = new EventBus();
     world.setResource("EventBus", eventBus);
 
-    const mockGame = {
-      isMultiplayer: false,
-      isPaused: false,
-      getWorld: () => world,
-      setInputState: jest.fn(),
-    };
+    // Null Object game stub: the state system only consumes game.pause().
+    const mockGame = new NullSpaceInvadersGame();
 
-    gameStateSystem = new SpaceInvadersGameStateSystem(mockGame as never);
+    gameStateSystem = new SpaceInvadersGameStateSystem(mockGame);
     world.addSystem(gameStateSystem, { phase: SystemPhase.GameRules });
 
     world.setResource("GameConfig", { PLAYER_INITIAL_LIVES: 3 });

@@ -53,6 +53,9 @@ export class VehicleCollisionSystem extends System<RacingComponentRegistry, Raci
             velA.vy -= p * ny * 0.85;
             velB.vx += p * nx * 0.85;
             velB.vy += p * ny * 0.85;
+
+            const bus = world.getEventBus?.();
+            if (bus) bus.emitDeferred("PlaySFX", { name: "car_hit_car" });
           }
         }
       }

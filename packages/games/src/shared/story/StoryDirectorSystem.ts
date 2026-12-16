@@ -60,7 +60,7 @@ export class StoryDirectorSystem<
       if (!beat || beat.isTriggered) continue;
 
       if (beat.conditionTrigger === trigger) {
-        let shouldTrigger = true;
+        const shouldTrigger = true;
 
         if (shouldTrigger) {
           world.mutateComponent(entity, "StoryBeat" as Extract<keyof TComponents, string>, (b: unknown) => {
@@ -79,7 +79,7 @@ export class StoryDirectorSystem<
     }
   }
 
-  public update(world: World<TComponents, TEvents>, deltaTime: number): void {
+  public update(world: World<TComponents, TEvents>, _deltaTime: number): void {
     if (world.getResource("IsPaused") === true) return;
     // Evaluation is purely event-driven
   }

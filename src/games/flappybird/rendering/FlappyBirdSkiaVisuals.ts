@@ -40,7 +40,9 @@ import { hexToRgba } from "../../shared/rendering/CosmicPalette";
 import {
   drawSpriteSkia,
   getSkiaImage,
-  preloadSpriteSheetSkia
+  getSkiaSpriteLoadState,
+  preloadSpriteSheetSkia,
+  reportSpriteDrawFailure
 } from "../../shared/sprites";
 import {
   createFlappyStaticAnimator,
@@ -65,7 +67,17 @@ function drawSkiaStretchedSprite(
 ): boolean {
   const image = getSkiaImage(sheetId);
   if (!image) {
-    void preloadSpriteSheetSkia(sheetId).catch(() => {});
+    const loadState = getSkiaSpriteLoadState(sheetId);
+    if (loadState === "failed") {
+      if (reportSpriteDrawFailure(sheetId, "skia")) {
+        paint.reset();
+        paint.setColor(Skia.Color("#FF00FF"));
+        skCanvas.drawRect(Skia.XYWHRect(dstX, dstY, dstW, dstH), paint);
+        return false;
+      }
+    } else if (loadState === "not-loaded") {
+      void preloadSpriteSheetSkia(sheetId);
+    }
     return false;
   }
 

@@ -1,3 +1,6 @@
+import { World } from "../ecs/World";
+import type { IAudioPlayer } from "../audio/IAudioPlayer";
+
 /**
  * Shared, semantically-neutral type-narrowing helpers for the core engine.
  *
@@ -26,4 +29,19 @@ export function isDefined<T>(value: T | null | undefined): value is T {
  */
 export function isString(value: unknown): value is string {
   return typeof value === "string";
+}
+
+/**
+ * Retrieves the audio player registered on the world as the `"Audio"` resource,
+ * typed as `IAudioPlayer`. Centralises the single typed access point so gameplay
+ * systems do not need to fall back to `(world as any).audio` or
+ * `(world as unknown as { audio?: ... }).audio`.
+ *
+ * @remarks `BaseGame` registers `this.audio` (an `IAudioPlayer`) as the `"Audio"`
+ * resource during `init()`, so this helper is the canonical way for systems to
+ * reach the audio player without duck-typing the world.
+ * @public
+ */
+export function getAudioPlayer(world: World): IAudioPlayer | undefined {
+  return world.getResource<IAudioPlayer>("Audio");
 }

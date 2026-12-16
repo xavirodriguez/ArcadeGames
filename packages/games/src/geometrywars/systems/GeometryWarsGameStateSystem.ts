@@ -1,4 +1,4 @@
-import { System, World, Entity, Juice, CoreComponentRegistry, getWorldSize } from "@tiny-aster/core";
+import { System, World, Entity, Juice, CoreComponentRegistry, getWorldSize, getAudioPlayer } from "@tiny-aster/core";
 import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../types/GeometryWarsRegistry";
 import { CombatDeathEvent } from "@tiny-aster/gameplay-kit";
 import { getJuiceSpawner } from "@tiny-aster/gameplay-kit";
@@ -62,7 +62,7 @@ export class GeometryWarsGameStateSystem extends System<GeometryWarsComponentReg
 
       if (!world.isReSimulating) {
         Juice.shake(world, 14, 500);
-        const audio = world.getResource<{ playSFX: (sfx: string) => void }>("Audio") || (world as unknown as { audio?: { playSFX: (sfx: string) => void } }).audio;
+        const audio = getAudioPlayer(world);
         if (audio) {
           audio.playSFX("explosion2");
         }
@@ -148,7 +148,7 @@ export class GeometryWarsGameStateSystem extends System<GeometryWarsComponentReg
         }
 
         // Play SFX
-        const audio = world.getResource<{ playSFX: (sfx: string) => void }>("Audio") || (world as unknown as { audio?: { playSFX: (sfx: string) => void } }).audio;
+        const audio = getAudioPlayer(world);
         if (audio) {
           audio.playSFX("explosion");
         }

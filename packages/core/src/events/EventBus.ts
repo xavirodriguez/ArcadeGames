@@ -99,6 +99,12 @@ export interface CoreEvents {
   /** Emitted when player continues game. */
   "player:continue": Record<string, unknown>;
 
+  /** Emitted when a destructible tile is destroyed on a tilemap. */
+  "tile:destroyed": { entity: number; row: number; col: number; destroyedTileId: number; replacementTileId: number };
+
+  /** Emitted when a tile falls due to gravity on a tilemap. */
+  "tile:fallen": { entity: number; fromRow: number; fromCol: number; toRow: number; toCol: number; tileId: number };
+
   /** Emitted when a cutscene starts. */
   "cutscene:started": { lines: string[] };
   /** Emitted when a cutscene advances a dialogue line. */

@@ -210,7 +210,9 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
 
     const eventBus = world.getEventBus();
     if (eventBus) {
-      eventBus.emitDeferred("PlaySFX", { name: "hit_critical", volume: 1.0 });
+      if (!world.isReSimulating) {
+        eventBus.emitDeferred("PlaySFX", { name: "hit_critical", volume: 1.0 });
+      }
       eventBus.emitDeferred("ufo:destroyed", { entity: ufo });
       eventBus.emitDeferred("score:changed", { newScore: points, delta: scoreGain });
     }

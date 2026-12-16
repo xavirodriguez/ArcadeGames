@@ -113,12 +113,24 @@ export const geometryWarsOverdriveEncounter: MiniGameEncounter = {
 /**
  * ArcadeGameAdapter implementation for Geometry Wars encounters.
  */
+/**
+ * Minimal structural shape of the Geometry Wars game instance that story
+ * encounters read/write via narrative modifiers. Kept separate from the full
+ * game class so encounters depend only on the properties they actually use.
+ */
+interface GeometryWarsStoryGame {
+  bombCount?: number;
+  multiplierBoost?: number;
+  playerSpeedMultiplier?: number;
+  maxMultiplier?: number;
+}
+
 export class GeometryWarsArcadeAdapter extends BaseMiniGameEncounter<GeometryWarsGame> {
   public initialize(context: MiniGameRunContext, _host: HTMLElement): void {
     const game = new GeometryWarsGame({ seed: context.seed });
     this.game = game;
 
-    const gameObj = game as unknown as Record<string, unknown>;
+    const gameObj = game as unknown as GeometryWarsStoryGame;
     for (const modifier of context.modifiers) {
       if (modifier.targetProperty === "bombCount" && typeof modifier.value === "number") {
         gameObj.bombCount = modifier.value;
@@ -143,7 +155,7 @@ export class GeometryWarsArcadeAdapter extends BaseMiniGameEncounter<GeometryWar
   }
 
   protected buildResultPayload(context: MiniGameRunContext, payload?: Record<string, unknown>) {
-    const gameObj = this.game as unknown as Record<string, unknown> | undefined;
+    const gameObj = this.game as unknown as GeometryWarsStoryGame | undefined;
     const maxMultiplier = (typeof payload?.maxMultiplier === "number" ? payload.maxMultiplier : undefined) ?? (typeof gameObj?.maxMultiplier === "number" ? gameObj.maxMultiplier : 1);
     const secretsFound: string[] = Array.isArray(payload?.secretsFound) ? (payload.secretsFound as string[]) : [];
 

@@ -3,7 +3,7 @@ import { StyleSheet, View, Text, ScrollView, TouchableOpacity } from "react-nati
 import { router } from "expo-router";
 import { World, StoryRuntime, CYOAScene, ArcadeKernel, ArcadeState, EventBus } from "@tiny-aster/core";
 import { createBlindStationStory, BlindStationGraph, bootstrapBlindStation } from "../../games/shared/story/BlindStation";
-import { useTranslation } from "../../hooks/useTranslation";
+import { useTranslation, TranslationDict } from "../../hooks/useTranslation";
 import { useStoryRuntime } from "../../hooks/useStoryRuntime";
 import { GameScreen } from "../../components/ui/GameScreen";
 import { BackButton } from "../../components/ui/BackButton";
@@ -115,7 +115,7 @@ export default function BlindStationScreen() {
     if (!key) return "";
     const parts = key.split(".");
     if (parts[0] === "blindstation" && parts[1]) {
-      const dict = (t as any)?.blindstation || {};
+      const dict = (t as TranslationDict)?.blindstation || {};
       return dict[parts[1]] || key;
     }
     return key;
@@ -135,7 +135,7 @@ export default function BlindStationScreen() {
       .join("\n\n");
   }
 
-  const bsDict = (t as any)?.blindstation || {};
+  const bsDict = (t as TranslationDict)?.blindstation || {};
 
   return (
     <GameScreen>

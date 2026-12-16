@@ -122,6 +122,7 @@ export class SpaceInvadersArcadeAdapter extends BaseMiniGameEncounter<SpaceInvad
       extraLives?: number;
       fireRateMultiplier?: number;
       enemySpeedMultiplier?: number;
+      damageTaken?: number;
     }
     const storyModifiers = game as unknown as SpaceInvadersStoryModifiers;
 
@@ -137,12 +138,7 @@ export class SpaceInvadersArcadeAdapter extends BaseMiniGameEncounter<SpaceInvad
 
     game.start();
 
-    interface GameWithEventBus {
-      eventBus?: import("@tiny-aster/core").EventBus;
-      getEventBus?: () => import("@tiny-aster/core").EventBus;
-    }
-
-    const eventBus = (game as unknown as GameWithEventBus).eventBus || game.getEventBus?.();
+    const eventBus = game.getEventBus?.();
     if (eventBus) {
       eventBus.on("game:over", (payload: Record<string, unknown>) => {
         this.emitResult(context, payload);
@@ -154,7 +150,7 @@ export class SpaceInvadersArcadeAdapter extends BaseMiniGameEncounter<SpaceInvad
   }
 
   protected buildResultPayload(context: MiniGameRunContext, payload?: Record<string, unknown>) {
-    const gameSI = this.game as unknown as { damageTaken?: number } | null;
+    const gameSI = this.game as unknown as SpaceInvadersStoryModifiers | null;
     const damageTaken = typeof payload?.damageTaken === "number" ? payload.damageTaken : (gameSI?.damageTaken ?? 0);
     const secretsFound: string[] = Array.isArray(payload?.secretsFound) ? (payload.secretsFound as string[]) : [];
 

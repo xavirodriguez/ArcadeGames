@@ -1,4 +1,4 @@
-import { System, World, TransformComponent, PhysicsUtils } from "@tiny-aster/core";
+import { System, World, TransformComponent, PhysicsUtils, getAudioPlayer } from "@tiny-aster/core";
 import { GeometryWarsComponentRegistry } from "../types/GeometryWarsRegistry";
 import { GeometryWarsConfig } from "../config/GeometryWarsConfig";
 import { GWBulletPool } from "../EntityPool";
@@ -89,7 +89,7 @@ export class WeaponSystem extends System<GeometryWarsComponentRegistry> {
 
         // Play shoot SFX safely
         if (!world.isReSimulating) {
-          const audio = world.getResource<any>("Audio") || (world as any).audio;
+          const audio = getAudioPlayer(world);
           if (audio) {
             audio.playSFX("shoot");
           }

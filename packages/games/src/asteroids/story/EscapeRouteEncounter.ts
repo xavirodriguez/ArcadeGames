@@ -114,6 +114,14 @@ export const escapeRoute01Encounter: MiniGameEncounter = {
 };
 
 /**
+ * Minimal structural shape of the Asteroids game instance that story
+ * encounters read via narrative modifiers.
+ */
+interface AsteroidsStoryGame {
+  collisionsCount?: number;
+}
+
+/**
  * ArcadeGameAdapter implementation for Asteroids encounters.
  */
 export class AsteroidsArcadeAdapter extends BaseArcadeAdapter<AsteroidsGame> {
@@ -123,7 +131,7 @@ export class AsteroidsArcadeAdapter extends BaseArcadeAdapter<AsteroidsGame> {
 
   protected buildResult(context: MiniGameRunContext, payload?: Record<string, unknown>): MiniGameResult {
     const { score, completed, durationMs, secretsFound } = this.buildBaseEncounterResult(context, payload, 1000, 30000);
-    const gameAsteroids = this.game as unknown as { collisionsCount?: number } | null;
+    const gameAsteroids = this.game as unknown as AsteroidsStoryGame | null;
     const collisions = typeof payload?.collisions === "number" ? payload.collisions : (gameAsteroids?.collisionsCount ?? 0);
 
     if (payload?.foundBlackBox) {

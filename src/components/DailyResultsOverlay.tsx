@@ -1,6 +1,6 @@
 import React, { useEffect, useCallback } from "react";
 import { StyleSheet, View, Text, TouchableOpacity } from "react-native";
-import { useTranslation } from "../hooks/useTranslation";
+import { useTranslation, TranslationDict } from "../hooks/useTranslation";
 import { hapticSelection } from "../utils/haptics";
 import { colors, spacing, typography } from "../theme";
 
@@ -38,7 +38,7 @@ export const DailyResultsOverlay: React.FC<DailyResultsOverlayProps> = ({
   }, [handleClose]);
 
   const sanitizedGameKey = gameId.replace("-", "_");
-  const gameNameLocal = (t?.menu as any)?.[sanitizedGameKey] || gameId.toUpperCase();
+  const gameNameLocal = (t?.menu as Record<string, string> | undefined)?.[sanitizedGameKey] || gameId.toUpperCase();
   const dailyResultsTitle = t?.daily?.title ? `${t.daily.title} RESULTS` : "DAILY RESULTS";
   const continueText = t?.common?.back || "CONTINUE";
 

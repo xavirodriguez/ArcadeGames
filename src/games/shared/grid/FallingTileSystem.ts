@@ -108,7 +108,7 @@ export class FallingTileSystem extends System<CoreComponentRegistry> {
         const eventBus = world.getEventBus();
         if (eventBus) {
           for (let j = 0; j < events.length; j++) {
-            eventBus.emit("tile:fallen" as any, {
+            eventBus.emit("tile:fallen", {
               entity,
               ...events[j],
             });

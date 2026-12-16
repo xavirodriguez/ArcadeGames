@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 import { DailyChallengeService } from '../services/DailyChallengeService';
 import { MutatorService } from '../services/MutatorService';
-import { useTranslation } from '../hooks/useTranslation';
+import { useTranslation, TranslationDict } from '../hooks/useTranslation';
 import { colors, spacing, typography } from '../theme';
 import { hapticSelection } from '../utils/haptics';
 
@@ -38,7 +38,7 @@ export const DailyChallengeCard: React.FC<DailyChallengeCardProps> = ({ onPlay }
   const mutators = MutatorService.getActiveMutatorsForGame(gameId);
 
   const sanitizedGameKey = gameId.replace('-', '_');
-  const gameTitle = (t?.menu as any)?.[sanitizedGameKey] || gameId.replace('-', ' ').toUpperCase();
+  const gameTitle = (t?.menu as Record<string, string> | undefined)?.[sanitizedGameKey] || gameId.replace('-', ' ').toUpperCase();
   const mutatorName = mutators.length > 0
     ? (t?.mutators?.[mutators[0].id as keyof typeof t.mutators]?.name || mutators[0].name)
     : null;

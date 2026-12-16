@@ -5,12 +5,6 @@
     "neverCount": 0,
     "total": 8
   },
-  "packages/core/src/assets/WebAssetProvider.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
   "packages/core/src/audio/WebAudioPlayer.ts": {
     "anyCount": 0,
     "unknownCount": 1,
@@ -509,12 +503,6 @@
     "neverCount": 0,
     "total": 1
   },
-  "packages/games/src/asteroids/systems/AsteroidInputSystem.ts": {
-    "anyCount": 2,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 2
-  },
   "packages/games/src/geometrywars/__tests__/GeometricWaves.test.ts": {
     "anyCount": 6,
     "unknownCount": 0,
@@ -545,18 +533,6 @@
     "neverCount": 0,
     "total": 2
   },
-  "packages/games/src/geometrywars/systems/GeometryWarsGameStateSystem.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
-  "packages/games/src/geometrywars/systems/WeaponSystem.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
   "packages/games/src/shared/missions/MissionHelpers.ts": {
     "anyCount": 0,
     "unknownCount": 0,
@@ -570,10 +546,10 @@
     "total": 2
   },
   "packages/games/src/space-invaders/EnemyFactory.ts": {
-    "anyCount": 3,
+    "anyCount": 1,
     "unknownCount": 0,
     "neverCount": 0,
-    "total": 3
+    "total": 1
   },
   "packages/games/src/space-invaders/EntityPool.ts": {
     "anyCount": 1,
@@ -631,9 +607,9 @@
   },
   "packages/games/src/space-invaders/story/InvasionEncounter.ts": {
     "anyCount": 0,
-    "unknownCount": 3,
+    "unknownCount": 2,
     "neverCount": 0,
-    "total": 3
+    "total": 2
   },
   "packages/games/src/space-invaders/systems/SpaceInvadersInputSystem.ts": {
     "anyCount": 1,
@@ -732,15 +708,9 @@
     "total": 4
   },
   "src/app/blindstation/index.tsx": {
-    "anyCount": 2,
+    "anyCount": 0,
     "unknownCount": 0,
     "neverCount": 1,
-    "total": 3
-  },
-  "src/app/cyoa/index.tsx": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
     "total": 1
   },
   "src/app/flappybird/index.tsx": {
@@ -779,25 +749,7 @@
     "neverCount": 0,
     "total": 1
   },
-  "src/components/DailyChallengeCard.tsx": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/components/DailyResultsOverlay.tsx": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
   "src/components/EncounterRuleEditor.tsx": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/components/LeaderboardOverlay.tsx": {
     "anyCount": 1,
     "unknownCount": 0,
     "neverCount": 0,
@@ -1205,18 +1157,6 @@
     "neverCount": 0,
     "total": 12
   },
-  "src/games/shared/grid/DestructibleTileHelpers.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/games/shared/grid/FallingTileSystem.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
   "src/games/shared/grid/__tests__/grid.test.ts": {
     "anyCount": 2,
     "unknownCount": 0,
@@ -1265,12 +1205,6 @@
     "neverCount": 0,
     "total": 1
   },
-  "src/games/shared/rendering/SharedMissionHUD.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
   "src/games/shared/rendering/SharedVFXInternal.ts": {
     "anyCount": 0,
     "unknownCount": 1,
@@ -1314,12 +1248,6 @@
     "total": 11
   },
   "src/games/shared/rendering/__tests__/registerSharedJuiceSystems.test.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 1,
-    "total": 1
-  },
-  "src/games/shared/rendering/sumi-e/SumiEAtmosphere.ts": {
     "anyCount": 0,
     "unknownCount": 0,
     "neverCount": 1,
@@ -1506,6 +1434,12 @@
     "total": 1
   },
   "src/hooks/useStoryRuntime.ts": {
+    "anyCount": 0,
+    "unknownCount": 1,
+    "neverCount": 0,
+    "total": 1
+  },
+  "src/hooks/useTranslation.ts": {
     "anyCount": 0,
     "unknownCount": 1,
     "neverCount": 0,

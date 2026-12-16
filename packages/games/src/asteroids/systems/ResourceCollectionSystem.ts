@@ -73,7 +73,9 @@ export class ResourceCollectionSystem extends System<AsteroidsComponentRegistry,
 
           const eventBus = world.getEventBus();
           if (eventBus) {
-            eventBus.emitDeferred("PlaySFX", { name: "pickup_generic", volume: 0.8 });
+            if (!world.isReSimulating) {
+              eventBus.emitDeferred("PlaySFX", { name: "pickup_generic", volume: 0.8 });
+            }
             eventBus.emitDeferred("resource:collected", {
               collectorEntity,
               resourceType: resComp.resourceType,

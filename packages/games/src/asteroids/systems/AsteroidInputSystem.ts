@@ -6,7 +6,9 @@ import {
   getWorldSize,
   PhysicsUtils,
   Juice,
-  hasInputAction
+  hasInputAction,
+  TransformComponent,
+  RenderComponent
 } from "@tiny-aster/core";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 import { AsteroidConfig } from "../types/AsteroidConfigSchema";
@@ -142,7 +144,7 @@ export class AsteroidInputSystem extends System<AsteroidsComponentRegistry, Aste
         }
 
         const eventBus = world.getEventBus();
-        if (eventBus) {
+        if (eventBus && !world.isReSimulating) {
           eventBus.emitDeferred("PlaySFX", {
             name: "shoot",
             pitchRange: 0.05,
@@ -160,7 +162,7 @@ export class AsteroidInputSystem extends System<AsteroidsComponentRegistry, Aste
 
       if (this.hasAction(input, "thrust")) {
         const eventBus = world.getEventBus();
-        if (eventBus) {
+        if (eventBus && !world.isReSimulating) {
           eventBus.emitDeferred("PlaySFX", {
             name: "thrust_loop",
             cooldownMs: 150,
@@ -208,7 +210,7 @@ export class AsteroidInputSystem extends System<AsteroidsComponentRegistry, Aste
           // Crear entidad de previsualización una vez al inicio de la preparación mediante CommandBuffer (AST-007)
           const previewEntity = world.reserveEntityId();
           world.getCommandBuffer().createEntity(previewEntity);
-          world.getCommandBuffer().addComponent(previewEntity, {
+          const previewTransform: TransformComponent = {
             type: "Transform",
             x: rx,
             y: ry,
@@ -221,8 +223,9 @@ export class AsteroidInputSystem extends System<AsteroidsComponentRegistry, Aste
             worldScaleX: 1,
             worldScaleY: 1,
             dirty: false
-          } as any);
-          world.getCommandBuffer().addComponent(previewEntity, {
+          };
+          world.getCommandBuffer().addComponent(previewEntity, previewTransform);
+          const previewRender: RenderComponent = {
             type: "Render",
             shape: "singularity",
             size: 40,
@@ -233,7 +236,8 @@ export class AsteroidInputSystem extends System<AsteroidsComponentRegistry, Aste
             rotation: 0,
             angularVelocity: 2.0,
             hitFlashFrames: 0
-          } as any);
+          };
+          world.getCommandBuffer().addComponent(previewEntity, previewRender);
 
           const mutShip = world.getMutableComponent(entity, "Ship");
           if (mutShip) {
@@ -293,7 +297,7 @@ export class AsteroidInputSystem extends System<AsteroidsComponentRegistry, Aste
           }
 
           const eventBus = world.getEventBus();
-          if (eventBus) {
+          if (eventBus && !world.isReSimulating) {
             eventBus.emitDeferred("PlaySFX", { name: "wrap", volume: 0.9 });
           }
         }

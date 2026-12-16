@@ -120,7 +120,7 @@ export class EnemyFactory {
       angularVelocity: 0,
       vertices: overrides.vertices,
       data: overrides.renderData ?? {}
-    } as any as RenderComponent);
+    } as RenderComponent);
 
     // 4. Collision
     add({
@@ -185,7 +185,7 @@ export class EnemyFactory {
       active: true,
       gridX: 0,
       gridY: 0
-    } as any as SpatialNodeComponent);
+    } as SpatialNodeComponent);
 
     return entity;
   }

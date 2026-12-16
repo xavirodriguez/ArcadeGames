@@ -311,7 +311,7 @@ export function drawAmbientParticlesSkia(
     const a = ambientAlpha(p);
     if (a <= 0.01) continue;
     const color = p.skColor ?? Skia.Color(p.color);
-    paint.setColor(color as never);
+    paint.setColor(color);
     paint.setAlphaf(Math.min(1, a));
     const kind = p.type ?? "ink_dot";
     if (kind === "petal") {

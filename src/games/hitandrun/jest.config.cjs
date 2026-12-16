@@ -5,7 +5,7 @@ module.exports = {
   setupFilesAfterEnv: ['../../../jest.setup.js'],
   preset: 'ts-jest',
   testEnvironment: 'node',
-  transformIgnorePatterns: ['node_modules/(?!(react-native|@react-native|expo-audio|@shopify/react-native-skia)/)'],
+  transformIgnorePatterns: ['node_modules/(?!(?:\\.pnpm/[^/]+/node_modules/)?(react-native|@react-native|expo-audio|@shopify/react-native-skia)/)'],
   testMatch: ['<rootDir>/__tests__/**/*.test.ts', '<rootDir>/**/*.test.ts'],
   transform: {
     '^.+\\.tsx?$': 'ts-jest',

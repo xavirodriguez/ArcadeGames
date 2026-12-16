@@ -4,6 +4,30 @@ import { SkCanvas, SkPaint, Skia, SkImage, BlendMode, PaintStyle } from "@shopif
 const skiaImageCache = new Map<string, SkImage>();
 const skiaPendingLoads = new Set<string>();
 
+/**
+ * Shape accepted for image dimension reads: either a Skia `SkImage` (whose
+ * `width()`/`height()` are methods) or a plain object with numeric `width`/
+ * `height` properties. Centralises the dimension access so callers do not need
+ * `as unknown as { width?: unknown; height?: unknown }` casts.
+ */
+interface SkiaImageLike {
+  width?: number | (() => number);
+  height?: number | (() => number);
+}
+
+/**
+ * Type guard narrowing `unknown` to `SkImage`. A Skia image exposes `width()`
+ * and `height()` as functions.
+ */
+function isSkiaImage(value: unknown): value is SkImage {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as SkImage).width === "function" &&
+    typeof (value as SkImage).height === "function"
+  );
+}
+
 declare const __DEV__: boolean;
 
 const isDev = typeof __DEV__ !== "undefined"
@@ -66,8 +90,8 @@ export class SkiaSpriteDrawer<TRegistry extends CoreComponentRegistry = CoreComp
     if (!rawImg) return this.handleDrawFailure(canvas, world, entity, `asset "${key}" not loaded`);
 
     let img: SkImage | null = null;
-    if (rawImg && typeof rawImg === "object" && !("localUri" in rawImg) && !("uri" in rawImg)) {
-      img = rawImg as SkImage;
+    if (rawImg && isSkiaImage(rawImg) && !("localUri" in rawImg) && !("uri" in rawImg)) {
+      img = rawImg;
     } else if (rawImg && typeof rawImg === "object") {
       const miniAsset = rawImg as MiniExpoAsset;
       const uri = miniAsset.localUri || miniAsset.uri;
@@ -105,7 +129,7 @@ export class SkiaSpriteDrawer<TRegistry extends CoreComponentRegistry = CoreComp
       this.paint.setColorFilter(null);
     }
 
-    const imgAsRecord = img as unknown as { width?: unknown; height?: unknown };
+    const dims: SkiaImageLike = img;
     if (sprite.srcRect) {
       const { x, y, w, h } = sprite.srcRect;
       const destination = calculateSpriteDestinationRect(
@@ -127,8 +151,8 @@ export class SkiaSpriteDrawer<TRegistry extends CoreComponentRegistry = CoreComp
       );
       canvas.drawImageRect(img, src, dest, this.paint);
     } else {
-      const w = typeof imgAsRecord.width === "function" ? (imgAsRecord.width as () => number)() : ((imgAsRecord.width as number) || 0);
-      const h = typeof imgAsRecord.height === "function" ? (imgAsRecord.height as () => number)() : ((imgAsRecord.height as number) || 0);
+      const w = typeof dims.width === "function" ? dims.width() : (dims.width ?? 0);
+      const h = typeof dims.height === "function" ? dims.height() : (dims.height ?? 0);
       if (w <= 0 || h <= 0) {
         this.paint.setColorFilter(null);
         canvas.restore();

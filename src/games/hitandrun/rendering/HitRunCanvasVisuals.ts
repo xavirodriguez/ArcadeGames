@@ -19,6 +19,7 @@ import {
 } from "./theme/HitRunPresentationSession";
 import { getInterpolatedPosition } from "./HitRunRenderInterpolation";
 import type { BeltElevationComponent } from "../belt/BeltElevationComponent";
+import { asSkCanvas } from "../../shared/rendering/SkiaContext";
 
 const canvasPainters = new WeakMap<CanvasRenderingContext2D, CanvasPresentationPainter>();
 const skiaPainters = new WeakMap<SkCanvas, SkiaPresentationPainter>();
@@ -189,8 +190,8 @@ function createSkiaDrawer(
 ): ShapeDrawer<RenderContext, CoreComponentRegistry> {
   return {
     draw(context, world, entity) {
-      const canvas = context as never as SkCanvas;
-      if (!canvas || typeof canvas.drawRect !== "function") return;
+      const canvas = asSkCanvas(context);
+      if (!canvas) return;
       let session: ReturnType<typeof getHitRunPresentationSession>;
       try {
         session = getHitRunPresentationSession(world);

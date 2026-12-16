@@ -1,15 +1,16 @@
-# Sprint 002 — Flappy Bird Tech-Debt Reduction (2026-12-18 → 2026-12-31)
+# Sprint 002 — Flappy Bird + Hit & Run Tech-Debt Reduction (2026-12-18 → 2026-12-31)
 
 ## Sprint Goal
-Burn down the highest-priority Flappy Bird debt (TD-009/TD-004 + piggybacks) and land the composed-render test safety net (TD-010 slice) that unblocks the TD-002/TD-003 refactors — while clearing Sprint 001's carryover conditions.
+Burn down the highest-priority Flappy Bird debt (TD-009/TD-004 + piggybacks) and land the composed-render test safety net (TD-010 slice) that unblocks the TD-002/TD-003 refactors; piggyback the same silent-preload fix class in Hit & Run (TD-019 + TD-022 slice) — while clearing Sprint 001's carryover conditions.
 
-Source register: `docs/tech-debt-register.md` (prioritized 2026-12-16).
+Source register: `docs/tech-debt-register.md` (prioritized 2026-12-16; Hit & Run TD-019–TD-022 appended 2026-12-16).
 Producer feasibility gate (PR-SPRINT): **skipped — Lean mode** (`production/review-mode.txt`).
+QA Plan: `production/qa/qa-plan-sprint-002-flappy-tech-debt-2026-12-16.md` (written 2026-12-16).
 
 ## Capacity
 - Total days: 20 dev-days (2 devs × 10 days, 2-week sprint, per Sprint 001 baseline — assumption, adjust if staffing differs)
 - Buffer (20%): 4 dev-days
-- Available: 16 dev-days · Planned: ~8.5 Must + ~5 Should + ~2 Nice ≈ 15.5
+- Available: 16 dev-days · Planned: 9 Must + 5 Should + 2 Nice = 16.0 (fits exactly; zero slack beyond buffer)
 
 ## Tasks
 
@@ -23,14 +24,22 @@ Producer feasibility gate (PR-SPRINT): **skipped — Lean mode** (`production/re
 | TD-010-slice | Composed renderer+drawer tests: both backends × both themes (bird/pipe/ground/background in place) | qa-tester + gameplay-programmer | 3 | — | Tests fail if a drawer double-translates or draws off-viewport (HitRun-class guard); runs in Flappy Jest project |
 | SO-001 (carryover) | Sprint 001 condition: ST-006 Lote 3/3 manual QA (TC-07…09, physical hardware) | qa-tester | 1 | Hardware access | Results recorded; skipped-batch condition closed or explicitly waived |
 | SO-002 (carryover) | Sprint 001 condition: combat polish (`PlaySFX` guarded by `!isReSimulating`; `ScreenShakeSystem.runsWhileFrozen`) | gameplay-programmer | 1 | — | Guard + flag landed with regression tests; guardrails pass |
+| TD-019 (Hit & Run) | Sumi-e village preload: clear `canvasPreloadRequested`/`skiaPreloadRequested` on failure, throttled dev warning, both backends | gameplay-programmer | 0.5 | — | Failed preload retries; persistent failure warns (no silent latched `.catch(()=>{})`); regression test; Hit & Run suite green |
 
 ### Should Have
 | ID | Task | Agent/Owner | Est. Days | Dependencies | Acceptance Criteria |
 |----|------|-------------|-----------|-------------|-------------------|
 | TD-006 | Remove 5 production boundary casts (registry Ground, `createEmitter` generics, Skia `RenderContext`, session-hook return type) | gameplay-programmer | 2 | — | Casts deleted at owning boundary; ratchet baseline lowered only on real removal; `check:ratchet` passes |
 | TD-005 | Move `isMultiplayer` to world resource; rebind/recreate juice orchestrator per world | gameplay-programmer | 2 | TD-004 (same file — sequence after) | Restart regression test (no stale world); no mutable gameplay state on system instance |
-| TD-011 | Addendum to gameplay-pass report (current validation status) | gameplay-programmer | 0.5 | — | Dated addendum linked; `docs:check` passes |
+| TD-022-slice (Hit & Run) | Deprecated-shim cleanup: point `HitAndRunGame` at `debug/HitRunDebugMetrics`; delete the `rendering/HitRunDebugMetrics.ts` shim after zero-consumer grep; migrate tests off `@deprecated HitRunSpriteAnimatorPlaybackSystem`/`activateHitAndRunTheme`; drop `HitRunScreenShake` re-export if no prod consumer | gameplay-programmer | 0.5 | — | Zero imports of the shim; Hit & Run suite green |
 | TD-001-DEC | Decision paper: fund authoritative Flappy multiplayer vs remove room+client path (no implementation) | producer | 0.5 | — | Decision recorded; register TD-001 updated with outcome |
+
+### Deferred (not in this sprint)
+| ID | Task | Reason | Est. |
+|----|------|--------|------|
+| TD-011 | Flappy gameplay-pass addendum | Lowest register priority (1.0); cut first to fund the Hit & Run piggybacks | 0.5 |
+| TD-020 | Hit & Run boundary casts | Needs core registry/Skia boundary typing, not a piggyback | 2 |
+| TD-021 | Hit & Run god files | Unblocked by existing composed tests, but capacity-gated | L |
 
 ### Nice to Have
 | ID | Task | Agent/Owner | Est. Days | Dependencies | Acceptance Criteria |
@@ -53,6 +62,8 @@ Producer feasibility gate (PR-SPRINT): **skipped — Lean mode** (`production/re
 | Sprint 001 conditions resurface as release blockers | Low | High | Scheduled as Must (SO-001/SO-002) in week 1 |
 | TD-001 decision stalls again | Med | Low | Time-boxed 0.5d decision paper as Should-Have with producer owner |
 | No milestone/risk-register docs exist to plan against | — | Low | Noted gap; goal derived from register + Sprint 001 sign-off instead |
+| Plan fits capacity exactly (16/16) — any overrun consumes the buffer | Med | Med | Defer TD-022-slice to Sprint 003 first; TD-019 is 0.5d and piggybacks TD-009 |
+| Hit & Run Jest suite not executed during its scan | Low | Low | Run `pnpm exec jest --config src/games/hitandrun/jest.config.cjs --runInBand` before starting TD-019/TD-022 |
 
 ## Dependencies on External Factors
 - Physical hardware for ST-006 Lote 3/3 (SO-001).
@@ -61,7 +72,7 @@ Producer feasibility gate (PR-SPRINT): **skipped — Lean mode** (`production/re
 ## Definition of Done for this Sprint
 - [ ] All Must Have tasks completed
 - [ ] All tasks pass acceptance criteria
-- [ ] QA plan exists (`production/qa/qa-plan-sprint-002.md`)
+- [ ] QA plan exists (`production/qa/qa-plan-sprint-002-flappy-tech-debt-2026-12-16.md`)
 - [ ] All Logic/Integration stories have passing unit/integration tests
 - [ ] Smoke check passed (`/smoke-check sprint`)
 - [ ] QA sign-off report: APPROVED or APPROVED WITH CONDITIONS (`/team-qa sprint`)

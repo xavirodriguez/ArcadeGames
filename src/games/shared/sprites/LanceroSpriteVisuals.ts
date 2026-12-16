@@ -5,7 +5,7 @@
  */
 import type { ShapeDrawer, RenderContext, World, CoreComponentRegistry, RenderComponent } from "@tiny-aster/core";
 import type { SkCanvas } from "../rendering/SkiaContext";
-import { Skia, getPaint } from "../rendering/SkiaContext";
+import { Skia, getPaint, asSkCanvas } from "../rendering/SkiaContext";
 import {
   createSpriteAnimator,
   drawSpriteCanvas,
@@ -104,8 +104,8 @@ function drawLanceroFallbackSkia(
 
 export const drawSkiaLanceroSprite: ShapeDrawer<RenderContext, CoreComponentRegistry> = {
   draw(context, world, entity) {
-    const canvas = context as never as SkCanvas;
-    if (!canvas || typeof canvas.drawOval !== "function") return;
+    const canvas = asSkCanvas(context);
+    if (!canvas) return;
     const render = readRender(world, entity);
     if (!render || !Skia) return;
 

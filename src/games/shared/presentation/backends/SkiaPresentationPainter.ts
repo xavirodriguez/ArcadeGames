@@ -395,7 +395,7 @@ export class SkiaPresentationPainter implements PresentationPainter {
       style.fontFamily,
       Math.max(1, style.fontSize),
       style.fontWeight ?? "normal"
-    ) ?? Skia.Font(null as never, Math.max(1, style.fontSize)) ?? undefined;
+    ) ?? Skia.Font(null, Math.max(1, style.fontSize)) ?? undefined;
   }
 
   private isInvisible(alpha: number | undefined): boolean {

@@ -34,7 +34,7 @@ import {
   resolveFlappyVfxColors
 } from "./FlappyBirdRenderUtils";
 
-import { Skia, getPaint } from "../../shared/rendering/SkiaContext";
+import { Skia, getPaint, asSkCanvas } from "../../shared/rendering/SkiaContext";
 import { colors } from "../../../theme/colors";
 import { hexToRgba } from "../../shared/rendering/CosmicPalette";
 import {
@@ -48,8 +48,8 @@ import {
   resolvePipeSpriteSheetId
 } from "./FlappyBirdSpriteAssets";
 
-function resolveSkiaCanvas(canvas: RenderContext): SkCanvas {
-  return canvas as unknown as SkCanvas;
+function resolveSkiaCanvas(context: RenderContext): SkCanvas | null {
+  return asSkCanvas(context);
 }
 
 function drawSkiaStretchedSprite(
@@ -267,6 +267,7 @@ export const drawSkiaFlappyBird: ShapeDrawer<RenderContext, FlappyBirdComponentR
   draw(canvas, world, entity) {
     if (!Skia) return;
     const skCanvas = resolveSkiaCanvas(canvas);
+    if (!skCanvas) return;
     const drawCtx = resolveFlappyBirdDrawContext(world, entity, FLAPPY_PARTICLE_POOL);
     if (!drawCtx) return;
 
@@ -408,6 +409,7 @@ export const drawSkiaFlappyPipe: ShapeDrawer<RenderContext, FlappyBirdComponentR
   draw(canvas, world, entity) {
     if (!Skia) return;
     const skCanvas = resolveSkiaCanvas(canvas);
+    if (!skCanvas) return;
     const pipeCtx = resolveFlappyPipeDrawContext(world, entity);
     if (!pipeCtx) return;
 
@@ -543,6 +545,7 @@ export const drawSkiaFlappyGround: ShapeDrawer<RenderContext, FlappyBirdComponen
   draw(canvas, world, entity) {
     if (!Skia) return;
     const skCanvas = resolveSkiaCanvas(canvas);
+    if (!skCanvas) return;
     const render = world.getComponent(entity, "Render");
     if (!render) return;
 
@@ -728,6 +731,7 @@ export const scrollingSkiaScreenBackgroundEffect: EffectDrawer<RenderContext, Fl
 
     const { gameState, screenWidth: width, screenHeight: height, scenarioTheme, nebulae } = bgSetup;
     const skCanvas = resolveSkiaCanvas(canvas);
+    if (!skCanvas) return;
     const paint = getPaint();
 
     paint.reset();
@@ -851,6 +855,7 @@ export const scrollingSkiaViewportBackgroundEffect: EffectDrawer<RenderContext, 
 
     const { gameState, viewportWidth: width, viewportHeight: height } = bgSetup;
     const skCanvas = resolveSkiaCanvas(canvas);
+    if (!skCanvas) return;
     const paint = getPaint();
 
     updateVisualParticles();

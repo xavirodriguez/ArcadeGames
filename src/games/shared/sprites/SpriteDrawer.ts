@@ -91,7 +91,7 @@ interface SkiaImageDimensions {
 }
 
 function getSkiaImageSize(image: SkImage): { width: number; height: number } {
-  const dimensions = image as SkiaImageDimensions;
+  const dimensions: SkiaImageDimensions = image;
   const width = typeof dimensions.width === "function" ? dimensions.width() : dimensions.width;
   const height = typeof dimensions.height === "function" ? dimensions.height() : dimensions.height;
   return { width, height };

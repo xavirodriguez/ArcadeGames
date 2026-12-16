@@ -37,3 +37,10 @@ Previous task (paused): Designing onboarding UX spec — Sections B, B2, B3, C w
 - **ASSET-055..090 reconciliation:** completos en disco los 36 `.aseprite` (055-066 Asteroids `Done` en manifest; 067-090 Platformer/Racing `Placeholder Created`, aceptados como placeholders por el usuario según la nota superior); el Progress Summary del manifest (76 Needed/14 placeholder) quedó obsoleto y su recuento sigue diferido al cierre del trabajo concurrente de Asteroids. Sin cambios en filas 055-090 por esta tarea.
 - **Pendiente coordinador/PO:** aprobar placeholders 067/079 como arte launcher final (o encargar arte final) para cerrar B003 de Platformer/Racing; reconciliar rutas de audio onboarding (052-054); actualizar `appIdentity.notes` en release-targets.json (aún dice iconos ausentes).
 
+
+## Session Extract — /dev-story 2026-12-16
+- Story: production/stories/TD-010A-flappy-composed-renderer-tests.md — Composed renderer+drawer tests for Flappy Bird (both backends × both themes)
+- Files changed: src/games/flappybird/__tests__/FlappyRenderComposition.test.ts (new), src/games/flappybird/jest.skiaStub.cjs (new), src/games/flappybird/jest.config.cjs
+- Test written: src/games/flappybird/__tests__/FlappyRenderComposition.test.ts (5 tests)
+- Blockers: None. Unrelated pre-existing failures: check:agent-guardrails color-literals (AsteroidInputSystem.ts:232), typecheck:app (315 errors, none in flappybird)
+- Next: /code-review src/games/flappybird/__tests__/FlappyRenderComposition.test.ts src/games/flappybird/jest.config.cjs then /story-done production/stories/TD-010A-flappy-composed-renderer-tests.md

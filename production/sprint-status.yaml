@@ -2,7 +2,7 @@
 # DO NOT edit manually — use /story-done to update story status.
 
 sprint: 2
-goal: "Burn down highest-priority Flappy Bird debt (TD-009/TD-004 + piggybacks) and land composed-render test safety net (TD-010 slice); clear Sprint 001 carryover conditions"
+goal: "Burn down highest-priority Flappy Bird debt (TD-009/TD-004 + piggybacks) and land composed-render test safety net (TD-010 slice); piggyback Hit & Run silent-preload fix (TD-019) + deprecated-shim slice (TD-022); clear Sprint 001 carryover conditions"
 start: "2026-12-18"
 end: "2026-12-31"
 generated: "2026-12-16"
@@ -72,6 +72,15 @@ stories:
     estimate_days: 1
     blocker: ""
     completed: ""
+  - id: "TD-019-HR"
+    name: "Sumi-e village preload: unlatch on failure + throttled warning (both backends)"
+    file: "production/sprints/sprint-002-flappy-tech-debt.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: "gameplay-programmer"
+    estimate_days: 0.5
+    blocker: ""
+    completed: ""
   - id: "TD-006"
     name: "Remove 5 production boundary type casts"
     file: "production/sprints/sprint-002-flappy-tech-debt.md"
@@ -91,9 +100,9 @@ stories:
     blocker: "Sequenced after TD-004 (same file)"
     completed: ""
   - id: "TD-011"
-    name: "Addendum to Flappy gameplay-pass report"
+    name: "Addendum to Flappy gameplay-pass report (deferred to Sprint 003)"
     file: "production/sprints/sprint-002-flappy-tech-debt.md"
-    priority: should-have
+    priority: nice-to-have
     status: backlog
     owner: "gameplay-programmer"
     estimate_days: 0.5
@@ -105,6 +114,15 @@ stories:
     priority: should-have
     status: backlog
     owner: "producer"
+    estimate_days: 0.5
+    blocker: ""
+    completed: ""
+  - id: "TD-022-HR-slice"
+    name: "Deprecated-shim cleanup: HitRunDebugMetrics shim, test-only animator/theme aliases, ScreenShake re-export"
+    file: "production/sprints/sprint-002-flappy-tech-debt.md"
+    priority: should-have
+    status: backlog
+    owner: "gameplay-programmer"
     estimate_days: 0.5
     blocker: ""
     completed: ""

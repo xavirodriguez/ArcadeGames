@@ -1,13 +1,15 @@
 # Technical Debt Register
 
-Last updated: 2026-12-16 (OutRun scan appended; Flappy re-prioritized same day)
-Total items: 18 | Estimated total effort: 5×L + 2×XL + 3×M + 8×S
+Last updated: 2026-12-16 (OutRun and Hit & Run scans appended; Flappy re-prioritized same day)
+Total items: 22 | Estimated total effort: 6×L + 2×XL + 4×M + 10×S
 
 > Created by the first `/tech-debt scan`, scoped to **Flappy Bird**
 > (`src/games/flappybird/**`, `src/app/flappybird/index.tsx`,
 > `server/src/FlappyBirdRoom.ts`). The 2026-12-16 `/tech-debt scan outrun`
 > appended **TD-012–TD-018**, scoped to OutRun (`src/games/outrun/**`,
 > `src/hooks/outrun/**`, `src/app/outrun/**`, `src/hooks/useOutrunGame.ts`).
+> A later 2026-12-16 `/tech-debt hitandrun` scan appended **TD-019–TD-022**,
+> scoped to Hit & Run (`src/games/hitandrun/**`, `src/app/hitandrun/index.tsx`).
 > Other games/packages are not yet registered. Table is sorted by priority
 > score = (Impact × Frequency of encounter) / Effort. Impact: Critical=4,
 > High=3, Med=2, Low=1. Frequency: 3 = hit in most work on that game,
@@ -30,6 +32,17 @@ Total items: 18 | Estimated total effort: 5×L + 2×XL + 3×M + 8×S
 > Checked and **not** debt: no OutRun server room and no client multiplayer
 > path (no broken contract, unlike TD-001); Simulation systems hold no
 > instance state.
+>
+> Hit & Run scan baseline evidence (2026-12-16, static scan — no Jest suite
+> executed during the scan): 127 prod files / 15,687 LOC, 0
+> `TODO`/`FIXME`/`HACK`, 4 `@deprecated`, 13 production cast sites (11 files),
+> 6 `console.*` sites, 4 in-game files >500 lines plus `src/app/hitandrun/index.tsx`
+> (826), ~22 functions >=50 lines (brace-count heuristic), 54 test files
+> including composed Canvas+Skia renderer tests (`HitRunRenderComposition`,
+> `HitRunFloorComposition`, `HitRunBackdropDepth`). No `Math.random`/`Date.now`
+> in prod code (only comments/tests). Run
+> `pnpm exec jest --config src/games/hitandrun/jest.config.cjs --runInBand`
+> before starting these items.
 
 | ID | Category | Description | Files | Effort | Impact | Priority | Added | Sprint |
 |----|----------|-------------|-------|--------|--------|----------|-------|--------|
@@ -51,13 +64,18 @@ Total items: 18 | Estimated total effort: 5×L + 2×XL + 3×M + 8×S
 | TD-011 | Documentation | Stale validation record claims no tests were ever executed (superseded: 97 passing); manual ramp/balance feel assessment remains open | `docs/agents/flappy-gameplay-pass-report.md:51,55` | S | Low | 1.0 | 2026-12-15 | Backlog |
 | TD-016 | Architecture | `OutrunAudioSystem` mutable presentation state with incomplete restart reset: 7 instance fields live outside the world (Presentation phase, so not snapshot-critical), but `onRestart()` resets 6 and **not `lastPhase`** — a restart during countdown leaves `lastPhase === "countdown"` with `countdownPlayed` reset, so the countdown cue cannot replay. Also hard-coded speed constants (`12000`, `6000`) instead of config values | `src/games/outrun/systems/OutrunAudioSystem.ts:11-17,68,93,130-138` | S | Low | 1.0 | 2026-12-16 | Next sprint (piggyback TD-015) |
 | TD-018 | Code Quality | Silent `catch (_e) {}` around `window.matchMedia` in haptic gating: benign intent (feature-detect fallback) but the failure is invisible; no throttled dev warning or marker, unlike the sprite-drawer persistent-failure guard | `src/hooks/outrun/useOutrunHaptics.ts:77` | S | Low | 1.0 | 2026-12-16 | Backlog (consciously accept or piggyback) |
+| TD-019 | Code Quality | Silent **and latched** Sumi-e village preload failures: `canvasPreloadRequested`/`skiaPreloadRequested` are set before the preload runs and the promise is discarded with `.catch(() => {})`, so one failure is never retried for the module lifetime and emits no warning. Contrast `resolveSpriteAssetOnce.ts:38-41`, which evicts the cache entry and rethrows. Same class as TD-009 | `src/games/hitandrun/rendering/theme/sumi-e/SumiEVillageLayer.ts:90-94,115-119` | S | Med | 4.0 | 2026-12-16 | Next sprint (piggyback TD-009) |
+| TD-020 | Code Quality | Production casts at ECS/Skia boundaries (13 `as never`/`as unknown as` sites in 11 files): `world.query("CombatDefense" as never)`, conditional `world.addComponent(e, comp as never)` vs command-buffer path, `context as never as SkCanvas`. Per `docs/agents/OPERATING_CONTRACT.md` §7, `as never` bypasses the component/drawer contracts behind past `B.draw is not a function` regressions | `src/games/hitandrun/combat/HitRunCombatDefenseSystem.ts:9,12`, `melee/HitRunMeleeSystem.ts:259,261`, `belt/BeltMovementSystem.ts:126`, `ai/enemyShoot.ts:160`, `rendering/HitRunHudCanvas.ts:265`, `HitRunCanvasVisuals.ts:192`, `HitRunBackdropSkia.ts:21`, `rendering/theme/neutralBackdropPainter.ts:40`, `theme/sumi-e/SumiEVillageComposition.ts:83`, `systems/HitRunCombatBootstrap.ts:40`, `belt/registerBeltPlayerBlueprint.ts:142` | M | Med | 3.0 | 2026-12-16 | Backlog |
+| TD-021 | Code Quality | God files/functions: 5 prod files >500 lines; ~22 functions >=50 lines (heuristic), largest `HitRunPresentationSession.renderHud` (~197), `HitRunFeedbackSystem.processHits` (~156), `BeltCameraSystem.update` (~144), `HitRunWeaponSystem.update` (~127) | `rendering/theme/HitRunPresentationSession.ts` (800), `ai/hitRunStateMachines.ts` (698), `rendering/theme/sumi-e/SumiETheme.ts` (642), `HitAndRunGame.ts` (569), `src/app/hitandrun/index.tsx` (826) | L | Med | 2.0 | 2026-12-16 | Backlog (after TD-019) |
+| TD-022 | Dependency | Deprecated-but-live migration leftovers: legacy `AnimationSystem` still registered live ("Preserve playback for any remaining legacy Animator entities while migrating"); `HitAndRunGame.ts:125` imports the deprecated `rendering/HitRunDebugMetrics.ts` shim instead of `debug/`; `@deprecated HitRunSpriteAnimatorPlaybackSystem` and `activateHitAndRunTheme` kept alive only by tests; `@deprecated HitRunScreenShake` still re-exported from `systems/index.ts:9` | `src/games/hitandrun/rendering/SamuraiAnimationSystems.ts:170,236-239`, `rendering/HitRunDebugMetrics.ts:1`, `src/games/hitandrun/HitAndRunGame.ts:125`, `mods/registry.ts:23-28`, `systems/HitRunFeedbackTypes.ts:33`, `systems/index.ts:9` | S | Low | 2.0 | 2026-12-16 | Next sprint (piggyback) |
 
 ## Why each item was accepted (origin + removal condition)
 
 TD-001–TD-011 were **discovered by scan on 2026-12-15**, not consciously traded
 off at authoring time; they are accepted into the register pending
 prioritization. TD-012–TD-018 were likewise discovered by scan on
-**2026-12-16** (`/tech-debt scan outrun`). Shared removal condition: the item
+**2026-12-16** (`/tech-debt scan outrun`), and TD-019–TD-022 by
+`/tech-debt hitandrun` the same day. Shared removal condition: the item
 leaves the register only when its fix lands with a regression test/executable
 guard per `docs/agents/OPERATING_CONTRACT.md` §2.
 
@@ -135,6 +153,24 @@ guard per `docs/agents/OPERATING_CONTRACT.md` §2.
   fallback (`matchMedia` throwing just means "haptics stay enabled"). Removal:
   either consciously accept with a one-line comment stating that intent, or
   add a throttled dev warning consistent with TD-009's fix.
+- **TD-019** — Accepted because the procedural ink-wash backdrop is a designed
+  fallback when optional village art fails. Removal: clear the request latch on
+  failure (retry next frame) and add a throttled dev warning, with a regression
+  test, consistent with TD-009's fix.
+- **TD-020** — Accepted because each cast sits at a framework boundary
+  (component registry, Skia `RenderContext`) with no typed alternative today.
+  Removal: fix the owning boundary (typed component lookup, shared Skia canvas
+  type) and delete the cast; ratchet baseline updated only on real removal.
+- **TD-021** — Accepted because splits without behavior change are pure
+  refactoring cost, and Hit & Run already has the composed-test safety net that
+  Flappy's TD-002 lacks. Removal: split along existing seams (presentation
+  renderers, AI state machines, themes, app screen sub-components) with the
+  54-suite Hit & Run Jest project kept green.
+- **TD-022** — Accepted because each shim still has one live or test consumer.
+  Removal: point `HitAndRunGame` at `debug/HitRunDebugMetrics`, migrate tests to
+  the canonical animator/theme resolvers, delete the shims after a
+  zero-consumer grep, and drop the `HitRunScreenShake` re-export if no
+  production consumer remains.
 
 ## Recommended next-sprint candidates
 
@@ -155,3 +191,9 @@ audio file: **TD-016** (S) with **TD-015** (M) if capacity. Enabler slice:
 prerequisite before TD-013/TD-014. Excluded until TD-017 lands: **TD-013**
 (XL), TD-014. TD-018 may be consciously accepted as-is (documented
 feature-detect fallback) instead of fixed.
+
+**Hit & Run addendum (scanned 2026-12-16):** **TD-019** (4.0, S) piggybacks
+TD-009 as the same silent-latched-preload fix class (both backends). Piggyback:
+**TD-022** (S). TD-020 (casts, M) needs the owning core/Skia boundary typed
+first; TD-021 (L) is unblocked by Hit & Run's existing composed tests but
+capacity-gated. See `production/sprints/sprint-002-flappy-tech-debt.md`.

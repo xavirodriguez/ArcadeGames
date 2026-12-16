@@ -94,7 +94,11 @@ export class WebAssetProvider implements IAssetProvider {
       }
       const fontFace = new FontFace(fontName, fontUrl);
       const loaded = await fontFace.load();
-      document.fonts.add(loaded);
+      // `document.fonts` is `FontFaceSet` in lib.dom, but `add()` is missing
+      // from the type declaration in some TS/lib configurations. Cast via
+      // `unknown` to a structural type with `add` instead of silencing with
+      // `as any`. `add` exists at runtime in all modern browsers.
+      (document.fonts as unknown as { add: (font: unknown) => void }).add(loaded);
       return loaded;
     } catch {
       return { font: path };

@@ -1,6 +1,6 @@
 import type { CoreComponentRegistry, EffectDrawer, RenderContext } from "@tiny-aster/core";
 import type { SkCanvas } from "@shopify/react-native-skia";
-import { Skia } from "../../shared/rendering/SkiaContext";
+import { Skia, asSkCanvas } from "../../shared/rendering/SkiaContext";
 import { resolveElapsed, resolveMainCameraX } from "./HitRunBackdropCanvas";
 import {
   getHitRunTheme,
@@ -18,8 +18,8 @@ export function resolveActiveHitRunSkiaCanvas(
   context: RenderContext,
   world: PresentationWorldReader
 ): SkCanvas | null {
-  const canvas = context as never as SkCanvas;
-  if (!canvas || typeof canvas.drawRect !== "function" || !Skia) return null;
+  const canvas = asSkCanvas(context);
+  if (!canvas || !Skia) return null;
   if (!hasActiveHitRunPresentationSession(world)) return null;
   return canvas;
 }

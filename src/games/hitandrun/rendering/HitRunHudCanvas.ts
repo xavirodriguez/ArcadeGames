@@ -14,6 +14,7 @@ import type {
 import type { SkCanvas } from "@shopify/react-native-skia";
 import { CanvasPresentationPainter } from "../../shared/presentation/backends/CanvasPresentationPainter";
 import { SkiaPresentationPainter } from "../../shared/presentation/backends/SkiaPresentationPainter";
+import { asSkCanvas } from "../../shared/rendering/SkiaContext";
 import type { PresentationFrame, PresentationPainter } from "../../shared/presentation/PresentationContracts";
 import type {
   HitRunPresentationHudSnapshot,
@@ -262,8 +263,8 @@ export const drawHitRunHud: EffectDrawer<CanvasRenderingContext2D, CoreComponent
 
 export const drawHitRunHudSkia: EffectDrawer<RenderContext, CoreComponentRegistry> = {
   draw(context, world) {
-    const canvas = context as never as SkCanvas;
-    if (!canvas || typeof canvas.drawRect !== "function") return;
+    const canvas = asSkCanvas(context);
+    if (!canvas) return;
     renderHitRunHud(world, new SkiaPresentationPainter(canvas));
   }
 };

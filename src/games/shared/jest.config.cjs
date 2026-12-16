@@ -14,7 +14,7 @@ module.exports = {
     }],
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(react-native-safe-area-context)/)'
+    'node_modules/(?!(?:\\.pnpm/[^/]+/node_modules/)?(react-native-safe-area-context|@shopify/react-native-skia)/)'
   ],
   extensionsToTreatAsEsm: ['.ts', '.tsx'],
   roots: [

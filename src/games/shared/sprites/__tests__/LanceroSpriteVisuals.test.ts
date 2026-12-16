@@ -20,6 +20,7 @@ jest.mock("../../rendering/SkiaContext", () => {
       }))
     },
     getPaint: jest.fn(() => paint),
+    asSkCanvas: jest.fn((context: unknown) => context),
     __mockPaint: paint
   };
 });

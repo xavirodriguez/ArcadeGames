@@ -16,6 +16,8 @@ export const FlappyBirdConfigSchema = BaseConfigSchema.extend({
   GRAVITY: z.number().default(800),
   FLAP_STRENGTH: z.number().default(-300),
   FLAP_COOLDOWN: z.number().default(200),
+  /** Duration (ms) a buffered flap remains available. */
+  FLAP_BUFFER_DURATION: z.number().default(120),
 
   PIPE_WIDTH: z.number().default(60),
   PIPE_SPEED: z.number().default(150),

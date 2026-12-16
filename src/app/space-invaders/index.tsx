@@ -219,8 +219,8 @@ export default function SpaceInvadersScreen() {
           onPlayerNameChange={handlePlayerNameChange}
           instructions={
             Platform.OS === "web"
-              ? t["space-invaders"].instructions
-              : t.common.touch_controls
+              ? (t["space-invaders"] as Record<string, string>)?.instructions
+              : t.common?.touch_controls
           }
           onSeedChange={setInitialSeed}
           onStartDaily={(dailySeed) => {
@@ -249,7 +249,7 @@ export default function SpaceInvadersScreen() {
           <GameLayoutShell
             style={sharedScreenStyles.container}
             backgroundSlot={<RadialBackground />}
-            topLeftSlot={<BackButton label={t.common.menu} />}
+            topLeftSlot={<BackButton label={t.common?.menu} />}
             centerHudSlot={
               <SpaceInvadersHud
                 world={game.getWorld()}
@@ -348,7 +348,7 @@ export default function SpaceInvadersScreen() {
                 {isMulti && !connected && (
                   <View style={sharedScreenStyles.overlay}>
                     <Text style={sharedScreenStyles.overlayText}>
-                      {t.common.connecting}
+                      {t.common?.connecting}
                     </Text>
                   </View>
                 )}
@@ -401,18 +401,18 @@ const StartScreen: FC<{
   const { t } = useTranslation();
   return (
     <GameScreen>
-      <BackButton label={t.common.menu} />
+      <BackButton label={t.common?.menu} />
       <GameTitle glowColor={colors.cyan}>{title}</GameTitle>
 
       <PlayerNameInput
-        label={t.accessibility.player_name_label}
+        label={t.accessibility?.player_name_label}
         value={playerName}
         onChangeText={onPlayerNameChange}
-        placeholder={t.common.your_name}
+        placeholder={t.common?.your_name}
       />
 
       <GameInstructions>{instructions}</GameInstructions>
-      <HighScoreText label={t.common.record} score={highScore} />
+      <HighScoreText label={t.common?.record} score={highScore} />
 
       {onSelectTheme && (
         <View style={styles.themeSelectorContainer}>
@@ -504,10 +504,10 @@ const StartScreen: FC<{
             hapticSelection();
             onStart();
           }}
-          accessibilityLabel={t.common.solo}
+          accessibilityLabel={t.common?.solo}
           accessibilityHint="Inicia una partida individual de Space Invaders"
         >
-          {t.common.solo}
+          {t.common?.solo}
         </NeonButton>
 
         {MULTIPLAYER_CONFIG.STATE !== "hidden" && (
@@ -519,10 +519,10 @@ const StartScreen: FC<{
                 hapticSelection();
                 onStartMulti();
               }}
-              accessibilityLabel={t.common.multi}
+              accessibilityLabel={t.common?.multi}
               accessibilityHint="Inicia una sesión multijugador en línea"
             >
-              {t.common.multi}
+              {t.common?.multi}
             </NeonButton>
           </>
         )}

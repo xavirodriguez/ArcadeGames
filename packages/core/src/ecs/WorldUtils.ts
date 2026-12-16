@@ -2,6 +2,7 @@ import { World } from "./World";
 import { Entity } from "./Entity";
 import { Component, ComponentRegistry, ComponentType } from "./Component";
 import type { EventRegistry } from "../events/EventBus";
+import { asCoreWorld } from "../utils/guards";
 
 /**
  * Authoritative logical world dimensions resolved from `GameConfig`.
@@ -66,7 +67,7 @@ export class WorldUtils {
     world: World<TComponents>,
     entity: Entity
   ): boolean {
-    const w = world as unknown as WorldLike;
+    const w = world as WorldLike;
     if (typeof w.hasEntity === "function") {
       return w.hasEntity(entity);
     }
@@ -85,7 +86,7 @@ export class WorldUtils {
     world: World<TComponents>,
     entity: Entity
   ): boolean {
-    const w = world as unknown as WorldLike;
+    const w = world as WorldLike;
     if (typeof w.isAlive === "function" && !w.isAlive(entity)) {
       return false;
     }

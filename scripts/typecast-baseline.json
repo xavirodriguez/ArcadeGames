@@ -5,6 +5,12 @@
     "neverCount": 0,
     "total": 8
   },
+  "packages/core/src/assets/WebAssetProvider.ts": {
+    "anyCount": 0,
+    "unknownCount": 1,
+    "neverCount": 0,
+    "total": 1
+  },
   "packages/core/src/audio/WebAudioPlayer.ts": {
     "anyCount": 0,
     "unknownCount": 1,
@@ -28,12 +34,6 @@
     "unknownCount": 4,
     "neverCount": 0,
     "total": 4
-  },
-  "packages/core/src/ecs/WorldUtils.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
   },
   "packages/core/src/network/InputComponentFactory.ts": {
     "anyCount": 0,
@@ -77,24 +77,6 @@
     "neverCount": 0,
     "total": 1
   },
-  "packages/core/src/physics/collision/CollisionSystems.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
-  "packages/core/src/physics/query/PhysicsQueryHelper.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
-  "packages/core/src/rendering/RendererUtils.ts": {
-    "anyCount": 0,
-    "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
-  },
   "packages/core/src/replay/ReplayPlayer.ts": {
     "anyCount": 0,
     "unknownCount": 2,
@@ -115,15 +97,9 @@
   },
   "packages/core/src/snapshots/SnapshotSerializer.ts": {
     "anyCount": 0,
-    "unknownCount": 2,
+    "unknownCount": 1,
     "neverCount": 0,
-    "total": 2
-  },
-  "packages/core/src/snapshots/WorldSnapshot.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
+    "total": 1
   },
   "packages/core/src/snapshots/__tests__/InputActionsCharacterization.test.ts": {
     "anyCount": 0,
@@ -180,6 +156,12 @@
     "total": 7
   },
   "packages/core/src/utils/ComponentSetPool.ts": {
+    "anyCount": 0,
+    "unknownCount": 1,
+    "neverCount": 0,
+    "total": 1
+  },
+  "packages/core/src/utils/guards.ts": {
     "anyCount": 0,
     "unknownCount": 1,
     "neverCount": 0,
@@ -424,12 +406,6 @@
     "unknownCount": 0,
     "neverCount": 0,
     "total": 3
-  },
-  "packages/gameplay-kit/src/arcade/helpers/spawnScorePopup.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
   },
   "packages/gameplay-kit/src/arcade/systems/LootSystem.ts": {
     "anyCount": 0,
@@ -713,12 +689,6 @@
     "neverCount": 1,
     "total": 1
   },
-  "src/app/flappybird/index.tsx": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
   "src/app/galaxian/index.tsx": {
     "anyCount": 0,
     "unknownCount": 0,
@@ -842,18 +812,6 @@
   "src/games/flappybird/rendering/FlappyBirdSkiaVisuals.ts": {
     "anyCount": 0,
     "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/games/flappybird/systems/FlappyBirdCollisionSystem.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/games/flappybird/systems/FlappyBirdGlideSystem.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
     "neverCount": 0,
     "total": 1
   },

@@ -47,6 +47,8 @@ export interface FlappyBirdInputComponent extends Component, FlappyBirdInput {
   flapCooldownRemaining: number;
   pressDuration?: number;
   isPressed?: boolean;
+  /** Remaining time (seconds) the buffered flap action stays available. */
+  flapBufferRemaining?: number;
 }
 
 /**

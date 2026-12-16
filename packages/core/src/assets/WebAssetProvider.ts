@@ -94,7 +94,7 @@ export class WebAssetProvider implements IAssetProvider {
       }
       const fontFace = new FontFace(fontName, fontUrl);
       const loaded = await fontFace.load();
-      document.fonts.add(loaded);
+      (document.fonts as unknown as { add: (f: FontFace) => void }).add(loaded);
       return loaded;
     } catch {
       return { font: path };

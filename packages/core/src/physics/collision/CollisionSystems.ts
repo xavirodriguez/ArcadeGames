@@ -9,7 +9,7 @@ import { CoreComponentRegistry, CollisionEventsComponent } from "../../ecs/CoreC
 import { ShapeType } from "../shapes/Shapes";
 import { SpatialCullingSystem } from "../../systems/SpatialCullingSystem";
 import { toShapeDefinition } from "../utils/ColliderShapeUtils";
-import { asCoreWorld } from "../utils/guards";
+import { asCoreWorld } from "../../utils/guards";
 
 /**
  * Signature for a callback invoked when a physical collision occurs between two entities.

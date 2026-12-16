@@ -13,7 +13,6 @@ import { FlappyBirdPipeMovementSystem } from "./systems/FlappyBirdPipeMovementSy
 import { FlappyBirdRenderSystem } from "./systems/FlappyBirdRenderSystem";
 import { FlappyBirdAnnouncementSystem } from "./systems/FlappyBirdAnnouncementSystem";
 import { IFlappyBirdGame } from "./types/GameInterfaces";
-import { InputBufferSystem } from "./systems/FlappyBirdInputSystem";
 import {
   createBird,
   createGameState,
@@ -97,6 +96,8 @@ export class FlappyBirdGame
   }
 
   protected override async onRegisterSystems(): Promise<void> {
+    this.world.registerSnapshotResource("FlappyBirdMultiplayerMode");
+    this.world.setResource("FlappyBirdMultiplayerMode", this.isMultiplayer);
     this.config = this.setupArcadeGameConfig(this.baseConfig, applyMutators);
 
     // Register blueprints
@@ -135,6 +136,7 @@ export class FlappyBirdGame
           flap: false,
           glide: false,
           flapCooldownRemaining: 0,
+          flapBufferRemaining: 0,
         });
         world.addComponent(entity, {
           type: "Health",
@@ -316,9 +318,7 @@ export class FlappyBirdGame
     this.gameStateSystem = new FlappyBirdGameStateSystem(this, this.config);
 
     const inputSys = new FlappyBirdInputSystem(this.config);
-    if (this.isMultiplayer) inputSys.setMultiplayerMode(true);
 
-    this.world.addSystem(new InputBufferSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new ComboSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(inputSys, { phase: SystemPhase.Simulation });
     this.world.addSystem(new FlappyBirdGlideSystem(), { phase: SystemPhase.Simulation });
@@ -438,6 +438,9 @@ export class FlappyBirdGame
 
   public setMultiplayerMode(active: boolean) {
     this.isMultiplayer = active;
+    if (this.world) {
+      this.world.setResource("FlappyBirdMultiplayerMode", active);
+    }
   }
 
   public override setInputState(input: Record<string, unknown> | object): void {
@@ -450,6 +453,7 @@ export class FlappyBirdGame
           flap: false,
           glide: false,
           flapCooldownRemaining: 0,
+          flapBufferRemaining: 0,
         });
       }
       world.mutateComponent(birdEntity, "FlappyInput", (inputComp) => {

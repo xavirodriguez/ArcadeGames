@@ -29,8 +29,8 @@ export function* queryActiveColliders<
   TEvents extends EventRegistry = EventRegistry,
   TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>
 >(world: World<TComponents, TEvents, TBlueprints>): Generator<ColliderQueryResult> {
-  const colliderType = "Collider";
-  const transformType = "Transform";
+  const colliderType = "Collider" as Extract<keyof TComponents, string>;
+  const transformType = "Transform" as Extract<keyof TComponents, string>;
 
   for (const entity of world.query(colliderType, transformType)) {
     const transform = world.getComponent(entity, transformType) as PhysicsTransformLike | undefined;

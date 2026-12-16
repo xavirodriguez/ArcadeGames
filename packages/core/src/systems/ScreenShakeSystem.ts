@@ -23,6 +23,7 @@ import { CoreComponentRegistry } from "../ecs/CoreComponents";
  * @public
  */
 export class ScreenShakeSystem<TComponents extends CoreComponentRegistry = CoreComponentRegistry> extends System<TComponents> {
+  public override runsWhileFrozen = true;
   /**
    * Updates screen shake remaining durations and applies calculated camera visual displacement.
    *

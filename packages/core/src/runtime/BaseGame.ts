@@ -464,6 +464,7 @@ export abstract class BaseGame<
     // Re-registered on every restart() via registerEventBusListeners() so the
     // listener survives destroy()/init() cycles (destroy clears the EventBus).
     this.boundPlaySfxListener = this.eventBus.on("PlaySFX", (payload) => {
+      if (this.world.isReSimulating) return;
       if (payload && (payload as { name?: string }).name) {
         const sfxName = (payload as { name: string }).name;
         const options = resolveAudioOptions(sfxName, payload as Record<string, unknown>);

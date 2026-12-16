@@ -39,7 +39,7 @@ export class RendererUtils {
     renderer: Renderer<T, unknown>,
     config: RendererRegistrationConfig<T>
   ): void {
-    const rendererType = (renderer as unknown as { type?: string }).type;
+    const rendererType = (renderer as { type?: string }).type;
 
     if (rendererType === "canvas" && config.canvas) {
       config.canvas(renderer);

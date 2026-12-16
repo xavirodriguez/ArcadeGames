@@ -16,6 +16,7 @@ module.exports = {
   transform: {
     '^.+\\.tsx?$': ['ts-jest', {
       useESM: true,
+      diagnostics: false
     }],
   },
   extensionsToTreatAsEsm: ['.ts'],

@@ -155,7 +155,6 @@ export class FlappyBirdGameStateSystem extends BaseGameStateSystem<FlappyBirdSta
         world,
         x: this.config.worldWidth + this.config.PIPE_WIDTH,
         gapY,
-        deferred: true,
       });
 
       world.mutateSingleton("FlappyState", (gs) => {

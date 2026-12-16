@@ -155,3 +155,20 @@ audio file: **TD-016** (S) with **TD-015** (M) if capacity. Enabler slice:
 prerequisite before TD-013/TD-014. Excluded until TD-017 lands: **TD-013**
 (XL), TD-014. TD-018 may be consciously accepted as-is (documented
 feature-detect fallback) instead of fixed.
+
+## Resolved items (2026-12-16, Sprint 002)
+
+| ID | Resolution | Evidence | Commit |
+|----|-----------|----------|--------|
+| TD-006 | Removed 4 production boundary casts by fixing owning contracts | `Ground` added to `FlappyBirdComponentRegistry`; `createEmitter` typed via inference (no cast); Skia path already uses typed `asSkCanvas`; session-hook return type narrows to `FlappyBirdGame` after `if (game)` guard, eliminating both `(game as unknown as FlappyBirdGame)` | `4c3de50ac refactor(flappy): remove production boundary casts` |
+| TD-007 | Removed deprecated compatibility APIs | `deferred` params + `_deferred` args deleted from `EntityFactory` and `FlappyBirdGameStateSystem` caller; `resolveFlappyCanvasVisuals`/`resolveFlappySkiaVisuals` deleted, consumers migrated to `resolveFlappyTheme`; `typesCompat.ts` deleted; zero `@deprecated` in production; zero references to old resolvers/types | `e593e0c47 refactor(flappy): remove deprecated compatibility APIs` |
+
+Validation at resolution time:
+- TypeScript: no errors in `src/games/flappybird/**` or `src/app/flappybird/index.tsx`
+- Flappy Bird Jest: 15 suites / 97 tests passing
+  (`pnpm exec jest --config src/games/flappybird/jest.config.cjs --runInBand`)
+- Typecast ratchet: passed, 4 casts reduced vs baseline
+- Duplication ratchet: passed, no increase vs baseline
+- `check:agent-guardrails`: color-literals check failed on preexisting
+  `packages/games/src/asteroids/systems/AsteroidInputSystem.ts:232` (unrelated
+  file, not touched by TD-006/TD-007); duplication and other guards passed

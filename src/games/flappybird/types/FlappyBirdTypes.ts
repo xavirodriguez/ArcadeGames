@@ -24,6 +24,7 @@ export interface FlappyBirdComponentRegistry extends MultiplayerRegistry {
   FlappyInput: FlappyBirdInputComponent;
   Bird: BirdComponent;
   Pipe: PipeComponent;
+  Ground: GroundComponent;
   FlappyState: FlappyBirdState;
   Combo: ComboComponent;
   GlideEnergy: GlideEnergyComponent;
@@ -74,6 +75,16 @@ export interface GlideEnergyComponent extends Component {
   drainRate: number;
   isOverheated: boolean;
   overheatCooldownTicks: number;
+}
+
+/**
+ * Component marking the ground entity in Flappy Bird.
+ *
+ * The ground is a static, world-spanning collider that triggers instant
+ * game over when the bird hits it (no coyote time).
+ */
+export interface GroundComponent extends Component {
+  type: "Ground";
 }
 
 /**

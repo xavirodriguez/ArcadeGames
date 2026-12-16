@@ -63,7 +63,7 @@ export class FlappyBirdGlideSystem extends System<FlappyBirdComponentRegistry> {
 
         const rng = world.getResource<RandomService>("render");
         if (rng && rng.next() < 0.25) {
-            createEmitter(world as any, {
+            createEmitter(world, {
                 type: "glide",
                 x: pos.x - 10,
                 y: pos.y,

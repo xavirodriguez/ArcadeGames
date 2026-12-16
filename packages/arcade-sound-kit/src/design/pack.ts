@@ -289,6 +289,16 @@ export function arcadePack(): SoundRecipe[] {
       { tags: ['reward', 'collect'] }
     ),
     d(
+      'pickup_generic',
+      'progression',
+      0.18,
+      [
+        tone({ wave: 'triangle', startHz: 700, endHz: 1400, level: -11, decay: 0.1 }),
+        click({ level: -16, frequency: 4200 }),
+      ],
+      { tags: ['reward', 'collect'] }
+    ),
+    d(
       'achievement_unlock',
       'progression',
       0.48,

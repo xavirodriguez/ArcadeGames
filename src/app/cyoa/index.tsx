@@ -3,7 +3,7 @@ import { StyleSheet, View, Text, ScrollView, TouchableOpacity } from "react-nati
 import { router } from "expo-router";
 import { World, EventBus, StoryRuntime, CYOAScene, ArcadeKernel, ArcadeState } from "@tiny-aster/core";
 import { caveAdventureGraph } from "../../games/shared/story/TheCaveAdventure";
-import { useTranslation } from "../../hooks/useTranslation";
+import { useTranslation, TranslationDict } from "../../hooks/useTranslation";
 import { GameScreen } from "../../components/ui/GameScreen";
 import { BackButton } from "../../components/ui/BackButton";
 import { GameTitle } from "../../components/ui/GameTitle";
@@ -85,7 +85,7 @@ export default function CYOAScreen() {
     if (!key) return "";
     const parts = key.split(".");
     if (parts[0] === "adventure" && parts[1]) {
-      const advDict = (t as any)?.adventure || {};
+      const advDict = (t as TranslationDict)?.adventure || {};
       return advDict[parts[1]] || key;
     }
     return key;

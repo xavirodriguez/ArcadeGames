@@ -309,9 +309,9 @@ export function registerPixelFxProceduralVFX<TComponents extends CoreComponentRe
   for (const name of Object.keys(PIXEL_FX_DRAWERS)) {
     const drawEffect = PIXEL_FX_DRAWERS[name];
     if (renderer.type === "canvas") {
-      renderer.registerShape(name, canvasDrawer(drawEffect) as never);
+      renderer.registerShape(name, canvasDrawer(drawEffect));
     } else {
-      renderer.registerShape(name, skiaDrawer(drawEffect) as never);
+      renderer.registerShape(name, skiaDrawer(drawEffect));
     }
   }
 }

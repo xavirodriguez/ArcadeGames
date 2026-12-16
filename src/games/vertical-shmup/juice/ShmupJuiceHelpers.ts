@@ -1,6 +1,9 @@
 import {
   World,
-  Juice
+  Juice,
+  TransformComponent,
+  RenderComponent,
+  TTLComponent
 } from "@tiny-aster/core";
 import { createSharedParticle } from "../../shared/rendering/SharedVFX";
 import { SHMUP_COLOR_TOKENS } from "../rendering/ShmupColorTokens";
@@ -47,12 +50,14 @@ export function spawnFloatingText(
   const id = isUpdating ? core.reserveEntityId() : core.createEntity();
   if (isUpdating) core.getCommandBuffer().createEntity(id);
 
-  const add = (comp: unknown) => {
-    if (isUpdating) core.getCommandBuffer().addComponent(id, comp as never);
-    else core.addComponent(id, comp as never);
+  const add = <K extends Extract<keyof ShmupComponentRegistry, string>>(
+    comp: ShmupComponentRegistry[K] & { type: K }
+  ) => {
+    if (isUpdating) core.getCommandBuffer().addComponent(id, comp);
+    else core.addComponent(id, comp);
   };
 
-  add({
+  const transform: TransformComponent = {
     type: "Transform",
     x,
     y,
@@ -65,8 +70,10 @@ export function spawnFloatingText(
     worldScaleX: 1,
     worldScaleY: 1,
     dirty: true
-  });
-  add({
+  };
+  add(transform);
+  // FloatingTextScoreEffect reads `text` off the Render component at draw time.
+  const render: RenderComponent & { text: string } = {
     type: "Render",
     shape: "floating_text",
     size: 14,
@@ -78,8 +85,10 @@ export function spawnFloatingText(
     angularVelocity: 0,
     hitFlashFrames: 0,
     text
-  });
-  add({ type: "TTL", remaining: ttl, timeLeft: ttl });
+  };
+  add(render);
+  const ttlComp: TTLComponent = { type: "TTL", remaining: ttl, timeLeft: ttl };
+  add(ttlComp);
 }
 
 export function triggerDamageVignette(
@@ -156,7 +165,12 @@ export function spawnGrazeSparks(
   y: number
 ): void {
   if (world.isReSimulating) return;
-  const pool = world.getResource<{ acquire: (w: unknown, p: unknown) => number }>("ParticlePool");
+  const pool = world.getResource<{
+    acquire: (
+      w: World<ShmupComponentRegistry, ShmupEventRegistry>,
+      p: { x: number; y: number; dx?: number; dy?: number; vx?: number; vy?: number; size: number; color: string; ttl: number }
+    ) => number;
+  }>("ParticlePool");
   if (!pool) return;
   // Presentation-only sparks: use renderRandom so tests/helpers outside Schedule.update do not hit the locked gameplay RNG.
   const rng = world.renderRandom;
@@ -170,7 +184,7 @@ export function spawnGrazeSparks(
       Math.cos(angle) * speed,
       Math.sin(angle) * speed,
       SHMUP_COLOR_TOKENS.player.primary,
-      pool as never,
+      pool,
       2 + rng.next() * 2,
       0.25 + rng.next() * 0.2
     );

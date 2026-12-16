@@ -40,16 +40,16 @@ export function initializeRacingRenderer(renderer: Renderer<RacingComponentRegis
       r.registerShape("track_obstacle", drawTrackObstacle);
     },
     skia: (r) => {
-      r.registerShape("track_surface", drawSkiaTrackSurface as never);
-      r.registerShape("track_ribbon", drawSkiaTrackRibbon as never);
-      r.registerShape("skid_marks", drawSkiaSkidMarks as never);
-      r.registerShape("smoke", drawSkiaSmoke as never);
-      r.registerShape("collision_sparks", drawSkiaCollisionSparks as never);
-      r.registerShape("racing_car", drawSkiaRacingCar as never);
-      r.registerShape("track_wall", drawSkiaTrackWall as never);
-      r.registerShape("checkpoint", drawSkiaCheckpoint as never);
-      r.registerShape("track_zone", drawSkiaTrackZone as never);
-      r.registerShape("track_obstacle", drawSkiaTrackObstacle as never);
+      r.registerShape("track_surface", drawSkiaTrackSurface);
+      r.registerShape("track_ribbon", drawSkiaTrackRibbon);
+      r.registerShape("skid_marks", drawSkiaSkidMarks);
+      r.registerShape("smoke", drawSkiaSmoke);
+      r.registerShape("collision_sparks", drawSkiaCollisionSparks);
+      r.registerShape("racing_car", drawSkiaRacingCar);
+      r.registerShape("track_wall", drawSkiaTrackWall);
+      r.registerShape("checkpoint", drawSkiaCheckpoint);
+      r.registerShape("track_zone", drawSkiaTrackZone);
+      r.registerShape("track_obstacle", drawSkiaTrackObstacle);
     }
   });
 }

@@ -15,7 +15,7 @@ import {
   preloadSeaDragonSkiaImage,
 } from "../rendering/SeaDragonVisuals";
 import { nauticalMod } from "../mods/registry";
-import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
+import { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
 
 SpriteRegistry.init();
 

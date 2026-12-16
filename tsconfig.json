@@ -39,6 +39,12 @@
       ],
       "@tiny-aster/gameplay-kit/*": [
         "./packages/gameplay-kit/src/*"
+      ],
+      "@tiny-aster/games": [
+        "./packages/games/src/index.ts"
+      ],
+      "@tiny-aster/games/*": [
+        "./packages/games/src/*"
       ]
     }
   },

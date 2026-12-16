@@ -89,11 +89,12 @@ export class WebAssetProvider implements IAssetProvider {
     try {
       const fontName = typeof path === "string" ? path.split("/").pop()?.split(".")[0] || "CustomFont" : "CustomFont";
       const fontUrl = typeof path === "string" ? `url(${path})` : `url(${String(path)})`;
-      const win = window as unknown as { FontFace: new (name: string, url: string) => { load: () => Promise<unknown> } };
-      const doc = document as unknown as { fonts: { add: (font: unknown) => void } };
-      const fontFace = new win.FontFace(fontName, fontUrl);
+      if (typeof FontFace === "undefined") {
+        return { font: path };
+      }
+      const fontFace = new FontFace(fontName, fontUrl);
       const loaded = await fontFace.load();
-      doc.fonts.add(loaded);
+      document.fonts.add(loaded);
       return loaded;
     } catch {
       return { font: path };

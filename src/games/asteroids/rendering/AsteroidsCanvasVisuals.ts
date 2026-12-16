@@ -1,5 +1,5 @@
 import { ShapeDrawer, SHIP_FORWARD_AXIS, THEME_RESOURCE_KEY, Theme, resolveThemeColorWithFallback, World } from "@tiny-aster/core";
-import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@tiny-aster/games";
 import { drawNeonShape } from "../../shared/rendering/CanvasNeonUtils";
 import { colors } from "../../../theme/colors";
 import { computeAsteroidSilhouette, computeThrustFlame } from "../../shared/rendering/ProceduralShapeUtils";

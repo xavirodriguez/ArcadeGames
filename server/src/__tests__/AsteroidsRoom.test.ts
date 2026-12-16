@@ -1,7 +1,7 @@
 import { AsteroidsRoom } from "../AsteroidsRoom";
 import { type Client, CloseCode } from "@colyseus/core";
 import { World, TouchInputState } from "@tiny-aster/core";
-import { AsteroidsComponentRegistry, AsteroidsEventRegistry, findPlayerSlotByPlayerId, findShipByPlayerId } from "../../../src/games/asteroids";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry, findPlayerSlotByPlayerId, findShipByPlayerId } from "@tiny-aster/games";
 import { InputFrame } from "../NetTypes";
 
 type AsteroidsRoomInternalAccess = AsteroidsRoom & { world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>; playerEntities: Map<string, number>; despawnPlayer(client: Client, entity?: number): void };

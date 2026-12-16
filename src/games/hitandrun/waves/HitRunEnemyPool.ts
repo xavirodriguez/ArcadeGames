@@ -18,6 +18,7 @@ import { getEnemyArchetype } from "./HitRunEnemyArchetypes";
 import { recordHitRunDebugAllocation } from "../debug/HitRunDebugMetrics";
 import type {
   HitRunEnemySpawnParams,
+  HitRunEnemyComponent,
   IHitRunEnemyPool
 } from "./HitRunWaveTypes";
 import { ENEMY_POOL_RESOURCE } from "./HitRunWaveTypes";
@@ -162,9 +163,9 @@ export class HitRunEnemyPool implements IHitRunEnemyPool {
         });
       } else {
         if (isUpdating) {
-          cmd.addComponent(entity, comp as never);
+          cmd.addComponent(entity, comp);
         } else {
-          world.addComponent(entity, comp as never);
+          world.addComponent(entity, comp);
         }
       }
     };
@@ -242,8 +243,8 @@ export class HitRunEnemyPool implements IHitRunEnemyPool {
         // Queue instead of mutating in place: a same-tick archetype switch may
         // have queued Sprite/SpriteAnimator removals that flush after this
         // acquire. FIFO command order guarantees the sprite survives the flush.
-        cmd.addComponent(entity, sprite as never);
-        cmd.addComponent(entity, animator as never);
+        cmd.addComponent(entity, sprite);
+        cmd.addComponent(entity, animator);
       } else {
         setOrAddComp("Sprite", sprite);
         setOrAddComp("SpriteAnimator", animator);
@@ -299,14 +300,14 @@ export class HitRunEnemyPool implements IHitRunEnemyPool {
       armor,
       maxArmor: armor
     });
-    if (isRecycled && world.hasComponent(entity, "CombatDefense" as never)) {
-      world.mutateComponent(entity, "CombatDefense" as never, (current: unknown) => {
+    if (isRecycled && world.hasComponent(entity, "CombatDefense")) {
+      world.mutateComponent(entity, "CombatDefense", (current: unknown) => {
         Object.assign(current as object, combatDefense);
       });
     } else if (isUpdating) {
-      cmd.addComponent(entity, combatDefense as never);
+      cmd.addComponent(entity, combatDefense);
     } else {
-      world.addComponent(entity, combatDefense as never);
+      world.addComponent(entity, combatDefense);
     }
 
     setOrAddComp("Faction", {
@@ -318,7 +319,7 @@ export class HitRunEnemyPool implements IHitRunEnemyPool {
       // Unconditional re-add: a same-tick release queues Hurtbox removal that
       // flushes after this acquire. hasComponent would still report true and
       // skip the add, leaving the recycled enemy without a hurtbox post-flush.
-      cmd.addComponent(entity, { type: "Hurtbox" } as never);
+      cmd.addComponent(entity, { type: "Hurtbox" });
     } else if (!world.hasComponent(entity, "Hurtbox")) {
       world.addComponent(entity, { type: "Hurtbox" });
     }
@@ -328,16 +329,17 @@ export class HitRunEnemyPool implements IHitRunEnemyPool {
     setOrAddComp("BeltSectionEnemy", {
       type: "BeltSectionEnemy",
       sectionIndex
-    } as never);
+    });
 
     const enemyKind = (params.archetypeId === "charger" ? "charger" : "patrol") as "patrol" | "jumper" | "charger";
-    setOrAddComp("Enemy", {
+    const enemyComp: HitRunEnemyComponent = {
       type: "Enemy",
       kind: enemyKind,
       archetypeId: params.archetypeId,
       indexInGroup: params.indexInGroup ?? 0,
       groupSize: params.groupSize ?? 1
-    } as never);
+    };
+    setOrAddComp("Enemy", enemyComp);
 
     setOrAddComp("Reclaimable", {
       type: "Reclaimable",

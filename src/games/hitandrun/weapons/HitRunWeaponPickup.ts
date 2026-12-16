@@ -75,17 +75,17 @@ export function createWeaponPickupBlueprint(): BlueprintDefinition<
       } as const;
 
       if (isUpdating) {
-        cmd.addComponent(entity, transformComp as never);
-        cmd.addComponent(entity, elevComp as never);
-        cmd.addComponent(entity, colliderComp as never);
-        cmd.addComponent(entity, pickupComp as never);
-        cmd.addComponent(entity, renderComp as never);
+        cmd.addComponent(entity, transformComp);
+        cmd.addComponent(entity, elevComp);
+        cmd.addComponent(entity, colliderComp);
+        cmd.addComponent(entity, pickupComp);
+        cmd.addComponent(entity, renderComp);
       } else {
-        world.addComponent(entity, transformComp as never);
-        world.addComponent(entity, elevComp as never);
-        world.addComponent(entity, colliderComp as never);
-        world.addComponent(entity, pickupComp as never);
-        world.addComponent(entity, renderComp as never);
+        world.addComponent(entity, transformComp);
+        world.addComponent(entity, elevComp);
+        world.addComponent(entity, colliderComp);
+        world.addComponent(entity, pickupComp);
+        world.addComponent(entity, renderComp);
       }
     }
   };

@@ -6,9 +6,9 @@ import type { RacingComponentRegistry, RacingEventRegistry, RacingBlueprintMap }
 describe("VehicleCollisionSystem", () => {
   it("resolves overlap and transfers impulse between colliding vehicles", () => {
     const world = new World<RacingComponentRegistry, RacingEventRegistry, RacingBlueprintMap>();
-    const registry = new BlueprintRegistry<RacingComponentRegistry, RacingEventRegistry>();
-    world.setResource("BlueprintRegistry", registry as never);
-    registerRacingBlueprints(world, registry as never);
+    const registry = new BlueprintRegistry<RacingComponentRegistry, RacingEventRegistry, RacingBlueprintMap>();
+    world.setResource("BlueprintRegistry", registry);
+    registerRacingBlueprints(world, registry);
 
     const carA = spawnBlueprint(world, "car", { x: 100, y: 100 });
     const carB = spawnBlueprint(world, "car", { x: 120, y: 100 }); // Overlapping radii

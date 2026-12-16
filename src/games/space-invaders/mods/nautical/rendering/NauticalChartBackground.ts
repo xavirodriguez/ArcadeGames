@@ -1,5 +1,5 @@
 import { EffectDrawer, Theme, THEME_RESOURCE_KEY } from "@tiny-aster/core";
-import { SpaceInvadersComponentRegistry, GAME_CONFIG } from "../../../types/SpaceInvadersTypes";
+import { SpaceInvadersComponentRegistry, GAME_CONFIG } from "@tiny-aster/games";
 import {
   AQUI_HAY_DRAGONES_ALPHAS,
   AQUI_HAY_DRAGONES_PALETTE,
@@ -8,9 +8,9 @@ import {
   NAUTICAL_WIND_RESOURCE,
   NauticalWindState,
   isNauticalChartTheme,
-} from "../NauticalThemeShared";
+} from "@tiny-aster/games";
 
-export { isNauticalChartTheme } from "../NauticalThemeShared";
+export { isNauticalChartTheme } from "@tiny-aster/games";
 
 export interface NauticalBackdropOptions {
   wind?: NauticalWindState | null;

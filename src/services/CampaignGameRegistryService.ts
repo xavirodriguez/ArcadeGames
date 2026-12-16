@@ -1,8 +1,8 @@
 import { GameDefinitionRegistry } from "@tiny-aster/core";
 import { EchoRunnerDefinition } from "../games/echorunner/EchoRunnerGame";
-import { SpaceInvadersDefinition } from "../games/space-invaders/SpaceInvadersGame";
-import { AsteroidsDefinition } from "../games/asteroids/AsteroidsDefinition";
-import { GeometryWarsDefinition } from "../games/geometrywars/GeometryWarsGame";
+import { SpaceInvadersDefinition } from "@tiny-aster/games";
+import { AsteroidsDefinition } from "@tiny-aster/games";
+import { GeometryWarsDefinition } from "@tiny-aster/games";
 import { PongDefinition } from "../games/pong/PongGame";
 import { FlappyBirdDefinition } from "../games/flappybird/FlappyBirdGame";
 import { PlatformerDefinition } from "../games/platformer/PlatformerGame";

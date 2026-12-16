@@ -7,19 +7,19 @@ import {
 import { Skia, getPaint, type SkCanvas } from "../../../shared/rendering/SkiaContext";
 import type { SkPath } from "@shopify/react-native-skia";
 import { getVisibleSkiaRender } from "../../../shared/rendering/renderingUtils";
-import type { AsteroidsComponentRegistry } from "../../types/AsteroidRegistry";
+import type { AsteroidsComponentRegistry } from "@tiny-aster/games";
 import {
   ICEBERG_PALETTE,
   ICEBERG_SHADOW_OFFSET,
   iceToneColor,
   hullToneColor
-} from "./IcebergPalette";
+} from "@tiny-aster/games";
 import {
   ICEBREAKER_HULL_VERTS,
   ICEBREAKER_DECK_VERTS,
   scaleVerts,
   type IcebergVertex
-} from "./IcebergGeometry";
+} from "@tiny-aster/games";
 import { buildFanFacets } from "./IcebergFacets";
 import { vertsForAsteroidEntity } from "./IcebergDrawUtils";
 

@@ -1,6 +1,6 @@
 import type { Theme } from "@tiny-aster/core";
 import type { ThemeModule } from "../../presentation/types";
-import { ICEBERG_PALETTE } from "./IcebergPalette";
+import { ICEBERG_PALETTE } from "@tiny-aster/games";
 import {
   drawIcebergPlayerShip,
   drawIcebergAsteroid,
@@ -82,21 +82,21 @@ export const icebergTheme: ThemeModule = {
   },
 
   registerDrawers(register) {
-    register("canvas", "player_ship", drawIcebergPlayerShip as never);
-    register("canvas", "asteroid", drawIcebergAsteroid as never);
-    register("canvas", "bullet", drawIcebergBullet as never);
-    register("canvas", "particle", drawIcebergParticle as never);
+    register("canvas", "player_ship", drawIcebergPlayerShip);
+    register("canvas", "asteroid", drawIcebergAsteroid);
+    register("canvas", "bullet", drawIcebergBullet);
+    register("canvas", "particle", drawIcebergParticle);
 
-    register("skia", "player_ship", drawSkiaIcebergPlayerShip as never);
-    register("skia", "asteroid", drawSkiaIcebergAsteroid as never);
-    register("skia", "bullet", drawSkiaIcebergBullet as never);
-    register("skia", "particle", drawSkiaIcebergParticle as never);
+    register("skia", "player_ship", drawSkiaIcebergPlayerShip);
+    register("skia", "asteroid", drawSkiaIcebergAsteroid);
+    register("skia", "bullet", drawSkiaIcebergBullet);
+    register("skia", "particle", drawSkiaIcebergParticle);
   },
 
   registerBackgroundEffects(register) {
-    register("canvas", "polar_ocean", PolarOceanBackgroundEffect as never);
-    register("canvas", "geometric_aurora", GeometricAuroraBackgroundEffect as never);
-    register("skia", "polar_ocean", SkiaPolarOceanBackgroundEffect as never);
-    register("skia", "geometric_aurora", SkiaGeometricAuroraBackgroundEffect as never);
+    register("canvas", "polar_ocean", PolarOceanBackgroundEffect);
+    register("canvas", "geometric_aurora", GeometricAuroraBackgroundEffect);
+    register("skia", "polar_ocean", SkiaPolarOceanBackgroundEffect);
+    register("skia", "geometric_aurora", SkiaGeometricAuroraBackgroundEffect);
   }
 };

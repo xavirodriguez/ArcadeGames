@@ -9,9 +9,9 @@ import type { TrackSpec } from "../types/TrackSpecSchema";
 describe("RacingSurfaceSystem", () => {
   it("modifies vehicle grip and velocity based on track surface zones", () => {
     const world = new World<RacingComponentRegistry, RacingEventRegistry, RacingBlueprintMap>();
-    const registry = new BlueprintRegistry<RacingComponentRegistry, RacingEventRegistry>();
-    world.setResource("BlueprintRegistry", registry as never);
-    registerRacingBlueprints(world, registry as never);
+    const registry = new BlueprintRegistry<RacingComponentRegistry, RacingEventRegistry, RacingBlueprintMap>();
+    world.setResource("BlueprintRegistry", registry);
+    registerRacingBlueprints(world, registry);
 
     const config = RacingConfigSchema.parse(racingConfigRaw);
 

@@ -19,11 +19,11 @@ const gameServer = new Server({
   })
 });
 
-gameServer.define("asteroids", AsteroidsRoom as any);
-gameServer.define("flappybird", FlappyBirdRoom as any);
-gameServer.define("pong", PongRoom as any);
-gameServer.define("spaceinvaders", SpaceInvadersRoom as any);
-gameServer.define("geometrywars", GeometryWarsRoom as any);
+gameServer.define("asteroids", AsteroidsRoom);
+gameServer.define("flappybird", FlappyBirdRoom);
+gameServer.define("pong", PongRoom);
+gameServer.define("spaceinvaders", SpaceInvadersRoom);
+gameServer.define("geometrywars", GeometryWarsRoom);
 
 gameServer.listen(port);
 console.log(`Listening on ws://localhost:${port}`);

@@ -105,7 +105,7 @@ function ArcadeHomeScreen() {
   };
 
   const handlePlayDaily = (gameId: string, seed: number) => {
-      const path = gameId === "asteroids" ? "/asteroids" :
+      const path: Href = gameId === "asteroids" ? "/asteroids" :
                  gameId === "pong" ? "/pong" :
                  gameId === "flappybird" ? "/flappybird" :
                  gameId === "frogger" ? "/frogger" :
@@ -115,9 +115,9 @@ function ArcadeHomeScreen() {
                  "/space-invaders";
 
       router.push({
-          pathname: path as any,
+          pathname: path,
           params: { seed: seed.toString(), isDaily: "true" }
-      } as any);
+      });
   };
 
   return (
@@ -177,7 +177,7 @@ function ArcadeHomeScreen() {
                 activeOpacity={0.8}
                 onPress={() => {
                   hapticSelection();
-                  router.push(game.href as any);
+                  router.push(game.href);
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={`${t.menu[game.key] ?? game.key}`}

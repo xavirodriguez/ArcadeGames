@@ -27,31 +27,36 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 
 | Scope | as any | as unknown as | : any | generic any | non-null ! | @ts-ignore/@ts-expect-error | ESLint type suppressions | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| production | 62 | 138 | 102 | 103 | 396 | 0 | 2 | 803 |
-| tests | 564 | 53 | 244 | 152 | 710 | 7 | 0 | 1730 |
-| scripts | 0 | 0 | 0 | 0 | 3 | 2 | 0 | 5 |
-| TOTAL | 626 | 191 | 346 | 255 | 1109 | 9 | 2 | 2538 |
+| production | 42 | 81 | 104 | 127 | 393 | 0 | 2 | 749 |
+| tests | 554 | 54 | 272 | 162 | 907 | 10 | 0 | 1959 |
+| scripts | 0 | 0 | 0 | 0 | 7 | 2 | 0 | 9 |
+| TOTAL | 596 | 135 | 376 | 289 | 1307 | 12 | 2 | 2717 |
 
 ## Totals by package
 
 | Scope | as any | as unknown as | : any | generic any | non-null ! | @ts-ignore/@ts-expect-error | ESLint type suppressions | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| app/src | 358 | 79 | 159 | 141 | 692 | 4 | 2 | 1435 |
-| packages/core | 204 | 57 | 132 | 70 | 336 | 3 | 0 | 802 |
-| packages/gameplay-kit | 34 | 7 | 10 | 29 | 4 | 0 | 0 | 84 |
-| packages/network | 0 | 0 | 3 | 0 | 17 | 0 | 0 | 20 |
+| app/src | 204 | 33 | 146 | 113 | 745 | 4 | 1 | 1246 |
+| packages/arcade-sound-kit | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
+| packages/core | 204 | 41 | 144 | 74 | 348 | 6 | 0 | 817 |
+| packages/gameplay-kit | 34 | 5 | 11 | 38 | 4 | 0 | 0 | 92 |
+| packages/games | 130 | 16 | 32 | 51 | 104 | 0 | 1 | 334 |
+| packages/network | 0 | 0 | 3 | 0 | 20 | 0 | 0 | 23 |
 | packages/network-colyseus | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| packages/react-native | 0 | 0 | 3 | 15 | 2 | 0 | 0 | 20 |
-| packages/renderer-canvas | 0 | 30 | 0 | 0 | 3 | 0 | 0 | 33 |
-| packages/renderer-skia | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
-| scripts | 0 | 0 | 0 | 0 | 3 | 2 | 0 | 5 |
-| server | 30 | 16 | 39 | 0 | 51 | 0 | 0 | 136 |
+| packages/react-native | 0 | 0 | 1 | 13 | 2 | 0 | 0 | 16 |
+| packages/renderer-canvas | 0 | 23 | 0 | 0 | 3 | 0 | 0 | 26 |
+| packages/renderer-skia | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| scripts | 0 | 0 | 0 | 0 | 7 | 2 | 0 | 9 |
+| server | 24 | 16 | 39 | 0 | 72 | 0 | 0 | 151 |
 
 ## Files with type debt
 
 | File | Area | as any | as unknown as | : any | generic any | non-null ! | @ts-ignore/@ts-expect-error | ESLint type suppressions | Total |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| packages/arcade-sound-kit/src/core/renderers/envelopeDefaults.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
+| packages/core/src/__tests__/BaseGame.characterization.test.ts | tests | 0 | 0 | 6 | 2 | 0 | 0 | 0 | 8 |
 | packages/core/src/__tests__/BaseGame.lifecycle.test.ts | tests | 8 | 0 | 24 | 4 | 0 | 0 | 0 | 36 |
+| packages/core/src/__tests__/BaseGame.PlaySFXRestart.test.ts | tests | 0 | 0 | 6 | 2 | 0 | 0 | 0 | 8 |
 | packages/core/src/__tests__/KineticAccumulatorSystem.test.ts | tests | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 2 |
 | packages/core/src/__tests__/NetworkAdverseConditions.test.ts | tests | 0 | 0 | 0 | 3 | 3 | 0 | 0 | 6 |
 | packages/core/src/__tests__/NetworkReplicator.test.ts | tests | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
@@ -80,21 +85,19 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | packages/core/src/network/TestTransport.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | packages/core/src/network/types.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | packages/core/src/physics/collision/BroadPhase.ts | production | 0 | 1 | 0 | 4 | 0 | 0 | 0 | 5 |
-| packages/core/src/physics/collision/CollisionSystems.ts | production | 0 | 2 | 0 | 0 | 5 | 0 | 0 | 7 |
+| packages/core/src/physics/collision/CollisionSystems.ts | production | 0 | 2 | 0 | 0 | 6 | 0 | 0 | 8 |
 | packages/core/src/physics/dynamics/JointSolverSystem.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | packages/core/src/physics/query/PhysicsQueryHelper.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | packages/core/src/physics/systems/BoundarySystem.ts | production | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | packages/core/src/physics/systems/MovingPlatformSystem.ts | production | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | packages/core/src/physics/systems/PlatformCarrySystem.ts | production | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
-| packages/core/src/physics/systems/PlatformerMovementSystem.ts | production | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
 | packages/core/src/physics/vehicles/__tests__/VehicleWaypointSystem.test.ts | tests | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | packages/core/src/physics/vehicles/VehicleWaypointSystem.ts | production | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
-| packages/core/src/rendering/__tests__/Camera2DSystemViewport.test.ts | tests | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
+| packages/core/src/rendering/__tests__/Camera2DSystemViewport.test.ts | tests | 0 | 0 | 0 | 0 | 15 | 0 | 0 | 15 |
 | packages/core/src/rendering/RendererUtils.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | packages/core/src/replay/ReplayPlayer.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | packages/core/src/replay/ReplayRecorder.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | packages/core/src/runtime/__tests__/ContentLoader.test.ts | tests | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
-| packages/core/src/runtime/BaseGame.ts | production | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 4 |
 | packages/core/src/scenes/SceneManager.ts | production | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | packages/core/src/scenes/transitions/PixelateTransition.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | packages/core/src/snapshots/SnapshotHash.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
@@ -123,13 +126,12 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | packages/core/src/systems/ScreenShakeSystem.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | packages/core/src/systems/SpatialPartitioningSystem.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | packages/core/src/systems/TilemapRenderSystem.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| packages/core/src/systems/TrailSystem.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | packages/core/src/tests/BaseGameLifecycle.test.ts | tests | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 6 |
 | packages/core/src/tests/BoltPerformance.test.ts | tests | 7 | 0 | 0 | 1 | 3 | 0 | 0 | 11 |
 | packages/core/src/tests/smoke.test.ts | tests | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | packages/core/src/theme/Theme.ts | production | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
-| packages/core/src/utils/ComponentSetPool.ts | production | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 4 |
-| packages/core/src/utils/Juice.ts | production | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 4 |
+| packages/core/src/utils/ComponentSetPool.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| packages/core/tests/AddSystemContract.test.ts | tests | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 3 |
 | packages/core/tests/ArcadeDebugRun.test.ts | tests | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | packages/core/tests/ArcadeKernel.test.ts | tests | 1 | 0 | 2 | 1 | 0 | 0 | 0 | 4 |
 | packages/core/tests/AssetLoader.test.ts | tests | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
@@ -143,7 +145,7 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | packages/core/tests/CanvasRendererDepthSort.test.ts | tests | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | packages/core/tests/CollisionPipeline.integration.test.ts | tests | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | packages/core/tests/CollisionSystems.test.ts | tests | 1 | 0 | 0 | 0 | 5 | 0 | 0 | 6 |
-| packages/core/tests/CombatRollbackResimulation.test.ts | tests | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
+| packages/core/tests/CombatRollbackResimulation.test.ts | tests | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 5 |
 | packages/core/tests/deferredSpawning.test.ts | tests | 1 | 0 | 0 | 2 | 1 | 0 | 0 | 4 |
 | packages/core/tests/determinism.test.ts | tests | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 4 |
 | packages/core/tests/DeterministicReplay.test.ts | tests | 5 | 0 | 2 | 0 | 0 | 0 | 0 | 7 |
@@ -155,7 +157,6 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | packages/core/tests/GameSession.test.ts | tests | 2 | 0 | 3 | 0 | 0 | 0 | 0 | 5 |
 | packages/core/tests/golden.test.ts | tests | 11 | 0 | 2 | 0 | 0 | 0 | 0 | 13 |
 | packages/core/tests/InputNetcodeHardening.test.ts | tests | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| packages/core/tests/InputValidator.test.ts | tests | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
 | packages/core/tests/LocomotionDeterminismReplay.test.ts | tests | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
 | packages/core/tests/LocomotionIntegrationScenarios.test.ts | tests | 0 | 0 | 0 | 0 | 15 | 0 | 0 | 15 |
 | packages/core/tests/LocomotionMovingPlatforms.test.ts | tests | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
@@ -169,7 +170,7 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | packages/core/tests/NarrativeEngineArchitecture.test.ts | tests | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
 | packages/core/tests/PhysicsCharacterization.test.ts | tests | 0 | 0 | 0 | 0 | 10 | 0 | 0 | 10 |
 | packages/core/tests/PhysicsContactMaterials.test.ts | tests | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| packages/core/tests/PhysicsJointsAndImpulse.test.ts | tests | 0 | 0 | 0 | 0 | 19 | 0 | 0 | 19 |
+| packages/core/tests/PhysicsJointsAndImpulse.test.ts | tests | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 21 |
 | packages/core/tests/PhysicsQuery.test.ts | tests | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | packages/core/tests/PlatformerJumpSystem.test.ts | tests | 0 | 0 | 0 | 0 | 13 | 0 | 0 | 13 |
 | packages/core/tests/PlatformerLevel3.test.ts | tests | 3 | 0 | 8 | 2 | 14 | 0 | 0 | 27 |
@@ -188,7 +189,7 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | packages/core/tests/SnapshotMetadataBuilder.test.ts | tests | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | packages/core/tests/SnapshotResources.test.ts | tests | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | packages/core/tests/snapshots.test.ts | tests | 2 | 0 | 0 | 0 | 2 | 0 | 0 | 4 |
-| packages/core/tests/SpatialCulling.test.ts | tests | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 6 |
+| packages/core/tests/SpatialCulling.test.ts | tests | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 7 |
 | packages/core/tests/SpatialCullingSystem.test.ts | tests | 1 | 0 | 0 | 0 | 4 | 0 | 0 | 5 |
 | packages/core/tests/SpriteSystem.test.ts | tests | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | packages/core/tests/Steering.test.ts | tests | 0 | 0 | 0 | 0 | 14 | 0 | 0 | 14 |
@@ -213,39 +214,104 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | packages/gameplay-kit/src/arcade/helpers/platformerSystemRegistry.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | packages/gameplay-kit/src/arcade/helpers/spawnScorePopup.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | packages/gameplay-kit/src/arcade/ParticlePool.ts | production | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 3 |
-| packages/gameplay-kit/src/arcade/powerups/PowerUpEffectRegistry.ts | production | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 4 |
 | packages/gameplay-kit/src/arcade/systems/PowerUpSystem.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
+| packages/gameplay-kit/src/combat/__tests__/CombatSystemPoolReclaim.test.ts | tests | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | packages/gameplay-kit/src/combat/systems/ContactDamageUtils.ts | production | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
+| packages/gameplay-kit/src/juice/JuiceSpawner.ts | production | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 7 |
+| packages/gameplay-kit/src/mutators/MutatorRegistry.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| packages/gameplay-kit/src/pooling/PoolComponentHelpers.ts | production | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
 | packages/gameplay-kit/src/pooling/ProjectilePoolConfig.ts | production | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
 | packages/gameplay-kit/src/spawn/__tests__/BlueprintInterpreter.test.ts | tests | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
 | packages/gameplay-kit/src/spawn/__tests__/SpawnDirectorSystem.test.ts | tests | 25 | 0 | 3 | 8 | 0 | 0 | 0 | 36 |
 | packages/gameplay-kit/src/spawn/systems/SpawnDirectorSystem.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| packages/games/src/asteroids/__tests__/AsteroidCollisionSystem.test.ts | tests | 1 | 0 | 0 | 0 | 7 | 0 | 0 | 8 |
+| packages/games/src/asteroids/__tests__/AsteroidInputSystem.test.ts | tests | 0 | 0 | 0 | 6 | 8 | 0 | 0 | 14 |
+| packages/games/src/asteroids/__tests__/AsteroidPoolAndInput.test.ts | tests | 6 | 0 | 2 | 3 | 2 | 0 | 0 | 13 |
+| packages/games/src/asteroids/__tests__/AsteroidsEconomy.test.ts | tests | 0 | 0 | 0 | 5 | 0 | 0 | 0 | 5 |
+| packages/games/src/asteroids/__tests__/AsteroidsGame.test.ts | tests | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 7 |
+| packages/games/src/asteroids/__tests__/AsteroidsGameplay.test.ts | tests | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
+| packages/games/src/asteroids/__tests__/AsteroidsHumanInputContract.test.ts | tests | 0 | 0 | 4 | 0 | 7 | 0 | 0 | 11 |
+| packages/games/src/asteroids/__tests__/AsteroidsMissions.test.ts | tests | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 12 |
+| packages/games/src/asteroids/__tests__/AsteroidsMultiplayer.test.ts | tests | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
+| packages/games/src/asteroids/__tests__/AsteroidsRollbackDeterminism.test.ts | tests | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
+| packages/games/src/asteroids/__tests__/AsteroidsStoryMode.test.ts | tests | 6 | 0 | 0 | 3 | 0 | 0 | 0 | 9 |
+| packages/games/src/asteroids/__tests__/InputBridge.test.ts | tests | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
+| packages/games/src/asteroids/__tests__/KeplersGhostCampaign.test.ts | tests | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
+| packages/games/src/asteroids/__tests__/MultiRotationRegression.test.ts | tests | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 |
+| packages/games/src/asteroids/__tests__/Transition.test.ts | tests | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
+| packages/games/src/asteroids/AsteroidsGame.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| packages/games/src/asteroids/EntityPool.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| packages/games/src/asteroids/story/EscapeRouteEncounter.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| packages/games/src/asteroids/systems/AsteroidCollisionSystem.ts | production | 0 | 2 | 1 | 2 | 0 | 0 | 1 | 6 |
+| packages/games/src/asteroids/systems/AsteroidInputSystem.ts | production | 2 | 0 | 0 | 0 | 6 | 0 | 0 | 8 |
+| packages/games/src/asteroids/types/AsteroidRegistry.ts | production | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
+| packages/games/src/geometrywars/__tests__/GeometricWaves.test.ts | tests | 6 | 0 | 2 | 5 | 0 | 0 | 0 | 13 |
+| packages/games/src/geometrywars/__tests__/GeometryWarsClientMultiplayer.test.ts | tests | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 5 |
+| packages/games/src/geometrywars/__tests__/GeometryWarsGame.test.ts | tests | 14 | 0 | 4 | 0 | 0 | 0 | 0 | 18 |
+| packages/games/src/geometrywars/__tests__/GeometryWarsTriggerCombat.test.ts | tests | 12 | 0 | 0 | 0 | 5 | 0 | 0 | 17 |
+| packages/games/src/geometrywars/__tests__/WeaponAndBroadphase.test.ts | tests | 1 | 0 | 0 | 0 | 4 | 0 | 0 | 5 |
+| packages/games/src/geometrywars/EntityPool.ts | production | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
+| packages/games/src/geometrywars/story/GeometryWarsEncounter.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| packages/games/src/geometrywars/systems/GeometryWarsGameStateSystem.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| packages/games/src/geometrywars/systems/KineticAccumulatorSystem.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
+| packages/games/src/geometrywars/systems/WeaponSystem.ts | production | 1 | 0 | 0 | 1 | 1 | 0 | 0 | 3 |
+| packages/games/src/geometrywars/types/GeometryWarsRegistry.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
+| packages/games/src/shared/blueprints/platformerPlayer.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| packages/games/src/shared/missions/MissionHelpers.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
+| packages/games/src/shared/missions/MissionSystem.ts | production | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
+| packages/games/src/shared/missions/MissionTypes.ts | production | 0 | 0 | 1 | 4 | 0 | 0 | 0 | 5 |
+| packages/games/src/shared/story/adapters/BaseArcadeAdapter.ts | production | 0 | 0 | 0 | 5 | 0 | 0 | 0 | 5 |
+| packages/games/src/shared/story/DialogueSystem.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| packages/games/src/shared/story/StoryDirectorSystem.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| packages/games/src/space-invaders/__tests__/AchievementAndBossReactivity.test.ts | tests | 10 | 0 | 2 | 5 | 0 | 0 | 0 | 17 |
+| packages/games/src/space-invaders/__tests__/formation.test.ts | tests | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
+| packages/games/src/space-invaders/__tests__/PlayerRolesAndHUD.test.ts | tests | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| packages/games/src/space-invaders/__tests__/SpaceInvadersDraftSystem.test.ts | tests | 30 | 0 | 3 | 4 | 0 | 0 | 0 | 37 |
+| packages/games/src/space-invaders/__tests__/SpaceInvadersInput.test.ts | tests | 10 | 0 | 0 | 1 | 1 | 0 | 0 | 12 |
+| packages/games/src/space-invaders/__tests__/SpaceInvadersMultiplayer.test.ts | tests | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 6 |
+| packages/games/src/space-invaders/__tests__/SpaceInvadersOverlaysAndDemo.test.ts | tests | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 13 |
+| packages/games/src/space-invaders/__tests__/SpaceInvadersReplayIntegration.test.ts | tests | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 3 |
+| packages/games/src/space-invaders/__tests__/WaveEvents.test.ts | tests | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 2 |
+| packages/games/src/space-invaders/EnemyFactory.ts | production | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
+| packages/games/src/space-invaders/EntityPool.ts | production | 1 | 0 | 2 | 0 | 0 | 0 | 0 | 3 |
+| packages/games/src/space-invaders/mods/nautical/__tests__/NauticalPhase3.test.ts | tests | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 6 |
+| packages/games/src/space-invaders/scenes/SpaceInvadersGameScene.ts | production | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 2 |
+| packages/games/src/space-invaders/story/InvasionEncounter.ts | production | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
+| packages/games/src/space-invaders/systems/BossSystem.ts | production | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
+| packages/games/src/space-invaders/systems/GameSystem.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
+| packages/games/src/space-invaders/systems/KamikazeSystem.ts | production | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
+| packages/games/src/space-invaders/systems/SpaceInvadersCollisionSystem.ts | production | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 7 |
+| packages/games/src/space-invaders/systems/SpaceInvadersGameStateSystem.ts | production | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 3 |
+| packages/games/src/space-invaders/systems/SpaceInvadersInputSystem.ts | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| packages/games/src/space-invaders/systems/WaveTransitionSystem.ts | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| packages/games/src/space-invaders/utils/SpaceInvadersUpdateUtils.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | packages/network-colyseus/src/ColyseusTransport.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
+| packages/network/src/__tests__/determinism-rollback.test.ts | tests | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
 | packages/network/src/__tests__/InterpolationBuffer.test.ts | tests | 0 | 0 | 0 | 0 | 17 | 0 | 0 | 17 |
 | packages/network/src/ReplayManager.ts | production | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 3 |
 | packages/react-native/src/audio/__tests__/ExpoAudioPlayer.test.ts | tests | 0 | 0 | 1 | 0 | 2 | 0 | 0 | 3 |
 | packages/react-native/src/hooks/useGame.ts | production | 0 | 0 | 0 | 13 | 0 | 0 | 0 | 13 |
-| packages/react-native/src/hooks/useMultiplayer.ts | production | 0 | 0 | 2 | 2 | 0 | 0 | 0 | 4 |
 | packages/renderer-canvas/src/__tests__/CanvasRenderer.test.ts | tests | 0 | 10 | 0 | 0 | 0 | 0 | 0 | 10 |
 | packages/renderer-canvas/src/__tests__/CanvasSpriteDrawer.test.ts | tests | 0 | 9 | 0 | 0 | 3 | 0 | 0 | 12 |
-| packages/renderer-canvas/src/CanvasRenderer.ts | production | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 7 |
-| packages/renderer-canvas/src/CanvasShapeDrawers.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| packages/renderer-canvas/src/CanvasRenderer.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | packages/renderer-canvas/src/CanvasSpriteDrawer.ts | production | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
-| packages/renderer-skia/src/SkiaRenderer.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | packages/renderer-skia/src/SkiaSpriteDrawer.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| scripts/a11y-contrast-audit.ts | scripts | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
+| scripts/asteroids-harness/metrics.ts | scripts | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
+| scripts/asteroids-harness/policies.ts | scripts | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | scripts/check-ecs-invariants.ts | scripts | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | scripts/detect-duplicates.ts | scripts | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | scripts/typecast-inventory.ts | scripts | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 2 |
-| server/src/__tests__/AsteroidsRoom.test.ts | tests | 0 | 4 | 0 | 0 | 3 | 0 | 0 | 7 |
+| server/src/__tests__/AsteroidsRoom.test.ts | tests | 0 | 4 | 0 | 0 | 9 | 0 | 0 | 13 |
 | server/src/__tests__/FlappyBirdRoom.test.ts | tests | 4 | 0 | 2 | 0 | 1 | 0 | 0 | 7 |
-| server/src/__tests__/GeometryWarsMultiplayer.test.ts | tests | 5 | 1 | 0 | 0 | 0 | 0 | 0 | 6 |
-| server/src/__tests__/GeometryWarsRoom.test.ts | tests | 10 | 4 | 2 | 0 | 9 | 0 | 0 | 25 |
+| server/src/__tests__/GeometryWarsMultiplayer.test.ts | tests | 4 | 1 | 0 | 0 | 0 | 0 | 0 | 5 |
+| server/src/__tests__/GeometryWarsRoom.test.ts | tests | 10 | 5 | 2 | 0 | 9 | 0 | 0 | 26 |
 | server/src/__tests__/PongRoom.test.ts | tests | 4 | 0 | 2 | 0 | 1 | 0 | 0 | 7 |
-| server/src/__tests__/SpaceInvadersRoom.test.ts | tests | 0 | 4 | 0 | 0 | 27 | 0 | 0 | 31 |
+| server/src/__tests__/ServerHeadlessBoundary.test.ts | tests | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
+| server/src/__tests__/SpaceInvadersRoom.test.ts | tests | 0 | 4 | 0 | 0 | 40 | 0 | 0 | 44 |
 | server/src/AsteroidsRoom.ts | production | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
-| server/src/BaseRoom.ts | production | 0 | 3 | 0 | 0 | 2 | 0 | 0 | 5 |
+| server/src/BaseRoom.ts | production | 0 | 2 | 0 | 0 | 2 | 0 | 0 | 4 |
 | server/src/GeometryWarsRoom.ts | production | 0 | 0 | 5 | 0 | 3 | 0 | 0 | 8 |
-| server/src/index.ts | production | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 5 |
 | server/src/metrics/NetworkMetrics.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | server/src/NetTypes.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | server/src/PongRoom.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
@@ -256,31 +322,32 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | server/src/replication/LegacyReplicationStrategy.ts | production | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 3 |
 | server/src/replication/ReplicationStrategy.ts | production | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 3 |
 | server/src/SpaceInvadersRoom.ts | production | 2 | 0 | 2 | 0 | 2 | 0 | 0 | 6 |
-| src/app/asteroids/index.tsx | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | src/app/blindstation/index.tsx | production | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
 | src/app/cyoa/index.tsx | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | src/app/flappybird/index.tsx | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | src/app/frogger/index.tsx | production | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
 | src/app/hitandrun/index.tsx | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
-| src/app/index.tsx | production | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
-| src/app/outrun/index.tsx | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
+| src/app/vertical-shmup/index.tsx | production | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | src/app/vfx-lab/index.tsx | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | src/components/__tests__/Controls.test.ts | tests | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 6 |
 | src/components/__tests__/ControlsUX.test.tsx | tests | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 6 |
 | src/components/__tests__/MobileControls.test.ts | tests | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 6 |
 | src/components/ArcadeStage.tsx | production | 0 | 1 | 1 | 1 | 0 | 0 | 0 | 3 |
-| src/components/ComboDisplay.tsx | production | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
 | src/components/controls/__tests__/GestureControls.test.tsx | tests | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 8 |
 | src/components/controls/__tests__/TouchControls.test.tsx | tests | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 8 |
+| src/components/controls/__tests__/VirtualJoystick.test.tsx | tests | 0 | 0 | 13 | 0 | 0 | 0 | 0 | 13 |
 | src/components/DailyChallengeCard.tsx | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | src/components/DailyResultsOverlay.tsx | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | src/components/debug/DebugOverlay.tsx | production | 0 | 2 | 0 | 5 | 0 | 0 | 0 | 7 |
 | src/components/EncounterRuleEditor.tsx | production | 1 | 0 | 3 | 0 | 0 | 0 | 0 | 4 |
 | src/components/GameOverNarrative.tsx | production | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 3 |
 | src/components/LeaderboardOverlay.tsx | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| src/components/platformer/__tests__/OnboardingSoakStress.test.ts | tests | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 6 |
 | src/components/ReplayDebugger.tsx | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | src/components/TransitionOverlay.tsx | production | 1 | 0 | 3 | 0 | 0 | 0 | 0 | 4 |
 | src/components/ui/__tests__/CutsceneTransitionOverlay.test.tsx | tests | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 5 |
+| src/components/ui/hud/GameHudTop.tsx | production | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
+| src/components/ui/hud/HudEventAdapter.tsx | production | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 3 |
 | src/games/arkanoid/__tests__/arkanoid.test.ts | tests | 0 | 0 | 1 | 0 | 3 | 0 | 0 | 4 |
 | src/games/arkanoid/__tests__/ArkanoidEncounter.test.ts | tests | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 5 |
 | src/games/arkanoid/__tests__/ArkanoidGameplay.test.ts | tests | 0 | 0 | 1 | 0 | 9 | 0 | 0 | 10 |
@@ -289,40 +356,21 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | src/games/arkanoid/systems/ArkanoidCollisionSystem.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | src/games/arkanoid/systems/ArkanoidInputSystem.ts | production | 0 | 0 | 0 | 1 | 3 | 0 | 0 | 4 |
 | src/games/arkanoid/systems/ArkanoidPowerUpSystems.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
-| src/games/asteroids/__tests__/AsteroidCollisionSystem.test.ts | tests | 1 | 0 | 0 | 0 | 7 | 0 | 0 | 8 |
-| src/games/asteroids/__tests__/AsteroidInputSystem.test.ts | tests | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
-| src/games/asteroids/__tests__/AsteroidPoolAndInput.test.ts | tests | 6 | 0 | 2 | 3 | 2 | 0 | 0 | 13 |
-| src/games/asteroids/__tests__/AsteroidsEconomy.test.ts | tests | 0 | 0 | 0 | 5 | 0 | 0 | 0 | 5 |
-| src/games/asteroids/__tests__/AsteroidsGame.test.ts | tests | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 7 |
-| src/games/asteroids/__tests__/AsteroidsGameplay.test.ts | tests | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| src/games/asteroids/__tests__/AsteroidsMissions.test.ts | tests | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 12 |
-| src/games/asteroids/__tests__/AsteroidsMultiplayer.test.ts | tests | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
-| src/games/asteroids/__tests__/AsteroidsStoryMode.test.ts | tests | 6 | 0 | 0 | 3 | 0 | 0 | 0 | 9 |
 | src/games/asteroids/__tests__/AsteroidsThemeArchitecture.test.ts | tests | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | src/games/asteroids/__tests__/AsteroidsVisuals.test.ts | tests | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | src/games/asteroids/__tests__/DecoupledVisualMods.test.ts | tests | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | src/games/asteroids/__tests__/IcebergGeometry.test.ts | tests | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| src/games/asteroids/__tests__/InputBridge.test.ts | tests | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
-| src/games/asteroids/__tests__/KeplersGhostCampaign.test.ts | tests | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
-| src/games/asteroids/__tests__/MultiRotationRegression.test.ts | tests | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 |
 | src/games/asteroids/__tests__/NewCorrections.test.ts | tests | 19 | 0 | 0 | 0 | 4 | 0 | 0 | 23 |
 | src/games/asteroids/__tests__/PhysicsRenderInvariant.test.ts | tests | 0 | 2 | 0 | 0 | 2 | 0 | 0 | 4 |
 | src/games/asteroids/__tests__/SharedVFX.test.ts | tests | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
-| src/games/asteroids/__tests__/Transition.test.ts | tests | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
-| src/games/asteroids/AsteroidsGame.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
-| src/games/asteroids/EntityPool.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | src/games/asteroids/rendering/AsteroidsCanvasVisuals.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | src/games/asteroids/rendering/AsteroidsRendererManager.ts | production | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
 | src/games/asteroids/rendering/AsteroidsSkiaMissionHUD.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | src/games/asteroids/rendering/AsteroidsVisualHelpers.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
-| src/games/asteroids/story/EscapeRouteEncounter.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
-| src/games/asteroids/systems/AsteroidCollisionSystem.ts | production | 0 | 2 | 1 | 2 | 0 | 0 | 1 | 6 |
-| src/games/asteroids/systems/AsteroidInputSystem.ts | production | 2 | 0 | 0 | 0 | 6 | 0 | 0 | 8 |
-| src/games/asteroids/types/AsteroidRegistry.ts | production | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
-| src/games/centipede/__tests__/CentipedeGameplay.test.ts | tests | 0 | 0 | 0 | 0 | 20 | 0 | 0 | 20 |
+| src/games/centipede/__tests__/CentipedeArcadeFidelity.test.ts | tests | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
+| src/games/centipede/__tests__/CentipedeGameplay.test.ts | tests | 0 | 0 | 0 | 0 | 21 | 0 | 0 | 21 |
 | src/games/centipede/__tests__/CentipedeVisual.test.ts | tests | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 7 |
 | src/games/centipede/systems/CentipedeCollisionSystem.ts | production | 0 | 0 | 0 | 0 | 13 | 0 | 0 | 13 |
-| src/games/centipede/systems/FleaSystem.ts | production | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | src/games/centipede/systems/SegmentChainVisualSystem.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | src/games/centipede/systems/SegmentMovementSystem.ts | production | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | src/games/centipede/systems/ShootingSystem.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
@@ -335,11 +383,11 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | src/games/flappybird/__tests__/FlappyBirdGracePeriod.test.ts | tests | 0 | 0 | 0 | 0 | 15 | 0 | 0 | 15 |
 | src/games/flappybird/__tests__/FlappyBirdMissions.test.ts | tests | 0 | 0 | 0 | 0 | 10 | 0 | 0 | 10 |
 | src/games/flappybird/__tests__/FlappyBirdScenarios.test.ts | tests | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
-| src/games/flappybird/FlappyBirdGame.ts | production | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 4 |
 | src/games/flappybird/rendering/FlappyBirdBackgroundData.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| src/games/flappybird/rendering/FlappyBirdSkiaVisuals.ts | production | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 4 |
+| src/games/flappybird/rendering/FlappyBirdSkiaVisuals.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | src/games/flappybird/systems/FlappyBirdCollisionSystem.ts | production | 1 | 0 | 0 | 0 | 7 | 0 | 0 | 8 |
 | src/games/flappybird/systems/FlappyBirdGlideSystem.ts | production | 1 | 0 | 0 | 0 | 4 | 0 | 0 | 5 |
+| src/games/frogger/__tests__/FroggerDifficulty.test.ts | tests | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 5 |
 | src/games/frogger/__tests__/FroggerFeatures.test.ts | tests | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 6 |
 | src/games/frogger/__tests__/FroggerLifecycle.test.ts | tests | 0 | 0 | 0 | 0 | 20 | 0 | 0 | 20 |
 | src/games/frogger/__tests__/FroggerPresentation.test.ts | tests | 3 | 0 | 4 | 4 | 0 | 0 | 0 | 11 |
@@ -349,52 +397,47 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | src/games/galaxian/__tests__/galaxian-visual-parity.test.ts | tests | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
 | src/games/galaxian/__tests__/galaxian.test.ts | tests | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
 | src/games/galaxian/EnemyFactory.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
-| src/games/geometrywars/__tests__/GeometricWaves.test.ts | tests | 6 | 0 | 2 | 5 | 0 | 0 | 0 | 13 |
-| src/games/geometrywars/__tests__/GeometryWarsClientMultiplayer.test.ts | tests | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 5 |
-| src/games/geometrywars/__tests__/GeometryWarsGame.test.ts | tests | 14 | 0 | 4 | 0 | 0 | 0 | 0 | 18 |
-| src/games/geometrywars/__tests__/GeometryWarsTriggerCombat.test.ts | tests | 12 | 0 | 0 | 0 | 5 | 0 | 0 | 17 |
 | src/games/geometrywars/__tests__/RendererParity.test.ts | tests | 2 | 0 | 2 | 2 | 0 | 0 | 0 | 6 |
-| src/games/geometrywars/__tests__/WeaponAndBroadphase.test.ts | tests | 1 | 0 | 0 | 0 | 4 | 0 | 0 | 5 |
-| src/games/geometrywars/EntityPool.ts | production | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
 | src/games/geometrywars/rendering/GeometryWarsCanvasVisuals.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | src/games/geometrywars/rendering/GeometryWarsVisualLogic.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| src/games/geometrywars/scenes/GeometryWarsGameScene.ts | production | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
-| src/games/geometrywars/story/GeometryWarsEncounter.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
-| src/games/geometrywars/systems/GeometryWarsGameStateSystem.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
-| src/games/geometrywars/systems/KineticAccumulatorSystem.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| src/games/geometrywars/systems/WeaponSystem.ts | production | 1 | 0 | 0 | 1 | 1 | 0 | 0 | 3 |
-| src/games/geometrywars/types/GeometryWarsRegistry.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | src/games/hitandrun/__tests__/HitAndRun.test.ts | tests | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
 | src/games/hitandrun/ai/attachEnemyAI.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | src/games/hitandrun/ai/enemyShoot.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | src/games/hitandrun/ai/telegraphedAttackHelpers.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | src/games/hitandrun/belt/__tests__/BeltElevation.test.ts | tests | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
-| src/games/hitandrun/belt/__tests__/BeltMovementDepth.test.ts | tests | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
-| src/games/hitandrun/belt/BeltDepthScaleSystem.ts | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| src/games/hitandrun/belt/__tests__/BeltMovementDepth.test.ts | tests | 0 | 0 | 0 | 0 | 9 | 0 | 0 | 9 |
 | src/games/hitandrun/combat/HitRunCombatDefenseSystem.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| src/games/hitandrun/rendering/__tests__/HitRunDebugOverlay.test.ts | tests | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| src/games/hitandrun/presentation/HitRunHud.tsx | production | 0 | 0 | 1 | 2 | 0 | 0 | 0 | 3 |
+| src/games/hitandrun/rendering/__tests__/HitRunDebugOverlay.test.ts | tests | 0 | 1 | 0 | 0 | 2 | 0 | 0 | 3 |
+| src/games/hitandrun/rendering/__tests__/HitRunFloorComposition.test.ts | tests | 0 | 0 | 0 | 0 | 20 | 0 | 0 | 20 |
 | src/games/hitandrun/systems/HitRunCombatSystem.ts | production | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
 | src/games/hitandrun/waves/HitRunEnemyPool.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| src/games/hitandrun/weapons/HitRunBulletPool.ts | production | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 4 |
+| src/games/hitandrun/weapons/HitRunBulletPool.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | src/games/hitandrun/weapons/HitRunEnemyBulletPool.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | src/games/outrun/__tests__/OutrunFog.test.ts | tests | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| src/games/outrun/__tests__/OutrunGameplay.test.ts | tests | 0 | 0 | 2 | 0 | 22 | 0 | 0 | 24 |
+| src/games/outrun/__tests__/OutrunGameplay.test.ts | tests | 0 | 0 | 2 | 0 | 23 | 0 | 0 | 25 |
 | src/games/outrun/__tests__/OutrunParallax.test.ts | tests | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 7 |
 | src/games/outrun/__tests__/OutrunScenery.test.ts | tests | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 6 |
 | src/games/outrun/__tests__/OutrunVisualMods.test.ts | tests | 0 | 0 | 5 | 0 | 8 | 0 | 0 | 13 |
 | src/games/outrun/mods/motorcycle/ArcadeMotorcycleDrawers.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | src/games/outrun/OutrunGame.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 2 |
-| src/games/outrun/rendering/OutrunCanvasVisuals.ts | production | 0 | 0 | 0 | 0 | 20 | 0 | 0 | 20 |
+| src/games/outrun/rendering/OutrunCanvasVisuals.ts | production | 0 | 0 | 0 | 0 | 19 | 0 | 0 | 19 |
 | src/games/outrun/rendering/OutrunHudArtwork.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | src/games/outrun/rendering/OutrunPixelSprites.ts | production | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | src/games/outrun/rendering/OutrunRendererManager.ts | production | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
 | src/games/outrun/rendering/OutrunScenery.ts | production | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
-| src/games/outrun/rendering/OutrunSkiaVisuals.ts | production | 0 | 0 | 0 | 0 | 24 | 0 | 0 | 24 |
+| src/games/outrun/rendering/OutrunSkiaVisuals.ts | production | 0 | 0 | 0 | 0 | 23 | 0 | 0 | 23 |
 | src/games/outrun/rendering/OutrunVehicleArtwork.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
+| src/games/outrun/systems/OutrunAudioSystem.ts | production | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
 | src/games/outrun/systems/RoadAdvanceSystem.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | src/games/platformer/__tests__/LocomotionCampaign.test.ts | tests | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | src/games/platformer/__tests__/PlatformerGame.test.ts | tests | 1 | 1 | 0 | 0 | 17 | 0 | 0 | 19 |
-| src/games/platformer/PlatformerGame.ts | production | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
+| src/games/platformer/__tests__/PlatformerLocomotionAndCamera.test.ts | tests | 0 | 0 | 0 | 0 | 16 | 0 | 0 | 16 |
+| src/games/platformer/__tests__/PlatformerOnboarding.test.ts | tests | 0 | 0 | 0 | 0 | 14 | 0 | 0 | 14 |
+| src/games/platformer/__tests__/PlatformerProgressionContract.test.ts | tests | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
+| src/games/platformer/__tests__/PlatformerStompSystem.test.ts | tests | 0 | 0 | 0 | 0 | 43 | 0 | 0 | 43 |
+| src/games/platformer/mods/sumi-e/SumiETheme.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| src/games/platformer/PlatformerGame.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | src/games/platformer/systems/PlatformerDashSystem.ts | production | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
 | src/games/pong/__tests__/PongInputSystem.test.ts | tests | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | src/games/pong/__tests__/PongUpgrades.test.ts | tests | 22 | 0 | 0 | 4 | 0 | 0 | 0 | 26 |
@@ -404,11 +447,11 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | src/games/pong/story/PongEncounter.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | src/games/pong/systems/PongSpinSystem.ts | production | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
 | src/games/pong/systems/PongVelocityGuardrailSystem.ts | production | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 2 |
+| src/games/racing/__tests__/RacingCameraCentering.test.ts | tests | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
 | src/games/racing/__tests__/RacingGame.test.ts | tests | 0 | 1 | 0 | 0 | 7 | 0 | 0 | 8 |
 | src/games/racing/__tests__/RacingSurfaceSystem.test.ts | tests | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | src/games/racing/__tests__/TrackRibbonGeometry.test.ts | tests | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | src/games/racing/__tests__/VehicleCollisionSystem.test.ts | tests | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
-| src/games/racing/RacingGame.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | src/games/racing/rendering/RacingCanvasVisuals.ts | production | 0 | 0 | 0 | 0 | 32 | 0 | 0 | 32 |
 | src/games/racing/rendering/RacingSkiaVisuals.ts | production | 0 | 0 | 0 | 0 | 26 | 0 | 0 | 26 |
 | src/games/racing/rendering/RacingSkin.ts | production | 0 | 0 | 0 | 0 | 11 | 0 | 0 | 11 |
@@ -422,33 +465,26 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | src/games/shared/__tests__/CampaignScreen.test.ts | tests | 0 | 0 | 5 | 0 | 1 | 0 | 0 | 6 |
 | src/games/shared/__tests__/GameSmokeTest.test.ts | tests | 1 | 0 | 0 | 10 | 0 | 0 | 0 | 11 |
 | src/games/shared/__tests__/InputUnificationRetrofit.test.ts | tests | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 15 |
-| src/games/shared/__tests__/SharedGameplayPatterns.test.ts | tests | 9 | 0 | 5 | 0 | 4 | 0 | 0 | 18 |
+| src/games/shared/__tests__/SharedGameplayPatterns.test.ts | tests | 0 | 0 | 3 | 0 | 4 | 0 | 0 | 7 |
 | src/games/shared/__tests__/UnifiedComboIntegration.test.ts | tests | 12 | 0 | 4 | 0 | 0 | 0 | 0 | 16 |
 | src/games/shared/arcade/ComboUtils.ts | production | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 2 |
-| src/games/shared/blueprints/platformerPlayer.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
-| src/games/shared/CaptureSystem.ts | production | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 4 |
 | src/games/shared/enemyHelpers.ts | production | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 |
 | src/games/shared/grid/__tests__/grid.test.ts | tests | 2 | 0 | 1 | 0 | 2 | 0 | 0 | 5 |
 | src/games/shared/grid/DestructibleTileHelpers.ts | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | src/games/shared/grid/FallingTileSystem.ts | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| src/games/shared/missions/MissionHelpers.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| src/games/shared/missions/MissionSystem.ts | production | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
-| src/games/shared/missions/MissionTypes.ts | production | 0 | 0 | 1 | 4 | 0 | 0 | 0 | 5 |
 | src/games/shared/PathPatternsSystem.ts | production | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
-| src/games/shared/PlatformerArcadeGame.ts | production | 0 | 2 | 0 | 1 | 0 | 0 | 0 | 3 |
+| src/games/shared/PlatformerArcadeGame.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | src/games/shared/rendering/__tests__/CanvasGlowCache.test.ts | tests | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | src/games/shared/rendering/__tests__/JuiceOrchestrator.test.ts | tests | 0 | 1 | 0 | 0 | 3 | 3 | 0 | 7 |
-| src/games/shared/rendering/__tests__/PixelFxProceduralVFX.test.ts | tests | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
+| src/games/shared/rendering/__tests__/PixelFxProceduralVFX.test.ts | tests | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 6 |
 | src/games/shared/rendering/CanvasGlowCache.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | src/games/shared/rendering/GlowSystem.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
-| src/games/shared/rendering/JuiceOrchestrator.ts | production | 0 | 0 | 2 | 4 | 0 | 0 | 0 | 6 |
 | src/games/shared/rendering/layers/DiffuseMilkyWayLayer.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | src/games/shared/rendering/layers/DistantAsteroidBeltLayer.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | src/games/shared/rendering/layers/DistantSpaceStationLayer.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | src/games/shared/rendering/layers/RingingPlanetLayer.ts | production | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 2 |
 | src/games/shared/rendering/layers/ScrollingStarfieldLayer.ts | production | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 2 |
 | src/games/shared/rendering/SharedMissionHUD.ts | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| src/games/shared/rendering/SharedVFX.ts | production | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
 | src/games/shared/rendering/SharedVFXInternal.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | src/games/shared/rendering/SkiaContext.ts | production | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 2 |
 | src/games/shared/rendering/sumi-e/SumiEColor.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
@@ -456,28 +492,13 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | src/games/shared/story/__tests__/MultiGameStoryProofOfConcept.integration.test.ts | tests | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 7 |
 | src/games/shared/story/__tests__/ProofOfConceptCampaign.e2e.ts | tests | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 6 |
 | src/games/shared/story/__tests__/StorySystem.test.ts | tests | 3 | 0 | 6 | 5 | 0 | 0 | 0 | 14 |
-| src/games/shared/story/adapters/BaseArcadeAdapter.ts | production | 0 | 0 | 0 | 5 | 0 | 0 | 0 | 5 |
-| src/games/shared/story/DialogueSystem.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
-| src/games/shared/story/StoryDirectorSystem.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | src/games/shared/systems/__tests__/PlatformerInputSystem.test.ts | tests | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
-| src/games/space-invaders/__tests__/AchievementAndBossReactivity.test.ts | tests | 10 | 0 | 2 | 5 | 0 | 0 | 0 | 17 |
-| src/games/space-invaders/__tests__/formation.test.ts | tests | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
 | src/games/space-invaders/__tests__/NauticalPhase4.test.ts | tests | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
-| src/games/space-invaders/__tests__/PlayerRolesAndHUD.test.ts | tests | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | src/games/space-invaders/__tests__/SeaDragonSprite.test.ts | tests | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 8 |
 | src/games/space-invaders/__tests__/space-invaders.test.ts | tests | 33 | 0 | 1 | 7 | 0 | 0 | 0 | 41 |
 | src/games/space-invaders/__tests__/SpaceInvadersCombat.test.ts | tests | 38 | 0 | 0 | 1 | 0 | 0 | 0 | 39 |
-| src/games/space-invaders/__tests__/SpaceInvadersDraftSystem.test.ts | tests | 30 | 0 | 3 | 4 | 0 | 0 | 0 | 37 |
-| src/games/space-invaders/__tests__/SpaceInvadersInput.test.ts | tests | 10 | 0 | 0 | 1 | 1 | 0 | 0 | 12 |
-| src/games/space-invaders/__tests__/SpaceInvadersMultiplayer.test.ts | tests | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 6 |
-| src/games/space-invaders/__tests__/SpaceInvadersOverlaysAndDemo.test.ts | tests | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 13 |
-| src/games/space-invaders/__tests__/SpaceInvadersReplayIntegration.test.ts | tests | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 3 |
 | src/games/space-invaders/__tests__/SpaceInvadersShootingIntegration.test.ts | tests | 10 | 0 | 0 | 1 | 0 | 0 | 0 | 11 |
-| src/games/space-invaders/__tests__/WaveEvents.test.ts | tests | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 2 |
-| src/games/space-invaders/EnemyFactory.ts | production | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
-| src/games/space-invaders/EntityPool.ts | production | 1 | 0 | 2 | 0 | 0 | 0 | 0 | 3 |
-| src/games/space-invaders/mods/nautical/__tests__/NauticalPhase3.test.ts | tests | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 6 |
-| src/games/space-invaders/rendering/ExplosionParticlePool.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
+| src/games/space-invaders/presentation/SpaceInvadersHud.tsx | production | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
 | src/games/space-invaders/rendering/SeaDragonVisuals.ts | production | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | src/games/space-invaders/rendering/SpaceInvadersCanvasVisualsB.ts | production | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 3 |
 | src/games/space-invaders/rendering/SpaceInvadersSkiaShield.ts | production | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 6 |
@@ -485,17 +506,7 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | src/games/space-invaders/rendering/SpaceInvadersSkiaVisualsA2.ts | production | 0 | 0 | 1 | 0 | 18 | 0 | 0 | 19 |
 | src/games/space-invaders/rendering/SpaceInvadersSkiaVisualsB.ts | production | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | src/games/space-invaders/rendering/SpaceInvadersVisualUtils.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
-| src/games/space-invaders/scenes/SpaceInvadersGameScene.ts | production | 2 | 3 | 0 | 0 | 1 | 0 | 0 | 6 |
-| src/games/space-invaders/story/InvasionEncounter.ts | production | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
-| src/games/space-invaders/systems/BossSystem.ts | production | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
 | src/games/space-invaders/systems/ComboHUDRenderSystem.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
-| src/games/space-invaders/systems/GameSystem.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| src/games/space-invaders/systems/KamikazeSystem.ts | production | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
-| src/games/space-invaders/systems/SpaceInvadersCollisionSystem.ts | production | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 7 |
-| src/games/space-invaders/systems/SpaceInvadersGameStateSystem.ts | production | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 3 |
-| src/games/space-invaders/systems/SpaceInvadersInputSystem.ts | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| src/games/space-invaders/systems/WaveTransitionSystem.ts | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| src/games/space-invaders/utils/SpaceInvadersUpdateUtils.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | src/games/tower-defense/__tests__/TowerDefenseBuildInput.test.ts | tests | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
 | src/games/tower-defense/__tests__/TowerDefenseCombatAndEconomy.test.ts | tests | 0 | 0 | 0 | 3 | 1 | 0 | 0 | 4 |
 | src/games/tower-defense/__tests__/TowerDefenseHeadless.test.ts | tests | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 12 |
@@ -510,26 +521,36 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | src/games/tower-defense/systems/CreepMovementSystem.ts | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | src/games/tower-defense/systems/GameStateSystem.ts | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | src/games/tower-defense/systems/SlowOnHitSystem.ts | production | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
-| src/games/tower-defense/systems/TowerDefenseAudioSystem.ts | production | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
 | src/games/tower-defense/systems/TowerFiringSystem.ts | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | src/games/tower-defense/TowerDefenseGame.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
-| src/games/vertical-shmup/__tests__/VerticalShmupBombContract.test.ts | tests | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 5 |
+| src/games/vertical-shmup/__tests__/VerticalShmupBombContract.test.ts | tests | 0 | 0 | 0 | 0 | 14 | 0 | 0 | 14 |
+| src/games/vertical-shmup/__tests__/VerticalShmupBombRewards.test.ts | tests | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
+| src/games/vertical-shmup/__tests__/VerticalShmupDeterminism.test.ts | tests | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | src/games/vertical-shmup/__tests__/VerticalShmupGameplay.test.ts | tests | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
 | src/games/vertical-shmup/__tests__/VerticalShmupGrazeContract.test.ts | tests | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
+| src/games/vertical-shmup/__tests__/VerticalShmupProjectileTagging.test.ts | tests | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
+| src/games/vertical-shmup/__tests__/VerticalShmupRendererParity.test.ts | tests | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | src/games/vertical-shmup/__tests__/VerticalShmupRendering.test.ts | tests | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| src/games/vertical-shmup/__tests__/VerticalShmupScoringV2.test.ts | tests | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | src/games/vertical-shmup/EntityFactory.ts | production | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
+| src/games/vertical-shmup/ghost/ShmupReplayRecorder.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | src/games/vertical-shmup/rendering/SumiECanvasBackdrop.ts | production | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 5 |
 | src/games/vertical-shmup/rendering/SumiECanvasEntities.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | src/games/vertical-shmup/rendering/SumiESkiaBackdrop.ts | production | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 5 |
 | src/hooks/campaign/useCampaignPersistence.ts | production | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 6 |
+| src/hooks/outrun/useOutrunGamepadControls.ts | production | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
+| src/hooks/outrun/useOutrunKeyboardControls.ts | production | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
+| src/hooks/outrun/useOutrunTouchControls.ts | production | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
 | src/hooks/useArcadeTransition.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | src/hooks/useGeometryWarsGame.ts | production | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
 | src/hooks/useKeyboardControls.ts | production | 1 | 0 | 1 | 2 | 0 | 0 | 0 | 4 |
+| src/hooks/useMissionHud.ts | production | 0 | 0 | 0 | 6 | 0 | 0 | 0 | 6 |
+| src/hooks/useMultiplayer.ts | production | 0 | 0 | 2 | 2 | 0 | 0 | 0 | 4 |
 | src/hooks/useStoryRuntime.ts | production | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 2 |
+| src/hooks/useTouchInputStateResource.ts | production | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
 | src/providers/ExpoAssetProvider.ts | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | src/services/PlayerProfileService.ts | production | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
 | src/services/ServerTimeService.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | src/story-ui/__tests__/evidenceConfig.test.ts | tests | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 |
 | src/styles/Glow.ts | production | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | src/ui/narrative/ModifierInspector.tsx | production | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 3 |
-| src/utils/MutatorRegistry.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |

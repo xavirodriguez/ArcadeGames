@@ -39,7 +39,7 @@ import {
 export function initializeShmupRenderer(renderer: Renderer<ShmupComponentRegistry, unknown>): void {
   // Shared VFX shapes (floating_text, shockwave, etc.) when available.
   try {
-    registerSharedVFXAssets(renderer as never);
+    registerSharedVFXAssets(renderer);
   } catch {
     /* optional on backends without full shared registry */
   }
@@ -53,23 +53,23 @@ export function initializeShmupRenderer(renderer: Renderer<ShmupComponentRegistr
       r.registerShape("shmup_player_bullet", drawThemeCanvasPlayerBullet);
       r.registerShape("shmup_enemy_bullet", drawThemeCanvasEnemyBullet);
       r.registerShape("particle", CanvasShmupParticleDrawer);
-      r.registerShape("floating_text", FloatingTextScoreEffect as never);
-      r.registerPostProcessEffect?.("shmup_bloom", createShmupBloomPostProcess() as never);
-      r.registerPostProcessEffect?.("shmup_damage_vignette", createShmupDamageVignettePostProcess() as never);
+      r.registerShape("floating_text", FloatingTextScoreEffect);
+      r.registerPostProcessEffect?.("shmup_bloom", createShmupBloomPostProcess());
+      r.registerPostProcessEffect?.("shmup_damage_vignette", createShmupDamageVignettePostProcess());
       r.registerForegroundEffect?.("shmup_wave_announcement", drawShmupWaveAnnouncementCanvas);
     },
     skia: (r) => {
-      r.registerBackgroundEffect("shmup_starfield", drawSkiaShmupStarfield as never);
-      r.registerShape("shmup_player", drawSkiaShmupPlayer as never);
+      r.registerBackgroundEffect("shmup_starfield", drawSkiaShmupStarfield);
+      r.registerShape("shmup_player", drawSkiaShmupPlayer);
       r.registerShape("shmup_option", drawSkiaShmupOption);
-      r.registerShape("shmup_enemy", drawSkiaShmupEnemy as never);
-      r.registerShape("shmup_player_bullet", drawThemeSkiaPlayerBullet as never);
-      r.registerShape("shmup_enemy_bullet", drawThemeSkiaEnemyBullet as never);
-      r.registerShape("particle", SkiaShmupParticleDrawer as never);
-      r.registerShape("floating_text", SkiaFloatingTextScoreEffect as never);
+      r.registerShape("shmup_enemy", drawSkiaShmupEnemy);
+      r.registerShape("shmup_player_bullet", drawThemeSkiaPlayerBullet);
+      r.registerShape("shmup_enemy_bullet", drawThemeSkiaEnemyBullet);
+      r.registerShape("particle", SkiaShmupParticleDrawer);
+      r.registerShape("floating_text", SkiaFloatingTextScoreEffect);
       r.registerPostProcessEffect?.("shmup_bloom", createSkiaShmupBloomPostProcess<ShmupComponentRegistry>());
       r.registerPostProcessEffect?.("shmup_damage_vignette", createSkiaShmupDamageVignettePostProcess<ShmupComponentRegistry>());
-      r.registerForegroundEffect?.("shmup_wave_announcement", drawShmupWaveAnnouncementSkia as never);
+      r.registerForegroundEffect?.("shmup_wave_announcement", drawShmupWaveAnnouncementSkia);
     }
   });
 }

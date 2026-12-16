@@ -75,7 +75,7 @@ export class HitRunCombatSystem extends System<CoreComponentRegistry> {
   ): void {
     if (this.destroyedEntities.has(attacker) || this.destroyedEntities.has(target)) return;
 
-    const damageComp = world.getComponent(attacker, "Damage" as any) as
+    const damageComp = world.getComponent(attacker, "Damage") as
       | { amount: number; category?: string; consumption?: string; friendlyFire?: boolean; sourceEntity?: number; knockbackX?: number; knockbackY?: number }
       | undefined;
     const healthComp = world.getComponent(target, "Health") as
@@ -155,7 +155,7 @@ export class HitRunCombatSystem extends System<CoreComponentRegistry> {
       world.reclaimEntity(attacker);
       this.destroyedEntities.add(attacker);
     } else if (policy === "remove-component") {
-      world.getCommandBuffer().removeComponent(attacker, "Damage" as any);
+      world.getCommandBuffer().removeComponent(attacker, "Damage");
     }
   }
 }

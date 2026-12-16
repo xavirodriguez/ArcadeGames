@@ -1,5 +1,5 @@
-export * from "./SpaceInvadersGame";
-export * from "./types/SpaceInvadersTypes";
-export * from "./types/SpaceInvadersConfigSchema";
-export * from "./types/GameInterfaces";
-export * from "./story/InvasionEncounter";
+// Barrel de la app para Space Invaders (Fase 2.3): la simulación vive en
+// `@tiny-aster/games`; aquí solo se expone la subclase cliente (con registro
+// de presentación) bajo el mismo nombre histórico `SpaceInvadersGame`.
+export { SpaceInvadersGameClient as SpaceInvadersGame } from "./SpaceInvadersGameClient";
+export * from "@tiny-aster/games";

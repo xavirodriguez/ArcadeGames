@@ -8,5 +8,5 @@ export type { Entity, WorldSnapshot, IEntityPool };
  */
 
 // Re-export Asteroids types for backward compatibility from local games directory
-export { INITIAL_GAME_STATE } from "../games/asteroids/types/AsteroidTypes";
-export type { GameStateComponent, InputState, ShipComponent, BulletComponent, UfoComponent, InputComponent } from "../games/asteroids/types/AsteroidTypes";
+export { ASTEROIDS_INITIAL_GAME_STATE as INITIAL_GAME_STATE } from "@tiny-aster/games";
+export type { AsteroidsGameStateComponent as GameStateComponent, AsteroidsInputState as InputState, ShipComponent, BulletComponent, UfoComponent, AsteroidsInputComponent as InputComponent } from "@tiny-aster/games";

@@ -4,18 +4,18 @@ import {
   resolveAsteroidDrawSetup,
   resolvePlayerShipSetup
 } from "../../rendering/AsteroidsVisualHelpers";
-import type { AsteroidsComponentRegistry } from "../../types/AsteroidRegistry";
+import type { AsteroidsComponentRegistry } from "@tiny-aster/games";
 import {
   ICEBERG_PALETTE,
   ICEBERG_SHADOW_OFFSET,
   iceToneColor,
   hullToneColor
-} from "./IcebergPalette";
+} from "@tiny-aster/games";
 import {
   ICEBREAKER_HULL_VERTS,
   ICEBREAKER_DECK_VERTS,
   scaleVerts
-} from "./IcebergGeometry";
+} from "@tiny-aster/games";
 import { buildFanFacets } from "./IcebergFacets";
 import { vertsForAsteroidEntity } from "./IcebergDrawUtils";
 

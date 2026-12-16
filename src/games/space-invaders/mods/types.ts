@@ -1,9 +1,8 @@
 import type { Theme, ShapeDrawer, EffectDrawer, World } from "@tiny-aster/core";
-import type { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
-import type { ThemeModuleDescriptor, GameplayModDescriptor, AestheticBundle } from "../../shared/presentation/AestheticModules";
+import type { SpaceInvadersComponentRegistry, SpaceInvadersGameplayMod, SpaceInvadersModId } from "@tiny-aster/games";
+import type { ThemeModuleDescriptor, AestheticBundle } from "../../shared/presentation/AestheticModules";
 
-/** Stable IDs kept for config and concept-pack compatibility. */
-export type SpaceInvadersModId = "classic" | "nautical";
+export type { SpaceInvadersGameplayMod, SpaceInvadersModId } from "@tiny-aster/games";
 
 /** Presentation contract: Theme, Canvas/Skia drawers and background effects only. */
 export interface SpaceInvadersThemeModule extends ThemeModuleDescriptor {
@@ -26,12 +25,6 @@ export interface SpaceInvadersThemeModule extends ThemeModuleDescriptor {
   registerPresentationSystems?: (world: World<SpaceInvadersComponentRegistry>) => void;
   /** Optional: preload theme-specific assets (e.g., sprite sheets) before first render. */
   preload?: () => Promise<void>;
-}
-
-/** Runtime hooks required by a selected game configuration; no renderer imports. */
-export interface SpaceInvadersGameplayMod extends GameplayModDescriptor {
-  readonly id: SpaceInvadersModId;
-  registerSystems?: (world: World<SpaceInvadersComponentRegistry>) => void;
 }
 
 /** Backwards-compatible combined contract consumed by older callers. */

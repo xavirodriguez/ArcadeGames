@@ -1,5 +1,6 @@
-import { System, World, Entity, CoreComponentRegistry, EventRegistry, WorldUtils, EventBus, CollisionEventsComponent, HealthComponent, WorldCommandBuffer } from "@tiny-aster/core";
+import { System, World, Entity, CoreComponentRegistry, EventRegistry, WorldUtils, EventBus, CollisionEventsComponent, HealthComponent, VelocityComponent, WorldCommandBuffer } from "@tiny-aster/core";
 import { DamageComponent, FactionComponent } from "../components/CombatComponents";
+import type { CombatEvents } from "./CombatEventUtils";
 
 /**
  * CombatSystem processes physical collision contacts and resolves damage and faction rules.
@@ -125,17 +126,17 @@ export class CombatSystem<
       mutableHealth.current = nextHealth;
     }
 
-    const eventBus = world.getEventBus() as EventBus;
+    // This system emits combat events by construction, so it views the bus
+    // through CombatEvents regardless of the game's declared TEvents. The
+    // payloads below are checked against CombatHitEvent/CombatDeathEvent.
+    const eventBus = world.getEventBus() as EventBus<CombatEvents>;
 
     // Emit combat:hit deferred event
     if (eventBus) {
       // Sample attacker velocity before the consumption policy reclaims/resets it.
       // Deferred listeners run after the tick's systems, by which point the pooled
       // component set may already be reset (e.g. destroy-entity bullets).
-      const attackerVelocity = world.getComponent(
-        attacker,
-        "Velocity" as Extract<keyof TComponents, string>
-      ) as { vx: number; vy: number } | undefined;
+      const attackerVelocity = world.getComponent(attacker, "Velocity" as Extract<keyof TComponents, string>) as VelocityComponent | undefined;
 
       eventBus.emitDeferred("combat:hit", {
         targetEntity: target,
@@ -151,6 +152,9 @@ export class CombatSystem<
 
     // Emit combat:death if target died
     if (nextHealth <= 0) {
+      // Generic indexed access cannot prove {type:"Dead"} satisfies
+      // TComponents["Dead"] for an unresolved TComponents (same pattern as
+      // ComboSystem's concrete casts); DeadComponent is a fieldless tag.
       world.getCommandBuffer().addComponent(target, { type: "Dead" } as Parameters<WorldCommandBuffer<TComponents>["addComponent"]>[1]);
 
       if (eventBus) {

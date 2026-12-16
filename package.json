@@ -75,6 +75,7 @@
   },
   "dependencies": {
     "@colyseus/sdk": "^0.17.37",
+    "@tiny-aster/games": "workspace:*",
     "@expo/dom-webview": "^57.0.1",
     "@expo/metro-runtime": "~57.0.17",
     "@expo/ngrok": "4.1.0",

@@ -7,7 +7,7 @@ import {
 import type {
   AsteroidsComponentRegistry,
   AsteroidsEventRegistry,
-} from "../../games/asteroids/types/AsteroidRegistry";
+} from "@tiny-aster/games";
 import type {
   TowerDefenseComponentRegistry,
   TowerDefenseEventRegistry,

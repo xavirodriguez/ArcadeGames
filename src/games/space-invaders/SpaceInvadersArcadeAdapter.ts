@@ -1,1 +1,1 @@
-export { SpaceInvadersArcadeAdapter } from "./story/InvasionEncounter";
+export { SpaceInvadersArcadeAdapter } from "@tiny-aster/games";

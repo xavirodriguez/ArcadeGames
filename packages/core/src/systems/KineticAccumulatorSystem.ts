@@ -46,7 +46,7 @@ export class KineticAccumulatorSystem extends System<CoreComponentRegistry> {
           mutAcc.storedEnergy = 0;
           mutAcc.isBurstReady = false;
           mutAcc.isBurstActive = false;
-          world.getEventBus().emit("kinetic:burst" as never, {
+          world.getEventBus().emit("kinetic:burst", {
             entity,
             x: transform.x,
             y: transform.y,
@@ -101,7 +101,7 @@ export class KineticAccumulatorSystem extends System<CoreComponentRegistry> {
               if (mutAcc) {
                 mutAcc.storedEnergy = Math.min(mutAcc.maxEnergy, mutAcc.storedEnergy + mutAcc.grazeChargeAmount);
               }
-              world.getEventBus().emit("kinetic:graze" as never, {
+              world.getEventBus().emit("kinetic:graze", {
                 entity,
                 hostileEntity,
                 x: transform.x,

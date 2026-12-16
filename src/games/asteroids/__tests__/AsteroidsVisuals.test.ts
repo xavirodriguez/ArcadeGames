@@ -1,5 +1,5 @@
 import { World } from "@tiny-aster/core";
-import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@tiny-aster/games";
 import { drawAsteroidsPlayerShip, drawAsteroidsAsteroid, drawAsteroidsBullet } from "../rendering/AsteroidsCanvasVisuals";
 
 // Mock CanvasRenderingContext2D

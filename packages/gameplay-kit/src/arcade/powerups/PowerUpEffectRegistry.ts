@@ -1,4 +1,36 @@
-import { World, CoreComponentRegistry, VelocityComponent, InvulnerableComponent, PlatformerJumperComponent } from "@tiny-aster/core";
+import { World, Component, CoreComponentRegistry, VelocityComponent, InvulnerableComponent, PlatformerJumperComponent } from "@tiny-aster/core";
+
+/** Dash unlock granted by `dash_unlock` (mirrors the platformer Dash component shape). */
+export interface DashUnlockedComponent extends Component {
+  type: "DashUnlocked";
+  unlocked: boolean;
+  dashSpeed: number;
+  cooldown: number;
+  cooldownMax: number;
+  dashTimeRemaining: number;
+}
+
+/** Wall-jump unlock granted by `wall_jump_unlock` (mirrors the platformer WallJump component shape). */
+export interface WallJumpUnlockedComponent extends Component {
+  type: "WallJumpUnlocked";
+  unlocked: boolean;
+}
+
+/**
+ * GameState carries score/lives only in some games' registries; core's
+ * GameState is `{ mode?: unknown }`. Read/write numeric fields defensively
+ * instead of casting the state to a guessed shape.
+ */
+function numericField(state: unknown, key: string): number | undefined {
+  if (typeof state !== "object" || state === null) return undefined;
+  const value = (state as Record<string, unknown>)[key];
+  return typeof value === "number" ? value : undefined;
+}
+
+function setNumericField(state: unknown, key: string, value: number): void {
+  if (typeof state !== "object" || state === null) return;
+  (state as Record<string, unknown>)[key] = value;
+}
 
 /**
  * Interface representing a power-up effect.
@@ -41,9 +73,9 @@ export const COMMON_POWERUP_EFFECTS: Record<string, IPowerUpEffect> = {
     apply(w: World<CoreComponentRegistry>, _player: number) {
       if (w.getSingleton("GameState")) {
         w.mutateSingleton("GameState", (state) => {
-          const s = state as unknown as { lives?: number };
-          if (typeof s.lives === "number") {
-            s.lives = Math.min(5, s.lives + 1);
+          const lives = numericField(state, "lives");
+          if (lives !== undefined) {
+            setNumericField(state, "lives", Math.min(5, lives + 1));
           }
         });
       }
@@ -53,9 +85,9 @@ export const COMMON_POWERUP_EFFECTS: Record<string, IPowerUpEffect> = {
     apply(w: World<CoreComponentRegistry>, _player: number) {
       if (w.getSingleton("GameState")) {
         w.mutateSingleton("GameState", (state) => {
-          const s = state as unknown as { score?: number };
-          if (typeof s.score === "number") {
-            s.score += 500;
+          const score = numericField(state, "score");
+          if (score !== undefined) {
+            setNumericField(state, "score", score + 500);
           }
         });
       }
@@ -73,22 +105,24 @@ export const COMMON_POWERUP_EFFECTS: Record<string, IPowerUpEffect> = {
   },
   dash_unlock: {
     apply(world: World<CoreComponentRegistry>, _player: number) {
-      world.getCommandBuffer().addComponent(_player, {
+      const comp: DashUnlockedComponent = {
         type: "DashUnlocked",
         unlocked: true,
         dashSpeed: 500,
         cooldown: 0,
         cooldownMax: 0.8,
         dashTimeRemaining: 0
-      } as unknown as CoreComponentRegistry[keyof CoreComponentRegistry]);
+      };
+      world.getCommandBuffer().addComponent(_player, comp);
     }
   },
   wall_jump_unlock: {
     apply(world: World<CoreComponentRegistry>, player: number) {
-      world.getCommandBuffer().addComponent(player, {
+      const comp: WallJumpUnlockedComponent = {
         type: "WallJumpUnlocked",
         unlocked: true
-      } as unknown as CoreComponentRegistry[keyof CoreComponentRegistry]);
+      };
+      world.getCommandBuffer().addComponent(player, comp);
     }
   }
 };

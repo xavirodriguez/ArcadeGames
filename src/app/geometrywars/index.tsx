@@ -12,7 +12,7 @@ import { TouchVirtualJoystick } from "@/components/controls";
 import { DEFAULT_AIM_FIRE_THRESHOLD } from "@/src/components/controls/MobileControlsOverlay";
 import { hapticImpactLight } from "@/src/utils/haptics";
 import { useMultiplayerGame } from "@/hooks/useMultiplayerGame";
-import { GeometryWarsGame } from "@/games/geometrywars/GeometryWarsGame";
+import { GeometryWarsGame } from "@/games/geometrywars";
 import { useTouchDevice } from "@/src/hooks/useTouchDevice";
 import { hapticSelection } from "@/src/utils/haptics";
 import { sharedScreenStyles } from "@/src/styles/SharedGameScreenStyles";

@@ -44,6 +44,9 @@ importers:
       '@tailwindcss/postcss':
         specifier: ^4.1.12
         version: 4.3.0
+      '@tiny-aster/games':
+        specifier: workspace:*
+        version: link:packages/games
       autoprefixer:
         specifier: ^10.4.21
         version: 10.5.0(postcss@8.5.15)
@@ -366,6 +369,31 @@ importers:
         specifier: ^5.0.0
         version: 5.9.3
 
+  packages/games:
+    dependencies:
+      '@tiny-aster/core':
+        specifier: workspace:*
+        version: link:../core
+      '@tiny-aster/gameplay-kit':
+        specifier: workspace:*
+        version: link:../gameplay-kit
+    devDependencies:
+      '@types/jest':
+        specifier: ^29.5.14
+        version: 29.5.14
+      jest:
+        specifier: ^29.7.0
+        version: 29.7.0(@types/node@25.9.3)(ts-node@10.9.2(@swc/core@1.15.46)(@types/node@25.9.3)(typescript@5.9.3))
+      ts-jest:
+        specifier: ^29.4.11
+        version: 29.4.11(@babel/core@7.29.7)(@jest/transform@29.7.0)(@jest/types@29.6.3)(babel-jest@29.7.0(@babel/core@7.29.7))(esbuild@0.27.7)(jest-util@29.7.0)(jest@29.7.0(@types/node@25.9.3)(ts-node@10.9.2(@swc/core@1.15.46)(@types/node@25.9.3)(typescript@5.9.3)))(typescript@5.9.3)
+      tsup:
+        specifier: ^8.0.0
+        version: 8.5.1(@microsoft/api-extractor@7.58.8(@types/node@25.9.3))(@swc/core@1.15.46)(jiti@2.7.0)(postcss@8.5.15)(tsx@4.22.4)(typescript@5.9.3)(yaml@2.9.0)
+      typescript:
+        specifier: ^5.0.0
+        version: 5.9.3
+
   packages/network:
     devDependencies:
       tsup:
@@ -399,9 +427,6 @@ importers:
       '@tiny-aster/core':
         specifier: workspace:*
         version: link:../core
-      '@tiny-aster/network-colyseus':
-        specifier: workspace:*
-        version: link:../network-colyseus
     devDependencies:
       '@types/react':
         specifier: ~19.2.10
@@ -471,6 +496,9 @@ importers:
       '@tiny-aster/core':
         specifier: 'workspace:'
         version: link:../packages/core
+      '@tiny-aster/games':
+        specifier: 'workspace:'
+        version: link:../packages/games
       '@tiny-aster/network':
         specifier: 'workspace:'
         version: link:../packages/network
@@ -10641,7 +10669,7 @@ snapshots:
       '@expo/turtle-spawn': 21.0.0
       joi: 17.13.4
       semver: 7.8.4
-      zod: 4.4.3
+      zod: 4.6.7
 
   '@expo/eas-json@21.6.0':
     dependencies:
@@ -11101,7 +11129,7 @@ snapshots:
       lodash.get: 4.4.2
       uuid: 9.0.1
       yaml: 2.9.0
-      zod: 4.4.3
+      zod: 4.6.7
 
   '@expo/sudo-prompt@9.3.2': {}
 

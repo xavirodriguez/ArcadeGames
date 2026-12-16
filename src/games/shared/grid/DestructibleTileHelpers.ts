@@ -57,7 +57,7 @@ export function destroyTile(
   // Emit deterministic tile:destroyed event
   const eventBus = world.getEventBus();
   if (eventBus) {
-    eventBus.emit("tile:destroyed" as any, {
+    eventBus.emit("tile:destroyed", {
       entity: tilemapEntity,
       row,
       col,

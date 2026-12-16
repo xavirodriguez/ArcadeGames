@@ -3,8 +3,8 @@ import path from "path";
 import { listAsteroidsThemes, resolveAsteroidsTheme, resolveAsteroidsThemeId } from "../presentation/themeRegistry";
 import { icebergTheme } from "../mods/iceberg/IcebergTheme";
 import { classicTheme } from "../mods/classic/ClassicTheme";
-import { icebergGameplayMod } from "../mods/iceberg/IcebergGameplayMod";
-import { resolveAsteroidsGameplayMod } from "../mods/gameplayRegistry";
+import { icebergGameplayMod } from "@tiny-aster/games";
+import { resolveAsteroidsGameplayMod } from "@tiny-aster/games";
 import { icebergMod, classicMod } from "../mods";
 
 function listTypeScriptFiles(directory: string): string[] {

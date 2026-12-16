@@ -1,12 +1,13 @@
-import { GeometryWarsGame } from "../GeometryWarsGame";
+import { GeometryWarsGameClient } from "../GeometryWarsGameClient";
 
 describe("Geometry Wars Canvas and Skia Parity Test", () => {
-  let game: GeometryWarsGame;
+  let game: GeometryWarsGameClient;
   let canvasShapes: Map<string, any>;
   let skiaShapes: Map<string, any>;
 
-  beforeEach(() => {
-    game = new GeometryWarsGame();
+  beforeEach(async () => {
+    game = new GeometryWarsGameClient();
+    await game.init();
     canvasShapes = new Map();
     skiaShapes = new Map();
 

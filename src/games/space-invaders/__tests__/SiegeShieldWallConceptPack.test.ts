@@ -1,7 +1,7 @@
 import { World, THEME_RESOURCE_KEY, resolveThemeColor } from "@tiny-aster/core";
 import { siegeShieldWallConceptPack } from "../../../theme/conceptPacks/siegeShieldWallConceptPack";
 import { resolveInvaderColor, resolveInvaderRenderSetup } from "../rendering/SpaceInvadersVisualUtils";
-import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
+import { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
 
 describe("Siege Shield Wall Concept Pack ('Asedio de la Muralla de Escudos')", () => {
   it("registers concept pack as 'Theme' resource in World and resolves role colors correctly", () => {

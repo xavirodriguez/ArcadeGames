@@ -1,4 +1,4 @@
-import { Component, CoreComponentRegistry, CoreEvents, ComboComponent, RenderComponent } from "@tiny-aster/core";
+import { Component, CoreComponentRegistry, CoreEvents, ComboComponent, RenderComponent, MultiplayerRegistry } from "@tiny-aster/core";
 import { DEFAULT_FLAPPY_BIRD_CONFIG } from "./FlappyBirdConfigSchema";
 
 export type FlappySectorEvent = "solar_flare" | "asteroid_storm" | "hyper_warp";
@@ -16,7 +16,10 @@ export interface FlappyBirdRenderComponent extends RenderComponent {
   text?: string;
 }
 
-export interface FlappyBirdComponentRegistry extends CoreComponentRegistry {
+// Extends MultiplayerRegistry so LocalPredictionSystem/RemoteInterpolationSystem
+// accept this registry (and this game's NetworkManager<FlappyBirdComponentRegistry>)
+// without casts; the extra Input/LocalPlayer/RemotePlayer keys are compile-time only here.
+export interface FlappyBirdComponentRegistry extends MultiplayerRegistry {
   Render: FlappyBirdRenderComponent;
   FlappyInput: FlappyBirdInputComponent;
   Bird: BirdComponent;

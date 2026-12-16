@@ -3,6 +3,19 @@
  * Scripts 100% declarativos (JSON-serializables).
  */
 
+import type { EnemyComponent } from "@tiny-aster/core";
+
+/**
+ * Enemy component as spawned by the Hit&Run pool: the core `Enemy` fields
+ * plus the wave-spawn metadata readers (flanking/AI) rely on. Declared here
+ * instead of widening core's `EnemyComponent` with game-specific fields.
+ */
+export interface HitRunEnemyComponent extends EnemyComponent {
+  archetypeId: string;
+  indexInGroup: number;
+  groupSize: number;
+}
+
 /** Identificador de arquetipo de enemigo (mapa a pool / blueprint). */
 export type HitRunEnemyArchetypeId =
   | "popcorn"

@@ -1,8 +1,7 @@
 import { type Client } from "@colyseus/core";
 import { GeometryWarsState, GeometryWarsPlayer, GeometryWarsEnemy, GeometryWarsBullet } from "./schema/GeometryWarsState";
 import { z } from "zod";
-import { GeometryWarsGame } from "../../src/games/geometrywars/GeometryWarsGame";
-import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../../src/games/geometrywars/types/GeometryWarsRegistry";
+import { GeometryWarsGame, type GeometryWarsComponentRegistry, type GeometryWarsEventRegistry } from "@tiny-aster/games";
 import { World } from "@tiny-aster/core";
 import { InputValidator } from "@tiny-aster/core";
 import { BaseRoom } from "./BaseRoom";

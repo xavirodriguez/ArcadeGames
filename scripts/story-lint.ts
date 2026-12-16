@@ -20,7 +20,7 @@ import {
   escapeRoute01Encounter,
   keplerPhase2Encounter,
   keplerPhase3Encounter
-} from "../src/games/asteroids/story/KeplerEncounters";
+} from "@tiny-aster/games";
 
 /**
  * Node filesystem provider for reading JSON packages during story-lint.

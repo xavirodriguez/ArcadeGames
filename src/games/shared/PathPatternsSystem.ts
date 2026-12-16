@@ -98,12 +98,12 @@ export class PathPatternsSystem extends System<CoreComponentRegistry> {
   public update(world: World<CoreComponentRegistry>, deltaTime: number): void {
     if (world.getResource("IsPaused") === true || deltaTime <= 0) return;
 
-    const entities = world.query("PathPattern" as any, "Transform");
+    const entities = world.query("PathPattern", "Transform");
     const len = entities.length;
 
     for (let i = 0; i < len; i++) {
       const entity = entities[i];
-      const pattern = world.getMutableComponent(entity, "PathPattern" as any) as PathPatternComponent | undefined;
+      const pattern = world.getMutableComponent(entity, "PathPattern") as PathPatternComponent | undefined;
       const trans = world.getMutableComponent(entity, "Transform");
       if (!pattern || !trans) continue;
 

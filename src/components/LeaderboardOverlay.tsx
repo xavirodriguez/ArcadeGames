@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { LeaderboardService } from '../services/LeaderboardService';
-import { useTranslation } from '../hooks/useTranslation';
+import { useTranslation, TranslationDict } from '../hooks/useTranslation';
 import { hapticSelection } from '../utils/haptics';
 import { colors, spacing, typography } from '../theme';
 
@@ -54,7 +54,7 @@ export const LeaderboardOverlay: React.FC<LeaderboardOverlayProps> = ({ gameId, 
   }, [onClose]);
 
   const sanitizedGameKey = gameId.replace('-', '_');
-  const gameNameLocal = (t?.menu as any)?.[sanitizedGameKey] || gameId.toUpperCase();
+  const gameNameLocal = (t?.menu as Record<string, string> | undefined)?.[sanitizedGameKey] || gameId.toUpperCase();
   const headerSuffix = t?.accessibility?.lead_header_suffix || "RANKING";
   const closeBtnLabel = t?.accessibility?.close_button || "Close";
   const closeBtnHint = t?.accessibility?.close_button_hint || "Closes the leaderboard window";

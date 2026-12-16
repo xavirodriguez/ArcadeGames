@@ -24,7 +24,7 @@ function getAllFiles(dirPath: string, arrayOfFiles: string[] = []): string[] {
 // All other production code must go through `enterGameplayFreeze` / `requestHitStop`.
 const ALLOWLIST = [
   path.join("packages", "core", "src", "runtime", "GameplayFreezeMixin.ts"),
-  path.join("src", "games", "shared", "rendering", "HitStopSystem.ts"),
+  path.join("packages", "gameplay-kit", "src", "juice", "HitStopSystem.ts"),
   path.join("packages", "core", "src", "ecs", "Schedule.ts")
 ];
 
@@ -68,7 +68,7 @@ function checkGameplayFreezeOwnership(): string[] {
         errors.push(
           `[GameplayFreezeOwnership] Direct 'setResource("GameplayFreeze", ...)' in '${relPath}' line ${lineNum}. ` +
           `Use 'enterGameplayFreeze' from 'packages/core/src/runtime/GameplayFreezeMixin.ts' or ` +
-          `'requestHitStop' from 'src/games/shared/rendering/HitStopSystem.ts' instead.`
+          `'requestHitStop' from 'packages/gameplay-kit/src/juice/HitStopSystem.ts' instead.`
         );
       }
 

@@ -62,7 +62,7 @@ export function resolveHitRunDamage(
   incomingDamage: number
 ): HitRunDamageResult {
   const damage = Number.isFinite(incomingDamage) ? Math.max(0, incomingDamage) : 0;
-  const defense = world.getMutableComponent(target, "CombatDefense" as never) as
+  const defense = world.getMutableComponent(target, "CombatDefense") as
     | HitRunCombatDefenseComponent
     | undefined;
   if (!defense || damage <= 0) {
@@ -158,9 +158,9 @@ export function tickHitRunCombatDefense(
   deltaTime: number
 ): void {
   if (!Number.isFinite(deltaTime) || deltaTime <= 0) return;
-  const entities = world.query("CombatDefense" as never);
+  const entities = world.query("CombatDefense");
   for (let i = 0; i < entities.length; i++) {
-    const defense = world.getMutableComponent(entities[i], "CombatDefense" as never) as
+    const defense = world.getMutableComponent(entities[i], "CombatDefense") as
       | HitRunCombatDefenseComponent
       | undefined;
     if (!defense) continue;

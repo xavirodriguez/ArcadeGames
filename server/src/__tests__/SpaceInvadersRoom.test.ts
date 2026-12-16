@@ -1,9 +1,9 @@
 import { SpaceInvadersRoom } from "../SpaceInvadersRoom";
 import { type Client, CloseCode } from "@colyseus/core";
 import { World } from "@tiny-aster/core";
-import { SpaceInvadersComponentRegistry } from "../../../src/games/space-invaders/types/SpaceInvadersTypes";
+import { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
 import { InputFrame } from "../NetTypes";
-import { HitStopSystem, requestHitStop, HitStopPriority } from "../../../src/games/shared/rendering/HitStopSystem";
+import { HitStopSystem, requestHitStop, HitStopPriority } from "@tiny-aster/gameplay-kit";
 
 type SpaceInvadersRoomInternalAccess = SpaceInvadersRoom & {
   world: World<SpaceInvadersComponentRegistry>;

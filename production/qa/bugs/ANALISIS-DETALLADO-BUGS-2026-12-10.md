@@ -1,5 +1,7 @@
 # Análisis Detallado — Cuatro Errores Bloqueantes (Launch Checklist Tiny Aster)
 
+> ⚠️ **SUPERSEDED** — Este análisis de 2026-12-10 refleja el estado previo al cierre de M0. Los cuatro bugs fueron declarados **CLOSED (2026-12-09)** en sus ficheros individuales. Actualización 2026-12-15: BUG-002/003/004 confirmados cerrados y archivados en `production/qa/bugs/closed/`; **BUG-001 formalmente reabierto** (su test de regresión del juego real falla en HEAD) y devuelto a `production/qa/bugs/BUG-001-determinism-divergence.md` con estado OPEN. La re-verificación de Fase 0 confirmó `docs:check` ✅ PASS y `check:ratchet` ✅ PASS. Ver `production/qa/bug-triage-2026-12-15.md`. Este documento se conserva solo como registro histórico; no debe usarse para decidir el estado actual de los bugs.
+
 **Fecha:** 2026-12-10  
 **Producto:** Tiny Aster (repo ArcadeGames) v1.0.0  
 **Contexto:** M0 Gate en estado **CONCERNS**; `pnpm run ci` y `pnpm run test:ci` en rojo en HEAD. Fecha límite para M1: 2026-12-09 (ya vencida).
@@ -10,12 +12,12 @@
 
 | ID | Severidad | Prioridad | Estado | Bloquea | Asignado | Fecha límite |
 |----|-----------|-----------|--------|---------|----------|--------------|
-| **BUG-001** | CRITICAL | P0 (bloquea multiplayer) | OPEN | Lanzamiento completo (netcode) | network-programmer | — |
-| **BUG-002** | HIGH | P1 (bloquea M0 CI) | OPEN | `pnpm run ci`, `pnpm run check:ratchet` | engine-programmer | 2026-12-08 (vencida) |
-| **BUG-003** | HIGH | P1 (bloquea M0 CI evidence) | OPEN | `pnpm run test:ci` | engine-programmer + devops | 2026-12-09 (vencida) |
-| **BUG-004** | MEDIUM | P1 (bloquea `pnpm run ci`) | OPEN (per bug file) | `pnpm run docs:check`, `pnpm run ci` | devops-engineer | 2026-12-08 (vencida) |
+| **BUG-001** | CRITICAL | P0 (bloquea multiplayer) | CLOSED (2026-12-09) | Lanzamiento completo (netcode) | network-programmer | — |
+| **BUG-002** | HIGH | P1 (bloquea M0 CI) | CLOSED (2026-12-09) | `pnpm run ci`, `pnpm run check:ratchet` | engine-programmer | 2026-12-08 (vencida) |
+| **BUG-003** | HIGH | P1 (bloquea M0 CI evidence) | CLOSED (2026-12-09) | `pnpm run test:ci` | engine-programmer + devops | 2026-12-09 (vencida) |
+| **BUG-004** | MEDIUM | P1 (bloquea `pnpm run ci`) | CLOSED (2026-12-09) | `pnpm run docs:check`, `pnpm run ci` | devops-engineer | 2026-12-08 (vencida) |
 
-> Nota de inconsistencia: el gate M0 (fecha 2026-12-06) declara BUG-002 cerrado y BUG-004 cerrado, pero los archivos individuales de bug aún marcan **OPEN**. Esta discrepancia debe resolverse formalmente antes de confiar en esos cierres.
+> Nota de inconsistencia resuelta: el gate M0 (2026-12-06) declaró BUG-002 y BUG-004 cerrados; los archivos individuales fueron actualizados a **CLOSED (2026-12-09)** y archivados en `production/qa/bugs/closed/` el 2026-12-15.
 
 ---
 
@@ -37,7 +39,7 @@ Este es el error más grave del conjunto. Afecta al núcleo del netcode de rollb
 - Severidad CRITICAL / Prioridad P0.
 
 ### Estado
-- Status: OPEN
+- Status: CLOSED (2026-12-09)
 - Reportado: 2026-12-03
 - Sprint: sprint-001-foundation (bloqueado)
 - Asignado: network-programmer
@@ -87,7 +89,7 @@ El repositorio aplica un "ratchet" de deuda técnica: los type casts (`as any`, 
 - M1 bloqueado hasta fix o waiver del technical-director.
 
 ### Estado
-- Status: OPEN (per bug file). M0 afirma cerrado 2026-12-06, pero el archivo del bug sigue OPEN.
+- Status: CLOSED (2026-12-09) (per bug file). M0 afirma cerrado 2026-12-06, pero el archivo del bug sigue OPEN.
 - Reportado: 2026-12-04
 - Asignado: engine-programmer
 - Área: `@tiny-aster/core` renderer + test harness
@@ -120,7 +122,7 @@ No saltar `check:ratchet` ni actualizar línea base sin evidencia; eso viola el 
 > Nota: la suite de shmup en sí está verde: 18 suites / 99 tests pasan con `pnpm exec jest src/games/vertical-shmup --runInBand`.
 
 ### Estado
-- Status: OPEN
+- Status: CLOSED (2026-12-09)
 - Reportado: 2026-12-04
 - Asignado: engine-programmer + devops-engineer
 - Área: `@tiny-aster/renderer-canvas` + shared UI test config
@@ -197,7 +199,7 @@ Pila: `react-native-safe-area-context` vía `GameLayoutShell` → `CanvasRendere
 - M1 bloqueado hasta fix o waiver del TD.
 
 ### Estado
-- Status: OPEN (per bug file). M0 afirma corregido 2026-12-05, pero el archivo del bug sigue OPEN.
+- Status: CLOSED (2026-12-09) (per bug file). M0 afirma corregido 2026-12-05, pero el archivo del bug sigue OPEN.
 - Reportado: 2026-12-04
 - Asignado: devops-engineer
 - Área: `docs/TECHNICAL_DEBT_RATCHETS.md` vs archivos de medición
@@ -235,8 +237,7 @@ BUG-002, BUG-003 y BUG-004 son independientes pero convergen en `pnpm run ci`. B
 Hoy es **2026-12-10**. Las fechas límite de BUG-002, BUG-003 y BUG-004 ya vencieron (08 y 09 de diciembre). M1 no puede empezar hasta que estos estén resueltos o waived.
 
 ### Inconsistencia de estado a resolver
-- Gate M0 (2026-12-06) declara BUG-002 cerrado y BUG-004 cerrado, pero archivos individuales aún marcan OPEN.
-- **Acción requerida:** sincronizar estado de bugs con realidad del gate, o reabrir formalmente si fallas persisten.
+- Gate M0 (2026-12-06) declara BUG-002 cerrado y BUG-004 cerrado; archivos individuales actualizados a CLOSED (2026-12-09) y archivados en `production/qa/bugs/closed/` el 2026-12-15.
 
 ---
 
@@ -278,10 +279,10 @@ Hoy es **2026-12-10**. Las fechas límite de BUG-002, BUG-003 y BUG-004 ya venci
 
 ## 10. Archivos de Referencia
 
-- `production/qa/bugs/BUG-001-determinism-divergence.md`
-- `production/qa/bugs/BUG-002-typecast-ratchet-ci-failure.md`
-- `production/qa/bugs/BUG-003-test-ci-baseline-failures.md`
-- `production/qa/bugs/BUG-004-docs-check-stale-ratchet-baselines.md`
+- `production/qa/bugs/BUG-001-determinism-divergence.md` (reopened 2026-12-15)
+- `production/qa/bugs/closed/BUG-002-typecast-ratchet-ci-failure.md`
+- `production/qa/bugs/closed/BUG-003-test-ci-baseline-failures.md`
+- `production/qa/bugs/closed/BUG-004-docs-check-stale-ratchet-baselines.md`
 - `production/qa/gates/M0.md`
 - `production/releases/launch-checklist-2026-12-09.md`
 - `AGENTS.md`

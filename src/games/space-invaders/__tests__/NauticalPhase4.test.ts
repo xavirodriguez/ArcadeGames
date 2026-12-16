@@ -1,6 +1,6 @@
 import { drawNauticalChartBackdrop } from "../mods/nautical/rendering/NauticalChartBackground";
 import { drawNauticalHud } from "../mods/nautical/rendering/NauticalHudOverlay";
-import { createDefaultWindState } from "../mods/nautical/NauticalWindSystem";
+import { createDefaultWindState } from "@tiny-aster/games";
 
 function mockCtx() {
   const ops: string[] = [];

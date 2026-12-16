@@ -1,5 +1,5 @@
 import { World } from "@tiny-aster/core";
-import { GeometryWarsComponentRegistry } from "../types/GeometryWarsRegistry";
+import { GeometryWarsComponentRegistry } from "@tiny-aster/games";
 import { BULLET_COORDS } from "../../shared/rendering/ProceduralShapeUtils";
 import { getRenderGuard, getDrawableTransform } from "../../shared/rendering/renderingUtils";
 

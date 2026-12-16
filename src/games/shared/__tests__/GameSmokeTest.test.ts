@@ -1,13 +1,13 @@
 import { BaseGame } from "@tiny-aster/core";
-import { AsteroidsGame } from "../../asteroids/AsteroidsGame";
+import { AsteroidsGame } from "@tiny-aster/games";
 import { ArkanoidGame } from "../../arkanoid/ArkanoidGame";
 import { EchoRunnerGame } from "../../echorunner/EchoRunnerGame";
 import { FlappyBirdGame } from "../../flappybird/FlappyBirdGame";
 import { FroggerGame } from "../../frogger/FroggerGame";
-import { GeometryWarsGame } from "../../geometrywars/GeometryWarsGame";
+import { GeometryWarsGame } from "@tiny-aster/games";
 import { PlatformerGame } from "../../platformer/PlatformerGame";
 import { PongGame } from "../../pong/PongGame";
-import { SpaceInvadersGame } from "../../space-invaders/SpaceInvadersGame";
+import { SpaceInvadersGame } from "@tiny-aster/games";
 import { VerticalShmupGame } from "../../vertical-shmup/VerticalShmupGame";
 
 type GameFactory = () => BaseGame<any, any, any, any, any>;

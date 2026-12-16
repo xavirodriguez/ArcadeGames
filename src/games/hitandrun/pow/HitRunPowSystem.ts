@@ -90,23 +90,23 @@ export function createPowBlueprint(): BlueprintDefinition<
       const hurtboxComp = { type: "Hurtbox" } as const;
 
       if (isUpdating) {
-        cmd.addComponent(entity, transformComp as never);
-        cmd.addComponent(entity, elevComp as never);
-        cmd.addComponent(entity, colliderComp as never);
-        cmd.addComponent(entity, powComp as never);
-        cmd.addComponent(entity, healthComp as never);
-        cmd.addComponent(entity, factionComp as never);
-        cmd.addComponent(entity, renderComp as never);
-        cmd.addComponent(entity, hurtboxComp as never);
+        cmd.addComponent(entity, transformComp);
+        cmd.addComponent(entity, elevComp);
+        cmd.addComponent(entity, colliderComp);
+        cmd.addComponent(entity, powComp);
+        cmd.addComponent(entity, healthComp);
+        cmd.addComponent(entity, factionComp);
+        cmd.addComponent(entity, renderComp);
+        cmd.addComponent(entity, hurtboxComp);
       } else {
-        world.addComponent(entity, transformComp as never);
-        world.addComponent(entity, elevComp as never);
-        world.addComponent(entity, colliderComp as never);
-        world.addComponent(entity, powComp as never);
-        world.addComponent(entity, healthComp as never);
-        world.addComponent(entity, factionComp as never);
-        world.addComponent(entity, renderComp as never);
-        world.addComponent(entity, hurtboxComp as never);
+        world.addComponent(entity, transformComp);
+        world.addComponent(entity, elevComp);
+        world.addComponent(entity, colliderComp);
+        world.addComponent(entity, powComp);
+        world.addComponent(entity, healthComp);
+        world.addComponent(entity, factionComp);
+        world.addComponent(entity, renderComp);
+        world.addComponent(entity, hurtboxComp);
       }
     }
   };

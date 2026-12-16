@@ -1,10 +1,6 @@
-export { GeometryWarsGame } from "./GeometryWarsGame";
-export { GeometryWarsGameScene } from "./scenes/GeometryWarsGameScene";
-export { type GeometryWarsConfig, DEFAULT_CONFIG } from "./config/GeometryWarsConfig";
-export type { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "./types/GeometryWarsRegistry";
-export { registerGeometryWarsBlueprints, GeometryWarsEntityFactory } from "./entities/GeometryWarsEntities";
-export { WeaponSystem } from "./systems/WeaponSystem";
-export { GWBulletPool } from "./EntityPool";
-export { drawPlayerShip, drawBullet } from "./rendering/GeometryWarsCanvasVisuals";
-export { drawSkiaPlayerShip, drawSkiaBullet } from "./rendering/GeometryWarsSkiaVisuals";
-export * from "./story/GeometryWarsEncounter";
+// Barrel de la app para Geometry Wars (Fase 2.3): la simulación vive en
+// `@tiny-aster/games`; aquí solo se expone la subclase cliente (con registro
+// de presentación) bajo el mismo nombre histórico `GeometryWarsGame`, más
+// los drawers de rendering que el barrel original exportaba.
+export { GeometryWarsGameClient as GeometryWarsGame } from "./GeometryWarsGameClient";
+export * from "@tiny-aster/games";

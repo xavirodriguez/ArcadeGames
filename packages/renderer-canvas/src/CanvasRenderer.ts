@@ -1,4 +1,4 @@
-import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, isVisualOffsetComponent, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS, FrameTimeMeter, FrameTimeStats, recordAdaptiveRenderSample, warnInvalidDrawerOnce, registerValidatedDrawer, executeEffectPass } from "@tiny-aster/core";
+import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, Scene, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, isVisualOffsetComponent, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS, FrameTimeMeter, FrameTimeStats, recordAdaptiveRenderSample, warnInvalidDrawerOnce, registerValidatedDrawer, executeEffectPass } from "@tiny-aster/core";
 import { CanvasCircleDrawer, CanvasBoxDrawer, CanvasPolygonDrawer } from "./CanvasShapeDrawers";
 import { CanvasSpriteDrawer } from "./CanvasSpriteDrawer";
 import { canvasCameraAdapter, canvasEntityAdapter, canvasViewportAdapter } from "./CanvasAdapter";
@@ -28,7 +28,7 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
   private readonly adaptiveStats: FrameTimeStats = { p50: 0, p95: 0, p99: 0, count: 0, lastFrameMs: 0 };
   private adaptiveSampleTick = 0;
 
-  private lastCanvas: HTMLCanvasElement | null = null;
+  private lastCanvas: HTMLCanvasElement | OffscreenCanvas | null = null;
   private lastScreenConfig: { width: number; height: number } | null = null;
   private lastScreenWidth = -1;
   private lastScreenHeight = -1;
@@ -39,7 +39,7 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
   private transitionSnapshotWidth = -1;
   private transitionSnapshotHeight = -1;
 
-  public syncSize(canvas: HTMLCanvasElement, screenConfig?: { width: number; height: number }): void {
+  public syncSize(canvas: HTMLCanvasElement | OffscreenCanvas, screenConfig?: { width: number; height: number }): void {
     const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
     if (!screenConfig) return;
 
@@ -173,7 +173,7 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
           const oldScene = sceneManager.getTransitionOldScene();
           const newScene = sceneManager.getTransitionNewScene();
           if (newScene) {
-            this.renderWorld(newScene.getWorld() as unknown as World<TRegistry>, ctx);
+            this.renderSceneWorld(newScene, ctx);
           } else {
             this.renderWorld(world, ctx);
           }
@@ -190,7 +190,7 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
                   this.transitionSnapshotHeight !== canvas.height
                 ) {
                   octx.clearRect(0, 0, off.width, off.height);
-                  this.renderWorld(oldScene.getWorld() as unknown as World<TRegistry>, octx);
+                  this.renderSceneWorld(oldScene, octx);
                   this.transitionSnapshotScene = oldScene;
                   this.isTransitionSnapshotCaptured = true;
                   this.transitionSnapshotWidth = canvas.width;
@@ -199,7 +199,7 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
                 if (!options) {
                   options = {};
                 }
-                options = { ...options, offscreenCanvas: off as unknown as CanvasImageSource };
+                options = { ...options, offscreenCanvas: off };
               }
             }
           }
@@ -212,14 +212,14 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
         if (progress <= 0.5) {
           const oldScene = sceneManager.getTransitionOldScene();
           if (oldScene) {
-            this.renderWorld(oldScene.getWorld() as unknown as World<TRegistry>, ctx);
+            this.renderSceneWorld(oldScene, ctx);
           } else {
             this.renderWorld(world, ctx);
           }
         } else {
           const newScene = sceneManager.getTransitionNewScene();
           if (newScene) {
-            this.renderWorld(newScene.getWorld() as unknown as World<TRegistry>, ctx);
+            this.renderSceneWorld(newScene, ctx);
           } else {
             this.renderWorld(world, ctx);
           }
@@ -248,13 +248,24 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
       return { width, height, getContext: () => null };
     }
     if (!this._offscreenCanvas) {
-      this._offscreenCanvas = document.createElement("canvas") as unknown as { width: number; height: number; getContext(type: "2d"): CanvasRenderingContext2D | null };
+      this._offscreenCanvas = document.createElement("canvas");
     }
     if (this._offscreenCanvas.width !== width || this._offscreenCanvas.height !== height) {
       this._offscreenCanvas.width = width;
       this._offscreenCanvas.height = height;
     }
     return this._offscreenCanvas;
+  }
+
+  /**
+   * Renders a transition scene's world. Transition scenes may carry any
+   * component registry (SceneManager is heterogeneous by design), while this
+   * renderer's drawers are typed for TRegistry; the render plan only reads
+   * core structural components (Transform/Render/Camera2D), so the world is
+   * viewed as World<TRegistry> here — the single cast for all transitions.
+   */
+  private renderSceneWorld(scene: Scene, ctx: CanvasRenderingContext2D): void {
+    this.renderWorld(scene.getWorld() as unknown as World<TRegistry>, ctx);
   }
 
   private renderWorld(world: World<TRegistry>, ctx: CanvasRenderingContext2D): void {
@@ -270,7 +281,7 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
 
     const screenConfig = world.getResource<{ width: number; height: number }>("ScreenConfig");
     if (canvas && screenConfig && (screenConfig !== this.lastScreenConfig || dpr !== this.lastDpr || canvas !== this.lastCanvas)) {
-      this.syncSize(canvas as HTMLCanvasElement, screenConfig);
+      this.syncSize(canvas, screenConfig);
     }
 
     const logicalWidth = screenConfig?.width ?? (canvas.width / dpr);

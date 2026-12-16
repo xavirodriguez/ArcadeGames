@@ -1,6 +1,6 @@
 import { ShapeDrawer, RenderContext, THEME_RESOURCE_KEY, Theme, World, RenderComponent, EntityGeometryProfile } from "@tiny-aster/core";
 import type { SkPath } from "@shopify/react-native-skia";
-import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
+import { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
 import { colors } from "../../../theme/colors";
 import {
   isPlayerShooting,

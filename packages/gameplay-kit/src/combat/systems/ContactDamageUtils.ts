@@ -1,4 +1,4 @@
-import { World, PhysicsUtils, CoreComponentRegistry, RunState, IAudioPlayer } from "@tiny-aster/core";
+import { World, PhysicsUtils, CoreComponentRegistry, ComponentRegistry, EventRegistry, BlueprintRegistryMap, RunState, IAudioPlayer } from "@tiny-aster/core";
 
 export interface ContactDamageConfig {
   contactDistance?: number;
@@ -25,8 +25,12 @@ export const DEFAULT_CONTACT_DAMAGE_CONFIG: ContactDamageConfig = {
  * Helper to update run elapsed time and evaluate level completion.
  * Returns true if the run is complete.
  */
-export function updateRunProgress(
-  world: World<CoreComponentRegistry>,
+export function updateRunProgress<
+  TComponents extends ComponentRegistry = CoreComponentRegistry,
+  TEvents extends EventRegistry = EventRegistry,
+  TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>
+>(
+  world: World<TComponents, TEvents, TBlueprints>,
   dt: number,
   completionCondition?: (runState: RunState) => boolean
 ): boolean {

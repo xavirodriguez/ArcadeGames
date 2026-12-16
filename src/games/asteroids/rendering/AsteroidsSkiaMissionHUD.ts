@@ -1,5 +1,5 @@
 import { EffectDrawer } from "@tiny-aster/core";
-import { AsteroidsComponentRegistry } from "../types/AsteroidRegistry";
+import { AsteroidsComponentRegistry } from "@tiny-aster/games";
 import { createSkiaMissionHUD } from "../../shared/rendering/SharedMissionHUD";
 
 /**

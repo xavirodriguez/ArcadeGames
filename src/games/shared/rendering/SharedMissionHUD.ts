@@ -1,7 +1,7 @@
 import { EffectDrawer, ComponentRegistry, THEME_RESOURCE_KEY, Theme, getMissionTitle } from "@tiny-aster/core";
 import { ActiveMissionState } from "../missions/MissionTypes";
 import { colors } from "../../../theme/colors";
-import { Skia, getPaint } from "./SkiaContext";
+import { Skia, getPaint, type SkCanvas } from "./SkiaContext";
 import { hexToRgba } from "./CosmicPalette";
 
 /**
@@ -138,7 +138,7 @@ export function createCanvasMissionHUD<TComponents extends ComponentRegistry = C
  */
 export function createSkiaMissionHUD<TComponents extends ComponentRegistry = ComponentRegistry>(
   options?: MissionHudOptions
-): EffectDrawer<unknown, TComponents> {
+): EffectDrawer<SkCanvas, TComponents> {
   const { x, y, width, height } = { ...DEFAULT_HUD_OPTIONS, ...options };
 
   return {
@@ -150,7 +150,7 @@ export function createSkiaMissionHUD<TComponents extends ComponentRegistry = Com
       const theme = world.getResource<Theme>(THEME_RESOURCE_KEY);
       const model = resolveMissionHudModel(activeMission, theme);
 
-      const skCanvas = canvas as any;
+      const skCanvas = canvas;
       skCanvas.save();
       const paint = getPaint();
       paint.reset();

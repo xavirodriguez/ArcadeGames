@@ -1,9 +1,9 @@
 import { World } from "@tiny-aster/core";
 import { PolarOceanBackgroundEffect, GeometricAuroraBackgroundEffect } from "../mods/iceberg/IcebergBackground";
-import { spawnIceShardFracture } from "../mods/iceberg/IcebergFracture";
-import { ICEBERG_PALETTE } from "../mods/iceberg/IcebergPalette";
+import { spawnIceShardFracture } from "@tiny-aster/games";
+import { ICEBERG_PALETTE } from "@tiny-aster/games";
 import { icebergMod } from "../mods/iceberg/IcebergMod";
-import { createThemeFromGameAccents } from "../../../theme/gameAccents";
+import { createThemeFromGameAccents } from "@tiny-aster/gameplay-kit";
 
 const createMockContext = () => {
   const drawCalls: string[] = [];

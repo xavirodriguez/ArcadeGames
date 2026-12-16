@@ -1,7 +1,6 @@
 import { World } from "../../ecs/World";
 import { System } from "../../ecs/System";
-import { ComponentRegistry } from "../../ecs/Component";
-import { CoreComponentRegistry, PlatformerInputComponent, PlatformerMovementConfigComponent, VelocityComponent, PlatformerGroundStateComponent, LocomotionProfileComponent, PhysicsContactStateComponent, PhysicsMaterial, PlatformerGravityConfigComponent } from "../../ecs/CoreComponents";
+import { CoreComponentRegistry, PlatformerInputComponent, PlatformerMovementConfigComponent, VelocityComponent, PlatformerGroundStateComponent, LocomotionProfileComponent, PhysicsContactStateComponent, PhysicsMaterial, PlatformerGravityConfigComponent, PlatformerPostureComponent } from "../../ecs/CoreComponents";
 import { Entity } from "../../ecs/Entity";
 
 /**
@@ -12,7 +11,7 @@ import { Entity } from "../../ecs/Entity";
  * airAcceleration/airDeceleration values based on the entity's PlatformerGroundState.
  * @public
  */
-export class PlatformerMovementSystem<TRegistry extends ComponentRegistry = CoreComponentRegistry> extends System<TRegistry> {
+export class PlatformerMovementSystem<TRegistry extends CoreComponentRegistry = CoreComponentRegistry> extends System<TRegistry> {
   /**
    * Processes horizontal platformer movement acceleration and deceleration for active entities.
    *
@@ -34,11 +33,11 @@ export class PlatformerMovementSystem<TRegistry extends ComponentRegistry = Core
     // Safe for determinism/rollback. Sequential indexed loop eliminates per-tick iterator allocations.
     for (let i = 0; i < len; i++) {
       const entity = entities[i];
-      const input = world.getComponent(entity, inputType) as unknown as PlatformerInputComponent | undefined;
-      const config = world.getComponent(entity, configType) as unknown as PlatformerMovementConfigComponent | undefined;
-      const vel = world.getComponent(entity, velocityType) as unknown as VelocityComponent | undefined;
+      const input = world.getComponent(entity, inputType) as PlatformerInputComponent | undefined;
+      const config = world.getComponent(entity, configType) as PlatformerMovementConfigComponent | undefined;
+      const vel = world.getComponent(entity, velocityType) as VelocityComponent | undefined;
       const groundState = world.hasComponent(entity, groundStateType)
-        ? (world.getComponent(entity, groundStateType) as unknown as PlatformerGroundStateComponent | undefined)
+        ? (world.getComponent(entity, groundStateType) as PlatformerGroundStateComponent | undefined)
         : null;
 
       if (!input || !vel) continue;
@@ -53,7 +52,7 @@ export class PlatformerMovementSystem<TRegistry extends ComponentRegistry = Core
       const gravityMagnitude = gravityConfig?.fallGravity ?? 980;
       const profile = world.getComponent(entity, "LocomotionProfile" as Extract<keyof TRegistry, string>) as LocomotionProfileComponent | undefined;
       if (profile) {
-        const posture = world.getComponent(entity, "PlatformerPosture" as Extract<keyof TRegistry, string>) as { current?: string } | undefined;
+        const posture = world.getComponent(entity, "PlatformerPosture" as Extract<keyof TRegistry, string>) as PlatformerPostureComponent | undefined;
         if (isGrounded && (posture?.current === "sliding" || posture?.current === "blocked") && profile.slide) {
           const slide = profile.slide;
           const moveDir = Math.max(-1, Math.min(1, input.moveDir));
@@ -144,7 +143,7 @@ export class PlatformerMovementSystem<TRegistry extends ComponentRegistry = Core
 
       if (vel.vx !== newVx) {
         // Safe for determinism/rollback. Avoids per-tick closure allocations and stateVersion bumps when horizontal velocity is unchanged.
-        const mutableVel = world.getMutableComponent(entity, velocityType) as unknown as VelocityComponent | undefined;
+        const mutableVel = world.getMutableComponent(entity, velocityType) as VelocityComponent | undefined;
         if (mutableVel) {
           mutableVel.vx = newVx;
         }

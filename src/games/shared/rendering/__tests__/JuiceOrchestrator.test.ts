@@ -10,9 +10,9 @@ import {
 import { HitStopSystem, HitStopPriority, requestHitStop, isHitStopActive } from "../HitStopSystem";
 import { KineticFlowSystem } from "../KineticFlowSystem";
 import { getVFXState } from "../SharedVFXInternal";
-import { AsteroidsGame } from "../../../asteroids/AsteroidsGame";
-import { GeometryWarsGame } from "../../../geometrywars/GeometryWarsGame";
-import { SpaceInvadersGame } from "../../../space-invaders/SpaceInvadersGame";
+import { AsteroidsGame } from "@tiny-aster/games";
+import { GeometryWarsGame } from "@tiny-aster/games";
+import { SpaceInvadersGame } from "@tiny-aster/games";
 import { colors } from "../../../../theme/colors";
 
 describe("JuiceOrchestrator Unit Tests & Golden Replays", () => {

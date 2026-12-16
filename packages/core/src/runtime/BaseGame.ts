@@ -672,14 +672,14 @@ export abstract class BaseGame<
    *   `"juice"` for catalog-driven hit-stop. A general freeze never overrides an active Juice freeze.
    */
   public enterGameplayFreeze(duration?: number, owner: GameplayFreezeOwner = "general"): void {
-    enterGameplayFreeze(this.world as unknown as World, duration, owner);
+    enterGameplayFreeze(this.world, duration, owner);
   }
 
   /**
    * Exits soft pause / gameplay freeze state, deleting the `GameplayFreeze` world resource.
    */
   public exitGameplayFreeze(): void {
-    exitGameplayFreeze(this.world as unknown as World);
+    exitGameplayFreeze(this.world);
   }
 
   /**
@@ -688,7 +688,7 @@ export abstract class BaseGame<
    * @returns `true` if frozen, `false` otherwise.
    */
   public isGameplayFrozen(): boolean {
-    return isGameplayFrozen(this.world as unknown as World);
+    return isGameplayFrozen(this.world);
   }
 
   /**
@@ -697,7 +697,7 @@ export abstract class BaseGame<
    * @returns Remaining freeze duration in seconds or `undefined`.
    */
   public getGameplayFreezeRemaining(): number | undefined {
-    return getGameplayFreezeRemaining(this.world as unknown as World);
+    return getGameplayFreezeRemaining(this.world);
   }
 
   /**

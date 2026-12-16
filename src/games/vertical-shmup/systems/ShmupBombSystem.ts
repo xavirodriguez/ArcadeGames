@@ -1,4 +1,4 @@
-import { System, World, WorldUtils, Juice, hasInputAction } from "@tiny-aster/core";
+import { System, World, WorldUtils, Juice, hasInputAction, CanonicalActionName } from "@tiny-aster/core";
 import { ShmupComponentRegistry, ShmupEventRegistry, ShmupGameStateComponent } from "../types/ShmupTypes";
 import { ShmupConfig } from "../types/ShmupConfigSchema";
 import { spawnLayeredExplosion } from "../../shared/rendering/SharedVFX";
@@ -33,7 +33,7 @@ export class ShmupBombSystem extends System<ShmupComponentRegistry, ShmupEventRe
 
     for (const entity of world.query("ShmupPlayer", "Input")) {
       const input = world.getComponent(entity, "Input");
-      if (input && hasInputAction(input.actions as never, "bomb" as never)) {
+      if (input && hasInputAction(input.actions as readonly CanonicalActionName[], "bomb")) {
         bombDown = true;
       }
     }

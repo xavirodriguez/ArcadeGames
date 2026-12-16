@@ -34,6 +34,7 @@ module.exports = {
     '^@shopify/react-native-skia$': path.resolve(__dirname, "../../../node_modules/@shopify/react-native-skia"),
     '^@tiny-aster/react-native$': path.resolve(__dirname, "../../../packages/react-native/src/index.ts"),
     '^@tiny-aster/gameplay-kit$': path.resolve(__dirname, "../../../packages/gameplay-kit/src/index.ts"),
+    '^@tiny-aster/games$': path.resolve(__dirname, "../../../packages/games/src/index.ts"),
     '^@/src/(.*)$': path.resolve(__dirname, "../../../src/$1"),
     '^@/(.*)$': path.resolve(__dirname, "../../../src/$1"),
     '^react-native$': 'react-native-web',

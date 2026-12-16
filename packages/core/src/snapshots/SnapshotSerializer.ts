@@ -6,6 +6,7 @@ import { buildSnapshotMetadata } from "./SnapshotMetadataBuilder";
 import type { InternalWorldAccess } from "./SnapshotInternalAccess";
 import { isSnapshotComponentExcluded, SNAPSHOT_EXCLUDED_COMPONENT_TYPES } from "./SnapshotExclusionPolicy";
 import { captureSnapshotResources } from "./SnapshotResourceState";
+import { isRecord } from "../utils/guards";
 
 /**
  * Classical Array of Structures (AoS) Serializer.
@@ -73,11 +74,12 @@ export class SnapshotSerializer {
           componentData[type][entity] = serializedComp;
         }
 
-        const compAsRecord = component as unknown as Record<string, unknown>;
-        for (const key in compAsRecord) {
-          const val = compAsRecord[key];
-          if (typeof val !== "function") {
-            serializedComp[key] = ComponentCloner.cloneComponent(val);
+        if (isRecord(component)) {
+          for (const key in component) {
+            const val = component[key];
+            if (typeof val !== "function") {
+              serializedComp[key] = ComponentCloner.cloneComponent(val);
+            }
           }
         }
       }

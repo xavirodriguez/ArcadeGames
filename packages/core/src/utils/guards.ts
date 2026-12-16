@@ -45,3 +45,22 @@ export function isString(value: unknown): value is string {
 export function getAudioPlayer(world: World): IAudioPlayer | undefined {
   return world.getResource<IAudioPlayer>("Audio");
 }
+
+/**
+ * Narrows a generically-typed world to `World<CoreComponentRegistry>` so that
+ * systems can query core component keys (`"Transform"`, `"Collider"`, …) without
+ * repeating `world as unknown as World<CoreComponentRegistry>`.
+ *
+ * @remarks Many engine systems are declared generic over `TComponents extends
+ * ComponentRegistry`, but in practice operate on the core component set.
+ * TypeScript rejects `world.query("Transform", "Collider")` on a generic world
+ * because `"Transform"` may not be a key of `TComponents`. This helper
+ * concentrates the single, documented cast in one place instead of spreading it
+ * across every system that needs it.
+ * @public
+ */
+export function asCoreWorld<TComponents extends ComponentRegistry>(
+  world: World<TComponents>
+): World<CoreComponentRegistry> {
+  return world as unknown as World<CoreComponentRegistry>;
+}

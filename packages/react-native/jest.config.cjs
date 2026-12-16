@@ -17,7 +17,7 @@ module.exports = {
     }],
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(react-native|@react-native|expo-audio)/)'
+    'node_modules/(?!(?:\\.pnpm/[^/]+/node_modules/)?(react-native|@react-native|expo-audio|@shopify/react-native-skia)/)'
   ],
   extensionsToTreatAsEsm: ['.ts', '.tsx'],
 };

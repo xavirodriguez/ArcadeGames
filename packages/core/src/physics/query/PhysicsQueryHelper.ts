@@ -29,12 +29,12 @@ export function* queryActiveColliders<
   TEvents extends EventRegistry = EventRegistry,
   TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>
 >(world: World<TComponents, TEvents, TBlueprints>): Generator<ColliderQueryResult> {
-  const colliderType = "Collider" as Extract<keyof TComponents, string>;
-  const transformType = "Transform" as Extract<keyof TComponents, string>;
+  const colliderType = "Collider";
+  const transformType = "Transform";
 
   for (const entity of world.query(colliderType, transformType)) {
-    const transform = world.getComponent(entity, transformType) as unknown as PhysicsTransformLike | undefined;
-    const collider = world.getComponent(entity, colliderType) as unknown as ColliderLike | undefined;
+    const transform = world.getComponent(entity, transformType) as PhysicsTransformLike | undefined;
+    const collider = world.getComponent(entity, colliderType) as ColliderLike | undefined;
     if (!transform || !collider || !collider.enabled) continue;
     yield { entity, transform, collider };
   }

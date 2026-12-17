@@ -6,7 +6,7 @@ import {
   TransformComponent,
   VelocityComponent,
   RenderComponent,
-  Collider2DComponent,
+  ColliderComponent,
   TTLComponent,
   ReclaimableComponent
 } from "../ecs/CoreComponents";
@@ -22,8 +22,8 @@ export interface ProjectileComponents extends Record<string, Component> {
   velocity: VelocityComponent;
   /** Render style component governing shape, color, and size. */
   render: RenderComponent;
-  /** Collider component for collision detection. */
-  collider: Collider2DComponent;
+  /** Collider component for collision detection (physics `Shape` discriminators). */
+  collider: ColliderComponent;
   /** Time-to-live component managing lifetime expiration in seconds or ticks. */
   ttl: TTLComponent;
   /** Reclaimable component marking pool origin for recycling. */

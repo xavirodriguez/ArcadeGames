@@ -1,12 +1,23 @@
 import {
   ArcadeGameAdapter,
   MiniGameResult,
-  MiniGameRunContext,
-  BaseGame
+  MiniGameRunContext
 } from "@tiny-aster/core";
 import { applyStandardEncounterModifiers } from "../helpers/encounterHelpers";
 
-type AnyBaseGame = BaseGame<any, any, any, any, any>;
+/**
+ * Minimal structural surface the adapter requires from a hosted arcade game.
+ * Concrete games carry game-specific component/event registries, so a single
+ * `BaseGame<...>` instantiation cannot type them all; the constraint stays
+ * structural instead of collapsing every generic to `any`.
+ */
+interface HostedArcadeGame {
+  start(): void;
+  destroy(): void;
+  getEventBus(): { on(topic: string, handler: (payload: unknown) => void): void } | undefined;
+  /** Opaque game state; consumers narrow to the fields they actually read. */
+  getGameState(): unknown;
+}
 
 /**
  * Abstract base class for ArcadeGameAdapter implementations in story/campaign encounters.
@@ -15,7 +26,7 @@ type AnyBaseGame = BaseGame<any, any, any, any, any>;
  * @typeParam TGame - The BaseGame subclass type managed by this adapter.
  * @public
  */
-export abstract class BaseArcadeAdapter<TGame extends AnyBaseGame = AnyBaseGame> implements ArcadeGameAdapter {
+export abstract class BaseArcadeAdapter<TGame extends HostedArcadeGame = HostedArcadeGame> implements ArcadeGameAdapter {
   protected game: TGame | null = null;
   protected resultCallback: ((result: MiniGameResult) => void) | null = null;
 
@@ -106,7 +117,9 @@ export abstract class BaseArcadeAdapter<TGame extends AnyBaseGame = AnyBaseGame>
     secretId: string,
     payload?: Record<string, unknown>
   ): MiniGameResult {
-    const score = (payload?.score as number | undefined) ?? this.game?.getGameState()?.score ?? 0;
+    // Games expose gameplay state under different shapes; only `score` is read here.
+    const gameState = this.game?.getGameState() as { score?: number } | null | undefined;
+    const score = (payload?.score as number | undefined) ?? gameState?.score ?? 0;
     const completed = (payload?.completed as boolean | undefined) ?? (score >= (context.config.targetScore ?? 1500));
     const durationMs = (payload?.durationMs as number | undefined) ?? 35000;
     const collisions = (payload?.collisions as number | undefined) ?? 0;

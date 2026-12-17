@@ -2,7 +2,6 @@
 import {
   World,
   getWorldSize,
-  GameLoop,
   BaseGame,
   BaseGameConfig,
   AssetLoader,
@@ -36,18 +35,9 @@ import {
   ConfigService,
   SystemPhase,
   ServerUpdatePayload,
-  TransformComponent,
   HierarchySystem,
-  VelocityComponent,
-  RenderComponent,
-  HealthComponent,
-  ColliderComponent,
-  CollisionEventsComponent,
-  TTLComponent,
-  BoundaryComponent,
   WebAudioPlayer,
   WebAssetProvider,
-  NullBaseGame,
   RenderContext,
   Mutator,
   CompactInputFrame,
@@ -61,12 +51,11 @@ import {
 import { ComboSystem } from "@tiny-aster/core";
 import { LootSystem, PowerUpSystem, DifficultyDirectorSystem, AchievementSystem, PowerUpRegistry } from "@tiny-aster/gameplay-kit";
 import { MissionSystem } from "../shared/missions/MissionSystem";
-import { ASTEROIDS_MINI_MISSIONS, ASTEROIDS_MISSIONS } from "./AsteroidsMissions";
+import { ASTEROIDS_MINI_MISSIONS } from "./AsteroidsMissions";
 import { applyMissionReward } from "../shared/missions/MissionHelpers";
 import { StoryDirectorSystem } from "../shared/story/StoryDirectorSystem";
 import { DialogueSystem } from "../shared/story/DialogueSystem";
 import { StoryRuntime } from "@tiny-aster/core";
-import type { StoryGraph } from "@tiny-aster/core";
 import type { AsteroidsGameOptions } from "./types/AsteroidsGameOptions";
 import { registerHitStopSystem } from "@tiny-aster/gameplay-kit";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBlueprintMap } from "./types/AsteroidRegistry";
@@ -89,7 +78,6 @@ import { classicGameplayMod } from "./mods/classic/ClassicGameplayMod";
 import { AsteroidConfigSchema, AsteroidConfig } from "./types/AsteroidConfigSchema";
 import { GameStateComponent, InputState } from "./types/AsteroidTypes";
 import { getStoryBeatForLevel } from "./story/StoryBeats";
-import { registerMutatorHook } from "@tiny-aster/gameplay-kit";
 import { loadAndMutateConfig, runWithUnlockedRandomAndMutators } from "../shared/configHelper";
 import { createThemeFromGameAccents } from "@tiny-aster/gameplay-kit";
 import { markLocalPlayerEntity } from "../shared/networkUtils";
@@ -130,7 +118,7 @@ export class AsteroidsGame
   implements IAsteroidsGame, INetworkGame {
 
   private gameStateSystem!: AsteroidGameStateSystem;
-  private missionSystem!: MissionSystem;
+  private missionSystem!: MissionSystem<AsteroidsComponentRegistry>;
   private assetLoader!: AssetLoader;
   private bulletPool!: BulletPool;
   private particlePool!: ParticlePool;
@@ -281,7 +269,7 @@ export class AsteroidsGame
     this.world.addSystem(new DifficultyDirectorSystem(), { phase: SystemPhase.GameRules });
     this.world.addSystem(new AchievementSystem(), { phase: SystemPhase.Simulation });
 
-    this.missionSystem = new MissionSystem();
+    this.missionSystem = new MissionSystem<AsteroidsComponentRegistry>();
     this.world.addSystem(this.missionSystem, { phase: SystemPhase.GameRules });
 
     this.eventBus.on("mission:completed", (event) => {
@@ -482,7 +470,7 @@ export class AsteroidsGame
     return this.world.getSingleton("GameState")?.isGameOver ?? false;
   }
 
-  public getMissionSystem(): MissionSystem {
+  public getMissionSystem(): MissionSystem<AsteroidsComponentRegistry> {
     return this.missionSystem;
   }
 

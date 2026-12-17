@@ -19,7 +19,7 @@ describe("Asteroids Input Bridge (React Bridge)", () => {
     expect(localPlayers.length).toBe(1);
 
     const playerEntity = localPlayers[0];
-    const initialInput = world.getComponent(playerEntity, "Input") as any;
+    const initialInput = world.getComponent(playerEntity, "Input")!;
     expect(initialInput).toBeDefined();
 
     // Call setInputState to simulate React Bridge inputs
@@ -33,7 +33,7 @@ describe("Asteroids Input Bridge (React Bridge)", () => {
     game.getWorld().update(1 / 60);
 
     // Verify component in ECS is updated
-    const updatedInput = world.getComponent(playerEntity, "Input") as any;
+    const updatedInput = world.getComponent(playerEntity, "Input")!;
     expect(updatedInput.actions).toContain("rotateLeft");
     expect(updatedInput.actions).toContain("thrust");
     expect(updatedInput.actions).not.toContain("shoot");

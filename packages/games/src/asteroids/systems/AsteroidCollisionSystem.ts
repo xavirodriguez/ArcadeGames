@@ -1,6 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { World, System, resolveThemeColorWithFallback, Juice, getWorldSize } from "@tiny-aster/core";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
+import { AsteroidConfig } from "../types/AsteroidConfigSchema";
 import { CombatDeathEvent, CombatHitEvent } from "@tiny-aster/gameplay-kit";
 import { fragmentAsteroid, createResourcePickup } from "../EntityFactory";
 import { spawnScorePopup } from "@tiny-aster/gameplay-kit";
@@ -78,11 +78,10 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
     size: "large" | "medium" | "small",
     bullet?: number
   ): { newScore: number; scoreGain: number; nextMultiplier: number } {
-    const config = world.getResource<any>("GameConfig") || {};
-    const tier = config.ASTEROID_TIERS?.find((t: any) => t.size === size);
-    let points = tier ? tier.score : (size === "medium" ? (config.ASTEROID_SCORE_MEDIUM ?? 50) : size === "small" ? (config.ASTEROID_SCORE_SMALL ?? 100) : (config.ASTEROID_SCORE_LARGE ?? 20));
+    const config: Partial<AsteroidConfig> = world.getResource<AsteroidConfig>("GameConfig") ?? {};
+    const tier = config.ASTEROID_TIERS?.find((t) => t.size === size);
+    const points = tier ? tier.score : (size === "medium" ? (config.ASTEROID_SCORE_MEDIUM ?? 50) : size === "small" ? (config.ASTEROID_SCORE_SMALL ?? 100) : (config.ASTEROID_SCORE_LARGE ?? 20));
 
-    let nextCombo = 0;
     let nextMultiplier = 1;
 
     const comboEntities = world.query("Combo");
@@ -92,7 +91,6 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
         COMBO_TIMEOUT: config.COMBO_TIMEOUT ?? 2000,
         MAX_MULTIPLIER: config.MAX_MULTIPLIER ?? 10
       });
-      nextCombo = comboResult.nextCombo;
       nextMultiplier = comboResult.nextMultiplier;
     }
 
@@ -191,7 +189,7 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
   ): void {
     if (this.destroyedEntities.has(bullet) || this.destroyedEntities.has(ufo)) return;
 
-    const config = world.getResource<any>("GameConfig") || {};
+    const config: Partial<AsteroidConfig> = world.getResource<AsteroidConfig>("GameConfig") ?? {};
     const ufoComp = world.getComponent(ufo, "Ufo");
     const points = ufoComp?.size === "small"
       ? (config.UFO_SCORE_SMALL ?? 1000)

@@ -16,7 +16,7 @@ export interface PlatformerPlayerConfig {
  */
 export function createPlatformerPlayerBlueprint(config: PlatformerPlayerConfig) {
   return {
-    spawn(world: World<any>, entity: number) {
+    spawn(world: World, _entity: number) {
       EntityBuilder.createDeferred(world)
         .withTransform({ x: config.x, y: config.y })
         .withRender({ shape: "player", size: config.size ?? 20, color: config.color ?? "#00f0ff" });

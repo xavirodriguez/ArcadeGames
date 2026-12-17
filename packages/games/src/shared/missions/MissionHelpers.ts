@@ -1,4 +1,4 @@
-import { World, ComboComponent } from "@tiny-aster/core";
+import { World, ComponentRegistry, CoreComponentRegistry } from "@tiny-aster/core";
 import { ActiveMissionState } from "./MissionTypes";
 import { MutatorRegistry } from "@tiny-aster/gameplay-kit";
 
@@ -7,11 +7,15 @@ import { MutatorRegistry } from "@tiny-aster/gameplay-kit";
  * @param targetMultiplier - Multiplier value required to complete the mission.
  * @public
  */
-export function createComboMultiplierMissionOnUpdate(targetMultiplier: number) {
-  return (world: World, state: ActiveMissionState): void => {
-    const combos = world.query("Combo");
+export function createComboMultiplierMissionOnUpdate<TComponents extends ComponentRegistry = ComponentRegistry>(targetMultiplier: number) {
+  return (world: World<TComponents>, state: ActiveMissionState<TComponents>): void => {
+    // Combo lookups go through a core-registry view (the established pattern used
+    // by gameplay-kit's spawnScorePopup): any world carrying Combo components at
+    // runtime is structurally compatible, even when its registry omits core keys.
+    const coreWorld = world as unknown as World<CoreComponentRegistry>;
+    const combos = coreWorld.query("Combo");
     if (combos.length > 0) {
-      const c = world.getComponent(combos[0], "Combo") as ComboComponent | undefined;
+      const c = coreWorld.getComponent(combos[0], "Combo");
       if (c) {
         state.currentCount = c.multiplier;
         if (c.multiplier >= targetMultiplier) {

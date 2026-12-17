@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World, ComponentRegistry } from "@tiny-aster/core";
 
 /**
  * Type of mission condition logic.
@@ -32,9 +32,11 @@ export interface MissionReward {
 
 /**
  * Declarative definition of a minigame mission.
+ *
+ * @typeParam TComponents - Component registry of the game world the mission runs against.
  * @public
  */
-export interface MissionDefinition {
+export interface MissionDefinition<TComponents extends ComponentRegistry = ComponentRegistry> {
   id: string;
   titleKey: string;
   descriptionKey: string;
@@ -45,38 +47,40 @@ export interface MissionDefinition {
   targetTime?: number;
   eventKeys?: string[];
   reward?: MissionReward;
-  fallbackCondition?: MissionDefinition;
+  fallbackCondition?: MissionDefinition<TComponents>;
   /**
    * Callback invoked when a subscribed event fires.
    */
   onEvent?: (
-    world: World<any>,
-    state: ActiveMissionState,
+    world: World<TComponents>,
+    state: ActiveMissionState<TComponents>,
     eventName: string,
-    payload: any
+    payload: unknown
   ) => void;
   /**
    * Callback invoked every frame tick for continuous state or time checks.
    */
   onUpdate?: (
-    world: World<any>,
-    state: ActiveMissionState,
+    world: World<TComponents>,
+    state: ActiveMissionState<TComponents>,
     deltaTime: number
   ) => void;
   /**
    * Callback invoked when the mission is initialized/activated.
    */
   onInit?: (
-    world: World<any>,
-    state: ActiveMissionState
+    world: World<TComponents>,
+    state: ActiveMissionState<TComponents>
   ) => void;
 }
 
 /**
  * Active runtime state for a mission.
+ *
+ * @typeParam TComponents - Component registry of the game world the mission runs against.
  * @public
  */
-export interface ActiveMissionState {
+export interface ActiveMissionState<TComponents extends ComponentRegistry = ComponentRegistry> {
   id: string;
   titleKey: string;
   descriptionKey: string;
@@ -89,8 +93,8 @@ export interface ActiveMissionState {
   completed: boolean;
   failed: boolean;
   reward?: MissionReward;
-  customData: Record<string, any>;
-  definition: MissionDefinition;
+  customData: Record<string, unknown>;
+  definition: MissionDefinition<TComponents>;
 }
 
 /**

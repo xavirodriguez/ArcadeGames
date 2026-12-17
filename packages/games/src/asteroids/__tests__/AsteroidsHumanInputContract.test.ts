@@ -13,38 +13,22 @@
  * - Reconciliación y resimulation de inputs pendientes sin duplicar física.
  */
 import { AsteroidsGame } from "../AsteroidsGame";
-import { GameLifecycleState, InputFrame, WorldSnapshot, TouchInputState } from "@tiny-aster/core";
-import { createShip } from "../EntityFactory";
-import { LOCAL_HUMAN_PLAYER_ID } from "../types/AsteroidTypes";
+import { GameLifecycleState, InputFrame, World, WorldSnapshot, TouchInputState } from "@tiny-aster/core";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 
 const DT = 1 / 60;
 const ROT_STEP = Math.PI * DT; // SHIP_ROTATION_SPEED = Math.PI
 
-function localHumanInputResource(overrides: Partial<{
-  keyboard: { actions: string[]; axes: Record<string, number> };
-  touch: { actions: string[]; axes: Record<string, number> };
-}> = {}): Record<string, unknown> {
-  const mk = (acts: string[], axes: Record<string, number>) => ({
-    actions: new Set(acts),
-    axes: { ...axes }
-  });
-  return {
-    keyboard: mk(overrides.keyboard?.actions ?? [], overrides.keyboard?.axes ?? {}),
-    touch: mk(overrides.touch?.actions ?? [], overrides.touch?.axes ?? {}),
-    gamepad: mk([], {})
-  };
-}
-
-function rotationOf(world: { getComponent: (e: number, t: string) => any }, entity: number): number {
+function rotationOf(world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, entity: number): number {
   return world.getComponent(entity, "Transform")!.rotation;
 }
 
-function velocityOf(world: { getComponent: (e: number, t: string) => any }, entity: number): { vx: number; vy: number } {
+function velocityOf(world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, entity: number): { vx: number; vy: number } {
   const v = world.getComponent(entity, "Velocity")!;
   return { vx: v.vx, vy: v.vy };
 }
 
-function makeLocalShip(world: any, sessionId: string, x = 400, y = 300): number {
+function makeLocalShip(world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, sessionId: string, x = 400, y = 300): number {
   const entity = world.createEntity();
   world.addComponent(entity, { type: "LocalPlayer" });
   world.addComponent(entity, { type: "PlayerOwner", playerId: "player-local" });
@@ -65,7 +49,7 @@ function makeLocalShip(world: any, sessionId: string, x = 400, y = 300): number 
   return entity;
 }
 
-function makeRemoteShip(world: any, sessionId: string, x = 900, y = 300): number {
+function makeRemoteShip(world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, sessionId: string, x = 900, y = 300): number {
   const entity = world.createEntity();
   world.addComponent(entity, { type: "RemotePlayer", sessionId });
   world.addComponent(entity, { type: "PlayerOwner", playerId: "player-remote" });
@@ -241,7 +225,6 @@ describe("C2 — Un único aplicador de física por nave y tick", () => {
     const local = makeLocalShip(world, "session_local");
 
     game.setInputState({ thrust: true });
-    const v0 = velocityOf(world, local);
     game.update(DT);
     const v1 = velocityOf(world, local);
 

@@ -2,7 +2,16 @@ import { World } from "@tiny-aster/core";
 import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool } from "@tiny-aster/gameplay-kit";
 import { Entity, BoundaryComponent } from "@tiny-aster/core";
 import { GAME_CONFIG } from "./types/SpaceInvadersTypes";
-import { ProjectilePool, ProjectileParams } from "@tiny-aster/core";
+import { ProjectilePool, ProjectileParams, ProjectileComponents } from "@tiny-aster/core";
+
+/**
+ * Component set stored for each pooled Space Invaders bullet: the base projectile
+ * components plus the boundary descriptor attached by the pool factory.
+ */
+export interface SIPooledBulletComponents extends ProjectileComponents {
+  /** Boundary behavior applied when the bullet leaves the playfield. */
+  boundary: BoundaryComponent;
+}
 
 export type BulletPoolConfig = {
   shape: string;
@@ -15,7 +24,10 @@ export type BulletPoolConfig = {
 };
 
 function createBulletPoolConfig(config: BulletPoolConfig) {
-  const baseConfig = createProjectilePoolConfig({
+  // The boundary descriptor is attached by the shared factory (creation) and
+  // re-applied on every acquire through `extraComponents`, so pooled bullets
+  // always carry a fully populated Boundary component.
+  return createProjectilePoolConfig<ProjectileParams, SIPooledBulletComponents>({
     shape: config.shape,
     layer: config.layer,
     mask: config.mask,
@@ -24,7 +36,13 @@ function createBulletPoolConfig(config: BulletPoolConfig) {
     faction: config.faction,
     bulletType: config.bulletType,
     order: 10,
-    extraComponents: (data: any) => {
+    boundary: {
+      type: "Boundary",
+      width: GAME_CONFIG.worldWidth,
+      height: GAME_CONFIG.worldHeight,
+      mode: "destroy"
+    },
+    extraComponents: (data) => {
       data.boundary = {
         type: "Boundary",
         width: GAME_CONFIG.worldWidth,
@@ -33,27 +51,12 @@ function createBulletPoolConfig(config: BulletPoolConfig) {
       } as BoundaryComponent;
     }
   });
-
-  const baseFactory = baseConfig.factory;
-  return {
-    ...baseConfig,
-    factory: () => {
-      const obj = baseFactory() as any;
-      obj.boundary = {
-        type: "Boundary",
-        width: GAME_CONFIG.worldWidth,
-        height: GAME_CONFIG.worldHeight,
-        mode: "destroy"
-      } as BoundaryComponent;
-      return obj;
-    }
-  };
 }
 
 /**
  * Abstract base bullet pool for Space Invaders projectiles.
  */
-export abstract class SpaceInvadersBulletPool extends ProjectilePool<any, ProjectileParams> {
+export abstract class SpaceInvadersBulletPool extends ProjectilePool<SIPooledBulletComponents, ProjectileParams> {
   public acquireInvaderBullet(
     world: World,
     x: number,

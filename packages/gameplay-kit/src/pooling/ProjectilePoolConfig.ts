@@ -14,7 +14,10 @@ import {
   initBasePooledComponents
 } from "./PoolComponentHelpers";
 
-export interface ProjectilePoolConfigDefaults<TParams extends ProjectileParams = ProjectileParams> {
+export interface ProjectilePoolConfigDefaults<
+  TParams extends ProjectileParams = ProjectileParams,
+  TData extends Record<string, unknown> = Record<string, unknown>
+> {
   shape: string;
   layer: number;
   mask: number;
@@ -25,8 +28,8 @@ export interface ProjectilePoolConfigDefaults<TParams extends ProjectileParams =
   order?: number;
   bulletType?: string;
   boundary?: BoundaryComponent;
-  extraComponents?: (data: Record<string, unknown>, params: TParams, world: World, entity: Entity) => void;
-  resetExtraComponents?: (data: Record<string, unknown>) => void;
+  extraComponents?: (data: TData, params: TParams, world: World, entity: Entity) => void;
+  resetExtraComponents?: (data: TData) => void;
 }
 
 /**
@@ -36,8 +39,11 @@ export interface ProjectilePoolConfigDefaults<TParams extends ProjectileParams =
  * @returns Object with factory, reset, and initializer hooks for `ProjectilePool`.
  * @public
  */
-export function createProjectilePoolConfig<TParams extends ProjectileParams = ProjectileParams>(
-  defaults: ProjectilePoolConfigDefaults<TParams>
+export function createProjectilePoolConfig<
+  TParams extends ProjectileParams = ProjectileParams,
+  TData extends Record<string, unknown> = Record<string, unknown>
+>(
+  defaults: ProjectilePoolConfigDefaults<TParams, TData>
 ) {
   const isTrigger = defaults.isTrigger ?? false;
   const order = defaults.order ?? 2;
@@ -75,7 +81,7 @@ export function createProjectilePoolConfig<TParams extends ProjectileParams = Pr
         base.boundary = { ...defaults.boundary };
       }
 
-      return base;
+      return base as TData;
     },
 
     reset: (data: Record<string, any>) => {
@@ -101,7 +107,7 @@ export function createProjectilePoolConfig<TParams extends ProjectileParams = Pr
       }
 
       if (defaults.resetExtraComponents) {
-        defaults.resetExtraComponents(data);
+        defaults.resetExtraComponents(data as TData);
       }
     },
 
@@ -117,7 +123,7 @@ export function createProjectilePoolConfig<TParams extends ProjectileParams = Pr
       }
 
       if (defaults.extraComponents) {
-        defaults.extraComponents(data, p, world, entity);
+        defaults.extraComponents(data as TData, p, world, entity);
       }
     }
   };

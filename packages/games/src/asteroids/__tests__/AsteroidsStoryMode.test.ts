@@ -3,10 +3,14 @@ import { AsteroidsGame } from "../AsteroidsGame";
 import { getStoryEnding } from "../story/StoryBeats";
 import { keplersGhostStoryGraph } from "../story/KeplersGhostGraph";
 import type { AsteroidConfig } from "../types/AsteroidConfigSchema";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
+
+/** Runtime component attached by gameplay-kit's spawnScorePopup (not declared in the asteroids registry). */
+interface PopupTextComponent { type: "UIText"; content: string; wordWrap: boolean; maxLines: number; }
 
 describe("Asteroids Story Mode Tests", () => {
   let game: AsteroidsGame;
-  let world: World<any, any, any>;
+  let world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>;
 
   beforeEach(async () => {
     game = new AsteroidsGame({
@@ -28,9 +32,9 @@ describe("Asteroids Story Mode Tests", () => {
   it("should attach Collectible story_fragment component to asteroids in story mode", () => {
     const asteroids = world.query("Asteroid");
     expect(asteroids.length).toBeGreaterThan(0);
-    const hasCollectible = world.hasComponent(asteroids[0], "Collectible" as any);
+    const hasCollectible = world.hasComponent(asteroids[0], "Collectible");
     expect(hasCollectible).toBe(true);
-    const collectible = world.getComponent(asteroids[0], "Collectible" as any) as any;
+    const collectible = world.getComponent(asteroids[0], "Collectible");
     expect(collectible?.kind).toBe("story_fragment");
   });
 
@@ -129,7 +133,13 @@ describe("Asteroids Story Mode Tests", () => {
     // Create a large asteroid
     const entity = world.createEntity();
     world.addComponent(entity, { type: "Asteroid", size: "large" });
-    world.addComponent(entity, { type: "Transform", x: 100, y: 100 });
+    // Full Transform literal (registry requires every field); the death handler
+    // only reads x/y, so the neutral scale/rotation/world values are inert here.
+    world.addComponent(entity, {
+      type: "Transform",
+      x: 100, y: 100, rotation: 0, scaleX: 1, scaleY: 1,
+      worldX: 100, worldY: 100, worldRotation: 0, worldScaleX: 1, worldScaleY: 1, dirty: false
+    });
 
     // Trigger combat:death via the event listener in AsteroidCollisionSystem
     const eventBus = world.getEventBus();
@@ -139,11 +149,11 @@ describe("Asteroids Story Mode Tests", () => {
     world.getCommandBuffer().flush(world);
 
     // Verify a popup was spawned
-    const textEntities = world.query("UIText" as any);
+    const textEntities = world.query("UIText");
     expect(textEntities.length).toBeGreaterThan(0);
 
     // The UIText content should be one of the Chapter 1 logs because we are at level 1
-    const popupComp = world.getComponent(textEntities[0], "UIText" as any) as any;
+    const popupComp = world.getComponent(textEntities[0], "UIText") as unknown as PopupTextComponent;
     expect(popupComp.content).toContain("Log #");
 
     // Restore original random next function

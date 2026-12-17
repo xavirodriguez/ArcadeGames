@@ -1,7 +1,6 @@
-import { World, BaseGame, BaseGameStateSystem, PhysicsUtils, MetaProgressionService } from "@tiny-aster/core";
-import { GameStateComponent, SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, GAME_CONFIG } from "../types/SpaceInvadersTypes";
+import { World, BaseGameStateSystem, PhysicsUtils, MetaProgressionService } from "@tiny-aster/core";
+import { GameStateComponent, SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, GAME_CONFIG, WaveDefinition } from "../types/SpaceInvadersTypes";
 import { SpaceInvadersConfig } from "../types/SpaceInvadersConfigSchema";
-import { spawnInvaderWave } from "../EntityFactory";
 import { ISpaceInvadersGame } from "../types/GameInterfaces";
 import { BENEFICIAL_MUTATORS, NEGATIVE_MUTATORS } from "@tiny-aster/gameplay-kit";
 
@@ -18,7 +17,7 @@ export class SpaceInvadersGameStateSystem extends BaseGameStateSystem<GameStateC
     const eventBus = world.getEventBus();
     if (eventBus) {
       // 1. Listen to level:completed
-      eventBus.on("level:completed", (event) => {
+      eventBus.on("level:completed", (_event) => {
         try {
           if (world.isReSimulating) return;
 
@@ -101,7 +100,7 @@ export class SpaceInvadersGameStateSystem extends BaseGameStateSystem<GameStateC
           // Restore player health & give temporary invulnerability
           const playerEntities = world.query("Player", "Health");
           playerEntities.forEach(entity => {
-            world.mutateComponent(entity, "Health", (h: any) => {
+            world.mutateComponent(entity, "Health", (h) => {
               h.current = h.max;
               h.invulnerableRemaining = 3.0; // 3 seconds invulnerability
             });
@@ -167,8 +166,8 @@ export class SpaceInvadersGameStateSystem extends BaseGameStateSystem<GameStateC
             gs.level = nextLevel;
 
             // Sync totalInvaders on Formation entity
-            const waveDefs = world.getResource<any[]>("WaveDefinitions");
-            const waveDef = waveDefs ? (waveDefs[nextLevel - 1] || waveDefs.find((w: any) => w.id === `level_${nextLevel}`)) : undefined;
+            const waveDefs = world.getResource<WaveDefinition[]>("WaveDefinitions");
+            const waveDef = waveDefs ? (waveDefs[nextLevel - 1] || waveDefs.find((w) => w.id === `level_${nextLevel}`)) : undefined;
             const config = world.getResource<SpaceInvadersConfig>("GameConfig") || GAME_CONFIG;
             const newTotalInvaders = waveDef?.totalInvaders && waveDef.totalInvaders > 0
               ? waveDef.totalInvaders

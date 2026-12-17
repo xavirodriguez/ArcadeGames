@@ -111,6 +111,17 @@ export const spaceInvadersInvasionEncounter: MiniGameEncounter = {
 };
 
 /**
+ * Story modifier properties that the campaign runtime writes onto the live
+ * SpaceInvadersGame instance between encounters.
+ */
+interface SpaceInvadersStoryModifiers {
+  extraLives?: number;
+  fireRateMultiplier?: number;
+  enemySpeedMultiplier?: number;
+  damageTaken?: number;
+}
+
+/**
  * ArcadeGameAdapter implementation for Space Invaders encounters.
  */
 export class SpaceInvadersArcadeAdapter extends BaseMiniGameEncounter<SpaceInvadersGame> {
@@ -118,12 +129,6 @@ export class SpaceInvadersArcadeAdapter extends BaseMiniGameEncounter<SpaceInvad
     const game = new SpaceInvadersGame({ seed: context.seed });
     this.game = game;
 
-    interface SpaceInvadersStoryModifiers {
-      extraLives?: number;
-      fireRateMultiplier?: number;
-      enemySpeedMultiplier?: number;
-      damageTaken?: number;
-    }
     const storyModifiers = game as unknown as SpaceInvadersStoryModifiers;
 
     for (const modifier of context.modifiers) {

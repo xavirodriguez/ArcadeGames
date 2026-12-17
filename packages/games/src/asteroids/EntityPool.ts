@@ -6,6 +6,8 @@ import {
   VelocityComponent,
   RenderComponent,
   Collider2DComponent,
+  ColliderComponent,
+  ShapeType,
   ReclaimableComponent,
   BoundaryComponent,
   HealthComponent,
@@ -43,7 +45,7 @@ export interface PooledBulletComponents extends Record<string, Component> {
   position: TransformComponent;
   velocity: VelocityComponent;
   render: RenderComponent;
-  collider: Collider2DComponent;
+  collider: ColliderComponent;
   collisionEvents: CollisionEventsComponent;
   bullet: AsteroidsComponentRegistry["Bullet"];
   ttl: CoreComponentRegistry["TTL"];
@@ -52,7 +54,7 @@ export interface PooledBulletComponents extends Record<string, Component> {
 }
 
 function createAsteroidsBulletPoolConfig(): PrefabConfig<PooledBulletComponents, AsteroidsBulletParams> {
-  const base = createProjectilePoolConfig<AsteroidsBulletParams>({
+  const base = createProjectilePoolConfig<AsteroidsBulletParams, PooledBulletComponents>({
     shape: "bullet",
     layer: CollisionLayers.PROJECTILE,
     mask: CollisionLayers.ENEMY,
@@ -60,7 +62,7 @@ function createAsteroidsBulletPoolConfig(): PrefabConfig<PooledBulletComponents,
     damageCategory: "player_bullet",
     faction: "player",
     order: 2,
-    extraComponents: (data: Record<string, any>, p: AsteroidsBulletParams, world: World, entity: Entity) => {
+    extraComponents: (data, p: AsteroidsBulletParams, world: World, entity: Entity) => {
       const tint = p.color || resolveThemeColorStrict(world, "bullet", "player-bullet");
       const gameConfig = world.getResource<AsteroidConfig>("GameConfig");
 
@@ -116,7 +118,7 @@ function createAsteroidsBulletPoolConfig(): PrefabConfig<PooledBulletComponents,
   return {
     ...base,
     factory: () => {
-      const obj = baseFactory() as PooledBulletComponents;
+      const obj = baseFactory();
       obj.bullet = { type: "Bullet", ownerId: undefined };
       obj.trail = createTrailComponent({
         maxLength: 7,
@@ -126,7 +128,7 @@ function createAsteroidsBulletPoolConfig(): PrefabConfig<PooledBulletComponents,
         maxDiscontinuitySq: 16000,
         hotBlend: true
       });
-      if (obj.collider.shape.type === "circle") {
+      if (obj.collider.shape.type === ShapeType.Circle) {
         obj.collider.shape.radius = 2;
       }
       obj.render.size = 2;

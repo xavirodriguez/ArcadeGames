@@ -1,14 +1,18 @@
-import { World, SystemPhase, BlueprintRegistry, EventBus, RandomService } from "@tiny-aster/core";
+import { World, SystemPhase, EventBus } from "@tiny-aster/core";
 import { SpawnDirectorSystem } from "@tiny-aster/gameplay-kit";
 import { generateGeometryWarsWaves } from "../config/GeometryWarsWaves";
 import { registerGeometryWarsBlueprints } from "../entities/GeometryWarsEntities";
+import {
+  GeometryWarsComponentRegistry,
+  GeometryWarsEventRegistry
+} from "../types/GeometryWarsRegistry";
 
 describe("Geometry Wars Geometric Waves & Spawning", () => {
-  let world: World<any, any>;
+  let world: World<GeometryWarsComponentRegistry, GeometryWarsEventRegistry>;
 
   beforeEach(() => {
-    world = new World<any, any>();
-    const eventBus = new EventBus<any>();
+    world = new World<GeometryWarsComponentRegistry, GeometryWarsEventRegistry>();
+    const eventBus = new EventBus<GeometryWarsEventRegistry>();
     world.setResource("EventBus", eventBus);
 
     // Register real game blueprints including the new seeker, evader, and fast_seeker
@@ -79,18 +83,18 @@ describe("Geometry Wars Geometric Waves & Spawning", () => {
       waveElapsedTime: 0,
       enemiesRemaining: 0,
       status: "idle",
-    } as any);
+    });
 
     let startEvents = 0;
     let completeEvents = 0;
 
-    world.getEventBus()?.on("spawn:wave_start", (e: any) => {
+    world.getEventBus()?.on("spawn:wave_start", (e) => {
       expect(e.waveIndex).toBe(0);
       expect(e.waveId).toBe("wave_1");
       startEvents++;
     });
 
-    world.getEventBus()?.on("spawn:wave_complete", (e: any) => {
+    world.getEventBus()?.on("spawn:wave_complete", (e) => {
       expect(e.waveIndex).toBe(0);
       expect(e.waveId).toBe("wave_1");
       completeEvents++;
@@ -103,11 +107,11 @@ describe("Geometry Wars Geometric Waves & Spawning", () => {
     expect(startEvents).toBe(1);
     expect(completeEvents).toBe(0);
 
-    let director = world.getComponent(directorEntity, "SpawnDirector") as any;
+    let director = world.getComponent(directorEntity, "SpawnDirector")!;
     expect(director.status).toBe("active");
     expect(director.waveIndex).toBe(0);
 
-    let waveMembers = world.query("WaveMember");
+    const waveMembers = world.query("WaveMember");
     expect(waveMembers.length).toBe(5);
 
     // Let's verify each has Faction and Health components
@@ -128,7 +132,7 @@ describe("Geometry Wars Geometric Waves & Spawning", () => {
     world.update(0.016); // detects 0 remaining wave members and transitions to cooldown
     world.getEventBus()?.flushDeferred();
 
-    director = world.getComponent(directorEntity, "SpawnDirector") as any;
+    director = world.getComponent(directorEntity, "SpawnDirector")!;
     expect(director.status).toBe("cooldown");
     expect(director.cooldownRemaining).toBeCloseTo(5.0 - 0.016);
     expect(completeEvents).toBe(1);
@@ -145,14 +149,14 @@ describe("Geometry Wars Geometric Waves & Spawning", () => {
       waveElapsedTime: 0,
       enemiesRemaining: 0,
       status: "idle",
-    } as any);
+    });
 
     // Step 1: Tick to start Wave 3 (transitions to spawning, spawns first enemy at t = 0)
     world.update(0.1);
     let waveMembers = world.query("WaveMember");
     expect(waveMembers.length).toBe(1); // Spawns index 0
 
-    let director = world.getComponent(directorEntity, "SpawnDirector") as any;
+    let director = world.getComponent(directorEntity, "SpawnDirector")!;
     expect(director.status).toBe("spawning");
     expect(director.waveElapsedTime).toBeCloseTo(0.1);
 
@@ -171,7 +175,7 @@ describe("Geometry Wars Geometric Waves & Spawning", () => {
     waveMembers = world.query("WaveMember");
     expect(waveMembers.length).toBe(1);
 
-    director = world.getComponent(directorEntity, "SpawnDirector") as any;
+    director = world.getComponent(directorEntity, "SpawnDirector")!;
     expect(director.status).toBe("spawning");
     expect(director.waveElapsedTime).toBeCloseTo(0.1);
 

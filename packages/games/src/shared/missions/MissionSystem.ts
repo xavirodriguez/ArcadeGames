@@ -1,4 +1,4 @@
-import { System, World, ComponentRegistry, EventBus } from "@tiny-aster/core";
+import { System, World, ComponentRegistry } from "@tiny-aster/core";
 import { MissionDefinition, ActiveMissionState } from "./MissionTypes";
 
 /**
@@ -7,10 +7,10 @@ import { MissionDefinition, ActiveMissionState } from "./MissionTypes";
  * @public
  */
 export class MissionSystem<TComponents extends ComponentRegistry = ComponentRegistry> extends System<TComponents> {
-  private activeMissionState: ActiveMissionState | null = null;
+  private activeMissionState: ActiveMissionState<TComponents> | null = null;
   private registeredEventKeys: Set<string> = new Set();
 
-  constructor(initialMission?: MissionDefinition) {
+  constructor(initialMission?: MissionDefinition<TComponents>) {
     super();
     if (initialMission) {
       this.activeMissionState = {
@@ -86,8 +86,8 @@ export class MissionSystem<TComponents extends ComponentRegistry = ComponentRegi
   /**
    * Sets and initializes the active mission for the world.
    */
-  public setActiveMission(world: World<TComponents>, definition: MissionDefinition): ActiveMissionState {
-    const state: ActiveMissionState = {
+  public setActiveMission(world: World<TComponents>, definition: MissionDefinition<TComponents>): ActiveMissionState<TComponents> {
+    const state: ActiveMissionState<TComponents> = {
       id: definition.id,
       titleKey: definition.titleKey,
       descriptionKey: definition.descriptionKey,
@@ -128,7 +128,7 @@ export class MissionSystem<TComponents extends ComponentRegistry = ComponentRegi
   /**
    * Gets the active mission state.
    */
-  public getActiveMission(): ActiveMissionState | null {
+  public getActiveMission(): ActiveMissionState<TComponents> | null {
     return this.activeMissionState;
   }
 

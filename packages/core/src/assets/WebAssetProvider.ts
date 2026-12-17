@@ -94,7 +94,9 @@ export class WebAssetProvider implements IAssetProvider {
       }
       const fontFace = new FontFace(fontName, fontUrl);
       const loaded = await fontFace.load();
-      document.fonts.add(loaded);
+      // FontFaceSet.add() is a standard browser API (MDN) that TS lib.dom does not
+      // declare; narrow with an intersection instead of weakening the whole set.
+      (document.fonts as FontFaceSet & { add(font: FontFace): void }).add(loaded);
       return loaded;
     } catch {
       return { font: path };

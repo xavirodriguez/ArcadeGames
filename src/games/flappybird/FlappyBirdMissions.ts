@@ -1,12 +1,12 @@
-import { World, ComboComponent } from "@tiny-aster/core";
-import { MissionDefinition, ActiveMissionState } from "../shared/missions/MissionTypes";
+import { World } from "@tiny-aster/core";
+import { MissionDefinition } from "../shared/missions/MissionTypes";
 import { createComboMultiplierMissionOnUpdate } from "../shared/missions/MissionHelpers";
-import { FlappyBirdState, BirdComponent } from "./types/FlappyBirdTypes";
+import { FlappyBirdState, FlappyBirdComponentRegistry } from "./types/FlappyBirdTypes";
 
-function isBirdGliding(world: World): boolean {
+function isBirdGliding(world: World<FlappyBirdComponentRegistry>): boolean {
   const birds = world.query("Bird");
   if (birds.length > 0) {
-    const b = world.getComponent(birds[0], "Bird") as BirdComponent | undefined;
+    const b = world.getComponent(birds[0], "Bird");
     return Boolean(b && b.isGliding);
   }
   return false;
@@ -16,7 +16,7 @@ function isBirdGliding(world: World): boolean {
  * Registry of the Flappy Bird mini-missions.
  * @public
  */
-export const FLAPPY_BIRD_MINI_MISSIONS: MissionDefinition[] = [
+export const FLAPPY_BIRD_MINI_MISSIONS: MissionDefinition<FlappyBirdComponentRegistry>[] = [
   {
     id: "racha_near_miss",
     titleKey: "missions.flappy_racha_near_miss.title",
@@ -139,15 +139,16 @@ export const FLAPPY_BIRD_MINI_MISSIONS: MissionDefinition[] = [
       state.customData = { flightTimer: 0 };
     },
     onUpdate: (world, state, deltaTime) => {
+      const cd = state.customData as { flightTimer: number };
       const gs = world.getSingleton("FlappyState") as FlappyBirdState | undefined;
       if (gs && gs.isGameOver) {
         state.failed = true;
         return;
       }
-      state.customData.flightTimer += deltaTime;
-      state.currentCount = Math.min(20, Math.floor(state.customData.flightTimer));
-      state.currentTimer = Math.max(0, 20 - state.customData.flightTimer);
-      if (state.customData.flightTimer >= 20) {
+      cd.flightTimer += deltaTime;
+      state.currentCount = Math.min(20, Math.floor(cd.flightTimer));
+      state.currentTimer = Math.max(0, 20 - cd.flightTimer);
+      if (cd.flightTimer >= 20) {
         state.completed = true;
       }
     }
@@ -165,10 +166,11 @@ export const FLAPPY_BIRD_MINI_MISSIONS: MissionDefinition[] = [
       state.customData = { glideTimer: 0 };
     },
     onUpdate: (world, state, deltaTime) => {
+      const cd = state.customData as { glideTimer: number };
       if (isBirdGliding(world)) {
-        state.customData.glideTimer += deltaTime;
-        state.currentCount = Math.min(5, Math.floor(state.customData.glideTimer));
-        if (state.customData.glideTimer >= 5) {
+        cd.glideTimer += deltaTime;
+        state.currentCount = Math.min(5, Math.floor(cd.glideTimer));
+        if (cd.glideTimer >= 5) {
           state.completed = true;
         }
       }
@@ -180,16 +182,16 @@ export const FLAPPY_BIRD_MINI_MISSIONS: MissionDefinition[] = [
  * Record map of Flappy Bird missions for lookup by ID.
  * @public
  */
-export const FLAPPY_BIRD_MISSIONS: Record<string, MissionDefinition> = FLAPPY_BIRD_MINI_MISSIONS.reduce(
+export const FLAPPY_BIRD_MISSIONS: Record<string, MissionDefinition<FlappyBirdComponentRegistry>> = FLAPPY_BIRD_MINI_MISSIONS.reduce(
   (acc, mission) => {
     acc[mission.id] = mission;
     return acc;
   },
-  {} as Record<string, MissionDefinition>
+  {} as Record<string, MissionDefinition<FlappyBirdComponentRegistry>>
 );
 
 /**
  * Ordered list of Flappy Bird mission definitions.
  * @public
  */
-export const ALL_FLAPPY_BIRD_MISSIONS: MissionDefinition[] = FLAPPY_BIRD_MINI_MISSIONS;
+export const ALL_FLAPPY_BIRD_MISSIONS: MissionDefinition<FlappyBirdComponentRegistry>[] = FLAPPY_BIRD_MINI_MISSIONS;

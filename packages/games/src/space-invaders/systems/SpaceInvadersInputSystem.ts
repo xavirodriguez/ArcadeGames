@@ -1,6 +1,6 @@
 import { World, Juice, CoreComponentRegistry, createEmitter, PhysicsUtils, TouchInputState, hasInputAction } from "@tiny-aster/core";
-import { TransformComponent, VelocityComponent, WorldUtils } from "@tiny-aster/core";
-import { InputComponent, SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
+import { WorldUtils } from "@tiny-aster/core";
+import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
 import { PlayerBulletPool } from "../EntityPool";
 import { createPlayerBullet } from "../EntityFactory";
 import { GameSystem } from "./GameSystem";
@@ -90,7 +90,7 @@ export class SpaceInvadersInputSystem extends GameSystem {
           nextMoveRight = input.moveRight;
           nextShoot = input.shoot;
         } else if (useNetwork) {
-          const axes = (input as any).axes || {};
+          const axes = input.axes || {};
           const actions = input.actions;
           nextMoveLeft = (axes.moveX === -1);
           nextMoveRight = (axes.moveX === 1);

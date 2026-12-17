@@ -1,4 +1,4 @@
-import { World, ComboComponent } from "@tiny-aster/core";
+import { ComboComponent } from "@tiny-aster/core";
 import { AsteroidsGame } from "../AsteroidsGame";
 import { ASTEROIDS_MINI_MISSIONS } from "../AsteroidsMissions";
 import { ActiveMissionState } from "../../shared/missions/MissionTypes";

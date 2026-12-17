@@ -1,7 +1,8 @@
-import { World, computeShipPhysics, TransformComponent, VelocityComponent, RenderComponent, ColliderComponent, TTLComponent, BoundaryComponent, CollisionEventsComponent, InvulnerableComponent, MovementSystem, SpatialCullingSystem } from "@tiny-aster/core";
-import { CollisionLayers } from "@tiny-aster/gameplay-kit";
+import { World, computeShipPhysics, InvulnerableComponent, MovementSystem, SpatialCullingSystem } from "@tiny-aster/core";
+import { CollisionLayers, BENEFICIAL_MUTATORS } from "@tiny-aster/gameplay-kit";
 import { AsteroidsGame } from "../AsteroidsGame";
 import { createShip, createAsteroid, createBullet, fragmentAsteroid, spawnAsteroidWave } from "../EntityFactory";
+import { BulletPool } from "../EntityPool";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBlueprintMap } from "../types/AsteroidRegistry";
 import { AsteroidConfig } from "../types/AsteroidConfigSchema";
 
@@ -61,7 +62,7 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
       expect(bullets.length).toBe(1);
 
       // Verify cooldown is set
-      let shipComp = world.getComponent(shipEntity, "Ship");
+      const shipComp = world.getComponent(shipEntity, "Ship");
       expect(shipComp?.shootCooldownRemaining).toBeGreaterThanOrEqual(0.2);
 
       // Update multiple times to decrement cooldown (0.25 seconds / 0.016 ~ 16 frames)
@@ -172,7 +173,7 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
       expect(effectiveBpRotation).toBeCloseTo(angle, 5);
 
       // 2. Bullet created via BulletPool
-      const pool = new (require("../EntityPool").BulletPool)();
+      const pool = new BulletPool();
       world.setResource("BulletPool", pool);
       const bulletPooled = createBullet({ world, x: 100, y: 100, rotation: angle, speed: 300 });
 
@@ -752,7 +753,6 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
       const initialConfig = { SHIP_THRUST: 150, FRICTION: 0.99 };
       world.setResource("GameConfig", initialConfig);
 
-      const { BENEFICIAL_MUTATORS } = require("@tiny-aster/gameplay-kit");
       BENEFICIAL_MUTATORS.hyper_drift.apply(world);
 
       const updatedConfig = world.getResource<AsteroidConfig & { FRICTION?: number }>("GameConfig");
@@ -764,7 +764,6 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
       const initialConfig = { BULLET_BOUNDARY_BEHAVIOR: "wrap" };
       world.setResource("GameConfig", initialConfig);
 
-      const { BENEFICIAL_MUTATORS } = require("@tiny-aster/gameplay-kit");
       BENEFICIAL_MUTATORS.bouncing_bullets.apply(world);
 
       const updatedConfig = world.getResource<AsteroidConfig & { BULLET_BOUNDARY_BEHAVIOR?: string }>("GameConfig");
@@ -780,9 +779,6 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
     });
 
     it("should fire bouncing pooled bullets during World.update() without direct structural mutation", () => {
-      const { BulletPool } = require("../EntityPool");
-      const { BENEFICIAL_MUTATORS } = require("@tiny-aster/gameplay-kit");
-
       world.setResource("BulletPool", new BulletPool());
       world.setResource("GameConfig", {
         BULLET_BOUNDARY_BEHAVIOR: "wrap",

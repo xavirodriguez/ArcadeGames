@@ -1,16 +1,10 @@
 import {
   World,
   Entity,
-  TransformComponent,
-  VelocityComponent,
-  RenderComponent,
-  ColliderComponent,
-  CollisionEventsComponent,
-  ReclaimableComponent,
   ShapeType,
-  CircleShape,
   ProjectilePool,
-  ProjectileParams
+  ProjectileParams,
+  ProjectileComponents
 } from "@tiny-aster/core";
 import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool } from "@tiny-aster/gameplay-kit";
 import { GEOMETRY_WARS_VISUAL_TOKENS } from "./types/GeometryWarsVisualTokens";
@@ -20,10 +14,10 @@ import { GEOMETRY_WARS_VISUAL_TOKENS } from "./types/GeometryWarsVisualTokens";
  * Extends the engine's ProjectilePool to leverage high-performance entity reuse.
  * @public
  */
-export class GWBulletPool extends ProjectilePool<any, ProjectileParams> {
+export class GWBulletPool extends ProjectilePool<ProjectileComponents, ProjectileParams> {
   constructor() {
     super(
-      createProjectilePoolConfig({
+      createProjectilePoolConfig<ProjectileParams, ProjectileComponents>({
         shape: "gw_bullet",
         layer: CollisionLayers.PROJECTILE,
         mask: CollisionLayers.ENEMY,
@@ -32,13 +26,13 @@ export class GWBulletPool extends ProjectilePool<any, ProjectileParams> {
         faction: "player",
         isTrigger: true,
         order: 2,
-        extraComponents: (data: any, p: ProjectileParams) => {
+        extraComponents: (data, p: ProjectileParams) => {
           data.position.rotation = p.shape ? parseFloat(p.shape) : 0;
           data.position.worldRotation = data.position.rotation;
           data.render.color = p.color || GEOMETRY_WARS_VISUAL_TOKENS.bullet;
           data.render.rotation = data.position.rotation;
           if (data.collider.shape.type === ShapeType.Circle) {
-            (data.collider.shape as CircleShape).radius = p.size / 2;
+            data.collider.shape.radius = p.size / 2;
           }
         }
       })

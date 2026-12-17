@@ -3146,9 +3146,9 @@ export type InputSystem = IInputSystem<Record<string, unknown>>;
 
 // @public
 export class InputValidator {
-    static sanitizeFrame(clientFrame: InputFrame): InputFrame;
-    static validActions: Set<string>;
-    static validateFrame(clientFrame: InputFrame, lastProcessedTick: number, maxTickDelta?: number): boolean;
+    constructor(allowedActions: ReadonlySet<string>);
+    sanitizeFrame(clientFrame: InputFrame): InputFrame;
+    validateFrame(clientFrame: InputFrame, lastProcessedTick: number, maxTickDelta?: number): boolean;
 }
 
 // @public

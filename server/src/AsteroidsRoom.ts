@@ -2,7 +2,6 @@ import { type Client } from "@colyseus/core";
 import { AsteroidsState, Player, Asteroid, Bullet } from "./schema/GameState";
 import { ReplayFrame, InputFrame } from "./NetTypes";
 import { World, InterestManagerSystem, ReplicationStateTracker, NetworkDeltaSystem, NetworkBudgetManager, WorldSnapshot, Schedule, SystemPhase } from "@tiny-aster/core";
-import { InputValidator } from "@tiny-aster/core";
 import { AsteroidsGame, createShip, createAsteroid, createPlayerSlot, findPlayerSlotByPlayerId, AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@tiny-aster/games";
 import { z } from "zod";
 import { BaseRoom } from "./BaseRoom";
@@ -127,7 +126,6 @@ export class AsteroidsRoom extends BaseRoom<AsteroidsState, AsteroidsComponentRe
   async onCreate(options: unknown): Promise<void> {
     await super.onCreate(options);
     this.allowedActions = ["thrust", "rotateLeft", "rotateRight", "shoot", "hyperspace"];
-    InputValidator.validActions = new Set(this.allowedActions);
 
     this.onMessage("start_game", () => {
       if (this.state.gameStarted) return;

@@ -1481,6 +1481,18 @@ export interface CoreEvents {
         damage?: number;
         [key: string]: unknown;
     };
+    "kinetic:burst": {
+        entity: number;
+        x: number;
+        y: number;
+        radius: number;
+    };
+    "kinetic:graze": {
+        entity: number;
+        hostileEntity: number;
+        x: number;
+        y: number;
+    };
     "level:completed": {
         level: number;
         nextLevel?: number;
@@ -1504,6 +1516,11 @@ export interface CoreEvents {
         x: number;
         y: number;
         lootType?: string;
+        [key: string]: unknown;
+    };
+    "match:completed": {
+        score?: number;
+        completed?: boolean;
         [key: string]: unknown;
     };
     "net:ack_version": {
@@ -1607,6 +1624,21 @@ export interface CoreEvents {
         state: StoryState;
         currentNode?: StoryNode;
         [key: string]: unknown;
+    };
+    "tile:destroyed": {
+        entity: number;
+        row: number;
+        col: number;
+        destroyedTileId: number;
+        replacementTileId: number;
+    };
+    "tile:fallen": {
+        entity: number;
+        fromRow: number;
+        fromCol: number;
+        toRow: number;
+        toCol: number;
+        tileId: number;
     };
     "CheckpointActivated": {
         checkpointEntity: Entity;
@@ -2741,6 +2773,9 @@ export type GeometryWarsRoleKey = CommonRoleKey | "chaser" | "evader" | "grunt" 
 
 // @public
 export function getActiveRenderP95Ms(): number;
+
+// @public
+export function getAudioPlayer(world: World): IAudioPlayer | undefined;
 
 // @public
 export function getBoxDimensions<TRegistry extends CoreComponentRegistry>(world: World<TRegistry>, entity: Entity, render: RenderComponent | undefined, colliderType: Extract<keyof TRegistry, string>): {
@@ -4594,7 +4629,7 @@ export interface PlatformerMovementConfigComponent extends Component {
 }
 
 // @public
-export class PlatformerMovementSystem<TRegistry extends ComponentRegistry = CoreComponentRegistry> extends System<TRegistry> {
+export class PlatformerMovementSystem<TRegistry extends CoreComponentRegistry = CoreComponentRegistry> extends System<TRegistry> {
     update(world: World<TRegistry>, deltaTime: number): void;
 }
 
@@ -4718,7 +4753,7 @@ export function preloadSharedAudioWithTimeout(audio: IAudioPlayer, timeoutMs?: n
 
 // @public
 export interface ProjectileComponents extends Record<string, Component> {
-    collider: Collider2DComponent;
+    collider: ColliderComponent;
     position: TransformComponent;
     reclaimable: ReclaimableComponent;
     render: RenderComponent;
@@ -5407,6 +5442,7 @@ export class SceneManager<TComponents extends ComponentRegistry = CoreComponentR
     destroy(): void;
     getActiveTransitionEffect(): ITransitionEffect | null;
     getCurrentScene(): Scene<TComponents, TEvents> | null;
+    getEventBus(): EventBus<SceneEventRegistry> | undefined;
     getState(): SceneState;
     getTransitionNewScene(): Scene<TComponents, TEvents> | null;
     getTransitionOldScene(): Scene<TComponents, TEvents> | null;

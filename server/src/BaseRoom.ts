@@ -32,6 +32,8 @@ export interface BaseRoomState {
   lastProcessedTick?: number;
   seed?: number;
   protocolVersion?: number;
+  /** Written by LegacyReplicationStrategy; a real Schema field on game states (see schema/GameState.ts). */
+  fullWorldState?: string;
   players?: { delete(key: string): boolean } | Map<string, unknown>;
 }
 
@@ -74,11 +76,19 @@ export abstract class BaseRoom<
   protected inputBuffer: InputRingBuffer = new InputRingBuffer(2048);
   protected clientTickHistory: Map<string, number> = new Map();
   protected clientAcks = new Map<string, number>();
-  protected newClients = new Set<string>();
+  /**
+   * Public so `this` structurally satisfies `ReplicationRoomCore` at the
+   * `replicate()` call site: TypeScript interfaces cannot express protected
+   * members, and a class instance with protected members is not assignable to
+   * an interface requiring them publicly. Visibility change only — no runtime
+   * effect. See `server/src/replication/ReplicationContracts.ts`.
+   */
+  newClients = new Set<string>();
   protected playerEntities = new Map<string, number>();
   protected ackTracker = new ClientAckTracker();
   protected gameSimulation: ISimulationEngine | null = null;
-  protected world: World<TComponents, TEvents> | null = null;
+  /** Public for the same structural-contract reason as `newClients`. */
+  world: World<TComponents, TEvents> | null = null;
   protected replicationStrategy?: ReplicationStrategy;
   protected allowedActions: string[] = [];
 
@@ -326,10 +336,18 @@ export abstract class BaseRoom<
   }
 
   protected replicate(): void {
-    if (this.replicationStrategy) {
-      const currentTick = this.roomState?.serverTick ?? 0;
-      this.replicationStrategy.replicate(this, this.clients, this.state, currentTick);
-    }
+    const strategy = this.replicationStrategy;
+    if (!strategy) return;
+
+    const world = this.world;
+    const state = this.roomState;
+    // Replication is meaningless before simulation setup: skip the tick until
+    // the world and typed room state exist, instead of invoking strategies
+    // against a null world (which would otherwise throw a cryptic TypeError).
+    if (!world || !state) return;
+
+    const currentTick = state.serverTick ?? 0;
+    strategy.replicate(this, this.clients, state, currentTick);
   }
 
   protected cleanupProcessedInputs(): void {

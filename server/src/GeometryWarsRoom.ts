@@ -12,7 +12,7 @@ const RoomOptionsSchema = z.object({
 
 export class GeometryWarsRoom extends BaseRoom<GeometryWarsState> {
   maxClients = 4;
-  protected declare world: World<GeometryWarsComponentRegistry, GeometryWarsEventRegistry>;
+  declare world: World<GeometryWarsComponentRegistry, GeometryWarsEventRegistry>;
   protected declare gameSimulation: GeometryWarsGame;
 
   protected async setupSimulation(options: unknown): Promise<{ world: World<GeometryWarsComponentRegistry, GeometryWarsEventRegistry>; gameSimulation: GeometryWarsGame }> {

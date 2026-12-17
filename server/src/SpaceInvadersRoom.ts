@@ -16,7 +16,7 @@ export class SpaceInvadersRoom extends BaseRoom<SpaceInvadersState> {
   // so the room must override its fixedTimeStep to match, otherwise the simulation ticks
   // at 16.66 ms-as-seconds and advances the player position 1000× faster than intended.
   protected override fixedTimeStep = 1 / 60;
-  protected declare world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>;
+  declare world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>;
   protected declare gameSimulation: SpaceInvadersGame;
 
   protected async setupSimulation(options: unknown): Promise<{ world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>; gameSimulation: SpaceInvadersGame }> {

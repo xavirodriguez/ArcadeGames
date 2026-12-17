@@ -4,6 +4,7 @@ import {
   createMissionHudPoller,
   pollMissionHudWorld,
   resolveMissionHudWorld,
+  type MissionHudWorldView,
 } from "../useMissionHud";
 
 const ACTIVE_MISSION: ActiveMissionState = {
@@ -56,6 +57,21 @@ describe("ST-012 useMissionHud poller world resolution", () => {
     const emit = jest.fn();
     pollMissionHudWorld(() => world, emit);
     expect(emit).toHaveBeenCalledWith(null);
+  });
+
+  it("pollMissionHudWorld accepts a structural MissionHudWorldView without a full World", () => {
+    // The hook only needs resource reads; any object with a matching
+    // getResource signature satisfies MissionHudWorldView (phase 6).
+    const view: MissionHudWorldView = {
+      getResource: <T>(name: string): T | undefined =>
+        (name === "ActiveMission" ? ACTIVE_MISSION : undefined) as T | undefined,
+    };
+    const emit = jest.fn();
+    pollMissionHudWorld(() => view, emit);
+    expect(emit).toHaveBeenCalledTimes(1);
+    const model = emit.mock.calls[0][0];
+    expect(model).not.toBeNull();
+    expect(model.statusText).toContain("TEST MISSION");
   });
 
   it("poller follows the world swap after restart", () => {

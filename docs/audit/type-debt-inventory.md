@@ -27,16 +27,16 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 
 | Scope | as any | as unknown as | : any | generic any | non-null ! | @ts-ignore/@ts-expect-error | ESLint type suppressions | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| production | 23 | 78 | 66 | 109 | 404 | 0 | 1 | 681 |
+| production | 23 | 78 | 65 | 101 | 404 | 0 | 1 | 672 |
 | tests | 421 | 59 | 248 | 126 | 972 | 10 | 0 | 1836 |
 | scripts | 0 | 0 | 0 | 0 | 7 | 2 | 0 | 9 |
-| TOTAL | 444 | 137 | 314 | 235 | 1383 | 12 | 1 | 2526 |
+| TOTAL | 444 | 137 | 313 | 227 | 1383 | 12 | 1 | 2517 |
 
 ## Totals by package
 
 | Scope | as any | as unknown as | : any | generic any | non-null ! | @ts-ignore/@ts-expect-error | ESLint type suppressions | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| app/src | 176 | 34 | 141 | 112 | 745 | 4 | 1 | 1213 |
+| app/src | 176 | 34 | 140 | 104 | 745 | 4 | 1 | 1204 |
 | components | 6 | 4 | 4 | 2 | 11 | 0 | 0 | 27 |
 | packages/arcade-sound-kit | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | packages/core | 204 | 39 | 144 | 74 | 348 | 6 | 0 | 815 |
@@ -376,7 +376,6 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | src/games/hitandrun/belt/__tests__/BeltElevation.test.ts | tests | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | src/games/hitandrun/belt/__tests__/BeltMovementDepth.test.ts | tests | 0 | 0 | 0 | 0 | 9 | 0 | 0 | 9 |
 | src/games/hitandrun/combat/HitRunCombatDefenseSystem.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| src/games/hitandrun/presentation/HitRunHud.tsx | production | 0 | 0 | 1 | 2 | 0 | 0 | 0 | 3 |
 | src/games/hitandrun/rendering/__tests__/HitRunDebugOverlay.test.ts | tests | 0 | 1 | 0 | 0 | 2 | 0 | 0 | 3 |
 | src/games/hitandrun/rendering/__tests__/HitRunFloorComposition.test.ts | tests | 0 | 0 | 0 | 0 | 20 | 0 | 0 | 20 |
 | src/games/hitandrun/waves/HitRunEnemyPool.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
@@ -505,7 +504,6 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | src/hooks/useArcadeTransition.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | src/hooks/useGeometryWarsGame.ts | production | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
 | src/hooks/useKeyboardControls.ts | production | 1 | 0 | 1 | 2 | 0 | 0 | 0 | 4 |
-| src/hooks/useMissionHud.ts | production | 0 | 0 | 0 | 6 | 0 | 0 | 0 | 6 |
 | src/hooks/useMultiplayer.ts | production | 0 | 0 | 2 | 2 | 0 | 0 | 0 | 4 |
 | src/hooks/useStoryRuntime.ts | production | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 2 |
 | src/hooks/useTouchInputStateResource.ts | production | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |

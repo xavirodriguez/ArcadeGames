@@ -3,23 +3,37 @@ import { View, Text, StyleSheet } from "react-native";
 import { HudLives, HudScore, HudProgress, HudCombo, HudNotification } from "@/components/ui/hud";
 import { useGameTheme, useHudProfile } from "@/hooks";
 import { useMissionHud } from "@/hooks/useMissionHud";
-import { World } from "@tiny-aster/core";
+import type { RunState } from "@tiny-aster/core";
+import type { HitRunHudWorld } from "../rendering/HitRunHudCanvas";
+import type { BeltCameraConfig, BeltCameraState } from "../belt/BeltCameraTypes";
+import {
+  BELT_CAMERA_CONFIG_RESOURCE,
+  BELT_CAMERA_STATE_RESOURCE
+} from "../belt/BeltCameraTypes";
+import type { HitRunScoreState } from "../systems/HitRunScoreSystem";
+import { HIT_RUN_SCORE_RESOURCE } from "../systems/HitRunScoreSystem";
+import type { WaveDirectorState, WaveScript } from "../waves/HitRunWaveTypes";
+import { WAVE_DIRECTOR_RESOURCE, WAVE_SCRIPT_RESOURCE } from "../waves/HitRunWaveTypes";
 
-interface HitRunHudProps {
-  world: World<any>;
+/** HUD data extracted from the world, rendered by HitRunHud. */
+export interface ExtractedHitRunHudData {
   score: number;
   health: { current: number; max: number };
   combo: number;
   wave: {
     current: number;
     total: number;
-    sectionLabel?: string;
+    sectionLabel: string;
   };
   weapon: {
     ammoCurrent: number;
     ammoMax: number;
     cooldownRemaining: number;
   };
+}
+
+interface HitRunHudProps extends Pick<ExtractedHitRunHudData, "score" | "health" | "combo" | "wave" | "weapon"> {
+  world: HitRunHudWorld;
 }
 
 export const HitRunHud: React.FC<HitRunHudProps> = ({
@@ -79,27 +93,28 @@ export const HitRunHud: React.FC<HitRunHudProps> = ({
 };
 
 /** Extract HUD data from world for HitRunHud component */
-export function extractHitRunHudData(world: World<any>) {
+export function extractHitRunHudData(world: HitRunHudWorld): ExtractedHitRunHudData {
   // Player entity with BeltInput or PlatformerInput
   let players = world.query("BeltInput", "Health");
   if (players.length === 0) players = world.query("PlatformerInput", "Health");
   const player = players[0];
 
+  // CoreComponentRegistry declares both Health and HitRunWeapon, so these
+  // reads are fully typed — no casts or runtime guards needed.
   const health = player !== undefined
-    ? world.getComponent(player, "Health") as { current?: number; max?: number } | undefined
+    ? world.getComponent(player, "Health")
     : undefined;
 
   const weapon = player !== undefined
-    ? world.getComponent(player, "HitRunWeapon") as { weaponId?: string; ammoCurrent?: number; ammoMax?: number; cooldownRemaining?: number } | undefined
+    ? world.getComponent(player, "HitRunWeapon")
     : undefined;
 
-  const runState = world.getResource<{ collectedTemporalIds: any[] }>("RunState");
-  const scoreState = world.getResource<{ score: number; comboMultiplier: number }>("HitRunScore");
-  const wave = world.getResource<{ scriptId?: string; totalSpawned: number }>("WaveDirector");
-  const script = world.getResource<{ name?: string }>("WaveScript");
-  const cameraState = world.getResource<{ currentSectionIndex: number; gateLocked?: boolean; sectionCleared?: boolean }>("BeltCameraState");
-  const cameraConfig = world.getResource<{ sections: Array<{ id: string }> }>("BeltCameraConfig");
-  const publishedAlive = world.getResource<number>("BeltAliveEnemies");
+  const runState = world.getResource<RunState>("RunState");
+  const scoreState = world.getResource<HitRunScoreState>(HIT_RUN_SCORE_RESOURCE);
+  const wave = world.getResource<WaveDirectorState>(WAVE_DIRECTOR_RESOURCE);
+  const script = world.getResource<WaveScript>(WAVE_SCRIPT_RESOURCE);
+  const cameraState = world.getResource<BeltCameraState>(BELT_CAMERA_STATE_RESOURCE);
+  const cameraConfig = world.getResource<BeltCameraConfig>(BELT_CAMERA_CONFIG_RESOURCE);
 
   const section = cameraState && cameraConfig
     ? cameraConfig.sections[cameraState.currentSectionIndex]

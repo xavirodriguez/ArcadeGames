@@ -20,8 +20,8 @@
     "production": {
       "asAny": 23,
       "asUnknownAs": 78,
-      "explicitAny": 66,
-      "genericAny": 109,
+      "explicitAny": 65,
+      "genericAny": 101,
       "nonNullAssertion": 404,
       "tsSuppressions": 0,
       "eslintTypeSuppressions": 1
@@ -137,8 +137,8 @@
       "production": {
         "asAny": 15,
         "asUnknownAs": 18,
-        "explicitAny": 49,
-        "genericAny": 70,
+        "explicitAny": 48,
+        "genericAny": 62,
         "nonNullAssertion": 278,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 1
@@ -427,8 +427,8 @@
   "totals": {
     "asAny": 444,
     "asUnknownAs": 137,
-    "explicitAny": 314,
-    "genericAny": 235,
+    "explicitAny": 313,
+    "genericAny": 227,
     "nonNullAssertion": 1383,
     "tsSuppressions": 12,
     "eslintTypeSuppressions": 1
@@ -5265,21 +5265,6 @@
       "total": 1
     },
     {
-      "file": "src/games/hitandrun/presentation/HitRunHud.tsx",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 1,
-        "genericAny": 2,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 3
-    },
-    {
       "file": "src/games/hitandrun/rendering/__tests__/HitRunDebugOverlay.test.ts",
       "area": "tests",
       "pkg": "app/src",
@@ -7198,21 +7183,6 @@
         "eslintTypeSuppressions": 0
       },
       "total": 4
-    },
-    {
-      "file": "src/hooks/useMissionHud.ts",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 6,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 6
     },
     {
       "file": "src/hooks/useMultiplayer.ts",

@@ -212,6 +212,31 @@ export function isParsedWorldDelta(value: unknown): value is ParsedWorldDelta {
 }
 
 /**
+ * Narrows a hook `serverState` value to a typed {@link ServerUpdatePayload}
+ * (`kind: "full" | "delta"`). Consumers whose game only accepts
+ * `ServerUpdatePayload` (e.g. pong) use this guard at the call site instead of
+ * passing the whole union or casting.
+ */
+export function isServerUpdatePayload(
+  value: MultiplayerServerUpdate
+): value is ServerUpdatePayload {
+  if (typeof value !== "object" || value === null) return false;
+  const kind: unknown = value.kind;
+  return kind === "full" || kind === "delta";
+}
+
+/**
+ * Narrows a hook `serverState` value to a plain record (Colyseus room state
+ * spreads and JSON/binary delta updates). Consumers whose game accepts
+ * `Record<string, unknown>` (e.g. flappybird) use this guard at the call site.
+ */
+export function isServerRecordState(
+  value: MultiplayerServerUpdate
+): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+/**
  * Applies a player input snapshot to persistent local input state.
  *
  * Converts the legacy flat fields (thrust, rotateLeft/rotateRight,

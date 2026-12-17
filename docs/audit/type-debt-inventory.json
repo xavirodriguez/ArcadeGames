@@ -20,8 +20,8 @@
     "production": {
       "asAny": 23,
       "asUnknownAs": 78,
-      "explicitAny": 65,
-      "genericAny": 101,
+      "explicitAny": 63,
+      "genericAny": 99,
       "nonNullAssertion": 404,
       "tsSuppressions": 0,
       "eslintTypeSuppressions": 1
@@ -137,8 +137,8 @@
       "production": {
         "asAny": 15,
         "asUnknownAs": 18,
-        "explicitAny": 48,
-        "genericAny": 62,
+        "explicitAny": 46,
+        "genericAny": 60,
         "nonNullAssertion": 278,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 1
@@ -427,8 +427,8 @@
   "totals": {
     "asAny": 444,
     "asUnknownAs": 137,
-    "explicitAny": 313,
-    "genericAny": 227,
+    "explicitAny": 311,
+    "genericAny": 225,
     "nonNullAssertion": 1383,
     "tsSuppressions": 12,
     "eslintTypeSuppressions": 1
@@ -7177,21 +7177,6 @@
         "asAny": 1,
         "asUnknownAs": 0,
         "explicitAny": 1,
-        "genericAny": 2,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 4
-    },
-    {
-      "file": "src/hooks/useMultiplayer.ts",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 2,
         "genericAny": 2,
         "nonNullAssertion": 0,
         "tsSuppressions": 0,

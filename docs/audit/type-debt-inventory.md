@@ -27,10 +27,10 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 
 | Scope | as any | as unknown as | : any | generic any | non-null ! | @ts-ignore/@ts-expect-error | ESLint type suppressions | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| production | 23 | 78 | 70 | 110 | 404 | 0 | 1 | 686 |
+| production | 23 | 78 | 67 | 110 | 404 | 0 | 1 | 683 |
 | tests | 433 | 59 | 252 | 126 | 972 | 10 | 0 | 1852 |
 | scripts | 0 | 0 | 0 | 0 | 7 | 2 | 0 | 9 |
-| TOTAL | 456 | 137 | 322 | 236 | 1383 | 12 | 1 | 2547 |
+| TOTAL | 456 | 137 | 319 | 236 | 1383 | 12 | 1 | 2544 |
 
 ## Totals by package
 
@@ -42,7 +42,7 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | packages/core | 204 | 39 | 144 | 74 | 348 | 6 | 0 | 815 |
 | packages/gameplay-kit | 34 | 5 | 8 | 34 | 4 | 0 | 0 | 85 |
 | packages/games | 0 | 15 | 0 | 0 | 169 | 0 | 0 | 184 |
-| packages/network | 0 | 0 | 3 | 0 | 20 | 0 | 0 | 23 |
+| packages/network | 0 | 0 | 0 | 0 | 20 | 0 | 0 | 20 |
 | packages/network-colyseus | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | packages/react-native | 0 | 0 | 1 | 13 | 2 | 0 | 0 | 16 |
 | packages/renderer-canvas | 0 | 23 | 0 | 0 | 3 | 0 | 0 | 26 |
@@ -269,7 +269,6 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | packages/network-colyseus/src/ColyseusTransport.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | packages/network/src/__tests__/determinism-rollback.test.ts | tests | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
 | packages/network/src/__tests__/InterpolationBuffer.test.ts | tests | 0 | 0 | 0 | 0 | 17 | 0 | 0 | 17 |
-| packages/network/src/ReplayManager.ts | production | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 3 |
 | packages/react-native/src/audio/__tests__/ExpoAudioPlayer.test.ts | tests | 0 | 0 | 1 | 0 | 2 | 0 | 0 | 3 |
 | packages/react-native/src/hooks/useGame.ts | production | 0 | 0 | 0 | 13 | 0 | 0 | 0 | 13 |
 | packages/renderer-canvas/src/__tests__/CanvasRenderer.test.ts | tests | 0 | 10 | 0 | 0 | 0 | 0 | 0 | 10 |

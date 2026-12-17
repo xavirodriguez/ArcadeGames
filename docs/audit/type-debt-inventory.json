@@ -20,7 +20,7 @@
     "production": {
       "asAny": 23,
       "asUnknownAs": 78,
-      "explicitAny": 70,
+      "explicitAny": 67,
       "genericAny": 110,
       "nonNullAssertion": 404,
       "tsSuppressions": 0,
@@ -191,35 +191,6 @@
         "eslintTypeSuppressions": 0
       }
     },
-    "packages/network": {
-      "production": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 3,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "tests": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 20,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "scripts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      }
-    },
     "packages/network-colyseus": {
       "production": {
         "asAny": 0,
@@ -365,6 +336,35 @@
         "eslintTypeSuppressions": 0
       }
     },
+    "packages/network": {
+      "production": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "tests": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 20,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "scripts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      }
+    },
     "packages/react-native": {
       "production": {
         "asAny": 0,
@@ -427,7 +427,7 @@
   "totals": {
     "asAny": 456,
     "asUnknownAs": 137,
-    "explicitAny": 322,
+    "explicitAny": 319,
     "genericAny": 236,
     "nonNullAssertion": 1383,
     "tsSuppressions": 12,
@@ -3658,21 +3658,6 @@
         "eslintTypeSuppressions": 0
       },
       "total": 17
-    },
-    {
-      "file": "packages/network/src/ReplayManager.ts",
-      "area": "production",
-      "pkg": "packages/network",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 3,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 3
     },
     {
       "file": "packages/react-native/src/audio/__tests__/ExpoAudioPlayer.test.ts",

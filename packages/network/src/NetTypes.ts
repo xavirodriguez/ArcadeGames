@@ -6,6 +6,7 @@
  */
 
 export type {
+  Entity,
   InputFrame,
   PredictedState,
   EntitySnapshot,

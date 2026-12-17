@@ -1293,8 +1293,13 @@ export const cond: {
 };
 
 // @public
+export interface ConfigSchema<T> {
+    parse(input: unknown): T;
+}
+
+// @public
 export class ConfigService {
-    static load<T>(gameId: string, schema: unknown, rawConfig: unknown): T;
+    static load<T>(gameId: string, schema: ConfigSchema<T>, rawConfig: unknown): T;
 }
 
 // @public

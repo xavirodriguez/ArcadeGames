@@ -1,33 +1,13 @@
 import { IAudioPlayer } from "./IAudioPlayer";
 import { SoundBank } from "./SoundBank";
+import type { AudioAssetDefinition, AudioPlayOptions } from "./AudioTypes";
 
-/**
- * Definition of an audio asset entry in the central audio registry.
- * @public
- */
-export interface AudioAssetDefinition {
-  /** Unique string key or identifier for the audio clip. */
-  id: string;
-  /** File path, URI, or URL to the audio asset. */
-  path: string;
-}
-
-/**
- * Options for playing a sound effect with game feel / juice parameters.
- * @public
- */
-export interface AudioPlayOptions {
-  /** Relative volume scalar between 0.0 and 1.0. */
-  volume?: number;
-  /** Pitch variation percentage (e.g., 0.05 for ±5%). */
-  pitchRange?: number;
-  /** Minimum elapsed time in milliseconds before sound re-triggering. */
-  cooldownMs?: number;
-  /** Frequency offset detune value in cents. */
-  detune?: number;
-  /** Playback rate multiplier. */
-  playbackRate?: number;
-}
+export type {
+  AudioAssetDefinition,
+  AudioAssetSource,
+  AudioPlayOptions,
+  LoopPlayOptions,
+} from "./AudioTypes";
 
 /**
  * Default audio presets applying game feel parameters (cooldowns, pitch variation, default volume) by event key.

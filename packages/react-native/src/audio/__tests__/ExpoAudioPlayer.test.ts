@@ -56,15 +56,38 @@ describe("ExpoAudioPlayer", () => {
     expect(createAudioPlayer).toHaveBeenCalledWith(expectedSourceToLoad);
   });
 
-  test("loadSFX resolves manifest path or native module ID when options is omitted", async () => {
+  test("loadSFX resolves manifest path or native module ID when source equals the asset id", async () => {
     const player = new ExpoAudioPlayer();
-    await player.loadSFX("shoot");
+    await player.loadSFX("shoot", "shoot");
 
     const expectedSource = resolveNativeAudioSource("shoot");
     const expectedSourceToLoad =
       typeof expectedSource === "string" ? { uri: expectedSource } : expectedSource;
 
     expect(createAudioPlayer).toHaveBeenCalledWith(expectedSourceToLoad);
+  });
+
+  test("playSFX lazy-load passes the asset id as source, never playback options", async () => {
+    const player = new ExpoAudioPlayer();
+    const loadSpy = jest.spyOn(player, "loadSFX");
+    const options = { volume: 0.5, playbackRate: 0.8 };
+
+    player.playSFX("shoot", options);
+
+    expect(loadSpy).toHaveBeenCalledTimes(1);
+    expect(loadSpy.mock.calls[0]).toEqual(["shoot", "shoot"]);
+    expect(loadSpy.mock.calls[0][1]).not.toBe(options);
+
+    const loadResult = await loadSpy.mock.results[0].value;
+    expect(loadResult).toBeUndefined();
+
+    const expectedSource = resolveNativeAudioSource("shoot");
+    const expectedSourceToLoad =
+      typeof expectedSource === "string" ? { uri: expectedSource } : expectedSource;
+
+    expect(createAudioPlayer).toHaveBeenCalledWith(expectedSourceToLoad);
+    expect(mockPlayer.play).toHaveBeenCalled();
+    expect(mockPlayer.volume).toBeCloseTo(0.425); // 1.0 * 0.85 * 0.5
   });
 
   test("loadSFX handles creation failure defensively without throwing", async () => {

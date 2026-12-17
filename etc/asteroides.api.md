@@ -269,6 +269,13 @@ export interface AudioAssetDefinition {
 }
 
 // @public
+export type AudioAssetSource = string | number | {
+    uri?: string | number;
+    path?: string | number;
+    source?: string | number;
+};
+
+// @public
 export interface AudioPlayOptions {
     cooldownMs?: number;
     detune?: number;
@@ -2973,11 +2980,11 @@ export interface IAssetProvider {
 // @public
 export interface IAudioPlayer {
     dispose?(): void;
-    loadSFX(id: string, options: unknown): Promise<void>;
+    loadSFX(id: string, source: AudioAssetSource): Promise<void>;
     pauseBGM(): void;
-    playBGM(id: string, options?: unknown): void;
-    playLoop?(id: string, options?: unknown): void;
-    playSFX(id: string, options?: unknown): void;
+    playBGM(id: string, source?: AudioAssetSource): void;
+    playLoop?(id: string, options?: LoopPlayOptions): void;
+    playSFX(id: string, options?: AudioPlayOptions): void;
     playSpatialSFX(id: string, x: number, y: number, listenerX: number, listenerY: number, maxDistance: number): void;
     releaseAll?(): void;
     setBGMVolume(v: number): void;
@@ -2985,7 +2992,7 @@ export interface IAudioPlayer {
     setSFXVolume(v: number): void;
     stopBGM(): void;
     stopLoop?(id: string): void;
-    updateLoop?(id: string, options?: unknown): void;
+    updateLoop?(id: string, options?: LoopPlayOptions): void;
 }
 
 // @public
@@ -3495,6 +3502,9 @@ export interface LocomotionSlideProfile {
     minimumDuration: number;
     steeringMultiplier: number;
 }
+
+// @public
+export type LoopPlayOptions = Pick<AudioPlayOptions, "volume" | "playbackRate">;
 
 // @public
 export type MacroZoneType = "mountain" | "valley" | "plain" | "lake";
@@ -4180,12 +4190,12 @@ export function normalizeError(error: unknown): Error;
 
 // @public
 export class NullAudioPlayer implements IAudioPlayer {
-    loadSFX(_id: string, _options: unknown): Promise<void>;
+    loadSFX(_id: string, _source: AudioAssetSource): Promise<void>;
     pauseBGM(): void;
-    playBGM(_id: string, _options?: unknown): void;
+    playBGM(_id: string, _source?: AudioAssetSource): void;
     // (undocumented)
-    playLoop(_id: string, _options?: unknown): void;
-    playSFX(_id: string, _options?: unknown): void;
+    playLoop(_id: string, _options?: LoopPlayOptions): void;
+    playSFX(_id: string, _options?: AudioPlayOptions): void;
     playSpatialSFX(_id: string, _x: number, _y: number, _listenerX: number, _listenerY: number, _maxDistance: number): void;
     setBGMVolume(_v: number): void;
     setMasterVolume(_v: number): void;
@@ -4194,7 +4204,7 @@ export class NullAudioPlayer implements IAudioPlayer {
     // (undocumented)
     stopLoop(_id: string): void;
     // (undocumented)
-    updateLoop(_id: string, _options?: unknown): void;
+    updateLoop(_id: string, _options?: LoopPlayOptions): void;
 }
 
 // @public
@@ -7286,16 +7296,16 @@ export class WebAssetProvider implements IAssetProvider {
 export class WebAudioPlayer implements IAudioPlayer {
     constructor();
     dispose(): void;
-    loadSFX(id: string, options: unknown): Promise<void>;
+    loadSFX(id: string, source: AudioAssetSource): Promise<void>;
     pauseBGM(): void;
-    playBGM(id: string, options?: unknown): void;
+    playBGM(id: string, source?: AudioAssetSource): void;
     playBuffer(buffer: AudioBuffer, key?: string, options?: {
         gain?: number;
         rate?: number;
     }): void;
-    playLoop(id: string, options?: unknown): void;
+    playLoop(id: string, options?: LoopPlayOptions): void;
     // (undocumented)
-    playSFX(id: string, options?: unknown): void;
+    playSFX(id: string, options?: AudioPlayOptions): void;
     playSpatialSFX(id: string, x: number, y: number, listenerX: number, listenerY: number, maxDistance: number): void;
     releaseAll(): void;
     setBGMVolume(v: number): void;
@@ -7303,7 +7313,7 @@ export class WebAudioPlayer implements IAudioPlayer {
     setSFXVolume(v: number): void;
     stopBGM(): void;
     stopLoop(id: string): void;
-    updateLoop(id: string, options?: unknown): void;
+    updateLoop(id: string, options?: LoopPlayOptions): void;
 }
 
 // @public

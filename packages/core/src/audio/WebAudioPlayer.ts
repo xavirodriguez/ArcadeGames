@@ -1,5 +1,6 @@
 import { IAudioPlayer } from "./IAudioPlayer";
 import { SHARED_AUDIO_MANIFEST } from "./AudioEventMap";
+import type { AudioAssetSource, AudioPlayOptions, LoopPlayOptions } from "./AudioTypes";
 
 /**
  * A standard implementation of IAudioPlayer utilizing the HTML5 Web Audio API
@@ -105,8 +106,13 @@ export class WebAudioPlayer implements IAudioPlayer {
 
   /**
    * Loads an audio file and caches it as an AudioBuffer for low-latency playback.
+   *
+   * @remarks
+   * Web audio only resolves string URLs/paths. Non-string sources (native module IDs or
+   * `{ uri | path | source }` descriptors) are native-only, so web falls back to using
+   * `id` as the URL (see {@link AudioAssetSource}).
    */
-  public async loadSFX(id: string, options: unknown): Promise<void> {
+  public async loadSFX(id: string, source: AudioAssetSource): Promise<void> {
     if (typeof window === "undefined") {
       return;
     }
@@ -116,7 +122,7 @@ export class WebAudioPlayer implements IAudioPlayer {
       return;
     }
 
-    const url = typeof options === "string" ? options : id;
+    const url = typeof source === "string" ? source : id;
     try {
       const response = await fetch(url);
       if (!response.ok) {
@@ -209,17 +215,11 @@ export class WebAudioPlayer implements IAudioPlayer {
     }
   }
 
-  public playSFX(id: string, options?: unknown): void {
+  public playSFX(id: string, options?: AudioPlayOptions): void {
     this.resumeContext();
     if (!this.ctx || this.ctx.state === "closed" || !this.sfxVolumeNode) return;
 
-    const opts = (typeof options === "object" && options !== null ? options : {}) as {
-      volume?: number;
-      pitchRange?: number;
-      cooldownMs?: number;
-      detune?: number;
-      playbackRate?: number;
-    };
+    const opts: AudioPlayOptions = options ?? {};
 
     const now = performance.now();
     if (opts.cooldownMs && opts.cooldownMs > 0) {
@@ -273,7 +273,7 @@ export class WebAudioPlayer implements IAudioPlayer {
   /**
    * Starts a looping sound effect using a looping AudioBufferSourceNode.
    */
-  public playLoop(id: string, options?: unknown): void {
+  public playLoop(id: string, options?: LoopPlayOptions): void {
     this.resumeContext();
     if (!this.ctx || this.ctx.state === "closed" || !this.sfxVolumeNode) return;
 
@@ -283,10 +283,7 @@ export class WebAudioPlayer implements IAudioPlayer {
     const buffer = this.sfxCache.get(id);
     if (!buffer) return;
 
-    const opts = (typeof options === "object" && options !== null ? options : {}) as {
-      volume?: number;
-      playbackRate?: number;
-    };
+    const opts: LoopPlayOptions = options ?? {};
 
     try {
       const source = this.ctx.createBufferSource();
@@ -338,13 +335,10 @@ export class WebAudioPlayer implements IAudioPlayer {
   /**
    * Updates a running loop's playback rate and/or volume.
    */
-  public updateLoop(id: string, options?: unknown): void {
+  public updateLoop(id: string, options?: LoopPlayOptions): void {
     if (!this.ctx || this.ctx.state === "closed") return;
 
-    const opts = (typeof options === "object" && options !== null ? options : {}) as {
-      volume?: number;
-      playbackRate?: number;
-    };
+    const opts: LoopPlayOptions = options ?? {};
 
     const source = this.loopSources.get(id);
     if (source && opts.playbackRate !== undefined && source.playbackRate) {
@@ -367,13 +361,18 @@ export class WebAudioPlayer implements IAudioPlayer {
 
   /**
    * Plays background music. Uses HTMLAudioElement for efficient streaming.
+   *
+   * @remarks
+   * Web audio only resolves string URLs/paths. Non-string sources (native module IDs or
+   * `{ uri | path | source }` descriptors) are native-only, so web falls back to the
+   * shared manifest path for `id`, then to `id` itself (see {@link AudioAssetSource}).
    */
-  public playBGM(id: string, options?: unknown): void {
+  public playBGM(id: string, source?: AudioAssetSource): void {
     this.resumeContext();
     if (typeof window === "undefined") return;
 
     const manifestAsset = SHARED_AUDIO_MANIFEST.find((asset) => asset.id === id);
-    const url = typeof options === "string" ? options : manifestAsset?.path ?? id;
+    const url = typeof source === "string" ? source : manifestAsset?.path ?? id;
     if (this.currentBgmUrl === url && this.bgmAudio) {
       this.bgmAudio.play().catch(() => {});
       return;

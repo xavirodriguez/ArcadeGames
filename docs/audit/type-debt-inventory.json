@@ -1,5 +1,5 @@
 {
-  "scope": "packages/**/*.ts(x), src/**/*.ts(x), server/**/*.ts, scripts/**/*.ts",
+  "scope": "packages/**/*.ts(x), src/**/*.ts(x), server/**/*.ts, scripts/**/*.ts, components/**/*.ts(x)",
   "excluded": [
     "node_modules",
     "dist",
@@ -18,11 +18,11 @@
   },
   "byArea": {
     "production": {
-      "asAny": 17,
-      "asUnknownAs": 74,
-      "explicitAny": 92,
-      "genericAny": 112,
-      "nonNullAssertion": 393,
+      "asAny": 23,
+      "asUnknownAs": 78,
+      "explicitAny": 96,
+      "genericAny": 114,
+      "nonNullAssertion": 404,
       "tsSuppressions": 0,
       "eslintTypeSuppressions": 1
     },
@@ -46,6 +46,35 @@
     }
   },
   "byPackage": {
+    "components": {
+      "production": {
+        "asAny": 6,
+        "asUnknownAs": 4,
+        "explicitAny": 4,
+        "genericAny": 2,
+        "nonNullAssertion": 11,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "tests": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "scripts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      }
+    },
     "scripts": {
       "production": {
         "asAny": 0,
@@ -396,15 +425,60 @@
     }
   },
   "totals": {
-    "asAny": 450,
-    "asUnknownAs": 133,
-    "explicitAny": 344,
-    "genericAny": 238,
-    "nonNullAssertion": 1372,
+    "asAny": 456,
+    "asUnknownAs": 137,
+    "explicitAny": 348,
+    "genericAny": 240,
+    "nonNullAssertion": 1383,
     "tsSuppressions": 12,
     "eslintTypeSuppressions": 1
   },
   "files": [
+    {
+      "file": "components/CampaignScreen.tsx",
+      "area": "production",
+      "pkg": "components",
+      "counts": {
+        "asAny": 4,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 11,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 16
+    },
+    {
+      "file": "components/CanvasRenderer.tsx",
+      "area": "production",
+      "pkg": "components",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "components/GameUI.tsx",
+      "area": "production",
+      "pkg": "components",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 3,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
     {
       "file": "packages/arcade-sound-kit/src/core/renderers/envelopeDefaults.ts",
       "area": "production",

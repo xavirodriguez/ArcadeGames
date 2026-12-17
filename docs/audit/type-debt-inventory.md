@@ -27,10 +27,10 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 
 | Scope | as any | as unknown as | : any | generic any | non-null ! | @ts-ignore/@ts-expect-error | ESLint type suppressions | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| production | 23 | 78 | 96 | 114 | 404 | 0 | 1 | 716 |
+| production | 23 | 78 | 73 | 114 | 404 | 0 | 1 | 693 |
 | tests | 433 | 59 | 252 | 126 | 972 | 10 | 0 | 1852 |
 | scripts | 0 | 0 | 0 | 0 | 7 | 2 | 0 | 9 |
-| TOTAL | 456 | 137 | 348 | 240 | 1383 | 12 | 1 | 2577 |
+| TOTAL | 456 | 137 | 325 | 240 | 1383 | 12 | 1 | 2554 |
 
 ## Totals by package
 
@@ -48,7 +48,7 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | packages/renderer-canvas | 0 | 23 | 0 | 0 | 3 | 0 | 0 | 26 |
 | packages/renderer-skia | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | scripts | 0 | 0 | 0 | 0 | 7 | 2 | 0 | 9 |
-| server | 24 | 16 | 39 | 0 | 72 | 0 | 0 | 151 |
+| server | 24 | 16 | 16 | 0 | 72 | 0 | 0 | 128 |
 
 ## Files with type debt
 
@@ -299,12 +299,6 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | server/src/metrics/NetworkMetrics.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | server/src/NetTypes.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | server/src/PongRoom.ts | production | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
-| server/src/replication/BinaryReplicationStrategy.ts | production | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 5 |
-| server/src/replication/BudgetReplicationStrategy.ts | production | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 4 |
-| server/src/replication/DeltaReplicationStrategy.ts | production | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 4 |
-| server/src/replication/InterestReplicationStrategy.ts | production | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 4 |
-| server/src/replication/LegacyReplicationStrategy.ts | production | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 3 |
-| server/src/replication/ReplicationStrategy.ts | production | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 3 |
 | server/src/SpaceInvadersRoom.ts | production | 2 | 0 | 2 | 0 | 2 | 0 | 0 | 6 |
 | src/app/flappybird/index.tsx | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | src/app/frogger/index.tsx | production | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 |

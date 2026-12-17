@@ -20,7 +20,7 @@
     "production": {
       "asAny": 23,
       "asUnknownAs": 78,
-      "explicitAny": 96,
+      "explicitAny": 73,
       "genericAny": 114,
       "nonNullAssertion": 404,
       "tsSuppressions": 0,
@@ -108,7 +108,7 @@
       "production": {
         "asAny": 2,
         "asUnknownAs": 2,
-        "explicitAny": 33,
+        "explicitAny": 10,
         "genericAny": 0,
         "nonNullAssertion": 10,
         "tsSuppressions": 0,
@@ -427,7 +427,7 @@
   "totals": {
     "asAny": 456,
     "asUnknownAs": 137,
-    "explicitAny": 348,
+    "explicitAny": 325,
     "genericAny": 240,
     "nonNullAssertion": 1383,
     "tsSuppressions": 12,
@@ -4108,96 +4108,6 @@
         "eslintTypeSuppressions": 0
       },
       "total": 1
-    },
-    {
-      "file": "server/src/replication/BinaryReplicationStrategy.ts",
-      "area": "production",
-      "pkg": "server",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 5,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 5
-    },
-    {
-      "file": "server/src/replication/BudgetReplicationStrategy.ts",
-      "area": "production",
-      "pkg": "server",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 4,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 4
-    },
-    {
-      "file": "server/src/replication/DeltaReplicationStrategy.ts",
-      "area": "production",
-      "pkg": "server",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 4,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 4
-    },
-    {
-      "file": "server/src/replication/InterestReplicationStrategy.ts",
-      "area": "production",
-      "pkg": "server",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 4,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 4
-    },
-    {
-      "file": "server/src/replication/LegacyReplicationStrategy.ts",
-      "area": "production",
-      "pkg": "server",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 3,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 3
-    },
-    {
-      "file": "server/src/replication/ReplicationStrategy.ts",
-      "area": "production",
-      "pkg": "server",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 3,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 3
     },
     {
       "file": "server/src/SpaceInvadersRoom.ts",

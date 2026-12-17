@@ -1,12 +1,35 @@
 import {
   World,
+  Component,
+  ProjectileComponents,
   ProjectileParams,
   ShapeType,
   BoundaryComponent
 } from "@tiny-aster/core";
 import { DamageComponent, FactionComponent } from "../../index";
 import { BasePooledComponents } from "../PoolComponentHelpers";
-import { createProjectilePoolConfig } from "../ProjectilePoolConfig";
+import { createProjectilePoolConfig, ProjectileFactoryComponents } from "../ProjectilePoolConfig";
+
+// ---------------------------------------------------------------------------
+// Type-level compile assertions (no ts-expect-error). If either conditional
+// resolves to `false`, `Expect<false>` fails to compile and the suite errors.
+// ---------------------------------------------------------------------------
+type Expect<T extends true> = T;
+type IsAssignable<Source, Target> = [Source] extends [Target] ? true : false;
+
+// The concrete factory component set must remain a ProjectileComponents supertype
+// so it satisfies the tightened `TData extends ProjectileComponents` constraint and
+// the PrefabPool `Record<string, Component>` constraint.
+type _FactoryExtendsProjectileComponents = Expect<
+  IsAssignable<ProjectileFactoryComponents, ProjectileComponents>
+>;
+type _FactorySatisfiesRecordComponent = Expect<
+  IsAssignable<ProjectileFactoryComponents, Record<string, Component>>
+>;
+// The default TData (ProjectileComponents) must satisfy the tightened constraint.
+type _DefaultTDataSatisfiesConstraint = Expect<
+  IsAssignable<ProjectileComponents, ProjectileComponents>
+>;
 
 /**
  * Concrete pooled-data shape for the config under test: the base component set
@@ -101,6 +124,38 @@ describe("createProjectilePoolConfig.factory", () => {
     }
 
     expect(BOUNDARY.width).toBe(100);
+  });
+});
+
+describe("createProjectilePoolConfig default TData", () => {
+  it("builds the full factory component set when no explicit TData is supplied", () => {
+    // Default TData is ProjectileComponents (the tightened constraint); the factory
+    // still attaches damage/faction and the full base pooled component set.
+    const config = createProjectilePoolConfig({
+      shape: "bullet",
+      layer: 1,
+      mask: 2,
+      poolId: "DefaultPool",
+      damageCategory: "player_bullet",
+      faction: "player"
+    });
+
+    const data = config.factory();
+
+    // Base pooled components are present and typed on ProjectileComponents.
+    expect(data.position.type).toBe("Transform");
+    expect(data.velocity.type).toBe("Velocity");
+    expect(data.render.type).toBe("Render");
+    expect(data.collider.type).toBe("Collider");
+    expect(data.ttl.type).toBe("TTL");
+    expect(data.reclaimable.type).toBe("Reclaimable");
+    expect(data.reclaimable.poolId).toBe("DefaultPool");
+    expect(data.collisionEvents.type).toBe("CollisionEvents");
+
+    // damage/faction are attached by the factory (reached via the inherited index
+    // signature, which types them as Component).
+    expect(data.damage.type).toBe("Damage");
+    expect(data.faction.type).toBe("Faction");
   });
 });
 

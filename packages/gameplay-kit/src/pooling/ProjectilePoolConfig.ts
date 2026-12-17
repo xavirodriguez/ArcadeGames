@@ -2,6 +2,7 @@ import {
   CircleShape,
   ShapeType,
   ProjectileParams,
+  ProjectileComponents,
   BoundaryComponent,
   World,
   Entity
@@ -12,12 +13,37 @@ import {
   unfreezePoolData,
   resetBasePooledComponents,
   initBasePooledComponents,
-  PooledDataView
+  PooledDataView,
+  BasePooledComponents
 } from "./PoolComponentHelpers";
+
+/**
+ * Concrete component set the shared factory builds for every pooled projectile:
+ * the base pooled component set ({@link BasePooledComponents}) plus damage and
+ * faction, and the optional bullet/boundary descriptors the factory attaches only
+ * when `bulletType`/`boundary` are configured.
+ *
+ * Declared as an intersection type alias (not an interface extending
+ * `BasePooledComponents`) because the inherited `Record<string, Component>` index
+ * signature rejects optional properties (their `| undefined` would violate the
+ * index signature, TS2411).
+ *
+ * Consumers whose pooled data declares `bullet`/`boundary` as required, or adds
+ * further components (trail, graze state, ...), supply their own `TData`; the
+ * factory's single `as TData` merge at the generic boundary is safe because the
+ * runtime object always carries this full factory component set.
+ * @public
+ */
+export type ProjectileFactoryComponents = BasePooledComponents & {
+  damage: DamageComponent;
+  faction: FactionComponent;
+  bullet?: { type: string };
+  boundary?: BoundaryComponent;
+};
 
 export interface ProjectilePoolConfigDefaults<
   TParams extends ProjectileParams = ProjectileParams,
-  TData extends Record<string, unknown> = Record<string, unknown>
+  TData extends ProjectileComponents = ProjectileComponents
 > {
   shape: string;
   layer: number;
@@ -42,7 +68,7 @@ export interface ProjectilePoolConfigDefaults<
  */
 export function createProjectilePoolConfig<
   TParams extends ProjectileParams = ProjectileParams,
-  TData extends Record<string, unknown> = Record<string, unknown>
+  TData extends ProjectileComponents = ProjectileComponents
 >(
   defaults: ProjectilePoolConfigDefaults<TParams, TData>
 ) {
@@ -51,7 +77,24 @@ export function createProjectilePoolConfig<
 
   return {
     factory: () => {
-      const base: Record<string, unknown> = {
+      // Each component is a typed const so the assembled object is non-fresh:
+      // inline literals under ProjectileFactoryComponents' inherited
+      // `Record<string, Component>` index signature would be excess-property
+      // checked (see PoolComponentHelpers.createBasePooledComponents).
+      const damage: DamageComponent = {
+        type: "Damage",
+        amount: 1,
+        category: defaults.damageCategory,
+        friendlyFire: false,
+        consumption: "destroy-entity"
+      };
+      const faction: FactionComponent = {
+        type: "Faction",
+        faction: defaults.faction,
+        value: defaults.faction
+      };
+
+      const base: ProjectileFactoryComponents = {
         ...createBasePooledComponents({
           shape: defaults.shape,
           order,
@@ -61,18 +104,8 @@ export function createProjectilePoolConfig<
           layer: defaults.layer,
           mask: defaults.mask
         }),
-        damage: {
-          type: "Damage",
-          amount: 1,
-          category: defaults.damageCategory,
-          friendlyFire: false,
-          consumption: "destroy-entity"
-        } as DamageComponent,
-        faction: {
-          type: "Faction",
-          faction: defaults.faction,
-          value: defaults.faction
-        } as FactionComponent
+        damage,
+        faction
       };
 
       if (defaults.bulletType) {
@@ -82,7 +115,22 @@ export function createProjectilePoolConfig<
         base.boundary = { ...defaults.boundary };
       }
 
-      return base as TData;
+      // Widen to the TData constraint first (plain assignment — ProjectileFactoryComponents
+      // is assignable to ProjectileComponents). A direct `base as TData` is rejected
+      // (TS2352) because TData could be instantiated with a different subtype of
+      // ProjectileComponents; widening to the constraint makes the merge below an
+      // overlap-checked cast.
+      const pooled: ProjectileComponents = base;
+
+      // Generic-boundary merge (the single allowed assertion in this file — a
+      // targeted single-type merge, never a blanket cast): the runtime object
+      // always contains the full factory component set (base + damage + faction +
+      // optional bullet/boundary), but a consumer's TData may declare some of those
+      // fields as required or add further components, so TypeScript cannot prove
+      // assignability for an arbitrary `TData extends ProjectileComponents`.
+      // Consumers needing extra creation-time components (e.g. asteroids'
+      // bullet/trail) wrap this factory.
+      return pooled as TData;
     },
 
     reset: (data: PooledDataView<TData>) => {

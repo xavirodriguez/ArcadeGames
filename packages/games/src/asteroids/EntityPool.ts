@@ -19,6 +19,7 @@ import {
   PrefabPool,
   PrefabConfig,
   Component,
+  CollectibleComponent,
   CoreComponentRegistry,
   TrailComponent,
   createTrailComponent,
@@ -26,7 +27,8 @@ import {
 } from "@tiny-aster/core";
 import { colors } from "@tiny-aster/gameplay-kit";
 import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool, FactionComponent, LootTableComponent } from "@tiny-aster/gameplay-kit";
-import { AsteroidsComponentRegistry } from "./types/AsteroidRegistry";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "./types/AsteroidRegistry";
+import type { GameStateComponent } from "./types/AsteroidTypes";
 import { AsteroidConfig } from "./types/AsteroidConfigSchema";
 
 /**
@@ -294,10 +296,19 @@ function createAsteroidsPoolConfig(): PrefabConfig<AsteroidComponents, AsteroidP
       data.health.current = 1;
       data.health.max = 1;
 
-      const gameState = world.getSingleton("GameState") as import("./types/AsteroidTypes").GameStateComponent | undefined;
+      // Framework boundary: `PrefabConfig.initializer` receives a bare `World`
+      // (World<CoreComponentRegistry>), but this pool only ever runs in the
+      // asteroids-typed world (AsteroidsRoom declares
+      // World<AsteroidsComponentRegistry, AsteroidsEventRegistry>). Narrow once so
+      // `getSingleton("GameState")` is typed. This is the single assertion in this
+      // file — a targeted registry narrowing, never a blanket cast.
+      const typedWorld = world as World<AsteroidsComponentRegistry, AsteroidsEventRegistry>;
+      const gameState: GameStateComponent | undefined = typedWorld.getSingleton("GameState");
       const isStory = gameState?.mode === "story" || world.getResource("StoryRuntime") !== undefined;
       if (isStory) {
-        const collectibleComp = {
+        // `CollectibleComponent` extends `Component`, so it is accepted directly by
+        // `world.addComponent` / the command buffer without a recovery cast.
+        const collectibleComp: CollectibleComponent = {
           type: "Collectible",
           kind: "story_fragment",
           value: 1,
@@ -306,9 +317,9 @@ function createAsteroidsPoolConfig(): PrefabConfig<AsteroidComponents, AsteroidP
           id: `asteroid_fragment_${p.size}_${p.x}_${p.y}`
         };
         if (world.isUpdating) {
-          world.getCommandBuffer().addComponent(entity, collectibleComp as Component);
+          world.getCommandBuffer().addComponent(entity, collectibleComp);
         } else {
-          world.addComponent(entity, collectibleComp as Component);
+          world.addComponent(entity, collectibleComp);
         }
       } else if (world.hasComponent(entity, "Collectible")) {
         if (world.isUpdating) {

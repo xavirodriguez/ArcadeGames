@@ -204,7 +204,7 @@ export type AssetDescriptor = z.infer<typeof AssetDescriptorSchema>;
 // @public
 export const AssetDescriptorSchema: z.ZodObject<{
     id: z.ZodString;
-    path: z.ZodUnknown;
+    path: z.ZodType<AssetSource, unknown, z.core.$ZodTypeInternals<AssetSource, unknown>>;
     type: z.ZodEnum<{
         audio: "audio";
         image: "image";
@@ -245,6 +245,19 @@ export interface AssetManifest {
 }
 
 // @public
+export type AssetSource = string | number | {
+    uri?: string | number;
+    localUri?: string | number;
+    src?: string | number;
+    default?: string | number;
+    path?: string | number;
+    source?: string | number;
+};
+
+// @public
+export const AssetSourceSchema: z.ZodType<AssetSource>;
+
+// @public
 export interface AssistRule {
     readonly diegeticOfferMessageKey: string;
     readonly encounterId: string;
@@ -269,11 +282,7 @@ export interface AudioAssetDefinition {
 }
 
 // @public
-export type AudioAssetSource = string | number | {
-    uri?: string | number;
-    path?: string | number;
-    source?: string | number;
-};
+export type AudioAssetSource = AssetSource;
 
 // @public
 export interface AudioPlayOptions {
@@ -2971,10 +2980,10 @@ export interface HurtboxComponent extends Component {
 
 // @public
 export interface IAssetProvider {
-    load?(path: string): Promise<unknown>;
-    loadAudio(path: string): Promise<unknown>;
-    loadFont(path: string): Promise<unknown>;
-    loadImage(path: string): Promise<unknown>;
+    load?(source: AssetSource): Promise<unknown>;
+    loadAudio(source: AssetSource): Promise<unknown>;
+    loadFont(source: AssetSource): Promise<unknown>;
+    loadImage(source: AssetSource): Promise<unknown>;
 }
 
 // @public
@@ -6475,7 +6484,7 @@ export interface StoryPackage {
 // @public
 export class StoryPackageLoader {
     constructor(providerOrLoader?: IAssetProvider | AssetLoader);
-    load(source: string | unknown): Promise<StoryPackageLoadResult>;
+    load(source: unknown): Promise<StoryPackageLoadResult>;
     setProvider(provider: IAssetProvider): void;
 }
 
@@ -7286,10 +7295,10 @@ export interface WaterfallSpec {
 
 // @public
 export class WebAssetProvider implements IAssetProvider {
-    load(path: string | unknown): Promise<unknown>;
-    loadAudio(path: string | unknown): Promise<unknown>;
-    loadFont(path: string | unknown): Promise<unknown>;
-    loadImage(path: string | unknown): Promise<unknown>;
+    load(source: AssetSource): Promise<unknown>;
+    loadAudio(source: AssetSource): Promise<unknown>;
+    loadFont(source: AssetSource): Promise<unknown>;
+    loadImage(source: AssetSource): Promise<unknown>;
 }
 
 // @public

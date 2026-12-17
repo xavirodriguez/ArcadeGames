@@ -29,16 +29,33 @@ describe("NativeAssetProvider & nativeAudioManifest", () => {
     });
   });
 
-  test("resolveNativeAudioSource handles object input with path/uri", () => {
+  test("resolveNativeAudioSource handles object input with every descriptor locator key", () => {
     expect(resolveNativeAudioSource({ path: "shoot" })).toBe(NATIVE_AUDIO_MAP["shoot"]);
     expect(resolveNativeAudioSource({ uri: 456 })).toBe(456);
+    expect(resolveNativeAudioSource({ localUri: "shoot" })).toBe(NATIVE_AUDIO_MAP["shoot"]);
+    expect(resolveNativeAudioSource({ src: "shoot" })).toBe(NATIVE_AUDIO_MAP["shoot"]);
+    expect(resolveNativeAudioSource({ source: "shoot" })).toBe(NATIVE_AUDIO_MAP["shoot"]);
+    expect(resolveNativeAudioSource({ default: "shoot" })).toBe(NATIVE_AUDIO_MAP["shoot"]);
+    expect(resolveNativeAudioSource({ default: 789 })).toBe(789);
   });
 
   test("NativeAssetProvider loads audio and image through native resolver", async () => {
     const audioAsset = await provider.loadAudio("shoot");
     expect(audioAsset).toBe(NATIVE_AUDIO_MAP["shoot"]);
 
-    const fontResult = await provider.loadFont("Arcade");
+    const audioModule = await provider.loadAudio(123);
+    expect(audioModule).toBe(123);
+
+    const imageAsset = await provider.loadImage("assets/unmapped.png");
+    expect(imageAsset).toEqual({ uri: "assets/unmapped.png" });
+
+    const descriptorAsset = await provider.loadImage({ localUri: "/assets/image.png" });
+    expect(descriptorAsset).toEqual({ localUri: "/assets/image.png" });
+
+    const imageModule = await provider.loadImage(456);
+    expect(imageModule).toBe(456);
+
+    const fontResult = await provider.loadFont({ path: "assets/fonts/Arcade.ttf" });
     expect(fontResult).toBe(true);
 
     const genericResult = await provider.load("config.json");

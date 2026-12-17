@@ -1,9 +1,11 @@
-import { AssetLoader, IAssetProvider } from "../src/assets/AssetLoader";
+import { AssetLoader, IAssetProvider, type AssetDescriptor } from "../src/assets/AssetLoader";
+import type { AssetSource } from "../src/assets/AssetTypes";
 
 class FakeAssetProvider implements IAssetProvider {
-  loadImage = jest.fn().mockResolvedValue("image_data");
-  loadAudio = jest.fn().mockResolvedValue("audio_data");
-  loadFont = jest.fn().mockResolvedValue("font_data");
+  loadImage = jest.fn(async (_source: AssetSource): Promise<unknown> => "image_data");
+  loadAudio = jest.fn(async (_source: AssetSource): Promise<unknown> => "audio_data");
+  loadFont = jest.fn(async (_source: AssetSource): Promise<unknown> => "font_data");
+  load = jest.fn(async (_source: AssetSource): Promise<unknown> => ({ ok: true }));
 }
 
 describe("AssetLoader validation", () => {
@@ -45,6 +47,30 @@ describe("AssetLoader validation", () => {
     ];
 
     await expect(loader.load(invalidAssets)).rejects.toThrow();
+  });
+
+  it("forwards every AssetSource shape unchanged to the provider", async () => {
+    const sources: AssetSource[] = [
+      "test/img.png",
+      42,
+      { uri: "test/uri.png" },
+      { localUri: 7 },
+      { src: "test/src.png" },
+      { default: 9 },
+      { path: "test/path.wav" },
+      { source: 11 }
+    ];
+    const assets: AssetDescriptor[] = sources.map((path, index) => ({
+      id: `shape_${index}`,
+      path,
+      type: "image"
+    }));
+
+    await loader.load(assets);
+
+    for (const source of sources) {
+      expect(provider.loadImage).toHaveBeenCalledWith(source);
+    }
   });
 
   it("should throw an error when loading assets and no provider is registered", async () => {

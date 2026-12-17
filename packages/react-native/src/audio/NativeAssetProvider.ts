@@ -1,4 +1,4 @@
-import type { IAssetProvider } from "@tiny-aster/core";
+import type { AssetSource, IAssetProvider } from "@tiny-aster/core";
 import { resolveNativeAudioSource } from "./nativeAudioManifest";
 
 /**
@@ -9,42 +9,42 @@ import { resolveNativeAudioSource } from "./nativeAudioManifest";
  */
 export class NativeAssetProvider implements IAssetProvider {
   /**
-   * Loads or resolves an image asset path for React Native.
+   * Loads or resolves an image asset source for React Native.
    *
-   * @param path - File path or URI to the image asset.
+   * @param source - Unified asset source (path/URI string, module ID, or descriptor object).
    */
-  public async loadImage(path: string): Promise<unknown> {
-    const resolved = resolveNativeAudioSource(path);
+  public async loadImage(source: AssetSource): Promise<unknown> {
+    const resolved = resolveNativeAudioSource(source);
     if (typeof resolved === "number" || typeof resolved === "object") {
       return resolved;
     }
-    return { uri: path };
+    return { uri: typeof source === "string" ? source : resolved };
   }
 
   /**
-   * Resolves an audio path or ID to a native Expo asset source or module ID.
+   * Resolves an audio source or ID to a native Expo asset source or module ID.
    *
-   * @param path - Sound ID or file path to the audio asset.
+   * @param source - Unified asset source (sound ID/path, module ID, or descriptor object).
    */
-  public async loadAudio(path: string): Promise<unknown> {
-    return resolveNativeAudioSource(path);
+  public async loadAudio(source: AssetSource): Promise<unknown> {
+    return resolveNativeAudioSource(source);
   }
 
   /**
    * Loads a font resource in native environment.
    *
-   * @param _path - Path or identifier of the font asset.
+   * @param _source - Unified asset source for the font asset.
    */
-  public async loadFont(_path: string): Promise<unknown> {
+  public async loadFont(_source: AssetSource): Promise<unknown> {
     return true;
   }
 
   /**
    * Generic resource loader for JSON or data.
    *
-   * @param path - Path to the asset.
+   * @param source - Unified asset source for the resource.
    */
-  public async load(path: string): Promise<unknown> {
-    return { path };
+  public async load(source: AssetSource): Promise<unknown> {
+    return { path: source };
   }
 }

@@ -237,7 +237,13 @@ export function resolveNativeAudioSource(sourceInput: AudioAssetSource): AudioAs
   }
 
   if (typeof sourceInput === "object" && sourceInput !== null) {
-    const pathOrUri = sourceInput.uri ?? sourceInput.path ?? sourceInput.source;
+    const pathOrUri =
+      sourceInput.uri ??
+      sourceInput.localUri ??
+      sourceInput.path ??
+      sourceInput.src ??
+      sourceInput.source ??
+      sourceInput.default;
 
     if (typeof pathOrUri === "string") {
       const mapped = NATIVE_AUDIO_MAP[pathOrUri];

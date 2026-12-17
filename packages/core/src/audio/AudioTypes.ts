@@ -9,25 +9,22 @@
  * @packageDocumentation
  */
 
+import type { AssetSource } from "../assets/AssetTypes";
+
 /**
  * Source accepted when loading or playing an audio asset.
  *
  * @remarks
+ * Alias of the shared {@link AssetSource} contract so asset and audio loading agree:
  * - `string`: URL or asset path (web resolves it directly; native resolves it through
  *   the bundled native audio manifest).
  * - `number`: bundler module ID produced by `require()` (native only).
- * - object: explicit descriptor with `uri`, `path`, or `source` (string or module ID).
+ * - object: descriptor with a locator (`uri`, `localUri`, `src`, `default`, `path`,
+ *   or `source`) holding a string or module ID.
  *
  * @public
  */
-export type AudioAssetSource =
-  | string
-  | number
-  | {
-      uri?: string | number;
-      path?: string | number;
-      source?: string | number;
-    };
+export type AudioAssetSource = AssetSource;
 
 /**
  * Definition of an audio asset entry in the central audio registry.

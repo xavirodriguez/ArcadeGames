@@ -91,6 +91,7 @@ export * from "./input/InputFrame";
 
 // Assets & Audio
 export * from "./assets/AssetLoader";
+export * from "./assets/AssetTypes";
 export * from "./assets/SpriteSheetDefinition";
 export * from "./assets/SpriteAnimator";
 export * from "./assets/WebAssetProvider";

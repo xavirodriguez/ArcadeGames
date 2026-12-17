@@ -1,5 +1,5 @@
 import type { Asset } from "expo-asset";
-import type { IAssetProvider } from "@tiny-aster/core";
+import type { AssetSource, IAssetProvider } from "@tiny-aster/core";
 import { resolveSpriteAssetOnce } from "./resolveSpriteAssetOnce";
 import {
   HIT_RUN_CHARACTER_ANIMATIONS,
@@ -48,20 +48,28 @@ export async function loadSamuraiSpritesheetAsset(): Promise<Asset> {
   );
 }
 
+function toAssetLocator(source: AssetSource): string {
+  if (typeof source === "string") return source;
+  if (typeof source === "number") return String(source);
+  const locator =
+    source.uri ?? source.localUri ?? source.src ?? source.default ?? source.path ?? source.source;
+  return locator !== undefined ? String(locator) : String(source);
+}
+
 /**
  * Provider for the bundled PNG. Keep the URI handle compatible with both
  * CanvasSpriteDrawer and SkiaSpriteDrawer instead of returning a backend-specific image.
  */
 export function createSamuraiAssetProvider(): IAssetProvider {
   return {
-    async loadImage(path: string): Promise<{ uri: string }> {
-      return { uri: path };
+    async loadImage(source: AssetSource): Promise<{ uri: string }> {
+      return { uri: toAssetLocator(source) };
     },
-    async loadAudio(path: string): Promise<string> {
-      return path;
+    async loadAudio(source: AssetSource): Promise<string> {
+      return toAssetLocator(source);
     },
-    async loadFont(path: string): Promise<string> {
-      return path;
+    async loadFont(source: AssetSource): Promise<string> {
+      return toAssetLocator(source);
     }
   };
 }

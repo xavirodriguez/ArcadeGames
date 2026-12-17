@@ -19,7 +19,7 @@ const MAX_SFX_POOL_SIZE = 4;
 /**
  * Normalizes an audio asset source into the source shape accepted by `expo-audio`.
  *
- * @param source - Asset source (URL/path string, module ID, or `{ uri | path | source }` descriptor).
+ * @param source - Unified asset source (URL/path string, module ID, or descriptor with `uri | localUri | path | src | source | default` locator).
  * @returns Module ID, `{ uri }` object, or `null` when no usable locator is present.
  */
 function toExpoAudioSource(source: AudioAssetSource): AudioSource {
@@ -29,7 +29,13 @@ function toExpoAudioSource(source: AudioAssetSource): AudioSource {
   if (typeof source === "string") {
     return { uri: source };
   }
-  const locator = source.uri ?? source.path ?? source.source;
+  const locator =
+    source.uri ??
+    source.localUri ??
+    source.path ??
+    source.src ??
+    source.source ??
+    source.default;
   if (typeof locator === "number") {
     return locator;
   }

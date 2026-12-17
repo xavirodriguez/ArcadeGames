@@ -664,11 +664,6 @@ export class BinaryCompression {
 // @public
 export type BindingSet<TExtra extends string = never> = InputBinding<TExtra>[];
 
-// Warning: (ae-internal-missing-underscore) The name "bindWindowResizeListener" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
-export function bindWindowResizeListener(currentBound: (() => void) | undefined, onResize: () => void): (() => void) | undefined;
-
 // @public
 export type BlueprintArgs<TBlueprints, TId extends keyof TBlueprints> = TBlueprints[TId] extends BlueprintDefinition<ComponentRegistry, EventRegistry, infer TArgs> ? TArgs : never;
 
@@ -734,8 +729,6 @@ export class BroadPhase {
 
 // @public
 export interface BroadPhaseScratch {
-    // Warning: (ae-incompatible-release-tags) The symbol "boundsPool" is marked as @public, but its signature references "EntityBounds" which is marked as @internal
-    //
     // (undocumented)
     boundsPool: EntityBounds[];
     // (undocumented)
@@ -765,7 +758,7 @@ export function buildSnapshotMetadata<TComponents extends ComponentRegistry>(wor
     isSoA: true;
 };
 
-// @public (undocumented)
+// @public
 export function calculateScreenConfig(canvas?: HTMLCanvasElement): {
     width: number;
     height: number;
@@ -1147,13 +1140,6 @@ export interface Component {
     type: string;
 }
 
-// Warning: (ae-internal-missing-underscore) The name "ComponentCloner" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
-export class ComponentCloner {
-    static cloneComponent<T>(component: T): T;
-}
-
 // @public
 export type ComponentDataSnapshot = Record<string, Record<number, SerializedComponent>>;
 
@@ -1182,32 +1168,6 @@ export class ComponentSetPool<T extends Record<string, Component>> {
 // @public
 export interface ComponentSetReleaseContext<T extends Record<string, Component>, TWorld extends World = World> extends ReleaseContext<TWorld> {
     container?: T;
-}
-
-// Warning: (ae-internal-missing-underscore) The name "ComponentStorage" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
-export interface ComponentStorage<T> {
-    // (undocumented)
-    clear(): void;
-    // (undocumented)
-    delete(entity: Entity): boolean;
-    // (undocumented)
-    entities(): Iterable<Entity>;
-    // (undocumented)
-    entries(): Iterable<[Entity, T]>;
-    // (undocumented)
-    forEach(callback: (value: T, entity: Entity) => void): void;
-    // (undocumented)
-    get(entity: Entity): T | undefined;
-    // (undocumented)
-    has(entity: Entity): boolean;
-    // (undocumented)
-    set(entity: Entity, component: T): void;
-    // (undocumented)
-    readonly size: number;
-    // (undocumented)
-    values(): Iterable<T>;
 }
 
 // @public
@@ -1710,11 +1670,6 @@ export interface CoreEvents {
         attacker?: Entity;
     };
 }
-
-// Warning: (ae-internal-missing-underscore) The name "createBuilderInstance" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
-export function createBuilderInstance<TBuilder extends EntityBuilder<TComponents, TEvents, TBlueprints>, TComponents extends ComponentRegistry = CoreComponentRegistry, TEvents extends EventRegistry = EventRegistry, TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>>(factory: (world: World<TComponents, TEvents, TBlueprints>, entity: Entity, useCommandBuffer: boolean) => TBuilder, world: World<TComponents, TEvents, TBlueprints>, entity?: Entity, useCommandBuffer?: boolean): TBuilder;
 
 // @public
 export function createDeferredEntity<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends EventRegistry = EventRegistry, TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>>(world: World<TComponents, TEvents, TBlueprints>, deferred?: boolean, entityId?: Entity): {
@@ -2232,9 +2187,7 @@ export function enterGameplayFreeze<TComponents extends ComponentRegistry = Comp
 // @public
 export type Entity = number;
 
-// Warning: (ae-internal-missing-underscore) The name "EntityBounds" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
+// @public
 export interface EntityBounds {
     // (undocumented)
     entity: Entity;
@@ -3529,32 +3482,6 @@ export function mapFingerToPaddle(fingerX: number, fingerY: number, bounds: {
     y: number;
 };
 
-// Warning: (ae-internal-missing-underscore) The name "MapStorage" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
-export class MapStorage<T> implements ComponentStorage<T> {
-    // (undocumented)
-    clear(): void;
-    // (undocumented)
-    delete(entity: Entity): boolean;
-    // (undocumented)
-    entities(): Iterable<Entity>;
-    // (undocumented)
-    entries(): Iterable<[Entity, T]>;
-    // (undocumented)
-    forEach(callback: (value: T, entity: Entity) => void): void;
-    // (undocumented)
-    get(entity: Entity): T | undefined;
-    // (undocumented)
-    has(entity: Entity): boolean;
-    // (undocumented)
-    set(entity: Entity, component: T): void;
-    // (undocumented)
-    get size(): number;
-    // (undocumented)
-    values(): Iterable<T>;
-}
-
 // @public
 export function maskOf(...layers: number[]): number;
 
@@ -4823,8 +4750,6 @@ export interface QualitativeRelationshipStatus {
 
 // @public
 export class Query<_TComponents extends ComponentRegistry> {
-    // @internal
-    constructor(componentTypes: string[]);
     add(entity: Entity): void;
     getEntities(): ReadonlyArray<Entity>;
     matches(componentSet: Set<string>): boolean;
@@ -5839,39 +5764,6 @@ export interface SoundBankConfig {
 
 // @public
 export type SpaceInvadersRoleKey = CommonRoleKey | "invader" | "invader_commander" | "invader_scout" | "commander" | "scout" | "ufo";
-
-// Warning: (ae-internal-missing-underscore) The name "SparseSetStorage" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
-export class SparseSetStorage<T> implements ComponentStorage<T> {
-    constructor(initialCapacity?: number);
-    // (undocumented)
-    clear(): void;
-    // (undocumented)
-    delete(entity: Entity): boolean;
-    // (undocumented)
-    dense: T[];
-    // (undocumented)
-    denseEntities: Entity[];
-    // (undocumented)
-    entities(): Iterable<Entity>;
-    // (undocumented)
-    entries(): IterableIterator<[Entity, T]>;
-    // (undocumented)
-    forEach(callback: (value: T, entity: Entity) => void): void;
-    // (undocumented)
-    get(entity: Entity): T | undefined;
-    // (undocumented)
-    has(entity: Entity): boolean;
-    // (undocumented)
-    set(entity: Entity, component: T): void;
-    // (undocumented)
-    get size(): number;
-    // (undocumented)
-    sparse: Int32Array;
-    // (undocumented)
-    values(): Iterable<T>;
-}
 
 // @public
 export class SpatialCullingSystem extends System<CoreComponentRegistry> {
@@ -7049,11 +6941,6 @@ export class TTLSystem extends System<CoreComponentRegistry> {
     update(world: World<CoreComponentRegistry>, deltaTime: number): void;
 }
 
-// Warning: (ae-internal-missing-underscore) The name "unbindWindowResizeListener" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
-export function unbindWindowResizeListener(listener?: () => void): void;
-
 // @public @deprecated
 export class UnifiedInputSystem extends System<ComponentRegistry> implements InputSystem {
     constructor();
@@ -7340,18 +7227,12 @@ export class World<TComponents extends ComponentRegistry = CoreComponentRegistry
     clear(): void;
     clearSystems(): void;
     get commands(): WorldCommandBuffer<TComponents, TEvents, TBlueprints>;
-    // @internal
-    componentVersions: Map<string, Map<number, number>>;
     createEntity(): Entity;
-    // @internal
-    debugMode: boolean;
     deleteResource(name: string): void;
     deltaSnapshot(sinceVersion: number): Partial<WorldSnapshot>;
     get entities(): ReadonlyArray<Entity>;
     flush(): void;
     get gameplayRandom(): SeededRandom;
-    // @internal
-    generations: number[];
     getAllEntities(): ReadonlyArray<Entity>;
     getCommandBuffer(): WorldCommandBuffer<TComponents, TEvents, TBlueprints>;
     getComponent<K extends ComponentType<TComponents>>(entity: Entity, type: K): TComponents[K] | undefined;
@@ -7360,10 +7241,6 @@ export class World<TComponents extends ComponentRegistry = CoreComponentRegistry
     getMutableComponent<K extends ComponentType<TComponents>>(entity: Entity, type: K): TComponents[K] | undefined;
     getQuery<K extends ComponentType<TComponents>>(...componentTypes: K[]): Query<TComponents>;
     getResource<T>(name: string): T | undefined;
-    // Warning: (ae-forgotten-export) The symbol "InternalWorldAccess" needs to be exported by the entry point index.d.ts
-    //
-    // @internal
-    getSerializationView(): InternalWorldAccess<TComponents>;
     getSingleton<K extends ComponentType<TComponents>>(type: K): TComponents[K] | undefined;
     hasComponent<K extends ComponentType<TComponents>>(entity: Entity, type: K): boolean;
     hasEntity(entity: Entity): boolean;
@@ -7385,8 +7262,6 @@ export class World<TComponents extends ComponentRegistry = CoreComponentRegistry
     registerSnapshotResource(name: string): void;
     removeComponent<K extends ComponentType<TComponents>>(entity: Entity, type: K): void;
     removeEntity(entity: Entity): void;
-    // @internal
-    renderRandom: SeededRandom;
     reserveEntityId(): Entity;
     restore(state: WorldSnapshot): void;
     get schedule(): Schedule<TComponents, TEvents, TBlueprints>;

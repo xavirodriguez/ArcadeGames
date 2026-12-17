@@ -211,6 +211,10 @@ export class World<
 
   /**
    * Internal accessor providing a structured serialization view of World internals for snapshot systems.
+   *
+   * @remarks
+   * Internal snapshot/rollback plumbing only. `InternalWorldAccess` is intentionally
+   * not exported from the public barrel; consumers inside `core` use relative imports.
    * @internal
    */
   public getSerializationView(): InternalWorldAccess<TComponents> {

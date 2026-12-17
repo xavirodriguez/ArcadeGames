@@ -215,10 +215,10 @@ export class EntityBuilder<
 /**
  * Generic helper function to instantiate an EntityBuilder or subclass instance.
  *
- * @internal
- *
  * @remarks
- * Internal helper function intended strictly for engine operations within `@tiny-aster/core`. It must not be consumed directly outside the core package.
+ * Internal helper exposed only through the `@tiny-aster/core/internal` subpath for
+ * sibling monorepo packages. It is not part of the public API and must not be
+ * re-exported from the public barrel; see `scripts/check-core-barrel.ts`.
  *
  * @param factory - Factory construction callback function.
  * @param world - Target ECS world instance.

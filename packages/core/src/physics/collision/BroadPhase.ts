@@ -6,8 +6,9 @@ import { getColliderWorldBounds } from "../utils/PhysicsTransform";
 import { toShapeDefinition } from "../utils/ColliderShapeUtils";
 
 /**
- * Bounds object used for Sweep and Prune.
- * @internal
+ * World-space AABB bounds tracked for an entity during the broadphase sweep.
+ * Element type of `BroadPhaseScratch.boundsPool`.
+ * @public
  */
 export interface EntityBounds {
   entity: Entity;

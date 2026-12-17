@@ -6,9 +6,9 @@ import {
   ComponentRegistry,
   CoreComponentRegistry,
   BlueprintRegistryMap,
-  EventRegistry,
-  createBuilderInstance
+  EventRegistry
 } from "@tiny-aster/core";
+import { createBuilderInstance } from "@tiny-aster/core/internal";
 import { PowerUpComponent } from "../types/ArcadeTypes";
 
 /**

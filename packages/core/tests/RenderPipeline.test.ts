@@ -1,5 +1,5 @@
 import { RenderPipeline } from "../src/rendering/RenderPipeline";
-import { RenderCommandType, DrawCirclePayload } from "../src/rendering/RenderTypes";
+import { RenderCommandType, type RenderCommand } from "../src/rendering/RenderTypes";
 
 describe("RenderPipeline Double Buffering Pattern", () => {
   it("should write to back buffer, swap cleanly to active buffer, and clear the writing buffer", () => {
@@ -24,8 +24,14 @@ describe("RenderPipeline Double Buffering Pattern", () => {
     pipeline.swapBuffers();
 
     // The command is now active for rendering
-    expect(pipeline.getActiveBuffer().getCommands().length).toBe(1);
-    expect((pipeline.getActiveBuffer().getCommands()[0].data as DrawCirclePayload).color).toBe("red");
+    const activeCommands = pipeline.getActiveBuffer().getCommands();
+    expect(activeCommands.length).toBe(1);
+    const [command] = activeCommands;
+    expect(command?.type).toBe(RenderCommandType.DrawCircle);
+    if (command?.type !== RenderCommandType.DrawCircle) {
+      throw new Error("Expected the active buffer to contain the DrawCircle command");
+    }
+    expect(command.data.color).toBe("red");
 
     // The new back buffer has been cleared for the next write cycle
     expect(pipeline.getBackBuffer().getCommands().length).toBe(0);

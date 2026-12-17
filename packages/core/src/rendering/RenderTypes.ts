@@ -82,16 +82,20 @@ export interface DrawTextPayload {
 }
 
 /**
- * Strongly typed RenderCommand representing a discriminated union.
- * Includes a fallback to allow any arbitrary string type and any payload for backward compatibility.
+ * Strongly typed RenderCommand representing a discriminated union of all
+ * supported draw operations.
+ *
+ * @remarks
+ * The union is closed: unsupported command types and payloads that do not match
+ * their command are compile-time errors, not a runtime fallback. Add a new
+ * command variant together with a real consumer before emitting it.
  * @public
  */
 export type RenderCommand =
-  | { type: typeof RenderCommandType.DrawSprite | "DrawSprite"; data: DrawSpritePayload }
-  | { type: typeof RenderCommandType.DrawCircle | "DrawCircle"; data: DrawCirclePayload }
-  | { type: typeof RenderCommandType.DrawLine | "DrawLine"; data: DrawLinePayload }
-  | { type: typeof RenderCommandType.DrawText | "DrawText"; data: DrawTextPayload }
-  | { type: string; data: Record<string, unknown> | unknown };
+  | { type: typeof RenderCommandType.DrawSprite; data: DrawSpritePayload }
+  | { type: typeof RenderCommandType.DrawCircle; data: DrawCirclePayload }
+  | { type: typeof RenderCommandType.DrawLine; data: DrawLinePayload }
+  | { type: typeof RenderCommandType.DrawText; data: DrawTextPayload };
 
 /**
  * Interface contract for render command buffer containers.

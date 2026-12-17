@@ -559,7 +559,7 @@ describe("RenderCommandBufferImpl", () => {
     expect(buffer.getCommands()).toEqual([]);
 
     buffer.push({
-      type: "DrawCircle" as any,
+      type: "DrawCircle",
       data: { x: 10, y: 20, radius: 5, color: "red" }
     });
     expect(buffer.getCommands().length).toBe(1);

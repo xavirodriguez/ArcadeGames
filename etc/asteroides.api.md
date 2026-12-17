@@ -5006,20 +5006,17 @@ export interface RenderCameraState {
 
 // @public
 export type RenderCommand = {
-    type: typeof RenderCommandType.DrawSprite | "DrawSprite";
+    type: typeof RenderCommandType.DrawSprite;
     data: DrawSpritePayload;
 } | {
-    type: typeof RenderCommandType.DrawCircle | "DrawCircle";
+    type: typeof RenderCommandType.DrawCircle;
     data: DrawCirclePayload;
 } | {
-    type: typeof RenderCommandType.DrawLine | "DrawLine";
+    type: typeof RenderCommandType.DrawLine;
     data: DrawLinePayload;
 } | {
-    type: typeof RenderCommandType.DrawText | "DrawText";
+    type: typeof RenderCommandType.DrawText;
     data: DrawTextPayload;
-} | {
-    type: string;
-    data: Record<string, unknown> | unknown;
 };
 
 // @public

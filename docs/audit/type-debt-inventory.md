@@ -27,10 +27,10 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 
 | Scope | as any | as unknown as | : any | generic any | non-null ! | @ts-ignore/@ts-expect-error | ESLint type suppressions | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| production | 23 | 78 | 73 | 114 | 404 | 0 | 1 | 693 |
+| production | 23 | 78 | 70 | 110 | 404 | 0 | 1 | 686 |
 | tests | 433 | 59 | 252 | 126 | 972 | 10 | 0 | 1852 |
 | scripts | 0 | 0 | 0 | 0 | 7 | 2 | 0 | 9 |
-| TOTAL | 456 | 137 | 325 | 240 | 1383 | 12 | 1 | 2554 |
+| TOTAL | 456 | 137 | 322 | 236 | 1383 | 12 | 1 | 2547 |
 
 ## Totals by package
 
@@ -40,7 +40,7 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | components | 6 | 4 | 4 | 2 | 11 | 0 | 0 | 27 |
 | packages/arcade-sound-kit | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | packages/core | 204 | 39 | 144 | 74 | 348 | 6 | 0 | 815 |
-| packages/gameplay-kit | 34 | 5 | 11 | 38 | 4 | 0 | 0 | 92 |
+| packages/gameplay-kit | 34 | 5 | 8 | 34 | 4 | 0 | 0 | 85 |
 | packages/games | 0 | 15 | 0 | 0 | 169 | 0 | 0 | 184 |
 | packages/network | 0 | 0 | 3 | 0 | 20 | 0 | 0 | 23 |
 | packages/network-colyseus | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
@@ -216,14 +216,11 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | packages/gameplay-kit/src/arcade/helpers/inputHelpers.ts | production | 0 | 0 | 1 | 2 | 0 | 0 | 0 | 3 |
 | packages/gameplay-kit/src/arcade/helpers/platformerSystemRegistry.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | packages/gameplay-kit/src/arcade/helpers/spawnScorePopup.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
-| packages/gameplay-kit/src/arcade/ParticlePool.ts | production | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 3 |
 | packages/gameplay-kit/src/arcade/systems/PowerUpSystem.ts | production | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | packages/gameplay-kit/src/combat/__tests__/CombatSystemPoolReclaim.test.ts | tests | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | packages/gameplay-kit/src/combat/systems/ContactDamageUtils.ts | production | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
 | packages/gameplay-kit/src/juice/JuiceSpawner.ts | production | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 7 |
 | packages/gameplay-kit/src/mutators/MutatorRegistry.ts | production | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
-| packages/gameplay-kit/src/pooling/PoolComponentHelpers.ts | production | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
-| packages/gameplay-kit/src/pooling/ProjectilePoolConfig.ts | production | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
 | packages/gameplay-kit/src/spawn/__tests__/BlueprintInterpreter.test.ts | tests | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
 | packages/gameplay-kit/src/spawn/__tests__/SpawnDirectorSystem.test.ts | tests | 25 | 0 | 3 | 8 | 0 | 0 | 0 | 36 |
 | packages/gameplay-kit/src/spawn/systems/SpawnDirectorSystem.ts | production | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |

@@ -11,7 +11,8 @@ import {
   createBasePooledComponents,
   unfreezePoolData,
   resetBasePooledComponents,
-  initBasePooledComponents
+  initBasePooledComponents,
+  PooledDataView
 } from "./PoolComponentHelpers";
 
 export interface ProjectilePoolConfigDefaults<
@@ -84,7 +85,7 @@ export function createProjectilePoolConfig<
       return base as TData;
     },
 
-    reset: (data: Record<string, any>) => {
+    reset: (data: PooledDataView<TData>) => {
       unfreezePoolData(data, ["position", "velocity", "render", "collider", "ttl", "bullet", "boundary"]);
       resetBasePooledComponents(data);
 
@@ -107,11 +108,11 @@ export function createProjectilePoolConfig<
       }
 
       if (defaults.resetExtraComponents) {
-        defaults.resetExtraComponents(data as TData);
+        defaults.resetExtraComponents(data);
       }
     },
 
-    initializer: (data: Record<string, any>, p: TParams, world: World, entity: Entity) => {
+    initializer: (data: PooledDataView<TData>, p: TParams, world: World, entity: Entity) => {
       unfreezePoolData(data, ["position", "velocity", "render", "collider", "ttl", "bullet", "boundary"]);
       initBasePooledComponents(data, p);
 
@@ -123,7 +124,7 @@ export function createProjectilePoolConfig<
       }
 
       if (defaults.extraComponents) {
-        defaults.extraComponents(data as TData, p, world, entity);
+        defaults.extraComponents(data, p, world, entity);
       }
     }
   };

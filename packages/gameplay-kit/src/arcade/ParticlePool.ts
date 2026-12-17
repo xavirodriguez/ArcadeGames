@@ -1,8 +1,11 @@
 import {
   ProjectilePool,
-  ProjectileParams
+  ProjectileParams,
+  World,
+  Entity
 } from "@tiny-aster/core";
 import {
+  BasePooledComponents,
   createBasePooledComponents,
   unfreezePoolData,
   resetBasePooledComponents,
@@ -20,7 +23,7 @@ export interface SharedParticlePoolConfig {
  * Reusable, high-performance particle pool across TinyAster games.
  * @public
  */
-export class SharedParticlePool extends ProjectilePool<any, ProjectileParams> {
+export class SharedParticlePool extends ProjectilePool<BasePooledComponents, ProjectileParams> {
   constructor(config: SharedParticlePoolConfig = {}) {
     const poolId = config.poolId ?? "ParticlePool";
     const shape = config.shape ?? "particle";
@@ -48,16 +51,16 @@ export class SharedParticlePool extends ProjectilePool<any, ProjectileParams> {
   }
 
   public override acquire(
-    world: any,
+    world: World,
     params: { x: number; y: number; vx?: number; dx?: number; vy?: number; dy?: number; size: number; color: string; ttl: number }
-  ): number {
+  ): Entity {
     const dx = params.dx ?? params.vx ?? 0;
     const dy = params.dy ?? params.vy ?? 0;
     return super.acquire(world, { x: params.x, y: params.y, dx, dy, size: params.size, color: params.color, ttl: params.ttl });
   }
 
   public acquireParticle(
-    world: any,
+    world: World,
     x: number,
     y: number,
     dx: number,
@@ -65,7 +68,7 @@ export class SharedParticlePool extends ProjectilePool<any, ProjectileParams> {
     size: number,
     color: string,
     ttl: number
-  ) {
+  ): Entity {
     return this.acquire(world, { x, y, dx, dy, size, color, ttl });
   }
 

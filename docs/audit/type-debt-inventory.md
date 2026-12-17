@@ -27,16 +27,16 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 
 | Scope | as any | as unknown as | : any | generic any | non-null ! | @ts-ignore/@ts-expect-error | ESLint type suppressions | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| production | 23 | 78 | 67 | 110 | 404 | 0 | 1 | 683 |
-| tests | 433 | 59 | 252 | 126 | 972 | 10 | 0 | 1852 |
+| production | 23 | 78 | 66 | 109 | 404 | 0 | 1 | 681 |
+| tests | 421 | 59 | 248 | 126 | 972 | 10 | 0 | 1836 |
 | scripts | 0 | 0 | 0 | 0 | 7 | 2 | 0 | 9 |
-| TOTAL | 456 | 137 | 319 | 236 | 1383 | 12 | 1 | 2544 |
+| TOTAL | 444 | 137 | 314 | 235 | 1383 | 12 | 1 | 2526 |
 
 ## Totals by package
 
 | Scope | as any | as unknown as | : any | generic any | non-null ! | @ts-ignore/@ts-expect-error | ESLint type suppressions | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| app/src | 188 | 34 | 146 | 113 | 745 | 4 | 1 | 1231 |
+| app/src | 176 | 34 | 141 | 112 | 745 | 4 | 1 | 1213 |
 | components | 6 | 4 | 4 | 2 | 11 | 0 | 0 | 27 |
 | packages/arcade-sound-kit | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | packages/core | 204 | 39 | 144 | 74 | 348 | 6 | 0 | 815 |
@@ -433,8 +433,6 @@ The ratchet counts `as any` and standalone `as unknown` in every `.ts`/`.tsx` fi
 | src/games/shared/__tests__/GameSmokeTest.test.ts | tests | 1 | 0 | 0 | 10 | 0 | 0 | 0 | 11 |
 | src/games/shared/__tests__/InputUnificationRetrofit.test.ts | tests | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 15 |
 | src/games/shared/__tests__/SharedGameplayPatterns.test.ts | tests | 0 | 0 | 3 | 0 | 4 | 0 | 0 | 7 |
-| src/games/shared/__tests__/UnifiedComboIntegration.test.ts | tests | 12 | 0 | 4 | 0 | 0 | 0 | 0 | 16 |
-| src/games/shared/arcade/ComboUtils.ts | production | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 2 |
 | src/games/shared/enemyHelpers.ts | production | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 3 |
 | src/games/shared/grid/__tests__/grid.test.ts | tests | 2 | 0 | 1 | 0 | 2 | 0 | 0 | 5 |
 | src/games/shared/PlatformerArcadeGame.ts | production | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |

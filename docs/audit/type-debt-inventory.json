@@ -20,16 +20,16 @@
     "production": {
       "asAny": 23,
       "asUnknownAs": 78,
-      "explicitAny": 67,
-      "genericAny": 110,
+      "explicitAny": 66,
+      "genericAny": 109,
       "nonNullAssertion": 404,
       "tsSuppressions": 0,
       "eslintTypeSuppressions": 1
     },
     "tests": {
-      "asAny": 433,
+      "asAny": 421,
       "asUnknownAs": 59,
-      "explicitAny": 252,
+      "explicitAny": 248,
       "genericAny": 126,
       "nonNullAssertion": 972,
       "tsSuppressions": 10,
@@ -137,16 +137,16 @@
       "production": {
         "asAny": 15,
         "asUnknownAs": 18,
-        "explicitAny": 50,
-        "genericAny": 71,
+        "explicitAny": 49,
+        "genericAny": 70,
         "nonNullAssertion": 278,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 1
       },
       "tests": {
-        "asAny": 173,
+        "asAny": 161,
         "asUnknownAs": 16,
-        "explicitAny": 96,
+        "explicitAny": 92,
         "genericAny": 42,
         "nonNullAssertion": 467,
         "tsSuppressions": 4,
@@ -425,10 +425,10 @@
     }
   },
   "totals": {
-    "asAny": 456,
+    "asAny": 444,
     "asUnknownAs": 137,
-    "explicitAny": 319,
-    "genericAny": 236,
+    "explicitAny": 314,
+    "genericAny": 235,
     "nonNullAssertion": 1383,
     "tsSuppressions": 12,
     "eslintTypeSuppressions": 1
@@ -6118,36 +6118,6 @@
         "eslintTypeSuppressions": 0
       },
       "total": 7
-    },
-    {
-      "file": "src/games/shared/__tests__/UnifiedComboIntegration.test.ts",
-      "area": "tests",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 12,
-        "asUnknownAs": 0,
-        "explicitAny": 4,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 16
-    },
-    {
-      "file": "src/games/shared/arcade/ComboUtils.ts",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 1,
-        "genericAny": 1,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 2
     },
     {
       "file": "src/games/shared/enemyHelpers.ts",

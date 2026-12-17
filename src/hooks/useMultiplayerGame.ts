@@ -1,7 +1,7 @@
 import { useEffect, useCallback } from "react";
 import { InputFrame, ServerUpdatePayload } from "@tiny-aster/core";
-import { Room } from "@colyseus/sdk";
-import { useMultiplayer } from "./useMultiplayer";
+import type { Room } from "@colyseus/sdk";
+import { useMultiplayer, type MultiplayerInput, type MultiplayerServerUpdate } from "./useMultiplayer";
 
 /**
  * Interface representing a game instance capable of network synchronization,
@@ -41,13 +41,13 @@ export interface UseMultiplayerGameOptions<TGame extends NetworkableGame> {
  *
  * @public
  */
-export interface UseMultiplayerGameResult<TInput = Record<string, boolean>> {
+export interface UseMultiplayerGameResult<TInput extends MultiplayerInput = MultiplayerInput> {
   /** Colyseus room instance or null if disconnected. */
   room: Room | null;
   /** Network connection status flag. */
   connected: boolean;
   /** Active server state snapshot or delta payload. */
-  serverState: ServerUpdatePayload | Record<string, unknown> | null;
+  serverState: MultiplayerServerUpdate;
   /**
    * Sends input to the network room and triggers immediate local prediction on the game instance.
    *
@@ -62,7 +62,9 @@ export interface UseMultiplayerGameResult<TInput = Record<string, boolean>> {
  * client-side prediction, and input reconciliation across arcade minigames.
  *
  * @typeParam TGame - Game implementation extending `NetworkableGame`.
- * @typeParam TInput - Map of input action flags and axis values.
+ * @typeParam TInput - Player input shape (action flags, axes, or both); must
+ *   extend the {@link MultiplayerInput} contract so partial input snapshots can
+ *   be forwarded to `sendInput` without casts.
  *
  * @param options - Configuration options for the multiplayer session.
  * @returns Object containing room connection state and multiplayer input dispatcher.
@@ -71,7 +73,7 @@ export interface UseMultiplayerGameResult<TInput = Record<string, boolean>> {
  */
 export function useMultiplayerGame<
   TGame extends NetworkableGame,
-  TInput = Record<string, boolean>
+  TInput extends MultiplayerInput = MultiplayerInput
 >({
   game,
   roomName,
@@ -117,7 +119,7 @@ export function useMultiplayerGame<
         return null;
       }
 
-      const frame = sendInput(input as Record<string, unknown>);
+      const frame = sendInput(input);
       if (frame && game) {
         game.predictLocalPlayer(frame, predictionDeltaSec);
       }

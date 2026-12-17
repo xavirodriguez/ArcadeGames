@@ -155,3 +155,27 @@ audio file: **TD-016** (S) with **TD-015** (M) if capacity. Enabler slice:
 prerequisite before TD-013/TD-014. Excluded until TD-017 lands: **TD-013**
 (XL), TD-014. TD-018 may be consciously accepted as-is (documented
 feature-detect fallback) instead of fixed.
+
+---
+
+## Phase 1 contract consolidation — Wave 2 backlog (decided 2026-12-17)
+
+Wave 1 (P0 only, per user decision) is tracked as **ADR-006** (InputValidator
+per-room scoping) and **ADR-007** (ConfigService structural schema). The
+following items were audited against `fix/lint00` @ `593f147`, decided, and
+explicitly deferred to Wave 2. They are decided directions, not open questions:
+
+| Item | Decision recorded | Notes |
+| --- | --- | --- |
+| `RenderCommand` fallback union (`RenderTypes.ts:94`) | **Option A: closed union**, delete `{ type: string; data: … }` fallback (YAGNI; add `custom:*` only when a real consumer exists) | Restore discriminated-union value; exhaustiveness test for both renderer backends |
+| `createBuilderInstance` internal export | **Explicit internal subpath** for monorepo consumption; keep public barrel clean | 3 consumers in `packages/gameplay-kit/src/arcade/builders/ArcadeEntityBuilder.ts`; do NOT rename to `_createBuilderInstance` |
+| `MultiGameTestCampaign` / `TestTransport` | **Direct breaking move** to `@tiny-aster/core/testing` subpath, no deprecation window (no external consumers) | Requires new `src/testing/index.ts`, tsup entry, `./testing` export, dts, test-import updates; `MultiGameTestCampaign` is `@public`-tagged fixture |
+| `IAudioPlayer` contract | Separate `AudioAssetSource` (load) vs `AudioPlayOptions` (play); no indiscriminate `AudioPlayOptions` | `WebAudioPlayer` + `ExpoAudioPlayer` must satisfy the same contract without casts |
+| Asset source unification | Shared `AssetSource` type across `AssetDescriptorSchema`, `IAssetProvider`, `WebAssetProvider`, RN adapters, `AssetLoader`, **and `StoryPackageLoader.load` (line 102, same `string \| unknown` defect)** | Final shape follows actual Expo/web/imported-asset usage |
+| Barrel cleanup | Policy: barrel exports only intentional public API; internal modules keep local exports; cross-package deps declare public vs internal | Includes `ComponentCloner`, `./ecs/storage`, `EntityBounds` in `BroadPhaseScratch.boundsPool`, `bindWindowResizeListener`, `InternalWorldAccess`/`getSerializationView()` |
+| Registry immutability | Per-registry strategy: `as const`/`satisfies`/freeze for `EASING_FUNCTIONS` + deep-frozen `DEFAULT_AUDIO_PRESETS`; freeze container only for `TransitionRegistry` | Never freeze `Map`/`Set` expecting runtime protection |
+| `readonly` on core classes | Three policies: execution state mutable; stable service/collection refs `readonly`; config data `Readonly` + runtime protection | Never `readonly` on `isUpdating`, `isReSimulating`, `isProcessing`, `state`, `isRunning`, `isPaused` |
+| Open string unions (`SystemConfig.phase?: SystemPhase \| string`, `TransitionOptions.easing`) | `string & {}` acceptable for extensibility; true restriction needs explicit registry | P3, piggyback only |
+
+Full verification notes: memory `project:arcadegames` entry of 2026-12-17
+("Verificación de la auditoría de Fase 1").

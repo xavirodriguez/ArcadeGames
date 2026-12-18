@@ -167,16 +167,16 @@ export default function FlappyBirdScreen() {
 
   useEffect(() => {
     if (isMulti && serverState && game && isServerRecordState(serverState)) {
-        game.updateFromServer(serverState);
+      game.updateFromServer(serverState);
     }
   }, [isMulti, serverState, game]);
 
   const handleInputState = useCallback((input: Partial<FlappyBirdInput>) => {
     if (isMulti && room) {
-        if (input.flap) room.send("flap");
+      if (input.flap) room.send("flap");
     } else {
-        handleInput(input);
-        game?.setInputState(input);
+      handleInput(input);
+      game?.setInputState(input);
     }
   }, [isMulti, room, handleInput, game]);
 

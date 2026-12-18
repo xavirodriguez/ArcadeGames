@@ -1,7 +1,17 @@
-import { World } from "@tiny-aster/core";
+import { World, isRecord } from "@tiny-aster/core";
 import { MissionDefinition } from "../shared/missions/MissionTypes";
 import { createComboMultiplierMissionOnUpdate } from "../shared/missions/MissionHelpers";
 import { FlappyBirdState, FlappyBirdComponentRegistry } from "./types/FlappyBirdTypes";
+
+/**
+ * Reads a numeric field from the mission scratchpad (`customData`) with a 0
+ * default. `customData` is an untyped bag by design (each mission stores its
+ * own fields), so numeric fields must be narrowed before arithmetic.
+ */
+function numField(state: { customData: Record<string, unknown> }, key: string): number {
+  const value = state.customData[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
 
 function isBirdGliding(world: World<FlappyBirdComponentRegistry>): boolean {
   const birds = world.query("Bird");
@@ -99,7 +109,7 @@ export const FLAPPY_BIRD_MINI_MISSIONS: MissionDefinition<FlappyBirdComponentReg
     eventKeys: ["pipe:passed"],
     reward: { scoreBonus: 850 },
     onEvent: (_world, state, _eventName, payload) => {
-      if (payload && (payload as { movementType?: string }).movementType === "laser_gate") {
+      if (isRecord(payload) && payload.movementType === "laser_gate") {
         state.currentCount++;
         if (state.currentCount >= 3) {
           state.completed = true;
@@ -118,7 +128,7 @@ export const FLAPPY_BIRD_MINI_MISSIONS: MissionDefinition<FlappyBirdComponentReg
     eventKeys: ["pipe:passed"],
     reward: { scoreBonus: 600 },
     onEvent: (_world, state, _eventName, payload) => {
-      if (payload && (payload as { isNarrowGap?: boolean }).isNarrowGap) {
+      if (isRecord(payload) && payload.isNarrowGap === true) {
         state.currentCount++;
         if (state.currentCount >= 2) {
           state.completed = true;
@@ -139,16 +149,16 @@ export const FLAPPY_BIRD_MINI_MISSIONS: MissionDefinition<FlappyBirdComponentReg
       state.customData = { flightTimer: 0 };
     },
     onUpdate: (world, state, deltaTime) => {
-      const cd = state.customData as { flightTimer: number };
       const gs = world.getSingleton("FlappyState") as FlappyBirdState | undefined;
       if (gs && gs.isGameOver) {
         state.failed = true;
         return;
       }
-      cd.flightTimer += deltaTime;
-      state.currentCount = Math.min(20, Math.floor(cd.flightTimer));
-      state.currentTimer = Math.max(0, 20 - cd.flightTimer);
-      if (cd.flightTimer >= 20) {
+      const flightTimer = numField(state, "flightTimer") + deltaTime;
+      state.customData.flightTimer = flightTimer;
+      state.currentCount = Math.min(20, Math.floor(flightTimer));
+      state.currentTimer = Math.max(0, 20 - flightTimer);
+      if (flightTimer >= 20) {
         state.completed = true;
       }
     }
@@ -166,11 +176,11 @@ export const FLAPPY_BIRD_MINI_MISSIONS: MissionDefinition<FlappyBirdComponentReg
       state.customData = { glideTimer: 0 };
     },
     onUpdate: (world, state, deltaTime) => {
-      const cd = state.customData as { glideTimer: number };
       if (isBirdGliding(world)) {
-        cd.glideTimer += deltaTime;
-        state.currentCount = Math.min(5, Math.floor(cd.glideTimer));
-        if (cd.glideTimer >= 5) {
+        const glideTimer = numField(state, "glideTimer") + deltaTime;
+        state.customData.glideTimer = glideTimer;
+        state.currentCount = Math.min(5, Math.floor(glideTimer));
+        if (glideTimer >= 5) {
           state.completed = true;
         }
       }

@@ -48,7 +48,7 @@ function createBulletPoolConfig(config: BulletPoolConfig) {
         width: GAME_CONFIG.worldWidth,
         height: GAME_CONFIG.worldHeight,
         mode: "destroy"
-      } as BoundaryComponent;
+      };
     }
   });
 }

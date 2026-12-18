@@ -93,6 +93,11 @@ export interface ActiveMissionState<TComponents extends ComponentRegistry = Comp
   completed: boolean;
   failed: boolean;
   reward?: MissionReward;
+  /**
+   * Per-mission scratchpad. Values are untyped by design (each mission stores
+   * its own fields); implementations must narrow with `typeof` guards before
+   * arithmetic instead of relying on `any`.
+   */
   customData: Record<string, unknown>;
   definition: MissionDefinition<TComponents>;
 }

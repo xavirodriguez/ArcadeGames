@@ -186,3 +186,28 @@ van por `@tiny-aster/core/internal` y `scripts/check-core-barrel.ts` lo guarda
 en `check:agent-guardrails`. Queda como deuda P3 separada la limpieza de los
 release tags `ae-missing-release-tag` que API Extractor sigue reportando para
 otros símbolos (no afecta a los símbolos de este cierre).
+
+---
+
+## Resolved items (2026-12-16, Sprint 002)
+
+| ID | Resolution | Evidence | Commit |
+|----|-----------|----------|--------|
+| TD-006 | Removed 4 production boundary casts by fixing owning contracts | `Ground` added to `FlappyBirdComponentRegistry`; `createEmitter` typed via inference (no cast); Skia path already uses typed `asSkCanvas`; session-hook return type narrows to `FlappyBirdGame` after `if (game)` guard, eliminating both `(game as unknown as FlappyBirdGame)` | `4c3de50ac refactor(flappy): remove production boundary casts` |
+| TD-007 | Removed deprecated compatibility APIs | `deferred` params + `_deferred` args deleted from `EntityFactory` and `FlappyBirdGameStateSystem` caller; `resolveFlappyCanvasVisuals`/`resolveFlappySkiaVisuals` deleted, consumers migrated to `resolveFlappyTheme`; `typesCompat.ts` deleted; zero `@deprecated` in production; zero references to old resolvers/types | `e593e0c47 refactor(flappy): remove deprecated compatibility APIs` |
+| TD-009 | Surfaced silent sprite-preload failures | Replaced 4 silent `.catch(() => {})` in `FlappyBirdCanvasVisuals.ts` (pipe, ground, nebula) and `FlappyBirdSkiaVisuals.ts` (stretched sprite) with `reportSpriteDrawFailure` + `get*SpriteLoadState`. Dev warning on first failure; magenta placeholder after 30 frames (regression guard #106). Fallback procedural rendering preserved. | `a39dd5d4b refactor(flappy): TD-009 — surface silent sprite-preload failures` |
+
+Validation at resolution time:
+- TypeScript: no errors in `src/games/flappybird/**` or `src/app/flappybird/index.tsx`
+- Flappy Bird Jest (TD-006/TD-007): 15 suites / 97 tests passing
+  (`pnpm exec jest --config src/games/flappybird/jest.config.cjs --runInBand`)
+- Flappy Bird Jest (TD-009): blocked by preexisting syntax error in
+  `packages/core/src/audio/AudioEventMap.ts:113` (missing comma before a
+  `//` comment between object properties). This error is unrelated to TD-009
+  and exists in the commit base `5c0771e`. Typecheck passes for all TD-009
+  modified files.
+- Typecast ratchet: passed, casts reduced vs baseline
+- Duplication ratchet: passed, no increase vs baseline
+- `check:agent-guardrails`: color-literals check failed on preexisting
+  `packages/games/src/asteroids/systems/AsteroidInputSystem.ts:232` (unrelated
+  file, not touched by TD-006/TD-007/TD-009); duplication and other guards passed

@@ -1,4 +1,4 @@
-import { ComboComponent } from "@tiny-aster/core";
+import { ComboComponent, isRecord } from "@tiny-aster/core";
 import { MissionDefinition } from "../shared/missions/MissionTypes";
 import { createComboMultiplierMissionOnUpdate } from "../shared/missions/MissionHelpers";
 import { GameStateComponent } from "./types/AsteroidTypes";
@@ -20,9 +20,41 @@ interface AsteroidsMissionPayload {
   entity?: number;
 }
 
+function stringField(payload: Record<string, unknown>, key: string): string | undefined {
+  const value = payload[key];
+  return typeof value === "string" ? value : undefined;
+}
+
+function numberField(payload: Record<string, unknown>, key: string): number | undefined {
+  const value = payload[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
 /** Narrows an unknown event payload into the loose mission payload shape. */
 function asMissionPayload(payload: unknown): AsteroidsMissionPayload | undefined {
-  return typeof payload === "object" && payload !== null ? (payload as AsteroidsMissionPayload) : undefined;
+  if (!isRecord(payload)) return undefined;
+  const isUfo = payload.isUfo;
+  return {
+    type: stringField(payload, "type"),
+    entityType: stringField(payload, "entityType"),
+    category: stringField(payload, "category"),
+    size: stringField(payload, "size"),
+    asteroidSize: stringField(payload, "asteroidSize"),
+    isUfo: typeof isUfo === "boolean" ? isUfo : undefined,
+    x: numberField(payload, "x"),
+    y: numberField(payload, "y"),
+    entity: numberField(payload, "entity")
+  };
+}
+
+/**
+ * Reads a numeric field from the mission scratchpad (`customData`) with a 0
+ * default. `customData` is an untyped bag by design (each mission stores its
+ * own fields), so numeric fields must be narrowed before arithmetic.
+ */
+function numField(state: { customData: Record<string, unknown> }, key: string): number {
+  const value = state.customData[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
 /**
@@ -64,8 +96,7 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition<AsteroidsComponentRegist
       }
     },
     onUpdate: (world, state, deltaTime) => {
-      const cd = state.customData as { cloudX: number; cloudY: number; cloudActive: boolean; stayTimer: number };
-      if (!cd.cloudActive) return;
+      if (!state.customData.cloudActive) return;
 
       const ships = world.query("Ship", "Transform");
       if (ships.length === 0) return;
@@ -73,18 +104,19 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition<AsteroidsComponentRegist
       const shipTransform = world.getComponent(ships[0], "Transform");
       if (!shipTransform) return;
 
-      const dx = shipTransform.x - cd.cloudX;
-      const dy = shipTransform.y - cd.cloudY;
+      const dx = shipTransform.x - numField(state, "cloudX");
+      const dy = shipTransform.y - numField(state, "cloudY");
       const dist = Math.hypot(dx, dy);
 
       if (dist <= 150) {
-        cd.stayTimer += deltaTime;
-        state.currentCount = Math.min(5, Math.floor(cd.stayTimer));
-        if (cd.stayTimer >= 5) {
+        const stayTimer = numField(state, "stayTimer") + deltaTime;
+        state.customData.stayTimer = stayTimer;
+        state.currentCount = Math.min(5, Math.floor(stayTimer));
+        if (stayTimer >= 5) {
           state.completed = true;
         }
       } else {
-        cd.stayTimer = 0;
+        state.customData.stayTimer = 0;
         state.currentCount = 0;
       }
     }
@@ -105,12 +137,12 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition<AsteroidsComponentRegist
       const gs = world.getSingleton("GameState") as GameStateComponent | undefined;
       if (!gs) return;
 
-      const cd = state.customData as { surviveTimer: number };
       if (gs.lives === 1) {
-        cd.surviveTimer += deltaTime;
-        state.currentCount = Math.min(15, Math.floor(cd.surviveTimer));
-        state.currentTimer = Math.max(0, 15 - cd.surviveTimer);
-        if (cd.surviveTimer >= 15) {
+        const surviveTimer = numField(state, "surviveTimer") + deltaTime;
+        state.customData.surviveTimer = surviveTimer;
+        state.currentCount = Math.min(15, Math.floor(surviveTimer));
+        state.currentTimer = Math.max(0, 15 - surviveTimer);
+        if (surviveTimer >= 15) {
           state.completed = true;
         }
       } else if (gs.lives === 0) {
@@ -184,10 +216,10 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition<AsteroidsComponentRegist
       }
     },
     onUpdate: (_world, state, deltaTime) => {
-      const cd = state.customData as { remainingTimer: number };
-      cd.remainingTimer -= deltaTime;
-      state.currentTimer = Math.max(0, cd.remainingTimer);
-      if (cd.remainingTimer <= 0 && !state.completed) {
+      const remainingTimer = numField(state, "remainingTimer") - deltaTime;
+      state.customData.remainingTimer = remainingTimer;
+      state.currentTimer = Math.max(0, remainingTimer);
+      if (remainingTimer <= 0 && !state.completed) {
         state.failed = true;
       }
     }
@@ -216,18 +248,18 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition<AsteroidsComponentRegist
       state.customData = { holdTimer: 0 };
     },
     onUpdate: (world, state, deltaTime) => {
-      const cd = state.customData as { holdTimer: number };
       const combos = world.query("Combo");
       if (combos.length > 0) {
         const c = world.getComponent(combos[0], "Combo") as ComboComponent | undefined;
         if (c && c.multiplier >= 3) {
-          cd.holdTimer += deltaTime;
-          state.currentCount = Math.min(8, Math.floor(cd.holdTimer));
-          if (cd.holdTimer >= 8) {
+          const holdTimer = numField(state, "holdTimer") + deltaTime;
+          state.customData.holdTimer = holdTimer;
+          state.currentCount = Math.min(8, Math.floor(holdTimer));
+          if (holdTimer >= 8) {
             state.completed = true;
           }
         } else {
-          cd.holdTimer = 0;
+          state.customData.holdTimer = 0;
           state.currentCount = 0;
         }
       }
@@ -248,14 +280,15 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition<AsteroidsComponentRegist
     },
     onEvent: (_world, state, eventName, payload) => {
       const p = asMissionPayload(payload);
-      const cd = state.customData as { asteroids: number; powerups: number };
       if (eventName === "asteroid:destroyed" || (eventName === "combat:death" && (p?.type === "Asteroid" || p?.size))) {
-        cd.asteroids++;
+        state.customData.asteroids = numField(state, "asteroids") + 1;
       } else if (eventName === "loot:collected" || eventName === "powerup:collected") {
-        cd.powerups++;
+        state.customData.powerups = numField(state, "powerups") + 1;
       }
-      state.currentCount = Math.min(5, cd.asteroids) + Math.min(2, cd.powerups);
-      if (cd.asteroids >= 5 && cd.powerups >= 2) {
+      const asteroids = numField(state, "asteroids");
+      const powerups = numField(state, "powerups");
+      state.currentCount = Math.min(5, asteroids) + Math.min(2, powerups);
+      if (asteroids >= 5 && powerups >= 2) {
         state.completed = true;
       }
     }
@@ -278,10 +311,10 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition<AsteroidsComponentRegist
       state.currentCount = 0;
     },
     onUpdate: (_world, state, deltaTime) => {
-      const cd = state.customData as { ghostTimer: number };
-      cd.ghostTimer += deltaTime;
-      state.currentCount = Math.min(15, Math.floor(cd.ghostTimer));
-      if (cd.ghostTimer >= 15) {
+      const ghostTimer = numField(state, "ghostTimer") + deltaTime;
+      state.customData.ghostTimer = ghostTimer;
+      state.currentCount = Math.min(15, Math.floor(ghostTimer));
+      if (ghostTimer >= 15) {
         state.completed = true;
       }
     }
@@ -325,24 +358,25 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition<AsteroidsComponentRegist
     onEvent: (_world, state, _eventName, payload) => {
       const p = asMissionPayload(payload);
       if (!p) return;
-      const cd = state.customData as { ufoKilled: boolean; largeAsteroids: number; timer: number };
       if (p.type === "Ufo" || p.entityType === "Ufo" || p.category === "Ufo" || p.isUfo) {
-        cd.ufoKilled = true;
+        state.customData.ufoKilled = true;
       }
       if (p.size === "large" || p.asteroidSize === "large") {
-        cd.largeAsteroids++;
+        state.customData.largeAsteroids = numField(state, "largeAsteroids") + 1;
       }
-      const count = (cd.ufoKilled ? 1 : 0) + Math.min(1, cd.largeAsteroids);
-      state.currentCount = Math.max(count, Math.min(2, cd.largeAsteroids));
-      if ((cd.ufoKilled && cd.largeAsteroids >= 1) || cd.largeAsteroids >= 2) {
+      const largeAsteroids = numField(state, "largeAsteroids");
+      const ufoKilled = Boolean(state.customData.ufoKilled);
+      const count = (ufoKilled ? 1 : 0) + Math.min(1, largeAsteroids);
+      state.currentCount = Math.max(count, Math.min(2, largeAsteroids));
+      if ((ufoKilled && largeAsteroids >= 1) || largeAsteroids >= 2) {
         state.completed = true;
       }
     },
     onUpdate: (_world, state, deltaTime) => {
-      const cd = state.customData as { timer: number };
-      cd.timer -= deltaTime;
-      state.currentTimer = Math.max(0, cd.timer);
-      if (cd.timer <= 0 && !state.completed) {
+      const timer = numField(state, "timer") - deltaTime;
+      state.customData.timer = timer;
+      state.currentTimer = Math.max(0, timer);
+      if (timer <= 0 && !state.completed) {
         state.failed = true;
       }
     }
@@ -366,12 +400,12 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition<AsteroidsComponentRegist
       }
     },
     onUpdate: (world, state, deltaTime) => {
-      const cd = state.customData as { shieldTimer: number; hitAbsorbed: boolean };
       const ships = world.query("Ship", "Invulnerable");
       if (ships.length > 0) {
-        cd.shieldTimer += deltaTime;
-        state.currentCount = Math.min(1, cd.shieldTimer / 5.0);
-        if (cd.shieldTimer >= 4.5 && cd.hitAbsorbed) {
+        const shieldTimer = numField(state, "shieldTimer") + deltaTime;
+        state.customData.shieldTimer = shieldTimer;
+        state.currentCount = Math.min(1, shieldTimer / 5.0);
+        if (shieldTimer >= 4.5 && state.customData.hitAbsorbed) {
           state.completed = true;
         }
       }

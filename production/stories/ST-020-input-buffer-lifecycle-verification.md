@@ -1,7 +1,7 @@
 # ST-020: Input-buffer lifecycle verification & TD-004 closure
 
 > **Epic:** EP-001 (Core ECS & Determinism) — Flappy Bird debt (TD-004)
-> **Status:** READY_FOR_DEV (created 2026-12-18, Sprint 002 rebaseline — **verification-only**)
+> **Status:** COMPLETE (2026-12-18) — verification-only; no production change (AC-07)
 > **Type:** tech-debt verification (Integration, secondary Logic)
 > **Priority:** P1
 > **Estimate:** 1 day

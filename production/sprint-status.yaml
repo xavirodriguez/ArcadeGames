@@ -35,21 +35,21 @@ stories:
     file: "production/stories/ST-020-input-buffer-lifecycle-verification.md"
     debt_id: "TD-004"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: "gameplay-programmer"
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-18"
   - id: "ST-021"
     name: "Combat polish resim guards: regression tests & closure (SO-002)"
     file: "production/stories/ST-021-combat-polish-resim-guards.md"
     debt_id: "SO-002"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: "gameplay-programmer"
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-18"
   - id: "ST-022"
     name: "ST-006 Lote 3/3 manual QA on physical hardware (SO-001)"
     file: "production/stories/ST-022-st006-lote3-manual-hardware-qa.md"

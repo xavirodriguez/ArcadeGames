@@ -1,7 +1,7 @@
 # ST-021: Combat polish resim guards — regression tests & closure (SO-002 carryover)
 
 > **Epic:** EP-001 (Core ECS & Determinism) — Sprint 001 sign-off condition #3
-> **Status:** READY_FOR_DEV (created 2026-12-18, Sprint 002 rebaseline — verification-oriented)
+> **Status:** COMPLETE (2026-12-18) — verification-oriented
 > **Type:** tech-debt verification (Integration)
 > **Priority:** P1 (release condition)
 > **Estimate:** 1 day

@@ -36,3 +36,16 @@
 1. **Complete `ST-006` Lote 3/3 (`TC-ST006-07`–`09`):** Execute `prefers-reduced-motion`, keyboard/gamepad+touch coexistence, and ≥4/5 mobile feel playtest on physical hardware before closing `ST-006` for final release.
 2. **Reconcile Story Metadata & Evidence:** Update `ST-001`–`ST-006`, `ST-008`–`ST-009` statuses from `IN_PROGRESS` to `DONE` once evidence/sign-off is linked, and reconcile minor AC/spec drift (`ST-002` duplicate `AC-03`, `ST-004` duplicate `AC-04`, `ST-005` `InputSerializer` package path).
 3. **Combat Polish Follow-ups:** Guard `PlaySFX` in `BaseGame.ts` / `ContactDamageUtils.ts` with `if (!world.isReSimulating)` and set `runsWhileFrozen = true` on `ScreenShakeSystem`.
+
+## Addendum — SO-002 closure (2026-12-18, Sprint 002 / ST-021)
+
+Condition #3 ("Combat Polish Follow-ups") is closed.
+
+Evidence:
+- `src/games/flappybird/__tests__/FlappyResimGuards.test.ts` (5 tests passing):
+  - AC-02: `PlaySFX` suppressed while `world.isReSimulating` (both `emit` and `emitDeferred` drain paths); goes through otherwise.
+  - AC-03: `ContactDamageUtils` suppresses `playSFX`/`PlaySFX` emission during resim; plays when not resimming.
+  - AC-04: `ScreenShakeSystem.runsWhileFrozen === true`; shake decays once per tick during freeze and expires.
+  - AC-05: `GameplayFreeze` expires via `Schedule` even without `HitStopSystem` registered (no stranded state).
+- Guards exercised at owning abstractions: `BaseGame` PlaySFX listener (`BaseGame.ts:466-468`), `ScreenShakeSystem.runsWhileFrozen` (`ScreenShakeSystem.ts:26`), `ContactDamageUtils` resim guard (`ContactDamageUtils.ts:135`).
+- Implementation commit: `4c8ac47d`.

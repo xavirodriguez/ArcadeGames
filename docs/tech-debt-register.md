@@ -198,16 +198,15 @@ Plan: `production/sprints/sprint-002-flappy-tech-debt.md`. QA plan:
 - **Closed 2026-12-16 (already in *Resolved items* below):** TD-006, TD-007, TD-009
   — removed from Sprint 002 outstanding work (3.5 dev-days freed, kept unallocated;
   buffer maintained).
-- **TD-004 — reclassified feature → verification pending (ST-020):** the `static Map`
-  and double-consume described in the table row no longer exist. Commit `4c8ac47d`
-  replaced them with a per-entity component buffer (`FlappyInput.flapBufferRemaining`,
-  decremented per tick, zeroed on consume, cleared on bird death) and reads
-  multiplayer mode from the `FlappyBirdMultiplayerMode` world resource. No prune
-  system or manual rollback logic is needed (the component dies with its entity;
-  `FlappyInput` is snapshot-covered). **Not closed yet** — closure requires
-  `FlappyInputBufferLifecycle.test.ts` (TTL expiry, single consume, death clears
-  buffer, no residual state after entity removal, snapshot→restore→repeat
-  determinism); then move TD-004 here with that evidence.
+- **TD-004 — CLOSED 2026-12-18 (ST-020):** verification complete. Commit `4c8ac47d`
+  replaced the legacy `static Map` / double-consume with a per-entity component
+  buffer (`FlappyInput.flapBufferRemaining`, decremented per tick, zeroed on
+  consume, cleared on bird death) reading multiplayer mode from the
+  `FlappyBirdMultiplayerMode` world resource. Regression evidence:
+  `src/games/flappybird/__tests__/FlappyInputBufferLifecycle.test.ts` (7 tests
+  passing) — TTL expiry incl. boundary, single consume, death clears buffer, no
+  residual state / cross-world isolation, snapshot→restore→repeat determinism,
+  empty-buffer no-op. No production code change required (AC-07).
 - **TD-005 — scope narrowed (ST-023; scope confirmed by user 2026-12-18):** the multiplayer-flag
   world-resource half already landed in `4c8ac47d`. Remaining work is only the
   per-world `JuiceOrchestrator` rebind (`FlappyBirdInputSystem.ts:96`,
@@ -230,6 +229,7 @@ Plan: `production/sprints/sprint-002-flappy-tech-debt.md`. QA plan:
 | TD-006 | Removed 4 production boundary casts by fixing owning contracts | `Ground` added to `FlappyBirdComponentRegistry`; `createEmitter` typed via inference (no cast); Skia path already uses typed `asSkCanvas`; session-hook return type narrows to `FlappyBirdGame` after `if (game)` guard, eliminating both `(game as unknown as FlappyBirdGame)` | `4c3de50ac refactor(flappy): remove production boundary casts` |
 | TD-007 | Removed deprecated compatibility APIs | `deferred` params + `_deferred` args deleted from `EntityFactory` and `FlappyBirdGameStateSystem` caller; `resolveFlappyCanvasVisuals`/`resolveFlappySkiaVisuals` deleted, consumers migrated to `resolveFlappyTheme`; `typesCompat.ts` deleted; zero `@deprecated` in production; zero references to old resolvers/types | `e593e0c47 refactor(flappy): remove deprecated compatibility APIs` |
 | TD-009 | Surfaced silent sprite-preload failures | Replaced 4 silent `.catch(() => {})` in `FlappyBirdCanvasVisuals.ts` (pipe, ground, nebula) and `FlappyBirdSkiaVisuals.ts` (stretched sprite) with `reportSpriteDrawFailure` + `get*SpriteLoadState`. Dev warning on first failure; magenta placeholder after 30 frames (regression guard #106). Fallback procedural rendering preserved. | `a39dd5d4b refactor(flappy): TD-009 — surface silent sprite-preload failures` |
+| TD-004 | Input-buffer lifecycle verified (per-entity component buffer) | Per-entity `FlappyInput.flapBufferRemaining` (decremented per tick, zeroed on consume, cleared on bird death); multiplayer mode from `FlappyBirdMultiplayerMode` world resource; snapshot-covered. Regression: `FlappyInputBufferLifecycle.test.ts` (7 tests) — TTL expiry incl. boundary, single consume, death clears, no cross-world residual, snapshot→restore→repeat determinism, empty-buffer no-op. No production change (AC-07). | `4c8ac47d` (impl) + ST-020 test |
 
 Validation at resolution time:
 - TypeScript: no errors in `src/games/flappybird/**` or `src/app/flappybird/index.tsx`

@@ -389,7 +389,7 @@ export class AsteroidsGame
     try {
       if (loader) {
         await loader.load([
-          { id: "ship_sprite", type: "image", path: require("../../../assets/ship.png") }
+          { id: "ship_sprite", type: "image", path: require("../../../../assets/ship.png") }
         ]);
       }
       if (this.audio) {

@@ -32,6 +32,8 @@ export interface BaseRoomState {
   lastProcessedTick?: number;
   seed?: number;
   protocolVersion?: number;
+  /** Written by LegacyReplicationStrategy; a real Schema field on game states (see schema/GameState.ts). */
+  fullWorldState?: string;
   players?: { delete(key: string): boolean } | Map<string, unknown>;
 }
 
@@ -74,19 +76,44 @@ export abstract class BaseRoom<
   protected inputBuffer: InputRingBuffer = new InputRingBuffer(2048);
   protected clientTickHistory: Map<string, number> = new Map();
   protected clientAcks = new Map<string, number>();
-  protected newClients = new Set<string>();
+  /**
+   * Public so `this` structurally satisfies `ReplicationRoomCore` at the
+   * `replicate()` call site: TypeScript interfaces cannot express protected
+   * members, and a class instance with protected members is not assignable to
+   * an interface requiring them publicly. Visibility change only — no runtime
+   * effect. See `server/src/replication/ReplicationContracts.ts`.
+   */
+  newClients = new Set<string>();
   protected playerEntities = new Map<string, number>();
   protected ackTracker = new ClientAckTracker();
   protected gameSimulation: ISimulationEngine | null = null;
-  protected world: World<TComponents, TEvents> | null = null;
+  /** Public for the same structural-contract reason as `newClients`. */
+  world: World<TComponents, TEvents> | null = null;
   protected replicationStrategy?: ReplicationStrategy;
   protected allowedActions: string[] = [];
+  private inputValidator: InputValidator | null = null;
+  private inputValidatorActions: readonly string[] | null = null;
 
   /**
    * Helper getter providing typed access to room state fields.
    */
   protected get roomState(): (TState & BaseRoomState) | undefined {
     return this.state as (TState & BaseRoomState) | undefined;
+  }
+
+  /**
+   * Returns this room's own InputValidator, built lazily from `allowedActions`.
+   * Subclasses assign `allowedActions` in their `onCreate` after
+   * `await super.onCreate(options)`, so the validator must not be constructed
+   * eagerly in `BaseRoom.onCreate` (it would capture an empty set). The cache is
+   * invalidated if a subclass replaces the `allowedActions` array.
+   */
+  protected getInputValidator(): InputValidator {
+    if (this.inputValidator === null || this.inputValidatorActions !== this.allowedActions) {
+      this.inputValidatorActions = this.allowedActions;
+      this.inputValidator = new InputValidator(new Set(this.allowedActions));
+    }
+    return this.inputValidator;
   }
 
   /**
@@ -163,9 +190,10 @@ export abstract class BaseRoom<
 
     const rawFrame = parsedFrame.data;
     const currentServerTick = this.roomState?.serverTick ?? 0;
+    const inputValidator = this.getInputValidator();
 
-    // 2. Sanitize axes bounds via InputValidator (clamps to [-1, 1], drops NaN/Infinity)
-    const sanitizedFrame = InputValidator.sanitizeFrame(rawFrame);
+    // 2. Sanitize axes bounds via this room's InputValidator (clamps to [-1, 1], drops NaN/Infinity)
+    const sanitizedFrame = inputValidator.sanitizeFrame(rawFrame);
 
     // 3. Filter allowed actions before semantic validation so unknown/cheat
     //    actions are dropped rather than causing the whole frame to be rejected.
@@ -189,7 +217,7 @@ export abstract class BaseRoom<
     // 5. Semantic validation via InputValidator on the sanitized frame. Tick
     //    progression/leap checks are applied against the room's buffering window
     //    rather than the validator's stricter per-frame default.
-    if (!InputValidator.validateFrame(finalFrame, currentServerTick, this.maxInputTickLead)) {
+    if (!inputValidator.validateFrame(finalFrame, currentServerTick, this.maxInputTickLead)) {
       console.warn(`[${this.constructor.name}] Semantic validation failed for input from ${client.sessionId}`);
       return;
     }
@@ -326,10 +354,18 @@ export abstract class BaseRoom<
   }
 
   protected replicate(): void {
-    if (this.replicationStrategy) {
-      const currentTick = this.roomState?.serverTick ?? 0;
-      this.replicationStrategy.replicate(this, this.clients, this.state, currentTick);
-    }
+    const strategy = this.replicationStrategy;
+    if (!strategy) return;
+
+    const world = this.world;
+    const state = this.roomState;
+    // Replication is meaningless before simulation setup: skip the tick until
+    // the world and typed room state exist, instead of invoking strategies
+    // against a null world (which would otherwise throw a cryptic TypeError).
+    if (!world || !state) return;
+
+    const currentTick = state.serverTick ?? 0;
+    strategy.replicate(this, this.clients, state, currentTick);
   }
 
   protected cleanupProcessedInputs(): void {
@@ -366,5 +402,7 @@ export abstract class BaseRoom<
     }
     this.gameSimulation = null;
     this.world = null;
+    this.inputValidator = null;
+    this.inputValidatorActions = null;
   }
 }

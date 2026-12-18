@@ -2,13 +2,10 @@ import {
   World,
   Entity,
   ShapeType,
-  TransformComponent,
-  RenderComponent,
-  ColliderComponent,
-  ProjectileComponents,
-  PrefabConfig,
   ProjectilePool,
-  ProjectileParams
+  ProjectileParams,
+  ProjectileComponents,
+  PrefabConfig
 } from "@tiny-aster/core";
 import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool } from "@tiny-aster/gameplay-kit";
 import { GEOMETRY_WARS_VISUAL_TOKENS } from "./types/GeometryWarsVisualTokens";
@@ -29,18 +26,15 @@ function createGWBulletPoolConfig(): PrefabConfig<ProjectileComponents, Projecti
     faction: "player",
     isTrigger: true,
     order: 2,
-    extraComponents: (data: Record<string, unknown>, p: ProjectileParams) => {
-      const position = data.position as TransformComponent;
-      position.rotation = p.shape ? parseFloat(p.shape) : 0;
-      position.worldRotation = position.rotation;
+    extraComponents: (data, p: ProjectileParams) => {
+      data.position.rotation = p.shape ? parseFloat(p.shape) : 0;
+      data.position.worldRotation = data.position.rotation;
 
-      const render = data.render as RenderComponent;
-      render.color = p.color || GEOMETRY_WARS_VISUAL_TOKENS.bullet;
-      render.rotation = position.rotation;
+      data.render.color = p.color || GEOMETRY_WARS_VISUAL_TOKENS.bullet;
+      data.render.rotation = data.position.rotation;
 
-      const collider = data.collider as ColliderComponent;
-      if (collider.shape.type === ShapeType.Circle) {
-        collider.shape.radius = p.size / 2;
+      if (data.collider.shape.type === ShapeType.Circle) {
+        data.collider.shape.radius = p.size / 2;
       }
     }
   });

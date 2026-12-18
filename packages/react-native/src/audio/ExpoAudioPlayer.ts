@@ -3,8 +3,10 @@ import { AppState, type AppStateStatus, type NativeEventSubscription } from "rea
 import {
   SHARED_AUDIO_MANIFEST,
   type AudioAssetDefinition,
+  type AudioAssetSource,
   type AudioPlayOptions,
-  type IAudioPlayer
+  type IAudioPlayer,
+  type LoopPlayOptions
 } from "@tiny-aster/core";
 import { resolveNativeAudioSource } from "./nativeAudioManifest";
 
@@ -13,6 +15,35 @@ interface AudioPlayerWithPan extends AudioPlayer {
 }
 
 const MAX_SFX_POOL_SIZE = 4;
+
+/**
+ * Normalizes an audio asset source into the source shape accepted by `expo-audio`.
+ *
+ * @param source - Unified asset source (URL/path string, module ID, or descriptor with `uri | localUri | path | src | source | default` locator).
+ * @returns Module ID, `{ uri }` object, or `null` when no usable locator is present.
+ */
+function toExpoAudioSource(source: AudioAssetSource): AudioSource {
+  if (typeof source === "number") {
+    return source;
+  }
+  if (typeof source === "string") {
+    return { uri: source };
+  }
+  const locator =
+    source.uri ??
+    source.localUri ??
+    source.path ??
+    source.src ??
+    source.source ??
+    source.default;
+  if (typeof locator === "number") {
+    return locator;
+  }
+  if (typeof locator === "string") {
+    return { uri: locator };
+  }
+  return null;
+}
 
 /**
  * Configures the native audio mode settings for Expo audio.
@@ -49,7 +80,7 @@ export async function configureNativeAudioMode(): Promise<void> {
 export class ExpoAudioPlayer implements IAudioPlayer {
   private sfxPools = new Map<string, AudioPlayer[]>();
   private sfxPoolIndices = new Map<string, number>();
-  private sfxSources = new Map<string, unknown>();
+  private sfxSources = new Map<string, AudioSource>();
   private sfxLastPlayTime = new Map<string, number>();
   private loopPlayers = new Map<string, AudioPlayer>();
 
@@ -105,16 +136,16 @@ export class ExpoAudioPlayer implements IAudioPlayer {
    * Preloads a sound effect using `expo-audio` and registers it in the sound player pool.
    *
    * @param id - Sound effect identifier.
-   * @param options - Audio source path, URI, module ID, or configuration object.
+   * @param source - Audio asset source: path/URI string, module ID, or `{ uri | path | source }` descriptor.
    *
    * @example
    * ```ts
    * await player.loadSFX("shoot", "/assets/audio/combat/shoot.wav");
    * ```
    */
-  public async loadSFX(id: string, options?: unknown): Promise<void> {
+  public async loadSFX(id: string, source: AudioAssetSource): Promise<void> {
     try {
-      let sourcePathOrUri: unknown = options;
+      let sourcePathOrUri: AudioAssetSource = source;
 
       if (!sourcePathOrUri || sourcePathOrUri === id) {
         const manifestEntry = SHARED_AUDIO_MANIFEST.find((a: AudioAssetDefinition) => a.id === id);
@@ -125,17 +156,8 @@ export class ExpoAudioPlayer implements IAudioPlayer {
         }
       }
 
-      const resolvedSource = resolveNativeAudioSource(sourcePathOrUri);
-      this.sfxSources.set(id, resolvedSource);
-
-      let sourceToLoad: AudioSource = null;
-      if (typeof resolvedSource === "number") {
-        sourceToLoad = resolvedSource;
-      } else if (typeof resolvedSource === "string") {
-        sourceToLoad = { uri: resolvedSource };
-      } else if (typeof resolvedSource === "object" && resolvedSource !== null) {
-        sourceToLoad = resolvedSource as AudioSource;
-      }
+      const sourceToLoad = toExpoAudioSource(resolveNativeAudioSource(sourcePathOrUri));
+      this.sfxSources.set(id, sourceToLoad);
 
       const player = createAudioPlayer(sourceToLoad);
       if (player) {
@@ -154,8 +176,8 @@ export class ExpoAudioPlayer implements IAudioPlayer {
    * @param id - Sound effect identifier.
    * @param options - Playback options like volume, pitchRange, or cooldownMs.
    */
-  public playSFX(id: string, options?: unknown): void {
-    const opts = (typeof options === "object" && options !== null ? options : {}) as AudioPlayOptions;
+  public playSFX(id: string, options?: AudioPlayOptions): void {
+    const opts: AudioPlayOptions = options ?? {};
 
     const now = performance.now();
     if (opts.cooldownMs && opts.cooldownMs > 0) {
@@ -168,8 +190,9 @@ export class ExpoAudioPlayer implements IAudioPlayer {
 
     const pool = this.sfxPools.get(id);
     if (!pool || pool.length === 0) {
-      // Lazy attempt to load/create if sound was requested without prior loadSFX
-      this.loadSFX(id, options)
+      // Lazy attempt to load/create if sound was requested without prior loadSFX.
+      // Load from the asset id (manifest lookup), never from playback options.
+      this.loadSFX(id, id)
         .then(() => {
           const loadedPool = this.sfxPools.get(id);
           if (loadedPool && loadedPool.length > 0) {
@@ -196,16 +219,8 @@ export class ExpoAudioPlayer implements IAudioPlayer {
 
     // Check if we can allocate a new player instance up to max pool size
     if (pool.length < MAX_SFX_POOL_SIZE) {
-      const rawSource = this.sfxSources.get(id);
-      if (rawSource !== undefined) {
-        let sourceToLoad: AudioSource = null;
-        if (typeof rawSource === "number") {
-          sourceToLoad = rawSource;
-        } else if (typeof rawSource === "string") {
-          sourceToLoad = { uri: rawSource };
-        } else if (typeof rawSource === "object" && rawSource !== null) {
-          sourceToLoad = rawSource as AudioSource;
-        }
+      const sourceToLoad = this.sfxSources.get(id);
+      if (sourceToLoad !== undefined) {
         try {
           const newPlayer = createAudioPlayer(sourceToLoad);
           if (newPlayer) {
@@ -255,10 +270,11 @@ export class ExpoAudioPlayer implements IAudioPlayer {
    * Starts background music playback.
    *
    * @param id - Track identifier.
-   * @param options - BGM source URL, path, or module ID.
+   * @param source - Optional audio asset source: URL/path string, module ID, or `{ uri | path | source }` descriptor.
+   * Defaults to `id` (resolved through the native audio manifest).
    */
-  public playBGM(id: string, options?: unknown): void {
-    const rawSource = options !== undefined ? options : id;
+  public playBGM(id: string, source?: AudioAssetSource): void {
+    const rawSource: AudioAssetSource = source ?? id;
     const url = typeof rawSource === "string" ? rawSource : String(id);
 
     if (this.currentBgmUrl === url && this.bgmPlayer) {
@@ -274,16 +290,7 @@ export class ExpoAudioPlayer implements IAudioPlayer {
 
     try {
       this.currentBgmUrl = url;
-      const resolvedSource = resolveNativeAudioSource(rawSource);
-      let sourceToLoad: AudioSource = null;
-
-      if (typeof resolvedSource === "number") {
-        sourceToLoad = resolvedSource;
-      } else if (typeof resolvedSource === "string") {
-        sourceToLoad = { uri: resolvedSource };
-      } else if (typeof resolvedSource === "object" && resolvedSource !== null) {
-        sourceToLoad = resolvedSource as AudioSource;
-      }
+      const sourceToLoad = toExpoAudioSource(resolveNativeAudioSource(rawSource));
 
       this.bgmPlayer = createAudioPlayer(sourceToLoad);
       if (this.bgmPlayer) {
@@ -422,32 +429,22 @@ export class ExpoAudioPlayer implements IAudioPlayer {
   /**
    * Starts a looping sound effect using a dedicated AudioPlayer with loop enabled.
    */
-  public playLoop(id: string, options?: unknown): void {
+  public playLoop(id: string, options?: LoopPlayOptions): void {
     if (this.loopPlayers.has(id)) return;
 
-    const opts = (typeof options === "object" && options !== null ? options : {}) as { volume?: number; playbackRate?: number };
+    const opts: LoopPlayOptions = options ?? {};
 
     try {
-      const rawSource = this.sfxSources.get(id);
-      let sourceToLoad: AudioSource = null;
-      if (typeof rawSource === "number") {
-        sourceToLoad = rawSource;
-      } else if (typeof rawSource === "string") {
-        sourceToLoad = { uri: rawSource };
-      } else if (typeof rawSource === "object" && rawSource !== null) {
-        sourceToLoad = rawSource as AudioSource;
-      } else {
+      let sourceToLoad = this.sfxSources.get(id);
+      if (sourceToLoad === undefined) {
         // Try to resolve from manifest
         const manifestEntry = SHARED_AUDIO_MANIFEST.find((a) => a.id === id);
         if (manifestEntry) {
-          const resolved = resolveNativeAudioSource(manifestEntry.path);
-          if (typeof resolved === "number") sourceToLoad = resolved;
-          else if (typeof resolved === "string") sourceToLoad = { uri: resolved };
-          else if (typeof resolved === "object" && resolved !== null) sourceToLoad = resolved as AudioSource;
+          sourceToLoad = toExpoAudioSource(resolveNativeAudioSource(manifestEntry.path));
         }
       }
 
-      const player = createAudioPlayer(sourceToLoad);
+      const player = createAudioPlayer(sourceToLoad ?? null);
       if (player) {
         player.loop = true;
         const vol = opts.volume !== undefined ? Math.max(0, Math.min(1, this.masterVolume * this.sfxVolume * opts.volume)) : Math.max(0, Math.min(1, this.masterVolume * this.sfxVolume));
@@ -488,11 +485,11 @@ export class ExpoAudioPlayer implements IAudioPlayer {
   /**
    * Updates a running loop's playback rate and/or volume.
    */
-  public updateLoop(id: string, options?: unknown): void {
+  public updateLoop(id: string, options?: LoopPlayOptions): void {
     const player = this.loopPlayers.get(id);
     if (!player) return;
 
-    const opts = (typeof options === "object" && options !== null ? options : {}) as { volume?: number; playbackRate?: number };
+    const opts: LoopPlayOptions = options ?? {};
 
     try {
       if (opts.volume !== undefined) {

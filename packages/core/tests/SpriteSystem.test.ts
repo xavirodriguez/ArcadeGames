@@ -1,11 +1,11 @@
-import { World, AssetLoader, SpriteComponent, WebAssetProvider, RenderComponent } from "../src/index";
+import { World, AssetLoader, SpriteComponent, WebAssetProvider, RenderComponent, type AssetSource } from "../src/index";
 
 class FakeAssetProvider {
-  async loadImage(path: string) {
-    return { localUri: "fake_uri_for_" + path, width: 100, height: 100 };
+  async loadImage(source: AssetSource) {
+    return { localUri: "fake_uri_for_" + String(source), width: 100, height: 100 };
   }
-  async loadAudio(path: string) { return {}; }
-  async loadFont(path: string) { return {}; }
+  async loadAudio(_source: AssetSource) { return {}; }
+  async loadFont(_source: AssetSource) { return {}; }
 }
 
 // Simple mathematical helper to replicate/test the canvas drawer logic
@@ -51,7 +51,7 @@ describe("Sprite Integration and Drawers System", () => {
   beforeEach(() => {
     world = new World();
     provider = new FakeAssetProvider();
-    assetLoader = new AssetLoader(provider as any);
+    assetLoader = new AssetLoader(provider);
     world.setResource("AssetLoader", assetLoader);
   });
 

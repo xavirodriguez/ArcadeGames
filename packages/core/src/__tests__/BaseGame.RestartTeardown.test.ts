@@ -3,6 +3,7 @@ import { BlueprintRegistryMap, ComponentRegistry, World } from "../ecs/World";
 import { EventRegistry } from "../events/EventBus";
 import { System, SystemPhase } from "../ecs/System";
 import type { IAudioPlayer } from "../audio/IAudioPlayer";
+import type { AudioAssetSource, AudioPlayOptions } from "../audio/AudioTypes";
 import type { IInputSystem } from "../input/InputSystem";
 import type { GameError, GameErrorReporter } from "../diagnostics";
 
@@ -21,17 +22,17 @@ class CachingAudioDouble implements IAudioPlayer {
   public readonly playedSfx: string[] = [];
   private readonly sfxCache = new Set<string>();
 
-  public async loadSFX(id: string, _options: unknown): Promise<void> {
+  public async loadSFX(id: string, _source: AudioAssetSource): Promise<void> {
     this.sfxCache.add(id);
   }
 
-  public playSFX(id: string, _options?: unknown): void {
+  public playSFX(id: string, _options?: AudioPlayOptions): void {
     if (this.sfxCache.has(id)) {
       this.playedSfx.push(id);
     }
   }
 
-  public playBGM(_id: string, _options?: unknown): void {}
+  public playBGM(_id: string, _source?: AudioAssetSource): void {}
   public stopBGM(): void {}
   public pauseBGM(): void {}
   public setMasterVolume(_v: number): void {}

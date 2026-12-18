@@ -1,5 +1,10 @@
 import { WebAudioPlayer, NullAudioPlayer } from "@tiny-aster/core";
-import type { IAudioPlayer } from "@tiny-aster/core";
+import type {
+  AudioAssetSource,
+  AudioPlayOptions,
+  IAudioPlayer,
+  LoopPlayOptions
+} from "@tiny-aster/core";
 import { ExpoAudioPlayer } from "../../audio/ExpoAudioPlayer";
 import {
   createAudioAttempt,
@@ -60,9 +65,9 @@ class FakeAudioPlayer implements IAudioPlayer {
   public disposeCalls = 0;
   public failDispose = false;
 
-  public async loadSFX(_id: string, _options: unknown): Promise<void> {}
-  public playSFX(_id: string, _options?: unknown): void {}
-  public playBGM(_id: string, _options?: unknown): void {}
+  public async loadSFX(_id: string, _source: AudioAssetSource): Promise<void> {}
+  public playSFX(_id: string, _options?: AudioPlayOptions): void {}
+  public playBGM(_id: string, _source?: AudioAssetSource): void {}
   public stopBGM(): void {}
   public pauseBGM(): void {}
   public setMasterVolume(_v: number): void {}
@@ -76,6 +81,9 @@ class FakeAudioPlayer implements IAudioPlayer {
     _listenerY: number,
     _maxDistance: number
   ): void {}
+  public playLoop(_id: string, _options?: LoopPlayOptions): void {}
+  public stopLoop(_id: string): void {}
+  public updateLoop(_id: string, _options?: LoopPlayOptions): void {}
 
   public dispose(): void {
     this.disposeCalls += 1;
@@ -88,9 +96,9 @@ class FakeAudioPlayer implements IAudioPlayer {
 class ReleaseAllOnlyAudioPlayer implements IAudioPlayer {
   public releaseAllCalls = 0;
 
-  public async loadSFX(_id: string, _options: unknown): Promise<void> {}
-  public playSFX(_id: string, _options?: unknown): void {}
-  public playBGM(_id: string, _options?: unknown): void {}
+  public async loadSFX(_id: string, _source: AudioAssetSource): Promise<void> {}
+  public playSFX(_id: string, _options?: AudioPlayOptions): void {}
+  public playBGM(_id: string, _source?: AudioAssetSource): void {}
   public stopBGM(): void {}
   public pauseBGM(): void {}
   public setMasterVolume(_v: number): void {}

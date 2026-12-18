@@ -1,28 +1,31 @@
 import { ReplicationStrategy, ReplicationResult } from "./ReplicationStrategy";
 import { filterSoASnapshot, BinaryCompression, SnapshotSerializer } from "@tiny-aster/core";
+import type { ReplicationBinaryRoom, ReplicationClient, ReplicationInterestEntity, ReplicationState } from "./ReplicationContracts";
+import { requireReplicationWorld } from "./ReplicationContracts";
 
-export class BinaryReplicationStrategy implements ReplicationStrategy {
-  replicate(room: any, clients: any[], state: any, tick: number): ReplicationResult {
+export class BinaryReplicationStrategy implements ReplicationStrategy<ReplicationBinaryRoom> {
+  replicate(room: ReplicationBinaryRoom, clients: ReplicationClient[], state: ReplicationState, tick: number): ReplicationResult {
     let totalBytesSentThisTick = 0;
     let totalSerializationMs = 0;
     let totalEntitiesFiltered = 0;
-    const totalEntitiesInWorld = room.world.entities.length;
+    const world = requireReplicationWorld(room);
+    const totalEntitiesInWorld = world.entities.length;
 
-    const detailedInterestMap = room.world.getResource("DetailedInterestMap");
+    const detailedInterestMap = world.getResource<Map<string, ReplicationInterestEntity[]>>("DetailedInterestMap");
 
-    clients.forEach((client: any) => {
+    clients.forEach((client) => {
       const isNew = room.newClients.has(client.sessionId);
       const interest = detailedInterestMap?.get(client.sessionId) || [];
 
       const selfEntityId = room.playerEntities.get(client.sessionId)?.toString();
       const prioritized = room.budgetManager.prioritize(client.sessionId, interest, selfEntityId);
-      const interestIds = new Set<number>(prioritized.map((e: any) => parseInt(e.entityId)));
+      const interestIds = new Set<number>(prioritized.map((e) => parseInt(e.entityId)));
 
       totalEntitiesFiltered += (totalEntitiesInWorld - interestIds.size);
 
       const serializationStart = Date.now();
 
-      const snapshot = room.world.snapshot();
+      const snapshot = world.snapshot();
       const filteredSnapshot = isNew ? snapshot : filterSoASnapshot(snapshot, interestIds);
       const binaryPacket = BinaryCompression.pack(filteredSnapshot);
       totalSerializationMs += (Date.now() - serializationStart);
@@ -32,7 +35,7 @@ export class BinaryReplicationStrategy implements ReplicationStrategy {
       const shouldSampleCompression = tick % 120 === 0;
       if (shouldSampleCompression) {
         try {
-          const aosSnapshot = SnapshotSerializer.snapshot(room.world);
+          const aosSnapshot = SnapshotSerializer.snapshot(world);
           if (!isNew) {
             aosSnapshot.entities = aosSnapshot.entities.filter((id: number) => interestIds.has(id));
             for (const type in aosSnapshot.componentData) {

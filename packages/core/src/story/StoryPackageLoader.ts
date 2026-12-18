@@ -95,11 +95,11 @@ export class StoryPackageLoader {
   /**
    * Asynchronously loads, normalizes, migrates, and validates a `StoryPackage` from a path or object.
    *
-   * @param source - Relative/absolute path string, JSON string, or raw data object representing a `StoryPackage`.
+   * @param source - Raw unvalidated source: relative/absolute path string, JSON string, or raw data object representing a `StoryPackage`.
    * @returns Promise resolving to the loaded `StoryPackage` and validation metadata.
    * @throws {@link StoryPackageLoadError} if fetching, migrating, or validating the package fails.
    */
-  public async load(source: string | unknown): Promise<StoryPackageLoadResult> {
+  public async load(source: unknown): Promise<StoryPackageLoadResult> {
     let raw: unknown = source;
 
     // 1. Fetching & Normalization phase

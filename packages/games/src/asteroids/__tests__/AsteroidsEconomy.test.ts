@@ -145,8 +145,8 @@ describe("Asteroids Salvage & Roguelite Economy", () => {
         inv.components = 50;
       });
 
-      const configBefore = world.getResource<AsteroidConfig>("GameConfig")!;
-      const initialThrust = configBefore.SHIP_THRUST;
+      const configBefore = world.getResource<AsteroidConfig>("GameConfig");
+      const initialThrust = configBefore!.SHIP_THRUST;
 
       // Purchase Thruster MK II (cost: 50 minerals)
       const success = purchaseRogueliteUpgrade(world, ship, "thruster_mk2");
@@ -156,8 +156,8 @@ describe("Asteroids Salvage & Roguelite Economy", () => {
       expect(invAfter.minerals).toBe(50);
       expect(invAfter.activeUpgrades).toContain("thruster_mk2");
 
-      const configAfter = world.getResource<AsteroidConfig>("GameConfig")!;
-      expect(configAfter.SHIP_THRUST).toBeCloseTo(initialThrust * 1.35, 1);
+      const configAfter = world.getResource<AsteroidConfig>("GameConfig");
+      expect(configAfter!.SHIP_THRUST).toBeCloseTo(initialThrust * 1.35, 1);
 
       // Duplicate purchase should fail
       const repeat = purchaseRogueliteUpgrade(world, ship, "thruster_mk2");

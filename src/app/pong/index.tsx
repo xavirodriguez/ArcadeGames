@@ -7,7 +7,7 @@ import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { PongControls } from "@/components/PongControls";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { usePongGame } from "@/hooks/usePongGame";
-import { useMultiplayer } from "@/hooks/useMultiplayer";
+import { useMultiplayer, isServerUpdatePayload } from "@/hooks/useMultiplayer";
 import { SeedWidget } from "@/components/SeedWidget";
 import { DailyChallengeBanner } from "@/components/DailyChallengeBanner";
 import { DailyResultsOverlay } from "@/components/DailyResultsOverlay";
@@ -134,7 +134,7 @@ export default function PongScreen() {
   const { room, connected, serverState, localTickRef } = useMultiplayer("pong", playerName, isMulti && started);
 
   useEffect(() => {
-    if (isMulti && serverState && game) {
+    if (isMulti && serverState && game && isServerUpdatePayload(serverState)) {
       game.updateFromServer(serverState);
     }
   }, [isMulti, serverState, game]);

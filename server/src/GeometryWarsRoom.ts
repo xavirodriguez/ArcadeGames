@@ -3,7 +3,6 @@ import { GeometryWarsState, GeometryWarsPlayer, GeometryWarsEnemy, GeometryWarsB
 import { z } from "zod";
 import { GeometryWarsGame, type GeometryWarsComponentRegistry, type GeometryWarsEventRegistry } from "@tiny-aster/games";
 import { World } from "@tiny-aster/core";
-import { InputValidator } from "@tiny-aster/core";
 import { BaseRoom } from "./BaseRoom";
 
 const RoomOptionsSchema = z.object({
@@ -12,7 +11,7 @@ const RoomOptionsSchema = z.object({
 
 export class GeometryWarsRoom extends BaseRoom<GeometryWarsState> {
   maxClients = 4;
-  protected declare world: World<GeometryWarsComponentRegistry, GeometryWarsEventRegistry>;
+  declare world: World<GeometryWarsComponentRegistry, GeometryWarsEventRegistry>;
   protected declare gameSimulation: GeometryWarsGame;
 
   protected async setupSimulation(options: unknown): Promise<{ world: World<GeometryWarsComponentRegistry, GeometryWarsEventRegistry>; gameSimulation: GeometryWarsGame }> {
@@ -45,7 +44,6 @@ export class GeometryWarsRoom extends BaseRoom<GeometryWarsState> {
   async onCreate(options: any): Promise<void> {
     await super.onCreate(options);
     this.allowedActions = ["fire", "bomb"];
-    InputValidator.validActions = new Set(this.allowedActions);
 
     this.onMessage("start_game", () => {
       if (this.state.gameStarted) return;

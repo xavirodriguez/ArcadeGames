@@ -1,4 +1,4 @@
-import { AssetLoader, type AssetDescriptor, type SpriteSheetDefinition } from "@tiny-aster/core";
+import { AssetLoader, type AssetDescriptor, type AssetSource, type SpriteSheetDefinition } from "@tiny-aster/core";
 import { SpriteRegistry } from "./SpriteRegistry";
 import { loadSpriteSheetWithAssetLoader } from "./AssetLoaderAdapter";
 
@@ -53,14 +53,14 @@ describe("loadSpriteSheetWithAssetLoader", () => {
 
   it("bridges a real ECS AssetLoader cache entry into the canonical registry", async () => {
     const loader = new AssetLoader({
-      async loadImage(path: string): Promise<unknown> {
-        return { uri: path };
+      async loadImage(source: AssetSource): Promise<unknown> {
+        return { uri: source };
       },
-      async loadAudio(path: string): Promise<unknown> {
-        return path;
+      async loadAudio(source: AssetSource): Promise<unknown> {
+        return source;
       },
-      async loadFont(path: string): Promise<unknown> {
-        return path;
+      async loadFont(source: AssetSource): Promise<unknown> {
+        return source;
       }
     });
     const sheetId = "sprite_asset_adapter_real_loader_test";

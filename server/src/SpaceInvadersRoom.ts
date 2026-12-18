@@ -4,7 +4,6 @@ import { z } from "zod";
 import { SpaceInvadersGame, type SpaceInvadersComponentRegistry, type SpaceInvadersEventRegistry } from "@tiny-aster/games";
 import { World } from "@tiny-aster/core";
 import { BaseRoom } from "./BaseRoom";
-import { InputValidator } from "@tiny-aster/core";
 
 const RoomOptionsSchema = z.object({
   seed: z.number().int().optional()
@@ -16,7 +15,7 @@ export class SpaceInvadersRoom extends BaseRoom<SpaceInvadersState> {
   // so the room must override its fixedTimeStep to match, otherwise the simulation ticks
   // at 16.66 ms-as-seconds and advances the player position 1000× faster than intended.
   protected override fixedTimeStep = 1 / 60;
-  protected declare world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>;
+  declare world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>;
   protected declare gameSimulation: SpaceInvadersGame;
 
   protected async setupSimulation(options: unknown): Promise<{ world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>; gameSimulation: SpaceInvadersGame }> {
@@ -46,7 +45,6 @@ export class SpaceInvadersRoom extends BaseRoom<SpaceInvadersState> {
   async onCreate(options: any): Promise<void> {
     await super.onCreate(options);
     this.allowedActions = ["shoot"];
-    InputValidator.validActions = new Set(this.allowedActions);
 
     this.onMessage("start_game", () => {
       if (this.state.gameStarted) return;

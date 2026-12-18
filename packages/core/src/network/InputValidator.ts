@@ -5,16 +5,30 @@ import { MAX_INPUT_ACTIONS } from "./NetTypes";
  * Server-side security and sanitization layer for client-submitted simulation inputs.
  *
  * @remarks
- * Restricts client input rates, ensures sequential tick progression, and filters out
- * malformed or unsafe analog axis coordinates to prevent exploits or numerical divergence.
+ * Validation is instance-scoped: construct one `InputValidator` per room with
+ * that room's own allowed-action set. There is no static singleton state, so
+ * concurrent rooms with different `allowedActions` validate independently.
+ *
+ * Restricts client input rates, ensures sequential tick progression, filters out
+ * unknown actions, and sanitizes malformed or unsafe analog axis coordinates to
+ * prevent exploits or numerical divergence.
  * @public
  */
 export class InputValidator {
   /**
-   * Set of semantically valid action names (populated during room initialization).
+   * Set of semantically valid action names for this validator's room.
    * Inputs containing actions not in this set are rejected.
    */
-  public static validActions: Set<string> = new Set();
+  private readonly allowedActions: ReadonlySet<string>;
+
+  /**
+   * @param allowedActions - Action names permitted by this validator's room.
+   *   The set is copied defensively so later mutations of the caller's set do
+   *   not alter validation behavior. An empty set rejects every action.
+   */
+  constructor(allowedActions: ReadonlySet<string>) {
+    this.allowedActions = new Set(allowedActions);
+  }
 
   /**
    * Validates a client input frame against the server's history and semantic rules.
@@ -25,7 +39,7 @@ export class InputValidator {
    * @param maxTickDelta - The maximum allowed distance between ticks to prevent skipping. Defaults to 10.
    * @returns true if the frame is completely valid and secure, false if it should be rejected.
    */
-  public static validateFrame(
+  public validateFrame(
     clientFrame: InputFrame,
     lastProcessedTick: number,
     maxTickDelta = 10
@@ -62,7 +76,7 @@ export class InputValidator {
     // 4. Semantic validation: reject actions not in the allowed set
     if (clientFrame.actions) {
       for (const action of clientFrame.actions) {
-        if (!InputValidator.validActions.has(action)) {
+        if (!this.allowedActions.has(action)) {
           return false; // Unknown action name
         }
         // Limit action list length to prevent exhaustion attacks
@@ -80,7 +94,7 @@ export class InputValidator {
    * @param clientFrame - The InputFrame whose axes will be sanitized.
    * @returns A new InputFrame with sanitized axes.
    */
-  public static sanitizeFrame(clientFrame: InputFrame): InputFrame {
+  public sanitizeFrame(clientFrame: InputFrame): InputFrame {
     const sanitizedAxes: InputFrame['axes'] = {};
     if (clientFrame.axes) {
       const axisEntries = Object.entries(clientFrame.axes);

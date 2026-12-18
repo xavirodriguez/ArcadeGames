@@ -229,6 +229,7 @@ pnpm run check:ratchet
 pnpm run check:duplication
 pnpm run check:color-literals
 pnpm run check:game-patterns
+pnpm run check:core-barrel
 pnpm run story:lint
 ```
 

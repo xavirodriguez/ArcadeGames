@@ -1,31 +1,22 @@
 import {
   ArcadeGameAdapter,
   MiniGameResult,
-  MiniGameRunContext,
-  EventBus,
-  EventRegistry
+  MiniGameRunContext
 } from "@tiny-aster/core";
 import { applyStandardEncounterModifiers } from "../helpers/encounterHelpers";
 
 /**
- * Minimal structural contract every minigame managed by an adapter must satisfy.
- * The base class only drives the lifecycle (`start`/`destroy`), binds completion
- * events through `getEventBus()`, and reads an optional `score` off the game
- * state (see `buildRunnerResult`). Concrete adapters parameterize `TGame` with
- * their real `BaseGame` subclass; a structural contract avoids coupling the
- * base to one game's registry variance.
+ * Minimal structural surface the adapter requires from a hosted arcade game.
+ * Concrete games carry game-specific component/event registries, so a single
+ * `BaseGame<...>` instantiation cannot type them all; the constraint stays
+ * structural instead of collapsing every generic to `any`.
  */
-interface AnyBaseGame {
+interface HostedArcadeGame {
   start(): void;
   destroy(): void;
-  getEventBus(): EventBus<EventRegistry>;
-  /**
-   * Typed as `object` (not `{ score?: number }`) because TypeScript's weak-type
-   * rule rejects game states that share no property with an all-optional shape
-   * (e.g. PongState exposes scoreP1/scoreP2 instead of score). `buildRunnerResult`
-   * narrows `score` with an `in`-guard instead.
-   */
-  getGameState(): object;
+  getEventBus(): { on(topic: string, handler: (payload: unknown) => void): void } | undefined;
+  /** Opaque game state; consumers narrow to the fields they actually read. */
+  getGameState(): unknown;
 }
 
 /**
@@ -35,7 +26,7 @@ interface AnyBaseGame {
  * @typeParam TGame - The BaseGame subclass type managed by this adapter.
  * @public
  */
-export abstract class BaseArcadeAdapter<TGame extends AnyBaseGame = AnyBaseGame> implements ArcadeGameAdapter {
+export abstract class BaseArcadeAdapter<TGame extends HostedArcadeGame = HostedArcadeGame> implements ArcadeGameAdapter {
   protected game: TGame | null = null;
   protected resultCallback: ((result: MiniGameResult) => void) | null = null;
 
@@ -126,6 +117,7 @@ export abstract class BaseArcadeAdapter<TGame extends AnyBaseGame = AnyBaseGame>
     secretId: string,
     payload?: Record<string, unknown>
   ): MiniGameResult {
+    // Games expose gameplay state under different shapes; only `score` is read here.
     const gameState = this.game?.getGameState();
     const rawStateScore =
       typeof gameState === "object" && gameState !== null && "score" in gameState

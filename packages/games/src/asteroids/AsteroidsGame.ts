@@ -118,7 +118,7 @@ export class AsteroidsGame
   implements IAsteroidsGame, INetworkGame {
 
   private gameStateSystem!: AsteroidGameStateSystem;
-  private missionSystem!: MissionSystem;
+  private missionSystem!: MissionSystem<AsteroidsComponentRegistry>;
   private assetLoader!: AssetLoader;
   private bulletPool!: BulletPool;
   private particlePool!: ParticlePool;
@@ -269,7 +269,7 @@ export class AsteroidsGame
     this.world.addSystem(new DifficultyDirectorSystem(), { phase: SystemPhase.GameRules });
     this.world.addSystem(new AchievementSystem(), { phase: SystemPhase.Simulation });
 
-    this.missionSystem = new MissionSystem();
+    this.missionSystem = new MissionSystem<AsteroidsComponentRegistry>();
     this.world.addSystem(this.missionSystem, { phase: SystemPhase.GameRules });
 
     this.eventBus.on("mission:completed", (event) => {
@@ -470,7 +470,7 @@ export class AsteroidsGame
     return this.world.getSingleton("GameState")?.isGameOver ?? false;
   }
 
-  public getMissionSystem(): MissionSystem {
+  public getMissionSystem(): MissionSystem<AsteroidsComponentRegistry> {
     return this.missionSystem;
   }
 

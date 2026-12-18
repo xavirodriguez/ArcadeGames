@@ -31,32 +31,39 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Guard CI validation ownership
+        if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: pnpm run check:ci-ownership
 
       - name: Validate sprites
+        if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: pnpm run sprites:ci
 
       - name: Build through Turborepo
+        if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: pnpm exec turbo run build
 
       - name: Lint through Turborepo
+        if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: pnpm exec turbo run lint
 
       - name: Typecheck through Turborepo
+        if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: pnpm exec turbo run typecheck
 
       - name: Run tests through Turborepo
+        if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: pnpm exec turbo run test --continue
 
       - name: Enforce repository agent and architecture guardrails
-        if: ${{ steps.install_dependencies.outcome == 'success' }}
+        if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: pnpm run check:agent-guardrails
 
       - name: Validate README and quality-gate documentation
-        if: ${{ steps.install_dependencies.outcome == 'success' }}
+        if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: pnpm run docs:check
 
       - name: Measure input-path performance baseline
+        if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: pnpm exec tsx packages/core/src/__benchmarks__/inputPathBenchmark.ts
 
       - name: Run all game unit and regression tests
@@ -70,13 +77,13 @@ jobs:
   release-gate:
     name: Release Gate
     runs-on: ubuntu-latest
-    # TEMPORAL (decisión explícita del coordinador, Fase 4): el gate reporta
-    # FAIL honesto hoy por iconos ausentes (bloqueador B002, ver
-    # production/release/asset-audit-2026-12-11.md y las notas B002 de
-    # production/release/release-targets.json; entrega pendiente de AGENT 2)
-    # y por assetPolicy UNKNOWN (B003). continue-on-error evita dejar el repo
-    # en rojo mientras tanto; el reporte subido como artefacto muestra los
-    # FAIL reales sin maquillar. Retirar cuando B002/B003 estén resueltos.
+    # El release-gate mide release-readiness, no code-quality. required-assets
+    # solo es FAIL duro cuando un target se declara listo para release y carece
+    # de assets aprobados; para targets NOT RELEASED con assetPolicy UNKNOWN se
+    # reporta NOT VERIFIED (informativo), de modo que el resto del pipeline de
+    # calidad de código corre siempre. continue-on-error + artefacto muestran
+    # el estado real sin maquillar. (B002 iconos cerrado 2026-12-12; B003 assets
+    # sigue abierto para platformer/racing.)
     continue-on-error: true
     steps:
       - name: Checkout

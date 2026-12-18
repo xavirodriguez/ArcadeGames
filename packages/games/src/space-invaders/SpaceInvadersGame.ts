@@ -341,7 +341,7 @@ export class SpaceInvadersGame
     });
 
     this.blueprints.register("state", {
-      spawn: (world, entity) => {
+      spawn: (world, entity, _args: Record<string, never>) => {
         const config = world.getResource<SpaceInvadersConfig>("GameConfig") || GAME_CONFIG;
         const isHeadless = this.isHeadless;
 
@@ -394,7 +394,7 @@ export class SpaceInvadersGame
     });
 
     this.blueprints.register("formation", {
-      spawn: (world, entity) => {
+      spawn: (world, entity, _args: Record<string, never>) => {
         const config = world.getResource<SpaceInvadersConfig>("GameConfig") || GAME_CONFIG;
         const waveDefs = world.getResource<WaveDefinition[]>("WaveDefinitions");
         const initialTotal = (waveDefs && waveDefs[0] && waveDefs[0].totalInvaders > 0)

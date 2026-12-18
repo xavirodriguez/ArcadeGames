@@ -1,12 +1,10 @@
 import { World, EventBus } from "@tiny-aster/core";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 import { AsteroidCollisionSystem } from "../systems/AsteroidCollisionSystem";
-
 import { createBullet, createAsteroid, registerAsteroidsBlueprints } from "../EntityFactory";
 
 describe("AsteroidCollisionSystem & Bullet Tests", () => {
   let world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>;
-
   let collisionSystem: AsteroidCollisionSystem;
   let eventBus: EventBus<AsteroidsEventRegistry>;
 

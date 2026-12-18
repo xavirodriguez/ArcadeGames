@@ -1,5 +1,5 @@
 import { World, BaseGameStateSystem, PhysicsUtils, MetaProgressionService } from "@tiny-aster/core";
-import { GameStateComponent, SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, WaveDefinition, GAME_CONFIG } from "../types/SpaceInvadersTypes";
+import { GameStateComponent, SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, GAME_CONFIG, WaveDefinition } from "../types/SpaceInvadersTypes";
 import { SpaceInvadersConfig } from "../types/SpaceInvadersConfigSchema";
 import { ISpaceInvadersGame } from "../types/GameInterfaces";
 import { BENEFICIAL_MUTATORS, NEGATIVE_MUTATORS } from "@tiny-aster/gameplay-kit";

@@ -14,7 +14,7 @@ import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { useFlappyBirdGame } from "@/hooks/useFlappyBirdGame";
 import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
 import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
-import { useMultiplayer } from "@/hooks/useMultiplayer";
+import { useMultiplayer, isServerRecordState } from "@/hooks/useMultiplayer";
 import { SeedWidget } from "@/components/SeedWidget";
 import { DailyChallengeBanner } from "@/components/DailyChallengeBanner";
 import { DailyResultsOverlay } from "@/components/DailyResultsOverlay";
@@ -166,17 +166,17 @@ export default function FlappyBirdScreen() {
   }, [isMulti, connected, game]);
 
   useEffect(() => {
-    if (isMulti && serverState && game) {
-        game.updateFromServer(serverState);
+    if (isMulti && serverState && game && isServerRecordState(serverState)) {
+      game.updateFromServer(serverState);
     }
   }, [isMulti, serverState, game]);
 
   const handleInputState = useCallback((input: Partial<FlappyBirdInput>) => {
     if (isMulti && room) {
-        if (input.flap) room.send("flap");
+      if (input.flap) room.send("flap");
     } else {
-        handleInput(input);
-        game?.setInputState(input);
+      handleInput(input);
+      game?.setInputState(input);
     }
   }, [isMulti, room, handleInput, game]);
 

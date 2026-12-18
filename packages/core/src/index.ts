@@ -12,8 +12,7 @@
 
 // ECS Core
 export * from "./ecs/Entity";
-export * from "./ecs/storage";
-export * from "./ecs/EntityBuilder";
+export { EntityBuilder, createEntityBuilder } from "./ecs/EntityBuilder";
 export * from "./ecs/Component";
 export * from "./ecs/World";
 export * from "./ecs/Query";
@@ -34,7 +33,6 @@ export * from "./snapshots/SnapshotRestoreSoA";
 export * from "./snapshots/SoADeserializer";
 export * from "./snapshots/SnapshotHash";
 export * from "./snapshots/SnapshotBuffer";
-export * from "./ecs/ComponentCloner";
 export * from "./scenes/Scene";
 export * from "./scenes/CutsceneScene";
 export * from "./scenes/CYOAScene";
@@ -77,7 +75,8 @@ export * from "./runtime/TimeScale";
 export * from "./runtime/DebugManager";
 export * from "./runtime/BaseGame";
 export * from "./runtime/NullBaseGame";
-export * from "./runtime/GamePresentationShell";
+export { GamePresentationShell, calculateScreenConfig } from "./runtime/GamePresentationShell";
+export type { GamePresentationShellOptions } from "./runtime/GamePresentationShell";
 export * from "./runtime/GameplayFreezeMixin";
 export * from "./runtime/IGame";
 export * from "./runtime/Simulation";
@@ -91,6 +90,7 @@ export * from "./input/InputFrame";
 
 // Assets & Audio
 export * from "./assets/AssetLoader";
+export * from "./assets/AssetTypes";
 export * from "./assets/SpriteSheetDefinition";
 export * from "./assets/SpriteAnimator";
 export * from "./assets/WebAssetProvider";

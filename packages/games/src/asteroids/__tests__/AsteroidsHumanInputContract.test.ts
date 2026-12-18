@@ -13,24 +13,22 @@
  * - Reconciliación y resimulation de inputs pendientes sin duplicar física.
  */
 import { AsteroidsGame } from "../AsteroidsGame";
-import { GameLifecycleState, InputFrame, WorldSnapshot, TouchInputState, World } from "@tiny-aster/core";
+import { GameLifecycleState, InputFrame, World, WorldSnapshot, TouchInputState } from "@tiny-aster/core";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 
 const DT = 1 / 60;
 const ROT_STEP = Math.PI * DT; // SHIP_ROTATION_SPEED = Math.PI
 
-type AsteroidsWorld = World<AsteroidsComponentRegistry, AsteroidsEventRegistry>;
-
-function rotationOf(world: AsteroidsWorld, entity: number): number {
+function rotationOf(world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, entity: number): number {
   return world.getComponent(entity, "Transform")!.rotation;
 }
 
-function velocityOf(world: AsteroidsWorld, entity: number): { vx: number; vy: number } {
+function velocityOf(world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, entity: number): { vx: number; vy: number } {
   const v = world.getComponent(entity, "Velocity")!;
   return { vx: v.vx, vy: v.vy };
 }
 
-function makeLocalShip(world: AsteroidsWorld, sessionId: string, x = 400, y = 300): number {
+function makeLocalShip(world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, sessionId: string, x = 400, y = 300): number {
   const entity = world.createEntity();
   world.addComponent(entity, { type: "LocalPlayer" });
   world.addComponent(entity, { type: "PlayerOwner", playerId: "player-local" });
@@ -51,7 +49,7 @@ function makeLocalShip(world: AsteroidsWorld, sessionId: string, x = 400, y = 30
   return entity;
 }
 
-function makeRemoteShip(world: AsteroidsWorld, sessionId: string, x = 900, y = 300): number {
+function makeRemoteShip(world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>, sessionId: string, x = 900, y = 300): number {
   const entity = world.createEntity();
   world.addComponent(entity, { type: "RemotePlayer", sessionId });
   world.addComponent(entity, { type: "PlayerOwner", playerId: "player-remote" });

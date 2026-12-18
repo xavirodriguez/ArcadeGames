@@ -14,14 +14,25 @@
  * @packageDocumentation
  */
 
-import { ReplayData, InputFrame } from "./NetTypes";
+import { Entity, ReplayData, InputFrame } from "./NetTypes";
 
+/**
+ * Operation-specific contract a game must satisfy to be replayable.
+ *
+ * The ECS lookup is delegated to the game implementation so ReplayManager
+ * never needs to know component names or world internals.
+ */
 export interface IReplayableGame {
-  getWorld(): {
-    query(type: string): any[];
-    getComponent<T>(entity: any, type: string): T | undefined;
-  };
-  applyInputToEntity(entity: any, inputFrame: InputFrame): void;
+  /**
+   * Locate the entity owned by the given session (e.g. the player ship).
+   * Implementations own the ECS lookup — ReplayManager must not know
+   * component names or world internals. Return undefined when the entity
+   * no longer exists (session disconnected or entity despawned).
+   */
+  findEntityBySessionId(sessionId: string): Entity | undefined;
+  /** Apply one recorded input frame to an entity. Must be side-effect free. */
+  applyInputToEntity(entity: Entity, inputFrame: InputFrame): void;
+  /** Advance the simulation by one replay step. */
   runSimulationStep(deltaTime: number, isReconciliation: boolean): void;
 }
 
@@ -54,15 +65,13 @@ export class ReplayManager {
 
     // Process all recorded inputs for this tick
     Object.entries(frame.inputs).forEach(([sessionId, frames]) => {
-      // Find the entity for this sessionId
-      const ships = game.getWorld().query("Ship");
-      const entity = ships.find(e => {
-        const ship = game.getWorld().getComponent<{ sessionId?: string }>(e, "Ship");
-        return ship && ship.sessionId === sessionId;
-      });
+      // Delegate the entity lookup to the game implementation so this
+      // manager stays free of component names and world internals.
+      const entity = game.findEntityBySessionId(sessionId);
 
+      // Entity 0 is a valid entity id: compare against undefined, never truthiness.
       if (entity !== undefined) {
-        frames.forEach((inputFrame: InputFrame) => {
+        frames.forEach((inputFrame) => {
           // Replay should use side-effect free input application
           game.applyInputToEntity(entity, inputFrame);
         });

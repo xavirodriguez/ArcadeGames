@@ -36,7 +36,7 @@ export function createInputComponent(): InputComponent {
 /**
  * Creates the player ship entity.
  * Includes input handling, health, and boundary constraints.
- * @param deferred - Currently unused; reserved parameter, ignored by this function.
+ * @param _deferred - Currently unused; reserved parameter, ignored by this function.
  */
 export function createPlayer(world: World<SpaceInvadersComponentRegistry>, x: number, y: number, _deferred?: boolean): Entity {
   return spawnBlueprintEntity(world, "player", { x, y });
@@ -45,7 +45,7 @@ export function createPlayer(world: World<SpaceInvadersComponentRegistry>, x: nu
 /**
  * Creates a single invader entity using the data-driven EnemyFactory.
  * Points are assigned based on the row (classic Space Invaders scoring).
- * @param deferred - Currently unused; reserved parameter, ignored by this function.
+ * @param _deferred - Currently unused; reserved parameter, ignored by this function.
  * @remarks Actual component composition lives in `./EnemyFactory`, not here —
  * this function only forwards to the "invader" blueprint.
  */
@@ -97,7 +97,7 @@ export function createEnemyBullet(world: World<SpaceInvadersComponentRegistry>, 
 
 /**
  * Creates a single destructible block of a shield/bunker.
- * @param deferred - Currently unused; reserved parameter, ignored by this function.
+ * @param _deferred - Currently unused; reserved parameter, ignored by this function.
  */
 export function createShieldSegment(world: World<SpaceInvadersComponentRegistry>, x: number, y: number, row: number, col: number, _deferred?: boolean): Entity {
   return spawnBlueprintEntity(world, "shield", { x, y, row, col });
@@ -105,7 +105,7 @@ export function createShieldSegment(world: World<SpaceInvadersComponentRegistry>
 
 /**
  * Creates the global game state entity.
- * @param deferred - Currently unused; reserved parameter, ignored by this function.
+ * @param _deferred - Currently unused; reserved parameter, ignored by this function.
  */
 export function createGameState(world: World<SpaceInvadersComponentRegistry>, _deferred?: boolean): Entity {
   return spawnBlueprintEntity(world, "state", {});
@@ -113,7 +113,7 @@ export function createGameState(world: World<SpaceInvadersComponentRegistry>, _d
 
 /**
  * Creates the singleton entity that coordinates the invader grid movement.
- * @param deferred - Currently unused; reserved parameter, ignored by this function.
+ * @param _deferred - Currently unused; reserved parameter, ignored by this function.
  */
 export function createFormationController(world: World<SpaceInvadersComponentRegistry>, _deferred?: boolean): Entity {
   return spawnBlueprintEntity(world, "formation", {});
@@ -122,7 +122,7 @@ export function createFormationController(world: World<SpaceInvadersComponentReg
 /**
  * Procedurally spawns a grid of invaders based on GAME_CONFIG spacing
  * (INVADER_START_X/Y, INVADER_SPACING_X/Y, INVADER_ROWS/COLS).
- * @param deferred - Currently unused; reserved parameter, ignored by this function.
+ * @param deferred - Forwarded to each spawned invader as its reserved deferred flag.
  */
 export function spawnInvaderWave(world: World<SpaceInvadersComponentRegistry>, _level: number, deferred?: boolean): void {
   const config = world.getResource<SpaceInvadersConfig>("GameConfig") || GAME_CONFIG;

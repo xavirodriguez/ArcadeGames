@@ -1,5 +1,5 @@
 {
-  "scope": "packages/**/*.ts(x), src/**/*.ts(x), server/**/*.ts, scripts/**/*.ts",
+  "scope": "packages/**/*.ts(x), src/**/*.ts(x), server/**/*.ts, scripts/**/*.ts, components/**/*.ts(x)",
   "excluded": [
     "node_modules",
     "dist",
@@ -18,20 +18,20 @@
   },
   "byArea": {
     "production": {
-      "asAny": 42,
-      "asUnknownAs": 81,
-      "explicitAny": 104,
-      "genericAny": 127,
-      "nonNullAssertion": 393,
+      "asAny": 23,
+      "asUnknownAs": 78,
+      "explicitAny": 63,
+      "genericAny": 99,
+      "nonNullAssertion": 404,
       "tsSuppressions": 0,
-      "eslintTypeSuppressions": 2
+      "eslintTypeSuppressions": 1
     },
     "tests": {
-      "asAny": 554,
-      "asUnknownAs": 54,
-      "explicitAny": 272,
-      "genericAny": 162,
-      "nonNullAssertion": 907,
+      "asAny": 421,
+      "asUnknownAs": 59,
+      "explicitAny": 248,
+      "genericAny": 126,
+      "nonNullAssertion": 972,
       "tsSuppressions": 10,
       "eslintTypeSuppressions": 0
     },
@@ -46,6 +46,35 @@
     }
   },
   "byPackage": {
+    "components": {
+      "production": {
+        "asAny": 6,
+        "asUnknownAs": 4,
+        "explicitAny": 4,
+        "genericAny": 2,
+        "nonNullAssertion": 11,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "tests": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "scripts": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      }
+    },
     "scripts": {
       "production": {
         "asAny": 0,
@@ -79,7 +108,7 @@
       "production": {
         "asAny": 2,
         "asUnknownAs": 2,
-        "explicitAny": 33,
+        "explicitAny": 10,
         "genericAny": 0,
         "nonNullAssertion": 10,
         "tsSuppressions": 0,
@@ -106,18 +135,18 @@
     },
     "app/src": {
       "production": {
-        "asAny": 31,
-        "asUnknownAs": 17,
-        "explicitAny": 50,
-        "genericAny": 71,
+        "asAny": 15,
+        "asUnknownAs": 18,
+        "explicitAny": 46,
+        "genericAny": 60,
         "nonNullAssertion": 278,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 1
       },
       "tests": {
-        "asAny": 173,
+        "asAny": 161,
         "asUnknownAs": 16,
-        "explicitAny": 96,
+        "explicitAny": 92,
         "genericAny": 42,
         "nonNullAssertion": 467,
         "tsSuppressions": 4,
@@ -136,7 +165,7 @@
     "packages/core": {
       "production": {
         "asAny": 0,
-        "asUnknownAs": 36,
+        "asUnknownAs": 34,
         "explicitAny": 1,
         "genericAny": 10,
         "nonNullAssertion": 73,
@@ -150,35 +179,6 @@
         "genericAny": 64,
         "nonNullAssertion": 275,
         "tsSuppressions": 6,
-        "eslintTypeSuppressions": 0
-      },
-      "scripts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      }
-    },
-    "packages/network": {
-      "production": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 3,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "tests": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 20,
-        "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
       "scripts": {
@@ -282,8 +282,8 @@
       "production": {
         "asAny": 0,
         "asUnknownAs": 5,
-        "explicitAny": 5,
-        "genericAny": 18,
+        "explicitAny": 2,
+        "genericAny": 14,
         "nonNullAssertion": 4,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
@@ -309,20 +309,49 @@
     },
     "packages/games": {
       "production": {
-        "asAny": 9,
-        "asUnknownAs": 16,
-        "explicitAny": 12,
-        "genericAny": 15,
+        "asAny": 0,
+        "asUnknownAs": 10,
+        "explicitAny": 0,
+        "genericAny": 0,
         "nonNullAssertion": 26,
         "tsSuppressions": 0,
-        "eslintTypeSuppressions": 1
+        "eslintTypeSuppressions": 0
       },
       "tests": {
-        "asAny": 121,
+        "asAny": 0,
+        "asUnknownAs": 5,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 143,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "scripts": {
+        "asAny": 0,
         "asUnknownAs": 0,
-        "explicitAny": 20,
-        "genericAny": 36,
-        "nonNullAssertion": 78,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      }
+    },
+    "packages/network": {
+      "production": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "tests": {
+        "asAny": 0,
+        "asUnknownAs": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 20,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
@@ -396,15 +425,60 @@
     }
   },
   "totals": {
-    "asAny": 596,
-    "asUnknownAs": 135,
-    "explicitAny": 376,
-    "genericAny": 289,
-    "nonNullAssertion": 1307,
+    "asAny": 444,
+    "asUnknownAs": 137,
+    "explicitAny": 311,
+    "genericAny": 225,
+    "nonNullAssertion": 1383,
     "tsSuppressions": 12,
-    "eslintTypeSuppressions": 2
+    "eslintTypeSuppressions": 1
   },
   "files": [
+    {
+      "file": "components/CampaignScreen.tsx",
+      "area": "production",
+      "pkg": "components",
+      "counts": {
+        "asAny": 4,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 11,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 16
+    },
+    {
+      "file": "components/CanvasRenderer.tsx",
+      "area": "production",
+      "pkg": "components",
+      "counts": {
+        "asAny": 2,
+        "asUnknownAs": 0,
+        "explicitAny": 3,
+        "genericAny": 2,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 7
+    },
+    {
+      "file": "components/GameUI.tsx",
+      "area": "production",
+      "pkg": "components",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 3,
+        "explicitAny": 1,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 4
+    },
     {
       "file": "packages/arcade-sound-kit/src/core/renderers/envelopeDefaults.ts",
       "area": "production",
@@ -569,21 +643,6 @@
         "eslintTypeSuppressions": 0
       },
       "total": 5
-    },
-    {
-      "file": "packages/core/src/assets/WebAssetProvider.ts",
-      "area": "production",
-      "pkg": "packages/core",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 2,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 2
     },
     {
       "file": "packages/core/src/audio/__tests__/WebAudioPlayer.test.ts",
@@ -2806,21 +2865,6 @@
       "total": 2
     },
     {
-      "file": "packages/gameplay-kit/src/arcade/ParticlePool.ts",
-      "area": "production",
-      "pkg": "packages/gameplay-kit",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 3,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 3
-    },
-    {
       "file": "packages/gameplay-kit/src/arcade/systems/PowerUpSystem.ts",
       "area": "production",
       "pkg": "packages/gameplay-kit",
@@ -2896,36 +2940,6 @@
       "total": 2
     },
     {
-      "file": "packages/gameplay-kit/src/pooling/PoolComponentHelpers.ts",
-      "area": "production",
-      "pkg": "packages/gameplay-kit",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 2,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 2
-    },
-    {
-      "file": "packages/gameplay-kit/src/pooling/ProjectilePoolConfig.ts",
-      "area": "production",
-      "pkg": "packages/gameplay-kit",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 2,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 2
-    },
-    {
       "file": "packages/gameplay-kit/src/spawn/__tests__/BlueprintInterpreter.test.ts",
       "area": "tests",
       "pkg": "packages/gameplay-kit",
@@ -2975,11 +2989,11 @@
       "area": "tests",
       "pkg": "packages/games",
       "counts": {
-        "asAny": 1,
+        "asAny": 0,
         "asUnknownAs": 0,
         "explicitAny": 0,
         "genericAny": 0,
-        "nonNullAssertion": 7,
+        "nonNullAssertion": 8,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
@@ -2993,27 +3007,27 @@
         "asAny": 0,
         "asUnknownAs": 0,
         "explicitAny": 0,
-        "genericAny": 6,
+        "genericAny": 0,
         "nonNullAssertion": 8,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 14
+      "total": 8
     },
     {
       "file": "packages/games/src/asteroids/__tests__/AsteroidPoolAndInput.test.ts",
       "area": "tests",
       "pkg": "packages/games",
       "counts": {
-        "asAny": 6,
+        "asAny": 0,
         "asUnknownAs": 0,
-        "explicitAny": 2,
-        "genericAny": 3,
-        "nonNullAssertion": 2,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 9,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 13
+      "total": 9
     },
     {
       "file": "packages/games/src/asteroids/__tests__/AsteroidsEconomy.test.ts",
@@ -3023,27 +3037,27 @@
         "asAny": 0,
         "asUnknownAs": 0,
         "explicitAny": 0,
-        "genericAny": 5,
-        "nonNullAssertion": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 2,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 5
+      "total": 2
     },
     {
       "file": "packages/games/src/asteroids/__tests__/AsteroidsGame.test.ts",
       "area": "tests",
       "pkg": "packages/games",
       "counts": {
-        "asAny": 7,
+        "asAny": 0,
         "asUnknownAs": 0,
         "explicitAny": 0,
         "genericAny": 0,
-        "nonNullAssertion": 0,
+        "nonNullAssertion": 2,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 7
+      "total": 2
     },
     {
       "file": "packages/games/src/asteroids/__tests__/AsteroidsGameplay.test.ts",
@@ -3067,13 +3081,13 @@
       "counts": {
         "asAny": 0,
         "asUnknownAs": 0,
-        "explicitAny": 4,
+        "explicitAny": 0,
         "genericAny": 0,
         "nonNullAssertion": 7,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 11
+      "total": 7
     },
     {
       "file": "packages/games/src/asteroids/__tests__/AsteroidsMissions.test.ts",
@@ -3125,26 +3139,26 @@
       "area": "tests",
       "pkg": "packages/games",
       "counts": {
-        "asAny": 6,
-        "asUnknownAs": 0,
+        "asAny": 0,
+        "asUnknownAs": 1,
         "explicitAny": 0,
-        "genericAny": 3,
+        "genericAny": 0,
         "nonNullAssertion": 0,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 9
+      "total": 1
     },
     {
       "file": "packages/games/src/asteroids/__tests__/InputBridge.test.ts",
       "area": "tests",
       "pkg": "packages/games",
       "counts": {
-        "asAny": 2,
+        "asAny": 0,
         "asUnknownAs": 0,
         "explicitAny": 0,
         "genericAny": 0,
-        "nonNullAssertion": 0,
+        "nonNullAssertion": 2,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
@@ -3166,36 +3180,6 @@
       "total": 4
     },
     {
-      "file": "packages/games/src/asteroids/__tests__/MultiRotationRegression.test.ts",
-      "area": "tests",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 3,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 3
-    },
-    {
-      "file": "packages/games/src/asteroids/__tests__/Transition.test.ts",
-      "area": "tests",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 2,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 2
-    },
-    {
       "file": "packages/games/src/asteroids/AsteroidsGame.ts",
       "area": "production",
       "pkg": "packages/games",
@@ -3204,21 +3188,6 @@
         "asUnknownAs": 1,
         "explicitAny": 0,
         "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 1
-    },
-    {
-      "file": "packages/games/src/asteroids/EntityPool.ts",
-      "area": "production",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 1,
         "nonNullAssertion": 0,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
@@ -3241,26 +3210,11 @@
       "total": 1
     },
     {
-      "file": "packages/games/src/asteroids/systems/AsteroidCollisionSystem.ts",
-      "area": "production",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 2,
-        "explicitAny": 1,
-        "genericAny": 2,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 1
-      },
-      "total": 6
-    },
-    {
       "file": "packages/games/src/asteroids/systems/AsteroidInputSystem.ts",
       "area": "production",
       "pkg": "packages/games",
       "counts": {
-        "asAny": 2,
+        "asAny": 0,
         "asUnknownAs": 0,
         "explicitAny": 0,
         "genericAny": 0,
@@ -3268,37 +3222,22 @@
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 8
-    },
-    {
-      "file": "packages/games/src/asteroids/types/AsteroidRegistry.ts",
-      "area": "production",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 2,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 2
+      "total": 6
     },
     {
       "file": "packages/games/src/geometrywars/__tests__/GeometricWaves.test.ts",
       "area": "tests",
       "pkg": "packages/games",
       "counts": {
-        "asAny": 6,
+        "asAny": 0,
         "asUnknownAs": 0,
-        "explicitAny": 2,
-        "genericAny": 5,
-        "nonNullAssertion": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 4,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 13
+      "total": 4
     },
     {
       "file": "packages/games/src/geometrywars/__tests__/GeometryWarsClientMultiplayer.test.ts",
@@ -3320,37 +3259,37 @@
       "area": "tests",
       "pkg": "packages/games",
       "counts": {
-        "asAny": 14,
-        "asUnknownAs": 0,
-        "explicitAny": 4,
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
         "genericAny": 0,
-        "nonNullAssertion": 0,
+        "nonNullAssertion": 11,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 18
+      "total": 12
     },
     {
       "file": "packages/games/src/geometrywars/__tests__/GeometryWarsTriggerCombat.test.ts",
       "area": "tests",
       "pkg": "packages/games",
       "counts": {
-        "asAny": 12,
-        "asUnknownAs": 0,
+        "asAny": 0,
+        "asUnknownAs": 1,
         "explicitAny": 0,
         "genericAny": 0,
         "nonNullAssertion": 5,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 17
+      "total": 6
     },
     {
       "file": "packages/games/src/geometrywars/__tests__/WeaponAndBroadphase.test.ts",
       "area": "tests",
       "pkg": "packages/games",
       "counts": {
-        "asAny": 1,
+        "asAny": 0,
         "asUnknownAs": 0,
         "explicitAny": 0,
         "genericAny": 0,
@@ -3358,40 +3297,10 @@
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 5
-    },
-    {
-      "file": "packages/games/src/geometrywars/EntityPool.ts",
-      "area": "production",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 2,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 2
+      "total": 4
     },
     {
       "file": "packages/games/src/geometrywars/story/GeometryWarsEncounter.ts",
-      "area": "production",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 2,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 2
-    },
-    {
-      "file": "packages/games/src/geometrywars/systems/GeometryWarsGameStateSystem.ts",
       "area": "production",
       "pkg": "packages/games",
       "counts": {
@@ -3425,41 +3334,11 @@
       "area": "production",
       "pkg": "packages/games",
       "counts": {
-        "asAny": 1,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 1,
-        "nonNullAssertion": 1,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 3
-    },
-    {
-      "file": "packages/games/src/geometrywars/types/GeometryWarsRegistry.ts",
-      "area": "production",
-      "pkg": "packages/games",
-      "counts": {
         "asAny": 0,
         "asUnknownAs": 0,
-        "explicitAny": 1,
+        "explicitAny": 0,
         "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 1
-    },
-    {
-      "file": "packages/games/src/shared/blueprints/platformerPlayer.ts",
-      "area": "production",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 1,
-        "nonNullAssertion": 0,
+        "nonNullAssertion": 1,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
@@ -3471,14 +3350,14 @@
       "pkg": "packages/games",
       "counts": {
         "asAny": 0,
-        "asUnknownAs": 0,
+        "asUnknownAs": 1,
         "explicitAny": 0,
         "genericAny": 0,
         "nonNullAssertion": 1,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 1
+      "total": 2
     },
     {
       "file": "packages/games/src/shared/missions/MissionSystem.ts",
@@ -3494,51 +3373,6 @@
         "eslintTypeSuppressions": 0
       },
       "total": 3
-    },
-    {
-      "file": "packages/games/src/shared/missions/MissionTypes.ts",
-      "area": "production",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 1,
-        "genericAny": 4,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 5
-    },
-    {
-      "file": "packages/games/src/shared/story/adapters/BaseArcadeAdapter.ts",
-      "area": "production",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 5,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 5
-    },
-    {
-      "file": "packages/games/src/shared/story/DialogueSystem.ts",
-      "area": "production",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 2,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 2
     },
     {
       "file": "packages/games/src/shared/story/StoryDirectorSystem.ts",
@@ -3560,15 +3394,15 @@
       "area": "tests",
       "pkg": "packages/games",
       "counts": {
-        "asAny": 10,
+        "asAny": 0,
         "asUnknownAs": 0,
-        "explicitAny": 2,
-        "genericAny": 5,
-        "nonNullAssertion": 0,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 6,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 17
+      "total": 6
     },
     {
       "file": "packages/games/src/space-invaders/__tests__/formation.test.ts",
@@ -3586,49 +3420,34 @@
       "total": 3
     },
     {
-      "file": "packages/games/src/space-invaders/__tests__/PlayerRolesAndHUD.test.ts",
+      "file": "packages/games/src/space-invaders/__tests__/SpaceInvadersDraftSystem.test.ts",
       "area": "tests",
       "pkg": "packages/games",
       "counts": {
         "asAny": 0,
         "asUnknownAs": 0,
         "explicitAny": 0,
-        "genericAny": 1,
-        "nonNullAssertion": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 14,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 1
-    },
-    {
-      "file": "packages/games/src/space-invaders/__tests__/SpaceInvadersDraftSystem.test.ts",
-      "area": "tests",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 30,
-        "asUnknownAs": 0,
-        "explicitAny": 3,
-        "genericAny": 4,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 37
+      "total": 14
     },
     {
       "file": "packages/games/src/space-invaders/__tests__/SpaceInvadersInput.test.ts",
       "area": "tests",
       "pkg": "packages/games",
       "counts": {
-        "asAny": 10,
+        "asAny": 0,
         "asUnknownAs": 0,
         "explicitAny": 0,
-        "genericAny": 1,
+        "genericAny": 0,
         "nonNullAssertion": 1,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 12
+      "total": 1
     },
     {
       "file": "packages/games/src/space-invaders/__tests__/SpaceInvadersMultiplayer.test.ts",
@@ -3650,26 +3469,26 @@
       "area": "tests",
       "pkg": "packages/games",
       "counts": {
-        "asAny": 13,
-        "asUnknownAs": 0,
+        "asAny": 0,
+        "asUnknownAs": 1,
         "explicitAny": 0,
         "genericAny": 0,
-        "nonNullAssertion": 0,
+        "nonNullAssertion": 9,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 13
+      "total": 10
     },
     {
       "file": "packages/games/src/space-invaders/__tests__/SpaceInvadersReplayIntegration.test.ts",
       "area": "tests",
       "pkg": "packages/games",
       "counts": {
-        "asAny": 2,
+        "asAny": 0,
         "asUnknownAs": 0,
         "explicitAny": 0,
         "genericAny": 0,
-        "nonNullAssertion": 1,
+        "nonNullAssertion": 3,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
@@ -3680,45 +3499,15 @@
       "area": "tests",
       "pkg": "packages/games",
       "counts": {
-        "asAny": 1,
-        "asUnknownAs": 0,
-        "explicitAny": 1,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 2
-    },
-    {
-      "file": "packages/games/src/space-invaders/EnemyFactory.ts",
-      "area": "production",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 3,
-        "asUnknownAs": 0,
+        "asAny": 0,
+        "asUnknownAs": 1,
         "explicitAny": 0,
         "genericAny": 0,
-        "nonNullAssertion": 0,
+        "nonNullAssertion": 5,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 3
-    },
-    {
-      "file": "packages/games/src/space-invaders/EntityPool.ts",
-      "area": "production",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 1,
-        "asUnknownAs": 0,
-        "explicitAny": 2,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 3
+      "total": 6
     },
     {
       "file": "packages/games/src/space-invaders/mods/nautical/__tests__/NauticalPhase3.test.ts",
@@ -3756,14 +3545,14 @@
       "pkg": "packages/games",
       "counts": {
         "asAny": 0,
-        "asUnknownAs": 3,
+        "asUnknownAs": 2,
         "explicitAny": 0,
         "genericAny": 0,
         "nonNullAssertion": 0,
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 3
+      "total": 2
     },
     {
       "file": "packages/games/src/space-invaders/systems/BossSystem.ts",
@@ -3826,66 +3615,6 @@
       "total": 7
     },
     {
-      "file": "packages/games/src/space-invaders/systems/SpaceInvadersGameStateSystem.ts",
-      "area": "production",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 3,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 3
-    },
-    {
-      "file": "packages/games/src/space-invaders/systems/SpaceInvadersInputSystem.ts",
-      "area": "production",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 1,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 1
-    },
-    {
-      "file": "packages/games/src/space-invaders/systems/WaveTransitionSystem.ts",
-      "area": "production",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 1,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 1
-    },
-    {
-      "file": "packages/games/src/space-invaders/utils/SpaceInvadersUpdateUtils.ts",
-      "area": "production",
-      "pkg": "packages/games",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 1,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 1
-    },
-    {
       "file": "packages/network-colyseus/src/ColyseusTransport.ts",
       "area": "production",
       "pkg": "packages/network-colyseus",
@@ -3929,21 +3658,6 @@
         "eslintTypeSuppressions": 0
       },
       "total": 17
-    },
-    {
-      "file": "packages/network/src/ReplayManager.ts",
-      "area": "production",
-      "pkg": "packages/network",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 3,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 3
     },
     {
       "file": "packages/react-native/src/audio/__tests__/ExpoAudioPlayer.test.ts",
@@ -4336,96 +4050,6 @@
       "total": 1
     },
     {
-      "file": "server/src/replication/BinaryReplicationStrategy.ts",
-      "area": "production",
-      "pkg": "server",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 5,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 5
-    },
-    {
-      "file": "server/src/replication/BudgetReplicationStrategy.ts",
-      "area": "production",
-      "pkg": "server",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 4,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 4
-    },
-    {
-      "file": "server/src/replication/DeltaReplicationStrategy.ts",
-      "area": "production",
-      "pkg": "server",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 4,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 4
-    },
-    {
-      "file": "server/src/replication/InterestReplicationStrategy.ts",
-      "area": "production",
-      "pkg": "server",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 4,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 4
-    },
-    {
-      "file": "server/src/replication/LegacyReplicationStrategy.ts",
-      "area": "production",
-      "pkg": "server",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 3,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 3
-    },
-    {
-      "file": "server/src/replication/ReplicationStrategy.ts",
-      "area": "production",
-      "pkg": "server",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 3,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 3
-    },
-    {
       "file": "server/src/SpaceInvadersRoom.ts",
       "area": "production",
       "pkg": "server",
@@ -4439,36 +4063,6 @@
         "eslintTypeSuppressions": 0
       },
       "total": 6
-    },
-    {
-      "file": "src/app/blindstation/index.tsx",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 2,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 2
-    },
-    {
-      "file": "src/app/cyoa/index.tsx",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 1,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 1
     },
     {
       "file": "src/app/flappybird/index.tsx",
@@ -4651,36 +4245,6 @@
       "total": 13
     },
     {
-      "file": "src/components/DailyChallengeCard.tsx",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 1,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 1
-    },
-    {
-      "file": "src/components/DailyResultsOverlay.tsx",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 1,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 1
-    },
-    {
       "file": "src/components/debug/DebugOverlay.tsx",
       "area": "production",
       "pkg": "app/src",
@@ -4724,21 +4288,6 @@
         "eslintTypeSuppressions": 0
       },
       "total": 3
-    },
-    {
-      "file": "src/components/LeaderboardOverlay.tsx",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 1,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 1
     },
     {
       "file": "src/components/platformer/__tests__/OnboardingSoakStress.test.ts",
@@ -5716,21 +5265,6 @@
       "total": 1
     },
     {
-      "file": "src/games/hitandrun/presentation/HitRunHud.tsx",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 1,
-        "genericAny": 2,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 3
-    },
-    {
       "file": "src/games/hitandrun/rendering/__tests__/HitRunDebugOverlay.test.ts",
       "area": "tests",
       "pkg": "app/src",
@@ -5759,21 +5293,6 @@
         "eslintTypeSuppressions": 0
       },
       "total": 20
-    },
-    {
-      "file": "src/games/hitandrun/systems/HitRunCombatSystem.ts",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 2,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 2
     },
     {
       "file": "src/games/hitandrun/waves/HitRunEnemyPool.ts",
@@ -6185,7 +5704,7 @@
       "area": "production",
       "pkg": "app/src",
       "counts": {
-        "asAny": 2,
+        "asAny": 1,
         "asUnknownAs": 0,
         "explicitAny": 0,
         "genericAny": 0,
@@ -6193,7 +5712,7 @@
         "tsSuppressions": 0,
         "eslintTypeSuppressions": 0
       },
-      "total": 2
+      "total": 1
     },
     {
       "file": "src/games/pong/__tests__/PongInputSystem.test.ts",
@@ -6284,21 +5803,6 @@
         "eslintTypeSuppressions": 0
       },
       "total": 1
-    },
-    {
-      "file": "src/games/pong/systems/PongSpinSystem.ts",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 2,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 2
     },
     {
       "file": "src/games/pong/systems/PongVelocityGuardrailSystem.ts",
@@ -6601,36 +6105,6 @@
       "total": 7
     },
     {
-      "file": "src/games/shared/__tests__/UnifiedComboIntegration.test.ts",
-      "area": "tests",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 12,
-        "asUnknownAs": 0,
-        "explicitAny": 4,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 16
-    },
-    {
-      "file": "src/games/shared/arcade/ComboUtils.ts",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 1,
-        "genericAny": 1,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 2
-    },
-    {
       "file": "src/games/shared/enemyHelpers.ts",
       "area": "production",
       "pkg": "app/src",
@@ -6659,51 +6133,6 @@
         "eslintTypeSuppressions": 0
       },
       "total": 5
-    },
-    {
-      "file": "src/games/shared/grid/DestructibleTileHelpers.ts",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 1,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 1
-    },
-    {
-      "file": "src/games/shared/grid/FallingTileSystem.ts",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 1,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 1
-    },
-    {
-      "file": "src/games/shared/PathPatternsSystem.ts",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 2,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 2
     },
     {
       "file": "src/games/shared/PlatformerArcadeGame.ts",
@@ -6869,21 +6298,6 @@
         "eslintTypeSuppressions": 0
       },
       "total": 2
-    },
-    {
-      "file": "src/games/shared/rendering/SharedMissionHUD.ts",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 1,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 0,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 1
     },
     {
       "file": "src/games/shared/rendering/SharedVFXInternal.ts",
@@ -7771,36 +7185,6 @@
       "total": 4
     },
     {
-      "file": "src/hooks/useMissionHud.ts",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 0,
-        "genericAny": 6,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 6
-    },
-    {
-      "file": "src/hooks/useMultiplayer.ts",
-      "area": "production",
-      "pkg": "app/src",
-      "counts": {
-        "asAny": 0,
-        "asUnknownAs": 0,
-        "explicitAny": 2,
-        "genericAny": 2,
-        "nonNullAssertion": 0,
-        "tsSuppressions": 0,
-        "eslintTypeSuppressions": 0
-      },
-      "total": 4
-    },
-    {
       "file": "src/hooks/useStoryRuntime.ts",
       "area": "production",
       "pkg": "app/src",
@@ -7829,6 +7213,21 @@
         "eslintTypeSuppressions": 0
       },
       "total": 2
+    },
+    {
+      "file": "src/hooks/useTranslation.ts",
+      "area": "production",
+      "pkg": "app/src",
+      "counts": {
+        "asAny": 0,
+        "asUnknownAs": 1,
+        "explicitAny": 0,
+        "genericAny": 0,
+        "nonNullAssertion": 0,
+        "tsSuppressions": 0,
+        "eslintTypeSuppressions": 0
+      },
+      "total": 1
     },
     {
       "file": "src/providers/ExpoAssetProvider.ts",

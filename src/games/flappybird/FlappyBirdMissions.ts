@@ -1,22 +1,22 @@
-import { World, ComponentRegistry, ComboComponent } from "@tiny-aster/core";
-import { MissionDefinition, ActiveMissionState } from "../shared/missions/MissionTypes";
+import { World, isRecord } from "@tiny-aster/core";
+import { MissionDefinition } from "../shared/missions/MissionTypes";
 import { createComboMultiplierMissionOnUpdate } from "../shared/missions/MissionHelpers";
-import { FlappyBirdState, BirdComponent } from "./types/FlappyBirdTypes";
+import { FlappyBirdState, FlappyBirdComponentRegistry } from "./types/FlappyBirdTypes";
 
 /**
  * Reads a numeric field from the mission scratchpad (`customData`) with a 0
  * default. `customData` is an untyped bag by design (each mission stores its
  * own fields), so numeric fields must be narrowed before arithmetic.
  */
-function numField(state: ActiveMissionState, key: string): number {
+function numField(state: { customData: Record<string, unknown> }, key: string): number {
   const value = state.customData[key];
-  return typeof value === "number" ? value : 0;
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
-function isBirdGliding(world: World<ComponentRegistry>): boolean {
+function isBirdGliding(world: World<FlappyBirdComponentRegistry>): boolean {
   const birds = world.query("Bird");
   if (birds.length > 0) {
-    const b = world.getComponent(birds[0], "Bird") as BirdComponent | undefined;
+    const b = world.getComponent(birds[0], "Bird");
     return Boolean(b && b.isGliding);
   }
   return false;
@@ -26,7 +26,7 @@ function isBirdGliding(world: World<ComponentRegistry>): boolean {
  * Registry of the Flappy Bird mini-missions.
  * @public
  */
-export const FLAPPY_BIRD_MINI_MISSIONS: MissionDefinition[] = [
+export const FLAPPY_BIRD_MINI_MISSIONS: MissionDefinition<FlappyBirdComponentRegistry>[] = [
   {
     id: "racha_near_miss",
     titleKey: "missions.flappy_racha_near_miss.title",
@@ -109,7 +109,7 @@ export const FLAPPY_BIRD_MINI_MISSIONS: MissionDefinition[] = [
     eventKeys: ["pipe:passed"],
     reward: { scoreBonus: 850 },
     onEvent: (_world, state, _eventName, payload) => {
-      if (payload && (payload as { movementType?: string }).movementType === "laser_gate") {
+      if (isRecord(payload) && payload.movementType === "laser_gate") {
         state.currentCount++;
         if (state.currentCount >= 3) {
           state.completed = true;
@@ -128,7 +128,7 @@ export const FLAPPY_BIRD_MINI_MISSIONS: MissionDefinition[] = [
     eventKeys: ["pipe:passed"],
     reward: { scoreBonus: 600 },
     onEvent: (_world, state, _eventName, payload) => {
-      if (payload && (payload as { isNarrowGap?: boolean }).isNarrowGap) {
+      if (isRecord(payload) && payload.isNarrowGap === true) {
         state.currentCount++;
         if (state.currentCount >= 2) {
           state.completed = true;
@@ -192,16 +192,16 @@ export const FLAPPY_BIRD_MINI_MISSIONS: MissionDefinition[] = [
  * Record map of Flappy Bird missions for lookup by ID.
  * @public
  */
-export const FLAPPY_BIRD_MISSIONS: Record<string, MissionDefinition> = FLAPPY_BIRD_MINI_MISSIONS.reduce(
+export const FLAPPY_BIRD_MISSIONS: Record<string, MissionDefinition<FlappyBirdComponentRegistry>> = FLAPPY_BIRD_MINI_MISSIONS.reduce(
   (acc, mission) => {
     acc[mission.id] = mission;
     return acc;
   },
-  {} as Record<string, MissionDefinition>
+  {} as Record<string, MissionDefinition<FlappyBirdComponentRegistry>>
 );
 
 /**
  * Ordered list of Flappy Bird mission definitions.
  * @public
  */
-export const ALL_FLAPPY_BIRD_MISSIONS: MissionDefinition[] = FLAPPY_BIRD_MINI_MISSIONS;
+export const ALL_FLAPPY_BIRD_MISSIONS: MissionDefinition<FlappyBirdComponentRegistry>[] = FLAPPY_BIRD_MINI_MISSIONS;

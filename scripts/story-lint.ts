@@ -6,6 +6,7 @@ import { MiniGameEncounterDSL } from "../packages/core/src/story/EncounterDSLSch
 import { StoryGraphRegistry } from "../packages/core/src/story/StoryGraphRegistry";
 import { StoryPackageLoader, StoryPackageLoadError } from "../packages/core/src/story/StoryPackageLoader";
 import { IAssetProvider } from "../packages/core/src/assets/AssetLoader";
+import type { AssetSource } from "../packages/core/src/assets/AssetTypes";
 
 import { caveAdventureGraph } from "../src/games/shared/story/TheCaveAdventure";
 import { BlindStationGraph } from "../src/games/shared/story/BlindStation";
@@ -26,11 +27,14 @@ import {
  * Node filesystem provider for reading JSON packages during story-lint.
  */
 class NodeFileAssetProvider implements IAssetProvider {
-  public async loadImage(): Promise<unknown> { return {}; }
-  public async loadAudio(): Promise<unknown> { return {}; }
-  public async loadFont(): Promise<unknown> { return {}; }
-  public async load(filePath: string): Promise<unknown> {
-    const rawContent = fs.readFileSync(filePath, "utf-8");
+  public async loadImage(_source: AssetSource): Promise<unknown> { return {}; }
+  public async loadAudio(_source: AssetSource): Promise<unknown> { return {}; }
+  public async loadFont(_source: AssetSource): Promise<unknown> { return {}; }
+  public async load(source: AssetSource): Promise<unknown> {
+    if (typeof source !== "string") {
+      throw new Error("NodeFileAssetProvider.load requires a file path string");
+    }
+    const rawContent = fs.readFileSync(source, "utf-8");
     return JSON.parse(rawContent);
   }
 }

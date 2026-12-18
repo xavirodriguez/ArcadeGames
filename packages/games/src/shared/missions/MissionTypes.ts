@@ -32,9 +32,11 @@ export interface MissionReward {
 
 /**
  * Declarative definition of a minigame mission.
+ *
+ * @typeParam TComponents - Component registry of the game world the mission runs against.
  * @public
  */
-export interface MissionDefinition {
+export interface MissionDefinition<TComponents extends ComponentRegistry = ComponentRegistry> {
   id: string;
   titleKey: string;
   descriptionKey: string;
@@ -45,38 +47,40 @@ export interface MissionDefinition {
   targetTime?: number;
   eventKeys?: string[];
   reward?: MissionReward;
-  fallbackCondition?: MissionDefinition;
+  fallbackCondition?: MissionDefinition<TComponents>;
   /**
    * Callback invoked when a subscribed event fires.
    */
   onEvent?: (
-    world: World<ComponentRegistry>,
-    state: ActiveMissionState,
+    world: World<TComponents>,
+    state: ActiveMissionState<TComponents>,
     eventName: string,
-    payload: Record<string, unknown> | undefined
+    payload: unknown
   ) => void;
   /**
    * Callback invoked every frame tick for continuous state or time checks.
    */
   onUpdate?: (
-    world: World<ComponentRegistry>,
-    state: ActiveMissionState,
+    world: World<TComponents>,
+    state: ActiveMissionState<TComponents>,
     deltaTime: number
   ) => void;
   /**
    * Callback invoked when the mission is initialized/activated.
    */
   onInit?: (
-    world: World<ComponentRegistry>,
-    state: ActiveMissionState
+    world: World<TComponents>,
+    state: ActiveMissionState<TComponents>
   ) => void;
 }
 
 /**
  * Active runtime state for a mission.
+ *
+ * @typeParam TComponents - Component registry of the game world the mission runs against.
  * @public
  */
-export interface ActiveMissionState {
+export interface ActiveMissionState<TComponents extends ComponentRegistry = ComponentRegistry> {
   id: string;
   titleKey: string;
   descriptionKey: string;
@@ -95,7 +99,7 @@ export interface ActiveMissionState {
    * arithmetic instead of relying on `any`.
    */
   customData: Record<string, unknown>;
-  definition: MissionDefinition;
+  definition: MissionDefinition<TComponents>;
 }
 
 /**

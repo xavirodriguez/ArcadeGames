@@ -204,7 +204,7 @@ export type AssetDescriptor = z.infer<typeof AssetDescriptorSchema>;
 // @public
 export const AssetDescriptorSchema: z.ZodObject<{
     id: z.ZodString;
-    path: z.ZodUnknown;
+    path: z.ZodType<AssetSource, unknown, z.core.$ZodTypeInternals<AssetSource, unknown>>;
     type: z.ZodEnum<{
         audio: "audio";
         image: "image";
@@ -245,6 +245,19 @@ export interface AssetManifest {
 }
 
 // @public
+export type AssetSource = string | number | {
+    uri?: string | number;
+    localUri?: string | number;
+    src?: string | number;
+    default?: string | number;
+    path?: string | number;
+    source?: string | number;
+};
+
+// @public
+export const AssetSourceSchema: z.ZodType<AssetSource>;
+
+// @public
 export interface AssistRule {
     readonly diegeticOfferMessageKey: string;
     readonly encounterId: string;
@@ -267,6 +280,9 @@ export interface AudioAssetDefinition {
     id: string;
     path: string;
 }
+
+// @public
+export type AudioAssetSource = AssetSource;
 
 // @public
 export interface AudioPlayOptions {
@@ -648,11 +664,6 @@ export class BinaryCompression {
 // @public
 export type BindingSet<TExtra extends string = never> = InputBinding<TExtra>[];
 
-// Warning: (ae-internal-missing-underscore) The name "bindWindowResizeListener" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
-export function bindWindowResizeListener(currentBound: (() => void) | undefined, onResize: () => void): (() => void) | undefined;
-
 // @public
 export type BlueprintArgs<TBlueprints, TId extends keyof TBlueprints> = TBlueprints[TId] extends BlueprintDefinition<ComponentRegistry, EventRegistry, infer TArgs> ? TArgs : never;
 
@@ -718,8 +729,6 @@ export class BroadPhase {
 
 // @public
 export interface BroadPhaseScratch {
-    // Warning: (ae-incompatible-release-tags) The symbol "boundsPool" is marked as @public, but its signature references "EntityBounds" which is marked as @internal
-    //
     // (undocumented)
     boundsPool: EntityBounds[];
     // (undocumented)
@@ -749,7 +758,7 @@ export function buildSnapshotMetadata<TComponents extends ComponentRegistry>(wor
     isSoA: true;
 };
 
-// @public (undocumented)
+// @public
 export function calculateScreenConfig(canvas?: HTMLCanvasElement): {
     width: number;
     height: number;
@@ -1131,13 +1140,6 @@ export interface Component {
     type: string;
 }
 
-// Warning: (ae-internal-missing-underscore) The name "ComponentCloner" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
-export class ComponentCloner {
-    static cloneComponent<T>(component: T): T;
-}
-
 // @public
 export type ComponentDataSnapshot = Record<string, Record<number, SerializedComponent>>;
 
@@ -1166,32 +1168,6 @@ export class ComponentSetPool<T extends Record<string, Component>> {
 // @public
 export interface ComponentSetReleaseContext<T extends Record<string, Component>, TWorld extends World = World> extends ReleaseContext<TWorld> {
     container?: T;
-}
-
-// Warning: (ae-internal-missing-underscore) The name "ComponentStorage" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
-export interface ComponentStorage<T> {
-    // (undocumented)
-    clear(): void;
-    // (undocumented)
-    delete(entity: Entity): boolean;
-    // (undocumented)
-    entities(): Iterable<Entity>;
-    // (undocumented)
-    entries(): Iterable<[Entity, T]>;
-    // (undocumented)
-    forEach(callback: (value: T, entity: Entity) => void): void;
-    // (undocumented)
-    get(entity: Entity): T | undefined;
-    // (undocumented)
-    has(entity: Entity): boolean;
-    // (undocumented)
-    set(entity: Entity, component: T): void;
-    // (undocumented)
-    readonly size: number;
-    // (undocumented)
-    values(): Iterable<T>;
 }
 
 // @public
@@ -1293,8 +1269,13 @@ export const cond: {
 };
 
 // @public
+export interface ConfigSchema<T> {
+    parse(input: unknown): T;
+}
+
+// @public
 export class ConfigService {
-    static load<T>(gameId: string, schema: unknown, rawConfig: unknown): T;
+    static load<T>(gameId: string, schema: ConfigSchema<T>, rawConfig: unknown): T;
 }
 
 // @public
@@ -1481,6 +1462,18 @@ export interface CoreEvents {
         damage?: number;
         [key: string]: unknown;
     };
+    "kinetic:burst": {
+        entity: number;
+        x: number;
+        y: number;
+        radius: number;
+    };
+    "kinetic:graze": {
+        entity: number;
+        hostileEntity: number;
+        x: number;
+        y: number;
+    };
     "level:completed": {
         level: number;
         nextLevel?: number;
@@ -1504,6 +1497,11 @@ export interface CoreEvents {
         x: number;
         y: number;
         lootType?: string;
+        [key: string]: unknown;
+    };
+    "match:completed": {
+        score?: number;
+        completed?: boolean;
         [key: string]: unknown;
     };
     "net:ack_version": {
@@ -1608,6 +1606,21 @@ export interface CoreEvents {
         currentNode?: StoryNode;
         [key: string]: unknown;
     };
+    "tile:destroyed": {
+        entity: number;
+        row: number;
+        col: number;
+        destroyedTileId: number;
+        replacementTileId: number;
+    };
+    "tile:fallen": {
+        entity: number;
+        fromRow: number;
+        fromCol: number;
+        toRow: number;
+        toCol: number;
+        tileId: number;
+    };
     "CheckpointActivated": {
         checkpointEntity: Entity;
         playerEntity: Entity;
@@ -1657,11 +1670,6 @@ export interface CoreEvents {
         attacker?: Entity;
     };
 }
-
-// Warning: (ae-internal-missing-underscore) The name "createBuilderInstance" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
-export function createBuilderInstance<TBuilder extends EntityBuilder<TComponents, TEvents, TBlueprints>, TComponents extends ComponentRegistry = CoreComponentRegistry, TEvents extends EventRegistry = EventRegistry, TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>>(factory: (world: World<TComponents, TEvents, TBlueprints>, entity: Entity, useCommandBuffer: boolean) => TBuilder, world: World<TComponents, TEvents, TBlueprints>, entity?: Entity, useCommandBuffer?: boolean): TBuilder;
 
 // @public
 export function createDeferredEntity<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends EventRegistry = EventRegistry, TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>>(world: World<TComponents, TEvents, TBlueprints>, deferred?: boolean, entityId?: Entity): {
@@ -2179,9 +2187,7 @@ export function enterGameplayFreeze<TComponents extends ComponentRegistry = Comp
 // @public
 export type Entity = number;
 
-// Warning: (ae-internal-missing-underscore) The name "EntityBounds" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
+// @public
 export interface EntityBounds {
     // (undocumented)
     entity: Entity;
@@ -2743,6 +2749,9 @@ export type GeometryWarsRoleKey = CommonRoleKey | "chaser" | "evader" | "grunt" 
 export function getActiveRenderP95Ms(): number;
 
 // @public
+export function getAudioPlayer(world: World): IAudioPlayer | undefined;
+
+// @public
 export function getBoxDimensions<TRegistry extends CoreComponentRegistry>(world: World<TRegistry>, entity: Entity, render: RenderComponent | undefined, colliderType: Extract<keyof TRegistry, string>): {
     width: number;
     height: number;
@@ -2924,20 +2933,20 @@ export interface HurtboxComponent extends Component {
 
 // @public
 export interface IAssetProvider {
-    load?(path: string): Promise<unknown>;
-    loadAudio(path: string): Promise<unknown>;
-    loadFont(path: string): Promise<unknown>;
-    loadImage(path: string): Promise<unknown>;
+    load?(source: AssetSource): Promise<unknown>;
+    loadAudio(source: AssetSource): Promise<unknown>;
+    loadFont(source: AssetSource): Promise<unknown>;
+    loadImage(source: AssetSource): Promise<unknown>;
 }
 
 // @public
 export interface IAudioPlayer {
     dispose?(): void;
-    loadSFX(id: string, options: unknown): Promise<void>;
+    loadSFX(id: string, source: AudioAssetSource): Promise<void>;
     pauseBGM(): void;
-    playBGM(id: string, options?: unknown): void;
-    playLoop?(id: string, options?: unknown): void;
-    playSFX(id: string, options?: unknown): void;
+    playBGM(id: string, source?: AudioAssetSource): void;
+    playLoop?(id: string, options?: LoopPlayOptions): void;
+    playSFX(id: string, options?: AudioPlayOptions): void;
     playSpatialSFX(id: string, x: number, y: number, listenerX: number, listenerY: number, maxDistance: number): void;
     releaseAll?(): void;
     setBGMVolume(v: number): void;
@@ -2945,7 +2954,7 @@ export interface IAudioPlayer {
     setSFXVolume(v: number): void;
     stopBGM(): void;
     stopLoop?(id: string): void;
-    updateLoop?(id: string, options?: unknown): void;
+    updateLoop?(id: string, options?: LoopPlayOptions): void;
 }
 
 // @public
@@ -3111,9 +3120,9 @@ export type InputSystem = IInputSystem<Record<string, unknown>>;
 
 // @public
 export class InputValidator {
-    static sanitizeFrame(clientFrame: InputFrame): InputFrame;
-    static validActions: Set<string>;
-    static validateFrame(clientFrame: InputFrame, lastProcessedTick: number, maxTickDelta?: number): boolean;
+    constructor(allowedActions: ReadonlySet<string>);
+    sanitizeFrame(clientFrame: InputFrame): InputFrame;
+    validateFrame(clientFrame: InputFrame, lastProcessedTick: number, maxTickDelta?: number): boolean;
 }
 
 // @public
@@ -3457,6 +3466,9 @@ export interface LocomotionSlideProfile {
 }
 
 // @public
+export type LoopPlayOptions = Pick<AudioPlayOptions, "volume" | "playbackRate">;
+
+// @public
 export type MacroZoneType = "mountain" | "valley" | "plain" | "lake";
 
 // @public
@@ -3469,32 +3481,6 @@ export function mapFingerToPaddle(fingerX: number, fingerY: number, bounds: {
     x: number;
     y: number;
 };
-
-// Warning: (ae-internal-missing-underscore) The name "MapStorage" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
-export class MapStorage<T> implements ComponentStorage<T> {
-    // (undocumented)
-    clear(): void;
-    // (undocumented)
-    delete(entity: Entity): boolean;
-    // (undocumented)
-    entities(): Iterable<Entity>;
-    // (undocumented)
-    entries(): Iterable<[Entity, T]>;
-    // (undocumented)
-    forEach(callback: (value: T, entity: Entity) => void): void;
-    // (undocumented)
-    get(entity: Entity): T | undefined;
-    // (undocumented)
-    has(entity: Entity): boolean;
-    // (undocumented)
-    set(entity: Entity, component: T): void;
-    // (undocumented)
-    get size(): number;
-    // (undocumented)
-    values(): Iterable<T>;
-}
 
 // @public
 export function maskOf(...layers: number[]): number;
@@ -4140,12 +4126,12 @@ export function normalizeError(error: unknown): Error;
 
 // @public
 export class NullAudioPlayer implements IAudioPlayer {
-    loadSFX(_id: string, _options: unknown): Promise<void>;
+    loadSFX(_id: string, _source: AudioAssetSource): Promise<void>;
     pauseBGM(): void;
-    playBGM(_id: string, _options?: unknown): void;
+    playBGM(_id: string, _source?: AudioAssetSource): void;
     // (undocumented)
-    playLoop(_id: string, _options?: unknown): void;
-    playSFX(_id: string, _options?: unknown): void;
+    playLoop(_id: string, _options?: LoopPlayOptions): void;
+    playSFX(_id: string, _options?: AudioPlayOptions): void;
     playSpatialSFX(_id: string, _x: number, _y: number, _listenerX: number, _listenerY: number, _maxDistance: number): void;
     setBGMVolume(_v: number): void;
     setMasterVolume(_v: number): void;
@@ -4154,7 +4140,7 @@ export class NullAudioPlayer implements IAudioPlayer {
     // (undocumented)
     stopLoop(_id: string): void;
     // (undocumented)
-    updateLoop(_id: string, _options?: unknown): void;
+    updateLoop(_id: string, _options?: LoopPlayOptions): void;
 }
 
 // @public
@@ -4594,7 +4580,7 @@ export interface PlatformerMovementConfigComponent extends Component {
 }
 
 // @public
-export class PlatformerMovementSystem<TRegistry extends ComponentRegistry = CoreComponentRegistry> extends System<TRegistry> {
+export class PlatformerMovementSystem<TRegistry extends CoreComponentRegistry = CoreComponentRegistry> extends System<TRegistry> {
     update(world: World<TRegistry>, deltaTime: number): void;
 }
 
@@ -4718,7 +4704,7 @@ export function preloadSharedAudioWithTimeout(audio: IAudioPlayer, timeoutMs?: n
 
 // @public
 export interface ProjectileComponents extends Record<string, Component> {
-    collider: Collider2DComponent;
+    collider: ColliderComponent;
     position: TransformComponent;
     reclaimable: ReclaimableComponent;
     render: RenderComponent;
@@ -4764,8 +4750,6 @@ export interface QualitativeRelationshipStatus {
 
 // @public
 export class Query<_TComponents extends ComponentRegistry> {
-    // @internal
-    constructor(componentTypes: string[]);
     add(entity: Entity): void;
     getEntities(): ReadonlyArray<Entity>;
     matches(componentSet: Set<string>): boolean;
@@ -4947,20 +4931,17 @@ export interface RenderCameraState {
 
 // @public
 export type RenderCommand = {
-    type: typeof RenderCommandType.DrawSprite | "DrawSprite";
+    type: typeof RenderCommandType.DrawSprite;
     data: DrawSpritePayload;
 } | {
-    type: typeof RenderCommandType.DrawCircle | "DrawCircle";
+    type: typeof RenderCommandType.DrawCircle;
     data: DrawCirclePayload;
 } | {
-    type: typeof RenderCommandType.DrawLine | "DrawLine";
+    type: typeof RenderCommandType.DrawLine;
     data: DrawLinePayload;
 } | {
-    type: typeof RenderCommandType.DrawText | "DrawText";
+    type: typeof RenderCommandType.DrawText;
     data: DrawTextPayload;
-} | {
-    type: string;
-    data: Record<string, unknown> | unknown;
 };
 
 // @public
@@ -5407,6 +5388,7 @@ export class SceneManager<TComponents extends ComponentRegistry = CoreComponentR
     destroy(): void;
     getActiveTransitionEffect(): ITransitionEffect | null;
     getCurrentScene(): Scene<TComponents, TEvents> | null;
+    getEventBus(): EventBus<SceneEventRegistry> | undefined;
     getState(): SceneState;
     getTransitionNewScene(): Scene<TComponents, TEvents> | null;
     getTransitionOldScene(): Scene<TComponents, TEvents> | null;
@@ -5782,39 +5764,6 @@ export interface SoundBankConfig {
 
 // @public
 export type SpaceInvadersRoleKey = CommonRoleKey | "invader" | "invader_commander" | "invader_scout" | "commander" | "scout" | "ufo";
-
-// Warning: (ae-internal-missing-underscore) The name "SparseSetStorage" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
-export class SparseSetStorage<T> implements ComponentStorage<T> {
-    constructor(initialCapacity?: number);
-    // (undocumented)
-    clear(): void;
-    // (undocumented)
-    delete(entity: Entity): boolean;
-    // (undocumented)
-    dense: T[];
-    // (undocumented)
-    denseEntities: Entity[];
-    // (undocumented)
-    entities(): Iterable<Entity>;
-    // (undocumented)
-    entries(): IterableIterator<[Entity, T]>;
-    // (undocumented)
-    forEach(callback: (value: T, entity: Entity) => void): void;
-    // (undocumented)
-    get(entity: Entity): T | undefined;
-    // (undocumented)
-    has(entity: Entity): boolean;
-    // (undocumented)
-    set(entity: Entity, component: T): void;
-    // (undocumented)
-    get size(): number;
-    // (undocumented)
-    sparse: Int32Array;
-    // (undocumented)
-    values(): Iterable<T>;
-}
 
 // @public
 export class SpatialCullingSystem extends System<CoreComponentRegistry> {
@@ -6424,7 +6373,7 @@ export interface StoryPackage {
 // @public
 export class StoryPackageLoader {
     constructor(providerOrLoader?: IAssetProvider | AssetLoader);
-    load(source: string | unknown): Promise<StoryPackageLoadResult>;
+    load(source: unknown): Promise<StoryPackageLoadResult>;
     setProvider(provider: IAssetProvider): void;
 }
 
@@ -6992,11 +6941,6 @@ export class TTLSystem extends System<CoreComponentRegistry> {
     update(world: World<CoreComponentRegistry>, deltaTime: number): void;
 }
 
-// Warning: (ae-internal-missing-underscore) The name "unbindWindowResizeListener" should be prefixed with an underscore because the declaration is marked as @internal
-//
-// @internal
-export function unbindWindowResizeListener(listener?: () => void): void;
-
 // @public @deprecated
 export class UnifiedInputSystem extends System<ComponentRegistry> implements InputSystem {
     constructor();
@@ -7235,26 +7179,26 @@ export interface WaterfallSpec {
 
 // @public
 export class WebAssetProvider implements IAssetProvider {
-    load(path: string | unknown): Promise<unknown>;
-    loadAudio(path: string | unknown): Promise<unknown>;
-    loadFont(path: string | unknown): Promise<unknown>;
-    loadImage(path: string | unknown): Promise<unknown>;
+    load(source: AssetSource): Promise<unknown>;
+    loadAudio(source: AssetSource): Promise<unknown>;
+    loadFont(source: AssetSource): Promise<unknown>;
+    loadImage(source: AssetSource): Promise<unknown>;
 }
 
 // @public
 export class WebAudioPlayer implements IAudioPlayer {
     constructor();
     dispose(): void;
-    loadSFX(id: string, options: unknown): Promise<void>;
+    loadSFX(id: string, source: AudioAssetSource): Promise<void>;
     pauseBGM(): void;
-    playBGM(id: string, options?: unknown): void;
+    playBGM(id: string, source?: AudioAssetSource): void;
     playBuffer(buffer: AudioBuffer, key?: string, options?: {
         gain?: number;
         rate?: number;
     }): void;
-    playLoop(id: string, options?: unknown): void;
+    playLoop(id: string, options?: LoopPlayOptions): void;
     // (undocumented)
-    playSFX(id: string, options?: unknown): void;
+    playSFX(id: string, options?: AudioPlayOptions): void;
     playSpatialSFX(id: string, x: number, y: number, listenerX: number, listenerY: number, maxDistance: number): void;
     releaseAll(): void;
     setBGMVolume(v: number): void;
@@ -7262,7 +7206,7 @@ export class WebAudioPlayer implements IAudioPlayer {
     setSFXVolume(v: number): void;
     stopBGM(): void;
     stopLoop(id: string): void;
-    updateLoop(id: string, options?: unknown): void;
+    updateLoop(id: string, options?: LoopPlayOptions): void;
 }
 
 // @public
@@ -7283,18 +7227,12 @@ export class World<TComponents extends ComponentRegistry = CoreComponentRegistry
     clear(): void;
     clearSystems(): void;
     get commands(): WorldCommandBuffer<TComponents, TEvents, TBlueprints>;
-    // @internal
-    componentVersions: Map<string, Map<number, number>>;
     createEntity(): Entity;
-    // @internal
-    debugMode: boolean;
     deleteResource(name: string): void;
     deltaSnapshot(sinceVersion: number): Partial<WorldSnapshot>;
     get entities(): ReadonlyArray<Entity>;
     flush(): void;
     get gameplayRandom(): SeededRandom;
-    // @internal
-    generations: number[];
     getAllEntities(): ReadonlyArray<Entity>;
     getCommandBuffer(): WorldCommandBuffer<TComponents, TEvents, TBlueprints>;
     getComponent<K extends ComponentType<TComponents>>(entity: Entity, type: K): TComponents[K] | undefined;
@@ -7303,10 +7241,6 @@ export class World<TComponents extends ComponentRegistry = CoreComponentRegistry
     getMutableComponent<K extends ComponentType<TComponents>>(entity: Entity, type: K): TComponents[K] | undefined;
     getQuery<K extends ComponentType<TComponents>>(...componentTypes: K[]): Query<TComponents>;
     getResource<T>(name: string): T | undefined;
-    // Warning: (ae-forgotten-export) The symbol "InternalWorldAccess" needs to be exported by the entry point index.d.ts
-    //
-    // @internal
-    getSerializationView(): InternalWorldAccess<TComponents>;
     getSingleton<K extends ComponentType<TComponents>>(type: K): TComponents[K] | undefined;
     hasComponent<K extends ComponentType<TComponents>>(entity: Entity, type: K): boolean;
     hasEntity(entity: Entity): boolean;
@@ -7328,8 +7262,6 @@ export class World<TComponents extends ComponentRegistry = CoreComponentRegistry
     registerSnapshotResource(name: string): void;
     removeComponent<K extends ComponentType<TComponents>>(entity: Entity, type: K): void;
     removeEntity(entity: Entity): void;
-    // @internal
-    renderRandom: SeededRandom;
     reserveEntityId(): Entity;
     restore(state: WorldSnapshot): void;
     get schedule(): Schedule<TComponents, TEvents, TBlueprints>;

@@ -6,6 +6,8 @@ import {
   VelocityComponent,
   RenderComponent,
   Collider2DComponent,
+  ColliderComponent,
+  ShapeType,
   ReclaimableComponent,
   BoundaryComponent,
   HealthComponent,
@@ -17,6 +19,7 @@ import {
   PrefabPool,
   PrefabConfig,
   Component,
+  CollectibleComponent,
   CoreComponentRegistry,
   TrailComponent,
   createTrailComponent,
@@ -24,7 +27,8 @@ import {
 } from "@tiny-aster/core";
 import { colors } from "@tiny-aster/gameplay-kit";
 import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool, FactionComponent, LootTableComponent } from "@tiny-aster/gameplay-kit";
-import { AsteroidsComponentRegistry } from "./types/AsteroidRegistry";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "./types/AsteroidRegistry";
+import type { GameStateComponent } from "./types/AsteroidTypes";
 import { AsteroidConfig } from "./types/AsteroidConfigSchema";
 
 /**
@@ -43,7 +47,7 @@ export interface PooledBulletComponents extends Record<string, Component> {
   position: TransformComponent;
   velocity: VelocityComponent;
   render: RenderComponent;
-  collider: Collider2DComponent;
+  collider: ColliderComponent;
   collisionEvents: CollisionEventsComponent;
   bullet: AsteroidsComponentRegistry["Bullet"];
   ttl: CoreComponentRegistry["TTL"];
@@ -52,7 +56,7 @@ export interface PooledBulletComponents extends Record<string, Component> {
 }
 
 function createAsteroidsBulletPoolConfig(): PrefabConfig<PooledBulletComponents, AsteroidsBulletParams> {
-  const base = createProjectilePoolConfig<AsteroidsBulletParams>({
+  const base = createProjectilePoolConfig<AsteroidsBulletParams, PooledBulletComponents>({
     shape: "bullet",
     layer: CollisionLayers.PROJECTILE,
     mask: CollisionLayers.ENEMY,
@@ -60,41 +64,37 @@ function createAsteroidsBulletPoolConfig(): PrefabConfig<PooledBulletComponents,
     damageCategory: "player_bullet",
     faction: "player",
     order: 2,
-    extraComponents: (data: Record<string, unknown>, p: AsteroidsBulletParams, world: World, entity: Entity) => {
-      // El pool entrega `data` con la forma borrada a Record<string, unknown>
-      // (createProjectilePoolConfig solo es genérico sobre params); el contrato
-      // real de componentes del pool es PooledBulletComponents.
-      const comps = data as PooledBulletComponents;
+    extraComponents: (data, p: AsteroidsBulletParams, world: World, entity: Entity) => {
       const tint = p.color || resolveThemeColorStrict(world, "bullet", "player-bullet");
       const gameConfig = world.getResource<AsteroidConfig>("GameConfig");
 
-      comps.position.rotation = p.rotation ?? 0;
-      comps.render.color = p.color || tint;
-      comps.render.rotation = 0;
-      if (!comps.bullet || Object.isFrozen(comps.bullet)) {
-        comps.bullet = { type: "Bullet", ownerId: p.ownerId };
+      data.position.rotation = p.rotation ?? 0;
+      data.render.color = p.color || tint;
+      data.render.rotation = 0;
+      if (!data.bullet || Object.isFrozen(data.bullet)) {
+        data.bullet = { type: "Bullet", ownerId: p.ownerId };
       } else {
-        comps.bullet.ownerId = p.ownerId;
+        data.bullet.ownerId = p.ownerId;
       }
 
       const ttlVal = p.ttl ?? gameConfig?.BULLET_TTL ?? 2.0;
-      comps.ttl.remaining = ttlVal;
-      comps.ttl.timeLeft = ttlVal;
+      data.ttl.remaining = ttlVal;
+      data.ttl.timeLeft = ttlVal;
 
-      if (!comps.trail || Object.isFrozen(comps.trail)) {
-        comps.trail = createTrailComponent({
+      if (!data.trail || Object.isFrozen(data.trail)) {
+        data.trail = createTrailComponent({
           maxLength: 7,
           width: 2.2,
-          color: comps.render.color,
+          color: data.render.color,
           innerColor: colors.white,
           minDistanceSq: 4,
           maxDiscontinuitySq: 16000,
           hotBlend: true
         });
       } else {
-        resetTrailComponent(comps.trail);
-        comps.trail.color = comps.render.color;
-        comps.trail.innerColor = colors.white;
+        resetTrailComponent(data.trail);
+        data.trail.color = data.render.color;
+        data.trail.innerColor = colors.white;
       }
 
       if (gameConfig?.BULLET_BOUNDARY_BEHAVIOR === "bounce") {
@@ -120,7 +120,7 @@ function createAsteroidsBulletPoolConfig(): PrefabConfig<PooledBulletComponents,
   return {
     ...base,
     factory: () => {
-      const obj = baseFactory() as PooledBulletComponents;
+      const obj = baseFactory();
       obj.bullet = { type: "Bullet", ownerId: undefined };
       obj.trail = createTrailComponent({
         maxLength: 7,
@@ -130,7 +130,7 @@ function createAsteroidsBulletPoolConfig(): PrefabConfig<PooledBulletComponents,
         maxDiscontinuitySq: 16000,
         hotBlend: true
       });
-      if (obj.collider.shape.type === "circle") {
+      if (obj.collider.shape.type === ShapeType.Circle) {
         obj.collider.shape.radius = 2;
       }
       obj.render.size = 2;
@@ -296,10 +296,19 @@ function createAsteroidsPoolConfig(): PrefabConfig<AsteroidComponents, AsteroidP
       data.health.current = 1;
       data.health.max = 1;
 
-      const gameState = world.getSingleton("GameState") as import("./types/AsteroidTypes").GameStateComponent | undefined;
+      // Framework boundary: `PrefabConfig.initializer` receives a bare `World`
+      // (World<CoreComponentRegistry>), but this pool only ever runs in the
+      // asteroids-typed world (AsteroidsRoom declares
+      // World<AsteroidsComponentRegistry, AsteroidsEventRegistry>). Narrow once so
+      // `getSingleton("GameState")` is typed. This is the single assertion in this
+      // file — a targeted registry narrowing, never a blanket cast.
+      const typedWorld = world as World<AsteroidsComponentRegistry, AsteroidsEventRegistry>;
+      const gameState: GameStateComponent | undefined = typedWorld.getSingleton("GameState");
       const isStory = gameState?.mode === "story" || world.getResource("StoryRuntime") !== undefined;
       if (isStory) {
-        const collectibleComp = {
+        // `CollectibleComponent` extends `Component`, so it is accepted directly by
+        // `world.addComponent` / the command buffer without a recovery cast.
+        const collectibleComp: CollectibleComponent = {
           type: "Collectible",
           kind: "story_fragment",
           value: 1,
@@ -308,9 +317,9 @@ function createAsteroidsPoolConfig(): PrefabConfig<AsteroidComponents, AsteroidP
           id: `asteroid_fragment_${p.size}_${p.x}_${p.y}`
         };
         if (world.isUpdating) {
-          world.getCommandBuffer().addComponent(entity, collectibleComp as Component);
+          world.getCommandBuffer().addComponent(entity, collectibleComp);
         } else {
-          world.addComponent(entity, collectibleComp as Component);
+          world.addComponent(entity, collectibleComp);
         }
       } else if (world.hasComponent(entity, "Collectible")) {
         if (world.isUpdating) {

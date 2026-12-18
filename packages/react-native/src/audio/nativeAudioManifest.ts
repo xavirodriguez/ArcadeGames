@@ -1,4 +1,4 @@
-import { SHARED_AUDIO_MANIFEST, type AudioAssetDefinition } from "@tiny-aster/core";
+import { SHARED_AUDIO_MANIFEST, type AudioAssetDefinition, type AudioAssetSource } from "@tiny-aster/core";
 
 /**
  * Safely executes a `require()` call for bundled Metro asset modules.
@@ -208,7 +208,7 @@ export const SHARED_AUDIO_MANIFEST_NATIVE: AudioAssetDefinition[] = SHARED_AUDIO
  * @returns Resolved native audio source suitable for `expo-audio`.
  * @public
  */
-export function resolveNativeAudioSource(sourceInput: unknown): unknown {
+export function resolveNativeAudioSource(sourceInput: AudioAssetSource): AudioAssetSource {
   if (typeof sourceInput === "number") {
     return sourceInput;
   }
@@ -237,8 +237,13 @@ export function resolveNativeAudioSource(sourceInput: unknown): unknown {
   }
 
   if (typeof sourceInput === "object" && sourceInput !== null) {
-    const obj = sourceInput as { uri?: string | number; path?: string | number; source?: string | number };
-    const pathOrUri = obj.uri ?? obj.path ?? obj.source;
+    const pathOrUri =
+      sourceInput.uri ??
+      sourceInput.localUri ??
+      sourceInput.path ??
+      sourceInput.src ??
+      sourceInput.source ??
+      sourceInput.default;
 
     if (typeof pathOrUri === "string") {
       const mapped = NATIVE_AUDIO_MAP[pathOrUri];

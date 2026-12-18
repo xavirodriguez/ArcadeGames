@@ -1,17 +1,14 @@
 import { System, World, IAudioPlayer } from "@tiny-aster/core";
 import type { RacingComponentRegistry, RacingEventRegistry } from "../types/RacingRegistry";
 import type { RacingConfig } from "../types/RacingConfigSchema";
+import { createRaceAudioState, updateRaceAudioPhase, updateRaceEngineAudio } from "../../shared/audio/RaceAudio";
 
 export class RacingAudioSystem extends System<RacingComponentRegistry, RacingEventRegistry> {
   private audio: IAudioPlayer;
-  private engineRunning = false;
+  private readonly audioState = createRaceAudioState();
   private skidRunning = false;
   private scrapeRunning = false;
   private offTrackRunning = false;
-  private lastGearIndex = 0;
-  private countdownPlayed = false;
-  private goPlayed = false;
-  private lastPhase: string | null = null;
   private lastLap = 0;
 
   constructor(audio: IAudioPlayer) {
@@ -31,25 +28,8 @@ export class RacingAudioSystem extends System<RacingComponentRegistry, RacingEve
     const phase = state.phase ?? "countdown";
 
     // Phase transitions
-    if (phase !== this.lastPhase) {
-      if (phase === "countdown" && !this.countdownPlayed) {
-        this.countdownPlayed = true;
-      }
-      if (phase === "racing" && this.lastPhase === "countdown" && !this.goPlayed) {
-        this.audio.playSFX?.("race_go");
-        this.goPlayed = true;
-      }
-      if (phase === "finished" && this.engineRunning) {
-        this.stopAllLoops();
-      }
-    }
-    this.lastPhase = phase;
-
-    if (phase === "countdown") return;
-    if (phase === "finished") {
-      this.stopAllLoops();
-      return;
-    }
+    const action = updateRaceAudioPhase(this.audioState, phase, this.audio, () => this.stopAllLoops());
+    if (action !== "racing") return;
 
     // Wall scrape loop
     const wallContact = world.getResource<boolean>("RacingWallContact") === true;
@@ -68,20 +48,11 @@ export class RacingAudioSystem extends System<RacingComponentRegistry, RacingEve
     const maxSpeed = 2000;
     const speedRatio = Math.min(1, speed / maxSpeed);
 
-    if (!this.engineRunning) {
+    if (!this.audioState.engineRunning) {
       this.audio.playLoop?.("engine_idle", { volume: 0.4, playbackRate: 1.0 });
-      this.engineRunning = true;
+      this.audioState.engineRunning = true;
     }
-    const playbackRate = 0.8 + speedRatio * 1.2;
-    this.audio.updateLoop?.("engine_idle", { playbackRate, volume: 0.3 + speedRatio * 0.2 });
-
-    // Gear shift
-    const gearIndex = Math.floor(speedRatio * 5);
-    if (gearIndex > this.lastGearIndex && speedRatio > 0.1) {
-      this.audio.playSFX?.("gear_shift");
-      this.lastGearIndex = gearIndex;
-    }
-    if (speedRatio < 0.05) this.lastGearIndex = 0;
+    updateRaceEngineAudio(this.audioState, this.audio, speedRatio);
 
     // Skid detection (high steering at speed). Steering lives on the Input
     // component axes — the same source computeCarPhysics() consumes — since
@@ -129,9 +100,9 @@ export class RacingAudioSystem extends System<RacingComponentRegistry, RacingEve
   }
 
   private stopAllLoops(): void {
-    if (this.engineRunning) {
+    if (this.audioState.engineRunning) {
       this.audio?.stopLoop?.("engine_idle");
-      this.engineRunning = false;
+      this.audioState.engineRunning = false;
     }
     if (this.skidRunning) {
       this.audio?.stopLoop?.("skid_loop");

@@ -1,3 +1,5 @@
+import type { AudioAssetSource, AudioPlayOptions, LoopPlayOptions } from "./AudioTypes";
+
 /**
  * Contract interface for audio playback services across platforms (web, mobile, headless).
  *
@@ -7,6 +9,10 @@
  *
  * Promises returned by asynchronous operations like `loadSFX` resolve when the underlying audio resources
  * are buffered and ready for low-latency triggering.
+ *
+ * Asset sources (`loadSFX`, `playBGM`) and playback options (`playSFX`, `playLoop`, `updateLoop`) are
+ * distinct contracts: a source identifies *what* to load, while playback options tune *how* a loaded
+ * sound is triggered.
  *
  * @example
  * ```ts
@@ -22,7 +28,7 @@ export interface IAudioPlayer {
    * Asynchronously preloads a sound effect resource.
    *
    * @param id - Unique identifier for the sound effect.
-   * @param options - Platform-dependent audio loading options or source path configuration.
+   * @param source - Audio asset source: URL/path string, native module ID, or `{ uri | path | source }` descriptor.
    * @returns A promise that resolves when the audio clip is fully loaded and ready for playback.
    *
    * @example
@@ -30,13 +36,13 @@ export interface IAudioPlayer {
    * await audio.loadSFX("explosion", { uri: "assets/sfx/explosion.wav" });
    * ```
    */
-  loadSFX(id: string, options: unknown): Promise<void>;
+  loadSFX(id: string, source: AudioAssetSource): Promise<void>;
 
   /**
    * Plays a preloaded sound effect.
    *
    * @param id - Unique identifier of the sound effect to trigger.
-   * @param options - Optional playback configuration options (e.g. volume, pitch, loop).
+   * @param options - Optional playback configuration options (e.g. volume, pitch, cooldown).
    * @returns Void.
    *
    * @example
@@ -44,21 +50,22 @@ export interface IAudioPlayer {
    * audio.playSFX("laser", { volume: 0.8 });
    * ```
    */
-  playSFX(id: string, options?: unknown): void;
+  playSFX(id: string, options?: AudioPlayOptions): void;
 
   /**
    * Starts playback of a background music track.
    *
    * @param id - Unique identifier of the background music track.
-   * @param options - Optional music playback options.
+   * @param source - Optional audio asset source (URL/path string, native module ID, or `{ uri | path | source }` descriptor).
+   * Defaults to resolving `id` through the player's manifest/asset lookup.
    * @returns Void.
    *
    * @example
    * ```ts
-   * audio.playBGM("stage1_theme", { loop: true });
+   * audio.playBGM("stage1_theme", "/assets/audio/stage1_theme.mp3");
    * ```
    */
-  playBGM(id: string, options?: unknown): void;
+  playBGM(id: string, source?: AudioAssetSource): void;
 
   /**
    * Stops active background music playback completely.
@@ -161,9 +168,9 @@ export interface IAudioPlayer {
   /**
    * Optional method to start a looping sound effect (e.g., engine idle, skid).
    * @param id - Sound effect identifier.
-   * @param options - Playback options including volume and playbackRate.
+   * @param options - Loop playback options (volume and playbackRate).
    */
-  playLoop?(id: string, options?: unknown): void;
+  playLoop?(id: string, options?: LoopPlayOptions): void;
 
   /**
    * Optional method to stop a looping sound effect.
@@ -174,9 +181,9 @@ export interface IAudioPlayer {
   /**
    * Optional method to update a running loop's playback rate and/or volume.
    * @param id - Sound effect identifier.
-   * @param options - Updated playback options.
+   * @param options - Updated loop playback options (volume and playbackRate).
    */
-  updateLoop?(id: string, options?: unknown): void;
+  updateLoop?(id: string, options?: LoopPlayOptions): void;
 }
 
 /**
@@ -199,15 +206,15 @@ export class NullAudioPlayer implements IAudioPlayer {
    * No-op implementation of sound effect preloading.
    *
    * @param _id - Ignored sound identifier.
-   * @param _options - Ignored loading options.
+   * @param _source - Ignored audio asset source.
    * @returns A promise that resolves immediately.
    *
    * @example
    * ```ts
-   * await nullAudio.loadSFX("shot", {});
+   * await nullAudio.loadSFX("shot", "assets/sfx/shot.wav");
    * ```
    */
-  public async loadSFX(_id: string, _options: unknown): Promise<void> {}
+  public async loadSFX(_id: string, _source: AudioAssetSource): Promise<void> {}
 
   /**
    * No-op implementation of sound effect trigger.
@@ -221,13 +228,13 @@ export class NullAudioPlayer implements IAudioPlayer {
    * nullAudio.playSFX("shot");
    * ```
    */
-  public playSFX(_id: string, _options?: unknown): void {}
+  public playSFX(_id: string, _options?: AudioPlayOptions): void {}
 
   /**
    * No-op implementation of background music playback.
    *
    * @param _id - Ignored track identifier.
-   * @param _options - Ignored playback options.
+   * @param _source - Ignored audio asset source.
    * @returns Void.
    *
    * @example
@@ -235,7 +242,7 @@ export class NullAudioPlayer implements IAudioPlayer {
    * nullAudio.playBGM("bgm_main");
    * ```
    */
-  public playBGM(_id: string, _options?: unknown): void {}
+  public playBGM(_id: string, _source?: AudioAssetSource): void {}
 
   /**
    * No-op implementation of background music stopping.
@@ -325,7 +332,7 @@ export class NullAudioPlayer implements IAudioPlayer {
     _maxDistance: number
   ): void {}
 
-  public playLoop(_id: string, _options?: unknown): void {}
+  public playLoop(_id: string, _options?: LoopPlayOptions): void {}
   public stopLoop(_id: string): void {}
-  public updateLoop(_id: string, _options?: unknown): void {}
+  public updateLoop(_id: string, _options?: LoopPlayOptions): void {}
 }

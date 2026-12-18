@@ -1,6 +1,23 @@
 import { Asset } from "expo-asset";
 import * as Font from "expo-font";
-import { IAssetProvider } from "@tiny-aster/core";
+import type { AssetSource, IAssetProvider } from "@tiny-aster/core";
+
+function resolveExpoLocator(source: AssetSource): string | number | undefined {
+  if (typeof source === "string" || typeof source === "number") {
+    return source;
+  }
+  return source.uri ?? source.localUri ?? source.path ?? source.src ?? source.source ?? source.default;
+}
+
+function requireExpoModuleSource(source: AssetSource): string | number {
+  const locator = resolveExpoLocator(source);
+  if (locator === undefined) {
+    throw new Error(
+      "ExpoAssetProvider: asset source object must include at least one locator (uri, localUri, path, src, source, or default)"
+    );
+  }
+  return locator;
+}
 
 /**
  * Expo-specific implementation of the IAssetProvider interface.
@@ -10,8 +27,8 @@ export class ExpoAssetProvider implements IAssetProvider {
   /**
    * Loads an image/texture asset using Expo Asset.
    */
-  async loadImage(path: string): Promise<Asset> {
-    const asset = Asset.fromModule(path);
+  async loadImage(source: AssetSource): Promise<Asset> {
+    const asset = Asset.fromModule(requireExpoModuleSource(source));
     await asset.downloadAsync();
     return asset;
   }
@@ -19,8 +36,8 @@ export class ExpoAssetProvider implements IAssetProvider {
   /**
    * Loads an audio asset using Expo Asset.
    */
-  async loadAudio(path: string): Promise<Asset> {
-    const asset = Asset.fromModule(path);
+  async loadAudio(source: AssetSource): Promise<Asset> {
+    const asset = Asset.fromModule(requireExpoModuleSource(source));
     await asset.downloadAsync();
     return asset;
   }
@@ -28,23 +45,30 @@ export class ExpoAssetProvider implements IAssetProvider {
   /**
    * Loads a font asset using Expo Font.
    */
-  async loadFont(path: string): Promise<void> {
+  async loadFont(source: AssetSource): Promise<void> {
+    const normalized = requireExpoModuleSource(source);
+
+    if (typeof normalized === "number") {
+      // Font.loadAsync expects a string family or font map; load module IDs through a typed map.
+      await Font.loadAsync({ font: normalized });
+      return;
+    }
+
     // Note: Expo Font.loadAsync takes an object of { [name]: source }
-    // or we can just load it if it's a remote URL or a module.
-    // Here we assume path might be a module reference or name
-    if (typeof path === 'string' && (path.startsWith('http') || path.includes('/'))) {
-         await Font.loadAsync({ [path.split('/').pop()?.split('.')[0] || 'font']: path });
+    // or a family string when loading a previously registered font.
+    // URL/path strings are registered under their file name; bare names load directly.
+    if (normalized.startsWith("http") || normalized.includes("/")) {
+      await Font.loadAsync({ [normalized.split("/").pop()?.split(".")[0] || "font"]: normalized });
     } else {
-        // Fallback for asset modules if path is passed as require() result
-        await Font.loadAsync(path as any);
+      await Font.loadAsync(normalized);
     }
   }
 
   /**
    * Generic loader for other asset types (e.g. JSON).
    */
-  async load(path: string): Promise<unknown> {
-    const asset = Asset.fromModule(path);
+  async load(source: AssetSource): Promise<unknown> {
+    const asset = Asset.fromModule(requireExpoModuleSource(source));
     await asset.downloadAsync();
     return asset;
   }

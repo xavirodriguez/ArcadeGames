@@ -10,15 +10,15 @@ import {
   World,
   SegmentTemplate
 } from "@tiny-aster/core";
-import { z } from "zod";
+import type { ConfigSchema } from "@tiny-aster/core";
 
 /**
  * Loads and initializes base arcade game configuration and level data.
  * @public
  */
-export function loadPlatformerArcadeConfig<TConfig, TSchema extends z.ZodTypeAny = z.ZodTypeAny>(
+export function loadPlatformerArcadeConfig<TConfig>(
   gameId: string,
-  schema: TSchema,
+  schema: ConfigSchema<TConfig>,
   gameOptions?: Record<string, unknown>,
   levelDataOverride?: { templates: SegmentTemplate[]; grammar: string[] }
 ): { baseConfig: TConfig; customLevelData?: { templates: SegmentTemplate[]; grammar: string[] } } {
@@ -96,12 +96,12 @@ export abstract class PlatformerArcadeGame<
     super(config);
   }
 
-  protected loadConfig<TConfigData, TSchema extends z.ZodTypeAny = z.ZodTypeAny>(
-    schema: TSchema,
+  protected loadConfig<TConfigData>(
+    schema: ConfigSchema<TConfigData>,
     gameOptions?: Record<string, unknown>,
     levelDataOverride?: { templates: SegmentTemplate[]; grammar: string[] }
   ): { baseConfig: TConfigData; customLevelData?: { templates: SegmentTemplate[]; grammar: string[] } } {
-    return loadPlatformerArcadeConfig<TConfigData, TSchema>(
+    return loadPlatformerArcadeConfig<TConfigData>(
       this.gameId,
       schema,
       gameOptions,
@@ -126,7 +126,7 @@ export abstract class PlatformerArcadeGame<
    * @returns The parsed base configuration object.
    */
   protected initPlatformerConfig<TConfigData extends TConfig = TConfig>(
-    schema: z.ZodTypeAny,
+    schema: ConfigSchema<TConfigData>,
     gameOptions?: Record<string, unknown>,
     levelDataOverride?: { templates: SegmentTemplate[]; grammar: string[] }
   ): TConfigData {

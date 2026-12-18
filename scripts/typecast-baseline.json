@@ -5,12 +5,6 @@
     "neverCount": 0,
     "total": 8
   },
-  "packages/core/src/assets/WebAssetProvider.ts": {
-    "anyCount": 0,
-    "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
-  },
   "packages/core/src/audio/WebAudioPlayer.ts": {
     "anyCount": 0,
     "unknownCount": 1,
@@ -305,12 +299,6 @@
     "neverCount": 0,
     "total": 1
   },
-  "packages/core/tests/SpriteSystem.test.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
   "packages/core/tests/StoryRuntimeExtended.test.ts": {
     "anyCount": 5,
     "unknownCount": 0,
@@ -384,10 +372,10 @@
     "total": 2
   },
   "packages/core/tests/utilsAndNetwork.test.ts": {
-    "anyCount": 18,
+    "anyCount": 17,
     "unknownCount": 0,
     "neverCount": 0,
-    "total": 18
+    "total": 17
   },
   "packages/gameplay-kit/src/arcade/__tests__/DifficultyDirectorSystem.test.ts": {
     "anyCount": 6,
@@ -935,12 +923,6 @@
     "neverCount": 0,
     "total": 15
   },
-  "src/games/shared/__tests__/UnifiedComboIntegration.test.ts": {
-    "anyCount": 12,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 12
-  },
   "src/games/shared/grid/__tests__/grid.test.ts": {
     "anyCount": 2,
     "unknownCount": 0,
@@ -1145,12 +1127,6 @@
     "neverCount": 1,
     "total": 1
   },
-  "src/games/vertical-shmup/EntityPool.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 1,
-    "total": 1
-  },
   "src/games/vertical-shmup/__tests__/VerticalShmupBombContract.test.ts": {
     "anyCount": 0,
     "unknownCount": 0,
@@ -1208,12 +1184,6 @@
   "src/hooks/useTranslation.ts": {
     "anyCount": 0,
     "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/providers/ExpoAssetProvider.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
     "neverCount": 0,
     "total": 1
   },

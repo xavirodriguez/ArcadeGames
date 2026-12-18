@@ -532,10 +532,24 @@ describe("browserFrameScheduler", () => {
 });
 
 describe("ConfigService", () => {
-  it("should load raw config safely", () => {
+  it("should validate raw config through a parseable structural schema", () => {
+    const isRawConfig = (input: unknown): input is { value: number } =>
+      typeof input === "object" && input !== null && "value" in input && typeof input.value === "number";
+
+    const schema = {
+      parse(input: unknown): { value: number } {
+        if (!isRawConfig(input)) throw new TypeError("value must be a number");
+        return { value: input.value };
+      }
+    };
+
     const raw = { value: 123 };
-    const loaded = ConfigService.load("test", {}, raw);
-    expect(loaded).toBe(raw);
+    const loaded = ConfigService.load("test", schema, raw);
+    expect(loaded).toEqual(raw);
+
+    expect(() => ConfigService.load("test", schema, { value: "invalid" })).toThrow(
+      /Configuration validation failed for game "test"/
+    );
   });
 });
 
@@ -545,7 +559,7 @@ describe("RenderCommandBufferImpl", () => {
     expect(buffer.getCommands()).toEqual([]);
 
     buffer.push({
-      type: "DrawCircle" as any,
+      type: "DrawCircle",
       data: { x: 10, y: 20, radius: 5, color: "red" }
     });
     expect(buffer.getCommands().length).toBe(1);

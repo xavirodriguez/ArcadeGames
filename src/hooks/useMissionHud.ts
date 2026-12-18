@@ -1,31 +1,40 @@
 import { useEffect, useState } from "react";
-import { World } from "@tiny-aster/core";
 import type { Theme } from "@tiny-aster/core";
 import { ActiveMissionState } from "@/games/shared/missions/MissionTypes";
 import { resolveMissionHudModel, MissionHudViewModel } from "@/games/shared/rendering/SharedMissionHUD";
 
 /**
- * The mission HUD source world: either a World value (safe only while the
+ * Minimal world surface the mission HUD needs: resource reads only. Any
+ * `World<T>` satisfies this contract structurally — its `getResource`
+ * signature matches — so consumers never drag the ECS class generic into
+ * the hook's type space.
+ */
+export interface MissionHudWorldView {
+  getResource<T = unknown>(name: string): T | undefined;
+}
+
+/**
+ * The mission HUD source world: either a world view (safe only while the
  * world identity is constant for the consumer's lifetime) or a lazy getter
  * (ST-012). Prefer a memoized `() => game.getWorld()` getter when the caller
  * can restart the game: `BaseGame.restart()` swaps the World instance, and
  * the getter form resolves the current world on every poll tick instead of
  * polling the torn-down one until the next render.
  */
-export type MissionHudWorld = World<any> | (() => World<any> | null) | null;
+export type MissionHudWorld = MissionHudWorldView | (() => MissionHudWorldView | null) | null;
 
 interface UseMissionHudOptions {
   /** The ECS World (from game.getWorld()) or a lazy getter resolving it. */
   world: MissionHudWorld;
 }
 
-export function resolveMissionHudWorld(world: MissionHudWorld): World<any> | null {
-  return typeof world === "function" ? (world as () => World<any> | null)() : world;
+export function resolveMissionHudWorld(world: MissionHudWorld): MissionHudWorldView | null {
+  return typeof world === "function" ? world() : world;
 }
 
 /** Single poll tick: reads the current world and emits the HUD view model. */
 export function pollMissionHudWorld(
-  getWorld: () => World<any> | null | undefined,
+  getWorld: () => MissionHudWorldView | null | undefined,
   emit: (model: MissionHudViewModel | null) => void,
 ): void {
   const world = getWorld();
@@ -45,7 +54,7 @@ export function pollMissionHudWorld(
  * immediately. Returns the cleanup function.
  */
 export function createMissionHudPoller(options: {
-  getWorld: () => World<any> | null | undefined;
+  getWorld: () => MissionHudWorldView | null | undefined;
   onModel: (model: MissionHudViewModel | null) => void;
   intervalMs?: number;
 }): () => void {

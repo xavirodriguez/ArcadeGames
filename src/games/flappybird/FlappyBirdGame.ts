@@ -1,5 +1,8 @@
-import { BaseGame, WorldSnapshot, GameLoop, World, System, SystemPhase, InputSystem, MovementSystem, CollisionSystem2D, JuiceSystem, Renderer, RenderContext, EventRegistry, EventBus, UnifiedInputSystem, MutatorSystem, NetworkManager, LocalPredictionSystem, RemoteInterpolationSystem, HierarchySystem, TTLSystem, WebAudioPlayer, ConfigService, NullBaseGame, loadAudioAssets, InterpolationSnapshotEntry, EntitySyncDescriptor, applyServerState, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, IAudioPlayer, Mutator, ComboComponent, hasInputAction, CanonicalActionName } from "@tiny-aster/core";
-import { FlappyBirdInput, FLAPPY_CONFIG, INITIAL_FLAPPY_STATE, createFlappyState, FlappyBirdState, BirdComponent, PipeComponent, FlappyBirdComponentRegistry, FlappyBirdEventRegistry } from "./types/FlappyBirdTypes";
+import { BaseGame, World, System, SystemPhase, MovementSystem, CollisionSystem2D, JuiceSystem, Renderer, RenderContext, EventRegistry, MutatorSystem, NetworkManager, LocalPredictionSystem, RemoteInterpolationSystem, HierarchySystem, TTLSystem, WebAudioPlayer, ConfigService, NullBaseGame, InterpolationSnapshotEntry, EntitySyncDescriptor, applyServerState, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, IAudioPlayer, Mutator, ComboComponent, hasInputAction, CanonicalActionName } from "@tiny-aster/core";
+import { FlappyBirdInput, INITIAL_FLAPPY_STATE, createFlappyState, FlappyBirdState, BirdComponent, PipeComponent, FlappyBirdComponentRegistry, FlappyBirdEventRegistry } from "./types/FlappyBirdTypes";
+import { resolveFlappyTheme } from "./mods/registry";
+import { drawFlappyBirdMissionHUD } from "./rendering/FlappyBirdMissionHUD";
+import { drawSkiaFlappyBirdMissionHUD } from "./rendering/FlappyBirdSkiaMissionHUD";
 import { FlappyBirdConfigSchema, FlappyBirdConfig as FlappyBirdConfigType, DEFAULT_FLAPPY_BIRD_CONFIG } from "./types/FlappyBirdConfigSchema";
 import { ComboSystem } from "@tiny-aster/core";
 import { MissionSystem } from "../shared/missions/MissionSystem";
@@ -29,7 +32,7 @@ import { AchievementSystem } from "@tiny-aster/gameplay-kit";
  * Implementa mecánicas de scroll infinito y generación procedural de obstáculos (tuberías).
  * Utiliza un sistema de gravedad simple y una única acción de entrada ("jump").
  */
-import { ColliderComponent, CollisionEventsComponent, ShapeType, CircleShape, BoxShape, BoundaryComponent, TransformComponent, VelocityComponent, RenderComponent, HealthComponent, BlueprintDefinition, createEmitter, Theme, resolveThemeColorStrict, EntityBuilder, THEME_RESOURCE_KEY } from "@tiny-aster/core";
+import { ShapeType, CircleShape, BoxShape, TransformComponent, RenderComponent, HealthComponent, BlueprintDefinition, createEmitter, Theme, resolveThemeColorStrict, EntityBuilder, THEME_RESOURCE_KEY } from "@tiny-aster/core";
 import { CollisionLayers } from "@tiny-aster/gameplay-kit";
 import { spawnVisualParticle as spawnCanvasParticle } from "./rendering/FlappyBirdCanvasVisuals";
 import { spawnVisualParticle as spawnSkiaParticle } from "./rendering/FlappyBirdSkiaVisuals";
@@ -59,8 +62,8 @@ export interface FlappyBirdBlueprintMap extends Record<string, BlueprintDefiniti
     oscillationAmplitude?: number;
     isNarrowGap?: boolean;
   }>;
-  ground: BlueprintDefinition<FlappyBirdComponentRegistry, EventRegistry, {}>;
-  state: BlueprintDefinition<FlappyBirdComponentRegistry, EventRegistry, {}>;
+  ground: BlueprintDefinition<FlappyBirdComponentRegistry, EventRegistry, Record<string, never>>;
+  state: BlueprintDefinition<FlappyBirdComponentRegistry, EventRegistry, Record<string, never>>;
 }
 
 export class FlappyBirdGame
@@ -68,7 +71,7 @@ export class FlappyBirdGame
   implements IFlappyBirdGame {
 
   private gameStateSystem!: FlappyBirdGameStateSystem;
-  private missionSystem!: MissionSystem;
+  private missionSystem!: MissionSystem<FlappyBirdComponentRegistry>;
   private networkManager!: NetworkManager<FlappyBirdComponentRegistry>;
   public readonly gameId = "flappybird";
   private baseConfig: FlappyBirdConfigType;
@@ -291,7 +294,7 @@ export class FlappyBirdGame
     });
 
     this.blueprints.register("ground", {
-      spawn: (world, entity, _args: {}) => {
+      spawn: (world, entity, _args: Record<string, never>) => {
         const config = world.getResource<FlappyBirdConfigType>("GameConfig") || DEFAULT_FLAPPY_BIRD_CONFIG;
         const groundColor = resolveThemeColorStrict(world, "ground");
 
@@ -310,7 +313,7 @@ export class FlappyBirdGame
     });
 
     this.blueprints.register("state", {
-      spawn: (world, entity, _args: {}) => {
+      spawn: (world, entity, _args: Record<string, never>) => {
         world.addComponent(entity, createFlappyState());
       }
     });
@@ -330,7 +333,7 @@ export class FlappyBirdGame
     this.world.addSystem(new FlappyBirdCollisionSystem(this, this.config), { phase: SystemPhase.GameRules });
     this.world.addSystem(this.gameStateSystem, { phase: SystemPhase.GameRules });
 
-    this.missionSystem = new MissionSystem();
+    this.missionSystem = new MissionSystem<FlappyBirdComponentRegistry>();
     this.world.addSystem(this.missionSystem as System<FlappyBirdComponentRegistry>, { phase: SystemPhase.GameRules });
 
     this.eventBus.on("mission:completed", (event: unknown) => {
@@ -415,7 +418,7 @@ export class FlappyBirdGame
     }
   }
 
-  public getMissionSystem(): MissionSystem {
+  public getMissionSystem(): MissionSystem<FlappyBirdComponentRegistry> {
     return this.missionSystem;
   }
 
@@ -564,7 +567,6 @@ export class FlappyBirdGame
     SpriteRegistry.init();
     const theme = this.world.getResource<Theme>(THEME_RESOURCE_KEY);
     const packId = theme?.conceptPack?.id;
-    const { resolveFlappyTheme } = require("./mods/registry");
     const drawers = resolveFlappyTheme(packId);
 
     if (renderer.type === "canvas") {
@@ -572,8 +574,6 @@ export class FlappyBirdGame
       if (packId !== "office-paper") {
         void preloadAllSpriteSheets(FLAPPY_SPRITE_IDS, "canvas");
       }
-      const { drawFlappyBirdMissionHUD } = require("./rendering/FlappyBirdMissionHUD");
-
       renderer.registerShape("bird", drawers.canvas.drawBird);
       renderer.registerShape("pipe", drawers.canvas.drawPipe);
       renderer.registerShape("ground", drawers.canvas.drawGround);
@@ -585,8 +585,6 @@ export class FlappyBirdGame
       if (packId !== "office-paper") {
         void preloadAllSpriteSheets(FLAPPY_SPRITE_IDS, "skia");
       }
-      const { drawSkiaFlappyBirdMissionHUD } = require("./rendering/FlappyBirdSkiaMissionHUD");
-
       renderer.registerShape("bird", drawers.skia.drawBird);
       renderer.registerShape("pipe", drawers.skia.drawPipe);
       renderer.registerShape("ground", drawers.skia.drawGround);

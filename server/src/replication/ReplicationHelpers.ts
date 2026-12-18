@@ -1,32 +1,12 @@
 import { ReplicationResult } from "./ReplicationStrategy";
-
-export interface ReplicationClient {
-  sessionId: string;
-  send: (event: string, payload: unknown) => void;
-}
-
-export interface ReplicationRoom {
-  world: {
-    entities: { length: number };
-    getResource: <T = unknown>(name: string) => T | undefined;
-  };
-  newClients: Set<string>;
-  ackTracker: {
-    nextSequence: (sessionId: string) => number;
-    getLastAckedSequence: (sessionId: string) => number;
-    getIdleTime: (sessionId: string) => number;
-  };
-  deltaSystem: {
-    generateDelta: (
-      world: unknown,
-      sessionId: string,
-      sequence: number,
-      baselineAck: number,
-      interestIds: Set<number>,
-      forceFull: boolean
-    ) => unknown;
-  };
-}
+import type {
+  ReplicationClient,
+  ReplicationDeltaRoom,
+  ReplicationInterestEntity,
+  ReplicationRoomCore,
+  ReplicationState,
+} from "./ReplicationContracts";
+import { requireReplicationWorld } from "./ReplicationContracts";
 
 export interface ReplicationClientContext {
   client: ReplicationClient;
@@ -35,11 +15,11 @@ export interface ReplicationClientContext {
 }
 
 export interface CommonReplicationOptions {
-  room: ReplicationRoom;
+  room: ReplicationRoomCore;
   clients: ReplicationClient[];
-  state: { protocolVersion?: number; [key: string]: unknown };
+  state: ReplicationState;
   tick: number;
-  getInterestIds: (client: ReplicationClient, interest: unknown[]) => Set<number>;
+  getInterestIds: (client: ReplicationClient, interest: ReplicationInterestEntity[]) => Set<number>;
   serializeAndSend: (client: ReplicationClient, isNew: boolean, interestIds: Set<number>) => { serializationMs: number; bytesSent: number };
 }
 
@@ -49,9 +29,10 @@ export function executeReplicationLoop(options: CommonReplicationOptions): Repli
   let totalBytesSentThisTick = 0;
   let totalSerializationMs = 0;
   let totalEntitiesFiltered = 0;
-  const totalEntitiesInWorld = room.world.entities.length;
+  const world = requireReplicationWorld(room);
+  const totalEntitiesInWorld = world.entities.length;
 
-  const detailedInterestMap = room.world.getResource<Map<string, unknown[]>>("DetailedInterestMap");
+  const detailedInterestMap = world.getResource<Map<string, ReplicationInterestEntity[]>>("DetailedInterestMap");
 
   clients.forEach((client: ReplicationClient) => {
     const isNew = room.newClients.has(client.sessionId);
@@ -77,9 +58,9 @@ export function executeReplicationLoop(options: CommonReplicationOptions): Repli
 }
 
 export function sendDeltaState(
-  room: ReplicationRoom,
+  room: ReplicationDeltaRoom,
   client: ReplicationClient,
-  state: { protocolVersion?: number; [key: string]: unknown },
+  state: ReplicationState,
   tick: number,
   interestIds: Set<number>
 ): { serializationMs: number; bytesSent: number } {
@@ -91,7 +72,7 @@ export function sendDeltaState(
   const forceFull = idleTime > 3000 || baselineAck === 0;
 
   const deltaPacket = room.deltaSystem.generateDelta(
-    room.world,
+    requireReplicationWorld(room),
     client.sessionId,
     sequence,
     baselineAck,

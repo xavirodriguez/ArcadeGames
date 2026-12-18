@@ -1,23 +1,67 @@
-import { ComboComponent, TransformComponent } from "@tiny-aster/core";
-import { MissionDefinition, ActiveMissionState } from "../shared/missions/MissionTypes";
+import { ComboComponent, isRecord } from "@tiny-aster/core";
+import { MissionDefinition } from "../shared/missions/MissionTypes";
 import { createComboMultiplierMissionOnUpdate } from "../shared/missions/MissionHelpers";
 import { GameStateComponent } from "./types/AsteroidTypes";
+import { AsteroidsComponentRegistry } from "./types/AsteroidRegistry";
+
+/**
+ * Loose payload shape of the destruction/collection events consumed by the
+ * Asteroids missions (asteroid:destroyed, combat:death, loot:collected, ...).
+ */
+interface AsteroidsMissionPayload {
+  type?: string;
+  entityType?: string;
+  category?: string;
+  size?: string;
+  asteroidSize?: string;
+  isUfo?: boolean;
+  x?: number;
+  y?: number;
+  entity?: number;
+}
+
+function stringField(payload: Record<string, unknown>, key: string): string | undefined {
+  const value = payload[key];
+  return typeof value === "string" ? value : undefined;
+}
+
+function numberField(payload: Record<string, unknown>, key: string): number | undefined {
+  const value = payload[key];
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+/** Narrows an unknown event payload into the loose mission payload shape. */
+function asMissionPayload(payload: unknown): AsteroidsMissionPayload | undefined {
+  if (!isRecord(payload)) return undefined;
+  const isUfo = payload.isUfo;
+  return {
+    type: stringField(payload, "type"),
+    entityType: stringField(payload, "entityType"),
+    category: stringField(payload, "category"),
+    size: stringField(payload, "size"),
+    asteroidSize: stringField(payload, "asteroidSize"),
+    isUfo: typeof isUfo === "boolean" ? isUfo : undefined,
+    x: numberField(payload, "x"),
+    y: numberField(payload, "y"),
+    entity: numberField(payload, "entity")
+  };
+}
 
 /**
  * Reads a numeric field from the mission scratchpad (`customData`) with a 0
  * default. `customData` is an untyped bag by design (each mission stores its
  * own fields), so numeric fields must be narrowed before arithmetic.
  */
-function numField(state: ActiveMissionState, key: string): number {
+function numField(state: { customData: Record<string, unknown> }, key: string): number {
   const value = state.customData[key];
-  return typeof value === "number" ? value : 0;
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
 /**
  * Registry of the 12 Asteroids minimissions.
  * @public
  */
-export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
+export const ASTEROIDS_MINI_MISSIONS: MissionDefinition<AsteroidsComponentRegistry>[] = [
   {
     id: "rey_del_caos",
     titleKey: "missions.rey_del_caos.title",
@@ -32,11 +76,12 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
       state.customData = { cloudX: 0, cloudY: 0, cloudActive: false, stayTimer: 0 };
     },
     onEvent: (world, state, _eventName, payload) => {
-      if (!state.customData.cloudActive && payload && (payload.size === "large" || payload.asteroidSize === "large")) {
-        let x = typeof payload.x === "number" ? payload.x : undefined;
-        let y = typeof payload.y === "number" ? payload.y : undefined;
-        if (x === undefined && typeof payload.entity === "number") {
-          const t = world.getComponent(payload.entity, "Transform") as TransformComponent | undefined;
+      const p = asMissionPayload(payload);
+      if (!state.customData.cloudActive && p && (p.size === "large" || p.asteroidSize === "large")) {
+        let x = p.x;
+        let y = p.y;
+        if (x === undefined && p.entity !== undefined) {
+          const t = world.getComponent(p.entity, "Transform");
           if (t) {
             x = t.x;
             y = t.y;
@@ -56,7 +101,7 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
       const ships = world.query("Ship", "Transform");
       if (ships.length === 0) return;
 
-      const shipTransform = world.getComponent(ships[0], "Transform") as TransformComponent | undefined;
+      const shipTransform = world.getComponent(ships[0], "Transform");
       if (!shipTransform) return;
 
       const dx = shipTransform.x - numField(state, "cloudX");
@@ -116,19 +161,20 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
     eventKeys: ["asteroid:destroyed", "combat:death"],
     reward: { scoreBonus: 600 },
     onEvent: (world, state, _eventName, payload) => {
-      if (!payload) return;
-      const isLarge = payload.size === "large" || payload.asteroidSize === "large";
+      const p = asMissionPayload(payload);
+      if (!p) return;
+      const isLarge = p.size === "large" || p.asteroidSize === "large";
       if (!isLarge) return;
 
       const ships = world.query("Ship", "Transform");
       if (ships.length === 0) return;
-      const shipTransform = world.getComponent(ships[0], "Transform") as TransformComponent | undefined;
+      const shipTransform = world.getComponent(ships[0], "Transform");
       if (!shipTransform) return;
 
-      let astX = typeof payload.x === "number" ? payload.x : undefined;
-      let astY = typeof payload.y === "number" ? payload.y : undefined;
-      if ((astX === undefined || astY === undefined) && typeof payload.entity === "number") {
-        const t = world.getComponent(payload.entity, "Transform") as TransformComponent | undefined;
+      let astX = p.x;
+      let astY = p.y;
+      if ((astX === undefined || astY === undefined) && p.entity !== undefined) {
+        const t = world.getComponent(p.entity, "Transform");
         if (t) {
           astX = t.x;
           astY = t.y;
@@ -161,7 +207,8 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
       state.currentTimer = 20;
     },
     onEvent: (_world, state, _eventName, payload) => {
-      if (payload && (payload.type === "Asteroid" || payload.asteroidSize || payload.size)) {
+      const p = asMissionPayload(payload);
+      if (p && (p.type === "Asteroid" || p.asteroidSize || p.size)) {
         state.currentCount++;
         if (state.currentCount >= 6) {
           state.completed = true;
@@ -232,7 +279,8 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
       state.customData = { asteroids: 0, powerups: 0 };
     },
     onEvent: (_world, state, eventName, payload) => {
-      if (eventName === "asteroid:destroyed" || (eventName === "combat:death" && (payload?.type === "Asteroid" || payload?.size))) {
+      const p = asMissionPayload(payload);
+      if (eventName === "asteroid:destroyed" || (eventName === "combat:death" && (p?.type === "Asteroid" || p?.size))) {
         state.customData.asteroids = numField(state, "asteroids") + 1;
       } else if (eventName === "loot:collected" || eventName === "powerup:collected") {
         state.customData.powerups = numField(state, "powerups") + 1;
@@ -308,17 +356,19 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
       state.currentTimer = 10;
     },
     onEvent: (_world, state, _eventName, payload) => {
-      if (!payload) return;
-      if (payload.type === "Ufo" || payload.entityType === "Ufo" || payload.category === "Ufo" || payload.isUfo) {
+      const p = asMissionPayload(payload);
+      if (!p) return;
+      if (p.type === "Ufo" || p.entityType === "Ufo" || p.category === "Ufo" || p.isUfo) {
         state.customData.ufoKilled = true;
       }
-      if (payload.size === "large" || payload.asteroidSize === "large") {
+      if (p.size === "large" || p.asteroidSize === "large") {
         state.customData.largeAsteroids = numField(state, "largeAsteroids") + 1;
       }
       const largeAsteroids = numField(state, "largeAsteroids");
-      const count = (state.customData.ufoKilled ? 1 : 0) + Math.min(1, largeAsteroids);
+      const ufoKilled = Boolean(state.customData.ufoKilled);
+      const count = (ufoKilled ? 1 : 0) + Math.min(1, largeAsteroids);
       state.currentCount = Math.max(count, Math.min(2, largeAsteroids));
-      if ((state.customData.ufoKilled && largeAsteroids >= 1) || largeAsteroids >= 2) {
+      if ((ufoKilled && largeAsteroids >= 1) || largeAsteroids >= 2) {
         state.completed = true;
       }
     },
@@ -372,7 +422,8 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
     eventKeys: ["asteroid:destroyed", "combat:death"],
     reward: { scoreBonus: 850 },
     onEvent: (world, state, _eventName, payload) => {
-      if (payload && (payload.type === "Asteroid" || payload.asteroidSize || payload.size)) {
+      const p = asMissionPayload(payload);
+      if (p && (p.type === "Asteroid" || p.asteroidSize || p.size)) {
         const ships = world.query("Ship", "Invulnerable");
         if (ships.length > 0) {
           state.currentCount++;
@@ -389,16 +440,16 @@ export const ASTEROIDS_MINI_MISSIONS: MissionDefinition[] = [
  * Record map of missions for lookup by ID.
  * @public
  */
-export const ASTEROIDS_MISSIONS: Record<string, MissionDefinition> = ASTEROIDS_MINI_MISSIONS.reduce(
+export const ASTEROIDS_MISSIONS: Record<string, MissionDefinition<AsteroidsComponentRegistry>> = ASTEROIDS_MINI_MISSIONS.reduce(
   (acc, mission) => {
     acc[mission.id] = mission;
     return acc;
   },
-  {} as Record<string, MissionDefinition>
+  {} as Record<string, MissionDefinition<AsteroidsComponentRegistry>>
 );
 
 /**
  * Ordered list of mission definitions.
  * @public
  */
-export const ALL_ASTEROIDS_MISSIONS: MissionDefinition[] = ASTEROIDS_MINI_MISSIONS;
+export const ALL_ASTEROIDS_MISSIONS: MissionDefinition<AsteroidsComponentRegistry>[] = ASTEROIDS_MINI_MISSIONS;

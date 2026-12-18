@@ -3,7 +3,7 @@ import { SpaceInvadersInputSystem } from "../systems/SpaceInvadersInputSystem";
 import { MovementSystem, CollisionSystem2D, HierarchySystem } from "@tiny-aster/core";
 import { CombatSystem } from "@tiny-aster/gameplay-kit";
 import { SpaceInvadersCollisionSystem } from "../systems/SpaceInvadersCollisionSystem";
-import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
+import { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../types/SpaceInvadersTypes";
 import { PlayerBulletPool, ParticlePool } from "../EntityPool";
 
 describe("Space Invaders Player Shooting & Input System with Collision", () => {
@@ -15,7 +15,7 @@ describe("Space Invaders Player Shooting & Input System with Collision", () => {
   beforeEach(() => {
     world = new World<SpaceInvadersComponentRegistry>();
 
-    const eventBus = new EventBus();
+    const eventBus = new EventBus<SpaceInvadersEventRegistry>();
     world.setResource("EventBus", eventBus);
 
     const mockConfig = {
@@ -76,27 +76,15 @@ describe("Space Invaders Player Shooting & Input System with Collision", () => {
     world.addComponent(player, { type: "Player" });
     world.addComponent(player, {
       type: "Transform",
-      x: 100,
-      y: 500,
-      rotation: 0,
-      scaleX: 1,
-      scaleY: 1,
-      worldX: 100,
-      worldY: 500,
-      worldRotation: 0,
-      worldScaleX: 1,
-      worldScaleY: 1,
+      x: 100, y: 500, rotation: 0, scaleX: 1, scaleY: 1,
+      worldX: 100, worldY: 500, worldRotation: 0, worldScaleX: 1, worldScaleY: 1,
       dirty: false
     });
     world.addComponent(player, { type: "Velocity", vx: 0, vy: 0, angularVelocity: 0 });
     world.addComponent(player, {
       type: "Input",
-      moveLeft: false,
-      moveRight: false,
-      shoot: false,
-      shootCooldownRemaining: 0,
-      actions: [],
-      axes: {}
+      moveLeft: false, moveRight: false, shoot: false, shootCooldownRemaining: 0,
+      actions: [], axes: {}
     });
     world.addComponent(player, {
       type: "Collider",

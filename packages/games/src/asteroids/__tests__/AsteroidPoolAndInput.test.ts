@@ -87,6 +87,7 @@ describe("AsteroidPool & AsteroidInputSystem Detailed Tests", () => {
       expect(shipComp.hyperspacePrepTime).toBeGreaterThan(0);
       expect(shipComp.hyperspacePreviewEntityId).toBeDefined();
 
+      // Non-null justified by the toBeDefined() assertion above.
       const previewId = shipComp.hyperspacePreviewEntityId!;
 
       // Release key on frame 2 (canonical path: clear hyperspace device state)

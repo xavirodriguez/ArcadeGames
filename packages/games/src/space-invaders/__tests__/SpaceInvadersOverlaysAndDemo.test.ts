@@ -10,7 +10,7 @@ describe("Space Invaders HUD Overlays & Attract Mode Demo", () => {
 
   beforeEach(() => {
     world = new World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>();
-    const eventBus = new EventBus();
+    const eventBus = new EventBus<SpaceInvadersEventRegistry>();
     world.setResource("EventBus", eventBus);
 
     // Null Object game stub: the state system only consumes game.pause().
@@ -70,7 +70,7 @@ describe("Space Invaders HUD Overlays & Attract Mode Demo", () => {
 
     // Let it countdown
     world.update(1.0);
-    expect((world.getSingleton("GameState")!).intermissionRemaining).toBeCloseTo(3.0 - 1.016, 5);
+    expect(world.getSingleton("GameState")!.intermissionRemaining).toBeCloseTo(3.0 - 1.016, 5);
   });
 
   it("should start continue countdown when lives reach 0, and player:continue event should restore state", () => {

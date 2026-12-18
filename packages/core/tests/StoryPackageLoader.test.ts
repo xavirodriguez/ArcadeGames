@@ -5,26 +5,30 @@ import {
   IAssetProvider,
   AssetLoader,
   StoryGraphRegistry,
-  CURRENT_STORY_SCHEMA_VERSION
+  CURRENT_STORY_SCHEMA_VERSION,
+  type AssetSource
 } from "../src";
 
 class MockAssetProvider implements IAssetProvider {
   public mockData: Record<string, unknown> = {};
 
-  public async loadImage(): Promise<unknown> {
+  public async loadImage(_source: AssetSource): Promise<unknown> {
     return {};
   }
-  public async loadAudio(): Promise<unknown> {
+  public async loadAudio(_source: AssetSource): Promise<unknown> {
     return {};
   }
-  public async loadFont(): Promise<unknown> {
+  public async loadFont(_source: AssetSource): Promise<unknown> {
     return {};
   }
-  public async load(path: string): Promise<unknown> {
-    if (path in this.mockData) {
-      return this.mockData[path];
+  public async load(source: AssetSource): Promise<unknown> {
+    if (typeof source !== "string") {
+      throw new Error(`Path must be a string: ${String(source)}`);
     }
-    throw new Error(`Path not found: ${path}`);
+    if (source in this.mockData) {
+      return this.mockData[source];
+    }
+    throw new Error(`Path not found: ${source}`);
   }
 }
 

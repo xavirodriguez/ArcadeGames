@@ -1,27 +1,17 @@
-import {
-  World,
-  Entity,
-  BoundaryComponent,
-  ProjectilePool,
-  ProjectileParams,
-  PrefabConfig,
-  Component,
-  TransformComponent,
-  VelocityComponent,
-  RenderComponent,
-  Collider2DComponent,
-  CollisionEventsComponent,
-  TTLComponent,
-  ReclaimableComponent
-} from "@tiny-aster/core";
-import {
-  CollisionLayers,
-  createProjectilePoolConfig,
-  SharedParticlePool,
-  DamageComponent,
-  FactionComponent
-} from "@tiny-aster/gameplay-kit";
+import { World } from "@tiny-aster/core";
+import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool } from "@tiny-aster/gameplay-kit";
+import { Entity, BoundaryComponent } from "@tiny-aster/core";
 import { GAME_CONFIG } from "./types/SpaceInvadersTypes";
+import { ProjectilePool, ProjectileParams, ProjectileComponents } from "@tiny-aster/core";
+
+/**
+ * Component set stored for each pooled Space Invaders bullet: the base projectile
+ * components plus the boundary descriptor attached by the pool factory.
+ */
+export interface SIPooledBulletComponents extends ProjectileComponents {
+  /** Boundary behavior applied when the bullet leaves the playfield. */
+  boundary: BoundaryComponent;
+}
 
 export type BulletPoolConfig = {
   shape: string;
@@ -33,28 +23,11 @@ export type BulletPoolConfig = {
   faction: "player" | "enemy";
 };
 
-/**
- * Component set attached to pooled Space Invaders projectiles.
- * Mirrors the base projectile components plus the SI-specific extras
- * (collision events, damage, faction, bullet tag and boundary) that the
- * pool factory and initializer attach to every pooled instance.
- */
-export interface SpaceInvadersBulletComponents extends Record<string, Component> {
-  position: TransformComponent;
-  velocity: VelocityComponent;
-  render: RenderComponent;
-  collider: Collider2DComponent;
-  collisionEvents: CollisionEventsComponent;
-  damage: DamageComponent;
-  faction: FactionComponent;
-  bullet: { type: string };
-  ttl: TTLComponent;
-  boundary: BoundaryComponent;
-  reclaimable: ReclaimableComponent;
-}
-
-function createBulletPoolConfig(config: BulletPoolConfig): PrefabConfig<SpaceInvadersBulletComponents, ProjectileParams> {
-  const baseConfig = createProjectilePoolConfig({
+function createBulletPoolConfig(config: BulletPoolConfig) {
+  // The boundary descriptor is attached by the shared factory (creation) and
+  // re-applied on every acquire through `extraComponents`, so pooled bullets
+  // always carry a fully populated Boundary component.
+  return createProjectilePoolConfig<ProjectileParams, SIPooledBulletComponents>({
     shape: config.shape,
     layer: config.layer,
     mask: config.mask,
@@ -63,7 +36,13 @@ function createBulletPoolConfig(config: BulletPoolConfig): PrefabConfig<SpaceInv
     faction: config.faction,
     bulletType: config.bulletType,
     order: 10,
-    extraComponents: (data: Record<string, unknown>) => {
+    boundary: {
+      type: "Boundary",
+      width: GAME_CONFIG.worldWidth,
+      height: GAME_CONFIG.worldHeight,
+      mode: "destroy"
+    },
+    extraComponents: (data) => {
       data.boundary = {
         type: "Boundary",
         width: GAME_CONFIG.worldWidth,
@@ -72,27 +51,12 @@ function createBulletPoolConfig(config: BulletPoolConfig): PrefabConfig<SpaceInv
       };
     }
   });
-
-  const baseFactory = baseConfig.factory;
-  return {
-    ...baseConfig,
-    factory: (): SpaceInvadersBulletComponents => {
-      const obj = baseFactory() as SpaceInvadersBulletComponents;
-      obj.boundary = {
-        type: "Boundary",
-        width: GAME_CONFIG.worldWidth,
-        height: GAME_CONFIG.worldHeight,
-        mode: "destroy"
-      };
-      return obj;
-    }
-  };
 }
 
 /**
  * Abstract base bullet pool for Space Invaders projectiles.
  */
-export abstract class SpaceInvadersBulletPool extends ProjectilePool<SpaceInvadersBulletComponents, ProjectileParams> {
+export abstract class SpaceInvadersBulletPool extends ProjectilePool<SIPooledBulletComponents, ProjectileParams> {
   public acquireInvaderBullet(
     world: World,
     x: number,

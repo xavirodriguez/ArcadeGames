@@ -1,9 +1,9 @@
 import { World, SystemPhase, EventBus, BlueprintRegistry } from "@tiny-aster/core";
-import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
+import { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../types/SpaceInvadersTypes";
 import { WaveTransitionSystem } from "../systems/WaveTransitionSystem";
 import { MutatorRegistry } from "../../../../../src/utils/MutatorRegistry";
 import { SpawnDirectorSystem } from "@tiny-aster/gameplay-kit";
-import { SpaceInvadersGame } from "../SpaceInvadersGame";
+import { SpaceInvadersGame, SpaceInvadersBlueprintMap } from "../SpaceInvadersGame";
 
 describe("Space Invaders GDD v2 Mutator Draft System", () => {
   let world: World<SpaceInvadersComponentRegistry>;
@@ -15,10 +15,10 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
     world.setResource("EventBus", eventBus);
 
     // Register simple blueprints
-    const blueprints = new BlueprintRegistry<SpaceInvadersComponentRegistry>();
+    const blueprints = new BlueprintRegistry<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, SpaceInvadersBlueprintMap>();
 
     blueprints.register("state", {
-      spawn: (w: World<SpaceInvadersComponentRegistry>, entity: number) => {
+      spawn: (w: World<SpaceInvadersComponentRegistry>, entity: number, _args: Record<string, never>) => {
         w.addComponent(entity, {
           type: "GameState",
           lives: 3,
@@ -66,7 +66,7 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
 
     // 1. Create GameState
     const stateEntity = world.createEntity();
-    const blueprints = world.getResource<BlueprintRegistry<SpaceInvadersComponentRegistry>>("BlueprintRegistry")!;
+    const blueprints = world.getResource<BlueprintRegistry<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, SpaceInvadersBlueprintMap>>("BlueprintRegistry")!;
     blueprints.get("state")!.spawn(world, stateEntity, {});
 
     const gs = world.getSingleton("GameState")!;
@@ -86,8 +86,8 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
 
     // Run update for 0.4s
     world.update(0.4);
-    expect((world.getSingleton("GameState")!).phase).toBe("WAVE_TRANSITION");
-    expect((world.getSingleton("GameState")!).waveTransitionRemaining).toBeCloseTo(0.4, 5);
+    expect(world.getSingleton("GameState")!.phase).toBe("WAVE_TRANSITION");
+    expect(world.getSingleton("GameState")!.waveTransitionRemaining).toBeCloseTo(0.4, 5);
 
     // Check that during WAVE_TRANSITION, spawn director didn't update since it is in "simulation" group (which is gated!)
     const director = world.getComponent(stateEntity, "SpawnDirector")!;
@@ -194,7 +194,7 @@ describe("Space Invaders GDD v2 Mutator Draft System", () => {
   it("should support snapshot and restore of draft state and gameplayRandom internal LCG seed", () => {
     // 1. Create a draft in progress
     const stateEntity = world.createEntity();
-    const blueprints = world.getResource<BlueprintRegistry<SpaceInvadersComponentRegistry>>("BlueprintRegistry")!;
+    const blueprints = world.getResource<BlueprintRegistry<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, SpaceInvadersBlueprintMap>>("BlueprintRegistry")!;
     blueprints.get("state")!.spawn(world, stateEntity, {});
 
     const playerEntity = world.createEntity();

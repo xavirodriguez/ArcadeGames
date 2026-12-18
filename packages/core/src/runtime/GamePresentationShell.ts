@@ -5,13 +5,6 @@ import { SceneManager } from "../scenes/SceneManager";
 import { IAudioPlayer, NullAudioPlayer } from "../audio/IAudioPlayer";
 
 /**
- * Pure calculation function for screen configuration based on canvas dimensions or window viewport defaults.
- *
- * @param canvas - Optional HTML Canvas element target.
- * @returns Screen configuration object `{ width, height, pixelRatio }`.
- * @public
- */
-/**
  * Safe window resize event listener registration helper.
  * @internal
  */
@@ -36,6 +29,13 @@ export function unbindWindowResizeListener(listener?: () => void): void {
   }
 }
 
+/**
+ * Pure calculation function for screen configuration based on canvas dimensions or window viewport defaults.
+ *
+ * @param canvas - Optional HTML Canvas element target.
+ * @returns Screen configuration object `{ width, height, pixelRatio }`.
+ * @public
+ */
 export function calculateScreenConfig(canvas?: HTMLCanvasElement): { width: number; height: number; pixelRatio: number } {
   let width = 800;
   let height = 600;

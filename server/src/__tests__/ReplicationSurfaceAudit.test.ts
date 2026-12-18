@@ -21,6 +21,7 @@ import { BinaryReplicationStrategy } from "../replication/BinaryReplicationStrat
 import { DeltaReplicationStrategy } from "../replication/DeltaReplicationStrategy";
 import { type Client } from "@colyseus/core";
 import { auditLog } from "./helpers/auditLog";
+import { NetworkMetricsCollector } from "../metrics/NetworkMetrics";
 
 interface InputTestComponent extends Component {
   type: "Input";
@@ -28,12 +29,23 @@ interface InputTestComponent extends Component {
   axes: Record<string, number>;
 }
 
+/**
+ * Structural view over an AsteroidsRoom instance used to reach replication
+ * internals. The delta/budget/binary strategy room contracts
+ * (`ReplicationDeltaRoom` / `ReplicationBinaryRoom`) require fields that are
+ * protected/private on AsteroidsRoom by design; this view documents the
+ * runtime shape strategies actually read. Only used through the existing
+ * `as never as RoomWithInternals` access pattern in this audit test.
+ */
 interface RoomWithInternals {
   state: { gameStarted: boolean };
   world: World;
   ackTracker: ClientAckTracker;
   deltaSystem: NetworkDeltaSystem;
   budgetManager: NetworkBudgetManager;
+  newClients: Set<string>;
+  playerEntities: Map<string, number>;
+  networkMetrics: NetworkMetricsCollector;
   inputBuffers: Map<string, InputRingBuffer>;
   onMessage: jest.Mock;
   onCreate(options: unknown): Promise<void>;
@@ -286,11 +298,13 @@ describe("S4 Replication Surface Audit Tests & Measurements", () => {
       const interestStrategy = new InterestReplicationStrategy();
       const interestRes = interestStrategy.replicate(room, clients, room.state, 10);
 
+      // Narrow strategy contracts (delta/binary) need replication internals
+      // that are protected/private on AsteroidsRoom; pass the structural view.
       const binaryStrategy = new BinaryReplicationStrategy();
-      const binaryRes = binaryStrategy.replicate(room, clients, room.state, 10);
+      const binaryRes = binaryStrategy.replicate(internalRoom, clients, room.state, 10);
 
       const deltaStrategy = new DeltaReplicationStrategy();
-      const deltaRes = deltaStrategy.replicate(room, clients, room.state, 10);
+      const deltaRes = deltaStrategy.replicate(internalRoom, clients, room.state, 10);
 
       // Component Byte Breakdown from AoS snapshot componentData
       const componentData = aosSnapshot.componentData;

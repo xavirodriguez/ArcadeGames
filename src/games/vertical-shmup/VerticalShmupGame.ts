@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 import { BaseGame, ConfigService, NetworkManager, NetworkController, NullBaseGame, WebAudioPlayer, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, GameDefinition, BaseGameConfig, World, AssetLoader } from "@tiny-aster/core";
+import type { AssetSource } from "@tiny-aster/core";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";
 import { loadAndMutateConfig } from "../shared/configHelper";
 import { registerMutatorHook } from "../../utils/MutatorRegistry";
@@ -28,15 +29,15 @@ export class VerticalShmupGame extends BaseGame<ShmupGameStateComponent, ShmupIn
     super({ pauseKey: "Escape", restartKey: "KeyR", isMultiplayer: config.isMultiplayer, headless: config.headless, theme: config.theme ?? createThemeFromGameAccents("vertical-shmup"), gameOptions: config.gameOptions, audio: config.audio ?? new WebAudioPlayer() });
     this.config = loaded;
     this.assetLoader = new AssetLoader({
-      async loadImage(path: string): Promise<unknown> {
-        if (path !== "shmup_sumi_e_player") return undefined;
+      async loadImage(source: AssetSource): Promise<unknown> {
+        if (source !== "shmup_sumi_e_player") return undefined;
         const { Asset } = require("expo-asset") as typeof import("expo-asset");
         const asset = Asset.fromModule(require("../../../assets/shmup/sumi-e/player_ship.png"));
         await asset.downloadAsync();
         return { uri: asset.localUri ?? asset.uri };
       },
-      async loadAudio(path: string): Promise<unknown> { return path; },
-      async loadFont(path: string): Promise<unknown> { return path; }
+      async loadAudio(source: AssetSource): Promise<unknown> { return source; },
+      async loadFont(source: AssetSource): Promise<unknown> { return source; }
     });
     this.network = new NetworkController<ShmupComponentRegistry>(this.world);
   }

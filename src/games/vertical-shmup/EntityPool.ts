@@ -1,6 +1,6 @@
 import { World, ProjectilePool, ProjectileParams, ProjectileComponents, Entity, BoundaryComponent, PrefabConfig } from "@tiny-aster/core";
 import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool } from "@tiny-aster/gameplay-kit";
-import { ShmupBulletBudget } from "./types/ShmupTypes";
+import { ShmupBulletBudget, ShmupPlayerBulletComponent, ShmupEnemyBulletComponent } from "./types/ShmupTypes";
 import {
   ENEMY_BULLET_CAP,
   ENEMY_BULLET_POOL_IDLE,
@@ -14,8 +14,25 @@ export const SHMUP_PLAYER_BULLET_POOL_ID = "PlayerBulletPool";
 export const SHMUP_ENEMY_BULLET_POOL_ID = "EnemyBulletPool";
 export const SHMUP_PARTICLE_POOL_ID = "ParticlePool";
 
-const config = (player: boolean, prewarm: number, idleMax: number): PrefabConfig<ProjectileComponents, ProjectileParams> => ({
-  ...createProjectilePoolConfig({
+/**
+ * Component contract shared by both shmup bullet pools: the standard projectile
+ * component set plus the discriminated bullet tag and the boundary descriptor the
+ * shared factory attaches. The bullet component names MUST stay
+ * "ShmupPlayerBullet"/"ShmupEnemyBullet" (graze and bomb systems query these exact
+ * tags; see the `bulletType` comment in {@link config}). Declaring the concrete
+ * `bullet`/`boundary` members lets the pool's reset/extra hooks read them without
+ * type-recovery casts; the enemy-only `grazed` flag is reached by discriminated
+ * narrowing on `bullet.type`.
+ */
+export interface ShmupBulletComponents extends ProjectileComponents {
+  /** Discriminated bullet tag; enemy bullets carry the per-projectile `grazed` flag. */
+  bullet: ShmupPlayerBulletComponent | ShmupEnemyBulletComponent;
+  /** Playfield boundary descriptor, recomputed from GameConfig on every acquire. */
+  boundary: BoundaryComponent;
+}
+
+const config = (player: boolean, prewarm: number, idleMax: number): PrefabConfig<ShmupBulletComponents, ProjectileParams> => ({
+  ...createProjectilePoolConfig<ProjectileParams, ShmupBulletComponents>({
   shape: player ? "shmup_player_bullet" : "shmup_enemy_bullet",
   layer: player ? CollisionLayers.PROJECTILE : CollisionLayers.ENEMY,
   mask: player ? CollisionLayers.ENEMY : CollisionLayers.PLAYER,
@@ -37,20 +54,19 @@ const config = (player: boolean, prewarm: number, idleMax: number): PrefabConfig
     height: 974,
     mode: "destroy"
   },
-  resetExtraComponents: (data: Record<string, unknown>) => {
-    if (!player) {
-      const bullet = data.bullet as { grazed?: boolean } | undefined;
-      if (bullet) {
-        bullet.grazed = false;
-      }
+  resetExtraComponents: (data: ShmupBulletComponents) => {
+    // Only enemy bullets carry the graze flag; narrow to the enemy variant to
+    // reset it. Player bullets are unaffected.
+    if (!player && data.bullet.type === "ShmupEnemyBullet") {
+      data.bullet.grazed = false;
     }
   },
-  extraComponents: (data: Record<string, unknown>, _params: unknown, world: World, _entity: Entity) => {
+  extraComponents: (data: ShmupBulletComponents, _params: ProjectileParams, world: World, _entity: Entity) => {
     const gameConfig = world.getResource<{ WORLD_WIDTH?: number; WORLD_HEIGHT?: number; OFFSCREEN_MARGIN?: number }>("GameConfig");
     const width = gameConfig?.WORLD_WIDTH ?? 480;
     const height = gameConfig?.WORLD_HEIGHT ?? 854;
     const margin = gameConfig?.OFFSCREEN_MARGIN ?? 60;
-    const boundary = data.boundary as BoundaryComponent;
+    const boundary = data.boundary;
     boundary.minX = -margin;
     boundary.maxX = width + margin;
     boundary.minY = -margin;
@@ -61,11 +77,8 @@ const config = (player: boolean, prewarm: number, idleMax: number): PrefabConfig
     // Graze credit lives on the projectile component (snapshot state), not in
     // the graze system. Mutate the pooled component directly so deferred
     // acquisitions during World.update() also start with grazed = false.
-    if (!player) {
-      const bullet = data.bullet as { grazed?: boolean } | undefined;
-      if (bullet) {
-        bullet.grazed = false;
-      }
+    if (!player && data.bullet.type === "ShmupEnemyBullet") {
+      data.bullet.grazed = false;
     }
   }
   }),
@@ -74,7 +87,7 @@ const config = (player: boolean, prewarm: number, idleMax: number): PrefabConfig
   // discarded instead of growing the idle pool without bound.
   initialSize: prewarm,
   maxSize: idleMax
-}) as never;
+});
 
 /**
  * ADR-011 §3 shared acquisition contract for both shmup bullet pools.
@@ -87,7 +100,7 @@ const config = (player: boolean, prewarm: number, idleMax: number): PrefabConfig
  * seed/inputs/state. `acquireBullet` is kept as a test-only alias that fails
  * with an explicit message at the cap.
  */
-abstract class ShmupBulletPool extends ProjectilePool<ProjectileComponents, ProjectileParams> {
+abstract class ShmupBulletPool extends ProjectilePool<ShmupBulletComponents, ProjectileParams> {
   private readonly poolKind: "player" | "enemy";
 
   constructor(poolKind: "player" | "enemy", prewarm: number, idleMax: number) {

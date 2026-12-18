@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AssetSourceSchema, type AssetSource } from "./AssetTypes";
 
 /**
  * Schema for specifying assets.
@@ -6,7 +7,7 @@ import { z } from "zod";
  */
 export const AssetDescriptorSchema = z.object({
   id: z.string(),
-  path: z.unknown(),
+  path: AssetSourceSchema,
   type: z.enum(["image", "audio", "font", "texture", "json"])
 });
 
@@ -26,9 +27,9 @@ export type AssetDescriptor = z.infer<typeof AssetDescriptorSchema>;
  * @example
  * ```ts
  * class CustomProvider implements IAssetProvider {
- *   async loadImage(path: string): Promise<unknown> { return fetch(path).then(r => r.blob()); }
- *   async loadAudio(path: string): Promise<unknown> { return fetch(path).then(r => r.arrayBuffer()); }
- *   async loadFont(path: string): Promise<unknown> { return true; }
+ *   async loadImage(source: AssetSource): Promise<unknown> { return fetch(String(source)).then(r => r.blob()); }
+ *   async loadAudio(source: AssetSource): Promise<unknown> { return fetch(String(source)).then(r => r.arrayBuffer()); }
+ *   async loadFont(source: AssetSource): Promise<unknown> { return true; }
  * }
  * ```
  *
@@ -36,9 +37,9 @@ export type AssetDescriptor = z.infer<typeof AssetDescriptorSchema>;
  */
 export interface IAssetProvider {
   /**
-   * Loads an image or texture resource from the specified path or URI.
+   * Loads an image or texture resource from the specified asset source.
    *
-   * @param path - Relative or absolute path / URI pointing to the image asset.
+   * @param source - Unified asset source (path/URI string, module ID, or descriptor object).
    * @returns A promise resolving to the platform-specific image element or object.
    *
    * @example
@@ -46,12 +47,12 @@ export interface IAssetProvider {
    * const img = await provider.loadImage("assets/sprites/player.png");
    * ```
    */
-  loadImage(path: string): Promise<unknown>;
+  loadImage(source: AssetSource): Promise<unknown>;
 
   /**
-   * Loads an audio clip resource from the specified path or URI.
+   * Loads an audio clip resource from the specified asset source.
    *
-   * @param path - Relative or absolute path / URI pointing to the audio asset.
+   * @param source - Unified asset source (path/URI string, module ID, or descriptor object).
    * @returns A promise resolving to the platform-specific audio object or buffer.
    *
    * @example
@@ -59,12 +60,12 @@ export interface IAssetProvider {
    * const sound = await provider.loadAudio("assets/audio/laser.wav");
    * ```
    */
-  loadAudio(path: string): Promise<unknown>;
+  loadAudio(source: AssetSource): Promise<unknown>;
 
   /**
-   * Loads a font resource from the specified path or URI.
+   * Loads a font resource from the specified asset source.
    *
-   * @param path - Relative or absolute path / URI pointing to the font asset.
+   * @param source - Unified asset source (path/URI string, module ID, or descriptor object).
    * @returns A promise resolving when the font is loaded and registered.
    *
    * @example
@@ -72,12 +73,12 @@ export interface IAssetProvider {
    * await provider.loadFont("assets/fonts/Arcade.ttf");
    * ```
    */
-  loadFont(path: string): Promise<unknown>;
+  loadFont(source: AssetSource): Promise<unknown>;
 
   /**
    * Optional generic asset or JSON resource loader.
    *
-   * @param path - Path or URI to the raw JSON or custom asset data.
+   * @param source - Unified asset source (path/URI string, module ID, or descriptor object).
    * @returns A promise resolving to the parsed data object.
    *
    * @example
@@ -85,7 +86,7 @@ export interface IAssetProvider {
    * const json = await provider.load?.("assets/config/game.json");
    * ```
    */
-  load?(path: string): Promise<unknown>;
+  load?(source: AssetSource): Promise<unknown>;
 }
 
 /**
@@ -210,17 +211,17 @@ export class AssetLoader {
       switch (asset.type) {
         case "image":
         case "texture":
-          loadedAsset = await this.provider!.loadImage(asset.path as string);
+          loadedAsset = await this.provider!.loadImage(asset.path);
           break;
         case "audio":
-          loadedAsset = await this.provider!.loadAudio(asset.path as string);
+          loadedAsset = await this.provider!.loadAudio(asset.path);
           break;
         case "font":
-          loadedAsset = await this.provider!.loadFont(asset.path as string);
+          loadedAsset = await this.provider!.loadFont(asset.path);
           break;
         case "json":
           if (this.provider!.load) {
-            loadedAsset = await this.provider!.load(asset.path as string);
+            loadedAsset = await this.provider!.load(asset.path);
           }
           break;
       }

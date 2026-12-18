@@ -29,7 +29,7 @@ describe("CameraTransform", () => {
       visualOffsetY: -6
     });
 
-    expect(projectWorldToViewport(40, 50, { scale: 1.5, offsetX: 100, offsetY: 20 }, camera)).toEqual({
+    expect(projectWorldToViewport(40, 50, { scale: 1.5, scaleX: 1.5, scaleY: 1.5, offsetX: 100, offsetY: 20 }, camera)).toEqual({
       x: 175,
       y: 128
     });
@@ -37,14 +37,14 @@ describe("CameraTransform", () => {
 
   it("projects without a camera using only the viewport fit", () => {
     expect(
-      projectWorldToViewport(40, 50, { scale: 1.5, offsetX: 100, offsetY: 20 }, extractCameraState(null))
+      projectWorldToViewport(40, 50, { scale: 1.5, scaleX: 1.5, scaleY: 1.5, offsetX: 100, offsetY: 20 }, extractCameraState(null))
     ).toEqual({ x: 160, y: 95 });
   });
 
   it("rejects non-finite points and invalid viewport transforms", () => {
     const camera = extractCameraState(null);
-    expect(projectWorldToViewport(Number.NaN, 50, { scale: 1, offsetX: 0, offsetY: 0 }, camera)).toBeNull();
-    expect(projectWorldToViewport(40, 50, { scale: 0, offsetX: 0, offsetY: 0 }, camera)).toBeNull();
+    expect(projectWorldToViewport(Number.NaN, 50, { scale: 1, scaleX: 1, scaleY: 1, offsetX: 0, offsetY: 0 }, camera)).toBeNull();
+    expect(projectWorldToViewport(40, 50, { scale: 0, scaleX: 0, scaleY: 0, offsetX: 0, offsetY: 0 }, camera)).toBeNull();
   });
 
   it("treats cameras with non-positive zoom or non-finite values as absent", () => {

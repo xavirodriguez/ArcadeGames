@@ -3,6 +3,12 @@ import type { ComponentRegistry, BlueprintRegistryMap } from "../ecs/World";
 import type { EventRegistry } from "../events/EventBus";
 import { SceneManager } from "../scenes/SceneManager";
 import { IAudioPlayer, NullAudioPlayer } from "../audio/IAudioPlayer";
+import {
+  resolveViewport,
+  type ViewportResolveInput,
+  type ViewportResolveResult,
+  type ViewportSnapshot,
+} from "../renderer/shared/Viewport";
 
 /**
  * Safe window resize event listener registration helper.
@@ -90,6 +96,9 @@ export class GamePresentationShell<
   public sceneManager: SceneManager<TComponents>;
   /** Target HTML canvas element when running in browser environment. */
   public canvas?: HTMLCanvasElement;
+  /** Resolved viewport snapshot in presentation scope (ADR-021: not a snapshot resource). */
+  public viewportSnapshot?: ViewportSnapshot;
+  private lastViewportInputKey?: string;
   private resizeListenerBound?: () => void;
 
   /**
@@ -123,6 +132,37 @@ export class GamePresentationShell<
   public handleScreenResize(): void {
     const config = this.calculateScreenConfig();
     this.game.world.setResource("ScreenConfig", config);
+  }
+
+  /**
+   * Resolves and publishes a ViewportSnapshot in presentation scope.
+   *
+   * Churn control: if the input (excluding revision) is identical to the last
+   * accepted input, no new snapshot is published and the previous snapshot is
+   * returned. Revisions are assigned by the caller via `input.revision`.
+   *
+   * Per ADR-021 the snapshot is published as a (non-snapshot) World resource
+   * for renderer/input access, consistent with "ScreenConfig". It is NOT
+   * registered as a snapshot resource, so it stays outside rollback state.
+   */
+  public updateViewport(input: ViewportResolveInput): ViewportResolveResult {
+    const { revision: _revision, ...rest } = input;
+    const key = JSON.stringify(rest);
+    if (this.lastViewportInputKey === key && this.viewportSnapshot) {
+      return { status: "success", snapshot: this.viewportSnapshot };
+    }
+
+    const result = resolveViewport(input);
+    if (result.status === "success") {
+      this.viewportSnapshot = result.snapshot;
+      this.lastViewportInputKey = key;
+      this.game.world.setResource("ViewportSnapshot", result.snapshot);
+    }
+    return result;
+  }
+
+  public getViewportSnapshot(): ViewportSnapshot | undefined {
+    return this.viewportSnapshot;
   }
 
   /**

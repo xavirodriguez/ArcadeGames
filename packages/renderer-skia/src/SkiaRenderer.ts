@@ -112,7 +112,18 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
 
     const { viewportWidth, viewportHeight, entries, mainCamera } = plan;
 
-    const viewportFit = computeViewportFit(screenConfig, viewportWidth, viewportHeight);
+    const viewportSnapshot = world.getResource<{
+      game?: { scale: number; scaleX: number; scaleY: number; letterboxOffsetX: number; letterboxOffsetY: number };
+    }>("ViewportSnapshot");
+    const viewportFit = viewportSnapshot?.game
+      ? {
+          scale: viewportSnapshot.game.scale,
+          scaleX: viewportSnapshot.game.scaleX,
+          scaleY: viewportSnapshot.game.scaleY,
+          offsetX: viewportSnapshot.game.letterboxOffsetX,
+          offsetY: viewportSnapshot.game.letterboxOffsetY,
+        }
+      : computeViewportFit(screenConfig, viewportWidth, viewportHeight);
     const { scale, offsetX, offsetY } = viewportFit;
 
     skiaViewportAdapter.save(canvas);

@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 ## Date
 
@@ -36,7 +36,7 @@ El viewport se resuelve mediante una función pura `resolveViewport(...)` en `@t
 | Field | Value |
 |-------|-------|
 | **Depends On** | None |
-| **Enables** | ADR-017 (safe-area/game viewport relation), ADR-018 (projection contract), ADR-019 (RenderContext naming), ADR-020 (invalid-input behavior) |
+| **Enables** | ADR-017 (safe-area/game viewport relation), ADR-018 (projection contract), ADR-019 (RenderContext naming), ADR-020 (invalid-input behavior), ADR-021 (rollback isolation) |
 | **Blocks** | Unified viewport migration (OutRun → Frogger → Tower Defense) |
 | **Ordering Note** | Foundational decision; must be Accepted before implementing resolver or shell adapter. |
 
@@ -66,7 +66,7 @@ Esto produce mediciones inconsistentes entre backend, safe-area y juegos, y no h
 
 1. **Resolución pura, sin estado.** Toda la geometría se calcula en funciones puras en `packages/core/src/renderer/shared/Viewport.ts` (o módulo hermano). Sin clases stateful nuevas.
 2. **Dueño del ciclo de vida = `GamePresentationShell`.** Sigue registrando resize listener y escribiendo al World. Añade un adapter para recibir safe-area/contenedor desde el host (web: canvas+window; RN: layout events + `useSafeAreaInsets`).
-3. **Un snapshot inmutable por revisión.** `ViewportSnapshot { revision, screen: ScreenViewport, surface: PhysicalSurface, game: GameViewport }`. El shell publica `ViewportSnapshot` como recurso `"ViewportSnapshot"` del World, incrementando `revision` solo cuando cambia algún input (igualdad estructural).
+3. **Un snapshot inmutable por revisión.** `ViewportSnapshot { revision, screen: ScreenViewport, surface: PhysicalSurface, game: GameViewport }`. El mecanismo de publicación (recurso del World vs. scope de presentación) se decide en ADR-021; hasta entonces el snapshot se mantiene en el scope de presentación y se comparte con renderers e input. El shell incrementa `revision` solo cuando cambia algún input (igualdad estructural).
 4. **Renderers e input consumen un único snapshot.** `buildRenderPlan` y los renderers leen `ViewportSnapshot` (no `ScreenConfig` directamente). `ScreenConfig` se deriva del snapshot para compatibilidad durante la migración.
 
 ### Contrato mínimo (conceptual)
@@ -82,7 +82,7 @@ interface ViewportSnapshot {
 function resolveViewport(input: ViewportResolveInput): ViewportSnapshot;
 ```
 
-`ViewportResolveInput` contiene: host logical rect, physical surface + DPR, safe-area insets, reservas de UI (top/bottom/left/right), config de game viewport (referenceWidth/Height, policy, safeAreaPolicy).
+`ViewportResolveInput` contiene: host logical rect, physical surface + DPR, safe-area insets, reservas de UI (top/bottom/left/right), config de game viewport (referenceWidth/Height, policy). La aplicación de safe-area y reservas se define en ADR-017.
 
 ### Por qué no ViewportManager
 
@@ -131,6 +131,6 @@ function resolveViewport(input: ViewportResolveInput): ViewportSnapshot;
 | Field | Value |
 |-------|-------|
 | **Depends On** | None |
-| **Enables** | ADR-017 (safe-area/game viewport relation), ADR-018 (projection contract), ADR-019 (RenderContext naming), ADR-020 (invalid-input behavior) |
+| **Enables** | ADR-017 (safe-area/game viewport relation), ADR-018 (projection contract), ADR-019 (RenderContext naming), ADR-020 (invalid-input behavior), ADR-021 (rollback isolation) |
 | **Blocks** | Unified viewport migration (OutRun → Frogger → Tower Defense) |
 | **Ordering Note** | Foundational decision; must be Accepted before implementing resolver or shell adapter. |

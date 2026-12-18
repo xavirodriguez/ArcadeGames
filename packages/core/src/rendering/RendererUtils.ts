@@ -287,7 +287,17 @@ export function buildRenderPlan<TRegistry extends ComponentRegistry>(
     viewportHeight?: number;
   }>("GameConfig");
   const screenConfig = world.getResource<{ width: number; height: number }>("ScreenConfig");
-  const { viewportWidth, viewportHeight } = resolveViewportDimensions(gameConfig, screenConfig);
+  // Prefer the unified ViewportSnapshot (presentation scope) when available.
+  const viewportSnapshot = world.getResource<{
+    game?: { referenceWidth?: number; referenceHeight?: number };
+  }>("ViewportSnapshot");
+  const snapshotDims =
+    viewportSnapshot?.game?.referenceWidth && viewportSnapshot?.game?.referenceHeight
+      ? { viewportWidth: viewportSnapshot.game.referenceWidth, viewportHeight: viewportSnapshot.game.referenceHeight }
+      : undefined;
+  const { viewportWidth, viewportHeight } = snapshotDims
+    ? snapshotDims
+    : resolveViewportDimensions(gameConfig, screenConfig);
 
   const entities = world.query(transformType, renderType);
 

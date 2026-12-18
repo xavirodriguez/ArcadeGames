@@ -1,6 +1,6 @@
 # Technical Debt Register
 
-Last updated: 2026-12-16 (OutRun scan appended; Flappy re-prioritized same day)
+Last updated: 2026-12-18 (Sprint 002 rebaseline — see note below; other games' items unchanged)
 Total items: 18 | Estimated total effort: 5×L + 2×XL + 3×M + 8×S
 
 > Created by the first `/tech-debt scan`, scoped to **Flappy Bird**
@@ -186,6 +186,40 @@ van por `@tiny-aster/core/internal` y `scripts/check-core-barrel.ts` lo guarda
 en `check:agent-guardrails`. Queda como deuda P3 separada la limpieza de los
 release tags `ae-missing-release-tag` que API Extractor sigue reportando para
 otros símbolos (no afecta a los símbolos de este cierre).
+
+---
+
+## Sprint 002 rebaseline (2026-12-18)
+
+Audited against `master` (`9da61747`, CI/E2E green) before starting Sprint 002.
+Plan: `production/sprints/sprint-002-flappy-tech-debt.md`. QA plan:
+`production/qa/qa-plan-sprint-002-flappy-tech-debt-2026-12-16.md` (updated 2026-12-18).
+
+- **Closed 2026-12-16 (already in *Resolved items* below):** TD-006, TD-007, TD-009
+  — removed from Sprint 002 outstanding work (3.5 dev-days freed, kept unallocated;
+  buffer maintained).
+- **TD-004 — reclassified feature → verification pending (ST-020):** the `static Map`
+  and double-consume described in the table row no longer exist. Commit `4c8ac47d`
+  replaced them with a per-entity component buffer (`FlappyInput.flapBufferRemaining`,
+  decremented per tick, zeroed on consume, cleared on bird death) and reads
+  multiplayer mode from the `FlappyBirdMultiplayerMode` world resource. No prune
+  system or manual rollback logic is needed (the component dies with its entity;
+  `FlappyInput` is snapshot-covered). **Not closed yet** — closure requires
+  `FlappyInputBufferLifecycle.test.ts` (TTL expiry, single consume, death clears
+  buffer, no residual state after entity removal, snapshot→restore→repeat
+  determinism); then move TD-004 here with that evidence.
+- **TD-005 — scope narrowed (ST-023; scope confirmed by user 2026-12-18):** the multiplayer-flag
+  world-resource half already landed in `4c8ac47d`. Remaining work is only the
+  per-world `JuiceOrchestrator` rebind (`FlappyBirdInputSystem.ts:96`,
+  `this.juice ??= new JuiceOrchestrator(world)`) + restart regression test.
+- **SO-002 — code landed in `4c8ac47d`:** `PlaySFX` listener guard
+  (`BaseGame.ts:467`), `ScreenShakeSystem.runsWhileFrozen = true` and the
+  `ContactDamageUtils.ts:140` resim guard; remaining work is regression tests (ST-021).
+- **TD-012 (OutRun) explicitly excluded from Sprint 002** — context switch; stays
+  in this register unchanged.
+- **Stories created:** ST-018 (TD-010-slice), ST-019 (TD-008), ST-020 (TD-004
+  verification), ST-021 (SO-002), ST-022 (SO-001), ST-023 (TD-005 narrowed),
+  ST-024 (TD-011), ST-025 (TD-001-DEC), ST-026 (TD-003-SPIKE), ST-027 (TD-002-SPIKE).
 
 ---
 

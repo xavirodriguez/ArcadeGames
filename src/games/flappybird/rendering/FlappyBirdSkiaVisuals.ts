@@ -7,6 +7,7 @@ import {
   calculateStarTrailLength
 } from "../../shared/rendering/geometry";
 import { createFlappyStarfieldCache } from "./FlappyStarfieldCache";
+import { BoundedLruCache, FLAPPY_VISUAL_CACHE_MAX_ENTRIES } from "./FlappyLruCache";
 import {
   calculateWarpFactor,
   calculateMegastructureData,
@@ -129,15 +130,12 @@ function resolvePipeGradientColors(variant: string) {
 }
 
 // Zero-allocation shader cache for React Native Skia bridge
-const skiaShaderCache = new Map<string, SkShader>();
+const skiaShaderCache = new BoundedLruCache<SkShader>(FLAPPY_VISUAL_CACHE_MAX_ENTRIES);
 const getStaticStars = createFlappyStarfieldCache();
 
 export function getCachedSkiaShader(key: string, factory: () => SkShader | null): SkShader | null {
   let shader = skiaShaderCache.get(key);
   if (!shader) {
-    if (skiaShaderCache.size > 40) {
-      skiaShaderCache.clear();
-    }
     const created = factory();
     if (created) {
       shader = created;
@@ -145,6 +143,11 @@ export function getCachedSkiaShader(key: string, factory: () => SkShader | null)
     }
   }
   return shader || null;
+}
+
+/** Clears the Skia shader cache (test isolation / teardown). */
+export function resetFlappySkiaShaderCache(): void {
+  skiaShaderCache.clear();
 }
 
 let diamondSparkPath: SkPath | null = null;

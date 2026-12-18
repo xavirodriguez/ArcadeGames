@@ -6,6 +6,7 @@ import {
   calculateStarTrailLength
 } from "../../shared/rendering/geometry";
 import { createFlappyStarfieldCache } from "./FlappyStarfieldCache";
+import { BoundedLruCache, FLAPPY_VISUAL_CACHE_MAX_ENTRIES } from "./FlappyLruCache";
 import {
   calculateWarpFactor,
   calculateMegastructureData,
@@ -131,7 +132,7 @@ export function drawCanvasVisualParticles(ctx: CanvasRenderingContext2D): void {
 }
 
 // Zero-allocation gradient cache for Canvas 2D context operations
-const canvasGradientCache = new Map<string, CanvasGradient>();
+const canvasGradientCache = new BoundedLruCache<CanvasGradient>(FLAPPY_VISUAL_CACHE_MAX_ENTRIES);
 let lastCanvasCtx: CanvasRenderingContext2D | null = null;
 
 export function getCachedCanvasGradient(
@@ -145,13 +146,16 @@ export function getCachedCanvasGradient(
   }
   let grad = canvasGradientCache.get(key);
   if (!grad) {
-    if (canvasGradientCache.size > 40) {
-      canvasGradientCache.clear();
-    }
     grad = factory();
     canvasGradientCache.set(key, grad);
   }
   return grad;
+}
+
+/** Clears the gradient cache and context tracking (test isolation / context teardown). */
+export function resetFlappyCanvasGradientCache(): void {
+  canvasGradientCache.clear();
+  lastCanvasCtx = null;
 }
 
 /**

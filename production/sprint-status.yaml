@@ -15,21 +15,21 @@ stories:
     file: "production/stories/ST-018-composed-render-drawer-tests.md"
     debt_id: "TD-010-slice"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: "qa-tester + gameplay-programmer"
     estimate_days: 3
     blocker: ""
-    completed: ""
+    completed: "2026-12-18"
   - id: "ST-019"
     name: "LRU eviction for gradient/shader caches (both backends)"
     file: "production/stories/ST-019-visual-cache-lru-eviction.md"
     debt_id: "TD-008"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: "gameplay-programmer"
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-18"
   - id: "ST-020"
     name: "Input-buffer lifecycle verification & TD-004 closure"
     file: "production/stories/ST-020-input-buffer-lifecycle-verification.md"

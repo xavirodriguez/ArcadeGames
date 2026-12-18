@@ -1,7 +1,7 @@
 # ST-019: LRU eviction for Flappy gradient/shader caches (both backends)
 
 > **Epic:** EP-002 (Dual Renderer) — Flappy Bird debt (TD-008)
-> **Status:** READY_FOR_DEV (created 2026-12-18, Sprint 002 rebaseline)
+> **Status:** DONE (2026-12-18)
 > **Type:** tech-debt / performance (Logic)
 > **Priority:** P1
 > **Estimate:** 1 day

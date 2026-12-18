@@ -245,3 +245,8 @@ Validation at resolution time:
 - `check:agent-guardrails`: color-literals check failed on preexisting
   `packages/games/src/asteroids/systems/AsteroidInputSystem.ts:232` (unrelated
   file, not touched by TD-006/TD-007/TD-009); duplication and other guards passed
+
+## Resolved items (2026-12-18, Sprint 002)
+
+- **TD-008** — `src/games/flappybird/rendering/FlappyLruCache.ts` + `FlappyBirdCanvasVisuals.ts` + `FlappyBirdSkiaVisuals.ts`: replaced clear-all `Map` caches with a bounded LRU (`BoundedLruCache`, cap 40) that refreshes recency on `get` and evicts only the LRU entry; preserved Canvas context-identity full clear. Evidence: `src/games/flappybird/__tests__/FlappyVisualCacheBounds.test.ts` (17 suites / 113 tests) + ST-019.
+- **TD-010 (slice)** — `src/games/flappybird/__tests__/FlappyRenderComposition.test.ts`: composed real `CanvasRenderer`/`SkiaRenderer` with real Flappy drawers from `resolveFlappyTheme` for both themes; asserts local draw-space origin `world − camera` ±1px, negative double-translation, camera shake relative placement, bare-function drawer rejection, letterboxed viewport. Evidence: 18 suites / 129 tests + ST-018. (Full TD-010 remainder unchanged.)

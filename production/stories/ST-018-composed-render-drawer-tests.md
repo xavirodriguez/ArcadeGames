@@ -1,7 +1,7 @@
 # ST-018: Composed renderer+drawer tests for Flappy Bird (both backends × both themes)
 
 > **Epic:** EP-002 (Dual Renderer) — Flappy Bird debt slice (TD-010-slice)
-> **Status:** READY_FOR_DEV (created 2026-12-18, Sprint 002 rebaseline)
+> **Status:** DONE (2026-12-18)
 > **Type:** test-debt (Integration)
 > **Priority:** P1
 > **Estimate:** 3 days

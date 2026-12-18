@@ -6,10 +6,10 @@ export class HitRunCombatDefenseSystem extends System<CoreComponentRegistry> {
   public update(world: World<CoreComponentRegistry>, deltaTime: number): void {
     if (world.getResource("IsPaused") === true) return;
 
-    const entities = world.query("CombatDefense" as never);
+    const entities = world.query("CombatDefense");
     const bus = world.getEventBus();
     for (let i = 0; i < entities.length; i++) {
-      const defense = world.getComponent(entities[i], "CombatDefense" as never) as
+      const defense = world.getComponent(entities[i], "CombatDefense") as
         | { guardBreakRemaining: number }
         | undefined;
       const wasBroken = (defense?.guardBreakRemaining ?? 0) > 0;

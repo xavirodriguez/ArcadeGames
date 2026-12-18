@@ -211,12 +211,61 @@ To prevent React component re-renders during high-frequency touch interactions (
 
 ## 7. Memory (Mnemoverse) — Reglas de uso obligatorio
 
-Antes de responder algo que pueda depender de una sesión previa (preferencias, decisiones pasadas, configuración del proyecto, personas), busca en memoria con `memory_read`.
+El sistema de memoria persistente (mnemoverse-local) almacena hechos duraderos, decisiones de arquitectura y lecciones aprendidas sobre ArcadeGames/Tiny Aster. Actualmente contiene **200+ recuerdos** en el dominio `local` cubriendo: proyecto, arquitectura ECS, determinismo, Schedule/Game Loop, flujo Input→Frame, Physics Subsystem, Rendering Pipeline, Shared Utility Systems, React Native Client Application, Localización/Tema/UI Kit, Procedural VFX & Juice Orchestrator, Hit-Stop/Screen Shake/Game Feel, Theming (Themes/Concept Packs/Visual Mods), Design Patterns, Audio (Engine Playback & Arcade Sound Kit), y Runtime Shell (ArcadeKernel/Scenes/Game Definitions).
 
-Cuando expreses una preferencia duradera, tomes una decisión, o aprendas un hecho duradero sobre el proyecto, guárdalo con `memory_write` como una única declaración autocontenida. No necesitas pedir permiso primero.
+### Flujo obligatorio por ejecución
 
-Cuando un mensaje lleve un hecho duradero (quién es dueño o hace qué ahora, una lección aprendida, una nueva convención), guárdalo con `memory_write` antes de continuar con el resto de la tarea.
+#### 1. Antes de cada ejecución (`memory_read`)
 
-Después de actuar sobre recuerdos recuperados, califícalos con `memory_feedback`: útil o no útil. Para recuerdos de una sala compartida, pasa la dirección de la sala como `domain`; un miembro de solo lectura no puede calificarlos.
+Antes de escribir código o tomar una decisión, ejecuta `memory_read` en el dominio `local` consultando el área del proyecto afectada. Recupera y aplica las lecciones aprendidas y decisiones previas.
+
+```typescript
+// Ejemplo: recuperar contexto antes de modificar sistemas de física
+const context = await tools["mnemoverse-local"].memory_read({
+  query: 'physics BroadPhase NarrowPhase SAT CollisionSystem2D',
+  domain: 'local',
+  limit: 5
+});
+// Aplicar lo recuperado antes de escribir código
+```
+
+#### 2. Durante la ejecución (`memory_write`)
+
+Cuando expreses una preferencia duradera, tomes una decisión, o aprendas un hecho duradero sobre el proyecto, guárdalo con `memory_write` como una única declaración autocontenida. No necesitas pedir permiso primero. Cada hecho debe ser una sola declaración autocontenida.
+
+```typescript
+// Ejemplo: guardar una lección aprendida
+await tools["mnemoverse-local"].memory_write({
+  content: 'LECCIÓN: Al modificar CollisionSystem2D, asegúrate de actualizar tanto BroadPhase sweepAndPrune como NarrowPhase SAT para polígonos convexos. Registra PhysicsSolveSystem en la fase Collision si se requiere resolución física.',
+  domain: 'local'
+});
+```
+
+#### 3. Después de actuar sobre recuerdos (`memory_feedback`)
+
+Después de usar un recuerdo recuperado, califícalo con `memory_feedback` como útil o no útil. Esto reordena los recuerdos futuros. Para recuerdos de una sala compartida, pasa la dirección de la sala como `domain`; un miembro de solo lectura no puede calificarlos.
+
+```typescript
+// Ejemplo: calificar un recuerdo como útil
+await tools["mnemoverse-local"].memory_feedback({
+  memory_id: '046b0782-cfa4-4140-9bcd-8c3bd7152292',
+  helpful: true
+});
+```
+
+### Qué guardar en memoria
+
+Guarda con `memory_write` antes de continuar con el resto de la tarea:
+
+- **Decisiones de arquitectura** tomadas (ej. qué sistema registrar, en qué fase, con qué prioridad)
+- **Lecciones aprendidas** (errores evitados, soluciones encontradas, bugs corregidos)
+- **Hechos duraderos** sobre el proyecto (nuevos componentes, sistemas, configuraciones, convenciones)
+- **Advertencias** para el próximo agente (qué no hacer, qué revisar antes de cambiar)
+
+### Qué NO guardar en memoria
 
 Nunca almacenes contraseñas, claves API, datos de pago, códigos MFA, IDs gubernamentales ni registros de salud.
+
+### Cómo corregir un recuerdo
+
+Si necesitas corregir un hecho previo, escribe un recuerdo nuevo con `memory_write` (no edites el antiguo). El sistema prioriza los recuerdos más recientes.

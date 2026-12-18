@@ -44,6 +44,7 @@ import { RacingWallSystem } from "./systems/RacingWallSystem";
 import { LapSystem } from "./systems/LapSystem";
 import { RaceStateSystem } from "./systems/RaceStateSystem";
 import { RacingEventsSystem } from "./systems/RacingEventsSystem";
+import { RacingAudioSystem } from "./systems/RacingAudioSystem";
 import { HeadToHeadStateSystem } from "./systems/HeadToHeadStateSystem";
 import { VehicleAISystem } from "./systems/VehicleAISystem";
 import { VehicleCollisionSystem } from "./systems/VehicleCollisionSystem";
@@ -126,6 +127,7 @@ export class RacingGame extends BaseGame<
 
     if (!this.isHeadless) {
       this.world.addSystem(new RacingParticleSystem(), { phase: SystemPhase.Presentation });
+      this.world.addSystem(new RacingAudioSystem(this.audio), { phase: SystemPhase.Presentation });
       this.world.addSystem(new ScreenShakeSystem(), { phase: SystemPhase.Presentation });
       this.world.addSystem(new FeedbackSystem(), { phase: SystemPhase.Presentation });
       this.world.addSystem(new JuiceSystem(), { phase: SystemPhase.Presentation });

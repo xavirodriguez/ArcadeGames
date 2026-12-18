@@ -1,34 +1,13 @@
-import { World } from "@tiny-aster/core";
 import { SpaceInvadersGame } from "../SpaceInvadersGame";
-import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
-
-/**
- * Structural lens over the scene this test probes. `SceneManager.currentScene`
- * is private and the scene's stored wave definitions carry an `eventType`
- * field beyond the exported `WaveDefinition` shape, so the test reads them
- * through this narrow local view instead of `any`.
- */
-interface WaveDefinitionsScene {
-  onEnter(): void;
-  world: World<SpaceInvadersComponentRegistry>;
-}
-
-interface WaveEventsTestGame {
-  sceneManager?: { currentScene?: WaveDefinitionsScene | null };
-}
-
-interface WaveDefinitionEntry {
-  id: string;
-  eventType?: string;
-}
+import { WaveDefinition } from "../types/SpaceInvadersTypes";
 
 describe("WaveEvents and Timeline", () => {
   it("should generate procedural wave definitions with event types across 50 levels", () => {
     const game = new SpaceInvadersGame({ headless: true });
-    const scene = (game as unknown as WaveEventsTestGame).sceneManager?.currentScene;
+    const scene = game.sceneManager.getCurrentScene();
     if (scene) {
-      scene.onEnter();
-      const waveDefs = scene.world.getResource<WaveDefinitionEntry[]>("WaveDefinitions");
+      scene.onEnter(scene.getWorld());
+      const waveDefs = scene.getWorld().getResource<Array<WaveDefinition & { eventType?: string }>>("WaveDefinitions");
       expect(waveDefs).toBeDefined();
       expect(waveDefs!.length).toBe(50);
 

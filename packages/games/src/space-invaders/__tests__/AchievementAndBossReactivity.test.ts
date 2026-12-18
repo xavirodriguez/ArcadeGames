@@ -1,7 +1,7 @@
 import { World, SystemPhase, EventBus } from "@tiny-aster/core";
 import { AchievementSystem, Achievement } from "@tiny-aster/gameplay-kit";
-import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
 import { BossSystem } from "../systems/BossSystem";
+import { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../types/SpaceInvadersTypes";
 import { PersistenceService } from "../../../../../src/services/PersistenceService";
 
 jest.mock("../../../../../src/services/PersistenceService", () => ({
@@ -12,14 +12,14 @@ jest.mock("../../../../../src/services/PersistenceService", () => ({
 }));
 
 describe("AchievementSystem and BossSystem Reactivity", () => {
-  let world: World<SpaceInvadersComponentRegistry>;
+  let world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>;
   let eventBus: EventBus;
   let achievementSystem: AchievementSystem;
   let bossSystem: BossSystem;
 
   beforeEach(() => {
     jest.clearAllMocks();
-    world = new World<SpaceInvadersComponentRegistry>();
+    world = new World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>();
     eventBus = new EventBus();
     world.setResource("EventBus", eventBus);
 
@@ -50,7 +50,7 @@ describe("AchievementSystem and BossSystem Reactivity", () => {
       // Setup load mock to return that combo_king is already unlocked
       (PersistenceService.load as jest.Mock).mockResolvedValueOnce({ combo_king: true });
 
-      const testWorld = new World<SpaceInvadersComponentRegistry>();
+      const testWorld = new World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>();
       testWorld.setResource("EventBus", eventBus);
       const storageAdapter = {
         getItem: async (key: string) => {

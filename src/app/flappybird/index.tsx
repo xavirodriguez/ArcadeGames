@@ -21,7 +21,7 @@ import { DailyResultsOverlay } from "@/components/DailyResultsOverlay";
 import { MutatorService } from "@/services/MutatorService";
 import { MutatorBadge } from "@/components/MutatorBadge";
 import { Mutator } from "@/config/MutatorConfig";
-import { FlappyBirdGame, FlappyBirdInput } from "../../games/flappybird";
+import { FlappyBirdInput } from "../../games/flappybird";
 import { GameErrorBoundary } from "@/components/GameErrorBoundary";
 import { MULTIPLAYER_CONFIG } from "@/config/MultiplayerConfig";
 import { useGameSession } from "@/hooks/useGameSession";
@@ -161,13 +161,13 @@ export default function FlappyBirdScreen() {
 
   useEffect(() => {
     if (isMulti && connected && game) {
-      (game as unknown as FlappyBirdGame).setMultiplayerMode(true);
+      game.setMultiplayerMode(true);
     }
   }, [isMulti, connected, game]);
 
   useEffect(() => {
     if (isMulti && serverState && game && isServerRecordState(serverState)) {
-        (game as unknown as FlappyBirdGame).updateFromServer(serverState);
+        game.updateFromServer(serverState);
     }
   }, [isMulti, serverState, game]);
 

@@ -18,6 +18,7 @@ registró en `docs/HISTORICAL_RECORD.md` §14.
 
 En esta carpeta permanecen, entre otros:
 
+- `audio/` → Helpers de audio compartidos entre juegos (transiciones de fase y motor para sistemas de audio de carreras).
 - `story/` → Grafos de historia, diálogos y componentes narrativos compartidos.
 - `rendering/` → Orquestador de Game Feel (`JuiceOrchestrator`), `HitStopSystem`, `KineticFlowSystem`, cálculos geométricos, utilidades de render y pools de partículas compartidos (`VisualParticlePool`, `CanvasNeonUtils`, `ProceduralShapeUtils`, `SharedVFX`, `geometry.ts`).
 - `grid/`, `sprites/`, `mods/` → utilidades de rejilla, catálogo de sprites y mods visuales compartidos.

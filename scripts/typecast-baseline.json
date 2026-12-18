@@ -29,12 +29,6 @@
     "neverCount": 0,
     "total": 4
   },
-  "packages/core/src/ecs/WorldUtils.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
   "packages/core/src/network/InputComponentFactory.ts": {
     "anyCount": 0,
     "unknownCount": 0,
@@ -77,24 +71,6 @@
     "neverCount": 0,
     "total": 1
   },
-  "packages/core/src/physics/collision/CollisionSystems.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
-  "packages/core/src/physics/query/PhysicsQueryHelper.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
-  "packages/core/src/rendering/RendererUtils.ts": {
-    "anyCount": 0,
-    "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
-  },
   "packages/core/src/replay/ReplayPlayer.ts": {
     "anyCount": 0,
     "unknownCount": 2,
@@ -115,15 +91,9 @@
   },
   "packages/core/src/snapshots/SnapshotSerializer.ts": {
     "anyCount": 0,
-    "unknownCount": 2,
+    "unknownCount": 1,
     "neverCount": 0,
-    "total": 2
-  },
-  "packages/core/src/snapshots/WorldSnapshot.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
+    "total": 1
   },
   "packages/core/src/snapshots/__tests__/InputActionsCharacterization.test.ts": {
     "anyCount": 0,
@@ -161,12 +131,6 @@
     "neverCount": 1,
     "total": 1
   },
-  "packages/core/src/systems/ParticleSystem.ts": {
-    "anyCount": 0,
-    "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
-  },
   "packages/core/src/systems/TTLSystem.ts": {
     "anyCount": 0,
     "unknownCount": 0,
@@ -180,6 +144,12 @@
     "total": 7
   },
   "packages/core/src/utils/ComponentSetPool.ts": {
+    "anyCount": 0,
+    "unknownCount": 1,
+    "neverCount": 0,
+    "total": 1
+  },
+  "packages/core/src/utils/guards.ts": {
     "anyCount": 0,
     "unknownCount": 1,
     "neverCount": 0,
@@ -329,12 +299,6 @@
     "neverCount": 0,
     "total": 1
   },
-  "packages/core/tests/SpriteSystem.test.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
   "packages/core/tests/StoryRuntimeExtended.test.ts": {
     "anyCount": 5,
     "unknownCount": 0,
@@ -408,10 +372,10 @@
     "total": 2
   },
   "packages/core/tests/utilsAndNetwork.test.ts": {
-    "anyCount": 18,
+    "anyCount": 17,
     "unknownCount": 0,
     "neverCount": 0,
-    "total": 18
+    "total": 17
   },
   "packages/gameplay-kit/src/arcade/__tests__/DifficultyDirectorSystem.test.ts": {
     "anyCount": 6,
@@ -424,18 +388,6 @@
     "unknownCount": 0,
     "neverCount": 0,
     "total": 3
-  },
-  "packages/gameplay-kit/src/arcade/helpers/spawnScorePopup.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
-  "packages/gameplay-kit/src/arcade/systems/LootSystem.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 2,
-    "total": 2
   },
   "packages/gameplay-kit/src/mutators/MutatorRegistry.ts": {
     "anyCount": 0,
@@ -467,61 +419,19 @@
     "neverCount": 1,
     "total": 1
   },
-  "packages/games/src/asteroids/__tests__/AsteroidsStoryMode.test.ts": {
-    "anyCount": 0,
-    "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
-  },
   "packages/games/src/asteroids/story/EscapeRouteEncounter.ts": {
     "anyCount": 0,
     "unknownCount": 1,
     "neverCount": 0,
     "total": 1
   },
-  "packages/games/src/geometrywars/__tests__/GeometryWarsGame.test.ts": {
-    "anyCount": 0,
-    "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
-  },
-  "packages/games/src/geometrywars/__tests__/GeometryWarsTriggerCombat.test.ts": {
-    "anyCount": 0,
-    "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
-  },
-  "packages/games/src/geometrywars/story/GeometryWarsEncounter.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
   "packages/games/src/shared/missions/MissionHelpers.ts": {
-    "anyCount": 0,
-    "unknownCount": 1,
-    "neverCount": 1,
-    "total": 2
-  },
-  "packages/games/src/shared/story/StoryDirectorSystem.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
-  "packages/games/src/space-invaders/__tests__/SpaceInvadersGameOverControls.test.ts": {
     "anyCount": 0,
     "unknownCount": 0,
     "neverCount": 1,
     "total": 1
   },
-  "packages/games/src/space-invaders/__tests__/SpaceInvadersOverlaysAndDemo.test.ts": {
-    "anyCount": 0,
-    "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
-  },
-  "packages/games/src/space-invaders/__tests__/WaveEvents.test.ts": {
+  "packages/games/src/shared/story/StoryDirectorSystem.ts": {
     "anyCount": 0,
     "unknownCount": 1,
     "neverCount": 0,
@@ -532,12 +442,6 @@
     "unknownCount": 1,
     "neverCount": 0,
     "total": 1
-  },
-  "packages/games/src/space-invaders/story/InvasionEncounter.ts": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
   },
   "packages/renderer-canvas/src/CanvasRenderer.ts": {
     "anyCount": 0,
@@ -572,12 +476,6 @@
   "server/src/BaseRoom.ts": {
     "anyCount": 0,
     "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
-  },
-  "server/src/SpaceInvadersRoom.ts": {
-    "anyCount": 2,
-    "unknownCount": 0,
     "neverCount": 0,
     "total": 2
   },
@@ -629,16 +527,10 @@
     "neverCount": 1,
     "total": 1
   },
-  "src/app/flappybird/index.tsx": {
+  "src/app/galaxian/index.tsx": {
     "anyCount": 0,
     "unknownCount": 2,
     "neverCount": 0,
-    "total": 2
-  },
-  "src/app/galaxian/index.tsx": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 2,
     "total": 2
   },
   "src/app/tower-defense/index.tsx": {
@@ -676,12 +568,6 @@
     "unknownCount": 0,
     "neverCount": 0,
     "total": 1
-  },
-  "src/components/debug/DebugOverlay.tsx": {
-    "anyCount": 0,
-    "unknownCount": 2,
-    "neverCount": 0,
-    "total": 2
   },
   "src/games/asteroids/AsteroidsGameClient.ts": {
     "anyCount": 0,
@@ -761,18 +647,6 @@
     "neverCount": 0,
     "total": 1
   },
-  "src/games/flappybird/systems/FlappyBirdCollisionSystem.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/games/flappybird/systems/FlappyBirdGlideSystem.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
   "src/games/frogger/FroggerGame.ts": {
     "anyCount": 0,
     "unknownCount": 1,
@@ -784,12 +658,6 @@
     "unknownCount": 0,
     "neverCount": 0,
     "total": 3
-  },
-  "src/games/frogger/systems/FroggerGameStateSystem.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
   },
   "src/games/geometrywars/__tests__/RendererParity.test.ts": {
     "anyCount": 2,
@@ -868,12 +736,6 @@
     "unknownCount": 0,
     "neverCount": 1,
     "total": 1
-  },
-  "src/games/hitandrun/combat/HitRunCombatDefenseSystem.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 2,
-    "total": 2
   },
   "src/games/hitandrun/combat/__tests__/HitRunCombatDefense.test.ts": {
     "anyCount": 0,
@@ -977,12 +839,6 @@
     "neverCount": 2,
     "total": 2
   },
-  "src/games/outrun/rendering/OutrunRendererManager.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 2,
-    "total": 2
-  },
   "src/games/platformer/PlatformerGame.ts": {
     "anyCount": 0,
     "unknownCount": 2,
@@ -1066,12 +922,6 @@
     "unknownCount": 0,
     "neverCount": 0,
     "total": 15
-  },
-  "src/games/shared/__tests__/UnifiedComboIntegration.test.ts": {
-    "anyCount": 12,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 12
   },
   "src/games/shared/grid/__tests__/grid.test.ts": {
     "anyCount": 2,
@@ -1271,31 +1121,7 @@
     "neverCount": 2,
     "total": 2
   },
-  "src/games/tower-defense/systems/CreepMovementSystem.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/games/tower-defense/systems/GameStateSystem.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/games/tower-defense/systems/TowerFiringSystem.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
-    "neverCount": 0,
-    "total": 1
-  },
   "src/games/vertical-shmup/EntityFactory.ts": {
-    "anyCount": 0,
-    "unknownCount": 0,
-    "neverCount": 1,
-    "total": 1
-  },
-  "src/games/vertical-shmup/EntityPool.ts": {
     "anyCount": 0,
     "unknownCount": 0,
     "neverCount": 1,
@@ -1358,12 +1184,6 @@
   "src/hooks/useTranslation.ts": {
     "anyCount": 0,
     "unknownCount": 1,
-    "neverCount": 0,
-    "total": 1
-  },
-  "src/providers/ExpoAssetProvider.ts": {
-    "anyCount": 1,
-    "unknownCount": 0,
     "neverCount": 0,
     "total": 1
   },

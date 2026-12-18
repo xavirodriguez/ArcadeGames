@@ -2,7 +2,7 @@ import { World, ComponentType, WorldUtils } from "@tiny-aster/core";
 import { System } from "@tiny-aster/core";
 import { Entity, TransformComponent, CollisionEventsComponent, ColliderComponent, ShapeType, RenderComponent } from "@tiny-aster/core";
 import { IFlappyBirdGame } from "../types/GameInterfaces";
-import { FlappyBirdState, BirdComponent, PipeComponent, FlappyBirdComponentRegistry } from "../types/FlappyBirdTypes";
+import { FlappyBirdState, BirdComponent, PipeComponent, GroundComponent, FlappyBirdComponentRegistry } from "../types/FlappyBirdTypes";
 import { Juice } from "@tiny-aster/core";
 import { createEmitter } from "@tiny-aster/core";
 import { EventBus } from "@tiny-aster/core";
@@ -83,7 +83,7 @@ export class FlappyBirdCollisionSystem extends System<FlappyBirdComponentRegistr
       return;
     }
     // Ground collision es instantánea (sin coyote time)
-    const matchGround = WorldUtils.matchPair(world, entityA, entityB, "Bird", "Ground" as any);
+    const matchGround = WorldUtils.matchPair(world, entityA, entityB, "Bird", "Ground");
     if (matchGround) {
       this.triggerGameOver(world);
     }

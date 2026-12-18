@@ -66,7 +66,7 @@ interface GameWithDebug {
 }
 
 export const DebugOverlay: React.FC<DebugOverlayProps> = ({ game, room }) => {
-  const debugManager = (game as unknown as GameWithDebug)?.debugManager;
+  const debugManager = (game as GameWithDebug)?.debugManager;
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>('Frame');
   const [_lastUpdate, setLastUpdate] = useState(0);
@@ -493,7 +493,7 @@ export const DebugOverlay: React.FC<DebugOverlayProps> = ({ game, room }) => {
   const exportReplay = () => {
     if (!game) return;
     try {
-      const recorder = (game as unknown as GameWithDebug).replayRecorder;
+      const recorder = (game as GameWithDebug).replayRecorder;
       if (!recorder) {
           Alert.alert('Not Supported', 'Replay recorder is not available in this game instance.');
           return;

@@ -130,7 +130,7 @@ export class GeometryWarsArcadeAdapter extends BaseMiniGameEncounter<GeometryWar
     const game = new GeometryWarsGame({ seed: context.seed });
     this.game = game;
 
-    const gameObj = game as unknown as GeometryWarsStoryGame;
+    const gameObj = game as GeometryWarsStoryGame;
     for (const modifier of context.modifiers) {
       if (modifier.targetProperty === "bombCount" && typeof modifier.value === "number") {
         gameObj.bombCount = modifier.value;
@@ -155,7 +155,7 @@ export class GeometryWarsArcadeAdapter extends BaseMiniGameEncounter<GeometryWar
   }
 
   protected buildResultPayload(context: MiniGameRunContext, payload?: Record<string, unknown>) {
-    const gameObj = this.game as unknown as GeometryWarsStoryGame | undefined;
+    const gameObj = this.game as GeometryWarsStoryGame | undefined;
     const maxMultiplier = (typeof payload?.maxMultiplier === "number" ? payload.maxMultiplier : undefined) ?? (typeof gameObj?.maxMultiplier === "number" ? gameObj.maxMultiplier : 1);
     const secretsFound: string[] = Array.isArray(payload?.secretsFound) ? (payload.secretsFound as string[]) : [];
 

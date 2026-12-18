@@ -2,10 +2,7 @@ import { World, SystemPhase, EventBus } from "@tiny-aster/core";
 import { SpawnDirectorSystem } from "@tiny-aster/gameplay-kit";
 import { generateGeometryWarsWaves } from "../config/GeometryWarsWaves";
 import { registerGeometryWarsBlueprints } from "../entities/GeometryWarsEntities";
-import {
-  GeometryWarsComponentRegistry,
-  GeometryWarsEventRegistry
-} from "../types/GeometryWarsRegistry";
+import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../types/GeometryWarsRegistry";
 
 describe("Geometry Wars Geometric Waves & Spawning", () => {
   let world: World<GeometryWarsComponentRegistry, GeometryWarsEventRegistry>;

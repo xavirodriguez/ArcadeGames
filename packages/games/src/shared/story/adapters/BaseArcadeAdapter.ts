@@ -118,8 +118,12 @@ export abstract class BaseArcadeAdapter<TGame extends HostedArcadeGame = HostedA
     payload?: Record<string, unknown>
   ): MiniGameResult {
     // Games expose gameplay state under different shapes; only `score` is read here.
-    const gameState = this.game?.getGameState() as { score?: number } | null | undefined;
-    const score = (payload?.score as number | undefined) ?? gameState?.score ?? 0;
+    const gameState = this.game?.getGameState();
+    const rawStateScore =
+      typeof gameState === "object" && gameState !== null && "score" in gameState
+        ? gameState.score
+        : undefined;
+    const score = (payload?.score as number | undefined) ?? (typeof rawStateScore === "number" ? rawStateScore : 0);
     const completed = (payload?.completed as boolean | undefined) ?? (score >= (context.config.targetScore ?? 1500));
     const durationMs = (payload?.durationMs as number | undefined) ?? 35000;
     const collisions = (payload?.collisions as number | undefined) ?? 0;

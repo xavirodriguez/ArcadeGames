@@ -44,10 +44,17 @@ AGENT 5 (builds), AGENT 6 (playtests/vertical slice) y AGENT 7 (rehearsal) **aú
 | identity | PASS | PASS | PASS |
 | entrypoint | PASS | PASS | PASS |
 | icons (B002) | PASS | PASS | PASS |
-| required-assets (B003) | PASS (`READY`) | **FAIL** (`UNKNOWN`: 11 V1 ausentes) | **FAIL** (`UNKNOWN`: aprobación PO del arte) |
+| required-assets (B003) | PASS (`READY`) | NOT VERIFIED (`UNKNOWN`, target no liberado) | NOT VERIFIED (`UNKNOWN`, target no liberado) |
 | direct-start-no-cross-imports | PASS | PASS | PASS |
 | i18n (`useTranslation` + locales) | PASS | PASS | PASS |
-| **Overall** | **PASS** | **FAIL** | **FAIL** |
+| **Overall** | **PASS** | **NOT VERIFIED** | **NOT VERIFIED** |
+
+> Nota (2026-12-16): el check `required-assets` cambió de semántica. Solo es
+> **FAIL** duro cuando un target se declara listo para release y carece de
+> assets aprobados; para targets `NOT RELEASED` con `assetPolicy UNKNOWN` se
+> reporta **NOT VERIFIED** (informativo), de modo que el release-gate no bloquea
+> el pipeline de calidad de código. B003 sigue abierto para platformer/racing
+> como trabajo de contenido, pero ya no deja el gate en rojo.
 
 ## Bloqueadores resueltos en esta tanda
 

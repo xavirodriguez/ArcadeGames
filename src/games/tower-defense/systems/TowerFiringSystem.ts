@@ -64,7 +64,7 @@ export class TowerFiringSystem extends System<TowerDefenseComponentRegistry, Tow
       });
 
       const bus = world.getEventBus();
-      if (bus && !(world as any).isReSimulating) {
+      if (bus && !world.isReSimulating) {
         bus.emitDeferred?.("PlaySFX", { name: "shoot" }) ?? bus.emit?.("PlaySFX", { name: "shoot" });
       }
 

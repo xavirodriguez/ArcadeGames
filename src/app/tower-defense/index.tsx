@@ -460,7 +460,7 @@ function TowerDefensePlay({
   if (!game || !isReady) {
     return (
       <GameScreen>
-        <BackButton label={t.common.menu} />
+        <BackButton label={t.common?.menu} />
         <Text style={styles.loadingText}>CARGANDO...</Text>
       </GameScreen>
     );
@@ -496,7 +496,7 @@ function TowerDefensePlay({
             intermissionRemaining={gameState?.intermissionRemaining}
           />
         }
-        topRightSlot={<BackButton label={t.common.menu} />}
+        topRightSlot={<BackButton label={t.common?.menu} />}
         missionSlot={
           feedback ? (
             <View testID="td-rail-toast" style={styles.railToastContainer} accessibilityLiveRegion="polite">
@@ -573,7 +573,7 @@ function TowerDefensePlay({
                 <Text style={styles.overlayTitle}>
                   {gameState.phase === "victory"
                     ? "¡VICTORIA VALIENTE!"
-                    : t.common.game_over}
+                    : t.common?.game_over}
                 </Text>
                 <Text style={styles.overlaySub}>
                   Puntuación: {gameState?.score ?? 0}
@@ -585,9 +585,9 @@ function TowerDefensePlay({
                     restartWithSeed(initialSeed);
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={t.accessibility.restart_game_label}
+                  accessibilityLabel={t.accessibility?.restart_game_label}
                 >
-                  <Text style={styles.restartButtonText}>{t.common.retry}</Text>
+                  <Text style={styles.restartButtonText}>{t.common?.retry}</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -608,7 +608,7 @@ const StartScreen: FC<{
   const { t } = useTranslation();
   return (
     <GameScreen>
-      <BackButton label={t.common.menu} />
+      <BackButton label={t.common?.menu} />
       <GameTitle glowColor={colors.cyan}>{title}</GameTitle>
       <GameInstructions>{instructions}</GameInstructions>
 

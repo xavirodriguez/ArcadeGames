@@ -1,40 +1,27 @@
-import { World } from "@tiny-aster/core";
 import { GeometryWarsGame } from "../GeometryWarsGame";
 import { GeometryWarsEntityFactory } from "../entities/GeometryWarsEntities";
-import {
-  GeometryWarsComponentRegistry,
-  GeometryWarsEventRegistry
-} from "../types/GeometryWarsRegistry";
 
 /**
- * Test-only view of GeometryWarsGame internals.
- *
- * `onRegisterSystems`/`onInitializeEntities` are protected lifecycle hooks and
- * `currentScene` is a private field, so tests widen the class through this
- * structural type. The Omit is required because intersecting the class with an
- * object literal redeclaring its own protected/private members collapses to
- * `never`. Never cast to `any` here.
+ * Test subclass exposing the protected BaseGame lifecycle hooks through
+ * correctly typed public wrappers, avoiding untyped access while preserving
+ * the exact runtime behavior of the initialization sequence.
  */
-type TestableGeometryWarsGame = Omit<
-  GeometryWarsGame,
-  "onRegisterSystems" | "onInitializeEntities" | "currentScene"
-> & {
-  onRegisterSystems(): Promise<void>;
-  onInitializeEntities(): Promise<void>;
-  currentScene: { getWorld(): World<GeometryWarsComponentRegistry, GeometryWarsEventRegistry> };
-};
+class TestableGeometryWarsGame extends GeometryWarsGame {
+  public async runRegisterSystems(): Promise<void> {
+    await this.onRegisterSystems();
+  }
 
-function testable(game: GeometryWarsGame): TestableGeometryWarsGame {
-  return game as unknown as TestableGeometryWarsGame;
+  public async runInitializeEntities(): Promise<void> {
+    await this.onInitializeEntities();
+  }
 }
 
 describe("Geometry Wars Combat and Trigger Resolution Tests", () => {
   it("should resolve bullet-to-enemy trigger collisions, apply damage, and handle enemy death", async () => {
     // 1. Instantiate game and run initializers (headless)
-    const game = new GeometryWarsGame({ headless: true });
-    const g = testable(game);
-    await g.onRegisterSystems();
-    await g.onInitializeEntities();
+    const game = new TestableGeometryWarsGame({ headless: true });
+    await game.runRegisterSystems();
+    await game.runInitializeEntities();
 
     // Yield to let the async scene transition finish completely
     await new Promise(resolve => setTimeout(resolve, 10));
@@ -78,10 +65,9 @@ describe("Geometry Wars Combat and Trigger Resolution Tests", () => {
   });
 
   it("should resolve player-to-enemy physical collisions, decrement player lives and handle respawning", async () => {
-    const game = new GeometryWarsGame({ headless: true });
-    const g = testable(game);
-    await g.onRegisterSystems();
-    await g.onInitializeEntities();
+    const game = new TestableGeometryWarsGame({ headless: true });
+    await game.runRegisterSystems();
+    await game.runInitializeEntities();
 
     // Yield to let the async scene transition finish completely
     await new Promise(resolve => setTimeout(resolve, 10));

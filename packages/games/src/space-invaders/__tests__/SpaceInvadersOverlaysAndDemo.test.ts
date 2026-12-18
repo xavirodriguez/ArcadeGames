@@ -1,8 +1,8 @@
 import { World, SystemPhase, EventBus } from "@tiny-aster/core";
 import { SpaceInvadersGameStateSystem } from "../systems/SpaceInvadersGameStateSystem";
 import { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../types/SpaceInvadersTypes";
-import { ISpaceInvadersGame } from "../types/GameInterfaces";
 import { AttractModeController } from "@tiny-aster/gameplay-kit";
+import { NullSpaceInvadersGame } from "../SpaceInvadersGame";
 
 describe("Space Invaders HUD Overlays & Attract Mode Demo", () => {
   let world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>;
@@ -13,16 +13,10 @@ describe("Space Invaders HUD Overlays & Attract Mode Demo", () => {
     const eventBus = new EventBus<SpaceInvadersEventRegistry>();
     world.setResource("EventBus", eventBus);
 
-    // Narrow stub: SpaceInvadersGameStateSystem only consumes this surface
-    // (it guards `pause` with a typeof check); cast once to the game contract.
-    const mockGame = {
-      isMultiplayer: false,
-      isPaused: false,
-      getWorld: () => world,
-      setInputState: jest.fn(),
-    };
+    // Null Object game stub: the state system only consumes game.pause().
+    const mockGame = new NullSpaceInvadersGame();
 
-    gameStateSystem = new SpaceInvadersGameStateSystem(mockGame as unknown as ISpaceInvadersGame);
+    gameStateSystem = new SpaceInvadersGameStateSystem(mockGame);
     world.addSystem(gameStateSystem, { phase: SystemPhase.GameRules });
 
     // Initialize GameState singleton

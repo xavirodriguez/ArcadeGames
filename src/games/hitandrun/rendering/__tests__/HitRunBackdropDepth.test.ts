@@ -30,7 +30,8 @@ jest.mock("../theme/HitRunPresentationSession", () => ({
 
 jest.mock("../../../shared/rendering/SkiaContext", () => ({
   Skia: {},
-  getPaint: jest.fn()
+  getPaint: jest.fn(),
+  asSkCanvas: jest.fn((context: any) => context)
 }));
 
 /**

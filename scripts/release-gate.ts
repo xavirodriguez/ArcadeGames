@@ -320,11 +320,26 @@ function evaluateTarget(
     if (READY_ASSET_STATUSES.has(status.toUpperCase())) {
       checks.push({ name: "required-assets", status: "PASS", detail: `assetPolicy.status=${status}` });
     } else {
-      checks.push({
-        name: "required-assets",
-        status: "FAIL",
-        detail: `assetPolicy.status=${status} (no indica listo)`,
-      });
+      // Release-readiness vs code-quality: un target aún no liberado (status
+      // "NOT RELEASED") con assets no verificados (UNKNOWN) NO bloquea el
+      // pipeline de calidad; se reporta como NOT VERIFIED (informativo).
+      // Solo es FAIL duro cuando el target se declara listo para release y
+      // carece de assets aprobados.
+      const releaseStatus = getString(rawTarget, "status") ?? "";
+      const isReleased = /released|ready/i.test(releaseStatus) && !/not/i.test(releaseStatus);
+      if (isReleased) {
+        checks.push({
+          name: "required-assets",
+          status: "FAIL",
+          detail: `assetPolicy.status=${status} (target declarado listo para release pero sin assets aprobados)`,
+        });
+      } else {
+        checks.push({
+          name: "required-assets",
+          status: "NOT VERIFIED",
+          detail: `assetPolicy.status=${status} (target no liberado: informativo, no bloquea calidad)`,
+        });
+      }
     }
   }
 

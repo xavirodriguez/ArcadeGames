@@ -24,8 +24,6 @@ export interface CreateBirdParams {
   world: World<FlappyBirdComponentRegistry>;
   x: number;
   y: number;
-  /** @deprecated Currently unused — spawnBlueprintEntity always spawns immediately. */
-  deferred?: boolean;
 }
 
 /**
@@ -40,8 +38,6 @@ export interface CreatePipeParams {
   oscillationSpeed?: number;
   oscillationAmplitude?: number;
   isNarrowGap?: boolean;
-  /** @deprecated Currently unused — spawnBlueprintEntity always spawns immediately. */
-  deferred?: boolean;
 }
 
 /**
@@ -125,13 +121,13 @@ export function createPipe(options: CreatePipeParams): void {
 /**
  * Creates the ground entity.
  */
-export function createGround(world: World<FlappyBirdComponentRegistry>, _deferred?: boolean): Entity {
+export function createGround(world: World<FlappyBirdComponentRegistry>): Entity {
   return spawnBlueprintEntity(world, "ground", {});
 }
 
 /**
  * Creates the global game state entity.
  */
-export function createGameState(world: World<FlappyBirdComponentRegistry>, _deferred?: boolean): Entity {
+export function createGameState(world: World<FlappyBirdComponentRegistry>): Entity {
   return spawnBlueprintEntity(world, "state", {});
 }

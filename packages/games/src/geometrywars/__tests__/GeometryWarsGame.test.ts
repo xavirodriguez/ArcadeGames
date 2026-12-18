@@ -1,44 +1,31 @@
-import { World } from "@tiny-aster/core";
 import { GeometryWarsGame } from "../GeometryWarsGame";
-import {
-  GeometryWarsComponentRegistry,
-  GeometryWarsEventRegistry
-} from "../types/GeometryWarsRegistry";
 
 /**
- * Test-only view of GeometryWarsGame internals.
- *
- * `onRegisterSystems`/`onInitializeEntities` are protected lifecycle hooks and
- * `currentScene` is a private field, so tests widen the class through this
- * structural type. The Omit is required because intersecting the class with an
- * object literal redeclaring its own protected/private members collapses to
- * `never`. Never cast to `any` here.
+ * Test subclass exposing the protected BaseGame lifecycle hooks through
+ * correctly typed public wrappers, avoiding untyped access while preserving
+ * the exact runtime behavior of the initialization sequence.
  */
-type TestableGeometryWarsGame = Omit<
-  GeometryWarsGame,
-  "onRegisterSystems" | "onInitializeEntities" | "currentScene"
-> & {
-  onRegisterSystems(): Promise<void>;
-  onInitializeEntities(): Promise<void>;
-  currentScene: { getWorld(): World<GeometryWarsComponentRegistry, GeometryWarsEventRegistry> };
-};
+class TestableGeometryWarsGame extends GeometryWarsGame {
+  public async runRegisterSystems(): Promise<void> {
+    await this.onRegisterSystems();
+  }
 
-function testable(game: GeometryWarsGame): TestableGeometryWarsGame {
-  return game as unknown as TestableGeometryWarsGame;
+  public async runInitializeEntities(): Promise<void> {
+    await this.onInitializeEntities();
+  }
 }
 
 describe("GeometryWarsGame Headless Smoke Test", () => {
   it("should initialize the game world, register systems, and handle snapshot/restore", async () => {
     // 1. Instantiate game
-    const game = new GeometryWarsGame();
-    const g = testable(game);
+    const game = new TestableGeometryWarsGame();
 
     // 2. Initialize and register systems
-    await g.onRegisterSystems();
-    await g.onInitializeEntities();
+    await game.runRegisterSystems();
+    await game.runInitializeEntities();
 
     // 3. Verify player and game state are initialized and getWorld() delegates to currentScene
-    const sceneWorld = g.currentScene.getWorld();
+    const sceneWorld = game.getWorld();
     expect(sceneWorld).toBeDefined();
     expect(game.getWorld()).toBe(sceneWorld);
 
@@ -89,12 +76,11 @@ describe("GeometryWarsGame Headless Smoke Test", () => {
   });
 
   it("should handle twin-stick input routing and update physics velocities and aim values", async () => {
-    const game = new GeometryWarsGame();
-    const g = testable(game);
-    await g.onRegisterSystems();
-    await g.onInitializeEntities();
+    const game = new TestableGeometryWarsGame();
+    await game.runRegisterSystems();
+    await game.runInitializeEntities();
 
-    const sceneWorld = g.currentScene.getWorld();
+    const sceneWorld = game.getWorld();
     const player = sceneWorld.query("Player")[0];
 
     // Verify player is initialized with zero movement and aim
@@ -140,12 +126,11 @@ describe("GeometryWarsGame Headless Smoke Test", () => {
   });
 
   it("should initialize the main Camera2D entity and smoothly follow the player with bounds clamping", async () => {
-    const game = new GeometryWarsGame();
-    const g = testable(game);
-    await g.onRegisterSystems();
-    await g.onInitializeEntities();
+    const game = new TestableGeometryWarsGame();
+    await game.runRegisterSystems();
+    await game.runInitializeEntities();
 
-    const sceneWorld = g.currentScene.getWorld();
+    const sceneWorld = game.getWorld();
     const cameras = sceneWorld.query("Camera2D");
     expect(cameras.length).toBe(1);
 
@@ -190,12 +175,11 @@ describe("GeometryWarsGame Headless Smoke Test", () => {
   });
 
   it("should retrieve Combo component fields on-the-fly inside getGameState()", async () => {
-    const game = new GeometryWarsGame();
-    const g = testable(game);
-    await g.onRegisterSystems();
-    await g.onInitializeEntities();
+    const game = new TestableGeometryWarsGame();
+    await game.runRegisterSystems();
+    await game.runInitializeEntities();
 
-    const sceneWorld = g.currentScene.getWorld();
+    const sceneWorld = game.getWorld();
 
     // 1. Verify initial combo values
     let state = game.getGameState();

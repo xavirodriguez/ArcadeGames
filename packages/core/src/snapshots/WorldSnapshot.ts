@@ -294,10 +294,14 @@ export function filterSoASnapshot(snapshot: WorldSnapshot, interestIds: Set<numb
 
     let numEntities = 0;
     if (entities) {
-      if (typeof (entities as unknown as { length?: number }).length === "number") {
-        numEntities = (entities as unknown as { length: number }).length;
+      if (typeof entities.length === "number") {
+        numEntities = entities.length;
       } else {
-        numEntities = Object.keys(entities).filter(k => !isNaN(Number(k))).length;
+        // Defensive: snapshots arriving over the wire may carry non-array-like
+        // entity indexes (object-keyed). Contract pinned by
+        // tests/utilsAndNetwork.test.ts ("should fallback to checking object
+        // keys if entities is not array-like"). Implemented without typecasts.
+        numEntities = Object.keys(entities).filter((k) => !isNaN(Number(k))).length;
       }
     }
 

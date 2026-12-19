@@ -1,4 +1,4 @@
-import type { Renderer, RenderContext } from "@tiny-aster/core";
+import type { Renderer, RenderContext, ShapeDrawer } from "@tiny-aster/core";
 import {
   isCanvasSpriteReady,
   preloadSpriteSheetCanvas,
@@ -16,11 +16,6 @@ import {
   drawFlappyGround,
   drawFlappyPipe
 } from "../rendering/FlappyBirdCanvasVisuals";
-import {
-  drawSkiaFlappyBird,
-  drawSkiaFlappyGround,
-  drawSkiaFlappyPipe
-} from "../rendering/FlappyBirdSkiaVisuals";
 import type { FlappyBirdComponentRegistry } from "../types/FlappyBirdTypes";
 
 function createFakeCanvasContext(): {
@@ -65,6 +60,44 @@ function createFakeCanvasContext(): {
     textAlign: "left"
   };
   return { ctx: fake as CanvasRenderingContext2D, drawImageCalls };
+}
+
+/**
+ * Structural subset of `SkCanvas` reached by the Flappy Bird Skia drawers.
+ * The drawers are captured through a `Renderer<..., unknown>` registration,
+ * so this double never has to impersonate the whole native canvas type.
+ */
+interface SkiaCanvasDouble {
+  save(): void;
+  restore(): void;
+  translate(x: number, y: number): void;
+  scale(x: number, y: number): void;
+  rotate(degrees: number, px?: number, py?: number): void;
+  clipRect(): void;
+  drawRect(): void;
+  drawPath(): void;
+  drawCircle(): void;
+  drawLine(): void;
+  drawOval(): void;
+  drawImageRect(): void;
+}
+
+function createFakeSkiaCanvas(): SkiaCanvasDouble {
+  const noop = jest.fn();
+  return {
+    save: noop,
+    restore: noop,
+    translate: noop,
+    scale: noop,
+    rotate: noop,
+    clipRect: noop,
+    drawRect: noop,
+    drawPath: noop,
+    drawCircle: noop,
+    drawLine: noop,
+    drawOval: noop,
+    drawImageRect: noop
+  };
 }
 
 describe("FlappyBird sprite pipeline integration", () => {
@@ -190,10 +223,16 @@ describe("FlappyBird sprite pipeline integration", () => {
 
     const registeredSkiaScreenEffects = new Set<string>();
     const registeredSkiaEffects = new Set<string>();
-    const fakeSkiaRenderer: Renderer<FlappyBirdComponentRegistry, RenderContext> = {
+    const registeredSkiaShapes = new Map<
+      string,
+      ShapeDrawer<unknown, FlappyBirdComponentRegistry>
+    >();
+    const fakeSkiaRenderer: Renderer<FlappyBirdComponentRegistry, unknown> = {
       type: "skia",
       render: () => {},
-      registerShape: () => {},
+      registerShape: (name: string, drawer: ShapeDrawer<unknown, FlappyBirdComponentRegistry>) => {
+        registeredSkiaShapes.set(name, drawer);
+      },
       registerScreenBackgroundEffect: (name: string) => {
         registeredSkiaScreenEffects.add(name);
       },
@@ -209,17 +248,23 @@ describe("FlappyBird sprite pipeline integration", () => {
     const world = game.getWorld();
 
     // Headless fallback pass (images not decoded yet)
+    const skiaCtx = createFakeSkiaCanvas();
+    const drawRegisteredSkiaShape = (name: string, entity: number): void => {
+      const drawer = registeredSkiaShapes.get(name);
+      if (!drawer) throw new Error(`Skia drawer "${name}" was not registered`);
+      expect(() => drawer.draw(skiaCtx, world, entity)).not.toThrow();
+    };
     for (const birdEntity of world.query("Bird")) {
       expect(() => drawFlappyBird.draw(ctx, world, birdEntity)).not.toThrow();
-      expect(() => drawSkiaFlappyBird.draw(ctx, world, birdEntity)).not.toThrow();
+      drawRegisteredSkiaShape("bird", birdEntity);
     }
     for (const groundEntity of world.query("Ground")) {
       expect(() => drawFlappyGround.draw(ctx, world, groundEntity)).not.toThrow();
-      expect(() => drawSkiaFlappyGround.draw(ctx, world, groundEntity)).not.toThrow();
+      drawRegisteredSkiaShape("ground", groundEntity);
     }
     for (const pipeEntity of world.query("Pipe")) {
       expect(() => drawFlappyPipe.draw(ctx, world, pipeEntity)).not.toThrow();
-      expect(() => drawSkiaFlappyPipe.draw(ctx, world, pipeEntity)).not.toThrow();
+      drawRegisteredSkiaShape("pipe", pipeEntity);
     }
 
     // Now simulate decoded Canvas images and verify sprite drawImage is invoked

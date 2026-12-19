@@ -166,6 +166,26 @@
 
 ---
 
+## 9. Touch Controls Visibility by Pointer Type
+
+**Intent:** Show on-screen touch controls only where touch is the primary input, so desktop web players are not blocked by virtual joysticks or action buttons covering the canvas.
+
+**Trigger:** Every game screen that renders `controlsSlot` (virtual joystick, drag zone, action buttons) through `GameLayoutShell`.
+
+**Behavior:**
+- Native platforms (iOS/Android): controls are always shown — touch hardware is the primary input.
+- Web with a coarse primary pointer (`(pointer: coarse)` media query, e.g. phone/tablet touch screen): controls are shown.
+- Web with a fine primary pointer (mouse/trackpad): controls are hidden (`controlsSlot` renders `null`); the canvas and HUD receive all pointer events. Keyboard and gamepad input systems are unchanged and remain fully usable.
+- The decision lives in `useShowTouchControls()` (`src/hooks/useShowTouchControls.ts`), delegating detection to `useTouchDevice()` and exposing the pure policy `resolveShowTouchControls(platformOS, isTouchDevice)` for tests.
+- Hybrid devices re-evaluate when the coarse-pointer media query changes (touch vs mouse).
+- Existing per-screen conditions (e.g. hidden on game over or pause) compose with this gate: `showTouchControls && <screen condition>`.
+
+**Pattern name:** `shared.touch-controls-visibility-by-pointer-type`
+
+**Acceptance criteria coverage:** UX audit fix — desktop web touch controls hidden (Fix E); input adaptability for pointer type.
+
+---
+
 ## Open Questions Carried Into Implementation
 
 | # | Question | Status | Impact on patterns |

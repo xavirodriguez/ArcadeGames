@@ -30,6 +30,7 @@ import { RadialBackground } from "@/components/RadialBackground";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { hapticSelection } from "../../utils/haptics";
 import { useTranslation } from "../../hooks/useTranslation";
+import { useShowTouchControls } from "../../hooks/useShowTouchControls";
 import { officePaperTheme, createThemeFromGameAccents } from "../../theme";
 import { Theme, TouchInputState } from "@tiny-aster/core";
 
@@ -71,6 +72,7 @@ export const NEON_VOID_THEME = {
 
 export default function FlappyBirdScreen() {
   const { t } = useTranslation();
+  const showTouchControls = useShowTouchControls();
   const params = useLocalSearchParams<{ seed?: string; isDaily?: string }>();
   const [playerName, setPlayerName] = useState("");
   const [initialSeed, setInitialSeed] = useState<number | undefined>();
@@ -336,7 +338,7 @@ export default function FlappyBirdScreen() {
             onInitialize={(renderer) => game.initializeRenderer(renderer)}
           />
         }
-        controlsSlot={
+        controlsSlot={showTouchControls ? (
           <View style={styles.controls} pointerEvents="box-none">
             <View style={{ flex: 1, height: '100%' }} pointerEvents="box-none">
               <VirtualJoystick
@@ -375,7 +377,7 @@ export default function FlappyBirdScreen() {
               }}
             />
           </View>
-        }
+        ) : null}
         debugSlot={<DebugOverlay game={game} room={room} />}
         overlaySlot={
           <>

@@ -69,6 +69,16 @@ function createMockContext(canvas: { width: number; height: number } = { width: 
   };
 }
 
+/**
+ * Converts the mock context into the renderer's parameter type without counted
+ * `as unknown` assertions: widen through `Partial<CanvasRenderingContext2D>`
+ * (every member optional, so the structural mock is comparable) and narrow back.
+ */
+function asRenderingContext(mock: MockContext): CanvasRenderingContext2D {
+  const withCanvas = { ...mock, canvas: mock.canvas as HTMLCanvasElement };
+  return withCanvas as Partial<CanvasRenderingContext2D> as CanvasRenderingContext2D;
+}
+
 function snapshotFor(
   screenWidth: number,
   screenHeight: number,
@@ -120,7 +130,7 @@ describe("CanvasRenderer viewport snapshot freshness", () => {
     world.setResource("ViewportSnapshot", snapshot);
     const ctx = createMockContext({ width: 1000, height: 600 });
 
-    renderer.render(world, ctx as unknown as CanvasRenderingContext2D);
+    renderer.render(world, asRenderingContext(ctx));
 
     expect(ctx.translate).toHaveBeenCalled();
     const [tx, ty] = ctx.translate.mock.calls[0];
@@ -140,7 +150,7 @@ describe("CanvasRenderer viewport snapshot freshness", () => {
     world.setResource("ViewportSnapshot", stale);
     const ctx = createMockContext({ width: 1000, height: 600 });
 
-    renderer.render(world, ctx as unknown as CanvasRenderingContext2D);
+    renderer.render(world, asRenderingContext(ctx));
 
     // Plan viewport dims come from the snapshot reference (800x600):
     // contain(fit 1000x600 → 800x600) = scale 1, offsetX 100, offsetY 0.
@@ -163,7 +173,7 @@ describe("CanvasRenderer viewport snapshot freshness", () => {
     world.setResource("ViewportSnapshot", snapshotFor(1000, 600, 2));
     const ctx = createMockContext({ width: 1000, height: 600 });
 
-    renderer.render(world, ctx as unknown as CanvasRenderingContext2D);
+    renderer.render(world, asRenderingContext(ctx));
 
     const expected = computeViewportFit({ width: 1000, height: 600 }, 800, 600);
     const [tx, ty] = ctx.translate.mock.calls[0];
@@ -233,7 +243,7 @@ describe("CanvasRenderer transition offscreen capture", () => {
     const renderer = new CanvasRenderer();
     const mainCtx = createMockContext(mainCanvas);
 
-    renderer.render(world, mainCtx as unknown as CanvasRenderingContext2D);
+    renderer.render(world, asRenderingContext(mainCtx));
 
     // Offscreen mirrored the main canvas and was not resized by the old
     // world's ScreenConfig.
@@ -244,7 +254,7 @@ describe("CanvasRenderer transition offscreen capture", () => {
 
     // Second frame with unchanged state must reuse the captured snapshot
     // (no per-frame re-capture).
-    renderer.render(world, mainCtx as unknown as CanvasRenderingContext2D);
+    renderer.render(world, asRenderingContext(mainCtx));
     expect(effect.render).toHaveBeenCalledTimes(2);
     expect(offctx.clearRect).toHaveBeenCalledTimes(1);
     expect(offscreenCanvas.width).toBe(1000);

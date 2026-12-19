@@ -15,6 +15,7 @@ import { useKeyboardControls } from "@/hooks/useKeyboardControls";
 import { GameLayoutShell, GameScreen, GameTitle, GameInstructions, BackButton, NeonButton } from "@/components/ui";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useShowTouchControls } from "@/hooks/useShowTouchControls";
 import { hapticSelection } from "@/utils/haptics";
 import { getRacingSkin } from "@/games/racing/rendering/RacingSkin";
 import { TRACK_LIST, DEFAULT_TRACK_ID } from "@/games/racing/config/tracks";
@@ -33,6 +34,7 @@ function formatRaceTime(seconds: number | null | undefined): string {
 
 export default function RacingScreen() {
   const { t } = useTranslation();
+  const showTouchControls = useShowTouchControls();
   const [started, setStarted] = useState(false);
   const [selectedTrackId, setSelectedTrackId] = useState<string>(DEFAULT_TRACK_ID);
   const { game, gameState, handleInput, isReady } = useRacingGame(started, undefined, selectedTrackId);
@@ -285,7 +287,7 @@ export default function RacingScreen() {
               />
             </View>
           }
-          controlsSlot={
+          controlsSlot={showTouchControls ? (
             <View style={styles.controls} pointerEvents="box-none">
               <View style={styles.leftControlArea} pointerEvents="box-none">
                 <TouchVirtualJoystick
@@ -342,7 +344,7 @@ export default function RacingScreen() {
                 />
               </View>
             </View>
-          }
+          ) : null}
           debugSlot={<DebugOverlay game={game} />}
           overlaySlot={
             <>

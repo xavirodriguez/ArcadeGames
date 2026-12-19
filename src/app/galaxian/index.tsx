@@ -15,6 +15,7 @@ import { GameErrorBoundary } from "@/components/GameErrorBoundary";
 import { RadialBackground } from "@/components/RadialBackground";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useShowTouchControls } from "@/hooks/useShowTouchControls";
 import { hapticSelection } from "@/utils/haptics";
 import { colors } from "../../theme";
 import { GameThemeProvider } from "@/context/GameThemeProvider";
@@ -30,6 +31,7 @@ import {
 
 export default function GalaxianScreen() {
   const { t } = useTranslation();
+  const showTouchControls = useShowTouchControls();
   const [started, setStarted] = useState(false);
   const [initialSeed, setInitialSeed] = useState<number | undefined>();
 
@@ -144,7 +146,7 @@ export default function GalaxianScreen() {
               )
             }
             controlsSlot={
-              !gameState?.isGameOver ? (
+              showTouchControls && !gameState?.isGameOver ? (
                 <View style={styles.controls} pointerEvents="box-none">
                   <View style={{ flex: 1, height: '100%' }} pointerEvents="box-none">
                     <TouchVirtualJoystick

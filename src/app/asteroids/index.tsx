@@ -16,6 +16,7 @@ import { useMultiplayerGame } from "@/hooks/useMultiplayerGame";
 import { AsteroidsGame } from "@/games/asteroids";
 import { resolveAsteroidsThemeId } from "@/games/asteroids/presentation/themeRegistry";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useShowTouchControls } from "@/hooks/useShowTouchControls";
 import { VirtualJoystick } from "../../components/controls/VirtualJoystick";
 import { GestureActionButton } from "../../components/controls/GestureActionButton";
 import { DEFAULT_ROTATE_THRESHOLD, DEFAULT_THRUST_THRESHOLD } from "../../components/controls/MobileControlsOverlay";
@@ -321,6 +322,7 @@ function AsteroidsGameContent({
   touchState,
 }: AsteroidsGameContentProps) {
   const { t } = useTranslation();
+  const showTouchControls = useShowTouchControls();
   const kernel = game.kernel;
   const eventBus = game.getEventBus();
   const { canvasBlur, pauseOverlayOpacity } = useArcadeTransition(kernel, eventBus);
@@ -456,7 +458,7 @@ function AsteroidsGameContent({
             />
           }
           controlsSlot={
-            !gameState?.isGameOver ? (
+            showTouchControls && !gameState?.isGameOver ? (
               <View style={styles.controls} pointerEvents="box-none">
                 <View style={styles.leftControlArea} pointerEvents="box-none">
                   <VirtualJoystick

@@ -47,9 +47,11 @@ describe("FlappyResimGuards (ST-021 / SO-002)", () => {
     world.addComponent(cam, { type: "Camera2D", zoom: 1, targetX: 0, targetY: 0, x: 0, y: 0, isMain: true } as CoreComponentRegistry["Camera2D"]);
 
     enterGameplayFreeze(world, 1.0);
-    const shakeBefore = (world.getComponent(e, "ScreenShake") as any).remaining;
+    const shakeBefore = world.getComponent(e, "ScreenShake")?.remaining;
+    if (shakeBefore === undefined) throw new Error("ScreenShake missing before update");
     world.update(1 / 60);
-    const shakeAfter = (world.getComponent(e, "ScreenShake") as any).remaining;
+    const shakeAfter = world.getComponent(e, "ScreenShake")?.remaining;
+    if (shakeAfter === undefined) throw new Error("ScreenShake missing after update");
     expect(shakeAfter).toBeLessThan(shakeBefore);
     // freeze still active-ish; shake not stranded
     exitGameplayFreeze(world);

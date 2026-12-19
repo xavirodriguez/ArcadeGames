@@ -7,6 +7,7 @@ import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { useCentipedeGame } from "@/hooks/useCentipedeGame";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useShowTouchControls } from "@/hooks/useShowTouchControls";
 import { TouchDragZone, TouchActionButton } from "@/components/controls";
 import { TouchInputState } from "@tiny-aster/core";
 import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
@@ -38,6 +39,7 @@ export default function CentipedeScreen() {
 
 function CentipedeContent() {
   const { t } = useTranslation();
+  const showTouchControls = useShowTouchControls();
   const [started, setStarted] = useState(false);
   const [playerName, setPlayerName] = useState("");
   const [initialSeed, setInitialSeed] = useState<number | undefined>();
@@ -158,7 +160,7 @@ function CentipedeContent() {
             onInitialize={(renderer) => game.initializeRenderer(renderer)}
           />
         }
-        controlsSlot={
+        controlsSlot={showTouchControls ? (
           <TouchDragZone
             touchState={touchStateRef.current ?? undefined}
             target="pointer"
@@ -176,7 +178,7 @@ function CentipedeContent() {
               />
             </View>
           </TouchDragZone>
-        }
+        ) : null}
         debugSlot={<DebugOverlay game={game} />}
         overlaySlot={
           isGameOver ? (

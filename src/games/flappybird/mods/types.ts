@@ -1,4 +1,5 @@
-import type { ShapeDrawer, EffectDrawer, RenderContext } from "@tiny-aster/core";
+import type { ShapeDrawer, EffectDrawer } from "@tiny-aster/core";
+import type { SkCanvas } from "@shopify/react-native-skia";
 import type { FlappyBirdComponentRegistry } from "../types/FlappyBirdTypes";
 import type { ThemeModuleDescriptor } from "../../shared/presentation/AestheticModules";
 import { OFFICE_PAPER_THEME_ID } from "../theme/FlappyThemeShared";
@@ -17,10 +18,10 @@ export interface FlappyThemeModule extends ThemeModuleDescriptor {
     viewportBackground: EffectDrawer<CanvasRenderingContext2D, FlappyBirdComponentRegistry>;
   };
   readonly skia: {
-    drawBird: ShapeDrawer<RenderContext, FlappyBirdComponentRegistry>;
-    drawPipe: ShapeDrawer<RenderContext, FlappyBirdComponentRegistry>;
-    drawGround: ShapeDrawer<RenderContext, FlappyBirdComponentRegistry>;
-    screenBackground: EffectDrawer<RenderContext, FlappyBirdComponentRegistry>;
-    viewportBackground: EffectDrawer<RenderContext, FlappyBirdComponentRegistry>;
+    drawBird: ShapeDrawer<SkCanvas, FlappyBirdComponentRegistry>;
+    drawPipe: ShapeDrawer<SkCanvas, FlappyBirdComponentRegistry>;
+    drawGround: ShapeDrawer<SkCanvas, FlappyBirdComponentRegistry>;
+    screenBackground: EffectDrawer<SkCanvas, FlappyBirdComponentRegistry>;
+    viewportBackground: EffectDrawer<SkCanvas, FlappyBirdComponentRegistry>;
   };
 }

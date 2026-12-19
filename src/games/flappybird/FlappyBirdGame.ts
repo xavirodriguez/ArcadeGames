@@ -1,4 +1,4 @@
-import { BaseGame, World, System, SystemPhase, MovementSystem, CollisionSystem2D, JuiceSystem, Renderer, RenderContext, EventRegistry, MutatorSystem, NetworkManager, LocalPredictionSystem, RemoteInterpolationSystem, HierarchySystem, TTLSystem, WebAudioPlayer, ConfigService, NullBaseGame, InterpolationSnapshotEntry, EntitySyncDescriptor, applyServerState, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, IAudioPlayer, Mutator, ComboComponent, hasInputAction, CanonicalActionName } from "@tiny-aster/core";
+import { BaseGame, World, System, SystemPhase, MovementSystem, CollisionSystem2D, JuiceSystem, Renderer, EventRegistry, MutatorSystem, NetworkManager, LocalPredictionSystem, RemoteInterpolationSystem, HierarchySystem, TTLSystem, WebAudioPlayer, ConfigService, NullBaseGame, InterpolationSnapshotEntry, EntitySyncDescriptor, applyServerState, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, IAudioPlayer, Mutator, ComboComponent, hasInputAction, CanonicalActionName } from "@tiny-aster/core";
 import { FlappyBirdInput, INITIAL_FLAPPY_STATE, createFlappyState, FlappyBirdState, BirdComponent, PipeComponent, FlappyBirdComponentRegistry, FlappyBirdEventRegistry } from "./types/FlappyBirdTypes";
 import { resolveFlappyTheme } from "./mods/registry";
 import { drawFlappyBirdMissionHUD } from "./rendering/FlappyBirdMissionHUD";
@@ -555,7 +555,16 @@ export class FlappyBirdGame
     );
   }
 
-  public initializeRenderer(renderer: Renderer<FlappyBirdComponentRegistry, RenderContext>): void {
+  /**
+   * Registers the Flappy Bird presentation for the active backend.
+   *
+   * The concrete drawing context is owned by the backend (Canvas2D or Skia),
+   * so the game accepts any context and branches on `renderer.type`. The Skia
+   * drawers are typed against `SkCanvas` and the Canvas drawers against
+   * `CanvasRenderingContext2D`; `unknown` keeps both registrations honest
+   * without casting either backend's context.
+   */
+  public initializeRenderer(renderer: Renderer<FlappyBirdComponentRegistry, unknown>): void {
     const screenBackgroundRegistration = renderer.registerScreenBackgroundEffect;
     if (typeof screenBackgroundRegistration !== "function") {
       throw new Error("FlappyBird requires screen background rendering support");

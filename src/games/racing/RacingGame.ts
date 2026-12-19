@@ -84,7 +84,12 @@ export class RacingGame extends BaseGame<
       gameOptions: { ...config.gameOptions, seed: config.gameOptions?.seed ?? config.seed },
       audio: config.audio ?? new WebAudioPlayer()
     });
-    this.baseConfig = ConfigService.load<RacingConfig>(this.gameId, RacingConfigSchema, racingConfigRaw);
+    this.baseConfig = ConfigService.load<RacingConfig>(
+      this.gameId,
+      RacingConfigSchema,
+      racingConfigRaw,
+      { viewportWidth: racingConfig.viewportWidth, viewportHeight: racingConfig.viewportHeight }
+    );
     this.config = this.baseConfig;
   }
 
@@ -269,10 +274,16 @@ export class RacingGame extends BaseGame<
       zoom: 1
     });
 
+    // Usar viewport explícito del config si está disponible, para consistencia
+    // en todas las resoluciones. Fallback a cálculo automático si no están definidos.
+    const explicitViewport = racingConfig.viewportWidth && racingConfig.viewportHeight
+      ? { width: racingConfig.viewportWidth, height: racingConfig.viewportHeight }
+      : undefined;
+
     const cam = this.world.query("Camera2D")[0];
     if (cam !== undefined) {
       const { viewportWidth, viewportHeight } =
-        Camera2DSystem.getViewportAndWorldDimensions(this.world);
+        explicitViewport ?? Camera2DSystem.getViewportAndWorldDimensions(this.world);
       this.world.mutateComponent(cam, "Camera2D", (m) => {
         m.x = spawnPt1.x - viewportWidth / 2;
         m.y = spawnPt1.y - viewportHeight / 2;

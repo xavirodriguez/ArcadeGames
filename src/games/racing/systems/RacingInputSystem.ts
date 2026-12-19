@@ -40,7 +40,7 @@ export class RacingInputSystem extends System<RacingComponentRegistry, RacingEve
         {
           moveX,
           moveY,
-          boost: hasInputAction(input.actions, "boost") || (touchState ? touchState.getButton("boost") : false),
+          boost: touchState?.getButton("boost") || hasInputAction(input.actions, "boost"),
           brake: hasInputAction(input.actions, "brake") || (touchState ? touchState.getButton("brake") : false)
         },
         this.config,

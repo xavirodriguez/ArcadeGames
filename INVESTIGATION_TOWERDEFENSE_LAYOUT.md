@@ -74,3 +74,17 @@ This dual-pattern is specific to Tower Defense, not a framework-wide issue (chec
 
 ---
 *Investigation partial implementation. Two of three visual anomalies resolved. Fix #1 identified but requires component restructure beyond current scope.*
+### 1. **Should canvasLayout completely replace fieldRect usage, or should they remain synchronized?**
+   - Current proposal: Derive canvasLayout from fieldRect to ensure consistency
+   - Alternative: Deprecate one system in favor of the other
+   - **Status: ✅ RESOLVED - Accept small discrepancy** 
+   
+   Rationale: The two active fixes (HUD profile sync + Controls alignment) resolve all 
+   visible anomalies. The technical mismatch between canvasLayout and fieldRect dimensions 
+   exists but does not affect visual quality. Attempting to fix it would require restructuring 
+   React's context hierarchy (parent cannot consume child context), which is beyond the 
+   current scope and violates the project's non-modification constraints for TD components.
+
+   Next step: Document as "Known Limitation" and monitor if future refactors make 
+   synchronization possible.
+

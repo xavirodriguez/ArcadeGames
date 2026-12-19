@@ -80,13 +80,13 @@ export function calculateScreenConfig(
   let pixelRatio = 1;
 
   // Helper: subtract insets from raw dimensions, ensuring non-negative result.
-  const subtractInsets = (rawW: number, rawH: number, in: ScreenConfigInsets | null) => {
-    const left = in?.left ?? 0;
-    const right = in?.right ?? 0;
-    const top = in?.top ?? 0;
-    const bottom = in?.bottom ?? 0;
+  const subtractInsets = (rawW: number, rawH: number, insets: ScreenConfigInsets | null | undefined) => {
+    const left = insets?.left ?? 0;
+    const right = insets?.right ?? 0;
+    const top = insets?.top ?? 0;
+    const bottom = insets?.bottom ?? 0;
     // If no explicit insets provided (null or undefined), try CSS custom properties fallback
-    const useCssFallback = in == null;
+    const useCssFallback = insets == null;
     if (useCssFallback && typeof document !== "undefined") {
       try {
         const style = getComputedStyle(document.documentElement);
@@ -111,12 +111,11 @@ export function calculateScreenConfig(
   if (canvas) {
     const rawWidth = canvas.clientWidth || canvas.width || 800;
     const rawHeight = canvas.clientHeight || canvas.height || 600;
-    const { width, height } = subtractInsets(rawWidth, rawHeight, insets);
-    width = width;
-    height = height;
-    // Ensure non-negative
-    width = Math.max(0, width);
-    height = Math.max(0, height);
+    const insetDims = subtractInsets(rawWidth, rawHeight, insets);
+    // Assign to the outer `let` bindings. The previous destructured `const`
+    // shadowed them, so subtracted dimensions never propagated to the caller.
+    width = Math.max(0, insetDims.width);
+    height = Math.max(0, insetDims.height);
   } else if (typeof window !== "undefined") {
     width = window.innerWidth || 800;
     height = window.innerHeight || 600;

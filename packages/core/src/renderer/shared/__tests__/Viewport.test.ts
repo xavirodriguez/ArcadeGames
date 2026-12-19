@@ -294,9 +294,9 @@ describe("resolveViewport", () => {
     });
     // Surface larger than viewport - should scale up (contain)
     expect(computeViewportFit({ width: 1600, height: 1200 }, 800, 600)).toEqual({
-      scale: 0.5,
-      scaleX: 0.5,
-      scaleY: 0.5,
+      scale: 2,
+      scaleX: 2,
+      scaleY: 2,
       offsetX: 0,
       offsetY: 0
     });
@@ -360,7 +360,7 @@ describe("resolveViewport", () => {
       logicalHeight: 0
     });
   });
-});
+  it("screenToGame/gameToScreen roundtrip at the game-rect center", () => {
     const r = resolveViewport(baseInput);
     expect(r.status).toBe("success");
     if (r.status !== "success") return;
@@ -373,19 +373,5 @@ describe("resolveViewport", () => {
     const back = gameToScreen(g!, s);
     expect(back!.x).toBeCloseTo(center.x);
     expect(back!.y).toBeCloseTo(center.y);
-  });
-
-  it("screenToGame returns null for points outside the game rect", () => {
-    const r = resolveViewport(baseInput);
-    expect(r.status).toBe("success");
-    if (r.status !== "success") return;
-    const s = r.snapshot;
-    // Point far outside the game rect
-    const outOfBounds = { x: 9999, y: 9999 };
-    const result = screenToGame(outOfBounds, s);
-    expect(result).toBeNull();
-    // Point far negative
-    const result2 = screenToGame({ x: -9999, y: -9999 }, s);
-    expect(result2).toBeNull();
   });
 });

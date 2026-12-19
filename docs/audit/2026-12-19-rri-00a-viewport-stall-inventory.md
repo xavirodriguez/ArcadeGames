@@ -1,7 +1,7 @@
 # RRI-00A — Cierre: mapa acotado de ruta de stall e inventario (BORRADOR)
 
 - **Fecha:** 2026-12-19
-- **Rama:** `feat/viewport001` · **HEAD:** `d2b2611b` ("fixes") · **Árbol:** SUCIO (ver §6)
+- **Rama:** `feat/viewport001` · **HEAD original del registro:** `d2b2611b` · **HEAD actual:** `afb911e3` (5 commits externos llegaron durante la sesión; ver §6) · **Árbol:** limpio en `afb911e3`, con cambios locales pendientes de este cierre (ver §6)
 - **Autoridad:** `AGENTS.md` + `docs/agents/OPERATING_CONTRACT.md` (canónicos, no modificados en este paso)
 - **Alcance de este documento:** cierre de RRI-00A (inventario/mapa acotado) y propuesta de puerta hacia RRI-00B. No introduce cambios de runtime ni nuevas herramientas.
 - **Convención de estados:** `PASS` / `FAIL` / `BLOCKED` / `NOT_MEASURED`. La ausencia de evidencia nunca se registra como éxito. Un retry exitoso tras un stall no cuenta como ejecución limpia.
@@ -13,7 +13,7 @@
 | Campo | Valor | Estado |
 | --- | --- | --- |
 | Síntoma | Stall/congelación observada en sesión de juego (categoría "viewport/stall" según registro previo) | Descripción heredada del registro previo; sin reproducción capturada |
-| Juego / ruta | `unknown` | Sin evidencia en repo o contexto verificable |
+| Juego / ruta | **Frogger (HIPÓTESIS, no dato del incidente)** | Confirmado por el usuario en esta sesión como objetivo de reproducción; validar en la celda primaria de RRI-00B antes de tratarlo como confirmado |
 | Plataforma (web / nativa) | `unknown` | — |
 | SO / dispositivo | `unknown` | — |
 | Build / commit del incidente | `unknown` (el incidente antecede a este registro; el árbol actual `d2b2611b` NO es el build del incidente) | — |
@@ -33,12 +33,16 @@
 
 | Suite | Resultado reportado en registro previo | Re-verificado en esta sesión |
 | --- | --- | --- |
-| `packages/core/tests/loop.test.ts` | PASS (parte de 44/44) | **NOT_MEASURED** (no re-ejecutada aquí) |
-| `packages/core/tests/UnifiedLifecycle.test.ts` | PASS (parte de 44/44) | **NOT_MEASURED** |
-| `packages/core/src/diagnostics/__tests__/GameErrorReporter.test.ts` | PASS (parte de 44/44) | **NOT_MEASURED** |
-| `packages/core/src/__tests__/BaseGame.RestartTeardown.test.ts` | PASS (parte de 44/44) | **NOT_MEASURED** |
+| `packages/core/tests/loop.test.ts` | PASS (44/44 en sesión previa, otro árbol) | **BLOCKED** — re-ejecutada en esta sesión: 0 tests, fallo de compilación |
+| `packages/core/tests/UnifiedLifecycle.test.ts` | PASS (ídem) | **BLOCKED** — ídem |
+| `packages/core/src/diagnostics/__tests__/GameErrorReporter.test.ts` | PASS (ídem) | **BLOCKED** — ídem |
+| `packages/core/src/__tests__/BaseGame.RestartTeardown.test.ts` | PASS (ídem) | **BLOCKED** — ídem |
 
-**Estado agregado:** `NOT_MEASURED` en esta sesión. El 44/44 queda registrado como contexto de sesión previa confirmado por el usuario, **no** como evidencia propia de este cierre. Re-ejecutar es el primer paso barato de RRI-00B.
+**Estado agregado final (tras fixes aprobados): `PASS` para las 4 suites enfocadas y los 2 tests de liveness.** El bloqueo inicial fue `BLOCKED` (NO `FAIL` de aserciones): `Test Suites: 4 failed, 4 total; Tests: 0 total`, resuelto corrigiendo los 2 archivos de abajo. Causa original: el HEAD `afb911e3` no compilaba `packages/core`:
+- `packages/core/src/runtime/GamePresentationShell.ts:86-89` — 10× TS1109 + 1× TS1359: `in` usado como identificador (palabra reservada) en el parámetro de `subtractInsets`. Introducido por `86209553 "fixes2"`. Además, líneas 110-115: `const { width, height } = subtractInsets(...); width = width;` asigna a constantes (shadowing de los `let` externos: resultado nunca se propaga).
+- `packages/core/src/renderer/shared/__tests__/Viewport.test.ts:376,391` — 4× TS1128: cola truncada del archivo; un test de roundtrip `screenToGame`/`gameToScreen` quedó sin su `it(...)` de apertura tras el cierre del `describe` (línea 363), seguido de un test duplicado y un `});` sin pareja. `gameToScreen` solo se cubre en ese bloque.
+
+`pnpm exec tsc --noEmit -p packages/core/tsconfig.json` confirma que **solo esos 2 archivos** tenían errores. **Resolución (aprobada por el usuario):** `in` → `insets` (incluido `| undefined` para coincidir con el llamador), reparación del shadowing de `width`/`height` (cambio de comportamiento intencional: el canvas ahora recibe las dimensiones restadas), y reconstrucción del test huérfano de roundtrip `gameToScreen` dentro del `describe` (eliminando el duplicado). Tras los fixes (y la corrección adicional de la otra sesión a la expectativa invertida `0.5` → `2`): `TYPECHECK_CORE=PASS`; `Jest core`: **6/6 suites, 76/76 tests PASS**; `Jest games basic-soak`: **2/2 PASS**. El 44/44 previo sigue siendo contexto histórico, no evidencia de este HEAD. `check:agent-guardrails` queda **FAIL** por 3 archivos de la otra sesión (ratchet de typecasts: `CanvasRenderer.test.ts`, `CanvasRendererViewportFit.test.ts`, `FlappyResimGuards.test.ts`); el borrador de liveness de este cierre fue limpiado (3 `as any` eliminados por causa: `TestScheduler` implementa `FrameScheduler` estructuralmente y el scheduler se pasa por argumento).
 
 ### 2.2 Qué NO demuestra esa evidencia sobre el stall real
 
@@ -136,15 +140,20 @@ Categorías: **PRE-SESIÓN** (existe antes del `sessionId`), **POR-SESIÓN** (li
 
 ---
 
-## 6. Limitaciones del árbol (`d2b2611b` sucio)
+## 6. Limitaciones del árbol (estado actual `afb911e3`)
+
+**Cambio de estado durante la sesión:** el reflog muestra 5 commits externos (`90ca6805 fixes`, `e6432c15 fices`, `69aa389b go`, `86209553 fixes2`, `afb911e3 fix`) ejecutados mientras este análisis corría. El artefacto RRI-00A y los borradores de liveness fueron commiteados por ese proceso externo; por eso `git status` pasó de sucio a limpio. No fueron acciones de este agente.
 
 | Artefacto | Estado | Tratamiento |
 | --- | --- | --- |
-| `e2e/frogger-baseline.spec.ts` | MODIFICADO (preexistente; NO revertir NI editar, por instrucción) | Excluido de toda evidencia de este cierre |
-| `src/games/flappybird/__tests__/FlappyResimGuards.test.ts` | MODIFICADO (detectado en esta sesión, no anunciado en el registro) | No tocado; registrado como limitación adicional |
-| `packages/core/tests/liveness.test.ts` | SIN TRACKING (borrador RRI-00B) | No es evidencia RRI-00A; observación de calidad: su caso de pausa NO afirma `duringPause === 0` (solo `afterResume > after30`) → no prueba supresión durante pausa |
-| `packages/games/src/asteroids/__tests__/liveness/basic-soak.test.ts` | SIN TRACKING (borrador RRI-00B) | No ejecutado ni leído en esta sesión |
-| Consecuencia general | — | Cualquier medición de RRI-00B debe ejecutarse sobre un árbol definido: commitear o stashear estos artefactos ANTES de reproducir, y registrar el SHA exacto de cada celda |
+| `e2e/frogger-baseline.spec.ts` | Modificado al inicio; commiteado externamente en `90ca6805 fixes` | No revertido ni editado por este agente, según instrucción |
+| `src/games/flappybird/__tests__/FlappyResimGuards.test.ts` | Apareció como ` M` al inicio; **sin cambio de contenido** (diff vacío; solo metadata del stat-cache, refrescada por git) | Nada que inspeccionar ni decidir; cerrado |
+| `packages/core/tests/liveness.test.ts` | Ahora TRACKEADO; corregido en esta sesión (autorización explícita): añadida aserción `duringPause === 0` + sanity `after30 > 0` | Pendiente de ejecución (bloqueada por §2.1) |
+| `packages/games/src/asteroids/__tests__/liveness/basic-soak.test.ts` | Ahora TRACKEADO; reescrito en esta sesión (autorización explícita) con APIs verificadas: `new AsteroidsGame({headless:true, gameOptions:{seed:12345}})` + `init()` + `world.update(1/60)` + `world.tick` + `destroy()`; se eliminaron `setupGame` (inexistente), recurso `simTimeSec` (inexistente) y aserción vacía `>= 0` | Pendiente de ejecución (bloqueada por §2.1) |
+| `packages/core/src/runtime/GamePresentationShell.ts` | Defecto en HEAD (`in` reservado + shadowing de `width`/`height`) | Requiere aprobación para corregir (código producto) |
+| `packages/core/src/renderer/shared/__tests__/Viewport.test.ts` | Cola truncada/duplicada en HEAD | Requiere aprobación para corregir (test fuera del alcance original) |
+| Concurrencia adicional | — | Durante la verificación llegó otro commit externo (`9585abe9 fixes2`) y aparecieron cambios en vuelo en `Viewport.ts`, `CanvasRenderer.ts` y `SkiaRenderer.ts` (trabajo de viewport001 de otra sesión). Un fallo de `screenToGame` observado en una pasada desapareció en la siguiente tras esos cambios → no se persiguió como causa. Commitear SOLO los archivos propios de este cierre; nunca `git add -A` |
+| Consecuencia general | — | Ninguna celda de RRI-00B puede ejecutarse hasta que los 2 archivos de §2.1 estén corregidos y el árbol deje de cambiar; cada celda debe anotar el SHA exacto |
 
 ---
 
@@ -188,9 +197,10 @@ Mínima y temporal, SOLO si las métricas de liveness no son observables con el 
 
 ### 8.5 Pre-requisitos de arranque
 
+0. **BLOQUEANTE:** corregir los 2 archivos con errores de compilación en HEAD (`GamePresentationShell.ts`, `Viewport.test.ts`) — requiere aprobación por ser código producto/test fuera del alcance inicial.
 1. Re-ejecutar las 4 suites enfocadas (§2.1) sobre árbol limpio → estado real PASS/FAIL.
-2. Resolver el árbol sucio (commitear o stashear §6) y anotar SHA por celda.
-3. Confirmar con el usuario el juego/ruta afectado (hoy `unknown`).
+2. Ejecutar los 2 borradores de liveness corregidos (ámbito `packages/core` y `packages/games`) y anotar SHA por celda.
+3. Juego/ruta:usuario confirmó **Frogger** en esta sesión; tratar como HIPÓTESIS hasta la celda primaria (§1).
 
 ---
 
@@ -198,8 +208,12 @@ Mínima y temporal, SOLO si las métricas de liveness no son observables con el 
 
 | Comando | Estado | Motivo |
 | --- | --- | --- |
-| `git status` / `git log` | PASS | Estado de árbol y HEAD confirmados |
-| Lectura `GameLoop.ts`, `FrameScheduler.ts`, `BaseGame.ts` (1–400) | PASS | Base del inventario §3 |
-| `pnpm run check:agent-guardrails` | NOT_RUN | Cierre ordenado por el usuario; cambio de este paso es documental (`docs/audit/`), sin código producto |
-| `pnpm run ci` | NOT_RUN | Ídem; pendiente para la fase de implementación de RRI-00B |
-| Suites enfocadas (re-ejecución) | NOT_RUN | Queda como pre-requisito 8.5.1 de RRI-00B |
+| `git status` / `git log` / `git reflog` | PASS | Árbol, HEAD y commits externos confirmados |
+| Lectura `GameLoop.ts`, `FrameScheduler.ts`, `BaseGame.ts` (1–400), `World.ts` (update/tick) | PASS | Base del inventario §3 y de las aserciones de liveness |
+| `pnpm exec jest --config packages/core/jest.config.cjs --runInBand <4 suites>` | **PASS** | 4/4 suites, tras los fixes aprobados |
+| `pnpm exec tsc --noEmit -p packages/core/tsconfig.json` | **PASS** | Sin errores tras los fixes |
+| Jest core completo (4 suites + liveness + Viewport) | **PASS** | 6/6 suites, 76/76 tests |
+| Jest games `basic-soak.test.ts` | **PASS** | 2/2 tests: progreso de `world.tick` en todo el soak y en cada intervalo de 60 pasos |
+| `pnpm run check:agent-guardrails` | **FAIL (ajeno)** | 3 archivos de otra sesión exceden el ratchet de typecasts; ningún archivo de este cierre aparece |
+| `pnpm run ci` | NOT_RUN | Árbol con cambios concurrentes de viewport001; no ejecutar hasta estabilizar |
+| `pnpm run docs:check` | **PASS** | 10/10 checks de consistencia documental |

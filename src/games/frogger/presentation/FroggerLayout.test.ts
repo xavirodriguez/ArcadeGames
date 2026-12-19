@@ -2,26 +2,41 @@ import {
   FROGGER_CONTROLS_RESERVED_HEIGHT,
   FROGGER_LAYOUT_TOKENS,
   resolveFroggerRenderedLayout,
-  type FroggerRect
 } from "./FroggerLayout";
+import { resolveViewport } from "@tiny-aster/core";
 
 const CONFIG = {
   viewportWidth: 800,
   viewportHeight: 600,
   gridSize: 40,
-  totalRows: 15
+  totalRows: 15,
 };
 
-function canvasRect(width: number, height: number): FroggerRect {
-  return { top: 0, left: 0, right: width, bottom: height, width, height };
+type CanvasRect = { top: number; left: number; right: number; bottom: number; width: number; height: number };
+
+function canvasRect(width: number, height: number, top = 0, left = 0): CanvasRect {
+  return { top, left, right: left + width, bottom: top + height, width, height };
+}
+
+function makeSnapshot(rect: CanvasRect) {
+  const result = resolveViewport({
+    revision: 1,
+    screen: { x: rect.left, y: rect.top, width: rect.width, height: rect.height, safeArea: { top: 0, right: 0, bottom: 0, left: 0 } },
+    surface: { pixelWidth: rect.width, pixelHeight: rect.height, pixelRatio: 1 },
+    availableRegion: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
+    gameConfig: { referenceWidth: CONFIG.viewportWidth, referenceHeight: CONFIG.viewportHeight, aspectRatioPolicy: "contain" },
+  });
+  if (result.status !== "success") return null;
+  return result.snapshot;
 }
 
 describe("Frogger rendered layout diagnostics", () => {
   it.each([
     { width: 390, height: 844 },
-    { width: 360, height: 800 }
+    { width: 360, height: 800 },
   ])("fits the logical viewport inside a $width x $height canvas", ({ width, height }) => {
-    const layout = resolveFroggerRenderedLayout(canvasRect(width, height), CONFIG);
+    const snapshot = makeSnapshot(canvasRect(width, height));
+    const layout = resolveFroggerRenderedLayout(snapshot?.game, CONFIG.totalRows);
     expect(layout).not.toBeNull();
     if (!layout) return;
 
@@ -34,7 +49,8 @@ describe("Frogger rendered layout diagnostics", () => {
   });
 
   it("places the gameplay band inside the rendered viewport, not the full canvas", () => {
-    const layout = resolveFroggerRenderedLayout(canvasRect(390, 844), CONFIG);
+    const snapshot = makeSnapshot(canvasRect(390, 844));
+    const layout = resolveFroggerRenderedLayout(snapshot?.game, CONFIG.totalRows);
     expect(layout).not.toBeNull();
     if (!layout) return;
 
@@ -53,12 +69,10 @@ describe("Frogger rendered layout diagnostics", () => {
 
     for (const viewport of [
       { width: 390, height: 844 },
-      { width: 360, height: 800 }
+      { width: 360, height: 800 },
     ]) {
-      const layout = resolveFroggerRenderedLayout(
-        canvasRect(viewport.width, viewport.height),
-        CONFIG
-      );
+      const snapshot = makeSnapshot(canvasRect(viewport.width, viewport.height));
+      const layout = resolveFroggerRenderedLayout(snapshot?.game, CONFIG.totalRows);
       expect(layout).not.toBeNull();
       if (!layout) return;
 
@@ -71,14 +85,12 @@ describe("Frogger rendered layout diagnostics", () => {
   it.each([
     { width: 390, height: 844 },
     { width: 360, height: 800 },
-    { width: 1280, height: 720 }
+    { width: 1280, height: 720 },
   ])("keeps the reserved HUD and D-pad bands clear at $width x $height", ({ width, height }) => {
     const canvasTop = FROGGER_LAYOUT_TOKENS.hudReservedBottom;
     const canvasHeight = height - canvasTop - FROGGER_CONTROLS_RESERVED_HEIGHT;
-    const layout = resolveFroggerRenderedLayout(
-      { top: canvasTop, left: 0, right: width, bottom: canvasTop + canvasHeight, width, height: canvasHeight },
-      CONFIG
-    );
+    const snapshot = makeSnapshot(canvasRect(width, canvasHeight, canvasTop, 0));
+    const layout = resolveFroggerRenderedLayout(snapshot?.game, CONFIG.totalRows);
 
     expect(layout).not.toBeNull();
     if (!layout) return;
@@ -91,7 +103,7 @@ describe("Frogger rendered layout diagnostics", () => {
   it.each([
     { width: 390, height: 844, topSlotHeight: 44 },
     { width: 360, height: 800, topSlotHeight: 44 },
-    { width: 1280, height: 720, topSlotHeight: 36 }
+    { width: 1280, height: 720, topSlotHeight: 36 },
   ])(
     "keeps the Frogger D-pad strictly below canvasRect.bottom at $width x $height",
     ({ width, height, topSlotHeight }) => {
@@ -106,17 +118,8 @@ describe("Frogger rendered layout diagnostics", () => {
       expect(dpadTop).toBeGreaterThanOrEqual(canvasBottom);
       expect(dpadBottom).toBeLessThanOrEqual(height);
 
-      const layout = resolveFroggerRenderedLayout(
-        {
-          top: topSlotHeight,
-          left: 0,
-          right: width,
-          bottom: canvasBottom,
-          width,
-          height: canvasHeight
-        },
-        CONFIG
-      );
+      const snapshot = makeSnapshot(canvasRect(width, canvasHeight, topSlotHeight, 0));
+      const layout = resolveFroggerRenderedLayout(snapshot?.game, CONFIG.totalRows);
       expect(layout).not.toBeNull();
       if (!layout) return;
       expect(dpadTop).toBeGreaterThanOrEqual(layout.playfieldBand.bottom);
@@ -124,9 +127,19 @@ describe("Frogger rendered layout diagnostics", () => {
   );
 
   it("rejects invalid dimensions instead of producing misleading metrics", () => {
-    expect(resolveFroggerRenderedLayout(canvasRect(0, 844), CONFIG)).toBeNull();
-    expect(
-      resolveFroggerRenderedLayout(canvasRect(390, 844), { ...CONFIG, viewportHeight: 0 })
-    ).toBeNull();
+    const badSnapshot = makeSnapshot(canvasRect(0, 844));
+    expect(resolveFroggerRenderedLayout(badSnapshot?.game, CONFIG.totalRows)).toBeNull();
+    expect(resolveFroggerRenderedLayout(null, CONFIG.totalRows)).toBeNull();
+    expect(resolveFroggerRenderedLayout(undefined, CONFIG.totalRows)).toBeNull();
+    expect(resolveFroggerRenderedLayout(makeSnapshot(canvasRect(390, 844))!.game, 0)).toBeNull();
+    expect(() =>
+      resolveViewport({
+        revision: 1,
+        screen: { x: 0, y: 0, width: 390, height: 844, safeArea: { top: 0, right: 0, bottom: 0, left: 0 } },
+        surface: { pixelWidth: 390, pixelHeight: 844, pixelRatio: 1 },
+        availableRegion: { x: 0, y: 0, width: 390, height: 844 },
+        gameConfig: { referenceWidth: 800, referenceHeight: 0, aspectRatioPolicy: "contain" },
+      })
+    ).toThrow();
   });
 });

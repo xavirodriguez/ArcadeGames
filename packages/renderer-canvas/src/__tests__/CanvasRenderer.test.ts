@@ -281,3 +281,123 @@ describe("CanvasRenderer Scene Transitions", () => {
     }
   });
 });
+
+describe("CanvasRenderer Viewport and render pipeline integration", () => {
+  it("always uses computeViewportFit instead of viewportSnapshot game shortcut", () => {
+    const renderer = new CanvasRenderer();
+    const world = new World();
+    world.setResource("ScreenConfig", { width: 800, height: 600 });
+    world.setResource("ViewportSnapshot", {
+      revision: 1,
+      screen: { x: 0, y: 0, width: 800, height: 600, safeArea: { top: 0, right: 0, bottom: 0, left: 0 } },
+      game: { x: 0, y: 0, width: 800, height: 600, scale: 2, scaleX: 2, scaleY: 2, letterboxOffsetX: 0, letterboxOffsetY: 0, referenceWidth: 800, referenceHeight: 600, revision: 1 }
+    } as any);
+
+    const mockCanvas = { width: 800, height: 600 } as HTMLCanvasElement;
+    const mockCtx = {
+      canvas: mockCanvas,
+      fillStyle: "",
+      strokeStyle: "",
+      lineWidth: 1,
+      font: "",
+      textBaseline: "",
+      fillRect: jest.fn(),
+      strokeRect: jest.fn(),
+      fillText: jest.fn().mockReturnValue({ width: 100 }),
+      save: jest.fn(),
+      restore: jest.fn(),
+      setTransform: jest.fn(),
+      translate: jest.fn(),
+      scale: jest.fn(),
+      beginPath: jest.fn(),
+      rect: jest.fn(),
+      rotate: jest.fn(),
+      arc: jest.fn(),
+      fill: jest.fn(),
+      stroke: jest.fn(),
+    } as unknown as CanvasRenderingContext2D;
+
+    // Render should work regardless of viewportSnapshot.game existing
+    expect(() => {
+      renderer.render(world, mockCtx as unknown as CanvasRenderingContext2D);
+    }).not.toThrow();
+
+    const stats = renderer.getFrameTimeStats();
+    expect(stats.count).toBe(0);
+  });
+
+  it("handles DPR change during render without crashing", () => {
+    const renderer = new CanvasRenderer();
+    const world = new World();
+    world.setResource("ScreenConfig", { width: 800, height: 600 });
+
+    const mockCanvas = { width: 800, height: 600 } as HTMLCanvasElement;
+    const mockCtx = {
+      canvas: mockCanvas,
+      fillStyle: "",
+      strokeStyle: "",
+      lineWidth: 1,
+      font: "",
+      textBaseline: "",
+      fillRect: jest.fn(),
+      strokeRect: jest.fn(),
+      fillText: jest.fn().mockReturnValue({ width: 100 }),
+      save: jest.fn(),
+      restore: jest.fn(),
+      setTransform: jest.fn(),
+      translate: jest.fn(),
+      scale: jest.fn(),
+      beginPath: jest.fn(),
+      rect: jest.fn(),
+      rotate: jest.fn(),
+      arc: jest.fn(),
+      fill: jest.fn(),
+      stroke: jest.fn(),
+    } as unknown as CanvasRenderingContext2D;
+
+    // Render with DPR 1
+    const origWindow = globalThis.window;
+    globalThis.window = { devicePixelRatio: 1 } as unknown as Window & typeof globalThis;
+    renderer.render(world, mockCtx as unknown as CanvasRenderingContext2D);
+    expect(mockCanvas.width).toBe(800); // 800 * 1
+
+    // Render with DPR 2
+    ;(globalThis.window as any).devicePixelRatio = 2;
+    renderer.render(world, mockCtx as unknown as CanvasRenderingContext2D);
+    // Canvas width should be 800 * 2 = 1600 after syncSize
+    expect(mockCanvas.width).toBe(1600);
+
+    // Restore
+    globalThis.window = origWindow;
+  });
+});
+
+describe("CanvasRenderer Scene Transitions", () => {
+  let mockCtx: MockCanvasCtx;
+
+  beforeEach(() => {
+    mockCtx = {
+      canvas: { width: 800, height: 600 },
+      fillStyle: "",
+      strokeStyle: "",
+      lineWidth: 1,
+      font: "",
+      textBaseline: "",
+      fillRect: jest.fn(),
+      strokeRect: jest.fn(),
+      fillText: jest.fn().mockReturnValue({ width: 100 }),
+      save: jest.fn(),
+      restore: jest.fn(),
+      setTransform: jest.fn(),
+      translate: jest.fn(),
+      scale: jest.fn(),
+      beginPath: jest.fn(),
+      rect: jest.fn(),
+      rotate: jest.fn(),
+      arc: jest.fn(),
+      fill: jest.fn(),
+      stroke: jest.fn(),
+    };
+  });
+
+  it("captures oldScene snapshot only once during drawsBothScenes transition", () => {

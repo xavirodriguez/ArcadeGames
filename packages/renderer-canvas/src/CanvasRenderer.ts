@@ -187,7 +187,8 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
                   this.transitionSnapshotScene !== oldScene ||
                   !this.isTransitionSnapshotCaptured ||
                   this.transitionSnapshotWidth !== canvas.width ||
-                  this.transitionSnapshotHeight !== canvas.height
+                  this.transitionSnapshotHeight !== canvas.height ||
+                  this.lastDpr !== (typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1)
                 ) {
                   octx.clearRect(0, 0, off.width, off.height);
                   this.renderSceneWorld(oldScene, octx);

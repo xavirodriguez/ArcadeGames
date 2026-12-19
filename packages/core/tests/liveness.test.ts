@@ -111,7 +111,11 @@ describe("RRI-00B — GameLoop liveness soak", () => {
     // Fire 30 ticks after resume — should fire updates again.
     const afterResume = advanceAndTick(loop, 30);
 
-    // VERIFICATION: The paused period should have contributed 0 new updates.
+    // VERIFICATION: The paused period must have contributed 0 new updates.
+    // A resume that keeps firing while paused would break rollback guarantees.
+    expect(duringPause).toBe(0);
+    // Baseline sanity: the pre-pause period must have made progress.
+    expect(after30).toBeGreaterThan(0);
     // The resumed period should have fired new updates.
     // gained = afterResume - after30 should be > 0.
     const gained = afterResume - after30;

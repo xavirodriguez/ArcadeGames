@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World, SceneState } from "@tiny-aster/core";
 import { CanvasRenderer, FrameTimeMeter } from "../CanvasRenderer";
 
 interface MockCanvasCtx {
@@ -283,7 +283,7 @@ describe("CanvasRenderer Scene Transitions", () => {
 });
 
 describe("CanvasRenderer Viewport and render pipeline integration", () => {
-  it("always uses computeViewportFit instead of viewportSnapshot game shortcut", () => {
+  it("does not throw on a partial/malformed ViewportSnapshot (treats it as stale and falls back)", () => {
     const renderer = new CanvasRenderer();
     const world = new World();
     world.setResource("ScreenConfig", { width: 800, height: 600 });
@@ -311,13 +311,15 @@ describe("CanvasRenderer Viewport and render pipeline integration", () => {
       scale: jest.fn(),
       beginPath: jest.fn(),
       rect: jest.fn(),
+      clip: jest.fn(),
       rotate: jest.fn(),
       arc: jest.fn(),
       fill: jest.fn(),
       stroke: jest.fn(),
     } as unknown as CanvasRenderingContext2D;
 
-    // Render should work regardless of viewportSnapshot.game existing
+    // A snapshot missing `surface` cannot be validated as fresh; render must
+    // still succeed by falling back to computeViewportFit.
     expect(() => {
       renderer.render(world, mockCtx as unknown as CanvasRenderingContext2D);
     }).not.toThrow();
@@ -349,6 +351,7 @@ describe("CanvasRenderer Viewport and render pipeline integration", () => {
       scale: jest.fn(),
       beginPath: jest.fn(),
       rect: jest.fn(),
+      clip: jest.fn(),
       rotate: jest.fn(),
       arc: jest.fn(),
       fill: jest.fn(),
@@ -372,32 +375,3 @@ describe("CanvasRenderer Viewport and render pipeline integration", () => {
   });
 });
 
-describe("CanvasRenderer Scene Transitions", () => {
-  let mockCtx: MockCanvasCtx;
-
-  beforeEach(() => {
-    mockCtx = {
-      canvas: { width: 800, height: 600 },
-      fillStyle: "",
-      strokeStyle: "",
-      lineWidth: 1,
-      font: "",
-      textBaseline: "",
-      fillRect: jest.fn(),
-      strokeRect: jest.fn(),
-      fillText: jest.fn().mockReturnValue({ width: 100 }),
-      save: jest.fn(),
-      restore: jest.fn(),
-      setTransform: jest.fn(),
-      translate: jest.fn(),
-      scale: jest.fn(),
-      beginPath: jest.fn(),
-      rect: jest.fn(),
-      rotate: jest.fn(),
-      arc: jest.fn(),
-      fill: jest.fn(),
-      stroke: jest.fn(),
-    };
-  });
-
-  it("captures oldScene snapshot only once during drawsBothScenes transition", () => {

@@ -1,4 +1,4 @@
-import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, Scene, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, isVisualOffsetComponent, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS, FrameTimeMeter, FrameTimeStats, recordAdaptiveRenderSample, warnInvalidDrawerOnce, registerValidatedDrawer, executeEffectPass } from "@tiny-aster/core";
+import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, Scene, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, ViewportSnapshot, isVisualOffsetComponent, resolveRenderViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS, FrameTimeMeter, FrameTimeStats, recordAdaptiveRenderSample, warnInvalidDrawerOnce, registerValidatedDrawer, executeEffectPass } from "@tiny-aster/core";
 import { CanvasCircleDrawer, CanvasBoxDrawer, CanvasPolygonDrawer } from "./CanvasShapeDrawers";
 import { CanvasSpriteDrawer } from "./CanvasSpriteDrawer";
 import { canvasCameraAdapter, canvasEntityAdapter, canvasViewportAdapter } from "./CanvasAdapter";
@@ -38,8 +38,25 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
   private isTransitionSnapshotCaptured = false;
   private transitionSnapshotWidth = -1;
   private transitionSnapshotHeight = -1;
+  /**
+   * Live DPR the cached offscreen snapshot was captured at. Compared against
+   * `window.devicePixelRatio` directly (not `lastDpr`, which only updates when
+   * the main canvas runs `syncSize` — it does not during a double-scene
+   * transition when the incoming scene carries no ScreenConfig, so reusing it
+   * caused a full offscreen re-capture every frame).
+   */
+  private transitionSnapshotDpr = -1;
+  /**
+   * While capturing a transition's offscreen snapshot, `renderWorld` must not
+   * resize the offscreen canvas from the old scene world's ScreenConfig (or
+   * repoint this renderer's size trackers at it). The offscreen always mirrors
+   * the main canvas dimensions so the transition effect composites a snapshot
+   * of the correct size.
+   */
+  private suspendSyncSize = false;
 
   public syncSize(canvas: HTMLCanvasElement | OffscreenCanvas, screenConfig?: { width: number; height: number }): void {
+    if (this.suspendSyncSize) return;
     const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
     if (!screenConfig) return;
 
@@ -183,19 +200,31 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
               const off = this.getOffscreen(canvas.width, canvas.height);
               const octx = off.getContext("2d");
               if (octx) {
+                const liveDpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
                 if (
                   this.transitionSnapshotScene !== oldScene ||
                   !this.isTransitionSnapshotCaptured ||
                   this.transitionSnapshotWidth !== canvas.width ||
                   this.transitionSnapshotHeight !== canvas.height ||
-                  this.lastDpr !== (typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1)
+                  this.transitionSnapshotDpr !== liveDpr
                 ) {
                   octx.clearRect(0, 0, off.width, off.height);
-                  this.renderSceneWorld(oldScene, octx);
+                  // Render the old scene at the main canvas size: suspend
+                  // syncSize so the old world's ScreenConfig cannot resize the
+                  // offscreen (or poison this renderer's size trackers).
+                  this.suspendSyncSize = true;
+                  try {
+                    this.renderSceneWorld(oldScene, octx);
+                  } finally {
+                    this.suspendSyncSize = false;
+                  }
                   this.transitionSnapshotScene = oldScene;
                   this.isTransitionSnapshotCaptured = true;
-                  this.transitionSnapshotWidth = canvas.width;
-                  this.transitionSnapshotHeight = canvas.height;
+                  // Record the actual captured surface size, which always
+                  // mirrors the main canvas.
+                  this.transitionSnapshotWidth = off.width;
+                  this.transitionSnapshotHeight = off.height;
+                  this.transitionSnapshotDpr = liveDpr;
                 }
                 if (!options) {
                   options = {};
@@ -293,12 +322,21 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
 
     const { viewportWidth, viewportHeight, entries, mainCamera } = plan;
 
-    // Always compute viewport fit from current screenConfig and render plan dimensions.
-    // Do NOT use viewportSnapshot?.game as a shortcut, because its cached scale/scaleX/scaleY
-    // may be stale after a resize/DPR change, causing the half-right clipping bug (see
-    // TECHNICAL_AUDIT_REPORT.md → Fallo #1). The snapshot resource is still published for
-    // other consumers (input, UI), but rendering must use current dimensions.
-    const viewportFit = computeViewportFit(screenConfig, viewportWidth, viewportHeight);
+    // Prefer a fresh ViewportSnapshot (ADR-021 unified viewport) so the game's
+    // configured reference dimensions and aspect-ratio policy (contain/cover/
+    // stretch) are honored. A stale snapshot — left behind by a resize, a DPR
+    // change, or a scene transition — must NOT feed its cached scale/offsets
+    // into the letterbox transform (that caused the half-right clipping bug;
+    // see TECHNICAL_AUDIT_REPORT.md → Fallo #1), so the shared resolver falls
+    // back to the fit recomputed from the current ScreenConfig.
+    const viewportSnapshot = world.getResource<ViewportSnapshot>("ViewportSnapshot");
+    const viewportFit = resolveRenderViewportFit(
+      viewportSnapshot,
+      screenConfig,
+      viewportWidth,
+      viewportHeight,
+      dpr
+    );
     const { scale, offsetX, offsetY } = viewportFit;
 
     canvasViewportAdapter.setTransform(ctx, dpr, 0, 0, dpr, 0, 0);

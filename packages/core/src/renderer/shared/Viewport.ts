@@ -323,11 +323,26 @@ export function screenToGame(
   if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return null;
   const g = snapshot.game;
   if (g.scaleX <= 0 || g.scaleY <= 0) return null;
-  const localX = point.x - g.x;
-  const localY = point.y - g.y;
+  const localX = (point.x - g.x) / g.scaleX;
+  const localY = (point.y - g.y) / g.scaleY;
+  // Documented contract: points outside the game rect map to null so input
+  // handlers can ignore touches in letterbox bands or outside the surface.
+  // A tiny edge epsilon keeps exact-border points from being rejected by
+  // floating-point error; in-range results are clamped to the reference rect.
+  const edge = 1e-6;
+  if (
+    !Number.isFinite(localX) ||
+    !Number.isFinite(localY) ||
+    localX < -edge ||
+    localX > g.referenceWidth + edge ||
+    localY < -edge ||
+    localY > g.referenceHeight + edge
+  ) {
+    return null;
+  }
   return {
-    x: localX / g.scaleX,
-    y: localY / g.scaleY
+    x: Math.min(g.referenceWidth, Math.max(0, localX)),
+    y: Math.min(g.referenceHeight, Math.max(0, localY))
   };
 }
 
@@ -341,4 +356,66 @@ export function gameToScreen(
     x: g.x + point.x * g.scaleX,
     y: g.y + point.y * g.scaleY
   };
+}
+
+/** Logical-dimension tolerance (px) for treating a snapshot as current. */
+const FRESH_SCREEN_DIMENSION_EPSILON = 0.5;
+/** Tolerance for comparing the snapshot surface pixel ratio with the live DPR. */
+const FRESH_DPR_EPSILON = 1e-6;
+
+/**
+ * Resolves the viewport fit used by renderers to letterbox/clip the logical
+ * game area onto the current render surface.
+ *
+ * A `ViewportSnapshot` is preferred only when it is **fresh**: it was resolved
+ * for the same logical screen dimensions the renderer is drawing into (within
+ * layout epsilon) and the same device pixel ratio as the live surface. Stale
+ * snapshots — left behind by a resize, a scene transition, or a publisher using
+ * different coordinate conventions — would otherwise feed outdated scales or
+ * letterbox offsets into `clipRect`, cropping the rendered game area. When the
+ * snapshot is missing or stale, the fit is recomputed from `screenConfig` so
+ * the transform always stays within the canvas bounds.
+ *
+ * Pure: does not mutate inputs or read globals beyond its arguments.
+ */
+export function resolveRenderViewportFit(
+  snapshot: ViewportSnapshot | undefined,
+  screenConfig: { width: number; height: number } | undefined,
+  viewportWidth: number,
+  viewportHeight: number,
+  devicePixelRatio: number
+): ViewportFitResult {
+  if (
+    snapshot !== undefined &&
+    screenConfig !== undefined &&
+    isPositiveFinite(screenConfig.width) &&
+    isPositiveFinite(screenConfig.height) &&
+    isPositiveFinite(devicePixelRatio)
+  ) {
+    const { game, screen, surface } = snapshot;
+    const fresh =
+      // Malformed/partial snapshots (legacy or external producers) are
+      // treated as stale rather than throwing during the render loop.
+      screen !== undefined &&
+      surface !== undefined &&
+      isPositiveFinite(screen.width) &&
+      isPositiveFinite(screen.height) &&
+      Math.abs(screen.width - screenConfig.width) <= FRESH_SCREEN_DIMENSION_EPSILON &&
+      Math.abs(screen.height - screenConfig.height) <= FRESH_SCREEN_DIMENSION_EPSILON &&
+      Number.isFinite(surface.pixelRatio) &&
+      surface.pixelRatio > 0 &&
+      Math.abs(surface.pixelRatio - devicePixelRatio) <= FRESH_DPR_EPSILON;
+
+    if (fresh) {
+      return {
+        scale: game.scale,
+        scaleX: game.scaleX,
+        scaleY: game.scaleY,
+        offsetX: game.letterboxOffsetX,
+        offsetY: game.letterboxOffsetY
+      };
+    }
+  }
+
+  return computeViewportFit(screenConfig, viewportWidth, viewportHeight);
 }

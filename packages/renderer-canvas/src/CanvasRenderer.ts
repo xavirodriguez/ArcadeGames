@@ -292,18 +292,12 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
 
     const { viewportWidth, viewportHeight, entries, mainCamera } = plan;
 
-    const viewportSnapshot = world.getResource<{
-      game?: { scale: number; scaleX: number; scaleY: number; letterboxOffsetX: number; letterboxOffsetY: number };
-    }>("ViewportSnapshot");
-    const viewportFit = viewportSnapshot?.game
-      ? {
-          scale: viewportSnapshot.game.scale,
-          scaleX: viewportSnapshot.game.scaleX,
-          scaleY: viewportSnapshot.game.scaleY,
-          offsetX: viewportSnapshot.game.letterboxOffsetX,
-          offsetY: viewportSnapshot.game.letterboxOffsetY,
-        }
-      : computeViewportFit(screenConfig, viewportWidth, viewportHeight);
+    // Always compute viewport fit from current screenConfig and render plan dimensions.
+    // Do NOT use viewportSnapshot?.game as a shortcut, because its cached scale/scaleX/scaleY
+    // may be stale after a resize/DPR change, causing the half-right clipping bug (see
+    // TECHNICAL_AUDIT_REPORT.md → Fallo #1). The snapshot resource is still published for
+    // other consumers (input, UI), but rendering must use current dimensions.
+    const viewportFit = computeViewportFit(screenConfig, viewportWidth, viewportHeight);
     const { scale, offsetX, offsetY } = viewportFit;
 
     canvasViewportAdapter.setTransform(ctx, dpr, 0, 0, dpr, 0, 0);

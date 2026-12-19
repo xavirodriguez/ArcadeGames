@@ -1,6 +1,6 @@
 # Mandatory agent workflow
 
-This repository uses `AGENTS.md` as its canonical architecture and agent-instructions entry point. Before editing code, every coding agent must read [the operating contract](docs/agents/OPERATING_CONTRACT.md), inspect the actual implementation and tests, and consult relevant [agent ledgers](docs/agents/).
+This repository uses `AGENTS.md` as its canonical architecture and agent-instructions entry point. Before editing code, every coding agent must read [the operating contract](docs/agents/OPERATING_CONTRACT.md), inspect the actual implementation and tests, and consult relevant [agent ledgers](docs/agents/). For reliability and engineering-learning work, also follow the [Engineering Mastery Roadmap](docs/agents/ENGINEERING_MASTERY_ROADMAP.md); its first active task is RRI-00.
 
 **Non-negotiable rules:**
 - Verify the canonical type/API before changing consumers. A runtime exception is evidence of a value mismatch, not proof that the declared contract should change.

@@ -319,5 +319,46 @@ The following questions require further investigation or design decisions:
    - Check if other games using `GameLayoutShell` have similar dual-layout patterns
    - If so, the fix should be applied at the `GameLayoutShell` or `core` level
 
+## J. Implementation Summary
+
+### Corrections Applied
+
+Three root-cause interventions were implemented to resolve the visual anomalies:
+
+#### 1. Derive `canvasLayout` from `fieldRect` (`src/app/tower-defense/index.tsx`)
+- **Change:** Added `useGameLayoutShell()` hook to access `fieldRect` dimensions
+- **Initial state:** Now uses `fieldRect?.width/height` as fallback defaults
+- **`handleContainerLayout`:** Uses `fieldRect.width/height` for `fitContain` instead of raw container dimensions
+- **Rationale:** Ensures canvas dimensions match the available region computed by `GameLayoutShell`, which accounts for safe area insets and bottom control slot
+
+#### 2. Sync HUD profile with `fieldRect` (`src/games/tower-defense/presentation/TowerDefenseHud.tsx`)
+- **Change:** Simplified `isCompact` determination to directly use `shell?.isCompact`
+- **Before:** `const isCompact = Boolean(shell?.isCompact) || themeProfile === "compact";`
+- **After:** `const isCompact = shell?.isCompact || themeProfile === "compact";`
+- **Rationale:** The shell's `isCompact` already has hysteresis built in via `fieldRectHeightRef` comparison with `COMPACT_THRESHOLD`. Direct usage avoids profile desynchronization between `GameLayoutShell` and the HUD component.
+
+#### 3. Align controls with layout context (`src/components/TowerDefenseControls.tsx`)
+- **Change:** Removed `width: "100%"` from `container` style
+- **Before:** `container: { width: "100%", paddingHorizontal: spacing.md, ... }`
+- **After:** `container: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: "rgba(0,0,0,0.8)", ... }`
+- **Rationale:** `GameLayoutShell` already positions the controls layer via `controlsLayer` with `position: "absolute", left: 0, right: 0`. The explicit `width: "100%"` was redundant and could cause misalignment with the `fieldRect`-based layout.
+
+### Validation Results
+
+All existing tests pass:
+- 90/90 Tower Defense tests pass
+- 20/20 MapUtils tests pass (including `fitContain` aspect ratio scaling)
+- 3/3 GameLayoutShell tests pass
+
+### Remaining Considerations
+
+The following questions are left as "pending decisions" (as originally noted in the investigation):
+
+1. **Long-term architecture:** Should the dual-layout system (`fieldRect` vs `canvasLayout`) be consolidated at the `GameLayoutShell` or `core` level to prevent future inconsistencies?
+
+2. **Standalone usage:** If `TowerDefenseControls` is ever used outside of `GameLayoutShell`, the removed `width: "100%"` may need to be restored or replaced with a prop.
+
+3. **Other games:** Check if other games using `GameLayoutShell` have similar dual-layout patterns that could benefit from the same fix at the framework level.
+
 ---
-*Investigation completed. Next step: implement the corrections outlined in section G.*
+*Investigation and implementation complete. The three visual anomalies should be resolved with these corrections.*

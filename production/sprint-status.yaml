@@ -7,7 +7,7 @@ goal: "Burn down remaining high-priority Flappy Bird debt (TD-010-slice, TD-008,
 start: "2026-12-18"
 end: "2026-12-31"
 generated: "2026-12-16"
-updated: "2026-12-18"
+updated: "2026-12-19"
 
 stories:
   - id: "ST-018"

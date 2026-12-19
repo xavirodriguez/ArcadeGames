@@ -130,7 +130,7 @@ export const TowerDefenseControls: FC<TowerDefenseControlsProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    width: "100%",
+    // Width is managed by GameLayoutShell's controlsLayer (position: absolute, left: 0, right: 0)
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     backgroundColor: "rgba(0,0,0,0.8)",

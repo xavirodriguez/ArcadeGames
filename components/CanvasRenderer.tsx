@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { View, StyleSheet, Platform } from "react-native";
 import { useSharedValue } from "react-native-reanimated";
-import { World, GameLoop, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, GameLoop, CoreComponentRegistry, resolveViewport } from "@tiny-aster/core";
 import { CanvasRenderer as EngineCanvasRenderer } from "@tiny-aster/renderer-canvas";
 import { useGameWheel } from "@/src/hooks/useGameWheel";
 import { subscribeRenderFrames } from "@/src/games/shared/rendering/subscribeRenderFrames";
@@ -62,6 +62,8 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
     height: fieldRect.height,
     pixelRatio: dpr,
   });
+  const viewportInputKeyRef = useRef<string | null>(null);
+  const viewportRevisionRef = useRef(0);
   screenConfigRef.current = {
     width: fieldRect.width,
     height: fieldRect.height,
@@ -127,8 +129,24 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
           gameLoop,
           () => (typeof world === "function" ? world() : world),
           (activeWorld) => {
-            if (lastSyncedWorldRef.current !== activeWorld) {
+            const gameConfig = activeWorld.getResource<{ viewportWidth?: number; viewportHeight?: number; aspectRatioPolicy?: "contain" | "cover" | "stretch" }>("GameConfig");
+            const refW = gameConfig?.viewportWidth && gameConfig.viewportWidth > 0 ? gameConfig.viewportWidth : screenConfigRef.current.width;
+            const refH = gameConfig?.viewportHeight && gameConfig.viewportHeight > 0 ? gameConfig.viewportHeight : screenConfigRef.current.height;
+            const input = {
+              screen: { x: fieldRect.x, y: fieldRect.y, width: fieldRect.width, height: fieldRect.height, safeArea: { top: 0, right: 0, bottom: 0, left: 0 } },
+              surface: { pixelWidth: Math.round(fieldRect.width * dpr), pixelHeight: Math.round(fieldRect.height * dpr), pixelRatio: dpr },
+              availableRegion: { x: fieldRect.x, y: fieldRect.y, width: fieldRect.width, height: fieldRect.height },
+              gameConfig: { referenceWidth: refW, referenceHeight: refH, aspectRatioPolicy: gameConfig?.aspectRatioPolicy ?? "contain" },
+            };
+            const key = JSON.stringify(input) + ":" + String(activeWorld);
+            if (key !== viewportInputKeyRef.current) {
+              viewportInputKeyRef.current = key;
               activeWorld.setResource("ScreenConfig", screenConfigRef.current);
+              viewportRevisionRef.current += 1;
+              const result = resolveViewport({ revision: viewportRevisionRef.current, ...input });
+              if (result.status === "success") {
+                activeWorld.setResource("ViewportSnapshot", result.snapshot);
+              }
               lastSyncedWorldRef.current = activeWorld;
             }
             rendererRef.current?.render(activeWorld, ctx);
@@ -152,6 +170,24 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
     const unsub = gameLoop.subscribeRender((alpha) => {
       const activeWorld = typeof world === "function" ? world() : world;
       activeWorld.setResource("ScreenConfig", screenConfigRef.current);
+      const gameConfig = activeWorld.getResource<{ viewportWidth?: number; viewportHeight?: number; aspectRatioPolicy?: "contain" | "cover" | "stretch" }>("GameConfig");
+      const refW = gameConfig?.viewportWidth && gameConfig.viewportWidth > 0 ? gameConfig.viewportWidth : screenConfigRef.current.width;
+      const refH = gameConfig?.viewportHeight && gameConfig.viewportHeight > 0 ? gameConfig.viewportHeight : screenConfigRef.current.height;
+      const input = {
+        screen: { x: fieldRect.x, y: fieldRect.y, width: fieldRect.width, height: fieldRect.height, safeArea: { top: 0, right: 0, bottom: 0, left: 0 } },
+        surface: { pixelWidth: Math.round(fieldRect.width * dpr), pixelHeight: Math.round(fieldRect.height * dpr), pixelRatio: dpr },
+        availableRegion: { x: fieldRect.x, y: fieldRect.y, width: fieldRect.width, height: fieldRect.height },
+        gameConfig: { referenceWidth: refW, referenceHeight: refH, aspectRatioPolicy: gameConfig?.aspectRatioPolicy ?? "contain" },
+      };
+      const key = JSON.stringify(input) + ":" + String(activeWorld);
+      if (key !== viewportInputKeyRef.current) {
+        viewportInputKeyRef.current = key;
+        viewportRevisionRef.current += 1;
+        const result = resolveViewport({ revision: viewportRevisionRef.current, ...input });
+        if (result.status === "success") {
+          activeWorld.setResource("ViewportSnapshot", result.snapshot);
+        }
+      }
       skiaRedrawAlpha.value = alpha;
     });
 
@@ -197,6 +233,21 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
   useEffect(() => {
     const activeWorld = typeof world === "function" ? world() : world;
     activeWorld.setResource("ScreenConfig", screenConfigRef.current);
+    const gameConfig = activeWorld.getResource<{ viewportWidth?: number; viewportHeight?: number; aspectRatioPolicy?: "contain" | "cover" | "stretch" }>("GameConfig");
+    const refW = gameConfig?.viewportWidth && gameConfig.viewportWidth > 0 ? gameConfig.viewportWidth : screenConfigRef.current.width;
+    const refH = gameConfig?.viewportHeight && gameConfig.viewportHeight > 0 ? gameConfig.viewportHeight : screenConfigRef.current.height;
+    const input = {
+      screen: { x: fieldRect.x, y: fieldRect.y, width: fieldRect.width, height: fieldRect.height, safeArea: { top: 0, right: 0, bottom: 0, left: 0 } },
+      surface: { pixelWidth: Math.round(fieldRect.width * dpr), pixelHeight: Math.round(fieldRect.height * dpr), pixelRatio: dpr },
+      availableRegion: { x: fieldRect.x, y: fieldRect.y, width: fieldRect.width, height: fieldRect.height },
+      gameConfig: { referenceWidth: refW, referenceHeight: refH, aspectRatioPolicy: gameConfig?.aspectRatioPolicy ?? "contain" },
+    };
+    viewportInputKeyRef.current = JSON.stringify(input) + ":" + String(activeWorld);
+    viewportRevisionRef.current += 1;
+    const result = resolveViewport({ revision: viewportRevisionRef.current, ...input });
+    if (result.status === "success") {
+      activeWorld.setResource("ViewportSnapshot", result.snapshot);
+    }
     lastSyncedWorldRef.current = activeWorld;
   }, [world, fieldRect, dpr]);
 

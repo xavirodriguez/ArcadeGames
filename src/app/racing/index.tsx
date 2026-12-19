@@ -54,6 +54,22 @@ export default function RacingScreen() {
     }
   }, [screenConfigWorld]);
 
+  // Agregar listener de resize y orientación para actualizar ScreenConfig dinámicamente
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleResize = () => {
+      if (canvasSizeRef.current && game) {
+        game.getWorld().setResource("ScreenConfig", canvasSizeRef.current);
+      }
+    };
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("orientationchange", handleResize);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("orientationchange", handleResize);
+    };
+  }, [canvasSizeRef, game]);
+
   const handleCanvasLayout = useCallback((event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     if (width > 0 && height > 0) {

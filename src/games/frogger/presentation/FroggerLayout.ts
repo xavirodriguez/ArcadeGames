@@ -1,4 +1,5 @@
 import { FROGGER_BACKGROUND_ROWS } from "../rendering/FroggerVisualTokens";
+import type { GameViewport } from "@tiny-aster/core";
 
 export type HudProfile = "compact" | "regular";
 
@@ -62,32 +63,35 @@ export interface FroggerRenderedLayout {
  * Gameplay rows occupy the rendered viewport, NOT the full canvas element,
  * so diagnostics must use this rect before testing HUD/controls overlap.
  */
+/**
+ * Derives the rendered layout from a unified ViewportSnapshot's GameViewport,
+ * instead of recomputing the contain-fit. The fit is owned by the shared resolver.
+ */
 export function resolveFroggerRenderedLayout(
-  canvasRect: FroggerRect,
-  config: FroggerLayoutConfig
+  gameViewport: GameViewport | null | undefined,
+  totalRows: number
 ): FroggerRenderedLayout | null {
   if (
-    canvasRect.width <= 0 ||
-    canvasRect.height <= 0 ||
-    config.viewportWidth <= 0 ||
-    config.viewportHeight <= 0 ||
-    config.totalRows <= 0
+    !gameViewport ||
+    !Number.isFinite(gameViewport.scale) ||
+    gameViewport.scale <= 0 ||
+    gameViewport.width <= 0 ||
+    gameViewport.height <= 0 ||
+    !Number.isFinite(totalRows) ||
+    totalRows <= 0
   ) {
     return null;
   }
 
-  const scale = Math.min(
-    canvasRect.width / config.viewportWidth,
-    canvasRect.height / config.viewportHeight
-  );
-  const renderedWidth = config.viewportWidth * scale;
-  const renderedHeight = config.viewportHeight * scale;
-  const offsetX = (canvasRect.width - renderedWidth) / 2;
-  const offsetY = (canvasRect.height - renderedHeight) / 2;
-  const rowHeight = renderedHeight / config.totalRows;
+  const scale = gameViewport.scale;
+  const offsetX = gameViewport.letterboxOffsetX;
+  const offsetY = gameViewport.letterboxOffsetY;
+  const renderedWidth = gameViewport.width;
+  const renderedHeight = gameViewport.height;
+  const rowHeight = renderedHeight / totalRows;
 
-  const left = canvasRect.left + offsetX;
-  const top = canvasRect.top + offsetY;
+  const left = gameViewport.x;
+  const top = gameViewport.y;
   const right = left + renderedWidth;
   const bottom = top + renderedHeight;
 

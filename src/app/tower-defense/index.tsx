@@ -23,6 +23,7 @@ import {
   cellCenter,
   fitContain,
 } from "../../games/tower-defense/MapUtils";
+import { resolveViewport } from "@tiny-aster/core";
 import towerDefenseConfigRaw from "../../games/tower-defense/config/tower-defense.json";
 import type { TowerDefenseConfig } from "../../games/tower-defense/types/TowerDefenseConfigSchema";
 import type {
@@ -288,6 +289,20 @@ function TowerDefensePlay({
         towerDefenseConfigRaw.worldHeight
       );
       setCanvasLayout(fitted);
+      // Publish unified viewport snapshot (renderer prefers it over ScreenConfig).
+      const world = game?.getWorld?.();
+      if (world) {
+        const result = resolveViewport({
+          revision: 1,
+          screen: { x: 0, y: 0, width: fitted.width, height: fitted.height, safeArea: { top: 0, right: 0, bottom: 0, left: 0 } },
+          surface: { pixelWidth: fitted.width, pixelHeight: fitted.height, pixelRatio: 1 },
+          availableRegion: { x: 0, y: 0, width: fitted.width, height: fitted.height },
+          gameConfig: { referenceWidth: towerDefenseConfigRaw.worldWidth, referenceHeight: towerDefenseConfigRaw.worldHeight, aspectRatioPolicy: "contain" },
+        });
+        if (result.status === "success") {
+          world.setResource("ViewportSnapshot", result.snapshot);
+        }
+      }
     }
   };
 

@@ -47,6 +47,7 @@ import {
   createTowerDefenseHudDebugApi,
   type HudTapInputSample,
 } from "@/debug/HudE2EDebug";
+import { useGameLayoutShell } from "@/components/ui/GameLayoutShell";
 
 type CanvasCoordinateEvent = {
   nativeEvent: {
@@ -271,20 +272,26 @@ function TowerDefensePlay({
     };
   }, [game]);
 
+  const { fieldRect } = useGameLayoutShell();
+
   const [canvasLayout, setCanvasLayout] = useState<{
     width: number;
     height: number;
   }>({
-    width: towerDefenseConfigRaw.worldWidth,
-    height: towerDefenseConfigRaw.worldHeight,
+    width: fieldRect?.width ?? towerDefenseConfigRaw.worldWidth,
+    height: fieldRect?.height ?? towerDefenseConfigRaw.worldHeight,
   });
 
   const handleContainerLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
     if (width > 0 && height > 0) {
+      // Use fieldRect dimensions as the available region to ensure consistency
+      // with HUD and controls layout computation
+      const availableWidth = fieldRect?.width ?? width;
+      const availableHeight = fieldRect?.height ?? height;
       const fitted = fitContain(
-        width,
-        height,
+        availableWidth,
+        availableHeight,
         towerDefenseConfigRaw.worldWidth,
         towerDefenseConfigRaw.worldHeight
       );

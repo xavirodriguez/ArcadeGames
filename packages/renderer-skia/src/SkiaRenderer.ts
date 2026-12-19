@@ -1,4 +1,4 @@
-import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, buildRenderPlan, RenderQueueEntry, isVisualOffsetComponent, computeViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS, FrameTimeMeter, FrameTimeStats, recordAdaptiveRenderSample, warnInvalidDrawerOnce, registerValidatedDrawer, executeEffectPass } from "@tiny-aster/core";
+import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, buildRenderPlan, RenderQueueEntry, ViewportSnapshot, isVisualOffsetComponent, resolveRenderViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS, FrameTimeMeter, FrameTimeStats, recordAdaptiveRenderSample, warnInvalidDrawerOnce, registerValidatedDrawer, executeEffectPass } from "@tiny-aster/core";
 import { SkCanvas, SkPaint, Skia, PaintStyle } from "@shopify/react-native-skia";
 import { SkiaCircleDrawer, SkiaBoxDrawer, SkiaPolygonDrawer } from "./SkiaShapeDrawers";
 import { SkiaSpriteDrawer } from "./SkiaSpriteDrawer";
@@ -106,13 +106,24 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
     const hasPerfClock = typeof performance !== "undefined";
     const startMs = hasPerfClock ? performance.now() : 0;
     const screenConfig = world.getResource<{ width: number; height: number }>("ScreenConfig");
+    const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
     const plan = buildRenderPlan(world, this.entriesBuffer);
     // Keep buffer reference in case buildRenderPlan replaced the array
     this.entriesBuffer = plan.entries;
 
     const { viewportWidth, viewportHeight, entries, mainCamera } = plan;
 
-    const viewportFit = computeViewportFit(screenConfig, viewportWidth, viewportHeight);
+    // Prefer a fresh ViewportSnapshot (ADR-021 unified viewport); stale
+    // snapshots (resize / DPR change / scene transition) fall back to the fit
+    // recomputed from ScreenConfig so letterboxing stays within the canvas.
+    const viewportSnapshot = world.getResource<ViewportSnapshot>("ViewportSnapshot");
+    const viewportFit = resolveRenderViewportFit(
+      viewportSnapshot,
+      screenConfig,
+      viewportWidth,
+      viewportHeight,
+      dpr
+    );
     const { scale, offsetX, offsetY } = viewportFit;
 
     skiaViewportAdapter.save(canvas);

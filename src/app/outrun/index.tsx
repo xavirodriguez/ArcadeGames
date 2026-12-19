@@ -24,6 +24,7 @@ import {
 } from "@/components/ui";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useShowTouchControls } from "@/hooks/useShowTouchControls";
 import { hapticSelection } from "@/utils/haptics";
 import {
   createOutrunE2EDebugApi,
@@ -51,6 +52,7 @@ function readE2ESeedFromLocation(): number | undefined {
 
 export default function OutrunScreen() {
   const { t } = useTranslation();
+  const showTouchControls = useShowTouchControls();
   const [started, setStarted] = useState(false);
   const isE2E = process.env.EXPO_PUBLIC_E2E_HOOKS === "true";
   const [debugSeed, setDebugSeed] = useState<number | undefined>(readE2ESeedFromLocation);
@@ -159,14 +161,15 @@ export default function OutrunScreen() {
               onInitialize={(renderer) => game.initializeRenderer(renderer)}
             />
           }
-          controlsSlot={
+          controlsSlot={showTouchControls ? (
             <OutrunTouchControls
               game={game}
               handleInput={handleInput}
               isReady={isReady}
               isPaused={isPaused}
             />
-          }          debugSlot={<DebugOverlay game={game} />}
+          ) : null}
+          debugSlot={<DebugOverlay game={game} />}
         />
       </SafeAreaProvider>
     </GameErrorBoundary>

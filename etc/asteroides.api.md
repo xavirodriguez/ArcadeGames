@@ -199,6 +199,12 @@ export const ArcadeState: {
 export type ArcadeState = typeof ArcadeState[keyof typeof ArcadeState];
 
 // @public
+export function asCoreWorld<TComponents extends ComponentRegistry>(world: World<TComponents>): World<CoreComponentRegistry>;
+
+// @public
+export type AspectRatioPolicy = "contain" | "cover" | "stretch";
+
+// @public
 export type AssetDescriptor = z.infer<typeof AssetDescriptorSchema>;
 
 // @public
@@ -758,8 +764,10 @@ export function buildSnapshotMetadata<TComponents extends ComponentRegistry>(wor
     isSoA: true;
 };
 
+// Warning: (ae-forgotten-export) The symbol "ScreenConfigInsets" needs to be exported by the entry point index.d.ts
+//
 // @public
-export function calculateScreenConfig(canvas?: HTMLCanvasElement): {
+export function calculateScreenConfig(canvas?: HTMLCanvasElement, insets?: ScreenConfigInsets | null): {
     width: number;
     height: number;
     pixelRatio: number;
@@ -1238,7 +1246,7 @@ export function computeShipPhysics(transform: {
 export function computeSpriteTransform(sprite: SpriteComponent): SpriteTransform;
 
 // @public
-export function computeViewportFit(screenConfig: ViewportDimensions | undefined, viewportWidth: number, viewportHeight: number): ViewportFitResult;
+export function computeViewportFit(screenConfig: ViewportDimensions | undefined, viewportWidth: number, viewportHeight: number, policy?: AspectRatioPolicy): ViewportFitResult;
 
 // @public
 export function computeVisualOffset(visualOffset: VisualOffsetComponent | undefined): ComputedVisualOffset;
@@ -2680,11 +2688,15 @@ export class GamePresentationShell<TComponents extends ComponentRegistry = Compo
     canvas?: HTMLCanvasElement;
     destroy(): void;
     readonly game: BaseGame<unknown, TInput, TComponents, TEvents, TBlueprints>;
+    // (undocumented)
+    getViewportSnapshot(): ViewportSnapshot | undefined;
     handleScreenResize(): void;
     registerResizeListener(): void;
     sceneManager: SceneManager<TComponents>;
     setupCommonArcadeResources(canvas?: HTMLCanvasElement): void;
     unregisterResizeListener(): void;
+    updateViewport(input: ViewportResolveInput): ViewportResolveResult;
+    viewportSnapshot?: ViewportSnapshot;
 }
 
 // @public
@@ -2708,6 +2720,53 @@ export class GameSession {
     playTick(input: CompactInputFrame): void;
     readonly seed: number;
     readonly simulation: Simulation;
+}
+
+// @public (undocumented)
+export function gameToScreen(point: {
+    x: number;
+    y: number;
+}, snapshot: ViewportSnapshot): {
+    x: number;
+    y: number;
+} | null;
+
+// @public (undocumented)
+export interface GameViewport {
+    // (undocumented)
+    readonly height: number;
+    // (undocumented)
+    readonly letterboxOffsetX: number;
+    // (undocumented)
+    readonly letterboxOffsetY: number;
+    // (undocumented)
+    readonly referenceHeight: number;
+    // (undocumented)
+    readonly referenceWidth: number;
+    // (undocumented)
+    readonly revision: number;
+    // (undocumented)
+    readonly scale: number;
+    // (undocumented)
+    readonly scaleX: number;
+    // (undocumented)
+    readonly scaleY: number;
+    // (undocumented)
+    readonly width: number;
+    // (undocumented)
+    readonly x: number;
+    // (undocumented)
+    readonly y: number;
+}
+
+// @public (undocumented)
+export interface GameViewportConfig {
+    // (undocumented)
+    readonly aspectRatioPolicy: AspectRatioPolicy;
+    // (undocumented)
+    readonly referenceHeight: number;
+    // (undocumented)
+    readonly referenceWidth: number;
 }
 
 // @public
@@ -3123,6 +3182,18 @@ export class InputValidator {
     constructor(allowedActions: ReadonlySet<string>);
     sanitizeFrame(clientFrame: InputFrame): InputFrame;
     validateFrame(clientFrame: InputFrame, lastProcessedTick: number, maxTickDelta?: number): boolean;
+}
+
+// @public (undocumented)
+export interface Insets {
+    // (undocumented)
+    readonly bottom: number;
+    // (undocumented)
+    readonly left: number;
+    // (undocumented)
+    readonly right: number;
+    // (undocumented)
+    readonly top: number;
 }
 
 // @public
@@ -4354,6 +4425,16 @@ export interface PhaseVisualSpec {
     color?: string;
 }
 
+// @public (undocumented)
+export interface PhysicalSurface {
+    // (undocumented)
+    readonly pixelHeight: number;
+    // (undocumented)
+    readonly pixelRatio: number;
+    // (undocumented)
+    readonly pixelWidth: number;
+}
+
 // @public
 export const PHYSICS_MATERIAL_PRESETS: Readonly<Record<"normal" | "ice" | "mud" | "elastic" | "conveyor", PhysicsMaterial>>;
 
@@ -5192,6 +5273,12 @@ export function resetTrailComponent(trail: TrailComponent): void;
 export function resolveAudioOptions(eventName: string, payloadOptions?: Record<string, unknown>): AudioPlayOptions;
 
 // @public
+export function resolveRenderViewportFit(snapshot: ViewportSnapshot | undefined, screenConfig: {
+    width: number;
+    height: number;
+} | undefined, viewportWidth: number, viewportHeight: number, devicePixelRatio: number): ViewportFitResult;
+
+// @public
 export function resolveThemeColor<TRole extends string = GameRoleKey>(world: {
     getResource: <T>(key: string) => T | undefined;
 }, ...roles: TRole[]): string | undefined;
@@ -5211,6 +5298,9 @@ export function resolveTransitionEffect(effect?: string | ITransitionEffect): IT
 
 // @public
 export function resolveVehicleWaypointSteering(world: World<any>, entity: number, minPositiveThrottle?: number): VehicleWaypointSteeringContext | null;
+
+// @public
+export function resolveViewport(input: ViewportResolveInput): ViewportResolveResult;
 
 // @public
 export function resolveViewportDimensions(gameConfig?: {
@@ -5456,7 +5546,34 @@ export interface ScreenShakeComponent extends Component {
 
 // @public
 export class ScreenShakeSystem<TComponents extends CoreComponentRegistry = CoreComponentRegistry> extends System<TComponents> {
+    // (undocumented)
+    runsWhileFrozen: boolean;
     update(genericWorld: World<TComponents>, deltaTime: number): void;
+}
+
+// @public
+export function screenToGame(point: {
+    x: number;
+    y: number;
+}, snapshot: ViewportSnapshot): {
+    x: number;
+    y: number;
+} | null;
+
+// @public (undocumented)
+export interface ScreenViewport {
+    // (undocumented)
+    readonly height: number;
+    // (undocumented)
+    readonly revision: number;
+    // (undocumented)
+    readonly safeArea: Insets;
+    // (undocumented)
+    readonly width: number;
+    // (undocumented)
+    readonly x: number;
+    // (undocumented)
+    readonly y: number;
 }
 
 // @public
@@ -7060,11 +7177,58 @@ export interface ViewportDimensions {
     width: number;
 }
 
-// @public
+// @public (undocumented)
 export interface ViewportFitResult {
     offsetX: number;
     offsetY: number;
     scale: number;
+    scaleX: number;
+    scaleY: number;
+}
+
+// @public (undocumented)
+export interface ViewportResolveInput {
+    // (undocumented)
+    readonly availableRegion: {
+        readonly x: number;
+        readonly y: number;
+        readonly width: number;
+        readonly height: number;
+    };
+    // (undocumented)
+    readonly gameConfig: GameViewportConfig;
+    // (undocumented)
+    readonly revision: number;
+    // (undocumented)
+    readonly screen: {
+        readonly x: number;
+        readonly y: number;
+        readonly width: number;
+        readonly height: number;
+        readonly safeArea: Insets;
+    };
+    // (undocumented)
+    readonly surface: PhysicalSurface;
+}
+
+// @public (undocumented)
+export type ViewportResolveResult = {
+    readonly status: "success";
+    readonly snapshot: ViewportSnapshot;
+} | {
+    readonly status: "unavailable";
+};
+
+// @public (undocumented)
+export interface ViewportSnapshot {
+    // (undocumented)
+    readonly game: GameViewport;
+    // (undocumented)
+    readonly revision: number;
+    // (undocumented)
+    readonly screen: ScreenViewport;
+    // (undocumented)
+    readonly surface: PhysicalSurface;
 }
 
 // @public

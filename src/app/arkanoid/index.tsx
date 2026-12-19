@@ -14,6 +14,7 @@ import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { useArkanoidGame } from "@/hooks/useArkanoidGame";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useShowTouchControls } from "@/hooks/useShowTouchControls";
 import { TouchDragZone, TouchActionButton } from "@/components/controls";
 import { TouchInputState } from "@tiny-aster/core";
 import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
@@ -47,6 +48,7 @@ export default function ArkanoidScreen() {
 
 function ArkanoidContent() {
   const { t } = useTranslation();
+  const showTouchControls = useShowTouchControls();
   const [started, setStarted] = useState(false);
   const [playerName, setPlayerName] = useState("");
   const [initialSeed, setInitialSeed] = useState<number | undefined>();
@@ -177,7 +179,7 @@ function ArkanoidContent() {
             onInitialize={(renderer) => game.initializeRenderer(renderer)}
           />
         }
-        controlsSlot={
+        controlsSlot={showTouchControls ? (
           <TouchDragZone
             touchState={touchStateRef.current ?? undefined}
             target="paddle"
@@ -204,7 +206,7 @@ function ArkanoidContent() {
               />
             </View>
           </TouchDragZone>
-        }
+        ) : null}
         debugSlot={<DebugOverlay game={game} />}
         overlaySlot={
           gameState?.isGameOver ? (

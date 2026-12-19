@@ -73,7 +73,26 @@ export function TouchVirtualJoystick({
   const MAX_OFFSET = BASE_RADIUS - KNOB_RADIUS;
 
   const idleOpacity = floating ? 0 : opacity * 0.5;
-  const isVisible = useSharedValue(!floating);
+
+  // Detect if the primary pointer is touch-capable (coarse) vs mouse/fine.
+  // On desktop PC with mouse, pointer is "fine"; on mobile devices, it's "coarse".
+  // We hide the virtual joystick by default on coarse=false (PC/desktop) unless
+  // the user starts a gesture, at which point it becomes visible temporarily.
+  const [isCoarsePointer, setIsCoarsePointer] = React.useState(
+    typeof window !== "undefined" ? window.matchMedia("(pointer: coarse)").matches : false
+  );
+
+  React.useEffect(() => {
+    const mq = window.matchMedia("(pointer: coarse)");
+    setIsCoarsePointer(mq.matches);
+    const listener = (e: MediaQueryListEvent) => setIsCoarsePointer(e.matches);
+    mq.addEventListener ? mq.addEventListener("change", listener) : mq.addListener(listener);
+    return () => {
+      mq.removeEventListener ? mq.removeEventListener("change", listener) : mq.removeListener(listener);
+    };
+  }, []);
+
+  const isVisible = useSharedValue(isCoarsePointer ? !floating : false);
   const visualOpacity = useSharedValue(idleOpacity);
   const basePos = useSharedValue({ x: 0, y: 0 });
   const knobX = useSharedValue(0);

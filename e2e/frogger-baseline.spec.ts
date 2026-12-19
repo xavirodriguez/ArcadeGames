@@ -5,6 +5,7 @@ import {
   resolveFroggerRenderedLayout,
   type FroggerRect
 } from "../src/games/frogger/presentation/FroggerLayout";
+import { resolveViewport } from "../packages/core/src/renderer/shared/Viewport";
 import type { FroggerE2EDebugApi } from "../src/games/frogger/debug/FroggerE2EDebug";
 
 const SEED = 12345;
@@ -120,7 +121,16 @@ test.describe("Frogger visual baseline", () => {
       });
 
       const fitted = metrics
-        ? resolveFroggerRenderedLayout(metrics.canvasRect, metrics.layout)
+        ? (() => {
+            const vp = resolveViewport({
+              revision: 1,
+              screen: { x: metrics.canvasRect.left, y: metrics.canvasRect.top, width: metrics.canvasRect.width, height: metrics.canvasRect.height, safeArea: { top: 0, right: 0, bottom: 0, left: 0 } },
+              surface: { pixelWidth: metrics.canvasRect.width, pixelHeight: metrics.canvasRect.height, pixelRatio: 1 },
+              availableRegion: { x: metrics.canvasRect.left, y: metrics.canvasRect.top, width: metrics.canvasRect.width, height: metrics.canvasRect.height },
+              gameConfig: { referenceWidth: metrics.layout.viewportWidth, referenceHeight: metrics.layout.viewportHeight, aspectRatioPolicy: "contain" },
+            });
+            return vp.status === "success" ? resolveFroggerRenderedLayout(vp.snapshot.game, metrics.layout.totalRows) : null;
+          })()
         : null;
 
       console.log(

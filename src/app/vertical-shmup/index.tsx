@@ -25,6 +25,7 @@ import { GameLayoutShell, GameTitle, GameInstructions, BackButton, NeonButton } 
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { hapticSelection } from "@/utils/haptics";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useShowTouchControls } from "@/hooks/useShowTouchControls";
 
 import {
   ShmupHUD,
@@ -56,6 +57,7 @@ interface RunResult {
 
 export default function VerticalShmupScreen() {
   const { t } = useTranslation();
+  const showTouchControls = useShowTouchControls();
   const ts = t["vertical-shmup"];
   const [screen, setScreen] = useState<Screen>("title");
   const [selectedTheme, setSelectedTheme] = useState<ShmupVisualThemeOption>("sumi-e");
@@ -334,7 +336,7 @@ export default function VerticalShmupScreen() {
             />
           }
           controlsSlot={
-            showControls ? (
+            showTouchControls && showControls ? (
               <View style={styles.controls} pointerEvents="box-none">
                 <View style={styles.leftControlArea} pointerEvents="box-none">
                   <TouchVirtualJoystick

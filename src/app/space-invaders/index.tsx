@@ -31,6 +31,7 @@ import { RadialBackground } from "@/components/RadialBackground";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { AttractModeController } from "@tiny-aster/gameplay-kit";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useShowTouchControls } from "@/hooks/useShowTouchControls";
 import { hapticSelection } from "@/utils/haptics";
 import { colors, neonTextGlow, availableConceptPacks, HUD_ACCENT_TOKENS, HUD_SURFACE_TOKENS } from "../../theme";
 import { GameThemeProvider } from "@/context/GameThemeProvider";
@@ -47,6 +48,7 @@ import {
 
 export default function SpaceInvadersScreen() {
   const { t } = useTranslation();
+  const showTouchControls = useShowTouchControls();
   const [isAttractMode, setIsAttractMode] = useState(false);
   const [idleTime, setIdleTime] = useState(0);
   const [playerName, setPlayerName] = useState("");
@@ -281,7 +283,7 @@ export default function SpaceInvadersScreen() {
               />
             }
             controlsSlot={
-              !gameState?.isGameOver ? (
+              showTouchControls && !gameState?.isGameOver ? (
                 <View style={styles.controls} pointerEvents="box-none">
                   <View
                     style={{ flex: 1, height: "100%" }}

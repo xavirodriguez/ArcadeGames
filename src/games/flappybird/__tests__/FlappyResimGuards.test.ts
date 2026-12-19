@@ -1,18 +1,17 @@
-import { World, TouchInputState, CoreComponentRegistry, ScreenShakeSystem, enterGameplayFreeze, exitGameplayFreeze, SystemPhase, IAudioPlayer } from "@tiny-aster/core";
+import { World, TouchInputState, CoreComponentRegistry, ScreenShakeSystem, enterGameplayFreeze, exitGameplayFreeze, SystemPhase, NullAudioPlayer } from "@tiny-aster/core";
+import type { AudioPlayOptions } from "@tiny-aster/core/audio/AudioTypes";
 import { FlappyBirdGame } from "../FlappyBirdGame";
 import { updatePlayerInvulnerabilityAndContactDamage, ContactDamageConfig } from "@tiny-aster/gameplay-kit";
 
 describe("FlappyResimGuards (ST-021 / SO-002)", () => {
   it("AC-02 PlaySFX suppressed while isReSimulating (emit + emitDeferred)", async () => {
     const calls: string[] = [];
-    const fakeAudio = {
-      playSFX: (name: string) => { calls.push(name); },
-      playLoop: () => {},
-      stopLoop: () => {},
-      stopAll: () => {},
-      setVolume: () => {},
-      dispose: () => {},
-    } as IAudioPlayer;
+    class TrackingAudioPlayer extends NullAudioPlayer {
+      playSFX(id: string, _options?: AudioPlayOptions): void {
+        calls.push(id);
+      }
+    }
+    const fakeAudio = new TrackingAudioPlayer();
 
     const game = new FlappyBirdGame({ gameOptions: { seed: 1 }, audio: fakeAudio });
     await game.init();
@@ -48,9 +47,11 @@ describe("FlappyResimGuards (ST-021 / SO-002)", () => {
     world.addComponent(cam, { type: "Camera2D", zoom: 1, targetX: 0, targetY: 0, x: 0, y: 0, isMain: true } as CoreComponentRegistry["Camera2D"]);
 
     enterGameplayFreeze(world, 1.0);
-    const shakeBefore = (world.getComponent(e, "ScreenShake") as any).remaining;
+    const shakeBefore = world.getComponent(e, "ScreenShake")?.remaining;
+    if (shakeBefore === undefined) throw new Error("ScreenShake missing before update");
     world.update(1 / 60);
-    const shakeAfter = (world.getComponent(e, "ScreenShake") as any).remaining;
+    const shakeAfter = world.getComponent(e, "ScreenShake")?.remaining;
+    if (shakeAfter === undefined) throw new Error("ScreenShake missing after update");
     expect(shakeAfter).toBeLessThan(shakeBefore);
     // freeze still active-ish; shake not stranded
     exitGameplayFreeze(world);

@@ -31,7 +31,10 @@ export const TowerDefenseHud: React.FC<TowerDefenseHudProps> = ({
   const { tokens, accentColors } = useGameTheme();
   const themeProfile = useHudProfile();
   const shell = useOptionalGameLayoutShell();
-  const isCompact = Boolean(shell?.isCompact) || themeProfile === "compact";
+  // Directly use shell's isCompact which already has hysteresis built in via
+  // fieldRectHeightRef comparison with COMPACT_THRESHOLD. This avoids profile
+  // desynchronization between GameLayoutShell and this HUD component.
+  const isCompact = shell?.isCompact || themeProfile === "compact";
   const profile = isCompact ? "compact" : "regular";
 
   const spacing = tokens.hud.spacing[profile];

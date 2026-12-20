@@ -68,7 +68,7 @@ function drawSkiaStretchedSprite(
     if (loadState === "failed") {
       if (reportSpriteDrawFailure(sheetId, "skia")) {
         paint.reset();
-        paint.setColor(Skia.Color("#FF00FF"));
+        paint.setColor(Skia.Color(colors.magenta));
         skCanvas.drawRect(Skia.XYWHRect(dstX, dstY, dstW, dstH), paint);
         return false;
       }

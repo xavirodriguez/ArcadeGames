@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-19T18:58:14.450Z",
-  "count": 463,
+  "count": 462,
   "keys": [
     "components/CampaignScreen.tsx:794:rgba(10, 15, 30, 0.95)",
     "components/CampaignScreen.tsx:812:rgba(10, 15, 30, 0.92)",
@@ -286,7 +286,6 @@
     "src/games/arkanoid/systems/ArkanoidPowerUpSystems.ts:57:#ffffff",
     "src/games/asteroids/mods/iceberg/IcebergTheme.ts:54:rgba(0, 0, 0, 0.08)",
     "src/games/asteroids/mods/iceberg/IcebergTheme.ts:55:rgba(14, 22, 40, 0.85)",
-    "src/games/flappybird/rendering/FlappyBirdSkiaVisuals.ts:71:#ff00ff",
     "src/games/flappybird/systems/FlappyBirdGlideSystem.ts:73:#00f3ff",
     "src/games/flappybird/systems/FlappyBirdGlideSystem.ts:73:#aaddff",
     "src/games/galaxian/EnemyFactory.ts:53:#8cc4ff",
@@ -509,7 +508,6 @@
     "src/games/arkanoid/systems/ArkanoidInputSystem.ts": 1,
     "src/games/arkanoid/systems/ArkanoidPowerUpSystems.ts": 7,
     "src/games/asteroids/mods/iceberg/IcebergTheme.ts": 2,
-    "src/games/flappybird/rendering/FlappyBirdSkiaVisuals.ts": 1,
     "src/games/flappybird/systems/FlappyBirdGlideSystem.ts": 2,
     "src/games/galaxian/EnemyFactory.ts": 1,
     "src/games/galaxian/systems/ScorePopupSystem.ts": 1,

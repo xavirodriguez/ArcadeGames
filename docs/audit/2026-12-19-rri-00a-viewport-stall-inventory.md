@@ -217,3 +217,21 @@ Mínima y temporal, SOLO si las métricas de liveness no son observables con el 
 | `pnpm run check:agent-guardrails` | **FAIL (ajeno)** | 3 archivos de otra sesión exceden el ratchet de typecasts; ningún archivo de este cierre aparece |
 | `pnpm run ci` | NOT_RUN | Árbol con cambios concurrentes de viewport001; no ejecutar hasta estabilizar |
 | `pnpm run docs:check` | **PASS** | 10/10 checks de consistencia documental |
+
+---
+
+## 10. RRI-00B — piloto acotado web/Canvas (resultados)
+
+- **Ejecución:** `pnpm run test:e2e:diagnostics e2e/tmp-rri00b-liveness.spec.ts` (spec temporal sin trackear, excluida del descubrimiento normal).
+- **Matriz ejecutada:** celda A `/frogger?seed=12345` (afectado, CanvasRenderer) y celda B `/pong?seed=12345` (control, CanvasRenderer). **Nativa/Skia: `NOT_MEASURED`/`BLOQUEADO`** — `components/CanvasRenderer.tsx` carga Skia de forma opcional y documenta *"native canvas absent until wired"*; no hay tooling nativo en `package.json`.
+- **Estados de infraestructura (ninguno cuenta como celda ejecutada):** 1º intento `BLOCKED` (bundle Expo ~80 s > `webServer.timeout` 120 s, 0 celdas); 2º intento `BLOCKED` (merge de PR #1295 durante la corrida → `ERR_ABORTED` por Fast Refresh; `/pong` no tiene canvas hasta elegir modo en `StartScreen`). Ningún retry posterior a un stall: no hubo medición en esos intentos.
+
+| Celda | Señal medida | Intentos | Clasificación |
+| --- | --- | --- | --- |
+| A: `/frogger` (afectado) | `__froggerDebug.getState().timeRemaining` (cuenta regresiva) | 3/3 limpios: progreso 5.43 / 4.90 / 5.10 en 5 s, 0 intervalos planos, 0 muestras pausadas | **`descartada`** |
+| B: `/pong` (control) | contador `requestAnimationFrame` (progreso de simulación: **`NOT_MEASURED`**) | 3/3 limpios: 237 / 261 / 252 frames en 5 s, 0 intervalos planos | **`descartada`** (rAF únicamente) |
+
+- **Falso positivo detectado y corregido:** el primer clasificador trató el descenso de `timeRemaining` como `progress <= 0` → "stall". Con las muestras crudas se verificó que es una cuenta regresiva (34.3 → 28.9 en 5 s, sin intervalos planos). La celda se reclasificó con esos datos; **nunca se reportó `confirmada`**. Lección: validar la polaridad de la señal antes de clasificar; un descenso en un temporizador es progreso.
+- **Agregado del piloto: `descartada`** para web/Canvas en las dos rutas probadas. Esto **NO** resuelve el incidente: la matriz completa (nativa/Skia, otras condiciones disparadoras) sigue sin ejecutar y la causa raíz permanece `unknown`.
+- **Regla aplicada:** sin causa raíz confirmada, no se promueve instrumentación temporal a contrato ni se aplican fixes genéricos.
+- **Siguiente decisión (pendiente):** ampliar solo a condiciones disparadoras concretas (resize/viewport, restart, background/foreground) o escalar a technical-director para instrumentación mínima; repetir el mismo piloto no aportaría señal nueva.

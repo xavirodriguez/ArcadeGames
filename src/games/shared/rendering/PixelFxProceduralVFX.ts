@@ -304,7 +304,7 @@ export const PIXEL_FX_DRAWERS: Record<string, PixelFxDrawerFn> = {
 };
 
 export function registerPixelFxProceduralVFX<TComponents extends CoreComponentRegistry>(
-  renderer: Renderer<TComponents, RenderContext>
+  renderer: Renderer<TComponents, unknown>
 ): void {
   for (const name of Object.keys(PIXEL_FX_DRAWERS)) {
     const drawEffect = PIXEL_FX_DRAWERS[name];

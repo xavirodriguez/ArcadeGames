@@ -1,4 +1,4 @@
-import { ShapeDrawer, EffectDrawer, RenderContext, World } from "@tiny-aster/core";
+import { ShapeDrawer, EffectDrawer, World } from "@tiny-aster/core";
 import type { SkCanvas, SkPaint, SkPath, SkShader } from "@shopify/react-native-skia";
 import { FlappyBirdComponentRegistry } from "../types/FlappyBirdTypes";
 import { computeFlappyThrusterFlame } from "../../shared/rendering/ProceduralShapeUtils";
@@ -51,10 +51,6 @@ import {
   resolvePipeSpriteSheetId
 } from "./FlappyBirdSpriteAssets";
 
-function resolveSkiaCanvas(canvas: RenderContext): SkCanvas {
-  return canvas as unknown as SkCanvas;
-}
-
 function drawSkiaStretchedSprite(
   skCanvas: SkCanvas,
   paint: SkPaint,
@@ -72,7 +68,7 @@ function drawSkiaStretchedSprite(
     if (loadState === "failed") {
       if (reportSpriteDrawFailure(sheetId, "skia")) {
         paint.reset();
-        paint.setColor(Skia.Color("#FF00FF"));
+        paint.setColor(Skia.Color(colors.magenta));
         skCanvas.drawRect(Skia.XYWHRect(dstX, dstY, dstW, dstH), paint);
         return false;
       }
@@ -278,10 +274,10 @@ function getArrowheadPath(size: number): SkPath | null {
   return cachedArrowheadPath;
 }
 
-export const drawSkiaFlappyBird: ShapeDrawer<RenderContext, FlappyBirdComponentRegistry> = {
+export const drawSkiaFlappyBird: ShapeDrawer<SkCanvas, FlappyBirdComponentRegistry> = {
   draw(canvas, world, entity) {
     if (!Skia) return;
-    const skCanvas = resolveSkiaCanvas(canvas);
+    const skCanvas = canvas;
     const drawCtx = resolveFlappyBirdDrawContext(world, entity, FLAPPY_PARTICLE_POOL);
     if (!drawCtx) return;
 
@@ -419,10 +415,10 @@ export const drawSkiaFlappyBird: ShapeDrawer<RenderContext, FlappyBirdComponentR
   }
 };
 
-export const drawSkiaFlappyPipe: ShapeDrawer<RenderContext, FlappyBirdComponentRegistry> = {
+export const drawSkiaFlappyPipe: ShapeDrawer<SkCanvas, FlappyBirdComponentRegistry> = {
   draw(canvas, world, entity) {
     if (!Skia) return;
-    const skCanvas = resolveSkiaCanvas(canvas);
+    const skCanvas = canvas;
     const pipeCtx = resolveFlappyPipeDrawContext(world, entity);
     if (!pipeCtx) return;
 
@@ -554,10 +550,10 @@ export const drawSkiaFlappyPipe: ShapeDrawer<RenderContext, FlappyBirdComponentR
   }
 };
 
-export const drawSkiaFlappyGround: ShapeDrawer<RenderContext, FlappyBirdComponentRegistry> = {
+export const drawSkiaFlappyGround: ShapeDrawer<SkCanvas, FlappyBirdComponentRegistry> = {
   draw(canvas, world, entity) {
     if (!Skia) return;
-    const skCanvas = resolveSkiaCanvas(canvas);
+    const skCanvas = canvas;
     const render = world.getComponent(entity, "Render");
     if (!render) return;
 
@@ -735,14 +731,14 @@ function drawSkiaMegastructure(canvas: SkCanvas, paint: SkPaint, data: Megastruc
   canvas.restore();
 }
 
-export const scrollingSkiaScreenBackgroundEffect: EffectDrawer<RenderContext, FlappyBirdComponentRegistry> = {
+export const scrollingSkiaScreenBackgroundEffect: EffectDrawer<SkCanvas, FlappyBirdComponentRegistry> = {
   draw(canvas, world) {
     if (!Skia) return;
     const bgSetup = resolveFlappyBackgroundSetup(world);
     if (!bgSetup) return;
 
     const { gameState, screenWidth: width, screenHeight: height, scenarioTheme, nebulae } = bgSetup;
-    const skCanvas = resolveSkiaCanvas(canvas);
+    const skCanvas = canvas;
     const paint = getPaint();
 
     paint.reset();
@@ -858,14 +854,14 @@ export const scrollingSkiaScreenBackgroundEffect: EffectDrawer<RenderContext, Fl
   },
 };
 
-export const scrollingSkiaViewportBackgroundEffect: EffectDrawer<RenderContext, FlappyBirdComponentRegistry> = {
+export const scrollingSkiaViewportBackgroundEffect: EffectDrawer<SkCanvas, FlappyBirdComponentRegistry> = {
   draw(canvas, world) {
     if (!Skia) return;
     const bgSetup = resolveFlappyBackgroundSetup(world);
     if (!bgSetup) return;
 
     const { gameState, viewportWidth: width, viewportHeight: height } = bgSetup;
-    const skCanvas = resolveSkiaCanvas(canvas);
+    const skCanvas = canvas;
     const paint = getPaint();
 
     updateVisualParticles();

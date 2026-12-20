@@ -287,7 +287,7 @@ function initializeVortex(world: World<CoreComponentRegistry>, state: VFXWorldSt
   state.vortexInitialized = true;
 }
 
-export function registerSharedVFXAssets(renderer: Renderer<CoreComponentRegistry, RenderContext>): void {
+export function registerSharedVFXAssets(renderer: Renderer<CoreComponentRegistry, unknown>): void {
   RendererUtils.registerAssets(renderer, {
     canvas: (r) => {
       r.registerShape("shield_bubble", EnergyShieldBubbleEffect as ShapeDrawer<RenderContext, CoreComponentRegistry>);

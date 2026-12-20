@@ -87,8 +87,7 @@ export class RacingGame extends BaseGame<
     this.baseConfig = ConfigService.load<RacingConfig>(
       this.gameId,
       RacingConfigSchema,
-      racingConfigRaw,
-      { viewportWidth: racingConfig.viewportWidth, viewportHeight: racingConfig.viewportHeight }
+      racingConfigRaw
     );
     this.config = this.baseConfig;
   }
@@ -260,7 +259,7 @@ export class RacingGame extends BaseGame<
 
     const spawnPt2 = trackSpec.spawnPoints[1] ?? { x: 800, y: 240, rotation: 0 };
     const aiDifficulty = resolveAIDifficulty(this._config.gameOptions);
-    const car2 = spawnBlueprint(this.world, "car", {
+    spawnBlueprint(this.world, "car", {
       x: spawnPt2.x,
       y: spawnPt2.y,
       rotation: spawnPt2.rotation,
@@ -274,16 +273,12 @@ export class RacingGame extends BaseGame<
       zoom: 1
     });
 
-    // Usar viewport explícito del config si está disponible, para consistencia
-    // en todas las resoluciones. Fallback a cálculo automático si no están definidos.
-    const explicitViewport = racingConfig.viewportWidth && racingConfig.viewportHeight
-      ? { width: racingConfig.viewportWidth, height: racingConfig.viewportHeight }
-      : undefined;
-
+    // ScreenConfig is the live viewport (updated on resize/orientation), so the
+    // camera must center on it rather than on a static design-time viewport.
     const cam = this.world.query("Camera2D")[0];
     if (cam !== undefined) {
       const { viewportWidth, viewportHeight } =
-        explicitViewport ?? Camera2DSystem.getViewportAndWorldDimensions(this.world);
+        Camera2DSystem.getViewportAndWorldDimensions(this.world);
       this.world.mutateComponent(cam, "Camera2D", (m) => {
         m.x = spawnPt1.x - viewportWidth / 2;
         m.y = spawnPt1.y - viewportHeight / 2;

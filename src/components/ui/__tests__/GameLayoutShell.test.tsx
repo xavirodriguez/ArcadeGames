@@ -40,10 +40,25 @@ jest.mock("../OrientationGuard", () => ({
 
 import {
   GameLayoutShell,
+  parseSafeAreaInset,
   resolveBottomSlotHeight,
   useFieldRect,
 } from "../GameLayoutShell";
 import { FROGGER_CONTROLS_RESERVED_HEIGHT } from "../../../games/frogger/presentation/FroggerLayout";
+
+describe("parseSafeAreaInset", () => {
+  it("parses CSS px values and rejects non-numeric, empty, missing or negative values", () => {
+    expect(parseSafeAreaInset("16px")).toBe(16);
+    expect(parseSafeAreaInset("0")).toBe(0);
+    expect(parseSafeAreaInset("47")).toBe(47);
+    expect(parseSafeAreaInset("")).toBe(0);
+    expect(parseSafeAreaInset(undefined)).toBe(0);
+    expect(parseSafeAreaInset(null)).toBe(0);
+    expect(parseSafeAreaInset("auto")).toBe(0);
+    expect(parseSafeAreaInset("-8px")).toBe(0);
+    expect(parseSafeAreaInset("NaN")).toBe(0);
+  });
+});
 
 describe("GameLayoutShell controlsReservedHeight", () => {
   it("resolves valid custom heights and falls back to 130px for missing or invalid inputs", () => {

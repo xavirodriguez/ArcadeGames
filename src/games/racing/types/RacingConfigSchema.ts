@@ -4,8 +4,6 @@ import { BaseConfigSchema } from "@tiny-aster/core";
 export const RacingConfigSchema = BaseConfigSchema.extend({
   WORLD_WIDTH: z.number().positive().default(1600),
   WORLD_HEIGHT: z.number().positive().default(1000),
-  VIEWPORT_WIDTH: z.number().positive().default(1600),
-  VIEWPORT_HEIGHT: z.number().positive().default(1000),
   TOTAL_LAPS: z.number().int().positive().default(3),
   COUNTDOWN_SECONDS: z.number().nonnegative().default(3),
   CAR_ACCELERATION: z.number().nonnegative().default(360),

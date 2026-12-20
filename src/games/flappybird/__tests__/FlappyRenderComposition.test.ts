@@ -1,63 +1,12 @@
-import { World, buildRenderPlan, type CoreComponentRegistry } from "@tiny-aster/core";
+import { World } from "@tiny-aster/core";
 import { CanvasRenderer } from "@tiny-aster/renderer-canvas";
 import { SkiaRenderer } from "@tiny-aster/renderer-skia";
 import { FlappyBirdGame } from "../FlappyBirdGame";
 import { createBird, createPipe, createGround, createGameState } from "../EntityFactory";
-import { resolveFlappyTheme } from "../mods/registry";
 import { officePaperTheme } from "../../../theme/officePaperTheme";
 import { createThemeFromGameAccents } from "../../../theme/gameAccents";
-import type { Theme } from "@tiny-aster/core";
+import type { Renderer, Theme } from "@tiny-aster/core";
 import type { FlappyBirdComponentRegistry } from "../types/FlappyBirdTypes";
-
-jest.mock("@shopify/react-native-skia", () => {
-  const makePaint = () => ({
-    reset: jest.fn(),
-    setStyle: jest.fn(),
-    setColor: jest.fn(),
-    setAlphaf: jest.fn(),
-    setAntiAlias: jest.fn(),
-    setStrokeWidth: jest.fn(),
-    setStrokeCap: jest.fn(),
-    setStrokeJoin: jest.fn(),
-    setShader: jest.fn(),
-    setColorFilter: jest.fn()
-  });
-  const makePath = () => ({
-    moveTo: jest.fn(),
-    lineTo: jest.fn(),
-    quadTo: jest.fn(),
-    cubicTo: jest.fn(),
-    close: jest.fn(),
-    addArc: jest.fn(),
-    addOval: jest.fn()
-  });
-  return {
-    Skia: {
-      Paint: makePaint,
-      Color: (value: string) => value,
-      XYWHRect: (x: number, y: number, w: number, h: number) => ({ x, y, width: w, height: h }),
-      Path: { Make: makePath },
-      Point: (x: number, y: number) => [x, y],
-      Font: (_typeface: unknown, size: number) => ({
-        measureText: (text: string) => ({ width: text.length * size * 0.5 }),
-        getMetrics: () => ({ ascent: -size * 0.8, descent: size * 0.2 })
-      }),
-      Shader: {
-        MakeLinearGradient: jest.fn(() => ({})),
-        MakeTwoPointConicalGradient: jest.fn(() => ({})),
-        MakeRadialGradient: jest.fn(() => ({}))
-      },
-      PaintStyle: { Fill: 0, Stroke: 1 },
-      TileMode: { Clamp: 0, Repeat: 1, Mirror: 2 }
-    },
-    PaintStyle: { Fill: 0, Stroke: 1 },
-    ClipOp: { Intersect: 0, Difference: 1 },
-    StrokeCap: { Butt: 0, Round: 1, Square: 2 },
-    StrokeJoin: { Miter: 0, Round: 1, Bevel: 2 },
-    TileMode: { Clamp: 0, Repeat: 1, Mirror: 2 },
-    BlendMode: { SrcIn: 0 }
-  };
-}, { virtual: true });
 
 const VIEWPORT = { width: 800, height: 600 };
 const CAMERA_SCROLL = { x: 140, y: 40 };
@@ -174,8 +123,28 @@ function createCanvasMock(tracker: DrawOriginTracker): CanvasRenderingContext2D 
   return ctx as CanvasRenderingContext2D;
 }
 
-function createSkiaCanvasMock(tracker: DrawOriginTracker): any {
-  const mock: Partial<any> = Object.assign(Object.create(null), {
+/**
+ * Structural subset of `SkCanvas` exercised by the Flappy Bird Skia drawers
+ * and by `SkiaRenderer`. The renderer is consumed as `Renderer<..., unknown>`,
+ * so the double does not need to impersonate the whole native canvas type.
+ */
+interface SkiaCanvasDouble {
+  save(): void;
+  restore(): void;
+  translate(x: number, y: number): void;
+  scale(x: number, y: number): void;
+  rotate(degrees: number, px?: number, py?: number): void;
+  clipRect(): void;
+  drawRect(): void;
+  drawPath(): void;
+  drawCircle(): void;
+  drawLine(): void;
+  drawOval(): void;
+  drawImageRect(): void;
+}
+
+function createSkiaCanvasMock(tracker: DrawOriginTracker): SkiaCanvasDouble {
+  return {
     save: () => tracker.save(),
     restore: () => tracker.restore(),
     translate: (x: number, y: number) => tracker.translate(x, y),
@@ -188,8 +157,7 @@ function createSkiaCanvasMock(tracker: DrawOriginTracker): any {
     drawLine: () => tracker.record(),
     drawOval: () => tracker.record(),
     drawImageRect: () => tracker.record()
-  });
-  return mock;
+  };
 }
 
 async function buildFixture(themeId: string, theme: Theme) {
@@ -223,8 +191,9 @@ function themeFor(id: string): Theme {
 }
 
 function transformOf(world: World<FlappyBirdComponentRegistry>, entity: number) {
-  const t = world.getComponent(entity, "Transform") as { worldX?: number; x: number; worldY?: number; y: number };
-  return { x: t.worldX ?? t.x, y: t.worldY ?? t.y };
+  const transform = world.getComponent(entity, "Transform");
+  if (!transform) throw new Error(`Entity ${entity} has no Transform component`);
+  return { x: transform.worldX ?? transform.x, y: transform.worldY ?? transform.y };
 }
 
 function expectedOrigin(worldX: number, worldY: number, cameraX: number, cameraY: number, offsetX = 0, offsetY = 0, scale = 1) {
@@ -277,8 +246,10 @@ describe("Flappy Bird composed renderer + drawer (both backends x both themes)",
       const theme = themeFor(cell.themeId);
       const fixture = await buildFixture(cell.themeId, theme);
       try {
-        const renderer =
-          cell.backend === "canvas" ? new CanvasRenderer() : new SkiaRenderer();
+        const renderer: Renderer<FlappyBirdComponentRegistry, unknown> =
+          cell.backend === "canvas"
+            ? new CanvasRenderer<FlappyBirdComponentRegistry>()
+            : new SkiaRenderer<FlappyBirdComponentRegistry>();
         fixture.game.initializeRenderer(renderer);
 
         const tracker = new DrawOriginTracker();
@@ -318,8 +289,10 @@ describe("Flappy Bird composed renderer + drawer (both backends x both themes)",
       const theme = themeFor(cell.themeId);
       const fixture = await buildFixture(cell.themeId, theme);
       try {
-        const renderer =
-          cell.backend === "canvas" ? new CanvasRenderer() : new SkiaRenderer();
+        const renderer: Renderer<FlappyBirdComponentRegistry, unknown> =
+          cell.backend === "canvas"
+            ? new CanvasRenderer<FlappyBirdComponentRegistry>()
+            : new SkiaRenderer<FlappyBirdComponentRegistry>();
         fixture.game.initializeRenderer(renderer);
 
         const baseTracker = new DrawOriginTracker();
@@ -338,9 +311,9 @@ describe("Flappy Bird composed renderer + drawer (both backends x both themes)",
             offsetY: SHAKE_OFFSET.y
           });
         } else {
-          world.mutateComponent(camera, "VisualOffset", (vo: any) => {
-            vo.offsetX = SHAKE_OFFSET.x;
-            vo.offsetY = SHAKE_OFFSET.y;
+          world.mutateComponent(camera, "VisualOffset", (visualOffset) => {
+            visualOffset.offsetX = SHAKE_OFFSET.x;
+            visualOffset.offsetY = SHAKE_OFFSET.y;
           });
         }
 
@@ -385,8 +358,10 @@ describe("Flappy Bird composed renderer + drawer (both backends x both themes)",
       const theme = themeFor(cell.themeId);
       const fixture = await buildFixture(cell.themeId, theme);
       try {
-        const renderer =
-          cell.backend === "canvas" ? new CanvasRenderer() : new SkiaRenderer();
+        const renderer: Renderer<FlappyBirdComponentRegistry, unknown> =
+          cell.backend === "canvas"
+            ? new CanvasRenderer<FlappyBirdComponentRegistry>()
+            : new SkiaRenderer<FlappyBirdComponentRegistry>();
         const errorSpy = jest.spyOn(console, "error").mockImplementation(() => undefined);
         const bare = jest.fn();
 
@@ -413,8 +388,10 @@ describe("Flappy Bird composed renderer + drawer (both backends x both themes)",
       const theme = themeFor(cell.themeId);
       const fixture = await buildFixture(cell.themeId, theme);
       try {
-        const renderer =
-          cell.backend === "canvas" ? new CanvasRenderer() : new SkiaRenderer();
+        const renderer: Renderer<FlappyBirdComponentRegistry, unknown> =
+          cell.backend === "canvas"
+            ? new CanvasRenderer<FlappyBirdComponentRegistry>()
+            : new SkiaRenderer<FlappyBirdComponentRegistry>();
         fixture.game.initializeRenderer(renderer);
         fixture.world.setResource("ScreenConfig", {
           width: LETTERBOX_SCREEN.width,

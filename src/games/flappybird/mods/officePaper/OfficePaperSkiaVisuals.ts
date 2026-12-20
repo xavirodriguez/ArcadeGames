@@ -1,5 +1,5 @@
-import { ShapeDrawer, EffectDrawer, RenderContext, World, THEME_RESOURCE_KEY, Theme } from "@tiny-aster/core";
-import type { SkCanvas, SkPaint, SkShader } from "@shopify/react-native-skia";
+import { ShapeDrawer, EffectDrawer, THEME_RESOURCE_KEY, Theme } from "@tiny-aster/core";
+import type { SkCanvas, SkPaint } from "@shopify/react-native-skia";
 import { FlappyBirdComponentRegistry } from "../../types/FlappyBirdTypes";
 import {
   FLAPPY_PARTICLE_POOL,
@@ -16,7 +16,6 @@ import {
   getCachedSkiaShader,
 } from "../../rendering/FlappyBirdSkiaVisuals";
 import { Skia, getPaint } from "../../../shared/rendering/SkiaContext";
-import { colors } from "../../../../theme/colors";
 
 function drawSkiaPaperAirplane(skCanvas: SkCanvas, paint: SkPaint, size: number, theme?: Theme) {
   const primaryColor = theme?.colorMap?.primary || "#FFFFFF";
@@ -68,10 +67,10 @@ function drawSkiaPaperAirplane(skCanvas: SkCanvas, paint: SkPaint, size: number,
   skCanvas.drawLine(size * 1.3, 0, -size * 0.4, 0, paint);
 }
 
-export const drawSkiaOfficePaperBird: ShapeDrawer<unknown, FlappyBirdComponentRegistry> = {
+export const drawSkiaOfficePaperBird: ShapeDrawer<SkCanvas, FlappyBirdComponentRegistry> = {
   draw(canvas, world, entity) {
     if (!Skia) return;
-    const skCanvas = canvas as SkCanvas;
+    const skCanvas = canvas;
     const drawCtx = resolveFlappyBirdDrawContext(world, entity, FLAPPY_PARTICLE_POOL);
     if (!drawCtx) return;
 
@@ -104,10 +103,10 @@ export const drawSkiaOfficePaperBird: ShapeDrawer<unknown, FlappyBirdComponentRe
   }
 };
 
-export const drawSkiaOfficePaperPipe: ShapeDrawer<unknown, FlappyBirdComponentRegistry> = {
+export const drawSkiaOfficePaperPipe: ShapeDrawer<SkCanvas, FlappyBirdComponentRegistry> = {
   draw(canvas, world, entity) {
     if (!Skia) return;
-    const skCanvas = canvas as SkCanvas;
+    const skCanvas = canvas;
     const pipeCtx = resolveFlappyPipeDrawContext(world, entity);
     if (!pipeCtx) return;
 
@@ -165,10 +164,10 @@ export const drawSkiaOfficePaperPipe: ShapeDrawer<unknown, FlappyBirdComponentRe
   }
 };
 
-export const drawSkiaOfficePaperGround: ShapeDrawer<unknown, FlappyBirdComponentRegistry> = {
+export const drawSkiaOfficePaperGround: ShapeDrawer<SkCanvas, FlappyBirdComponentRegistry> = {
   draw(canvas, world, entity) {
     if (!Skia) return;
-    const skCanvas = canvas as SkCanvas;
+    const skCanvas = canvas;
     const render = world.getComponent(entity, "Render");
     if (!render) return;
 
@@ -207,14 +206,14 @@ export const drawSkiaOfficePaperGround: ShapeDrawer<unknown, FlappyBirdComponent
   }
 };
 
-export const scrollingSkiaOfficePaperScreenBackgroundEffect: EffectDrawer<unknown, FlappyBirdComponentRegistry> = {
+export const scrollingSkiaOfficePaperScreenBackgroundEffect: EffectDrawer<SkCanvas, FlappyBirdComponentRegistry> = {
   draw(canvas, world) {
     if (!Skia) return;
     const bgSetup = resolveFlappyBackgroundSetup(world);
     if (!bgSetup) return;
 
     const { screenWidth: width, screenHeight: height } = bgSetup;
-    const skCanvas = canvas as SkCanvas;
+    const skCanvas = canvas;
     const paint = getPaint();
     const bgShader = getCachedSkiaShader(`office_skia_bg_${width}_${height}`, () =>
       Skia.Shader.MakeLinearGradient(
@@ -247,14 +246,14 @@ export const scrollingSkiaOfficePaperScreenBackgroundEffect: EffectDrawer<unknow
   }
 };
 
-export const scrollingSkiaOfficePaperViewportBackgroundEffect: EffectDrawer<unknown, FlappyBirdComponentRegistry> = {
+export const scrollingSkiaOfficePaperViewportBackgroundEffect: EffectDrawer<SkCanvas, FlappyBirdComponentRegistry> = {
   draw(canvas, world) {
     if (!Skia) return;
     const bgSetup = resolveFlappyBackgroundSetup(world);
     if (!bgSetup) return;
 
     const { viewportWidth: width, viewportHeight: height } = bgSetup;
-    const skCanvas = canvas as SkCanvas;
+    const skCanvas = canvas;
     const paint = getPaint();
     updateVisualParticles();
     drawSkiaVisualParticles(skCanvas, paint);

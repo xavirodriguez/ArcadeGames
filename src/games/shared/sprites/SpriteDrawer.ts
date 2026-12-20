@@ -181,6 +181,36 @@ function resolveDrawSize(
 }
 
 /**
+ * Resolves the source frame, local offsets and destination rectangle shared by
+ * the Canvas and Skia sprite drawers. Returns null for invalid geometry.
+ */
+function resolveSpriteDrawPlacement(
+  sheet: SpriteSheetDef,
+  animator: SpriteAnimatorComponent,
+  imageWidth: number,
+  imageHeight: number,
+  options?: SpriteDrawOptions
+) {
+  const frame = resolveSourceRect(sheet, animator, imageWidth, imageHeight);
+  if (!frame || frame.w <= 0 || frame.h <= 0) return null;
+
+  const { width, height } = resolveDrawSize(sheet, frame, animator);
+  const anchor = sheet.anchor ?? { x: 0.5, y: 1 };
+  const destination = calculateSpriteDestinationRect(width, height, options?.destinationAnchor ?? {
+    x: anchor.x,
+    y: options?.anchor === "center" ? 0.5 : anchor.y
+  });
+  if (!destination) return null;
+
+  return {
+    frame,
+    offsetX: (animator.offsetX ?? 0) * animator.scale,
+    offsetY: (animator.offsetY ?? 0) * animator.scale,
+    destination
+  };
+}
+
+/**
  * Shared draw options accepted by the Canvas and Skia sprite drawers.
  */
 export interface SpriteDrawOptions {
@@ -385,18 +415,9 @@ export function drawSpriteCanvas(
   }
 
   const imageSize = getCanvasImageSize(img);
-  const frame = resolveSourceRect(sheet, animator, imageSize.width, imageSize.height);
-  if (!frame || frame.w <= 0 || frame.h <= 0) return false;
-
-  const { width: dw, height: dh } = resolveDrawSize(sheet, frame, animator);
-  const ox = (animator.offsetX ?? 0) * animator.scale;
-  const oy = (animator.offsetY ?? 0) * animator.scale;
-  const anchor = sheet.anchor ?? { x: 0.5, y: 1 };
-  const destination = calculateSpriteDestinationRect(dw, dh, options?.destinationAnchor ?? {
-    x: anchor.x,
-    y: options?.anchor === "center" ? 0.5 : anchor.y
-  });
-  if (!destination) return false;
+  const placement = resolveSpriteDrawPlacement(sheet, animator, imageSize.width, imageSize.height, options);
+  if (!placement) return false;
+  const { frame, offsetX: ox, offsetY: oy, destination } = placement;
 
   ctx.save();
   ctx.globalAlpha *= Math.max(0, Math.min(1, options?.opacity ?? 1));
@@ -443,18 +464,9 @@ export function drawSpriteSkia(
   }
 
   const imageSize = getSkiaImageSize(image);
-  const frame = resolveSourceRect(sheet, animator, imageSize.width, imageSize.height);
-  if (!frame || frame.w <= 0 || frame.h <= 0) return false;
-
-  const { width: dw, height: dh } = resolveDrawSize(sheet, frame, animator);
-  const ox = (animator.offsetX ?? 0) * animator.scale;
-  const oy = (animator.offsetY ?? 0) * animator.scale;
-  const anchor = sheet.anchor ?? { x: 0.5, y: 1 };
-  const destination = calculateSpriteDestinationRect(dw, dh, options?.destinationAnchor ?? {
-    x: anchor.x,
-    y: options?.anchor === "center" ? 0.5 : anchor.y
-  });
-  if (!destination) return false;
+  const placement = resolveSpriteDrawPlacement(sheet, animator, imageSize.width, imageSize.height, options);
+  if (!placement) return false;
+  const { frame, offsetX: ox, offsetY: oy, destination } = placement;
 
   canvas.save();
   canvas.translate(x + ox, y + oy);

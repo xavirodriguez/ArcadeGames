@@ -13,6 +13,11 @@ These values are calculated from the committed baseline JSON files on `master`; 
 > sprite-load-failure debug markers (magenta fill + white border) added by the TD-009
 > regression guard (commit a39dd5d4b); error-state markers must stay theme-independent, so
 > tokenizing them would be a UX regression.
+>
+> **Re-sync 2026-12-20:** duplication baseline moved 1,379→1,364 lines (0.93%→0.91%) after
+> extracting the shared sprite placement (`SpriteDrawer`), the pooled bullet render
+> (`BulletPool`) and segment stroking (`RacingCanvasVisuals`). Color-literal baseline moved
+> 463→462 by replacing the Skia sprite placeholder literal with `colors.magenta`.
 
 | Metric | Current baseline | Source |
 | --- | ---: | --- |
@@ -23,12 +28,12 @@ These values are calculated from the committed baseline JSON files on `master`; 
 | Current `as any` / `as unknown` / `as never` total | 785 | Sum of the three per-file counters in `scripts/typecast-baseline.json` |
 | Files with current `as any` / `as unknown` assertions | 122 | `scripts/typecast-baseline.json` |
 | Files with current `as never` assertions | 82 | `scripts/typecast-baseline.json` |
-| Duplicated lines | 1,379 | `scripts/duplication-baseline.json` |
+| Duplicated lines | 1,364 | `scripts/duplication-baseline.json` |
 | Duplicate clones | 181 | `scripts/duplication-baseline.json` |
-| Duplication ratio | 0.93% | `scripts/duplication-baseline.json` |
-| Lines scanned by jscpd | 148,341 | `scripts/duplication-baseline.json` |
-| Color-literal occurrences | 463 | `scripts/color-literals-baseline.json`, generated 2026-12-16 |
-| Unique color-literal location keys | 462 | `scripts/color-literals-baseline.json` |
+| Duplication ratio | 0.91% | `scripts/duplication-baseline.json` |
+| Lines scanned by jscpd | 149,287 | `scripts/duplication-baseline.json` |
+| Color-literal occurrences | 462 | `scripts/color-literals-baseline.json`, re-synced 2026-12-20 |
+| Unique color-literal location keys | 461 | `scripts/color-literals-baseline.json` |
 
 The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount` and `neverCount`. The two-category value (536) is reported separately so it is not confused with the full three-category total (785). The color baseline's `count` is the number of scanner hits; `keys` is a set of path/line/value keys, so the counts can differ when repeated hits share the same key.
 

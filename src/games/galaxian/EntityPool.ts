@@ -1,7 +1,23 @@
-import { World, Entity, ShapeType, createDeferredEntity, createTransformComponent } from "@tiny-aster/core";
+import { World, Entity, ShapeType, createDeferredEntity, createTransformComponent, RenderComponent } from "@tiny-aster/core";
 import { CollisionLayers } from "@tiny-aster/gameplay-kit";
 import { GalaxianComponentRegistry } from "./types/GalaxianTypes";
 import { GalaxianConfig } from "./types/GalaxianConfigSchema";
+
+/** Render component shared by pooled player and enemy bullets. */
+function createBulletRender(shape: string, size: number, color: string): RenderComponent {
+  return {
+    type: "Render",
+    shape,
+    size,
+    color,
+    visible: true,
+    opacity: 1,
+    order: 15,
+    rotation: 0,
+    angularVelocity: 0,
+    hitFlashFrames: 0,
+  };
+}
 
 export class BulletPool {
   public acquirePlayerBullet(world: World<GalaxianComponentRegistry>, x: number, y: number): Entity {
@@ -40,18 +56,7 @@ export class BulletPool {
       vy: -speed,
       angularVelocity: 0,
     });
-    add({
-      type: "Render",
-      shape: "player_bullet",
-      size,
-      color,
-      visible: true,
-      opacity: 1,
-      order: 15,
-      rotation: 0,
-      angularVelocity: 0,
-      hitFlashFrames: 0,
-    });
+    add(createBulletRender("player_bullet", size, color));
     add({
       type: "Collider",
       shape: { type: ShapeType.Circle, radius: size },
@@ -124,18 +129,7 @@ export class BulletPool {
       vy: finalVy,
       angularVelocity: 0,
     });
-    add({
-      type: "Render",
-      shape: "enemy_bullet",
-      size,
-      color,
-      visible: true,
-      opacity: 1,
-      order: 15,
-      rotation: 0,
-      angularVelocity: 0,
-      hitFlashFrames: 0,
-    });
+    add(createBulletRender("enemy_bullet", size, color));
     add({
       type: "Collider",
       shape: { type: ShapeType.Circle, radius: size },

@@ -93,20 +93,23 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
     window.addEventListener("resize", handleDprChange);
 
     let mediaQuery: MediaQueryList | null = null;
+    // Named handler shared by add/removeEventListener: an anonymous wrapper
+    // could never be removed and leaked one live listener per mount.
+    const handleResolutionChange = () => {
+      handleDprChange();
+      updateMediaQuery();
+    };
     const updateMediaQuery = () => {
-      mediaQuery?.removeEventListener("change", handleDprChange);
+      mediaQuery?.removeEventListener("change", handleResolutionChange);
       const currentDpr = window.devicePixelRatio || 1;
       mediaQuery = window.matchMedia(`(resolution: ${currentDpr}dppx)`);
-      mediaQuery.addEventListener("change", () => {
-        handleDprChange();
-        updateMediaQuery();
-      });
+      mediaQuery.addEventListener("change", handleResolutionChange);
     };
     updateMediaQuery();
 
     return () => {
       window.removeEventListener("resize", handleDprChange);
-      mediaQuery?.removeEventListener("change", handleDprChange);
+      mediaQuery?.removeEventListener("change", handleResolutionChange);
     };
   }, []);
 

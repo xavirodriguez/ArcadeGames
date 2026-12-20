@@ -114,6 +114,16 @@ export function useOptionalGameLayoutShell(): GameLayoutShellContextValue | null
   return React.useContext(GameLayoutShellContext);
 }
 
+/**
+ * Parses a CSS safe-area inset value ("16px", "0", ...) into a finite,
+ * non-negative number. Missing, empty, non-numeric ("auto") or negative values
+ * resolve to 0 so they can never propagate NaN into fieldRect geometry.
+ */
+export function parseSafeAreaInset(value: string | null | undefined): number {
+  const parsed = parseFloat(value ?? "");
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
 const COMPACT_THRESHOLD = 500;
 const HYSTERESIS = 20;
 const HEADER_HORIZONTAL_PADDING = 32;
@@ -192,7 +202,10 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
   const windowDimensions = useWindowDimensions();
   const nativeInsets = useSafeAreaInsets();
 
-  // Web CSS env() fallback for safe area insets
+  // Web CSS env() fallback for safe area insets.
+  // Re-read on every window dimension change: device rotation, browser chrome
+  // showing/hiding, or a window resize can move or change the safe area, and a
+  // mount-only read would keep stale insets forever.
   const webInsets = useMemo(() => {
     if (Platform.OS !== "web" || typeof window === "undefined") {
       return { top: 0, right: 0, bottom: 0, left: 0 };
@@ -200,15 +213,15 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
     try {
       const style = getComputedStyle(document.documentElement);
       return {
-        top: parseInt(style.getPropertyValue("--safe-area-inset-top") || "0", 10),
-        right: parseInt(style.getPropertyValue("--safe-area-inset-right") || "0", 10),
-        bottom: parseInt(style.getPropertyValue("--safe-area-inset-bottom") || "0", 10),
-        left: parseInt(style.getPropertyValue("--safe-area-inset-left") || "0", 10),
+        top: parseSafeAreaInset(style.getPropertyValue("--safe-area-inset-top")),
+        right: parseSafeAreaInset(style.getPropertyValue("--safe-area-inset-right")),
+        bottom: parseSafeAreaInset(style.getPropertyValue("--safe-area-inset-bottom")),
+        left: parseSafeAreaInset(style.getPropertyValue("--safe-area-inset-left")),
       };
     } catch {
       return { top: 0, right: 0, bottom: 0, left: 0 };
     }
-  }, []);
+  }, [windowDimensions.width, windowDimensions.height]);
 
   // Merge insets: native takes precedence, web fills gaps
   const insets = useMemo<GameLayoutShellInsets>(() => ({
@@ -283,13 +296,15 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
     return rect;
   }, [insets, windowDimensions.width, windowDimensions.height, topSlotHeight, bottomSlotHeight]);
 
-  // Update profile based on fieldRect height (with hysteresis)
+  // Update profile based on fieldRect height (with hysteresis).
+  // Depend on the rendered height value, not a ref: refs do not participate in
+  // dependency comparison and hide real dependencies from readers and linters.
   React.useEffect(() => {
-    const newProfile = computeHudProfile(fieldRectHeightRef.current, hudProfile);
+    const newProfile = computeHudProfile(fieldRect.height, hudProfile);
     if (newProfile !== hudProfile) {
       setHudProfile(newProfile);
     }
-  }, [fieldRectHeightRef.current, hudProfile]);
+  }, [fieldRect.height, hudProfile]);
 
   // Initial profile calculation on mount
   React.useEffect(() => {

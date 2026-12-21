@@ -6,6 +6,15 @@ import { SnapshotRestore } from "../SnapshotRestore";
 import { SnapshotRestoreSoA } from "../SnapshotRestoreSoA";
 import { hashAoS, hashSoA } from "../SnapshotHash";
 import type { WorldSnapshot } from "../WorldSnapshot";
+
+function isWorldSnapshot(value: unknown): value is WorldSnapshot {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "entities" in value &&
+    Array.isArray(value.entities)
+  );
+}
 import { ShapeType, CircleShape } from "../../physics/shapes/Shapes";
 
 function setupWorld(useSparseSet = false): World {
@@ -134,11 +143,16 @@ describe("Snapshot Round-Trip Tests", () => {
   it("restores a JSON-round-tripped AoS snapshot with sparse generation slots", () => {
     const world = setupWorld();
     const snapshot = SnapshotSerializer.snapshot(world);
-    const jsonSnapshot = JSON.parse(JSON.stringify(snapshot)) as unknown as WorldSnapshot;
+    const parsedSnapshot: unknown = JSON.parse(JSON.stringify(snapshot));
+    if (!isWorldSnapshot(parsedSnapshot)) {
+      throw new Error("JSON snapshot did not preserve the WorldSnapshot shape.");
+    }
+    const jsonSnapshot = parsedSnapshot;
 
     // JSON encodes sparse generation slots as null; restore must normalize them
     // back to absent slots before assigning the internal generation array.
-    expect((jsonSnapshot as { generations?: unknown[] }).generations?.[0]).toBeNull();
+    const generationSlots: readonly unknown[] = jsonSnapshot.generations ?? [];
+    expect(generationSlots[0]).toBeNull();
 
     world.createEntity();
     world.restore(jsonSnapshot);

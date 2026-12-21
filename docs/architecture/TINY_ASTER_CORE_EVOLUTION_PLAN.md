@@ -433,3 +433,16 @@ La auditoría del grafo runtime de `@tiny-aster/core/simulation` detectó dos ac
 - `packages/core/src/loop/GameLoop.ts`: construcción de GameLoop.
 
 El seguimiento `fix/core-simulation-browser-compat` añade fallback seguro para ambos y una regresión que carga el entrypoint, crea un World y construye GameLoop con `globalThis.process` temporalmente ausente. La ausencia de Zod/msgpackr sigue cubierta por el smoke test existente; el bundle transitivo browser aún requiere una verificación de build específica antes de cerrar I1.
+
+
+## Registro de ejecución — guarda automatizada de I1
+
+Se añadió `packages/core/scripts/check-simulation-entrypoint.mjs`, ejecutado mediante `pnpm run check:core-simulation-boundary` e integrado en `check:agent-guardrails`.
+
+La comprobación recorre:
+- El grafo de imports relativo desde `src/simulation.ts`, incluyendo imports/exportaciones estáticas y llamadas literales a `import()` o `require()`.
+- El grafo de imports del artefacto `dist/simulation.js` generado por el build ESM.
+
+Rechaza Zod, msgpackr, módulos built-in de Node, Expo, React Native, Skia y Colyseus. También falla ante imports relativos no resolubles y cuando falta el artefacto compilado, de modo que CI no pueda omitir la comprobación por ausencia de build.
+
+Esta guarda complementa la regresión runtime sin `process` de `SimulationEntrypoint.test.ts`; no sustituye una prueba de integración en una aplicación browser independiente.

@@ -1,6 +1,5 @@
-import type { ShapeDrawer, World } from "@tiny-aster/core";
+import type { ShapeDrawer } from "@tiny-aster/core";
 import type { RacingComponentRegistry } from "../types/RacingRegistry";
-import type { TrackSpec } from "../types/TrackSpecSchema";
 import {
   getRacingSkin,
   interpretCanvas,
@@ -12,9 +11,7 @@ import {
   extractZoneParams,
   extractObstacleParams
 } from "./RacingSkin";
-import { buildTrackRibbon } from "./TrackRibbonGeometry";
 import { extractTrackDimensions, computeCheckpointGrid, resolveTrackRibbonContext, resolveRacingParticlePoolContext, resolveFinishCheckers, computeSparkSegment } from "./RacingVisualHelpers";
-import type { RacingParticlePool } from "../systems/RacingParticleSystem";
 
 interface StaticCacheEntry {
   key: string;
@@ -26,6 +23,21 @@ export let lastStaticDrawTimeMs: number = 0;
 
 export function clearStaticRacingCache(): void {
   staticCache = null;
+}
+
+/** Strokes one line segment with the given style; shared by skid marks and sparks. */
+function strokeSegment(
+  ctx: CanvasRenderingContext2D,
+  segment: { x1: number; y1: number; x2: number; y2: number },
+  style: { color: string; width: number; alpha: number }
+): void {
+  ctx.globalAlpha = style.alpha;
+  ctx.strokeStyle = style.color;
+  ctx.lineWidth = style.width;
+  ctx.beginPath();
+  ctx.moveTo(segment.x1, segment.y1);
+  ctx.lineTo(segment.x2, segment.y2);
+  ctx.stroke();
 }
 
 export const drawTrackSurface: ShapeDrawer<CanvasRenderingContext2D, RacingComponentRegistry> = {
@@ -243,21 +255,8 @@ export const drawSkidMarks: ShapeDrawer<CanvasRenderingContext2D, RacingComponen
       const seg = pool.skidMarks[i]!;
       if (seg.alpha <= 0) continue;
 
-      ctx.globalAlpha = seg.alpha * 0.42;
-      ctx.strokeStyle = palette.outline;
-      ctx.lineWidth = seg.width + 1.5;
-      ctx.beginPath();
-      ctx.moveTo(seg.x1, seg.y1);
-      ctx.lineTo(seg.x2, seg.y2);
-      ctx.stroke();
-
-      ctx.globalAlpha = seg.alpha;
-      ctx.strokeStyle = "#242424";
-      ctx.lineWidth = Math.max(1, seg.width * 0.58);
-      ctx.beginPath();
-      ctx.moveTo(seg.x1, seg.y1);
-      ctx.lineTo(seg.x2, seg.y2);
-      ctx.stroke();
+      strokeSegment(ctx, seg, { color: palette.outline, width: seg.width + 1.5, alpha: seg.alpha * 0.42 });
+      strokeSegment(ctx, seg, { color: "#242424", width: Math.max(1, seg.width * 0.58), alpha: seg.alpha });
     }
 
     ctx.restore();
@@ -313,21 +312,8 @@ export const drawCollisionSparks: ShapeDrawer<CanvasRenderingContext2D, RacingCo
       const seg = computeSparkSegment(spark);
       if (!seg) continue;
 
-      ctx.globalAlpha = seg.alpha * 0.82;
-      ctx.strokeStyle = palette.danger;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(seg.x1, seg.y1);
-      ctx.lineTo(seg.x2, seg.y2);
-      ctx.stroke();
-
-      ctx.globalAlpha = seg.alpha;
-      ctx.strokeStyle = palette.text;
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(seg.x1, seg.y1);
-      ctx.lineTo(seg.x2, seg.y2);
-      ctx.stroke();
+      strokeSegment(ctx, seg, { color: palette.danger, width: 3, alpha: seg.alpha * 0.82 });
+      strokeSegment(ctx, seg, { color: palette.text, width: 1.1, alpha: seg.alpha });
     }
 
     ctx.restore();

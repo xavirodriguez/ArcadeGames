@@ -38,17 +38,34 @@ function isForbiddenSpecifier(specifier) {
   );
 }
 
+function isRuntimeImport(node) {
+  const clause = node.importClause;
+  if (!clause) return true;
+  if (clause.isTypeOnly) return false;
+  if (clause.name) return true;
+  if (!clause.namedBindings) return true;
+  if (ts.isNamespaceImport(clause.namedBindings)) return true;
+  return clause.namedBindings.elements.some((specifier) => !specifier.isTypeOnly);
+}
+
+function isRuntimeExport(node) {
+  if (node.isTypeOnly) return false;
+  if (!node.exportClause) return true;
+  if (ts.isNamespaceExport(node.exportClause)) return true;
+  return node.exportClause.elements.some((specifier) => !specifier.isTypeOnly);
+}
+
 function collectModuleSpecifiers(sourceFile) {
   const specifiers = new Set();
 
   const visit = (node) => {
-    if (
-      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
-      node.moduleSpecifier !== undefined
-    ) {
-      const moduleSpecifier = node.moduleSpecifier;
-      if (ts.isStringLiteralLike(moduleSpecifier)) {
-        specifiers.add(moduleSpecifier.text);
+    if (ts.isImportDeclaration(node) && isRuntimeImport(node) && node.moduleSpecifier !== undefined) {
+      if (ts.isStringLiteralLike(node.moduleSpecifier)) {
+        specifiers.add(node.moduleSpecifier.text);
+      }
+    } else if (ts.isExportDeclaration(node) && isRuntimeExport(node) && node.moduleSpecifier !== undefined) {
+      if (ts.isStringLiteralLike(node.moduleSpecifier)) {
+        specifiers.add(node.moduleSpecifier.text);
       }
     } else if (
       ts.isCallExpression(node) &&

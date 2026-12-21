@@ -1,0 +1,187 @@
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { builtinModules } from "node:module";
+import { dirname, extname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
+
+const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const sourceEntry = resolve(packageRoot, "src/simulation.ts");
+const esmEntry = resolve(packageRoot, "dist/simulation.js");
+
+const forbiddenPackages = [
+  "zod",
+  "msgpackr",
+  "react-native",
+  "@react-native",
+  "@expo",
+  "expo",
+  "@shopify/react-native-skia",
+  "@colyseus"
+];
+
+const nodeBuiltinRoots = new Set(
+  builtinModules.map((name) => name.replace(/^node:/, "").split("/")[0])
+);
+
+function isRelativeSpecifier(specifier) {
+  return specifier.startsWith("./") || specifier.startsWith("../");
+}
+
+function isForbiddenSpecifier(specifier) {
+  if (specifier.startsWith("node:")) return true;
+  if (nodeBuiltinRoots.has(specifier.split("/")[0])) return true;
+
+  return forbiddenPackages.some(
+    (packageName) => specifier === packageName || specifier.startsWith(packageName + "/")
+  );
+}
+
+function collectModuleSpecifiers(sourceFile) {
+  const specifiers = new Set();
+
+  const visit = (node) => {
+    if (
+      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+      node.moduleSpecifier !== undefined
+    ) {
+      const moduleSpecifier = node.moduleSpecifier;
+      if (ts.isStringLiteralLike(moduleSpecifier)) {
+        specifiers.add(moduleSpecifier.text);
+      }
+    } else if (
+      ts.isCallExpression(node) &&
+      (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+        (ts.isIdentifier(node.expression) && node.expression.text === "require")) &&
+      node.arguments.length > 0 &&
+      ts.isStringLiteralLike(node.arguments[0])
+    ) {
+      specifiers.add(node.arguments[0].text);
+    }
+
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sourceFile);
+  return [...specifiers];
+}
+
+function resolveRelativeModule(fromFile, specifier, sourceGraph) {
+  const base = resolve(dirname(fromFile), specifier);
+  const extension = extname(base);
+  const withoutJsExtension = [".js", ".jsx", ".mjs", ".cjs"].includes(extension)
+    ? base.slice(0, -extension.length)
+    : base;
+
+  const candidates = sourceGraph
+    ? [
+        base,
+        withoutJsExtension + ".ts",
+        withoutJsExtension + ".tsx",
+        withoutJsExtension + ".mts",
+        withoutJsExtension + ".cts",
+        withoutJsExtension + ".js",
+        resolve(withoutJsExtension, "index.ts"),
+        resolve(withoutJsExtension, "index.tsx"),
+        resolve(withoutJsExtension, "index.js")
+      ]
+    : [
+        base,
+        base + ".js",
+        base + ".mjs",
+        base + ".cjs",
+        resolve(base, "index.js")
+      ];
+
+  return candidates.find((candidate) => existsSync(candidate));
+}
+
+async function inspectGraph(label, entry, sourceGraph) {
+  if (!existsSync(entry)) {
+    throw new Error(
+      "[simulation-boundary] Missing " + label + " entry: " + entry +
+      '. Run "pnpm --filter=@tiny-aster/core build" first.'
+    );
+  }
+
+  const pending = [entry];
+  const visited = new Set();
+  const externalModules = new Set();
+  const violations = [];
+
+  while (pending.length > 0) {
+    const filePath = pending.pop();
+    if (filePath === undefined || visited.has(filePath)) continue;
+    visited.add(filePath);
+
+    const sourceText = await readFile(filePath, "utf8");
+    const sourceFile = ts.createSourceFile(
+      filePath,
+      sourceText,
+      ts.ScriptTarget.Latest,
+      true,
+      sourceGraph ? ts.ScriptKind.TS : ts.ScriptKind.JS
+    );
+
+    for (const specifier of collectModuleSpecifiers(sourceFile)) {
+      if (isRelativeSpecifier(specifier)) {
+        const resolved = resolveRelativeModule(filePath, specifier, sourceGraph);
+        if (!resolved) {
+          violations.push(
+            label + ": unresolved relative import \"" + specifier + "\" from " + filePath
+          );
+        } else {
+          pending.push(resolved);
+        }
+      } else {
+        externalModules.add(specifier);
+        if (isForbiddenSpecifier(specifier)) {
+          violations.push(
+            label + ": forbidden runtime dependency \"" + specifier + "\" from " + filePath
+          );
+        }
+      }
+    }
+  }
+
+  return {
+    label,
+    visitedFiles: visited.size,
+    externalModules: [...externalModules].sort(),
+    violations
+  };
+}
+
+async function main() {
+  const sourceResult = await inspectGraph("source graph", sourceEntry, true);
+  const bundleResult = await inspectGraph("ESM bundle", esmEntry, false);
+  const violations = [...sourceResult.violations, ...bundleResult.violations];
+
+  process.stdout.write(
+    "[simulation-boundary] Source graph: " + sourceResult.visitedFiles +
+    " files; ESM graph: " + bundleResult.visitedFiles + " files.\n"
+  );
+  process.stdout.write(
+    "[simulation-boundary] External ESM imports: " +
+    (bundleResult.externalModules.length > 0
+      ? bundleResult.externalModules.join(", ")
+      : "none") + "\n"
+  );
+
+  if (violations.length > 0) {
+    process.stderr.write(
+      "[simulation-boundary] " + violations.length + " violation(s):\n" +
+      violations.map((violation) => " - " + violation).join("\n") +
+      "\n"
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  process.stdout.write(
+    "[simulation-boundary] PASS: simulation entrypoint excludes Zod, msgpackr, " +
+    "Node built-ins, Expo, React Native, Skia and Colyseus.\n"
+  );
+}
+
+await main();

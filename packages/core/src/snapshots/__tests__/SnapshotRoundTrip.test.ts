@@ -5,6 +5,7 @@ import { SnapshotSerializerSoA } from "../SnapshotSerializerSoA";
 import { SnapshotRestore } from "../SnapshotRestore";
 import { SnapshotRestoreSoA } from "../SnapshotRestoreSoA";
 import { hashAoS, hashSoA } from "../SnapshotHash";
+import type { WorldSnapshot } from "../WorldSnapshot";
 import { ShapeType, CircleShape } from "../../physics/shapes/Shapes";
 
 function setupWorld(useSparseSet = false): World {
@@ -130,6 +131,22 @@ describe("Snapshot Round-Trip Tests", () => {
     });
   });
  
+  it("restores a JSON-round-tripped AoS snapshot with sparse generation slots", () => {
+    const world = setupWorld();
+    const snapshot = SnapshotSerializer.snapshot(world);
+    const jsonSnapshot = JSON.parse(JSON.stringify(snapshot)) as unknown as WorldSnapshot;
+
+    // JSON encodes sparse generation slots as null; restore must normalize them
+    // back to absent slots before assigning the internal generation array.
+    expect((jsonSnapshot as { generations?: unknown[] }).generations?.[0]).toBeNull();
+
+    world.createEntity();
+    world.restore(jsonSnapshot);
+
+    const restoredSnapshot = SnapshotSerializer.snapshot(world);
+    expect(JSON.stringify(restoredSnapshot)).toBe(JSON.stringify(jsonSnapshot));
+  });
+
   it("rejects incompatible RNG metadata before mutating the live World", () => {
     const world = new World();
     const entity = world.createEntity();

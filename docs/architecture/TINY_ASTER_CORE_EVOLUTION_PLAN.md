@@ -433,3 +433,48 @@ Añadir pruebas específicas de bundle del nuevo entrypoint y regresiones de sna
 - El commit diferido posterior a las fases sigue desbloqueando temporalmente `gameplayRandom` porque los blueprints de gameplay pueden necesitar aleatoriedad autoritativa. Los sistemas Presentation no deben encolar blueprints autoritativos que consuman ese stream; las variaciones visuales deben usar `renderRandom`.
 - El callback de `runManualUpdate` es síncrono, incrementa un tick autoritativo y no implementa por sí solo pausa, freeze, timeScale ni fases. El llamante es dueño de esas políticas.
 - PR independiente contra `master`: `feat/core-manual-execution-master`. La CI solo se dispara para PRs cuyo destino es `master` o `develop`; no se usa una PR apilada para validar este cambio.
+## Registro de ejecución — compatibilidad browser de I1
+
+La auditoría del grafo runtime de `@tiny-aster/core/simulation` detectó dos accesos adicionales a `process.env.NODE_ENV` en dependencias directas:
+- `packages/core/src/ecs/Query.ts`: evaluación de módulo.
+- `packages/core/src/loop/GameLoop.ts`: construcción de GameLoop.
+
+El seguimiento `fix/core-simulation-browser-compat` añade fallback seguro para ambos y una regresión que carga el entrypoint, crea un World y construye GameLoop con `globalThis.process` temporalmente ausente. La ausencia de Zod/msgpackr sigue cubierta por el smoke test existente; el bundle transitivo browser aún requiere una verificación de build específica antes de cerrar I1.
+
+
+## Registro de ejecución — guarda automatizada de I1
+
+Se añadió `packages/core/scripts/check-simulation-entrypoint.mjs`, ejecutado mediante `pnpm run check:core-simulation-boundary` e integrado en `check:agent-guardrails`.
+
+La comprobación recorre:
+- El grafo de imports relativo desde `src/simulation.ts`, incluyendo imports/exportaciones estáticas y llamadas literales a `import()` o `require()`.
+- El grafo de imports del artefacto `dist/simulation.js` generado por el build ESM.
+
+Rechaza Zod, msgpackr, módulos built-in de Node, Expo, React Native, Skia y Colyseus. También falla ante imports relativos no resolubles y cuando falta el artefacto compilado, de modo que CI no pueda omitir la comprobación por ausencia de build.
+
+Esta guarda complementa la regresión runtime sin `process` de `SimulationEntrypoint.test.ts`; no sustituye una prueba de integración en una aplicación browser independiente.
+
+
+## I1 — peer dependency contract
+
+- `zod` (`^4.1.4`) and `msgpackr` (`^1.11.12`) are now declared as optional peer dependencies of the compatibility entrypoint.
+- `@tiny-aster/core/simulation` remains free of both packages in its runtime source and compiled ESM dependency graph.
+- `packages/core/README.md` distinguishes the recommended lightweight simulation entrypoint from the broader compatibility API and documents which integration requires each optional peer.
+## Registro de ejecución — actualización posterior a PR-1
+
+- I1 inicial se integró mediante PR #1301 (merge commit `4ee5c09d0a28a01ded94f132d3a0530156b162c5`).
+- La CI principal de PR #1301 terminó correctamente; el job de Sentinel Core & Network Build quedó `skipped` de forma intencionada porque la CI principal posee build y tests de workspace.
+- I1 sigue pendiente de completar su validación de bundle transitivo y consumo browser independiente; no marcar la iniciativa como completamente cerrada hasta añadir esa evidencia.
+- I2 comienza en `fix/core-snapshot-commandbuffer-consistency`: invalidación de caché, prevalidación de snapshot, seguridad de Trail durante restores fallidos y limpieza de lotes de CommandBuffer tras excepciones.
+
+
+### I2 — Correcciones derivadas de la primera CI
+
+La primera ejecución completa de CI de PR #1302 detectó dos regresiones en la prevalidación introducida por I2:
+
+- `rngVersion` se validaba todavía después de `restoreSnapshotResources()`. Un snapshot con RNG incompatible podía restaurar recursos antes de lanzar el error. La validación ahora forma parte de `validateWorldSnapshotForRestore()`, antes de cualquier aplicación de recursos o metadatos.
+- Las pruebas de replicación JSON demostraron que `JSON.stringify()` convierte los huecos de `generations` en `null`. La validación admite `null` únicamente como representación de un slot ausente y la restauración lo normaliza a una posición vacía, para que `createEntity()` inicialice la generación correctamente.
+
+Se añadió una regresión explícita de snapshot AoS serializado y restaurado mediante JSON. No se modificaron los tests de caracterización que descubrieron la incompatibilidad.
+
+La primera CI de PR #1302 falló en `@tiny-aster/core#test` (3 suites, 15 tests) y en el test de componentes de Arkanoid (1 suite, 6 tests), todos los fallos relacionados con la validación de generaciones JSON, salvo el test que detectó la aplicación anticipada de recursos. La nueva ejecución debe confirmar que ambas causas quedan resueltas.

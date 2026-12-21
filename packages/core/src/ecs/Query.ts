@@ -6,7 +6,7 @@ declare const __DEV__: boolean | undefined;
 // Resolve environment check safely without free variables
 const isDev = typeof __DEV__ !== "undefined"
   ? __DEV__
-  : (process.env.NODE_ENV !== "production");
+  : (typeof process === "undefined" || process.env.NODE_ENV !== "production");
 
 /**
  * A Query provides a filtered view of entities that possess a specific set of components.

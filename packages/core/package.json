@@ -34,7 +34,8 @@
     "test:replays": "jest tests/Replay.test.ts tests/ReplaySystem.test.ts",
     "test:snapshots": "jest tests/snapshots.test.ts",
     "test:rollback": "jest tests/rollback.test.ts",
-    "clean:artifacts": "[ -d src ] && find src -type f \\( -name \"*.js\" -o -name \"*.js.map\" \\) -delete || true"
+    "clean:artifacts": "[ -d src ] && find src -type f \\( -name \"*.js\" -o -name \"*.js.map\" \\) -delete || true",
+    "check:simulation-boundary": "node scripts/check-simulation-entrypoint.mjs"
   },
   "dependencies": {},
   "devDependencies": {
@@ -44,5 +45,17 @@
     "ts-jest": "^29.4.9",
     "tsup": "^8.0.0",
     "typescript": "^5.0.0"
+  },
+  "peerDependencies": {
+    "msgpackr": "^1.11.12",
+    "zod": "^4.1.4"
+  },
+  "peerDependenciesMeta": {
+    "msgpackr": {
+      "optional": true
+    },
+    "zod": {
+      "optional": true
+    }
   }
 }

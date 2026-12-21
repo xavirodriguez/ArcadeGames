@@ -272,6 +272,15 @@ export default tseslint.config(
       "@typescript-eslint/no-var-requires": "off",
     },
   },
+  {
+    files: ["packages/core/scripts/**/*.mjs"],
+    languageOptions: {
+      sourceType: "module",
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
   // Isolated overrides for legacy network, test suites, and React Native integrations where any is currently required or permitted as a fallback
   {
     files: [

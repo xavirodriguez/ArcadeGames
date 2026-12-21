@@ -4,7 +4,7 @@ import type { CoreComponentRegistry } from "../ecs/CoreComponents";
 import type { IAudioPlayer } from "../audio/IAudioPlayer";
 
 /**
- * Shared, semantically-neutral type-narrowing helpers for the core engine.
+ * Shared, semantically-neutral guard and contract helpers for the core engine.
  *
  * @remarks
  * `isRecord` here is intentionally permissive: it accepts any non-null object,

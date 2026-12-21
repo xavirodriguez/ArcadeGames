@@ -158,6 +158,57 @@ describe("Server-side InputValidator security layer", () => {
     expect(validator.validateFrame({ tick: 11, actions: ["jump"], axes: {} }, 10)).toBe(false);
   });
 
+  it("validateFrameSemantics accepts valid content at any tick, enforcing no temporal ordering", () => {
+    const validator = new InputValidator(new Set(["shoot", "thrust"]));
+
+    expect(validator.validateFrameSemantics({ tick: 0, actions: ["thrust"], axes: {} })).toBe(true);
+    expect(validator.validateFrameSemantics({ tick: 999999, actions: [], axes: {} })).toBe(true);
+    expect(validator.validateFrameSemantics({ tick: 3, actions: [], axes: { x: -1, y: 1 } })).toBe(true);
+  });
+
+  it("validateFrameSemantics rejects NaN, infinite and overflowing axes", () => {
+    const validator = new InputValidator(new Set(["shoot"]));
+
+    expect(validator.validateFrameSemantics({ tick: 1, actions: [], axes: { x: NaN } })).toBe(false);
+    expect(validator.validateFrameSemantics({ tick: 1, actions: [], axes: { x: Infinity } })).toBe(false);
+    expect(validator.validateFrameSemantics({ tick: 1, actions: [], axes: { x: 1.2 } })).toBe(false);
+  });
+
+  it("validateFrameSemantics rejects unknown actions and action list overflow", () => {
+    const validator = new InputValidator(new Set(["shoot"]));
+
+    expect(validator.validateFrameSemantics({ tick: 1, actions: ["jump"], axes: {} })).toBe(false);
+    expect(
+      validator.validateFrameSemantics({
+        tick: 1,
+        actions: Array.from({ length: MAX_INPUT_ACTIONS + 1 }, () => "shoot"),
+        axes: {}
+      })
+    ).toBe(false);
+  });
+
+  it("validateFrameSemantics rejects every action when the allowed-action set is empty", () => {
+    const validator = new InputValidator(new Set());
+
+    expect(validator.validateFrameSemantics({ tick: 1, actions: [], axes: {} })).toBe(true);
+    expect(validator.validateFrameSemantics({ tick: 1, actions: ["shoot"], axes: {} })).toBe(false);
+  });
+
+  it("validateFrame stays content-equivalent to validateFrameSemantics once tick rules pass", () => {
+    const validator = new InputValidator(new Set(["shoot"]));
+
+    const validFrame: InputFrame = { tick: 11, actions: ["shoot"], axes: { x: 0.5 } };
+    expect(validator.validateFrame(validFrame, 10)).toBe(validator.validateFrameSemantics(validFrame));
+
+    const badAxesFrame: InputFrame = { tick: 11, actions: ["shoot"], axes: { x: NaN } };
+    expect(validator.validateFrame(badAxesFrame, 10)).toBe(false);
+    expect(validator.validateFrameSemantics(badAxesFrame)).toBe(false);
+
+    const unknownActionFrame: InputFrame = { tick: 11, actions: ["jump"], axes: {} };
+    expect(validator.validateFrame(unknownActionFrame, 10)).toBe(false);
+    expect(validator.validateFrameSemantics(unknownActionFrame)).toBe(false);
+  });
+
   it("sanitizes axes by clamping finite values and dropping non-finite entries", () => {
     const validator = new InputValidator(new Set());
     const frame: InputFrame = {

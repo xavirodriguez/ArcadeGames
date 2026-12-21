@@ -155,7 +155,7 @@ export class Schedule<
     deltaTime: number,
     onSimulationTick?: () => void
   ): boolean {
-    return world.runInUpdateContext(() => {
+    const simulationAdvanced = world.runInUpdateContext(() => {
       let simulationAdvanced = true;
       const timeScaleRes = world.getResource<import("../runtime/TimeScale").TimeScale>("TimeScale") || world.getResource<{ scale?: number; remainingDuration?: number }>("TimeScale");
       let effectiveTimeScale = 1.0;
@@ -265,5 +265,9 @@ export class Schedule<
       }
       return simulationAdvanced;
     });
+
+    // Commit deferred structural changes only after the guarded system context ends.
+    world.flush();
+    return simulationAdvanced;
   }
 }

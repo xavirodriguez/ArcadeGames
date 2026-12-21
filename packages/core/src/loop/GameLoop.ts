@@ -122,8 +122,11 @@ export class GameLoop {
     this.maxDelta = config.maxDelta ?? 0.25;
     this.scheduler = config.scheduler ?? browserFrameScheduler;
     this.manual = config.manual ?? false;
+    // A browser-only consumer may not provide Node's process global.
+    const isTestEnvironment =
+      typeof process !== "undefined" && process.env.NODE_ENV === "test";
     // In test mode allow a larger watchdog timeout to avoid false positives.
-    const defaultTimeout = process.env.NODE_ENV === "test" ? 60_000 : 5000;
+    const defaultTimeout = isTestEnvironment ? 60_000 : 5000;
     this.watchdogTimeout = config.watchdogTimeout ?? defaultTimeout;
     this.onWatchdogTimeout = config.onWatchdogTimeout;
     this.errorReporter = config.errorReporter;
@@ -134,7 +137,7 @@ export class GameLoop {
     this.environment = config.environment;
 
     // Register this GameLoop globally for Jest teardown (test mode only).
-    if (process.env.NODE_ENV === "test") {
+    if (isTestEnvironment) {
       const activeLoops = (globalThis.__ACTIVE_GAME_LOOPS__ ??= []);
       activeLoops.push(this);
     }

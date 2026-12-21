@@ -219,6 +219,7 @@ pnpm run bench:asteroids:smoke
 
 ```bash
 pnpm run check:core-boundaries
+pnpm run check:core-simulation-boundary
 pnpm run check:gameplay-kit-boundaries
 pnpm run check:network-boundaries
 pnpm run check:input-contract

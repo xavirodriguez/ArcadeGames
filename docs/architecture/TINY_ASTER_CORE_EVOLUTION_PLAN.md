@@ -426,6 +426,33 @@ Añadir pruebas específicas de bundle del nuevo entrypoint y regresiones de sna
 - I2 e I3 permanecen pendientes; no se consideran implementadas por haber registrado este plan.
 
 
+## Registro de ejecución — compatibilidad browser de I1
+
+La auditoría del grafo runtime de `@tiny-aster/core/simulation` detectó dos accesos adicionales a `process.env.NODE_ENV` en dependencias directas:
+- `packages/core/src/ecs/Query.ts`: evaluación de módulo.
+- `packages/core/src/loop/GameLoop.ts`: construcción de GameLoop.
+
+El seguimiento `fix/core-simulation-browser-compat` añade fallback seguro para ambos y una regresión que carga el entrypoint, crea un World y construye GameLoop con `globalThis.process` temporalmente ausente. La ausencia de Zod/msgpackr sigue cubierta por el smoke test existente; el bundle transitivo browser aún requiere una verificación de build específica antes de cerrar I1.
+
+
+## Registro de ejecución — guarda automatizada de I1
+
+Se añadió `packages/core/scripts/check-simulation-entrypoint.mjs`, ejecutado mediante `pnpm run check:core-simulation-boundary` e integrado en `check:agent-guardrails`.
+
+La comprobación recorre:
+- El grafo de imports relativo desde `src/simulation.ts`, incluyendo imports/exportaciones estáticas y llamadas literales a `import()` o `require()`.
+- El grafo de imports del artefacto `dist/simulation.js` generado por el build ESM.
+
+Rechaza Zod, msgpackr, módulos built-in de Node, Expo, React Native, Skia y Colyseus. También falla ante imports relativos no resolubles y cuando falta el artefacto compilado, de modo que CI no pueda omitir la comprobación por ausencia de build.
+
+Esta guarda complementa la regresión runtime sin `process` de `SimulationEntrypoint.test.ts`; no sustituye una prueba de integración en una aplicación browser independiente.
+
+
+## I1 — peer dependency contract
+
+- `zod` (`^4.1.4`) and `msgpackr` (`^1.11.12`) are now declared as optional peer dependencies of the compatibility entrypoint.
+- `@tiny-aster/core/simulation` remains free of both packages in its runtime source and compiled ESM dependency graph.
+- `packages/core/README.md` distinguishes the recommended lightweight simulation entrypoint from the broader compatibility API and documents which integration requires each optional peer.
 ## Registro de ejecución — actualización posterior a PR-1
 
 - I1 inicial se integró mediante PR #1301 (merge commit `4ee5c09d0a28a01ded94f132d3a0530156b162c5`).

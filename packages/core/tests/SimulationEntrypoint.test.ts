@@ -25,6 +25,40 @@ describe("@tiny-aster/core/simulation", () => {
     expect(hashAoS(snapshot)).toBe(hashAoS(snapshot));
   });
 
+  it("works when the browser runtime has neither process nor a pre-defined __DEV__ global", () => {
+    const processDescriptor = Object.getOwnPropertyDescriptor(globalThis, "process");
+    const devDescriptor = Object.getOwnPropertyDescriptor(globalThis, "__DEV__");
+    if (!processDescriptor?.configurable || (devDescriptor && !devDescriptor.configurable)) {
+      throw new Error("The test runtime must expose configurable Node and __DEV__ globals.");
+    }
+
+    try {
+      Object.defineProperty(globalThis, "process", {
+        configurable: true,
+        enumerable: processDescriptor.enumerable,
+        writable: true,
+        value: undefined
+      });
+      Reflect.deleteProperty(globalThis, "__DEV__");
+
+      jest.isolateModules(() => {
+        const simulation = jest.requireActual<typeof import("../src/simulation")>("../src/simulation");
+        const world = new simulation.World();
+        const entity = world.createEntity();
+
+        expect(world.entities).toEqual([entity]);
+        expect(() => new simulation.GameLoop({ manual: true })).not.toThrow();
+      });
+    } finally {
+      Object.defineProperty(globalThis, "process", processDescriptor);
+      if (devDescriptor) {
+        Object.defineProperty(globalThis, "__DEV__", devDescriptor);
+      } else {
+        Reflect.deleteProperty(globalThis, "__DEV__");
+      }
+    }
+  });
+
   it("exposes the platform-agnostic loop and deterministic RNG", () => {
     expect(GameLoop).toBeDefined();
 

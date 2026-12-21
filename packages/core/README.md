@@ -1,5 +1,5 @@
 
-The platform-agnostic Entity-Component-System (ECS) engine at the heart of Tiny Aster. Zero runtime dependencies — no React, no React Native, no renderer, no network transport implementation.
+The platform-agnostic Entity-Component-System (ECS) engine at the heart of Tiny Aster. The recommended `@tiny-aster/core/simulation` entrypoint has zero external runtime dependencies; the compatibility entrypoint `@tiny-aster/core` also exposes optional config and network integrations.
 
 ## What lives here
 
@@ -11,6 +11,20 @@ The platform-agnostic Entity-Component-System (ECS) engine at the heart of Tiny 
 - **Network contracts**: `NetworkTransport`, `NetworkManager`, `LocalPredictionSystem`, `RemoteInterpolationSystem` — implemented by `@tiny-aster/network-colyseus`.
 - **Runtime**: `BaseGame` / `IGame`, the lifecycle abstraction every game in `src/games/*` extends.
 - **Utils**: `RandomService` (seeded, deterministic RNG), `ObjectPool`, `ComponentSetPool`, `PrefabPool`, `ProjectilePool`.
+
+## Package entrypoints
+
+- **`@tiny-aster/core/simulation`** is the recommended entrypoint for independent games and browser simulations. It exposes ECS, snapshots, deterministic RNG, EventBus and GameLoop without loading Zod, msgpackr, Node built-ins, Expo, React Native, Skia or Colyseus.
+- **`@tiny-aster/core`** preserves the broader compatibility API, including optional configuration validation and network serialization integrations.
+
+The compatibility entrypoint declares two optional peer dependencies:
+
+| Peer | Needed when using |
+|---|---|
+| `zod` (`^4.1.4`) | `BaseConfigSchema` and `ContentLoader` |
+| `msgpackr` (`^1.11.12`) | MessagePack-backed multiplayer/replication systems |
+
+These peers are marked optional so a consumer of `@tiny-aster/core/simulation` does not need to install them. Consumers using the compatibility entrypoint and the corresponding integrations must provide the relevant peer package.
 
 ## Design constraints
 

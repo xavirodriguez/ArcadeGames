@@ -444,3 +444,12 @@ La primera ejecución completa de CI de PR #1302 detectó dos regresiones en la 
 Se añadió una regresión explícita de snapshot AoS serializado y restaurado mediante JSON. No se modificaron los tests de caracterización que descubrieron la incompatibilidad.
 
 La primera CI de PR #1302 falló en `@tiny-aster/core#test` (3 suites, 15 tests) y en el test de componentes de Arkanoid (1 suite, 6 tests), todos los fallos relacionados con la validación de generaciones JSON, salvo el test que detectó la aplicación anticipada de recursos. La nueva ejecución debe confirmar que ambas causas quedan resueltas.
+
+
+## I3 — Auditoría e implementación inicial
+
+- I2 está validada y PR #1302 quedó lista para revisión.
+- WorldCommandBuffer.truncate(length) ya proporciona el checkpoint necesario para descartar solo los comandos encolados por una actualización manual fallida; no se añade una segunda API.
+- Schedule comparte ahora un contexto de ejecución en World y bloquea gameplayRandom mientras ejecuta sistemas de Presentation. renderRandom continúa disponible.
+- El commit diferido posterior a las fases sigue desbloqueando temporalmente gameplayRandom porque los blueprints de gameplay pueden necesitar aleatoriedad autoritativa. Los sistemas Presentation no deben encolar blueprints autoritativos que consuman ese stream; las variaciones visuales deben usar renderRandom.
+- El callback de runManualUpdate es síncrono, incrementa un tick autoritativo y no implementa por sí solo pausa, freeze, timeScale ni fases. El llamante es dueño de esas políticas.

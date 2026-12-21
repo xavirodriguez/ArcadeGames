@@ -824,11 +824,74 @@ export class World<
    * to defer these changes until the end of the update to help preserve simulation stability.
    */
   update(deltaTime: number): void {
+    if (this.isUpdating) {
+      throw new Error("[World] Cannot start World.update() inside an active update context.");
+    }
     this.reclaimedThisTick.clear();
     this._presentationTick++;
     this.defaultSchedule.update(this, deltaTime, () => {
       this._tick++;
     });
+  }
+
+  /**
+   * Runs synchronous simulation work inside the same guarded context used by Schedule.
+   * @internal
+   */
+  public runInUpdateContext<TResult>(operation: () => TResult): TResult {
+    if (this.isUpdating) {
+      throw new Error("[World] An update context is already active.");
+    }
+
+    this.isUpdating = true;
+    this._gameplayRandom.unlock();
+    try {
+      return operation();
+    } finally {
+      this.isUpdating = false;
+      this._gameplayRandom.lock();
+    }
+  }
+
+  /**
+   * Executes one caller-managed authoritative simulation step without Schedule.
+   *
+   * The callback is synchronous and owns phase ordering, pause/freeze policy and
+   * delta-time scaling. World advances tick before invoking it, as Schedule does
+   * before running systems. If the callback throws, commands appended by this
+   * callback are discarded, but component mutations already applied are not
+   * rolled back. Commands pending before entry are preserved. A successful
+   * callback is followed by exactly one CommandBuffer flush.
+   *
+   * Presentation work should run outside this callback and use renderRandom.
+   * Do not call advanceTick() or flush() from inside the callback.
+   *
+   * @param deltaTime - Fixed simulation step in seconds.
+   * @param update - Synchronous callback that executes caller-managed systems.
+   */
+  public runManualUpdate(
+    deltaTime: number,
+    update: (world: World<TComponents, TEvents, TBlueprints>, deltaTime: number) => void
+  ): void {
+    if (this.isUpdating) {
+      throw new Error("[World] Cannot start a manual update inside an active update context.");
+    }
+
+    const commandCheckpoint = this.commandBuffer.pendingCount;
+    this.reclaimedThisTick.clear();
+    this._presentationTick++;
+
+    try {
+      this.runInUpdateContext(() => {
+        this._tick++;
+        update(this, deltaTime);
+      });
+    } catch (error: unknown) {
+      this.commandBuffer.truncate(commandCheckpoint);
+      throw error;
+    }
+
+    this.flush();
   }
 
   /** Returns true if the entity was already reclaimed this tick. */
@@ -838,6 +901,10 @@ export class World<
 
   /** Flushes deferred structural commands from WorldCommandBuffer onto the world. */
   public flush(): void {
+    if (this.isUpdating) {
+      throw new Error("[World] Commands are flushed automatically after the active update context.");
+    }
+
     const random = this.gameplayRandom;
     const wasLocked = random ? random.isLocked() : false;
     if (random && wasLocked) {

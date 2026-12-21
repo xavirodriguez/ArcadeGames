@@ -23,12 +23,14 @@ import type { TrailComponent } from "./CoreComponents";
 declare const __DEV__: boolean;
 
 if (typeof __DEV__ === "undefined") {
-  (globalThis as unknown as { __DEV__: boolean }).__DEV__ = process.env.NODE_ENV !== "production";
+  // Browser consumers may not provide the Node.js process global.
+  const isProduction = typeof process !== "undefined" && process.env.NODE_ENV === "production";
+  (globalThis as unknown as { __DEV__: boolean }).__DEV__ = !isProduction;
 }
 
 const isDev = typeof __DEV__ !== "undefined"
   ? __DEV__
-  : (process.env.NODE_ENV !== "production");
+  : (typeof process === "undefined" || process.env.NODE_ENV !== "production");
 
 /**
  * Map type for blueprint definitions.

@@ -1,7 +1,8 @@
 import { World } from "../src/ecs/World";
 import { CoreComponentRegistry, RunState, HitboxComponent, HurtboxComponent, EnemyComponent } from "../src/ecs/CoreComponents";
 import { EventBus } from "../src/events/EventBus";
-import { SystemPhase } from "../src/ecs/System";
+import { System, SystemPhase } from "../src/ecs/System";
+import { unpackEntityGeneration, unpackEntityIndex } from "../src/ecs/Entity";
 import { CollisionSystem2D } from "../src/physics/collision/CollisionSystems";
 import { CollectibleSystem } from "../src/systems/CollectibleSystem";
 import { HitDetectionSystem } from "../src/systems/HitDetectionSystem";
@@ -32,7 +33,7 @@ describe("Collision pipeline — CollectibleSystem & HitDetectionSystem", () => 
     world.addSystem(new HitDetectionSystem(), { phase: SystemPhase.Collision });
   });
 
-  it("collects a fragment when player overlaps after CollisionSystem2D fills CollisionEvents", () => {
+  it("deduplicates collectible removal when two collision consumers request it in one tick", () => {
     const player = world.createEntity();
     world.addComponent(player, {
       type: "Transform",
@@ -91,6 +92,24 @@ describe("Collision pipeline — CollectibleSystem & HitDetectionSystem", () => 
       id: "frag_test_1"
     });
 
+    const fragmentIndex = unpackEntityIndex(fragment);
+    const fragmentGeneration = unpackEntityGeneration(fragment);
+
+    // CollectibleSystem queues the first removal in Collision. This independent
+    // consumer sees the same trigger contact in GameRules and queues a second one.
+    class DuplicateCollectibleRemovalSystem extends System<CoreComponentRegistry> {
+      public update(activeWorld: World<CoreComponentRegistry>): void {
+        const collectibles = activeWorld.query("Collectible");
+        for (const collectibleEntity of collectibles) {
+          const collisionEvents = activeWorld.getComponent(collectibleEntity, "CollisionEvents");
+          if (collisionEvents?.activeTriggers.includes(player)) {
+            activeWorld.commands.removeEntity(collectibleEntity);
+          }
+        }
+      }
+    }
+    world.addSystem(new DuplicateCollectibleRemovalSystem(), { phase: SystemPhase.GameRules });
+
     const pickupEvents: Array<{ collectibleId?: string; collectibleType?: string; value?: number; playerEntity?: number }> = [];
     eventBus.on("CollectiblePickedUp", (event) => {
       pickupEvents.push({
@@ -109,6 +128,13 @@ describe("Collision pipeline — CollectibleSystem & HitDetectionSystem", () => 
 
     expect(runState.collectedTemporalIds).toContain("frag_test_1");
     expect(world.hasEntity(fragment)).toBe(false);
+    expect(world.getCommandBuffer().pendingCount).toBe(0);
+
+    // Reusing the slot proves the duplicate removal advanced its generation only once.
+    const recycledEntity = world.createEntity();
+    expect(unpackEntityIndex(recycledEntity)).toBe(fragmentIndex);
+    expect(unpackEntityGeneration(recycledEntity)).toBe((fragmentGeneration % 4095) + 1);
+
     expect(pickupEvents).toContainEqual({
       collectibleId: "frag_test_1",
       collectibleType: "fragment",

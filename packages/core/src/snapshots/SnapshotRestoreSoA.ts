@@ -66,7 +66,7 @@ export class SnapshotRestoreSoA {
     world: World<TComponents>,
     state: WorldSnapshot
   ): void {
-    if (!state.isSoA) {
+    if (state.isSoA !== true) {
       throw new Error("[SnapshotRestoreSoA] State snapshot is not formatted as SoA.");
     }
 

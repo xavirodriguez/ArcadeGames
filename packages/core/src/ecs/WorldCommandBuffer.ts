@@ -215,6 +215,9 @@ export class WorldCommandBuffer<
    * ```
    */
   public flush(world: World<TComponents, TEvents, TBlueprints>): void {
+    if (world.isUpdating) {
+      throw new Error("[WorldCommandBuffer] Cannot flush while a World update context is active.");
+    }
     if (this.isFlushing) {
       throw new Error("[WorldCommandBuffer] Re-entrant flush is not supported.");
     }

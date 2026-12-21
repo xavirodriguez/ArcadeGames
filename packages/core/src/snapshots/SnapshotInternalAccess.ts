@@ -42,6 +42,23 @@ function assertSnapshotInteger(
   }
 }
 
+/**
+ * JSON serializes sparse generation slots as null. Normalize both null and
+ * undefined back to absent slots so createEntity can initialize them to generation 1.
+ */
+function normalizeGenerationSlots(generations: number[] | undefined): number[] {
+  if (!generations) return [];
+
+  const normalized: number[] = new Array(generations.length);
+  const values: readonly unknown[] = generations;
+  for (let index = 0; index < values.length; index++) {
+    const generation = values[index];
+    if (generation === null || generation === undefined) continue;
+    normalized[index] = Number(generation);
+  }
+  return normalized;
+}
+
 function validateRandomState(state: number[] | undefined, field: string): void {
   if (state === undefined) return;
   if (
@@ -67,6 +84,7 @@ export function validateWorldSnapshotForRestore(state: WorldSnapshot): void {
   if (state.isSoA !== undefined && state.isSoA !== true && state.isSoA !== false) {
     throw new Error("Snapshot restore: invalid snapshot layout discriminator.");
   }
+
 
 
   if (!Array.isArray(state.entities)) {
@@ -101,9 +119,12 @@ export function validateWorldSnapshotForRestore(state: WorldSnapshot): void {
     if (!Array.isArray(state.generations)) {
       throw new Error("Snapshot restore: generations must be an array when provided.");
     }
-    for (const generation of state.generations) {
+    const generationValues: readonly unknown[] = state.generations;
+    for (const generation of generationValues) {
+      // Sparse array holes become null after JSON.stringify/parse.
       if (
         generation !== undefined &&
+        generation !== null &&
         (!Number.isSafeInteger(generation) || generation < 0 || generation > 0x0fff)
       ) {
         throw new Error("Snapshot restore: generations contains an invalid entity generation.");
@@ -159,7 +180,7 @@ export function restoreWorldMetadata<TComponents extends ComponentRegistry>(
   internal.cachedEntities = null;
   internal.nextEntityId = state.nextEntityId;
   internal.freeEntities = [...state.freeEntities];
-  internal.generations = state.generations ? Array.from(state.generations) : [];
+  internal.generations = normalizeGenerationSlots(state.generations);
   internal._structureVersion = state.structureVersion;
   internal._stateVersion = state.stateVersion;
   internal._tick = state.tick;

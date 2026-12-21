@@ -131,7 +131,12 @@ export function validateWorldSnapshotForRestore(state: WorldSnapshot): void {
       if (
         generation !== undefined &&
         generation !== null &&
-        (!Number.isSafeInteger(generation) || generation < 0 || generation > 0x0fff)
+        (
+          typeof generation !== "number" ||
+          !Number.isSafeInteger(generation) ||
+          generation < 0 ||
+          generation > 0x0fff
+        )
       ) {
         throw new Error("Snapshot restore: generations contains an invalid entity generation.");
       }

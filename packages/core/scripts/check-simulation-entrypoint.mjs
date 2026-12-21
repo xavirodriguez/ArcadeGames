@@ -30,6 +30,7 @@ function isRelativeSpecifier(specifier) {
 
 function isForbiddenSpecifier(specifier) {
   if (specifier.startsWith("node:")) return true;
+  if (specifier.startsWith("expo-") || specifier.startsWith("@react-native-")) return true;
   if (nodeBuiltinRoots.has(specifier.split("/")[0])) return true;
 
   return forbiddenPackages.some(

@@ -198,8 +198,13 @@ export class WorldCommandBuffer<
     });
   }
 
+  private isFlushing = false;
+
   /**
-   * Executes all buffered commands on the provided world in order.
+   * Executes the current batch in order. Commands queued while a successful batch
+   * runs are retained for the next flush. If a command throws, the remaining batch
+   * and commands queued during that failed flush are discarded; already-applied
+   * world mutations are not rolled back.
    *
    * @param world - Target ECS world.
    * @returns Void.
@@ -210,18 +215,33 @@ export class WorldCommandBuffer<
    * ```
    */
   public flush(world: World<TComponents, TEvents, TBlueprints>): void {
+    if (this.isFlushing) {
+      throw new Error("[WorldCommandBuffer] Re-entrant flush is not supported.");
+    }
+
     const len = this.commands.length;
     if (len === 0) return;
 
-    // Zero-allocation commands swap. Queued commands during execution are cleanly routed to the next flush.
-    const temp = this.commands;
+    // Swap batches so commands queued by a successful command belong to the next flush.
+    const batch = this.commands;
     this.commands = this.commandsPool;
-    this.commandsPool = temp;
+    this.commandsPool = batch;
+    this.isFlushing = true;
 
-    for (let i = 0; i < len; i++) {
-      temp[i].execute(world);
+    try {
+      for (let i = 0; i < len; i++) {
+        batch[i].execute(world);
+      }
+    } catch (error: unknown) {
+      // A failed batch is abandoned: neither its remaining commands nor commands
+      // enqueued while it ran may leak into a later tick.
+      this.commands.length = 0;
+      throw error;
+    } finally {
+      // Always release the executed batch before it becomes the reusable pool.
+      batch.length = 0;
+      this.isFlushing = false;
     }
-    temp.length = 0;
   }
 
   /**

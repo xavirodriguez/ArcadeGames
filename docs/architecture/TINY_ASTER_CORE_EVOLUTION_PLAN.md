@@ -453,3 +453,21 @@ Esta guarda complementa la regresión runtime sin `process` de `SimulationEntryp
 - `zod` (`^4.1.4`) and `msgpackr` (`^1.11.12`) are now declared as optional peer dependencies of the compatibility entrypoint.
 - `@tiny-aster/core/simulation` remains free of both packages in its runtime source and compiled ESM dependency graph.
 - `packages/core/README.md` distinguishes the recommended lightweight simulation entrypoint from the broader compatibility API and documents which integration requires each optional peer.
+## Registro de ejecución — actualización posterior a PR-1
+
+- I1 inicial se integró mediante PR #1301 (merge commit `4ee5c09d0a28a01ded94f132d3a0530156b162c5`).
+- La CI principal de PR #1301 terminó correctamente; el job de Sentinel Core & Network Build quedó `skipped` de forma intencionada porque la CI principal posee build y tests de workspace.
+- I1 sigue pendiente de completar su validación de bundle transitivo y consumo browser independiente; no marcar la iniciativa como completamente cerrada hasta añadir esa evidencia.
+- I2 comienza en `fix/core-snapshot-commandbuffer-consistency`: invalidación de caché, prevalidación de snapshot, seguridad de Trail durante restores fallidos y limpieza de lotes de CommandBuffer tras excepciones.
+
+
+### I2 — Correcciones derivadas de la primera CI
+
+La primera ejecución completa de CI de PR #1302 detectó dos regresiones en la prevalidación introducida por I2:
+
+- `rngVersion` se validaba todavía después de `restoreSnapshotResources()`. Un snapshot con RNG incompatible podía restaurar recursos antes de lanzar el error. La validación ahora forma parte de `validateWorldSnapshotForRestore()`, antes de cualquier aplicación de recursos o metadatos.
+- Las pruebas de replicación JSON demostraron que `JSON.stringify()` convierte los huecos de `generations` en `null`. La validación admite `null` únicamente como representación de un slot ausente y la restauración lo normaliza a una posición vacía, para que `createEntity()` inicialice la generación correctamente.
+
+Se añadió una regresión explícita de snapshot AoS serializado y restaurado mediante JSON. No se modificaron los tests de caracterización que descubrieron la incompatibilidad.
+
+La primera CI de PR #1302 falló en `@tiny-aster/core#test` (3 suites, 15 tests) y en el test de componentes de Arkanoid (1 suite, 6 tests), todos los fallos relacionados con la validación de generaciones JSON, salvo el test que detectó la aplicación anticipada de recursos. La nueva ejecución debe confirmar que ambas causas quedan resueltas.

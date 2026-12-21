@@ -198,6 +198,8 @@ export class WorldCommandBuffer<
     });
   }
 
+  private isFlushing = false;
+
   /**
    * Executes the current batch in order. Commands queued while a successful batch
    * runs are retained for the next flush. If a command throws, the remaining batch
@@ -212,8 +214,6 @@ export class WorldCommandBuffer<
    * commandBuffer.flush(world);
    * ```
    */
-  private isFlushing = false;
-
   public flush(world: World<TComponents, TEvents, TBlueprints>): void {
     if (this.isFlushing) {
       throw new Error("[WorldCommandBuffer] Re-entrant flush is not supported.");

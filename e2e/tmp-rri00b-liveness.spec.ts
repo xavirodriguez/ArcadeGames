@@ -23,19 +23,6 @@ const SAMPLE_MS = 500;
 const SAMPLES = 10; // 5 s per attempt
 const ATTEMPTS = 3;
 
-interface FroggerDebugWindow extends Window {
-  __froggerDebug?: {
-    applyFixture: () => void;
-    resume: () => void;
-    getState: () => {
-      timeRemaining: number;
-      isPaused: boolean;
-      level: number;
-      score: number;
-    };
-  };
-}
-
 interface FrameWindow extends Window {
   __rriFrames?: number;
 }
@@ -82,12 +69,12 @@ async function sampleFrogger(page: Page, attempt: number): Promise<AttemptResult
   await gotoWithRetry(page, `/frogger?seed=${SEED}`);
   await expect(page.locator("canvas").first()).toBeVisible({ timeout: 90000 });
   await page.waitForFunction(
-    () => typeof (window as FroggerDebugWindow).__froggerDebug?.applyFixture === "function",
+    () => typeof window.__froggerDebug?.applyFixture === "function",
     undefined,
     { timeout: 60000 }
   );
   await page.evaluate(() => {
-    const debug = (window as FroggerDebugWindow).__froggerDebug!;
+    const debug = window.__froggerDebug!;
     debug.applyFixture();
     debug.resume();
   });
@@ -96,13 +83,13 @@ async function sampleFrogger(page: Page, attempt: number): Promise<AttemptResult
   let flatIntervals = 0;
   let pausedSamples = 0;
   let previous = await page.evaluate(
-    () => (window as FroggerDebugWindow).__froggerDebug!.getState().timeRemaining
+    () => window.__froggerDebug!.getState().timeRemaining
   );
 
   for (let i = 0; i < SAMPLES; i++) {
     await page.waitForTimeout(SAMPLE_MS);
     const state = await page.evaluate(
-      () => (window as FroggerDebugWindow).__froggerDebug!.getState()
+      () => window.__froggerDebug!.getState()
     );
     samples.push(state.timeRemaining);
     if (state.isPaused) pausedSamples++;

@@ -424,3 +424,12 @@ Añadir pruebas específicas de bundle del nuevo entrypoint y regresiones de sna
 - Base: master en 12a3b1f453054a23e2ed1870877e3ded515cb94f.
 - Primer paso I1: preparar el subpath /simulation, su build y una prueba de aislamiento frente a Zod y msgpackr.
 - I2 e I3 permanecen pendientes; no se consideran implementadas por haber registrado este plan.
+
+
+## Registro de ejecución — compatibilidad browser de I1
+
+La auditoría del grafo runtime de `@tiny-aster/core/simulation` detectó dos accesos adicionales a `process.env.NODE_ENV` en dependencias directas:
+- `packages/core/src/ecs/Query.ts`: evaluación de módulo.
+- `packages/core/src/loop/GameLoop.ts`: construcción de GameLoop.
+
+El seguimiento `fix/core-simulation-browser-compat` añade fallback seguro para ambos y una regresión que carga el entrypoint, crea un World y construye GameLoop con `globalThis.process` temporalmente ausente. La ausencia de Zod/msgpackr sigue cubierta por el smoke test existente; el bundle transitivo browser aún requiere una verificación de build específica antes de cerrar I1.

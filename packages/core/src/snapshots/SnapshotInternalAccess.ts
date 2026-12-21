@@ -85,6 +85,12 @@ export function validateWorldSnapshotForRestore(state: WorldSnapshot): void {
     throw new Error("Snapshot restore: invalid snapshot layout discriminator.");
   }
 
+  if (state.rngVersion === undefined) {
+    throw new Error("Snapshot restore: legacy LCG snapshot (missing rngVersion) is not supported; resimulate from seed.");
+  }
+  if (state.rngVersion !== 1) {
+    throw new Error(`Snapshot restore: unsupported rngVersion ${state.rngVersion}`);
+  }
 
 
   if (!Array.isArray(state.entities)) {

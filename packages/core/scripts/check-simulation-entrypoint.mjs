@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { builtinModules } from "node:module";
 import { dirname, extname, resolve } from "node:path";
@@ -84,6 +84,14 @@ function collectModuleSpecifiers(sourceFile) {
   return [...specifiers];
 }
 
+function isFile(filePath) {
+  try {
+    return existsSync(filePath) && statSync(filePath).isFile();
+  } catch {
+    return false;
+  }
+}
+
 function resolveRelativeModule(fromFile, specifier, sourceGraph) {
   const base = resolve(dirname(fromFile), specifier);
   const extension = extname(base);
@@ -111,7 +119,7 @@ function resolveRelativeModule(fromFile, specifier, sourceGraph) {
         resolve(base, "index.js")
       ];
 
-  return candidates.find((candidate) => existsSync(candidate));
+  return candidates.find(isFile);
 }
 
 async function inspectGraph(label, entry, sourceGraph) {

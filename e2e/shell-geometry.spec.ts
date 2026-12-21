@@ -144,7 +144,6 @@ async function collectShellGeometry(page: Page): Promise<ShellGeometrySnapshot> 
       "shell-inset-container",
       "shell-canvas-layer",
       "shell-header-layer",
-      "shell-controls-layer",
       "slot-top-left",
       "slot-center",
       "slot-top-right",
@@ -268,13 +267,19 @@ for (const game of GAMES) {
           "shell-inset-container",
           "shell-canvas-layer",
           "shell-header-layer",
-          "shell-controls-layer",
           "slot-top-left",
           "slot-center",
           "slot-top-right",
           "slot-canvas",
           "slot-controls",
         ]);
+      });
+
+
+      test("optional controls layer matches the active controls slot", async () => {
+        const hasControlsLayer = geo.shellTestIdsPresent.includes("shell-controls-layer");
+        const hasControlsSlot = geo.shellTestIdsPresent.includes("slot-controls");
+        expect(hasControlsLayer).toBe(hasControlsSlot);
       });
 
       test("scrollWidth <= innerWidth", async () => {
@@ -590,3 +595,23 @@ for (const vp of [VIEWPORTS[2], VIEWPORTS[0]]) {
     expect(report).toHaveLength(NON_PILOT_GAMES.length);
   });
 }
+
+
+test("Asteroids renders its controls shell for coarse-pointer clients", async ({ browser }) => {
+  test.setTimeout(120000);
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+
+  try {
+    await openPilotGame(page, GAMES[0], VIEWPORTS[0]);
+    await expect(page.getByTestId("shell-controls-layer")).toBeVisible();
+    await expect(page.getByTestId("slot-controls")).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { StyleSheet, View, Text, TouchableOpacity, type LayoutChangeEvent } from "react-native";
+import { StyleSheet, View, Text, TouchableOpacity } from "react-native";
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming, withSequence } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -43,44 +43,14 @@ export default function RacingScreen() {
   if (!touchStateRef.current) {
     touchStateRef.current = new TouchInputState();
   }
-  const canvasSizeRef = useRef<{ width: number; height: number } | null>(null);
-
   const getActiveWorld = useActiveWorldGetter(game, "[RacingScreen]");
 
   useTouchInputStateResource(game, touchStateRef);
 
-  const screenConfigWorld = game?.getWorld();
-  useEffect(() => {
-    if (screenConfigWorld && canvasSizeRef.current) {
-      screenConfigWorld.setResource("ScreenConfig", canvasSizeRef.current);
-    }
-  }, [screenConfigWorld]);
-
-  // Agregar listener de resize y orientación para actualizar ScreenConfig dinámicamente
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const handleResize = () => {
-      if (canvasSizeRef.current && game) {
-        game.getWorld().setResource("ScreenConfig", canvasSizeRef.current);
-      }
-    };
-    window.addEventListener("resize", handleResize);
-    window.addEventListener("orientationchange", handleResize);
-    return () => {
-      window.removeEventListener("resize", handleResize);
-      window.removeEventListener("orientationchange", handleResize);
-    };
-  }, [canvasSizeRef, game]);
-
-  const handleCanvasLayout = useCallback((event: LayoutChangeEvent) => {
-    const { width, height } = event.nativeEvent.layout;
-    if (width > 0 && height > 0) {
-      canvasSizeRef.current = { width, height };
-      if (game) {
-        game.getWorld().setResource("ScreenConfig", { width, height });
-      }
-    }
-  }, [game]);
+  // ScreenConfig is published exclusively by CanvasRenderer (from
+  // GameLayoutShell's fieldRect + dpr) on the active world. Do not write it
+  // here: a second writer on game.getWorld() can disagree with the active
+  // world during a scene transition and re-publish stale dimensions.
 
   const scale = useSharedValue(1);
   const opacity = useSharedValue(1);
@@ -279,7 +249,7 @@ export default function RacingScreen() {
             </View>
           }
           canvasSlot={
-            <View style={{ flex: 1 }} onLayout={handleCanvasLayout}>
+            <View style={{ flex: 1 }}>
               <CanvasRenderer
                 world={getActiveWorld}
                 gameLoop={game.getGameLoop()}

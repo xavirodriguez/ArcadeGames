@@ -190,18 +190,40 @@ export abstract class BaseRoom<
 
     const rawFrame = parsedFrame.data;
     const currentServerTick = this.roomState?.serverTick ?? 0;
+
+    // 2. Authoritative tick window (room buffering policy, independent of the
+    //    InputValidator's stricter per-frame defaults): the frame must target a
+    //    tick strictly ahead of the server and within the lead window.
+    if (rawFrame.tick <= currentServerTick) {
+      return; // Stale or already-processed tick
+    }
+    if (rawFrame.tick - currentServerTick > this.maxInputTickLead) {
+      return; // Beyond the buffering window
+    }
+
+    // 3. Per-(session, tick) deduplication BEFORE any buffer write: the client
+    //    ring buffer is the source of truth for ticks already accepted from this
+    //    session. A duplicate never overwrites the stored frame, while
+    //    out-of-order frames within the window are accepted (PR6 policy).
+    let clientBuffer = this.inputBuffers.get(client.sessionId);
+    if (clientBuffer?.get(rawFrame.tick) !== undefined) {
+      return; // Duplicate tick from this client
+    }
+
     const inputValidator = this.getInputValidator();
 
-    // 2. Sanitize axes bounds via this room's InputValidator (clamps to [-1, 1], drops NaN/Infinity)
+    // 4. Sanitize axes bounds via this room's InputValidator (clamps to [-1, 1], drops NaN/Infinity)
     const sanitizedFrame = inputValidator.sanitizeFrame(rawFrame);
 
-    // 3. Filter allowed actions before semantic validation so unknown/cheat
+    // 5. Filter allowed actions before semantic validation so unknown/cheat
     //    actions are dropped rather than causing the whole frame to be rejected.
+    //    The filter-vs-reject contract is formalized in MP-05; drop is the
+    //    pinned runtime behavior until then.
     const filteredActions = this.allowedActions.length > 0
       ? sanitizedFrame.actions.filter(a => this.allowedActions.includes(a))
       : sanitizedFrame.actions;
 
-    // 4. Construct final sanitized frame
+    // 6. Preserve the client's protocol version when valid; default to 1.
     const protocolVer = typeof rawFrame.protocolVersion === "number" && !isNaN(rawFrame.protocolVersion) && rawFrame.protocolVersion > 0
       ? rawFrame.protocolVersion
       : 1;
@@ -214,41 +236,20 @@ export abstract class BaseRoom<
       axes: sanitizedFrame.axes
     };
 
-    // 5. Semantic validation via InputValidator on the sanitized frame. Tick
-    //    progression/leap checks are applied against the room's buffering window
-    //    rather than the validator's stricter per-frame default.
-    if (!inputValidator.validateFrame(finalFrame, currentServerTick, this.maxInputTickLead)) {
+    // 7. Semantic validation (axes bounds, allowed actions) without tick-order
+    //    rules: the window and dedup policies above already own tick semantics.
+    if (!inputValidator.validateFrameSemantics(finalFrame)) {
       console.warn(`[${this.constructor.name}] Semantic validation failed for input from ${client.sessionId}`);
       return;
     }
 
-    // 6. Store via global InputRingBuffer (canonical storage; capacity 2048)
-    this.inputBuffer.set(finalFrame);
-
-    // 7. Per-client ring buffer for tick lookup during simulation collection.
-    //    Duplicates are naturally rejected: set() overwrites same index but get()
-    //    validates tick identity, so a stale frame at the same index won't match.
-    let clientBuffer = this.inputBuffers.get(client.sessionId);
+    // 8. Commit only after every validation passed: rejected frames never touch
+    //    a buffer (MP-02 invariant 1).
     if (!clientBuffer) {
       clientBuffer = new InputRingBuffer(2048);
       this.inputBuffers.set(client.sessionId, clientBuffer);
     }
     clientBuffer.set(finalFrame);
-
-    // 8. Per-client tick deduplication using history
-    const lastClientTick = this.clientTickHistory.get(client.sessionId) ?? -Infinity;
-    if (rawFrame.tick <= lastClientTick) {
-      return; // Duplicate or out-of-order tick from this client
-    }
-    this.clientTickHistory.set(client.sessionId, rawFrame.tick);
-
-    // 9. Keep client tick history bounded (max 120 entries)
-    if (this.clientTickHistory.size > 120) {
-      const keys = Array.from(this.clientTickHistory.keys());
-      for (let i = 0; i < this.clientTickHistory.size - 120; i++) {
-        this.clientTickHistory.delete(keys[i]);
-      }
-    }
   }
 
   protected handleSyncTickMessage(client: Client, data: SyncTickData): void {

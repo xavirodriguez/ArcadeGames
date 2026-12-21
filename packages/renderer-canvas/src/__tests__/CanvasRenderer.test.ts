@@ -1,4 +1,4 @@
-import { World, type ViewportSnapshot } from "@tiny-aster/core";
+import { World, resolveViewport, type ViewportSnapshot } from "@tiny-aster/core";
 import { CanvasRenderer, FrameTimeMeter } from "../CanvasRenderer";
 
 interface MockCanvasCtx {
@@ -165,6 +165,35 @@ describe("CanvasRenderer Perf Instrumentation", () => {
     renderer.syncSize(mockCanvas, { width: 1024, height: 768 });
     expect(mockCanvas.width).toBe(1024);
     expect(mockCanvas.height).toBe(768);
+  });
+
+  it("prefers ScreenConfig.pixelRatio over the live window DPR for the backing store", () => {
+    const originalWindow = globalThis.window;
+    try {
+      Object.defineProperty(globalThis, "window", {
+        value: { devicePixelRatio: 1 } as unknown as Window & typeof globalThis,
+        writable: true,
+        configurable: true,
+      });
+
+      const renderer = new CanvasRenderer();
+      const mockCanvas = { width: 0, height: 0 } as HTMLCanvasElement;
+
+      renderer.syncSize(mockCanvas, { width: 800, height: 600, pixelRatio: 2 });
+      expect(mockCanvas.width).toBe(1600);
+      expect(mockCanvas.height).toBe(1200);
+
+      // A changed published ratio resizes even when the live window value is unchanged.
+      renderer.syncSize(mockCanvas, { width: 800, height: 600, pixelRatio: 1 });
+      expect(mockCanvas.width).toBe(800);
+      expect(mockCanvas.height).toBe(600);
+    } finally {
+      Object.defineProperty(globalThis, "window", {
+        value: originalWindow,
+        writable: true,
+        configurable: true,
+      });
+    }
   });
 
   it("applies devicePixelRatio setTransform scaling during rendering", () => {
@@ -375,6 +404,41 @@ describe("CanvasRenderer Viewport and render pipeline integration", () => {
 
     // Restore
     globalThis.window = origWindow;
+  });
+
+  it("applies independent scaleX/scaleY for a stretch viewport", () => {
+    const renderer = new CanvasRenderer();
+    const world = new World();
+    world.setResource("ScreenConfig", { width: 1000, height: 600, pixelRatio: 2 });
+    const resolved = resolveViewport({
+      revision: 1,
+      screen: { x: 0, y: 0, width: 1000, height: 600, safeArea: { top: 0, right: 0, bottom: 0, left: 0 } },
+      surface: { pixelWidth: 2000, pixelHeight: 1200, pixelRatio: 2 },
+      availableRegion: { x: 0, y: 0, width: 1000, height: 512 },
+      gameConfig: { referenceWidth: 800, referenceHeight: 600, aspectRatioPolicy: "stretch" },
+    });
+    if (resolved.status !== "success") throw new Error("fixture: stretch snapshot");
+    world.setResource("ViewportSnapshot", resolved.snapshot);
+
+    const scale = jest.fn();
+    const mockCtx = {
+      canvas: { width: 0, height: 0 } as HTMLCanvasElement,
+      fillStyle: "",
+      save: jest.fn(),
+      restore: jest.fn(),
+      setTransform: jest.fn(),
+      translate: jest.fn(),
+      scale,
+      beginPath: jest.fn(),
+      rect: jest.fn(),
+      clip: jest.fn(),
+      fillRect: jest.fn(),
+    } as Partial<CanvasRenderingContext2D> as CanvasRenderingContext2D;
+
+    renderer.render(world, mockCtx);
+
+    expect(resolved.snapshot.game.scaleX).not.toBe(resolved.snapshot.game.scaleY);
+    expect(scale).toHaveBeenCalledWith(resolved.snapshot.game.scaleX, resolved.snapshot.game.scaleY);
   });
 });
 

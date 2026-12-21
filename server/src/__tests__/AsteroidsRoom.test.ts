@@ -1,10 +1,11 @@
 import { AsteroidsRoom } from "../AsteroidsRoom";
 import { type Client, CloseCode } from "@colyseus/core";
 import { World, TouchInputState } from "@tiny-aster/core";
+import { type InputRingBuffer } from "@tiny-aster/network";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry, findPlayerSlotByPlayerId, findShipByPlayerId } from "@tiny-aster/games";
 import { InputFrame } from "../NetTypes";
 
-type AsteroidsRoomInternalAccess = AsteroidsRoom & { world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>; playerEntities: Map<string, number>; despawnPlayer(client: Client, entity?: number): void };
+type AsteroidsRoomInternalAccess = AsteroidsRoom & { world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>; playerEntities: Map<string, number>; despawnPlayer(client: Client, entity?: number): void; inputBuffers: Map<string, InputRingBuffer> };
 function getRoomInternal(room: AsteroidsRoom): AsteroidsRoomInternalAccess { return room as unknown as AsteroidsRoomInternalAccess; }
 type MessageHandler = (client: Client, message: unknown) => void;
 type MockClient = Pick<Client, "sessionId" | "send">;
@@ -13,21 +14,30 @@ function createMockClient(sessionId: string): Client {
   return mock as unknown as Client;
 }
 
+// Shared room harness: real AsteroidsRoom + real ECS bootstrap with the
+// Colyseus transport surface mocked (setState/setPatchRate/setSimulationInterval/
+// onMessage/broadcast). Message handlers registered via onMessage are captured
+// so tests can drive onCreate → onJoin → input → update like a real room.
+const messageHandlers = new Map<string, MessageHandler>();
+async function createHarnessRoom(seed: number): Promise<AsteroidsRoom> {
+  messageHandlers.clear();
+  const newRoom = new AsteroidsRoom();
+  newRoom.setState = jest.fn((state) => { newRoom.state = state; });
+  newRoom.setPatchRate = jest.fn();
+  newRoom.setSimulationInterval = jest.fn();
+  newRoom.onMessage = jest.fn((type: unknown, callback: MessageHandler) => {
+    messageHandlers.set(String(type), callback);
+    return (() => {}) as unknown as ReturnType<typeof newRoom.onMessage>;
+  }) as unknown as typeof newRoom.onMessage;
+  newRoom.broadcast = jest.fn();
+  await newRoom.onCreate({ seed });
+  return newRoom;
+}
+
 describe("AsteroidsRoom authoritative input", () => {
   let room: AsteroidsRoom;
-  const messageHandlers = new Map<string, MessageHandler>();
   beforeEach(async () => {
-    messageHandlers.clear();
-    room = new AsteroidsRoom();
-    room.setState = jest.fn((state) => { room.state = state; });
-    room.setPatchRate = jest.fn();
-    room.setSimulationInterval = jest.fn();
-    room.onMessage = jest.fn((type: unknown, callback: MessageHandler) => {
-      messageHandlers.set(String(type), callback);
-      return (() => {}) as unknown as ReturnType<typeof room.onMessage>;
-    }) as unknown as typeof room.onMessage;
-    room.broadcast = jest.fn();
-    await room.onCreate({ seed: 12345 });
+    room = await createHarnessRoom(12345);
   });
   afterEach(() => { room.onDispose(); });
 
@@ -223,5 +233,155 @@ describe("AsteroidsRoom authoritative input", () => {
     const velB = internal.world.getComponent(entityB, "Velocity")!;
     expect(Math.hypot(velA.vx, velA.vy)).toBeGreaterThan(0);
     expect(Math.hypot(velB.vx, velB.vy)).toBe(0);
+  });
+});
+
+// ---- MP-02 input acceptance pipeline ----------------------------------------
+// Regression cover for MP-A01 (duplicate frames overwriting accepted inputs) and
+// policy pins for the approved PR6 acceptance semantics: out-of-order frames
+// within the window are accepted, duplicates never overwrite, stale frames are
+// discarded, and the lead window boundary is enforced. See
+// docs/agents/mp-02-input-pipeline-execution-plan.md and ADR-012.
+describe("MP-02 input pipeline consistency", () => {
+  let room: AsteroidsRoom;
+
+  function submit(client: Client, frame: InputFrame): void {
+    const inputHandler = messageHandlers.get("input");
+    if (!inputHandler) throw new Error("input handler not registered");
+    inputHandler(client, frame);
+  }
+
+  function stored(sessionId: string, tick: number): InputFrame | undefined {
+    return getRoomInternal(room).inputBuffers.get(sessionId)?.get(tick);
+  }
+
+  function startGame(client: Client): void {
+    const startHandler = messageHandlers.get("start_game");
+    if (!startHandler) throw new Error("start_game handler not registered");
+    startHandler(client, undefined);
+    // Remove the initial wave so simulation assertions isolate ship input.
+    const internal = getRoomInternal(room);
+    for (const asteroid of internal.world.query("Asteroid")) internal.world.getCommandBuffer().removeEntity(asteroid);
+    internal.world.flush();
+  }
+
+  function spawnShip(client: Client): number {
+    room.onJoin(client, { name: "MP02" });
+    const entity = getRoomInternal(room).playerEntities.get(client.sessionId);
+    if (entity === undefined) throw new Error("room did not spawn the ship");
+    return entity;
+  }
+
+  beforeEach(async () => {
+    room = await createHarnessRoom(424242);
+  });
+
+  afterEach(() => { room.onDispose(); });
+
+  it("A: a duplicate frame never overwrites the frame already accepted for that tick (real simulation)", () => {
+    const client = createMockClient("mp02-dup");
+    const entity = spawnShip(client);
+    startGame(client);
+
+    submit(client, { protocolVersion: 1, tick: 1, timestamp: 1, actions: ["thrust"], axes: {} });
+    // Duplicate tick with DIFFERENT content must be ignored (MP-A01 regression).
+    submit(client, { protocolVersion: 1, tick: 1, timestamp: 2, actions: ["shoot"], axes: {} });
+
+    room.update(16.66); // serverTick -> 1, applies tick 1
+
+    const velocity = getRoomInternal(room).world.getComponent(entity, "Velocity");
+    expect(velocity).toBeDefined();
+    expect(velocity ? Math.hypot(velocity.vx, velocity.vy) : 0).toBeGreaterThan(0);
+    expect(getRoomInternal(room).world.query("Bullet")).toHaveLength(0);
+  });
+
+  it("A2: a duplicate frame leaves the stored buffer content untouched", () => {
+    const client = createMockClient("mp02-dup-buffer");
+
+    submit(client, { protocolVersion: 1, tick: 5, timestamp: 1, actions: ["thrust"], axes: {} });
+    const first = stored(client.sessionId, 5);
+    expect(first).toBeDefined();
+
+    submit(client, { protocolVersion: 1, tick: 5, timestamp: 2, actions: ["shoot"], axes: {} });
+    expect(stored(client.sessionId, 5)).toEqual(first);
+  });
+
+  it("B: out-of-order frames within the window are accepted and applied at their target tick", () => {
+    const client = createMockClient("mp02-ooo");
+    const entity = spawnShip(client);
+    startGame(client);
+
+    // Future frame arrives first, then an earlier one (reordering on the wire).
+    submit(client, { protocolVersion: 1, tick: 2, timestamp: 1, actions: ["shoot"], axes: {} });
+    submit(client, { protocolVersion: 1, tick: 1, timestamp: 2, actions: ["thrust"], axes: {} });
+
+    room.update(16.66); // tick 1 -> thrust
+    const vel = getRoomInternal(room).world.getComponent(entity, "Velocity");
+    expect(vel ? Math.hypot(vel.vx, vel.vy) : 0).toBeGreaterThan(0);
+    expect(getRoomInternal(room).world.query("Bullet")).toHaveLength(0);
+
+    room.update(16.66); // tick 2 -> shoot
+    expect(getRoomInternal(room).world.query("Bullet")).toHaveLength(1);
+  });
+
+  it("C: a frame for an already-processed tick is discarded", () => {
+    const client = createMockClient("mp02-stale");
+    const entity = spawnShip(client);
+    startGame(client);
+
+    room.update(16.66); // serverTick -> 1
+
+    submit(client, { protocolVersion: 1, tick: 1, timestamp: 1, actions: ["thrust"], axes: {} });
+    expect(stored(client.sessionId, 1)).toBeUndefined();
+
+    room.update(16.66); // serverTick -> 2; nothing applies
+    const vel = getRoomInternal(room).world.getComponent(entity, "Velocity");
+    expect(vel ? Math.hypot(vel.vx, vel.vy) : 0).toBe(0);
+  });
+
+  it("D: lead window boundary — serverTick+120 accepted, serverTick+121 rejected", () => {
+    room.state.serverTick = 100;
+    const client = createMockClient("mp02-lead");
+
+    submit(client, { protocolVersion: 1, tick: 220, timestamp: 1, actions: ["thrust"], axes: {} });
+    submit(client, { protocolVersion: 1, tick: 221, timestamp: 1, actions: ["thrust"], axes: {} });
+
+    expect(stored(client.sessionId, 220)).toBeDefined();
+    expect(stored(client.sessionId, 221)).toBeUndefined();
+  });
+
+  it("E: two clients using the same tick number keep independent buffers", () => {
+    const clientA = createMockClient("mp02-iso-a");
+    const clientB = createMockClient("mp02-iso-b");
+
+    submit(clientA, { protocolVersion: 1, tick: 1, timestamp: 1, actions: ["thrust"], axes: {} });
+    submit(clientB, { protocolVersion: 1, tick: 1, timestamp: 1, actions: ["shoot"], axes: {} });
+
+    expect(stored(clientA.sessionId, 1)?.actions).toEqual(["thrust"]);
+    expect(stored(clientB.sessionId, 1)?.actions).toEqual(["shoot"]);
+  });
+
+  it("F: unknown actions are filtered (drop policy pinned until MP-05)", () => {
+    const client = createMockClient("mp02-filter");
+
+    submit(client, { protocolVersion: 1, tick: 1, timestamp: 1, actions: ["thrust", "definitelyNotAnAction"], axes: {} });
+
+    expect(stored(client.sessionId, 1)?.actions).toEqual(["thrust"]);
+  });
+
+  it("G: rejected frames do not mutate buffer state", () => {
+    const client = createMockClient("mp02-nomutate");
+
+    submit(client, { protocolVersion: 1, tick: 1, timestamp: 1, actions: ["thrust"], axes: {} });
+    const before = stored(client.sessionId, 1);
+    expect(before).toBeDefined();
+
+    // Beyond the lead window: rejected, leaves everything untouched.
+    submit(client, { protocolVersion: 1, tick: 500, timestamp: 1, actions: ["shoot"], axes: {} });
+    expect(stored(client.sessionId, 500)).toBeUndefined();
+
+    // Duplicate of an accepted tick: rejected, original frame intact.
+    submit(client, { protocolVersion: 1, tick: 1, timestamp: 2, actions: ["shoot"], axes: {} });
+    expect(stored(client.sessionId, 1)).toEqual(before);
   });
 });

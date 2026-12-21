@@ -54,11 +54,31 @@ export class InputValidator {
       return false; // Extreme leap detected (potential speed hack or connection lag-out)
     }
 
-    // 3. Validate analog axes bounds (ensure no overflow or NaN values are injected)
+    // 3. Semantic content checks (axes bounds, allowed actions)
+    return this.validateFrameSemantics(clientFrame);
+  }
+
+  /**
+   * Semantic validation of an input frame's content, independent of any tick
+   * ordering rules.
+   *
+   * @remarks
+   * Use this when the caller enforces its own tick progression/window policy
+   * (e.g. `BaseRoom`, which applies an authoritative tick window plus
+   * per-(session, tick) deduplication before calling into the validator).
+   * Validates analog axis bounds and the allowed-action set only; it never
+   * inspects `tick`.
+   *
+   * @param clientFrame - The InputFrame received from a client (post structural validation).
+   * @returns true if the frame's content is valid, false if it should be rejected.
+   * @public
+   */
+  public validateFrameSemantics(clientFrame: InputFrame): boolean {
+    // Validate analog axes bounds (ensure no overflow or NaN values are injected)
     if (clientFrame.axes) {
       const axisEntries = Object.entries(clientFrame.axes);
       if (axisEntries.length <= 16) {
-        for (const [key, rawVal] of axisEntries) {
+        for (const [, rawVal] of axisEntries) {
           const val = Number(rawVal);
           if (isNaN(val)) {
             return false; // Injection of NaN
@@ -73,15 +93,16 @@ export class InputValidator {
       }
     }
 
-    // 4. Semantic validation: reject actions not in the allowed set
+    // Limit action list length to prevent exhaustion attacks
+    if (clientFrame.actions && clientFrame.actions.length > MAX_INPUT_ACTIONS) {
+      return false; // Too many actions
+    }
+
+    // Semantic validation: reject actions not in the allowed set
     if (clientFrame.actions) {
       for (const action of clientFrame.actions) {
         if (!this.allowedActions.has(action)) {
           return false; // Unknown action name
-        }
-        // Limit action list length to prevent exhaustion attacks
-        if (clientFrame.actions.length > MAX_INPUT_ACTIONS) {
-          return false; // Too many actions
         }
       }
     }

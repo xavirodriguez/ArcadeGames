@@ -446,3 +446,10 @@ La comprobación recorre:
 Rechaza Zod, msgpackr, módulos built-in de Node, Expo, React Native, Skia y Colyseus. También falla ante imports relativos no resolubles y cuando falta el artefacto compilado, de modo que CI no pueda omitir la comprobación por ausencia de build.
 
 Esta guarda complementa la regresión runtime sin `process` de `SimulationEntrypoint.test.ts`; no sustituye una prueba de integración en una aplicación browser independiente.
+
+
+## I1 — peer dependency contract
+
+- `zod` (`^4.1.4`) and `msgpackr` (`^1.11.12`) are now declared as optional peer dependencies of the compatibility entrypoint.
+- `@tiny-aster/core/simulation` remains free of both packages in its runtime source and compiled ESM dependency graph.
+- `packages/core/README.md` distinguishes the recommended lightweight simulation entrypoint from the broader compatibility API and documents which integration requires each optional peer.

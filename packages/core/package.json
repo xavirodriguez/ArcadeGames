@@ -45,5 +45,17 @@
     "ts-jest": "^29.4.9",
     "tsup": "^8.0.0",
     "typescript": "^5.0.0"
+  },
+  "peerDependencies": {
+    "msgpackr": "^1.11.12",
+    "zod": "^4.1.4"
+  },
+  "peerDependenciesMeta": {
+    "msgpackr": {
+      "optional": true
+    },
+    "zod": {
+      "optional": true
+    }
   }
 }

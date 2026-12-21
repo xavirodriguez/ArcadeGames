@@ -73,8 +73,6 @@ export abstract class BaseRoom<
    */
   protected maxInputTickLead = 120;
   protected inputBuffers: Map<string, InputRingBuffer> = new Map();
-  protected inputBuffer: InputRingBuffer = new InputRingBuffer(2048);
-  protected clientTickHistory: Map<string, number> = new Map();
   protected clientAcks = new Map<string, number>();
   /**
    * Public so `this` structurally satisfies `ReplicationRoomCore` at the
@@ -387,7 +385,6 @@ export abstract class BaseRoom<
 
   onDispose(): void {
     this.playerEntities.clear();
-    this.inputBuffer.clear();
     this.inputBuffers.clear();
     this.clientAcks.clear();
     this.newClients.clear();

@@ -892,6 +892,9 @@ export interface CanonicalInputState<TExtra extends string = never> {
 export function canonicalToInputFrame<TExtra extends string = never>(state: CanonicalInputState<TExtra>, tick: number, protocolVersion?: number): InputFrame;
 
 // @public
+export function canTransition<TState extends string>(currentState: TState, nextState: TState, transitions: TransitionTable<TState>): boolean;
+
+// @public
 export const CARDINAL_DIRECTIONS: ReadonlyArray<GridPoint>;
 
 // @public
@@ -3182,6 +3185,7 @@ export class InputValidator {
     constructor(allowedActions: ReadonlySet<string>);
     sanitizeFrame(clientFrame: InputFrame): InputFrame;
     validateFrame(clientFrame: InputFrame, lastProcessedTick: number, maxTickDelta?: number): boolean;
+    validateFrameSemantics(clientFrame: InputFrame): boolean;
 }
 
 // @public (undocumented)
@@ -5276,7 +5280,7 @@ export function resolveAudioOptions(eventName: string, payloadOptions?: Record<s
 export function resolveRenderViewportFit(snapshot: ViewportSnapshot | undefined, screenConfig: {
     width: number;
     height: number;
-} | undefined, viewportWidth: number, viewportHeight: number, devicePixelRatio: number): ViewportFitResult;
+} | undefined, viewportWidth: number, viewportHeight: number, devicePixelRatio: number, aspectRatioPolicy?: AspectRatioPolicy): ViewportFitResult;
 
 // @public
 export function resolveThemeColor<TRole extends string = GameRoleKey>(world: {
@@ -7035,6 +7039,9 @@ export interface TransitionOptions {
 
 // @public
 export const TransitionRegistry: Record<string, ITransitionEffect>;
+
+// @public
+export type TransitionTable<TState extends string> = Readonly<Record<TState, readonly TState[]>>;
 
 // @public
 export const TRANSPARENT_FILL_COLOR = "rgba(0,0,0,0)";

@@ -424,3 +424,12 @@ Añadir pruebas específicas de bundle del nuevo entrypoint y regresiones de sna
 - Base: master en 12a3b1f453054a23e2ed1870877e3ded515cb94f.
 - Primer paso I1: preparar el subpath /simulation, su build y una prueba de aislamiento frente a Zod y msgpackr.
 - I2 e I3 permanecen pendientes; no se consideran implementadas por haber registrado este plan.
+
+
+## I3 — Auditoría e implementación inicial
+
+- `WorldCommandBuffer.truncate(length)` ya proporciona el checkpoint necesario para descartar solo los comandos encolados por una actualización manual fallida; no se añade una segunda API.
+- Schedule comparte un contexto de ejecución en World y bloquea `gameplayRandom` mientras ejecuta sistemas de Presentation. `renderRandom` continúa disponible.
+- El commit diferido posterior a las fases sigue desbloqueando temporalmente `gameplayRandom` porque los blueprints de gameplay pueden necesitar aleatoriedad autoritativa. Los sistemas Presentation no deben encolar blueprints autoritativos que consuman ese stream; las variaciones visuales deben usar `renderRandom`.
+- El callback de `runManualUpdate` es síncrono, incrementa un tick autoritativo y no implementa por sí solo pausa, freeze, timeScale ni fases. El llamante es dueño de esas políticas.
+- PR independiente contra `master`: `feat/core-manual-execution-master`. La CI solo se dispara para PRs cuyo destino es `master` o `develop`; no se usa una PR apilada para validar este cambio.

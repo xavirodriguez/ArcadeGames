@@ -2,6 +2,7 @@ import { World } from "../World";
 import { Schedule } from "../Schedule";
 import { System, SystemPhase } from "../System";
 import { RandomService } from "../../utils/RandomService";
+import { EventBus } from "../../events/EventBus";
 
 describe("Schedule Unit Tests", () => {
   let world: World;
@@ -75,6 +76,107 @@ describe("Schedule Unit Tests", () => {
 
     expect(flushSpy).toHaveBeenCalledTimes(1);
     flushSpy.mockRestore();
+  });
+
+  it("locks gameplay RNG during Presentation while allowing renderRandom", () => {
+    const schedule = new Schedule();
+    const customWorld = new World(schedule);
+    let visualRandomValue: number | undefined;
+
+    class PresentationRandomSystem extends System {
+      update(activeWorld: World): void {
+        expect(activeWorld.gameplayRandom.isLocked()).toBe(true);
+        expect(() => activeWorld.gameplayRandom.next()).toThrow(
+          "Gameplay context is locked"
+        );
+        visualRandomValue = activeWorld.renderRandom.next();
+      }
+    }
+
+    customWorld.addSystem(new PresentationRandomSystem(), { phase: SystemPhase.Presentation });
+    customWorld.update(1 / 60);
+
+    expect(visualRandomValue).toBeDefined();
+    expect(customWorld.gameplayRandom.isLocked()).toBe(true);
+  });
+
+  it("runs a manual authoritative step inside the shared update context and flushes once", () => {
+    const entity = world.createEntity();
+    const flushSpy = jest.spyOn(world, "flush");
+    let observedDeltaTime = 0;
+
+    world.runManualUpdate(1 / 60, (activeWorld, deltaTime) => {
+      expect(activeWorld.isUpdating).toBe(true);
+      expect(activeWorld.gameplayRandom.isLocked()).toBe(false);
+      observedDeltaTime = deltaTime;
+      activeWorld.commands.removeEntity(entity);
+    });
+
+    expect(observedDeltaTime).toBe(1 / 60);
+    expect(world.tick).toBe(1);
+    expect(world.presentationTick).toBe(1);
+    expect(world.hasEntity(entity)).toBe(false);
+    expect(world.isUpdating).toBe(false);
+    expect(world.gameplayRandom.isLocked()).toBe(true);
+    expect(flushSpy).toHaveBeenCalledTimes(1);
+    flushSpy.mockRestore();
+  });
+
+  it("flushes deferred events inside the manual authoritative context", () => {
+    const eventBus = new EventBus();
+    const observed: Array<{ tick: number; isUpdating: boolean }> = [];
+
+    eventBus.on("engine:paused", (payload) => {
+      observed.push({ tick: payload.tick, isUpdating: world.isUpdating });
+    });
+    world.setResource("EventBus", eventBus);
+
+    world.runManualUpdate(1 / 60, (activeWorld) => {
+      eventBus.emitDeferred("engine:paused", { tick: activeWorld.tick, timestamp: 123 });
+      expect(observed).toEqual([]);
+    });
+
+    expect(observed).toEqual([{ tick: 1, isUpdating: true }]);
+    expect(world.isUpdating).toBe(false);
+  });
+
+  it("discards only commands appended by a failed manual update and keeps pre-existing commands", () => {
+    const preExistingEntity = world.createEntity();
+    const callbackEntity = world.createEntity();
+    world.commands.removeEntity(preExistingEntity);
+    const failure = new Error("manual update failed");
+
+    expect(() => world.runManualUpdate(1 / 60, (activeWorld) => {
+      activeWorld.commands.removeEntity(callbackEntity);
+      throw failure;
+    })).toThrow(failure);
+
+    expect(world.isUpdating).toBe(false);
+    expect(world.gameplayRandom.isLocked()).toBe(true);
+    expect(world.commands.pendingCount).toBe(1);
+    expect(world.hasEntity(preExistingEntity)).toBe(true);
+    expect(world.hasEntity(callbackEntity)).toBe(true);
+    expect(world.tick).toBe(1);
+
+    world.flush();
+
+    expect(world.hasEntity(preExistingEntity)).toBe(false);
+    expect(world.hasEntity(callbackEntity)).toBe(true);
+    expect(world.commands.pendingCount).toBe(0);
+  });
+
+  it("rejects nested manual updates and flushes inside an update context", () => {
+    expect(() => world.runManualUpdate(1 / 60, (activeWorld) => {
+      expect(() => activeWorld.runManualUpdate(1 / 60, () => {}))
+        .toThrow("Cannot start a manual update inside an active update context.");
+      expect(() => activeWorld.flush())
+        .toThrow("Commands are flushed automatically after the active update context.");
+      expect(() => activeWorld.commands.flush(activeWorld))
+        .toThrow("Cannot flush while a World update context is active.");
+    })).not.toThrow();
+
+    expect(world.tick).toBe(1);
+    expect(world.gameplayRandom.isLocked()).toBe(true);
   });
 
   it("Test de Deduplicación: addSystem does NOT deduplicate - registering the same system instance twice adds two entries", () => {

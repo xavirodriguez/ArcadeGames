@@ -155,12 +155,8 @@ export class Schedule<
     deltaTime: number,
     onSimulationTick?: () => void
   ): boolean {
-    let simulationAdvanced = true;
-    world.isUpdating = true;
-    if (world.gameplayRandom) {
-      world.gameplayRandom.unlock();
-    }
-    try {
+    return world.runInUpdateContext(() => {
+      let simulationAdvanced = true;
       const timeScaleRes = world.getResource<import("../runtime/TimeScale").TimeScale>("TimeScale") || world.getResource<{ scale?: number; remainingDuration?: number }>("TimeScale");
       let effectiveTimeScale = 1.0;
 
@@ -219,22 +215,34 @@ export class Schedule<
           }
         }
 
-        const phaseSystems = this.phasedSystems.get(phase);
-        if (phaseSystems) {
-          for (let i = 0; i < phaseSystems.length; i++) {
-            const sysRecord = phaseSystems[i];
-            const sys = sysRecord.system;
-            const className = sys.constructor.name;
-            if (isFrozen && phase === SystemPhase.Simulation && !sys.runsWhileFrozen && className !== "TTLSystem" && className !== "JuiceSystem" && className !== "ParticleSystem") {
-              continue;
+        const isPresentationPhase = phase === SystemPhase.Presentation;
+        if (isPresentationPhase) {
+          world.gameplayRandom.lock();
+        }
+
+        try {
+          const phaseSystems = this.phasedSystems.get(phase);
+          if (phaseSystems) {
+            for (let i = 0; i < phaseSystems.length; i++) {
+              const sysRecord = phaseSystems[i];
+              const sys = sysRecord.system;
+              const className = sys.constructor.name;
+              if (isFrozen && phase === SystemPhase.Simulation && !sys.runsWhileFrozen && className !== "TTLSystem" && className !== "JuiceSystem" && className !== "ParticleSystem") {
+                continue;
+              }
+              if (activeGroups && sysRecord.group && !activeGroups.includes(sysRecord.group)) {
+                continue;
+              }
+              const dtToPass = (phase === SystemPhase.Presentation || sys.runsWhileFrozen || className === "TTLSystem" || className === "JuiceSystem" || className === "ParticleSystem")
+                ? deltaTime
+                : scaledDeltaTime;
+              sys.update(world, dtToPass);
             }
-            if (activeGroups && sysRecord.group && !activeGroups.includes(sysRecord.group)) {
-              continue;
-            }
-            const dtToPass = (phase === SystemPhase.Presentation || sys.runsWhileFrozen || className === "TTLSystem" || className === "JuiceSystem" || className === "ParticleSystem")
-              ? deltaTime
-              : scaledDeltaTime;
-            sys.update(world, dtToPass);
+          }
+        } finally {
+          if (isPresentationPhase) {
+            // Presentation systems may use renderRandom, never the authoritative stream.
+            world.gameplayRandom.unlock();
           }
         }
       }
@@ -255,13 +263,7 @@ export class Schedule<
       if (eventBus && typeof eventBus.flushDeferred === "function") {
         eventBus.flushDeferred();
       }
-    } finally {
-      world.isUpdating = false;
-      if (world.gameplayRandom) {
-        world.gameplayRandom.lock();
-      }
-    }
-    world.flush();
-    return simulationAdvanced;
+      return simulationAdvanced;
+    });
   }
 }

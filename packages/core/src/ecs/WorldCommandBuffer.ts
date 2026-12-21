@@ -210,6 +210,10 @@ export class WorldCommandBuffer<
    * ```
    */
   public flush(world: World<TComponents, TEvents, TBlueprints>): void {
+    if (world.isUpdating) {
+      throw new Error("[WorldCommandBuffer] Cannot flush while a World update context is active.");
+    }
+
     const len = this.commands.length;
     if (len === 0) return;
 

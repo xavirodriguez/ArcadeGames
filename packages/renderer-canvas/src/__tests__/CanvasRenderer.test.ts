@@ -1,4 +1,4 @@
-import { World, SceneState, type ViewportSnapshot } from "@tiny-aster/core";
+import { World, type ViewportSnapshot } from "@tiny-aster/core";
 import { CanvasRenderer, FrameTimeMeter } from "../CanvasRenderer";
 
 interface MockCanvasCtx {

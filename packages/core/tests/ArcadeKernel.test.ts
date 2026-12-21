@@ -1,5 +1,6 @@
 import { ArcadeKernel, ArcadeState } from "../src/runtime/ArcadeKernel";
 import { EventBus } from "../src/events/EventBus";
+import { canTransition, type TransitionTable } from "../src/utils/guards";
 
 describe("ArcadeKernel State Machine", () => {
   it("should initialize in BOOT state and transition cleanly to loading", () => {
@@ -48,5 +49,30 @@ describe("ArcadeKernel State Machine", () => {
 
     kernel.transitionTo(ArcadeState.MENU);
     expect(kernel.getState()).toBe(ArcadeState.MENU);
+  });
+});
+
+
+describe("Shared transition contract", () => {
+  type TestState = "idle" | "playing" | "finished";
+
+  const transitions: TransitionTable<TestState> = {
+    idle: ["playing"],
+    playing: ["finished"],
+    finished: []
+  };
+
+  it("allows a target listed for the current state", () => {
+    expect(canTransition("idle", "playing", transitions)).toBe(true);
+    expect(canTransition("playing", "finished", transitions)).toBe(true);
+  });
+
+  it("rejects targets that are not listed for the current state", () => {
+    expect(canTransition("idle", "finished", transitions)).toBe(false);
+    expect(canTransition("finished", "playing", transitions)).toBe(false);
+  });
+
+  it("does not treat a repeated state as an allowed transition", () => {
+    expect(canTransition("idle", "idle", transitions)).toBe(false);
   });
 });

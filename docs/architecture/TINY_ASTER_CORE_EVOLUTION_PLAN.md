@@ -424,3 +424,11 @@ Añadir pruebas específicas de bundle del nuevo entrypoint y regresiones de sna
 - Base: master en 12a3b1f453054a23e2ed1870877e3ded515cb94f.
 - Primer paso I1: preparar el subpath /simulation, su build y una prueba de aislamiento frente a Zod y msgpackr.
 - I2 e I3 permanecen pendientes; no se consideran implementadas por haber registrado este plan.
+
+
+## Registro de ejecución — actualización posterior a PR-1
+
+- I1 inicial se integró mediante PR #1301 (merge commit `4ee5c09d0a28a01ded94f132d3a0530156b162c5`).
+- La CI principal de PR #1301 terminó correctamente; el job de Sentinel Core & Network Build quedó `skipped` de forma intencionada porque la CI principal posee build y tests de workspace.
+- I1 sigue pendiente de completar su validación de bundle transitivo y consumo browser independiente; no marcar la iniciativa como completamente cerrada hasta añadir esa evidencia.
+- I2 comienza en `fix/core-snapshot-commandbuffer-consistency`: invalidación de caché, prevalidación de snapshot, seguridad de Trail durante restores fallidos y limpieza de lotes de CommandBuffer tras excepciones.

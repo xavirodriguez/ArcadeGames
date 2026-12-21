@@ -980,16 +980,16 @@ export class World<
    * @param state - Snapshot origen del cual se obtendrán los datos.
    */
   public restore(state: WorldSnapshot): void {
+    // Capture excluded trail data without mutating the live World. Snapshot
+    // validation can still fail, and a rejected restore must leave live state intact.
     const preservedTrails = this.extractClearedTrailsForRestore(state);
-    // A restore represents a jump to a previous instant: any per-tick reclaim
-    // bookkeeping from the current (discarded) tick must not leak into the
-    // restored timeline.
-    this.reclaimedThisTick.clear();
-    if (state.isSoA) {
+    if (state.isSoA === true) {
       SnapshotRestoreSoA.restore(this, state);
     } else {
       SnapshotRestore.restore(this, state);
     }
+    // A successful restore starts a fresh per-tick reclaim timeline.
+    this.reclaimedThisTick.clear();
     this.restoreClearedTrails(preservedTrails);
     this.notifyResourcesWorldRestored();
   }
@@ -1012,15 +1012,8 @@ export class World<
       }
       const raw = value as TrailComponent;
       const trail: TrailComponent = Object.isFrozen(raw)
-        ? {
-            ...raw,
-            points: raw.points.map(pt => ({ x: pt.x, y: pt.y })),
-            currentIndex: -1,
-            count: 0
-          }
+        ? ComponentCloner.cloneComponent(raw)
         : raw;
-      trail.currentIndex = -1;
-      trail.count = 0;
       preserved.push({ entity, trail });
     });
 
@@ -1033,6 +1026,8 @@ export class World<
     const { storage, index, versions } = restoreComponentStorage(internal, "Trail");
     for (let i = 0; i < preserved.length; i++) {
       const { entity, trail } = preserved[i];
+      trail.currentIndex = -1;
+      trail.count = 0;
       storage.set(entity, trail);
       index.add(entity);
       versions.set(entity, internal._stateVersion);

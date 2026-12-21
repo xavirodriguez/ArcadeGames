@@ -11,6 +11,7 @@ import { restoreSnapshotResources } from "./SnapshotResourceState";
  */
 export interface InternalWorldAccess<TComponents extends ComponentRegistry = ComponentRegistry> {
   activeEntities: Set<number>;
+  cachedEntities: ReadonlyArray<number> | null;
   nextEntityId: number;
   freeEntities: number[];
   generations: number[];
@@ -27,6 +28,124 @@ export interface InternalWorldAccess<TComponents extends ComponentRegistry = Com
   useSparseSetStorage?: boolean;
 }
 
+function isSnapshotRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function assertSnapshotInteger(
+  value: unknown,
+  field: string,
+  minimum = 0
+): asserts value is number {
+  if (!Number.isSafeInteger(value) || typeof value !== "number" || value < minimum) {
+    throw new Error(`Snapshot restore: invalid ${field}; expected a safe integer >= ${minimum}.`);
+  }
+}
+
+function validateRandomState(state: number[] | undefined, field: string): void {
+  if (state === undefined) return;
+  if (
+    !Array.isArray(state) ||
+    state.length !== 4 ||
+    state.some(word => !Number.isInteger(word) || word < 0 || word > 0xffff_ffff) ||
+    state.every(word => word === 0)
+  ) {
+    throw new Error(`Snapshot restore: invalid ${field}; expected four non-zero uint32 words.`);
+  }
+}
+
+/**
+ * Validates snapshot metadata that restoration relies on before mutating World.
+ * Component payload hydration remains the responsibility of the selected layout restorer.
+ * @internal
+ */
+export function validateWorldSnapshotForRestore(state: WorldSnapshot): void {
+  if (!isSnapshotRecord(state)) {
+    throw new Error("Snapshot restore: expected a snapshot object.");
+  }
+
+  if (state.isSoA !== undefined && state.isSoA !== true && state.isSoA !== false) {
+    throw new Error("Snapshot restore: invalid snapshot layout discriminator.");
+  }
+
+  if (state.rngVersion === undefined) {
+    throw new Error("Snapshot restore: legacy LCG snapshot (missing rngVersion) is not supported; resimulate from seed.");
+  }
+  if (state.rngVersion !== 1) {
+    throw new Error(`Snapshot restore: unsupported rngVersion ${state.rngVersion}`);
+  }
+
+  if (!Array.isArray(state.entities)) {
+    throw new Error("Snapshot restore: entities must be an array.");
+  }
+  const activeEntityIds = new Set<number>();
+  for (const entity of state.entities) {
+    if (
+      !Number.isSafeInteger(entity) ||
+      entity < -0x8000_0000 ||
+      entity > 0x7fff_ffff ||
+      activeEntityIds.has(entity)
+    ) {
+      throw new Error("Snapshot restore: entities must contain unique signed 32-bit integer IDs.");
+    }
+    activeEntityIds.add(entity);
+  }
+
+  assertSnapshotInteger(state.nextEntityId, "nextEntityId", 1);
+  assertSnapshotInteger(state.structureVersion, "structureVersion");
+  assertSnapshotInteger(state.stateVersion, "stateVersion");
+  assertSnapshotInteger(state.tick, "tick");
+
+  if (!Array.isArray(state.freeEntities)) {
+    throw new Error("Snapshot restore: freeEntities must be an array.");
+  }
+  for (const entityIndex of state.freeEntities) {
+    assertSnapshotInteger(entityIndex, "freeEntities entry", 1);
+  }
+
+  if (state.generations !== undefined) {
+    if (!Array.isArray(state.generations)) {
+      throw new Error("Snapshot restore: generations must be an array when provided.");
+    }
+    for (const generation of state.generations) {
+      if (
+        generation !== undefined &&
+        (!Number.isSafeInteger(generation) || generation < 0 || generation > 0x0fff)
+      ) {
+        throw new Error("Snapshot restore: generations contains an invalid entity generation.");
+      }
+    }
+  }
+
+  if (state.isSoA === true) {
+    if (!isSnapshotRecord(state.soaComponentData)) {
+      throw new Error("Snapshot restore: SoA snapshot is missing soaComponentData.");
+    }
+  } else if (!isSnapshotRecord(state.componentData)) {
+    throw new Error("Snapshot restore: AoS snapshot is missing componentData.");
+  }
+
+  validateRandomState(state.gameplayRngState, "gameplayRngState");
+  validateRandomState(state.renderRngStateV2, "renderRngStateV2");
+
+  if (
+    state.gameplayRngState === undefined &&
+    state.rngState === undefined &&
+    state.seed === undefined
+  ) {
+    throw new Error("Snapshot restore: snapshot is missing gameplay RNG state.");
+  }
+  if (state.rngState !== undefined && !Number.isFinite(state.rngState)) {
+    throw new Error("Snapshot restore: rngState must be finite.");
+  }
+  if (state.seed !== undefined && !Number.isFinite(state.seed)) {
+    throw new Error("Snapshot restore: seed must be finite.");
+  }
+  if (state.renderRngState !== undefined && !Number.isFinite(state.renderRngState)) {
+    throw new Error("Snapshot restore: renderRngState must be finite.");
+  }
+}
+
 /**
  * Restores metadata, entity bookkeeping, and RNG state on the target world from a snapshot.
  * @internal
@@ -37,7 +156,13 @@ export function restoreWorldMetadata<TComponents extends ComponentRegistry>(
 ): InternalWorldAccess<TComponents> {
   const internal = world.getSerializationView();
 
+  // Validate and restore registered resources before changing entity metadata.
+  // restoreSnapshotResources validates/clones the complete resource payload before applying it.
+  validateWorldSnapshotForRestore(state);
+  restoreSnapshotResources(internal, state);
+
   internal.activeEntities = new Set(state.entities);
+  internal.cachedEntities = null;
   internal.nextEntityId = state.nextEntityId;
   internal.freeEntities = [...state.freeEntities];
   internal.generations = state.generations ? Array.from(state.generations) : [];
@@ -45,7 +170,6 @@ export function restoreWorldMetadata<TComponents extends ComponentRegistry>(
   internal._stateVersion = state.stateVersion;
   internal._tick = state.tick;
   internal.useSparseSetStorage = world.getResource("UseSparseSetStorage") === true;
-  restoreSnapshotResources(internal, state);
   // Core scheduler resources remain registered, including after legacy snapshots.
   world.registerSnapshotResource("GameplayFreeze");
   world.registerSnapshotResource("TimeScale");

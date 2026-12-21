@@ -51,6 +51,8 @@ interface ShellGeometrySnapshot {
   worldRect: HudWorldDebugInfo | null;
   shipPosition: HudShipPositionInfo | null;
   shellTestIdsPresent: string[];
+  controlsLayerPresent: boolean;
+  controlsSlotPresent: boolean;
 }
 
 const VIEWPORTS: readonly ViewportSpec[] = [
@@ -148,11 +150,12 @@ async function collectShellGeometry(page: Page): Promise<ShellGeometrySnapshot> 
       "slot-center",
       "slot-top-right",
       "slot-canvas",
-      "slot-controls",
     ];
     const shellTestIdsPresent = requiredTestIds.filter((id) =>
       Boolean(document.querySelector(`[data-testid="${id}"]`))
     );
+    const controlsLayerPresent = Boolean(document.querySelector('[data-testid="shell-controls-layer"]'));
+    const controlsSlotPresent = Boolean(document.querySelector('[data-testid="slot-controls"]'));
 
     const nodes = Array.from(document.querySelectorAll("[data-hud-item]"));
     const slotMissionEl = document.querySelector('[data-testid="slot-mission"]');
@@ -216,6 +219,8 @@ async function collectShellGeometry(page: Page): Promise<ShellGeometrySnapshot> 
       worldRect: debug.getWorldRect(),
       shipPosition: debug.getShipPosition(),
       shellTestIdsPresent,
+      controlsLayerPresent,
+      controlsSlotPresent,
     };
   });
 }
@@ -271,15 +276,12 @@ for (const game of GAMES) {
           "slot-center",
           "slot-top-right",
           "slot-canvas",
-          "slot-controls",
         ]);
       });
 
 
       test("optional controls layer matches the active controls slot", async () => {
-        const hasControlsLayer = geo.shellTestIdsPresent.includes("shell-controls-layer");
-        const hasControlsSlot = geo.shellTestIdsPresent.includes("slot-controls");
-        expect(hasControlsLayer).toBe(hasControlsSlot);
+        expect(geo.controlsLayerPresent).toBe(geo.controlsSlotPresent);
       });
 
       test("scrollWidth <= innerWidth", async () => {

@@ -1012,7 +1012,10 @@ export class World<
       }
       const raw = value as TrailComponent;
       const trail: TrailComponent = Object.isFrozen(raw)
-        ? ComponentCloner.cloneComponent(raw)
+        ? {
+            ...raw,
+            points: raw.points.map(pt => ({ x: pt.x, y: pt.y }))
+          }
         : raw;
       preserved.push({ entity, trail });
     });

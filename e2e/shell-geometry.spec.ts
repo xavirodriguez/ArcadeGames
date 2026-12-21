@@ -51,6 +51,8 @@ interface ShellGeometrySnapshot {
   worldRect: HudWorldDebugInfo | null;
   shipPosition: HudShipPositionInfo | null;
   shellTestIdsPresent: string[];
+  controlsLayerPresent: boolean;
+  controlsSlotPresent: boolean;
 }
 
 const VIEWPORTS: readonly ViewportSpec[] = [
@@ -144,16 +146,16 @@ async function collectShellGeometry(page: Page): Promise<ShellGeometrySnapshot> 
       "shell-inset-container",
       "shell-canvas-layer",
       "shell-header-layer",
-      "shell-controls-layer",
       "slot-top-left",
       "slot-center",
       "slot-top-right",
       "slot-canvas",
-      "slot-controls",
     ];
     const shellTestIdsPresent = requiredTestIds.filter((id) =>
       Boolean(document.querySelector(`[data-testid="${id}"]`))
     );
+    const controlsLayerPresent = Boolean(document.querySelector('[data-testid="shell-controls-layer"]'));
+    const controlsSlotPresent = Boolean(document.querySelector('[data-testid="slot-controls"]'));
 
     const nodes = Array.from(document.querySelectorAll("[data-hud-item]"));
     const slotMissionEl = document.querySelector('[data-testid="slot-mission"]');
@@ -217,6 +219,8 @@ async function collectShellGeometry(page: Page): Promise<ShellGeometrySnapshot> 
       worldRect: debug.getWorldRect(),
       shipPosition: debug.getShipPosition(),
       shellTestIdsPresent,
+      controlsLayerPresent,
+      controlsSlotPresent,
     };
   });
 }
@@ -268,13 +272,16 @@ for (const game of GAMES) {
           "shell-inset-container",
           "shell-canvas-layer",
           "shell-header-layer",
-          "shell-controls-layer",
           "slot-top-left",
           "slot-center",
           "slot-top-right",
           "slot-canvas",
-          "slot-controls",
         ]);
+      });
+
+
+      test("optional controls layer matches the active controls slot", async () => {
+        expect(geo.controlsLayerPresent).toBe(geo.controlsSlotPresent);
       });
 
       test("scrollWidth <= innerWidth", async () => {
@@ -590,3 +597,23 @@ for (const vp of [VIEWPORTS[2], VIEWPORTS[0]]) {
     expect(report).toHaveLength(NON_PILOT_GAMES.length);
   });
 }
+
+
+test("Asteroids renders its controls shell for coarse-pointer clients", async ({ browser }) => {
+  test.setTimeout(120000);
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+
+  try {
+    await openPilotGame(page, GAMES[0], VIEWPORTS[0]);
+    await expect(page.getByTestId("shell-controls-layer")).toBeVisible();
+    await expect(page.getByTestId("slot-controls")).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});

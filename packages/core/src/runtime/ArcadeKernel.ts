@@ -1,4 +1,5 @@
 import { EventBus } from "../events/EventBus";
+import { canTransition, type TransitionTable } from "../utils/guards";
 
 export const ArcadeState = {
   /** Initial engine boot and resource initialization state. */
@@ -40,15 +41,15 @@ export type ArcadeState = typeof ArcadeState[keyof typeof ArcadeState];
 /**
  * Valid transitions definition map to enforce flow determinism.
  */
-const VALID_TRANSITIONS: Record<ArcadeState, Set<ArcadeState>> = {
-  [ArcadeState.BOOT]: new Set([ArcadeState.LOADING]),
-  [ArcadeState.LOADING]: new Set([ArcadeState.TITLE, ArcadeState.MENU]),
-  [ArcadeState.TITLE]: new Set([ArcadeState.MENU, ArcadeState.PLAYING]),
-  [ArcadeState.MENU]: new Set([ArcadeState.PLAYING, ArcadeState.LOADING, ArcadeState.STORY]),
-  [ArcadeState.PLAYING]: new Set([ArcadeState.PAUSED, ArcadeState.GAME_OVER, ArcadeState.MENU, ArcadeState.STORY]),
-  [ArcadeState.PAUSED]: new Set([ArcadeState.PLAYING, ArcadeState.MENU, ArcadeState.GAME_OVER]),
-  [ArcadeState.GAME_OVER]: new Set([ArcadeState.PLAYING, ArcadeState.MENU, ArcadeState.TITLE]),
-  [ArcadeState.STORY]: new Set([ArcadeState.PLAYING, ArcadeState.MENU])
+const VALID_TRANSITIONS: TransitionTable<ArcadeState> = {
+  [ArcadeState.BOOT]: [ArcadeState.LOADING],
+  [ArcadeState.LOADING]: [ArcadeState.TITLE, ArcadeState.MENU],
+  [ArcadeState.TITLE]: [ArcadeState.MENU, ArcadeState.PLAYING],
+  [ArcadeState.MENU]: [ArcadeState.PLAYING, ArcadeState.LOADING, ArcadeState.STORY],
+  [ArcadeState.PLAYING]: [ArcadeState.PAUSED, ArcadeState.GAME_OVER, ArcadeState.MENU, ArcadeState.STORY],
+  [ArcadeState.PAUSED]: [ArcadeState.PLAYING, ArcadeState.MENU, ArcadeState.GAME_OVER],
+  [ArcadeState.GAME_OVER]: [ArcadeState.PLAYING, ArcadeState.MENU, ArcadeState.TITLE],
+  [ArcadeState.STORY]: [ArcadeState.PLAYING, ArcadeState.MENU]
 };
 
 /**
@@ -98,8 +99,7 @@ export class ArcadeKernel {
   public transitionTo(nextState: ArcadeState, payload?: Record<string, unknown>): void {
     if (this.currentState === nextState) return;
 
-    const allowed = VALID_TRANSITIONS[this.currentState];
-    if (!allowed || !allowed.has(nextState)) {
+    if (!canTransition(this.currentState, nextState, VALID_TRANSITIONS)) {
       throw new Error(`[ArcadeKernel] Invalid transition: Cannot transition from ${this.currentState} to ${nextState}`);
     }
 

@@ -238,8 +238,12 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
     lastSyncedWorldRef.current = activeWorld;
   }, [world, fieldRect, insets, dpr]);
 
-  const physicalWidth = Math.round(fieldRect.width * dpr);
-  const physicalHeight = Math.round(fieldRect.height * dpr);
+  // The backing store derives from the same ScreenConfig the engine's
+  // syncSize() reads (width/height/pixelRatio), so React and the renderer
+  // cannot disagree about the canvas size.
+  const { width: logicalWidth, height: logicalHeight, pixelRatio } = screenConfigRef.current;
+  const physicalWidth = Math.round(logicalWidth * pixelRatio);
+  const physicalHeight = Math.round(logicalHeight * pixelRatio);
 
   // Position canvas at fieldRect position within the inset container
   const containerStyle = {

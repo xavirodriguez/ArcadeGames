@@ -1,4 +1,4 @@
-import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, Scene, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, ViewportSnapshot, isVisualOffsetComponent, resolveRenderViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS, FrameTimeMeter, FrameTimeStats, recordAdaptiveRenderSample, warnInvalidDrawerOnce, registerValidatedDrawer, executeEffectPass } from "@tiny-aster/core";
+import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, Scene, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, ViewportSnapshot, type AspectRatioPolicy, isVisualOffsetComponent, resolveRenderViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS, FrameTimeMeter, FrameTimeStats, recordAdaptiveRenderSample, warnInvalidDrawerOnce, registerValidatedDrawer, executeEffectPass } from "@tiny-aster/core";
 import { CanvasCircleDrawer, CanvasBoxDrawer, CanvasPolygonDrawer } from "./CanvasShapeDrawers";
 import { CanvasSpriteDrawer } from "./CanvasSpriteDrawer";
 import { canvasCameraAdapter, canvasEntityAdapter, canvasViewportAdapter } from "./CanvasAdapter";
@@ -55,10 +55,16 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
    */
   private suspendSyncSize = false;
 
-  public syncSize(canvas: HTMLCanvasElement | OffscreenCanvas, screenConfig?: { width: number; height: number }): void {
+  public syncSize(
+    canvas: HTMLCanvasElement | OffscreenCanvas,
+    screenConfig?: { width: number; height: number; pixelRatio?: number }
+  ): void {
     if (this.suspendSyncSize) return;
-    const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
     if (!screenConfig) return;
+    // The published ScreenConfig carries the DPR the layout was measured at.
+    // Prefer it over the live window value so the backing store matches the
+    // logical size the viewport snapshot was resolved against.
+    const dpr = screenConfig.pixelRatio ?? (typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
 
     if (
       this.lastCanvas === canvas &&
@@ -307,9 +313,11 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
     const startMs = hasPerfClock ? performance.now() : 0;
 
     const canvas = ctx.canvas;
-    const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
 
-    const screenConfig = world.getResource<{ width: number; height: number }>("ScreenConfig");
+    const screenConfig = world.getResource<{ width: number; height: number; pixelRatio?: number }>("ScreenConfig");
+    // Single DPR source shared with syncSize: the ScreenConfig pixel ratio when
+    // published, otherwise the live window value.
+    const dpr = screenConfig?.pixelRatio ?? (typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
     if (canvas && screenConfig && (screenConfig !== this.lastScreenConfig || dpr !== this.lastDpr || canvas !== this.lastCanvas)) {
       this.syncSize(canvas, screenConfig);
     }
@@ -330,14 +338,16 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
     // see TECHNICAL_AUDIT_REPORT.md → Fallo #1), so the shared resolver falls
     // back to the fit recomputed from the current ScreenConfig.
     const viewportSnapshot = world.getResource<ViewportSnapshot>("ViewportSnapshot");
+    const gameConfig = world.getResource<{ aspectRatioPolicy?: AspectRatioPolicy }>("GameConfig");
     const viewportFit = resolveRenderViewportFit(
       viewportSnapshot,
       screenConfig,
       viewportWidth,
       viewportHeight,
-      dpr
+      dpr,
+      gameConfig?.aspectRatioPolicy
     );
-    const { scale, offsetX, offsetY } = viewportFit;
+    const { scaleX, scaleY, offsetX, offsetY } = viewportFit;
 
     canvasViewportAdapter.setTransform(ctx, dpr, 0, 0, dpr, 0, 0);
 
@@ -353,7 +363,10 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
 
     canvasViewportAdapter.save(ctx);
     canvasViewportAdapter.translate(ctx, offsetX, offsetY);
-    canvasViewportAdapter.scale(ctx, scale, scale);
+    // Independent axes: identical for contain/cover, distinct for stretch.
+    // The clip is expressed in logical viewport units applied before the
+    // scale, so it maps to the whole surface under any policy.
+    canvasViewportAdapter.scale(ctx, scaleX, scaleY);
 
     canvasViewportAdapter.clipRect(ctx, 0, 0, viewportWidth, viewportHeight);
 

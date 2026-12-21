@@ -376,6 +376,11 @@ const FRESH_DPR_EPSILON = 1e-6;
  * snapshot is missing or stale, the fit is recomputed from `screenConfig` so
  * the transform always stays within the canvas bounds.
  *
+ * `aspectRatioPolicy` only affects that fallback: a fresh snapshot already
+ * encodes the policy in its `scaleX`/`scaleY`/offsets. Passing the game's
+ * configured policy keeps a stale frame from silently reverting `cover` or
+ * `stretch` to `contain`.
+ *
  * Pure: does not mutate inputs or read globals beyond its arguments.
  */
 export function resolveRenderViewportFit(
@@ -383,7 +388,8 @@ export function resolveRenderViewportFit(
   screenConfig: { width: number; height: number } | undefined,
   viewportWidth: number,
   viewportHeight: number,
-  devicePixelRatio: number
+  devicePixelRatio: number,
+  aspectRatioPolicy: AspectRatioPolicy = "contain"
 ): ViewportFitResult {
   if (
     snapshot !== undefined &&
@@ -417,5 +423,5 @@ export function resolveRenderViewportFit(
     }
   }
 
-  return computeViewportFit(screenConfig, viewportWidth, viewportHeight);
+  return computeViewportFit(screenConfig, viewportWidth, viewportHeight, aspectRatioPolicy);
 }

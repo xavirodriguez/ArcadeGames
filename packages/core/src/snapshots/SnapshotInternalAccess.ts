@@ -68,12 +68,6 @@ export function validateWorldSnapshotForRestore(state: WorldSnapshot): void {
     throw new Error("Snapshot restore: invalid snapshot layout discriminator.");
   }
 
-  if (state.rngVersion === undefined) {
-    throw new Error("Snapshot restore: legacy LCG snapshot (missing rngVersion) is not supported; resimulate from seed.");
-  }
-  if (state.rngVersion !== 1) {
-    throw new Error(`Snapshot restore: unsupported rngVersion ${state.rngVersion}`);
-  }
 
   if (!Array.isArray(state.entities)) {
     throw new Error("Snapshot restore: entities must be an array.");
@@ -170,7 +164,7 @@ export function restoreWorldMetadata<TComponents extends ComponentRegistry>(
   internal._stateVersion = state.stateVersion;
   internal._tick = state.tick;
   internal.useSparseSetStorage = world.getResource("UseSparseSetStorage") === true;
-  // Core scheduler resources remain registered, including after legacy snapshots.
+  // Core scheduler resources remain registered even when absent from the snapshot resource set.
   world.registerSnapshotResource("GameplayFreeze");
   world.registerSnapshotResource("TimeScale");
 

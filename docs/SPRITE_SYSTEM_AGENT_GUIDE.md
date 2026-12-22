@@ -141,7 +141,7 @@ Any game **may** adopt this pipeline for any shape. It is not reserved for Tower
 | File | Responsibility |
 |------|----------------|
 | `SpriteTypes.ts` | `SpriteFrameRect`, `SpriteAnimationDef`, `SpriteSheetDef`, `SpriteAnimatorComponent` |
-| `SpriteRegistry.ts` | `require` of PNGs, sheet defs, `register` / `get` / `has` / `init` |
+| `SpriteRegistry.ts` | Importa `generated/index.generated.ts` y expone `register` / `get` / `has` / `init` |
 | `SpriteAnimator.ts` | `createSpriteAnimator`, `updateSpriteAnimator`, `playAnimation`, `getCurrentFrameRect` |
 | `SpriteDrawer.ts` | Canvas/Skia caches, preload, `drawSpriteCanvas`, `drawSpriteSkia` |
 | `LanceroSpriteVisuals.ts` | **Template** ShapeDrawers that bridge registry → `registerShape` |
@@ -164,7 +164,41 @@ interface SpriteSheetDef {
 - **`sourceMode: "full-image"`** — whole PNG is one static frame (`frames: []`). Towers use this.
 - **`"frames"` (default)** — measured rectangles per animation row. Characters and grid atlases.
 
-### 3.2 Registry API
+### 3.2 Declarative source manifests
+
+Create a directory at `assets/sprites/sources/<category>/<id>/` and add a `config.json`. A manual source references an existing PNG without copying it:
+
+```json
+{
+  "id": "my_character",
+  "definitionSource": "manual",
+  "assetPath": "assets/sprites/enemies/my_character.png",
+  "frameWidth": 48,
+  "frameHeight": 64,
+  "sourceMode": "frames",
+  "animations": {
+    "idle": {
+      "frameDuration": 0.12,
+      "loop": true,
+      "frames": {
+        "type": "row",
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 64,
+        "count": 4,
+        "spacing": 48
+      }
+    }
+  }
+}
+```
+
+Use `type: "rectangles"` when frames do not form a regular row. For `full-image`, use an empty rectangle list. Row `spacing` is the horizontal step between frame origins, not an extra gap; omission preserves the legacy default of 96.
+
+Run `pnpm run sprites:build`, then `pnpm run sprites:validate`. Use `pnpm run sprites:build -- --check` in CI to verify committed artifacts are current.
+
+### 3.3 Registry API
 
 ```ts
 SpriteRegistry.init();           // call once at game boot if any sheet is used
@@ -173,23 +207,23 @@ SpriteRegistry.has(id);
 SpriteRegistry.register(def);    // usually only inside init()
 ```
 
-Wrap every `require("...png")` in `try/catch` so a missing file yields `null` instead of breaking the module graph.
+No edites `SpriteRegistry.ts` ni los módulos de `generated/` a mano. El pipeline genera los módulos y encapsula la resolución Metro de cada PNG. Para fuentes Aseprite o imágenes completas, usa el directorio `assets/sprites/sources/<category>/<id>/`; para definiciones manuales, declara `definitionSource: "manual"` y una ruta `assetPath` relativa a la raíz del repositorio.
 
-### 3.3 Animator + drawer API
+### 3.4 Animator + drawer API
 
 ```ts
 const a = createSpriteAnimator("sea_dragon", "fly");
 updateSpriteAnimator(a, dt);     // true when non-loop anim finishes
 playAnimation(a, "death", true);
 
-// Returns false while loading or if sheet missing → caller must procedural-fallback
+// Reads only the backend cache. A miss does not start I/O → caller must procedural-fallback
 drawSpriteCanvas(ctx, a, x, y, options?): boolean
 drawSpriteSkia(canvas, a, x, y, paint?, options?): boolean
 ```
 
-### 3.4 Sheets registered in `SpriteRegistry.init()` today
+### 3.5 Sheets registered in `SpriteRegistry.init()` today
 
-Total catalog count: **18** sprite sheets in `SPRITE_SHEET_CATALOG` (`SpriteRegistry.ts`) + **3** character sheets in `HIT_RUN_CHARACTER_SPRITE_SHEETS` (`HitRunSpriteAtlas.ts`) = **21** total sprite sheets checked by `pnpm run sprites:validate`.
+Total catalog count: **76** sprite sheets in `SPRITE_SHEET_CATALOG` (58 generated source sheets + 18 manual manifests) + **3** character sheets in `HIT_RUN_CHARACTER_SPRITE_SHEETS` (`HitRunSpriteAtlas.ts`) = **79** total sprite sheets checked by `pnpm run sprites:validate`. The table below lists the 18 migrated manual definitions, not the complete generated catalog.
 
 | id | Mode | Who uses it / Notes |
 |----|------|---------------------|
@@ -297,12 +331,12 @@ Until a sheet is measured and registered **and** a ShapeDrawer uses it, it is ar
 ### 7.2 Add **sprite** presentation for a shape (any game)
 
 1. Place PNG under `assets/sprites/...` (or reuse existing).
-2. Measure cells → `SpriteSheetDef` + `require` in `SpriteRegistry.ts` → `init()`.
+2. Add a source manifest at `assets/sprites/sources/<category>/<id>/config.json` (manual row/rectangles or an Aseprite source); do not edit the generated registry.
 3. Call `SpriteRegistry.init()` from the game's boot path if not already.
 4. ShapeDrawer: animator + `drawSprite*`; **always** procedural fallback.
 5. `registerShape` on Canvas and Skia as needed.
 6. Spawn path sets `Render.shape` to the registered id (or mod alias).
-7. Verify: visible while loading (fallback), then sprite; no permanent invisibility.
+7. Preload the relevant sheet/backend during game or scene initialization; verify the fallback remains visible until the cache is ready.
 
 ### 7.3 Theme / mod swap
 
@@ -315,8 +349,8 @@ Mods (e.g. Nautical, Asteroids visual packs) call `registerDrawers` to **replace
 | Symptom | Likely cause | Action |
 |---------|--------------|--------|
 | Entity collides / is targeted but invisible | No `registerShape`, drawer throws, or both sprite and fallback failed | Register shape; try/catch; implement procedural fallback |
-| Permanent vector look though PNG exists | Sheet not in registry, `init()` not called, failed `require`, or theme disables sprites | Fix path + init; check theme flags |
-| Wrong crop / sliding frames | Bad `makeRowFrames` | Re-measure; spacing = cell width on tight grids |
+| Permanent vector look though PNG exists | Manifest missing/stale, `init()` not called, preload never started, or theme disables sprites | Check config + `sprites:build -- --check`, init and preload ownership |
+| Wrong crop / sliding frames | Wrong row or rectangle manifest | Re-measure; `spacing` is the horizontal step between frame origins |
 | Canvas OK, native blank | Skia drawer missing or Skia preload never runs | Register Skia twin; preload |
 | Blueprint warnings block spawns | Unrelated to pixels but stops entities existing | Register blueprints **before** level generation |
 | samurai1 not in Hit&Run | It is alternate concept art, not the loaded atlas | §4 — migrate only after measuring frames and updating canonical metadata/path |
@@ -345,7 +379,7 @@ Does the task change what the player *sees* for an entity?
 
 ```
 Is the PNG already in SpriteRegistry.init()?
-  NO → add require + def + init entry (if choosing shared pipeline)
+  NO → add source config (manual/Aseprite) and regenerate with sprites:build
   YES → does a ShapeDrawer call drawSprite* for this shape id?
           NO → add hybrid drawer + registerShape
           YES → fix load path, frames, theme, or backend parity
@@ -362,7 +396,7 @@ Is the PNG already in SpriteRegistry.init()?
 | Grid atlas + mod registration | `SeaDragonVisuals.ts` + `NauticalMod.ts` |
 | Shape alias under a theme | `GhostGalleonVisuals` + `"ufo"` in NauticalMod |
 | Character sheet template | `LanceroSpriteVisuals.ts` + `LANCERO` in `SpriteRegistry` |
-| Safe image require | try/catch blocks in `SpriteRegistry.ts` |
+| Safe image require | Generated modules in `src/games/shared/sprites/generated/` |
 | Diagnostic mono shapes | `HitRunPlaceholderVisuals.ts` |
 | Shared procedural math | `ProceduralShapeUtils.ts` |
 
@@ -377,7 +411,7 @@ scripts/sprites/
   build-ghost-galleon-atlas.cjs
 ```
 
-Use when regenerating outline atlases. Hand-painted multi-row characters are measured manually into `makeRowFrames`.
+Use when regenerating outline atlases. Hand-painted multi-row characters are represented by manual row/rectangle manifests; `makeRowFrames` remains only the legacy compatibility behavior for the default spacing step.
 
 ---
 

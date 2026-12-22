@@ -1,23 +1,17 @@
 # [sprites-v2] Baseline y Auditoría de Consumidores del Sistema de Sprites
 
-## 1. Baseline de Sprites (Fase 0.2)
+## 1. Estado tras la migración declarativa (PR #1314)
 
-- **Total de sheets en `SPRITE_SHEET_CATALOG` (`SpriteRegistry.ts`):** 18 sheets
-- **Total de sheets Hit&Run (`HitRunSpriteAtlas.ts`):** 3 sheets
-- **Total de sheets validados por `pnpm run sprites:validate`:** 21 sheets
-- **Sheets por modo (`sourceMode`):**
-  - **Full-image (`sourceMode: "full-image"`):** 13 sheets (11 urban background props + 2 TD towers `tower_basic_art`, `tower_sniper_art`)
-  - **Row frames (`sourceMode: undefined` / `makeRowFrames` / measured rects):** 8 sheets (`oni_red`, `sea_dragon`, `ghost_galleon`, `lancero`, `echorunner_kuchisake_onna`, `hitrun_samurai_enemy`, `hitrun_sumi_e_player`, `hitrun_sumi_e_samurai`)
-- **Suite de pruebas de sprites actual:**
-  - `SpriteAnimator.test.ts` (4 passed)
-  - `SpriteDrawer.test.ts` (3 passed)
-  - `SpriteManifestValidator.test.ts` (10 passed)
-  - `__tests__/SpriteRegistry.test.ts` (2 passed)
-  - `AssetLoaderAdapter.test.ts` (2 passed)
-  - `packages/core/tests/SpriteSheetDefinition.test.ts` (1 passed)
-  - Total: 6 suites, 22 tests passing.
-- **Validación con `pnpm run sprites:validate`:** 21 sheets verificados exitosamente (0 errores).
-- **Rama de trabajo:** `feature/sprite-system-v2` inicializada sobre `master`.
+- **Catálogo compartido:** 76 sheets en `SPRITE_SHEET_CATALOG`, importados desde `src/games/shared/sprites/generated/index.generated.ts`.
+- **Fuentes:** 58 sheets ya gestionados por el pipeline existente y 18 definiciones manuales migradas a `assets/sprites/sources/**/config.json`.
+- **Hit & Run:** 3 atlas separados en `HitRunSpriteAtlas.ts`; no se migran en esta tarea.
+- **Total validado por `pnpm run sprites:validate`:** 79 sheets.
+- **Las 18 definiciones manuales:** 13 `full-image` (11 props urbanos y 2 torres) y 5 con frames (Oni, Sea Dragon, Ghost Galleon, Lancero y Kuchisake-onna).
+- **Compatibilidad:** `SpriteRegistryMigration.test.ts` compara ids, rutas, geometría lógica, anchors, rectángulos, duraciones y loop flags frente a una fixture del catálogo anterior.
+- **Arte:** los 18 manifiestos referencian los PNG originales. No se copian ni se regeneran los binarios originales.
+- **Estado de T3:** Canvas y Skia drawers solo consultan sus cachés; los consumidores precargan durante inicialización y conservan fallbacks.
+- **Validación ejecutable:** `sprites:build -- --check`, `sprites:validate` y ESLint se ejecutan juntos mediante `pnpm run sprites:ci`.
+- **Rama:** `feat/sprites-declarative-asteroids`; PR #1314 contra `master`.
 
 ---
 
@@ -40,7 +34,7 @@
 | **Core** | `packages/core/src/systems/AnimationSystem.ts` | 1-76 | `AnimationSystem`, `AnimatorComponent` | Legacy Index-Based | ECS System | N/A |
 | **Core** | `packages/core/tests/SpriteSheetDefinition.test.ts` | 1-84 | `SpriteSheetDefinition`, `calculateSpriteDestinationRect` | Core Contract | Unit Test | N/A |
 | **Shared Sprites** | `src/games/shared/sprites/SpriteTypes.ts` | 1-60 | `SpriteAnimatorComponent`, `SpriteSheetDef`, `SpriteAnimationDef`, `SpriteFrameRect` | Shared Helper / Core Contract | TypeScript Types | N/A |
-| **Shared Sprites** | `src/games/shared/sprites/SpriteRegistry.ts` | 1-350 | `SpriteRegistry`, `SPRITE_SHEET_CATALOG`, static `require("...png")` | Shared Helper | In-memory singleton | Registry propio |
+| **Shared Sprites** | `src/games/shared/sprites/SpriteRegistry.ts` | Registry + import de `generated/index.generated.ts` | `SpriteRegistry`, `SPRITE_SHEET_CATALOG` (76 defs) | Shared Helper | In-memory singleton | Catálogo generado |
 | **Shared Sprites** | `src/games/shared/sprites/SpriteAnimator.ts` | 1-135 | `createSpriteAnimator`, `updateSpriteAnimator`, `playAnimation`, `getCurrentFrameRect` | Shared Helper | Helper puro | Depende de `SpriteRegistry` |
 | **Shared Sprites** | `src/games/shared/sprites/SpriteDrawer.ts` | 1-450 | `drawSpriteCanvas`, `drawSpriteSkia`, `preloadSpriteSheetCanvas`, `preloadSpriteSheetSkia` | Shared Helper / Drawer | Drawer puro | `SpriteRegistry` + image caches |
 | **Shared Sprites** | `src/games/shared/sprites/AssetLoaderAdapter.ts` | 1-75 | `loadSpriteSheetWithAssetLoader`, `SpriteRegistry` | Shared Helper | Adapter | Adapta ECS `AssetLoader` a `SpriteRegistry` |
@@ -52,8 +46,8 @@
 | **Hit&Run** | `src/games/hitandrun/HitAndRunGame.ts` | 110, 185, 347 | `SpriteRegistry.init()`, `registerHitRunSamuraiAnimationSystems` | Shared Helper / Legacy | Boot / System registration | `SpriteRegistry.init()` + `AssetLoader` |
 | **Hit&Run** | `src/games/hitandrun/waves/HitRunEnemyPool.ts` | 236, 239 | `createSpriteAnimator`, `SpriteAnimator` component | Shared Helper | ECS Component | Depende de `SpriteRegistry` |
 | **Hit&Run** | `src/games/hitandrun/rendering/HitRunSpriteAtlas.ts` | 1-120 | `HIT_RUN_CHARACTER_SPRITE_SHEETS`, `createLegacyAtlasAnimations` | Legacy & Shared Bridge | Helper | Preload via `AssetLoader` |
-| **Space Invaders** | `src/games/space-invaders/rendering/SeaDragonVisuals.ts` | 1-370 | `createSpriteAnimator`, `updateSpriteAnimator`, `drawSpriteCanvas`, `drawSpriteSkia` | Shared Helper / Drawer Only | In-memory animator en State Map | Preload propio con fallback a `SpriteRegistry` |
-| **Space Invaders** | `src/games/space-invaders/rendering/GhostGalleonVisuals.ts` | 1-170 | `createSpriteAnimator`, `updateSpriteAnimator`, `drawSpriteCanvas`, `drawSpriteSkia` | Shared Helper / Drawer Only | In-memory animator en State Map | Preload propio con fallback a `SpriteRegistry` |
+| **Space Invaders** | `src/games/space-invaders/rendering/SeaDragonVisuals.ts` | ShapeDrawers Canvas/Skia | `createSpriteAnimator`, `updateSpriteAnimator`, `drawSpriteCanvas`, `drawSpriteSkia` | Shared Helper / Drawer Only | In-memory animator en State Map | Precarga compartida desde NauticalTheme; fallback procedural |
+| **Space Invaders** | `src/games/space-invaders/rendering/GhostGalleonVisuals.ts` | ShapeDrawers Canvas/Skia | `createSpriteAnimator`, `updateSpriteAnimator`, `drawSpriteCanvas`, `drawSpriteSkia` | Shared Helper / Drawer Only | In-memory animator en State Map | Precarga compartida desde NauticalTheme; fallback procedural |
 | **Space Invaders** | `src/games/space-invaders/__tests__/SeaDragonSprite.test.ts` | 1-170 | `SpriteRegistry`, `playAnimation`, `updateSpriteAnimator` | Shared Helper | Tests de animación y timing | `SpriteRegistry.init()` |
 | **Tower Defense** | `src/games/tower-defense/TowerDefenseGame.ts` | 28, 166 | `SpriteRegistry.init()` | Shared Helper | Boot / Lifecycle | `SpriteRegistry.init()` |
 | **Tower Defense** | `src/games/tower-defense/rendering/TowerDefenseCanvasVisuals.ts` | 31, 35, 36, 273, 289 | `createSpriteAnimator`, `drawSpriteCanvas` | Shared Helper / Drawer Only | Static in-memory instances (`TOWER_BASIC_SPRITE`, `TOWER_SNIPER_SPRITE`) | Depende de `SpriteRegistry.init()` |

@@ -1,3 +1,5 @@
+> **Current implementation note — 22 December 2026, PR #1314 branch.** The T0/T2 findings below describe the historical state before T1/T2/T3 implementation and are not the live contract. The current contract is: 76 shared registry sheets (58 existing generated + 18 migrated manual), generated from the existing pipeline; Canvas/Skia drawers are cache-only; all audited consumers preload at initialization; Sea Dragon/Ghost Galleon use the shared Skia loader; registry replacement/reset invalidates backend caches. See `src/games/shared/sprites/README.md` for current usage and `docs/SPRITE_SYSTEM_AGENT_GUIDE.md` for source-manifest instructions. Native Skia parity and approved Asteroids gameplay art remain unverified/blocked.
+
 # Sprite cache lifecycle audit — T0 baseline and T2 consolidation
 
 **Repository:** `xavirodriguez/ArcadeGames`  
@@ -74,7 +76,7 @@ That last pair means a resolved preload promise does **not** always mean the she
 | Retry a registered id | Clears the selected backend's failure marker, starts/joins its preload, and awaits selected backends. Unknown ids throw. |
 | Retry while a request is still pending | Joins the existing request; it does not cancel or create a second decode. |
 | `preloadAllSpriteSheets()` | Starts selected backend requests but catches each failure; the aggregate promise does not report individual failures. |
-| `drawSpriteCanvas/Skia()` cache miss | Starts a lazy preload from the draw function and returns `false` for that frame. |
+| `drawSpriteCanvas/Skia()` cache miss | Returns `false` without I/O; the caller must keep its procedural fallback visible. |
 | `setSkiaImage(id, image)` | Writes the Skia cache and clears the Skia failure marker. It does not cancel or invalidate an existing pending decode. Passing `null` deletes the image but does not change pending/failure state. |
 
 ### Characterization tests added in T0
@@ -92,10 +94,10 @@ Existing tests also cover Canvas retry after failure, retry rejection for unknow
 | `CanvasVisualSceneRenderer.ts` / `SkiaVisualSceneRenderer.ts` | Consume the shared drawer and per-backend load state for resolved visual scenes. Preload is delegated to the shared drawer rather than creating scene-owned image caches. |
 | Flappy Bird Canvas/Skia drawers | Read shared backend images and load states; retain renderer-specific fallback behavior. |
 | Vertical Shmup, Flappy Bird and Tower Defense boot paths | Call `SpriteRegistry.init()` and use `preloadAllSpriteSheets()` for selected assets/backends. Their startup code must not treat a settled aggregate preload as proof that every sheet is ready. |
-| Space Invaders Sea Dragon / Ghost Galleon | Contain game-local Skia preload helpers. They resolve/download/decode their own assets and publish via `setSkiaImage()`, outside the shared Skia pending/failure maps. These helpers introduce a second Skia loading lifecycle for ids also present in `SpriteRegistry`. |
+| Space Invaders Sea Dragon / Ghost Galleon | Use the shared `preloadSpriteSheetSkia()` loader through NauticalTheme initialization; no separate Expo/Skia decoder remains. Procedural fallbacks remain active until the cache is ready. |
 | ECS `AssetLoaderAdapter` | Loads through the ECS asset provider before updating `SpriteRegistry`; it does not populate the shared Canvas/Skia decoded caches itself. |
 
-The Space Invaders helpers keep module-level `skiaLoadPromise` values and catch load errors internally. Their retry/reset semantics differ from `retrySpriteSheetLoad()`. T2 should decide whether these helpers can be migrated to the shared Skia loader or whether their distinct lifecycle must remain an explicit adapter.
+The former Space Invaders module-level Skia promises were removed in T3. NauticalTheme starts both backend preloads during drawer registration; its aggregate preload intentionally absorbs individual sheet failures, so drawers must retain their procedural fallbacks.
 
 ## 4. Gaps and race conditions identified at T0 (addressed in T2 below)
 
@@ -113,7 +115,7 @@ The decoded caches and pending maps use `sheetId` as the complete identity. Re-r
 
 ### P1 — Draw functions still initiate I/O
 
-On a cache miss, both `drawSpriteCanvas()` and `drawSpriteSkia()` call their preload functions. This preserves current convenience behavior but contradicts a strict interpretation of T3 ("no loading in the draw path"). Moving to explicit preload requires an audited migration of callers that currently rely on lazy loading; it must retain the procedural fallback and must not block simulation.
+On a cache miss, both `drawSpriteCanvas()` and `drawSpriteSkia()` return `false` without starting I/O. Flappy Bird, Echo Runner, Hit & Run, Tower Defense, Space Invaders, Vertical Shmup and visual-scene consumers start preloads at their owning initialization boundary. Their procedural fallbacks remain responsible for the first frame and load failures.
 
 ### P1 — Multiple preload policies coexist
 
@@ -158,7 +160,7 @@ The next implementation should preserve these verified behaviors:
 - `retry()` joins a pending request, retains a ready image, or retries a failed/not-loaded key.
 - `setImage(id, image|null)` starts a new generation and detaches older pending work; it does not dispose platform images because ownership/disposal semantics are not yet defined.
 - `SpriteRegistry.subscribe()` notifies cache owners when a registered definition is replaced or the test registry is reset. SpriteDrawer invalidates both backend loader instances on those events.
-- Existing exports (`preloadSpriteSheetCanvas/Skia`, `retrySpriteSheetLoad`, image getters, state getters, `setSkiaImage`) remain available. Draw-path lazy loading is deliberately retained for T3.
+- Existing exports (`preloadSpriteSheetCanvas/Skia`, `retrySpriteSheetLoad`, image getters, state getters, `setSkiaImage`) remain available. Draw-path lazy loading was removed in T3.
 
 ### Added T2 regression coverage
 
@@ -170,8 +172,8 @@ The next implementation should preserve these verified behaviors:
 
 - Added `SpriteDrawerSkiaLoader.test.ts` with a typed fake Skia runtime to exercise successful image decoding, decode rejection, backend-scoped retry, and independence from Canvas load state. Native device/GPU behavior is still not exercised by this headless suite.
 - No explicit native resource disposal/eviction is added. Dropping cache references is not treated as permission to call backend-specific disposal on externally supplied images.
-- Space Invaders Sea Dragon/Ghost Galleon retain their game-local Skia decode helpers for now; `setSkiaImage()` now safely arbitrates their published image against a shared pending request.
-- T3 remains separate: draw functions still trigger lazy preload when the cache is empty.
+- Space Invaders Sea Dragon/Ghost Galleon now use the shared Skia loader and keep procedural fallbacks.
+- T3 is implemented: draw functions are cache-only; renderer/game/theme/scene lifecycle code owns preloading. Native device/GPU behavior is still not exercised by Jest.
 
 ## 7. T0 verification status
 
@@ -197,11 +199,11 @@ The GitHub file-editing connection can create commits and PRs but cannot execute
 
 No T2 code is marked verified until CI provides the results. The GitHub file-editing connection cannot execute local pnpm commands.
 
-## 9. Recommended sequence after T2
+## 9. Remaining sequence after T1–T3
 
-1. **T3:** migrate callers to explicit preload and remove lazy loading from draw functions only after callsite coverage and fallback tests pass.
-2. **T1:** extend the existing source schema and pipeline with a discriminated declarative source mode; avoid a parallel sprite generator.
-3. **T4:** add Asteroids assets and hybrid drawers only after image dimensions, frame regions, anchors, animation timing and visual fallback criteria are specified.
+1. **T4 gameplay art:** integrate Asteroids ship, asteroid-size variants, UFO art and explosion only after approved assets and measured frame metadata exist. No UI asset is substituted for gameplay art.
+2. **Native visual verification:** exercise Canvas and native Skia on device/emulator; Jest mocks do not establish native parity.
+3. **CI baseline:** the PR resolves the sprite-specific lint, color-ratchet and loader-timing failures observed on the prior master baseline. MP-04 server reconnection assertions remain a separate pre-existing CI failure and are not changed by this sprite PR.
 
 
 ## T3 — Draw-path I/O removed

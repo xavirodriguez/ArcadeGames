@@ -37,3 +37,10 @@ Previous task (paused): Designing onboarding UX spec — Sections B, B2, B3, C w
 - **ASSET-055..090 reconciliation:** completos en disco los 36 `.aseprite` (055-066 Asteroids `Done` en manifest; 067-090 Platformer/Racing `Placeholder Created`, aceptados como placeholders por el usuario según la nota superior); el Progress Summary del manifest (76 Needed/14 placeholder) quedó obsoleto y su recuento sigue diferido al cierre del trabajo concurrente de Asteroids. Sin cambios en filas 055-090 por esta tarea.
 - **Pendiente coordinador/PO:** aprobar placeholders 067/079 como arte launcher final (o encargar arte final) para cerrar B003 de Platformer/Racing; reconciliar rutas de audio onboarding (052-054); actualizar `appIdentity.notes` en release-targets.json (aún dice iconos ausentes).
 
+
+## Session Extract — /dev-story 2026-12-22 (ST-030)
+- Story: production/stories/ST-030-esteroids-shogun-rules-port.md — Port reglas shogun + tests (Jest)
+- Files changed: src/games/shogun/shogunRules.ts, src/games/shogun/jest.config.cjs, src/games/shogun/__tests__/shogunRules.test.ts, src/games/shogun/__tests__/shogunTrackGolden.test.ts, jest.config.cjs, scripts/color-literals-baseline.json, production/stories/ST-030 (evidencia+DoD)
+- Test written: src/games/shogun/__tests__/shogunRules.test.ts + shogunTrackGolden.test.ts (9 tests, PASS; golden ee290756…f10cd; paridad runtime 9/9 vs archive @ ab1164a3)
+- Blockers: typecheck:app OOM ambiental (preexistente); typecheck dirigido OK
+- Next: /code-review src/games/shogun/ then /story-done production/stories/ST-030-esteroids-shogun-rules-port.md

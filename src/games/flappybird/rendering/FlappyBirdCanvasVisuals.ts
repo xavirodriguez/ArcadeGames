@@ -419,6 +419,7 @@ export const drawFlappyPipe: ShapeDrawer<CanvasRenderingContext2D, FlappyBirdCom
           drawSpritePlaceholder(ctx, -halfWidth, pipeY, width, pipeHeight);
           return;
         }
+      }
       const pillarGrad = getCachedCanvasGradient(ctx, `pillar_${halfWidth}_${variant}`, () => {
         const g = ctx.createLinearGradient(-halfWidth, 0, halfWidth, 0);
         applyPipeGradientStops(g, variant, [0.25, 0.5, 0.75]);
@@ -587,8 +588,6 @@ export const drawFlappyGround: ShapeDrawer<CanvasRenderingContext2D, FlappyBirdC
           drawSpritePlaceholder(ctx, -width / 2, -height / 2, width, height);
           return;
         }
-      } else if (groundLoadState === "not-loaded") {
-        void preloadSpriteSheetCanvas("flappybird_ground");
       }
       const baseGrad = getCachedCanvasGradient(ctx, `base_${height}`, () => {
         const g = ctx.createLinearGradient(0, -height / 2, 0, height / 2);
@@ -785,8 +784,6 @@ export const scrollingScreenBackgroundEffect: EffectDrawer<CanvasRenderingContex
           drawSpritePlaceholder(ctx, 0, 0, width, height);
           return;
         }
-      } else if (nebulaLoadState === "not-loaded") {
-        void preloadSpriteSheetCanvas("flappybird_bg_nebula_set");
       }
     }
 

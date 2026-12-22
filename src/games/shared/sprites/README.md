@@ -130,3 +130,32 @@ The shared source resolver resolves each numeric Expo module id once and reuses 
 ## Bridging ECS asset loading
 
 Games that already preload a sprite through the ECS `AssetLoader` can call `loadSpriteSheetWithAssetLoader(loader, sheetDefinition, runtimeAssetId, resolvedSource)`. It preserves legacy component keys while registering the same resolved URI against the canonical sheet id in `SpriteRegistry`. Registration happens only after the ECS loader succeeds; if preload fails, the caller should keep its existing procedural fallback and ready flag disabled.
+
+
+## Explicit loading contract
+
+Sprite draw functions are synchronous and perform no I/O:
+
+- `drawSpriteCanvas()` reads only the Canvas cache.
+- `drawSpriteSkia()` reads only the Skia cache.
+- Both return `false` when the definition or decoded image is unavailable. The caller must keep its procedural fallback visible.
+
+Start loading during the owning game's or scene's initialization, not from a drawer:
+
+```ts
+SpriteRegistry.init();
+void preloadAllSpriteSheets(["ship", "asteroid"], "canvas");
+```
+
+Choose the backend required by the active renderer. Canvas and Skia retain independent decoded images and load states; their Metro/Expo source resolution remains shared. A load failure for one sheet must not block scene initialization or other sheets.
+
+## Manual sprite source manifests
+
+A source directory can declare an existing repository PNG without copying it into the generated asset directory. Use `definitionSource: "manual"` for this definition format; keep `sourceMode` as the rendering mode (`"frames"` or `"full-image"`).
+
+Frame animations use one of two mutually exclusive definitions:
+
+- `{ "type": "row", "x": 0, "y": 0, "w": 32, "h": 32, "count": 4, "spacing": 32 }`
+- `{ "type": "rectangles", "rects": [{ "x": 0, "y": 0, "w": 32, "h": 32 }] }`
+
+For row definitions, `spacing` is the horizontal X step between frame origins, matching the legacy `makeRowFrames` behavior; it is not an extra gap added to frame width. Omitted spacing retains the legacy default of 96. Full-image definitions use an empty rectangle list. Every rectangle is checked against the real PNG dimensions.

@@ -202,3 +202,24 @@ No T2 code is marked verified until CI provides the results. The GitHub file-edi
 1. **T3:** migrate callers to explicit preload and remove lazy loading from draw functions only after callsite coverage and fallback tests pass.
 2. **T1:** extend the existing source schema and pipeline with a discriminated declarative source mode; avoid a parallel sprite generator.
 3. **T4:** add Asteroids assets and hybrid drawers only after image dimensions, frame regions, anchors, animation timing and visual fallback criteria are specified.
+
+
+## T3 — Draw-path I/O removed
+
+The shared Canvas and Skia drawers now only read their backend-specific cache. A cache miss returns `false`; it does not start a preload or network/file operation. The caller retains responsibility for its procedural fallback.
+
+Explicit preload ownership is established at these lifecycle boundaries:
+
+| Consumer | Required sheets | Backend / lifecycle |
+|---|---|---|
+| Flappy Bird | `FLAPPY_SPRITE_IDS` | Active renderer during `initializeRenderer()` |
+| Echo Runner temporary protagonist | `oni_red` | Active renderer during `initializeRenderer()` |
+| Hit & Run / Lancero | `lancero` | Active renderer during `registerHitRunRenderers()` |
+| Tower Defense | `tower_basic_art`, `tower_sniper_art` | Both backend caches during `onRegisterSystems()` |
+| Space Invaders Nautical theme | `sea_dragon`, `ghost_galleon` | Both backend caches during theme drawer registration |
+| Vertical Shmup | `SHMUP_SPRITE_IDS` | Active renderer during renderer initialization |
+| Composed visual scenes | IDs resolved from the scene | Backend-specific scene preload API before rendering |
+
+Sea Dragon and Ghost Galleon now use the shared Skia loader rather than maintaining independent Expo/Skia decoders. Both keep a procedural fallback while their images are unavailable. The loader still retains independent Canvas/Skia states, retry behavior, and generation-based invalidation.
+
+Regression tests assert that drawing a registered-but-unloaded sheet does not trigger a Canvas or Skia preload. Native Skia parity still requires validation in a native runtime; Jest's mocked Skia decoder is not native validation.

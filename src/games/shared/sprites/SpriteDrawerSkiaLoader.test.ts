@@ -28,6 +28,7 @@ jest.mock("../rendering/SkiaContext", () => {
 });
 
 import { SpriteRegistry } from "./SpriteRegistry";
+import type { SkCanvas } from "@shopify/react-native-skia";
 import {
   drawSpriteSkia,
   getCanvasSpriteLoadState,
@@ -77,7 +78,7 @@ describe("SpriteDrawer Skia decoder integration", () => {
       flipX: false,
       scale: 1
     };
-    expect(drawSpriteSkia({} as never, animator, 0, 0)).toBe(false);
+    expect(drawSpriteSkia({} as SkCanvas, animator, 0, 0)).toBe(false);
     expect(getSkiaSpriteLoadState(sheetId)).toBe("not-loaded");
   });
 

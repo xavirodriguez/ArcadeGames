@@ -313,12 +313,28 @@ export const SPRITE_SHEET_CATALOG: readonly SpriteSheetDef[] = [
 ];
 
 const registry = new Map<string, SpriteSheetDef>();
+const changeListeners = new Set<(sheetId: string) => void>();
 let initialized = false;
 const warnedNullImageSources = new Set<string>();
 
+function notifyRegistryChange(sheetId: string): void {
+  for (const listener of changeListeners) listener(sheetId);
+}
+
 export const SpriteRegistry = {
+  /** Subscribe to replacement/reset events so dependent caches can invalidate by sheet id. */
+  subscribe(listener: (sheetId: string) => void): () => void {
+    changeListeners.add(listener);
+    return () => {
+      changeListeners.delete(listener);
+    };
+  },
   register(def: SpriteSheetDef): void {
+    const previous = registry.get(def.id);
     registry.set(def.id, def);
+    if (previous) {
+      notifyRegistryChange(def.id);
+    }
   },
   get(id: string): SpriteSheetDef | undefined {
     return registry.get(id);
@@ -333,6 +349,7 @@ export const SpriteRegistry = {
     return initialized;
   },
   resetForTest(): void {
+    for (const sheetId of registry.keys()) notifyRegistryChange(sheetId);
     registry.clear();
     initialized = false;
     warnedNullImageSources.clear();

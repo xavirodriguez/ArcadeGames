@@ -48,7 +48,7 @@ Scalable sprite-sheet system for ArcadeGames (Canvas + Skia).
 5. Set `anchor: { x: 0.5, y: 0.5 }` for cell-centered props; character sheets default to bottom-center.
 6. Register it in `SpriteRegistry.init()` and use `createSpriteAnimator("your_id")` in the game's drawer or entity blueprint.
 
-Canvas and Skia use renderer-specific decoded-image caches over the shared registry. Both drawers return `false` while the asset is loading, allowing the ShapeDrawer fallback to remain visible.
+Canvas and Skia use independent `SpriteAssetLoader<TImage>` instances over the shared registry. Each loader owns its decoded images, pending requests, failure states and request generations. Both drawers return `false` while the asset is loading, allowing the ShapeDrawer fallback to remain visible.
 
 ## Registered sheets
 
@@ -125,7 +125,7 @@ The ECS Canvas drawer, ECS Skia drawer and shared sprite-sheet drawer use `calcu
 
 ## Loading and retrying assets
 
-The shared loader resolves each numeric Expo module id once and reuses that downloaded asset handle across Canvas and Skia. Each backend still owns its decoded image cache. If a sheet fails to load temporarily, call `retrySpriteSheetLoad(sheetId)` to retry both backends, or pass `"canvas"` / `"skia"` to retry only one. The returned promise rejects if a requested backend still cannot load the resource, so the caller can log the failure while the ShapeDrawer keeps its procedural fallback visible.
+The shared source resolver resolves each numeric Expo module id once and reuses that downloaded asset handle across Canvas and Skia. Each backend owns an independent `SpriteAssetLoader<TImage>`: one in-flight decode per sheet/backend, explicit `not-loaded → loading → ready|failed` transitions, and backend-scoped retry. If a sheet fails to load temporarily, call `retrySpriteSheetLoad(sheetId)` to retry both backends, or pass `"canvas"` / `"skia"` to retry only one. Per-sheet preload rejects on decode failure; the convenience `preloadAllSpriteSheets()` intentionally absorbs per-sheet errors, so callers needing confirmation must inspect load state or use the presentation provider. Registry replacement and test reset invalidate both decoded caches. `setSkiaImage()` publishes an authoritative external image and prevents older pending decodes from overwriting it. Invalidated decoders may finish, but their results are ignored.
 
 ## Bridging ECS asset loading
 

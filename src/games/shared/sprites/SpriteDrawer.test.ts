@@ -8,9 +8,12 @@ jest.mock("../rendering/SkiaContext", () => ({
 
 import { SpriteRegistry } from "./SpriteRegistry";
 import {
+  getCanvasSpriteLoadState,
+  getSkiaSpriteLoadState,
   isCanvasSpriteReady,
   preloadAllSpriteSheets,
   preloadSpriteSheetCanvas,
+  preloadSpriteSheetSkia,
   retrySpriteSheetLoad
 } from "./SpriteDrawer";
 import type { SpriteSheetDef } from "./SpriteTypes";
@@ -98,4 +101,77 @@ describe("SpriteDrawer loading lifecycle", () => {
   it("preloadAllSpriteSheets safely preloads specified sheets without throwing", async () => {
     await expect(preloadAllSpriteSheets([RETRY_SHEET.id], "canvas")).resolves.toBeUndefined();
   });
+});
+
+
+describe("SpriteDrawer cache characterization", () => {
+  beforeEach(() => {
+    attempts = 0;
+    Object.defineProperty(globalThis, "Image", {
+      configurable: true,
+      writable: true,
+      value: RetryTestImage
+    });
+  });
+
+  afterEach(() => {
+    if (originalImageDescriptor) {
+      Object.defineProperty(globalThis, "Image", originalImageDescriptor);
+    } else {
+      Reflect.deleteProperty(globalThis, "Image");
+    }
+  });
+
+  it("deduplicates concurrent Canvas preloads and exposes loading-to-failed transitions", async () => {
+    const sheetId = "sprite_concurrent_preload_characterization";
+    SpriteRegistry.register({ ...RETRY_SHEET, id: sheetId });
+
+    expect(getCanvasSpriteLoadState(sheetId)).toBe("not-loaded");
+
+    const firstRequest = preloadSpriteSheetCanvas(sheetId);
+    const secondRequest = preloadSpriteSheetCanvas(sheetId);
+
+    expect(getCanvasSpriteLoadState(sheetId)).toBe("loading");
+
+    const outcomes = await Promise.allSettled([firstRequest, secondRequest]);
+    expect(outcomes).toEqual([
+      expect.objectContaining({ status: "rejected" }),
+      expect.objectContaining({ status: "rejected" })
+    ]);
+    expect(attempts).toBe(1);
+    expect(getCanvasSpriteLoadState(sheetId)).toBe("failed");
+  });
+
+  it("keeps Canvas and Skia load states independent for the same registered sheet", async () => {
+    const sheetId = "sprite_backend_state_isolation_characterization";
+    SpriteRegistry.register({ ...RETRY_SHEET, id: sheetId });
+
+    expect(getCanvasSpriteLoadState(sheetId)).toBe("not-loaded");
+    expect(getSkiaSpriteLoadState(sheetId)).toBe("not-loaded");
+
+    // This suite deliberately runs without a native Skia runtime. The Skia
+    // loader must therefore remain a no-op rather than inheriting Canvas state.
+    await expect(preloadSpriteSheetSkia(sheetId)).resolves.toBeUndefined();
+    await expect(preloadSpriteSheetCanvas(sheetId)).rejects.toThrow(
+      "Failed to load sprite sheet"
+    );
+
+    expect(getCanvasSpriteLoadState(sheetId)).toBe("failed");
+    expect(getSkiaSpriteLoadState(sheetId)).toBe("not-loaded");
+  });
+  it("invalidates a decoded backend image when its registry definition is replaced", async () => {
+    const sheetId = "sprite_registry_replacement_invalidation";
+    SpriteRegistry.register({ ...RETRY_SHEET, id: sheetId });
+    attempts = 1;
+
+    await preloadSpriteSheetCanvas(sheetId);
+    expect(getCanvasSpriteLoadState(sheetId)).toBe("ready");
+
+    const currentDefinition = SpriteRegistry.get(sheetId);
+    if (!currentDefinition) throw new Error("Expected test sprite definition to be registered.");
+    SpriteRegistry.register({ ...currentDefinition, frameWidth: currentDefinition.frameWidth + 1 });
+
+    expect(getCanvasSpriteLoadState(sheetId)).toBe("not-loaded");
+  });
+
 });

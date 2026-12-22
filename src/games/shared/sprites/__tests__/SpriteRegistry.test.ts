@@ -40,3 +40,29 @@ describe("SpriteRegistry static tower art", () => {
     expect(sheet?.imageSource !== undefined).toBe(true);
   });
 });
+
+
+describe("SpriteRegistry change notifications", () => {
+  it("notifies dependent caches when a registered definition is replaced", () => {
+    const listener = jest.fn();
+    const unsubscribe = SpriteRegistry.subscribe(listener);
+    const original = SpriteRegistry.get("tower_basic_art");
+    if (!original) throw new Error("Expected tower_basic_art to be registered.");
+
+    SpriteRegistry.register({ ...original, frameWidth: original.frameWidth + 1 });
+
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledWith("tower_basic_art");
+    unsubscribe();
+  });
+
+  it("notifies dependent caches when test reset clears the registry", () => {
+    const listener = jest.fn();
+    const unsubscribe = SpriteRegistry.subscribe(listener);
+
+    SpriteRegistry.resetForTest();
+
+    expect(listener).toHaveBeenCalledWith("tower_basic_art");
+    unsubscribe();
+  });
+});

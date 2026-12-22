@@ -1,6 +1,6 @@
 // src/games/shared/sprites/SpriteDrawer.ts
 // ---------------------------------------------------------------------------
-// Image cache (simple, shared between Canvas & Skia)
+// Backend-specific image caches over shared source resolution
 // ---------------------------------------------------------------------------
 import type { Asset as ExpoAssetType } from "expo-asset";
 import { calculateSpriteDestinationRect } from "@tiny-aster/core";
@@ -8,6 +8,7 @@ import { getPaint, Skia } from "../rendering/SkiaContext";
 import type { SkCanvas, SkImage, SkPaint } from "@shopify/react-native-skia";
 
 import { SpriteRegistry } from "./SpriteRegistry";
+import { SpriteAssetLoader, type SpriteAssetLoadState } from "./SpriteAssetLoader";
 import { getCurrentFrameRect } from "./SpriteAnimator";
 import type { SpriteAnimatorComponent } from "./SpriteAnimator";
 import type { SpriteSheetDef, SpriteFrameRect } from "./SpriteTypes";
@@ -20,8 +21,8 @@ const isDev = typeof __DEV__ !== "undefined" ? __DEV__ : process.env.NODE_ENV !=
 // ---------------------------------------------------------------------------
 // Tracks persistent per-sheet, per-backend draw failures so that after a
 // bounded number of frames a visible magenta placeholder is shown instead of
-// leaving the entity silently invisible. Reuses canvasFailedLoads / skiaFailedLoads
-// from this module as the source of truth for whether a load has failed.
+// leaving the entity silently invisible. Reads the renderer-specific loader state
+// as the source of truth for whether a load has failed.
 const SPRITE_DRAW_FAILURE_THRESHOLD = 30;
 const spriteDrawFailureCounts = new Map<string, number>();
 
@@ -76,12 +77,6 @@ function loadExpoAssetClass(): (typeof import("expo-asset"))["Asset"] | undefine
 }
 
 
-const canvasImageCache = new Map<string, HTMLImageElement | HTMLCanvasElement>();
-const canvasPendingLoads = new Map<string, Promise<void>>();
-const skiaImageCache = new Map<string, SkImage>();
-const skiaPendingLoads = new Map<string, Promise<void>>();
-const canvasFailedLoads = new Set<string>();
-const skiaFailedLoads = new Set<string>();
 const expoAssetResolutionCache = new Map<number, Promise<ExpoAssetType>>();
 
 /**
@@ -127,6 +122,50 @@ async function resolveImageUri(
     ? (source?.localUri ?? source?.uri)
     : (source?.uri ?? source?.localUri);
 }
+
+/** Decode the registered source into the Canvas backend's native image type. */
+async function decodeCanvasSpriteImage(
+  sheetId: string
+): Promise<HTMLImageElement | HTMLCanvasElement> {
+  const sheet = SpriteRegistry.get(sheetId);
+  if (!sheet) throw new Error(`Cannot decode unregistered sprite sheet "${sheetId}".`);
+
+  const uri = await resolveImageUri(sheet.imageSource);
+  if (!uri) throw new Error(`No image URI available for sprite sheet "${sheetId}".`);
+
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error(`Failed to load sprite sheet "${sheetId}".`));
+    image.src = uri;
+  });
+}
+
+/** Decode the registered source into an independent Skia image. */
+async function decodeSkiaSpriteImage(sheetId: string): Promise<SkImage> {
+  const sheet = SpriteRegistry.get(sheetId);
+  if (!sheet) throw new Error(`Cannot decode unregistered sprite sheet "${sheetId}".`);
+
+  const uri = await resolveImageUri(sheet.imageSource, true);
+  if (!uri) throw new Error(`No image URI available for sprite sheet "${sheetId}".`);
+
+  const data = await Skia.Data.fromURI(uri);
+  if (!data) throw new Error(`Failed to decode sprite sheet "${sheetId}".`);
+
+  const image = Skia.Image.MakeImageFromEncoded(data);
+  if (!image) throw new Error(`Failed to create Skia image for sprite sheet "${sheetId}".`);
+  return image;
+}
+
+const canvasAssetLoader = new SpriteAssetLoader<HTMLImageElement | HTMLCanvasElement>(
+  decodeCanvasSpriteImage
+);
+const skiaAssetLoader = new SpriteAssetLoader<SkImage>(decodeSkiaSpriteImage);
+
+SpriteRegistry.subscribe((sheetId) => {
+  canvasAssetLoader.invalidate(sheetId);
+  skiaAssetLoader.invalidate(sheetId);
+});
 
 function getCanvasImageSize(image: HTMLImageElement | HTMLCanvasElement): { width: number; height: number } {
   if ("naturalWidth" in image) {
@@ -222,79 +261,21 @@ export interface SpriteDrawOptions {
   destinationAnchor?: { readonly x: number; readonly y: number };
 }
 
-/** Load a sheet once for Canvas, sharing the pending request between entities. */
+/** Load a sheet once for Canvas, sharing the in-flight decode between consumers. */
 export function preloadSpriteSheetCanvas(sheetId: string): Promise<void> {
-  const sheet = SpriteRegistry.get(sheetId);
-  if (!sheet || canvasImageCache.has(sheetId) || canvasFailedLoads.has(sheetId)) {
-    return Promise.resolve();
-  }
-
-  const pending = canvasPendingLoads.get(sheetId);
-  if (pending) return pending;
-  if (typeof Image === "undefined") return Promise.resolve();
-
-  const load = (async () => {
-    const uri = await resolveImageUri(sheet.imageSource);
-    if (!uri) throw new Error(`No image URI available for sprite sheet "${sheetId}".`);
-
-    await new Promise<void>((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => {
-        canvasImageCache.set(sheetId, img);
-        resolve();
-      };
-      img.onerror = () => reject(new Error(`Failed to load sprite sheet "${sheetId}".`));
-      img.src = uri;
-    });
-  })().catch((error: unknown) => {
-    canvasFailedLoads.add(sheetId);
-    throw error;
-  }).finally(() => {
-    canvasPendingLoads.delete(sheetId);
-  });
-
-  canvasPendingLoads.set(sheetId, load);
-  return load;
+  if (!SpriteRegistry.has(sheetId) || typeof Image === "undefined") return Promise.resolve();
+  return canvasAssetLoader.preload(sheetId);
 }
 
-/** Decode a bundled sheet into Skia's cache; drawing falls back while it loads. */
+/** Decode a bundled sheet into Skia's independent cache. */
 export function preloadSpriteSheetSkia(sheetId: string): Promise<void> {
-  const sheet = SpriteRegistry.get(sheetId);
-  if (!sheet || skiaImageCache.has(sheetId) || skiaFailedLoads.has(sheetId) || !Skia) {
-    return Promise.resolve();
-  }
-
-  const pending = skiaPendingLoads.get(sheetId);
-  if (pending) return pending;
-
-  const load = (async () => {
-    const uri = await resolveImageUri(sheet.imageSource, true);
-    if (!uri) throw new Error(`No image URI available for sprite sheet "${sheetId}".`);
-
-    const data = await Skia.Data.fromURI(uri);
-    if (!data) throw new Error(`Failed to decode sprite sheet "${sheetId}".`);
-
-    const image = Skia.Image.MakeImageFromEncoded(data);
-    if (!image) throw new Error(`Failed to create Skia image for sprite sheet "${sheetId}".`);
-    skiaImageCache.set(sheetId, image);
-  })().catch((error: unknown) => {
-    skiaFailedLoads.add(sheetId);
-    throw error;
-  }).finally(() => {
-    skiaPendingLoads.delete(sheetId);
-  });
-
-  skiaPendingLoads.set(sheetId, load);
-  return load;
+  if (!SpriteRegistry.has(sheetId) || !Skia) return Promise.resolve();
+  return skiaAssetLoader.preload(sheetId);
 }
 
 export type SpriteRendererBackend = "canvas" | "skia" | "both";
 
-/**
- * Retry a failed sprite-sheet load after its asset becomes available again.
- * By default, both rendering backends are retried. Successfully decoded images
- * remain cached; only backends currently marked as failed are invalidated.
- */
+/** Retry a failed sprite-sheet load; each backend keeps its own state. */
 export async function retrySpriteSheetLoad(
   sheetId: string,
   backend: SpriteRendererBackend = "both"
@@ -304,39 +285,28 @@ export async function retrySpriteSheetLoad(
   }
 
   const retries: Promise<void>[] = [];
-
-  if (backend === "canvas" || backend === "both") {
-    if (canvasFailedLoads.delete(sheetId)) {
-      canvasImageCache.delete(sheetId);
-    }
-    retries.push(preloadSpriteSheetCanvas(sheetId));
+  if ((backend === "canvas" || backend === "both") && typeof Image !== "undefined") {
+    retries.push(canvasAssetLoader.retry(sheetId));
   }
-
-  if (backend === "skia" || backend === "both") {
-    if (skiaFailedLoads.delete(sheetId)) {
-      skiaImageCache.delete(sheetId);
-    }
-    retries.push(preloadSpriteSheetSkia(sheetId));
+  if ((backend === "skia" || backend === "both") && Skia) {
+    retries.push(skiaAssetLoader.retry(sheetId));
   }
-
   await Promise.all(retries);
 }
 
 /**
  * Preload all registered sprite sheets or a designated subset across one or both backends.
- * Prevents first-frame pop-in between procedural fallbacks and loaded sprites.
+ * This convenience API deliberately absorbs per-sheet failures; use the per-sheet
+ * preload/provider APIs when the caller must observe rejection.
  */
 export async function preloadAllSpriteSheets(
   sheetIds?: readonly string[],
   backend: SpriteRendererBackend = "both"
 ): Promise<void> {
-  if (!SpriteRegistry.isInitialized()) {
-    SpriteRegistry.init();
-  }
+  if (!SpriteRegistry.isInitialized()) SpriteRegistry.init();
 
   const targetIds = sheetIds ?? SpriteRegistry.getAll().map((sheet) => sheet.id);
   const tasks: Promise<void>[] = [];
-
   for (const id of targetIds) {
     if (backend === "canvas" || backend === "both") {
       tasks.push(preloadSpriteSheetCanvas(id).catch(() => {}));
@@ -345,48 +315,33 @@ export async function preloadAllSpriteSheets(
       tasks.push(preloadSpriteSheetSkia(id).catch(() => {}));
     }
   }
-
   await Promise.all(tasks);
 }
 
-
 /** Store a Skia image for a sheet (call after a custom useImage loader if needed). */
 export function setSkiaImage(sheetId: string, image: SkImage | null): void {
-  if (image) {
-    skiaImageCache.set(sheetId, image);
-    skiaFailedLoads.delete(sheetId);
-  } else {
-    skiaImageCache.delete(sheetId);
-  }
+  skiaAssetLoader.setImage(sheetId, image);
 }
 
 export function getSkiaImage(sheetId: string): SkImage | undefined {
-  return skiaImageCache.get(sheetId);
+  return skiaAssetLoader.getImage(sheetId);
 }
 
-export type SpriteLoadState = "unregistered" | "not-loaded" | "loading" | "ready" | "failed";
+export type SpriteLoadState = SpriteAssetLoadState;
 
 /** Read-only access to a decoded Canvas image for backend-neutral presentation painters. */
 export function getCanvasSpriteImage(sheetId: string): HTMLImageElement | HTMLCanvasElement | undefined {
-  return canvasImageCache.get(sheetId);
+  return canvasAssetLoader.getImage(sheetId);
 }
 
 /** Read-only view of the existing Canvas cache lifecycle; does not trigger loading. */
 export function getCanvasSpriteLoadState(sheetId: string): SpriteLoadState {
-  if (!SpriteRegistry.has(sheetId)) return "unregistered";
-  if (canvasImageCache.has(sheetId)) return "ready";
-  if (canvasPendingLoads.has(sheetId)) return "loading";
-  if (canvasFailedLoads.has(sheetId)) return "failed";
-  return "not-loaded";
+  return canvasAssetLoader.getLoadState(sheetId, SpriteRegistry.has(sheetId));
 }
 
 /** Read-only view of the existing Skia cache lifecycle; does not trigger loading. */
 export function getSkiaSpriteLoadState(sheetId: string): SpriteLoadState {
-  if (!SpriteRegistry.has(sheetId)) return "unregistered";
-  if (skiaImageCache.has(sheetId)) return "ready";
-  if (skiaPendingLoads.has(sheetId)) return "loading";
-  if (skiaFailedLoads.has(sheetId)) return "failed";
-  return "not-loaded";
+  return skiaAssetLoader.getLoadState(sheetId, SpriteRegistry.has(sheetId));
 }
 
 /** Whether the Canvas image for a sheet already finished loading. */
@@ -408,7 +363,7 @@ export function drawSpriteCanvas(
   const sheet = SpriteRegistry.get(animator.sheetId);
   if (!sheet) return false;
 
-  const img = canvasImageCache.get(animator.sheetId);
+  const img = canvasAssetLoader.getImage(animator.sheetId);
   if (!img) {
     void preloadSpriteSheetCanvas(animator.sheetId).catch(() => {});
     return false;
@@ -457,7 +412,7 @@ export function drawSpriteSkia(
   const sheet = SpriteRegistry.get(animator.sheetId);
   if (!sheet) return false;
 
-  const image = skiaImageCache.get(animator.sheetId);
+  const image = skiaAssetLoader.getImage(animator.sheetId);
   if (!image) {
     void preloadSpriteSheetSkia(animator.sheetId).catch(() => {});
     return false;

@@ -25,6 +25,7 @@ import {
   CanonicalActionName,
 } from "@tiny-aster/core";
 import { CombatSystem } from "@tiny-aster/gameplay-kit";
+import { colors } from "../../theme/colors";
 import { SpriteRegistry, preloadAllSpriteSheets } from "../shared/sprites";
 import {
   GameStateComponent,
@@ -368,10 +369,10 @@ export class TowerDefenseGame extends BaseGame<
           ctx.arc(0, 0, radius, 0, Math.PI * 2);
           ctx.fillStyle = fill;
           ctx.fill();
-          ctx.strokeStyle = "#ffffff";
+          ctx.strokeStyle = colors.white;
           ctx.lineWidth = 3;
           ctx.stroke();
-          ctx.fillStyle = "#111827";
+          ctx.fillStyle = colors.backgroundSlate;
           ctx.beginPath();
           ctx.arc(-radius * 0.3, -radius * 0.15, radius * 0.18, 0, Math.PI * 2);
           ctx.arc(radius * 0.3, -radius * 0.15, radius * 0.18, 0, Math.PI * 2);

@@ -68,12 +68,13 @@ export function preloadGhostGalleonSkiaImage(): Promise<void> {
 
 function drawFallbackCanvas(ctx: CanvasRenderingContext2D, render: RenderComponent): void {
   const s = Math.max(8, (render.size ?? GHOST_GALLEON_BASE_SIZE) * 0.9);
+  ctx.save();
   ctx.fillStyle = AQUI_HAY_DRAGONES_PALETTE.ink;
   ctx.globalAlpha = render.opacity ?? 1;
   ctx.fillRect(-s, -s * 0.35, s * 2, s * 0.7);
   ctx.fillStyle = AQUI_HAY_DRAGONES_PALETTE.red;
   ctx.fillRect(-s * 0.2, -s * 0.9, s * 0.15, s * 0.55);
-  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 function drawFallbackSkia(canvas: SkCanvas, render: RenderComponent): void {

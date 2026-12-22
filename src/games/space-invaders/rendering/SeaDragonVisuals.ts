@@ -251,8 +251,9 @@ function drawSkiaSeaDragonFallback(canvas: SkCanvas, render: RenderComponent): v
 }
 
 // ---------------------------------------------------------------------------
-// Canvas preload kick-off (one attempt per session; the shared drawer also
-// reflexively retries on cache miss, so images always converge once decoded)
+// Canvas and Skia loading are owned by NauticalTheme initialization.
+// These drawers only read their backend cache and keep the fallback visible
+// until the shared preloader has completed.
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------

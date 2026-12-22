@@ -149,6 +149,29 @@ The next implementation should preserve these verified behaviors:
 9. Existing exported functions and current consumers remain compatible during migration.
 10. Draw-path loading is retained until T3 has migrated and verified every dependent consumer.
 
+## 6. T2 implementation notes
+
+### Shared loader
+
+- Added `SpriteAssetLoader<TImage>` with decoder injection; Canvas and Skia each use a separate instance.
+- The loader owns image, pending, failure and generation state per asset id. It returns the same in-flight promise from the loader instance, ignores stale completions after `setImage()` / `invalidate()`, and only a matching request token may clear its pending entry.
+- `retry()` joins a pending request, retains a ready image, or retries a failed/not-loaded key.
+- `setImage(id, image|null)` starts a new generation and detaches older pending work; it does not dispose platform images because ownership/disposal semantics are not yet defined.
+- `SpriteRegistry.subscribe()` notifies cache owners when a registered definition is replaced or the test registry is reset. SpriteDrawer invalidates both backend loader instances on those events.
+- Existing exports (`preloadSpriteSheetCanvas/Skia`, `retrySpriteSheetLoad`, image getters, state getters, `setSkiaImage`) remain available. Draw-path lazy loading is deliberately retained for T3.
+
+### Added T2 regression coverage
+
+- Generic loader state transitions, true same-promise deduplication at the loader boundary, failure/retry recovery, stale completion after external image replacement, stale completion not deleting a newer pending request, and explicit invalidation.
+- Registry replacement/reset notification and Canvas decoded-cache invalidation.
+
+### Remaining T2 boundaries
+
+- No native Skia decoder integration test yet; the class's generic generation behavior is tested with typed deferred decoders, while existing presentation/provider tests continue to validate Skia adapter wiring.
+- No explicit native resource disposal/eviction is added. Dropping cache references is not treated as permission to call backend-specific disposal on externally supplied images.
+- Space Invaders Sea Dragon/Ghost Galleon retain their game-local Skia decode helpers for now; `setSkiaImage()` now safely arbitrates their published image against a shared pending request.
+- T3 remains separate: draw functions still trigger lazy preload when the cache is empty.
+
 ## 6. T0 verification status
 
 - [x] Read root `AGENTS.md` and `docs/agents/OPERATING_CONTRACT.md`.
@@ -164,9 +187,17 @@ The next implementation should preserve these verified behaviors:
 
 The GitHub file-editing connection can create commits and PRs but cannot execute repository shell commands. CI results must be used for executable verification; no local test/build result is claimed by this audit.
 
-## 7. Recommended sequence after T0
+## 7. Verification status after T2
 
-1. **T2:** implement the shared typed loader with explicit decoder injection, state transitions, generation-safe retries/replacements and backend-specific disposal policy.
-2. **T3:** migrate callers to explicit preload and remove lazy loading from draw functions only after callsite coverage and fallback tests pass.
-3. **T1:** extend the existing source schema and pipeline with a discriminated declarative source mode; avoid a parallel sprite generator.
-4. **T4:** add Asteroids assets and hybrid drawers only after image dimensions, frame regions, anchors, animation timing and visual fallback criteria are specified.
+- [x] Corrected the initial T0 characterization harness after the first CI run identified promise-wrapper identity and missing fake-image setup mistakes.
+- [ ] Re-run targeted sprite tests and complete CI for the T0/T2 commits.
+- [ ] Verify native Skia decode/retry through a typed fake runtime in a focused loader integration suite.
+- [ ] Verify package/application typechecks and all existing Canvas/Skia consumers.
+
+No T2 code is marked verified until CI provides the results. The GitHub file-editing connection cannot execute local pnpm commands.
+
+## 8. Recommended sequence after T2
+
+1. **T3:** migrate callers to explicit preload and remove lazy loading from draw functions only after callsite coverage and fallback tests pass.
+2. **T1:** extend the existing source schema and pipeline with a discriminated declarative source mode; avoid a parallel sprite generator.
+3. **T4:** add Asteroids assets and hybrid drawers only after image dimensions, frame regions, anchors, animation timing and visual fallback criteria are specified.

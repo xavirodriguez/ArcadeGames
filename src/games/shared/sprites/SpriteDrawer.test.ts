@@ -159,4 +159,19 @@ describe("SpriteDrawer cache characterization", () => {
     expect(getCanvasSpriteLoadState(sheetId)).toBe("failed");
     expect(getSkiaSpriteLoadState(sheetId)).toBe("not-loaded");
   });
+  it("invalidates a decoded backend image when its registry definition is replaced", async () => {
+    const sheetId = "sprite_registry_replacement_invalidation";
+    SpriteRegistry.register({ ...RETRY_SHEET, id: sheetId });
+    attempts = 1;
+
+    await preloadSpriteSheetCanvas(sheetId);
+    expect(getCanvasSpriteLoadState(sheetId)).toBe("ready");
+
+    const currentDefinition = SpriteRegistry.get(sheetId);
+    if (!currentDefinition) throw new Error("Expected test sprite definition to be registered.");
+    SpriteRegistry.register({ ...currentDefinition, frameWidth: currentDefinition.frameWidth + 1 });
+
+    expect(getCanvasSpriteLoadState(sheetId)).toBe("not-loaded");
+  });
+
 });

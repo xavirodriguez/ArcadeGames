@@ -1,7 +1,7 @@
 # ST-032: Port asteroidsLevels + tests (Jest)
 
 > **Epic:** EP-010 (Migración arcade-esteroids)
-> **Status:** READY
+> **Status:** IMPLEMENTED — awaiting code review + /story-done (2026-12-22)
 > **Type:** Migration
 > **Estimate:** 1 day
 > **Assignee:** gameplay-programmer
@@ -92,12 +92,67 @@ mapeo de temas (SHA fijado).
 
 ## Definition of Done
 
-- [ ] Port fiel de specs + tests verdes en Jest
-- [ ] Golden fijado y verde
-- [ ] Paridad contra archive verificada y evidenciada
-- [ ] Mapeo de temas documentado; desviaciones señalizadas
-- [ ] Suite asteroids existente intacta; guardrails exit 0
+- [x] Port fiel de specs + tests verdes en Jest (proyecto asteroids: 15 suites / 83 tests, incluidos 2 nuevos; 2026-12-22)
+- [x] Golden fijado y verde: sha256 `a60ba43e314b005d040d44135ff4060901a02743963582c40a7e6cd63929eaa3`
+- [x] Paridad contra archive verificada y evidenciada (ver Evidence)
+- [x] Mapeo de temas documentado (tabla abajo); desviaciones señalizadas
+- [x] Suite asteroids existente intacta (13 suites preexistentes verdes); guardrails exit 0 sin updates de baseline
 - [ ] Code review PASS (technical-director)
+
+---
+
+## Evidence (2026-12-22, archive @ `ab1164a3589797e63b1309e0edab942dfd4e47ba`)
+
+- **Método:** copia byte-a-byte (`cp`) + única adaptación documentada (tipos
+  de `sharedVisuals` → definiciones locales, ver Deviations). Diff de la
+  sección de código desde `export type AsteroidVariant`: **idéntica**.
+- **Paridad runtime:** harness desechable (tsx): 9/9 checks PASS — JSON
+  completo de `ASTEROIDS_LEVELS` (10 sectores), `ASTEROIDS_SHAPES`,
+  `ASTEROIDS_PROGRESS_KEY`, `getAsteroidsLevelSpec` (6 ids incl. clamp),
+  `pickAsteroidVariant` (54 combinaciones weights×rolls),
+  `computeAsteroidsComboMultiplier` (0..15), `computeAsteroidsStars` (30
+  combinaciones), `recordAsteroidsLevelClear` (12 combinaciones).
+  Excluidos del harness: `load/saveAsteroidsProgress` (localStorage,
+  browser-only; se reemplazan en ST-037).
+- **Golden:** `asteroidsLevelsGolden.test.ts` pin `a60ba43e…aa3` + cadena de
+  identidad (ids 1..10, jefes Fragata Corsaria/Acorazado Omega, solarPulse
+  en sector 9).
+- **Tests:** `pnpm exec jest src/games/asteroids` → 15 suites / 83 tests
+  PASS (13 preexistentes + 2 nuevas).
+- **Typecheck dirigido:** `tsc --noEmit --strict --lib es2020,dom` sobre los
+  3 archivos: OK. (`typecheck:app` sigue no ejecutable por OOM ambiental.)
+- **Guardrails:** `check:agent-guardrails` exit 0 **sin** updates de
+  baseline (sin clones nuevos ni literales de color en este port).
+
+### Mapeo de temas (AC-04)
+
+| themeId del estudio | Equivalente monorepo (asteroids) | Estado |
+|---|---|---|
+| `neon-classic` | `classic` (themeRegistry) | Mapear en ST-037 |
+| `iceberg` | `iceberg` (themeRegistry) | Mapear en ST-037 |
+| `sumi-e` | — | TODO(ST-037): sin equivalente; `resolveAsteroidsTheme` hace fallback seguro a `classic` |
+| `paper-dusk` | — | TODO(ST-037): ídem |
+| `nautical` | — | TODO(ST-037): ídem |
+
+Los datos conservan los IDs del studio verbatim (fidelidad); el mapeo se
+aplica en la integración (ST-037), no en el dato.
+
+## Deviations
+
+- **Única adaptación de código:** el source importaba `SpaceParallaxConfig`
+  y `VisualThemeId` de `./sharedVisuals` (módulo EXCLUIDO por ADR-022 §2).
+  Se definen localmente con shape idéntico (verificado contra
+  sharedVisuals.ts:8 y :777 del archive). Todo lo demás byte-a-byte.
+- **Tests portados: 2 de 4.** Los tests 3-4 del source ejercitan
+  `sharedVisuals` (theme packs, VFX math, clip animator, drawer-parity
+  audit) — módulo excluido de la migración; no se portan. Se añadió un
+  tercer test (catálogo `ASTEROIDS_SHAPES` íntegro) como contrato para la
+  integración de ST-037. Tests del estudio en `node:test`: conversión
+  mecánica a Jest, expectativas verbatim.
+- **`load/saveAsteroidsProgress` conservados verbatim** (usan localStorage
+  crudo del studio) con `TODO(ST-037)`: ST-037 debe reemplazarlos por el
+  mecanismo de persistencia del monorepo antes de cablear progreso en
+  producción. Dead-code seguro hasta entonces (sin side-effects en import).
 
 ---
 

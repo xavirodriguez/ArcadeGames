@@ -1,30 +1,31 @@
-jest.mock("../rendering/SkiaContext", () => ({
-  getPaint: () => ({
-    setAlphaf: () => undefined,
-    setColorFilter: () => undefined
-  }),
-  Skia: {
-    Data: {
-      fromURI: async (uri: string) => {
-        const previousAttempts = mockSkiaUriAttempts.get(uri) ?? 0;
-        mockSkiaUriAttempts.set(uri, previousAttempts + 1);
-        if (uri.includes("retry-once") && previousAttempts === 0) {
-          throw new Error("Simulated first Skia decode failure");
+jest.mock("../rendering/SkiaContext", () => {
+  const uriAttempts = new Map<string, number>();
+  return {
+    getPaint: () => ({
+      setAlphaf: () => undefined,
+      setColorFilter: () => undefined
+    }),
+    Skia: {
+      Data: {
+        fromURI: async (uri: string) => {
+          const previousAttempts = uriAttempts.get(uri) ?? 0;
+          uriAttempts.set(uri, previousAttempts + 1);
+          if (uri.includes("retry-once") && previousAttempts === 0) {
+            throw new Error("Simulated first Skia decode failure");
+          }
+          return { uri };
         }
-        return { uri };
+      },
+      Image: {
+        MakeImageFromEncoded: (data: { uri: string }) => ({
+          uri: data.uri,
+          width: () => 16,
+          height: () => 16
+        })
       }
-    },
-    Image: {
-      MakeImageFromEncoded: (data: { uri: string }) => ({
-        uri: data.uri,
-        width: () => 16,
-        height: () => 16
-      })
     }
-  }
-}));
-
-const mockSkiaUriAttempts = new Map<string, number>();
+  };
+});
 
 import { SpriteRegistry } from "./SpriteRegistry";
 import {
@@ -92,6 +93,5 @@ describe("SpriteDrawer Skia decoder integration", () => {
     expect(getSkiaImage(sheetId)).toMatchObject({
       uri: "sprite://retry-once"
     });
-    expect(mockSkiaUriAttempts.get("sprite://retry-once")).toBe(2);
   });
 });

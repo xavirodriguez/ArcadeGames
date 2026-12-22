@@ -36,6 +36,19 @@ describe("SpriteAssetLoader", () => {
     expect(loader.getImage("ship")).toBe(image);
   });
 
+  it("records synchronous decoder exceptions as failures and remains retryable", async () => {
+    let attempts = 0;
+    const loader = new SpriteAssetLoader<TestImage>(() => {
+      attempts += 1;
+      throw new Error("synchronous decoder failure");
+    });
+    await expect(loader.preload("ship")).rejects.toThrow("synchronous decoder failure");
+    expect(loader.getLoadState("ship")).toBe("failed");
+    expect(attempts).toBe(1);
+    await expect(loader.preload("ship")).resolves.toBeUndefined();
+    expect(attempts).toBe(1);
+  });
+
   it("keeps a failure until retry and then publishes the recovered image", async () => {
     const recovered: TestImage = { id: "recovered" };
     let attempts = 0;

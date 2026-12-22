@@ -13,6 +13,7 @@ import { getCurrentFrameRect } from "./SpriteAnimator";
 import type { SpriteAnimatorComponent } from "./SpriteAnimator";
 import type { SpriteSheetDef, SpriteFrameRect } from "./SpriteTypes";
 import { logger } from "../../../utils/logger";
+import { colors } from "../../../theme/colors";
 
 const isDev = typeof __DEV__ !== "undefined" ? __DEV__ : process.env.NODE_ENV !== "production";
 
@@ -55,9 +56,9 @@ export function resetSpriteDrawFailures(): void {
 /** Draws a visible magenta placeholder with a white border at the given rect. */
 export function drawSpritePlaceholder(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
   ctx.save();
-  ctx.fillStyle = "#FF00FF";
+  ctx.fillStyle = colors.magenta;
   ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = "#FFFFFF";
+  ctx.strokeStyle = colors.white;
   ctx.lineWidth = 2;
   ctx.strokeRect(x, y, w, h);
   ctx.restore();
@@ -364,10 +365,7 @@ export function drawSpriteCanvas(
   if (!sheet) return false;
 
   const img = canvasAssetLoader.getImage(animator.sheetId);
-  if (!img) {
-    void preloadSpriteSheetCanvas(animator.sheetId).catch(() => {});
-    return false;
-  }
+  if (!img) return false;
 
   const imageSize = getCanvasImageSize(img);
   const placement = resolveSpriteDrawPlacement(sheet, animator, imageSize.width, imageSize.height, options);
@@ -413,10 +411,7 @@ export function drawSpriteSkia(
   if (!sheet) return false;
 
   const image = skiaAssetLoader.getImage(animator.sheetId);
-  if (!image) {
-    void preloadSpriteSheetSkia(animator.sheetId).catch(() => {});
-    return false;
-  }
+  if (!image) return false;
 
   const imageSize = getSkiaImageSize(image);
   const placement = resolveSpriteDrawPlacement(sheet, animator, imageSize.width, imageSize.height, options);

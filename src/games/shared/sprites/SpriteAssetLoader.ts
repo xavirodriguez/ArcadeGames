@@ -52,9 +52,13 @@ export class SpriteAssetLoader<TImage> {
 
     const generation = this.getGeneration(assetId);
     const token = Symbol(assetId);
-    const promise = Promise.resolve()
-      .then(() => this.decode(assetId))
-      .then((image) => {
+    let decodePromise: Promise<TImage>;
+    try {
+      decodePromise = this.decode(assetId);
+    } catch (error: unknown) {
+      decodePromise = Promise.reject(error);
+    }
+    const promise = decodePromise.then((image) => {
         if (this.isCurrentGeneration(assetId, generation)) {
           this.images.set(assetId, image);
           this.failedLoads.delete(assetId);

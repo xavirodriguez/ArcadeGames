@@ -8,6 +8,7 @@ jest.mock("../rendering/SkiaContext", () => ({
 
 import { SpriteRegistry } from "./SpriteRegistry";
 import {
+  drawSpriteCanvas,
   getCanvasSpriteLoadState,
   getSkiaSpriteLoadState,
   isCanvasSpriteReady,
@@ -79,6 +80,21 @@ describe("SpriteDrawer loading lifecycle", () => {
     } else {
       Reflect.deleteProperty(globalThis, "Image");
     }
+  });
+
+  it("does not start Canvas I/O when drawing a registered sprite that is not cached", () => {
+    const animator = {
+      type: "SpriteAnimator" as const,
+      sheetId: RETRY_SHEET.id,
+      currentAnim: "idle",
+      frameIndex: 0,
+      timer: 0,
+      flipX: false,
+      scale: 1
+    };
+    expect(drawSpriteCanvas({} as CanvasRenderingContext2D, animator, 0, 0)).toBe(false);
+    expect(attempts).toBe(0);
+    expect(getCanvasSpriteLoadState(RETRY_SHEET.id)).toBe("not-loaded");
   });
 
   it("retries Canvas after a load failure instead of permanently suppressing requests", async () => {

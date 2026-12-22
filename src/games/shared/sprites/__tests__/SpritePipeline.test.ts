@@ -309,4 +309,280 @@ describe("SpritePipeline", () => {
       })
     ).toThrow(/Cannot find module/);
   });
+
+  it("expands declarative manual rows using the legacy spacing step and preserves explicit rectangles", () => {
+    const assetPath = "assets/sprites/manual-fixtures/manual-atlas.png";
+    const assetFile = path.join(repositoryRoot, assetPath);
+    fs.mkdirSync(path.dirname(assetFile), { recursive: true });
+    fs.writeFileSync(assetFile, makePng(40, 30));
+
+    const config = {
+      id: "manual_mixed_frames",
+      definitionSource: "manual",
+      assetPath,
+      frameWidth: 12,
+      frameHeight: 14,
+      sourceMode: "frames",
+      anchor: { x: 0.25, y: 0.75 },
+      animations: {
+        row: {
+          frameDuration: 0.125,
+          loop: true,
+          frames: { type: "row", x: 2, y: 3, w: 4, h: 5, count: 3, spacing: 6 }
+        },
+        explicit: {
+          frameDuration: 0.2,
+          loop: false,
+          frames: {
+            type: "rectangles",
+            rects: [
+              { x: 1, y: 10, w: 7, h: 8 },
+              { x: 20, y: 2, w: 9, h: 6 }
+            ]
+          }
+        }
+      }
+    };
+    writeSource(repositoryRoot, "enemies", "manual_mixed_frames", config, "unused.png", makePng(1, 1));
+    fs.rmSync(path.join(repositoryRoot, "assets/sprites/sources/enemies/manual_mixed_frames", "unused.png"));
+
+    const result = generateSpriteArtifacts({ repositoryRoot });
+    const definition = result.artifacts.find((artifact) =>
+      artifact.path.endsWith("manual_mixed_frames.generated.ts")
+    );
+    const source = String(definition?.content);
+
+    expect(result.sheets[0]).toMatchObject({
+      id: "manual_mixed_frames",
+      definitionSource: "manual",
+      sourceMode: "frames"
+    });
+    expect(result.artifacts.map((artifact) => artifact.path)).not.toContain(
+      "assets/sprites/generated/enemies/manual_mixed_frames.atlas.png"
+    );
+    expect(source).toContain('"assetPath": "assets/sprites/manual-fixtures/manual-atlas.png"');
+    expect(source).toContain('"x": 2,\n          "y": 3,\n          "w": 4,\n          "h": 5');
+    expect(source).toContain('"x": 8,\n          "y": 3,\n          "w": 4,\n          "h": 5');
+    expect(source).toContain('"x": 14,\n          "y": 3,\n          "w": 4,\n          "h": 5');
+    expect(source).toContain('"x": 20,\n          "y": 2,\n          "w": 9,\n          "h": 6');
+    expect(source).toContain('"x": 0.25');
+    expect(source).toContain('"y": 0.75');
+    expect(source).toContain('"frameDuration": 0.125');
+    expect(source).toContain('"loop": false');
+    expect(source).toContain("manual-atlas.png");
+  });
+
+  it("preserves the makeRowFrames default spacing when a manual row omits spacing", () => {
+    const assetPath = "assets/sprites/manual-fixtures/default-spacing.png";
+    const assetFile = path.join(repositoryRoot, assetPath);
+    fs.mkdirSync(path.dirname(assetFile), { recursive: true });
+    fs.writeFileSync(assetFile, makePng(220, 20));
+    writeSource(
+      repositoryRoot,
+      "enemies",
+      "manual_default_spacing",
+      {
+        id: "manual_default_spacing",
+        definitionSource: "manual",
+        assetPath,
+        frameWidth: 10,
+        frameHeight: 10,
+        sourceMode: "frames",
+        animations: {
+          idle: {
+            frameDuration: 0.1,
+            loop: true,
+            frames: { type: "row", x: 0, y: 0, w: 10, h: 10, count: 3 }
+          }
+        }
+      },
+      "unused.png",
+      makePng(1, 1)
+    );
+    fs.rmSync(path.join(repositoryRoot, "assets/sprites/sources/enemies/manual_default_spacing", "unused.png"));
+
+    const result = generateSpriteArtifacts({ repositoryRoot });
+    const source = String(result.artifacts.find((artifact) =>
+      artifact.path.endsWith("manual_default_spacing.generated.ts")
+    )?.content);
+    expect(source).toContain('"x": 0,');
+    expect(source).toContain('"x": 96,');
+    expect(source).toContain('"x": 192,');
+  });
+
+  it("rejects manual frames outside PNG bounds and inconsistent full-image manifests", () => {
+    const assetPath = "assets/sprites/manual-fixtures/bounds.png";
+    const assetFile = path.join(repositoryRoot, assetPath);
+    fs.mkdirSync(path.dirname(assetFile), { recursive: true });
+    fs.writeFileSync(assetFile, makePng(16, 16));
+
+    writeSource(
+      repositoryRoot,
+      "enemies",
+      "manual_out_of_bounds",
+      {
+        id: "manual_out_of_bounds",
+        definitionSource: "manual",
+        assetPath,
+        frameWidth: 8,
+        frameHeight: 8,
+        sourceMode: "frames",
+        animations: {
+          idle: {
+            frameDuration: 0.1,
+            loop: true,
+            frames: { type: "rectangles", rects: [{ x: 12, y: 12, w: 8, h: 8 }] }
+          }
+        }
+      },
+      "unused.png",
+      makePng(1, 1)
+    );
+    fs.rmSync(path.join(repositoryRoot, "assets/sprites/sources/enemies/manual_out_of_bounds", "unused.png"));
+
+    expect(() => generateSpriteArtifacts({ repositoryRoot })).toThrow(/exceeds the 16x16 image/i);
+  });
+
+  it("rejects repository-external paths and symlinks that resolve outside the repository", () => {
+    const outsidePath = path.join(os.tmpdir(), "sprite-pipeline-outside.png");
+    fs.writeFileSync(outsidePath, makePng(4, 4));
+    try {
+      writeSource(
+        repositoryRoot,
+        "enemies",
+        "manual_external_path",
+        {
+          id: "manual_external_path",
+          definitionSource: "manual",
+          assetPath: "../sprite-pipeline-outside.png",
+          frameWidth: 4,
+          frameHeight: 4,
+          sourceMode: "full-image",
+          animations: {
+            idle: { frameDuration: 1, loop: true, frames: { type: "rectangles", rects: [] } }
+          }
+        },
+        "unused.png",
+        makePng(1, 1)
+      );
+      fs.rmSync(path.join(repositoryRoot, "assets/sprites/sources/enemies/manual_external_path", "unused.png"));
+      expect(() => generateSpriteArtifacts({ repositoryRoot })).toThrow(/invalid repository-relative assetPath/i);
+
+      const symlinkAsset = path.join(repositoryRoot, "assets/sprites/manual-fixtures/external.png");
+      fs.mkdirSync(path.dirname(symlinkAsset), { recursive: true });
+      fs.symlinkSync(outsidePath, symlinkAsset);
+      writeSource(
+        repositoryRoot,
+        "enemies",
+        "manual_external_symlink",
+        {
+          id: "manual_external_symlink",
+          definitionSource: "manual",
+          assetPath: "assets/sprites/manual-fixtures/external.png",
+          frameWidth: 4,
+          frameHeight: 4,
+          sourceMode: "full-image",
+          animations: {
+            idle: { frameDuration: 1, loop: true, frames: { type: "rectangles", rects: [] } }
+          }
+        },
+        "unused.png",
+        makePng(1, 1)
+      );
+      fs.rmSync(path.join(repositoryRoot, "assets/sprites/sources/enemies/manual_external_symlink", "unused.png"));
+      expect(() => generateSpriteArtifacts({ repositoryRoot })).toThrow(/resolves outside the repository/i);
+    } finally {
+      fs.rmSync(outsidePath, { force: true });
+    }
+  });
+
+  it("rejects corrupt PNG chunks and duplicate manual ids", () => {
+    const assetPath = "assets/sprites/manual-fixtures/corrupt.png";
+    const assetFile = path.join(repositoryRoot, assetPath);
+    fs.mkdirSync(path.dirname(assetFile), { recursive: true });
+    const corrupt = makePng(8, 8);
+    corrupt[corrupt.length - 1] = (corrupt[corrupt.length - 1] ?? 0) ^ 0xff;
+    fs.writeFileSync(assetFile, corrupt);
+    writeSource(
+      repositoryRoot,
+      "enemies",
+      "manual_corrupt_png",
+      {
+        id: "manual_corrupt_png",
+        definitionSource: "manual",
+        assetPath,
+        frameWidth: 8,
+        frameHeight: 8,
+        sourceMode: "full-image",
+        animations: {
+          idle: { frameDuration: 1, loop: true, frames: { type: "rectangles", rects: [] } }
+        }
+      },
+      "unused.png",
+      makePng(1, 1)
+    );
+    fs.rmSync(path.join(repositoryRoot, "assets/sprites/sources/enemies/manual_corrupt_png", "unused.png"));
+    expect(() => generateSpriteArtifacts({ repositoryRoot })).toThrow(/CRC mismatch/i);
+
+    fs.rmSync(repositoryRoot, { recursive: true, force: true });
+    fs.mkdirSync(repositoryRoot, { recursive: true });
+    const duplicateConfig = {
+      id: "duplicate_manual",
+      definitionSource: "manual",
+      assetPath: "assets/sprites/manual-fixtures/valid.png",
+      frameWidth: 4,
+      frameHeight: 4,
+      sourceMode: "full-image",
+      animations: {
+        idle: { frameDuration: 1, loop: true, frames: { type: "rectangles", rects: [] } }
+      }
+    };
+    const validPath = path.join(repositoryRoot, "assets/sprites/manual-fixtures/valid.png");
+    fs.mkdirSync(path.dirname(validPath), { recursive: true });
+    fs.writeFileSync(validPath, makePng(4, 4));
+    writeSource(repositoryRoot, "enemies", "duplicate_manual", duplicateConfig, "unused.png", makePng(1, 1));
+    writeSource(repositoryRoot, "towers", "duplicate_manual", duplicateConfig, "unused.png", makePng(1, 1));
+    fs.rmSync(path.join(repositoryRoot, "assets/sprites/sources/enemies/duplicate_manual/unused.png"));
+    fs.rmSync(path.join(repositoryRoot, "assets/sprites/sources/towers/duplicate_manual/unused.png"));
+    expect(() => generateSpriteArtifacts({ repositoryRoot })).toThrow(/duplicate sprite sheet id/i);
+  });
+
+  it("writes manual artifacts deterministically and verifies them in check mode", () => {
+    const assetPath = "assets/sprites/manual-fixtures/deterministic.png";
+    const assetFile = path.join(repositoryRoot, assetPath);
+    fs.mkdirSync(path.dirname(assetFile), { recursive: true });
+    fs.writeFileSync(assetFile, makePng(32, 16));
+    writeSource(
+      repositoryRoot,
+      "props",
+      "manual_deterministic",
+      {
+        id: "manual_deterministic",
+        definitionSource: "manual",
+        assetPath,
+        frameWidth: 16,
+        frameHeight: 16,
+        sourceMode: "frames",
+        animations: {
+          idle: {
+            frameDuration: 0.1,
+            loop: true,
+            frames: { type: "row", x: 0, y: 0, w: 16, h: 16, count: 2, spacing: 16 }
+          }
+        }
+      },
+      "unused.png",
+      makePng(1, 1)
+    );
+    fs.rmSync(path.join(repositoryRoot, "assets/sprites/sources/props/manual_deterministic/unused.png"));
+
+    const first = generateSpriteArtifacts({ repositoryRoot });
+    const second = generateSpriteArtifacts({ repositoryRoot });
+    expect(second.artifacts.map((artifact) => artifact.path)).toEqual(first.artifacts.map((artifact) => artifact.path));
+    expect(second.artifacts.map((artifact) => artifact.content)).toEqual(first.artifacts.map((artifact) => artifact.content));
+
+    writeSpriteArtifacts(repositoryRoot, first);
+    expect(checkSpriteArtifacts(repositoryRoot, first)).toEqual([]);
+  });
+
 });

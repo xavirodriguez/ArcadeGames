@@ -91,7 +91,7 @@ export class SpriteAssetLoader<TImage> {
 
   /**
    * Publish an externally decoded image (or clear it with null).
-   * This takes ownership of the current generation: any earlier asynchronous
+   * This publishes a new authoritative generation: any earlier asynchronous
    * decode becomes stale and cannot overwrite the supplied value.
    */
   public setImage(assetId: string, image: TImage | null): void {

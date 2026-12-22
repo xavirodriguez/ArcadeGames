@@ -1,6 +1,6 @@
 // src/games/shared/sprites/SpriteDrawer.ts
 // ---------------------------------------------------------------------------
-// Image cache (simple, shared between Canvas & Skia)
+// Backend-specific image caches over shared source resolution
 // ---------------------------------------------------------------------------
 import type { Asset as ExpoAssetType } from "expo-asset";
 import { calculateSpriteDestinationRect } from "@tiny-aster/core";

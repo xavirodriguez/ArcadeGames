@@ -332,7 +332,7 @@ export const SpriteRegistry = {
   register(def: SpriteSheetDef): void {
     const previous = registry.get(def.id);
     registry.set(def.id, def);
-    if (previous && previous !== def) {
+    if (previous) {
       notifyRegistryChange(def.id);
     }
   },

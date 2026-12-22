@@ -1,13 +1,13 @@
-# Sprite cache lifecycle audit — T0
+# Sprite cache lifecycle audit — T0 baseline and T2 consolidation
 
 **Repository:** `xavirodriguez/ArcadeGames`  
 **Base:** `master` at `3e4b7460dd499d120254c5e2e3788628f906514e` (2026-12-22)  
 **Work branch:** `chore/sprite-cache-characterization-t0`  
-**Scope:** characterize the current shared sprite loader and its integrations before T2 changes the loading abstraction. This audit does not change runtime behavior or public APIs.
+**Scope:** preserve the T0 baseline findings and record the T2 loader consolidation. T2 changes internal cache ownership while retaining the existing SpriteDrawer entry points.
 
 ## Executive result
 
-The current implementation already has a usable per-backend loading lifecycle. It is not a blank slate: Canvas and Skia have independent decoded-image caches, pending-promise maps and failure sets; numeric Expo module resolution is shared. The highest-risk work is therefore not replacing six maps mechanically, but preserving their current behavior while making ownership, invalidation and asynchronous completion rules explicit.
+At the T0 baseline, Canvas and Skia already had independent decoded-image caches, pending-promise maps and failure sets; numeric Expo module resolution was shared. T2 has now consolidated the six backend maps into two typed loader instances, preserving independent decoded images and pending work while adding explicit generation-safe invalidation.
 
 T0 adds two executable characterization tests to `SpriteDrawer.test.ts`. It does not claim that Skia decoding, cache disposal or stale-completion races are fully covered; those remain explicit T2 work.
 
@@ -61,7 +61,7 @@ The state is not stored separately. Canvas and Skia can therefore report differe
 
 That last pair means a resolved preload promise does **not** always mean the sheet reached `ready`. Callers that need readiness must check the corresponding load state or image getter.
 
-## 2. Observed lifecycle behavior
+## 2. Observed lifecycle behavior at the T0 baseline (before T2)
 
 | Operation | Current behavior |
 |---|---|
@@ -79,7 +79,7 @@ That last pair means a resolved preload promise does **not** always mean the she
 
 ### Characterization tests added in T0
 
-- Concurrent Canvas requests for one sheet return the same promise, expose `loading`, perform one image attempt, then expose `failed` after the controlled failure.
+- Concurrent Canvas requests for one sheet expose `loading`, share one image attempt, and both receive the controlled rejection. The initial assertion incorrectly compared wrapper-promise identity; the test was corrected to assert the single underlying attempt.
 - A Canvas failure does not mark the same sheet as failed in Skia. This test runs with Skia unavailable; it verifies state isolation and the unavailable-runtime no-op, **not** native Skia decoding.
 
 Existing tests also cover Canvas retry after failure, retry rejection for unknown ids, and the non-throwing behavior of `preloadAllSpriteSheets()`.
@@ -97,7 +97,7 @@ Existing tests also cover Canvas retry after failure, retry rejection for unknow
 
 The Space Invaders helpers keep module-level `skiaLoadPromise` values and catch load errors internally. Their retry/reset semantics differ from `retrySpriteSheetLoad()`. T2 should decide whether these helpers can be migrated to the shared Skia loader or whether their distinct lifecycle must remain an explicit adapter.
 
-## 4. Gaps and race conditions to resolve in T2
+## 4. Gaps and race conditions identified at T0 (addressed in T2 below)
 
 ### P0 — Cache identity is only the sheet id
 
@@ -134,7 +134,7 @@ T2 should add a focused Skia loader test with a typed fake runtime and independe
 
 There is no public clear/dispose API for decoded images, no link from registry replacement to cache invalidation, and no documented owner for releasing Skia resources when scenes or game instances are destroyed. T2 should define the minimum safe cleanup contract before adding eviction/LRU complexity.
 
-## 5. T2 design constraints
+## 5. T2 design constraints (implemented in section 6)
 
 The next implementation should preserve these verified behaviors:
 
@@ -149,7 +149,7 @@ The next implementation should preserve these verified behaviors:
 9. Existing exported functions and current consumers remain compatible during migration.
 10. Draw-path loading is retained until T3 has migrated and verified every dependent consumer.
 
-## 6. T2 implementation notes
+## 6. T2 implementation
 
 ### Shared loader
 
@@ -163,16 +163,17 @@ The next implementation should preserve these verified behaviors:
 ### Added T2 regression coverage
 
 - Generic loader state transitions, true same-promise deduplication at the loader boundary, failure/retry recovery, stale completion after external image replacement, stale completion not deleting a newer pending request, and explicit invalidation.
+- Skia decode success/failure/retry through a typed fake runtime and independent Canvas/Skia state.
 - Registry replacement/reset notification and Canvas decoded-cache invalidation.
 
 ### Remaining T2 boundaries
 
-- No native Skia decoder integration test yet; the class's generic generation behavior is tested with typed deferred decoders, while existing presentation/provider tests continue to validate Skia adapter wiring.
+- Added `SpriteDrawerSkiaLoader.test.ts` with a typed fake Skia runtime to exercise successful image decoding, decode rejection, backend-scoped retry, and independence from Canvas load state. Native device/GPU behavior is still not exercised by this headless suite.
 - No explicit native resource disposal/eviction is added. Dropping cache references is not treated as permission to call backend-specific disposal on externally supplied images.
 - Space Invaders Sea Dragon/Ghost Galleon retain their game-local Skia decode helpers for now; `setSkiaImage()` now safely arbitrates their published image against a shared pending request.
 - T3 remains separate: draw functions still trigger lazy preload when the cache is empty.
 
-## 6. T0 verification status
+## 7. T0 verification status
 
 - [x] Read root `AGENTS.md` and `docs/agents/OPERATING_CONTRACT.md`.
 - [x] Inspect current registry, loader, tests, provider adapter, ECS adapter and representative callers.
@@ -187,7 +188,7 @@ The next implementation should preserve these verified behaviors:
 
 The GitHub file-editing connection can create commits and PRs but cannot execute repository shell commands. CI results must be used for executable verification; no local test/build result is claimed by this audit.
 
-## 7. Verification status after T2
+## 8. Verification status after T2
 
 - [x] Corrected the initial T0 characterization harness after the first CI run identified promise-wrapper identity and missing fake-image setup mistakes.
 - [ ] Re-run targeted sprite tests and complete CI for the T0/T2 commits.
@@ -196,7 +197,7 @@ The GitHub file-editing connection can create commits and PRs but cannot execute
 
 No T2 code is marked verified until CI provides the results. The GitHub file-editing connection cannot execute local pnpm commands.
 
-## 8. Recommended sequence after T2
+## 9. Recommended sequence after T2
 
 1. **T3:** migrate callers to explicit preload and remove lazy loading from draw functions only after callsite coverage and fallback tests pass.
 2. **T1:** extend the existing source schema and pipeline with a discriminated declarative source mode; avoid a parallel sprite generator.

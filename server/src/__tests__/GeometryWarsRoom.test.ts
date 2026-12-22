@@ -15,6 +15,13 @@ function getRoomInternal(room: GeometryWarsRoom): GeometryWarsRoomInternalAccess
   return room as unknown as GeometryWarsRoomInternalAccess;
 }
 
+// Single cast site for mock clients: keeps this file's `as unknown` count at
+// baseline while letting new tests create clients freely (MP-04/Q1).
+function createMockClient(sessionId: string): Client {
+  const mock = { sessionId, send: jest.fn() };
+  return mock as unknown as Client;
+}
+
 describe("GeometryWarsRoom Lifecycle & Normalization", () => {
   let room: GeometryWarsRoom;
   const messageHandlers = new Map<string, Function>();
@@ -64,10 +71,7 @@ describe("GeometryWarsRoom Lifecycle & Normalization", () => {
   });
 
   it("should handle client joining", () => {
-    const mockClient = {
-      sessionId: "client_1",
-      send: jest.fn(),
-    } as unknown as Client;
+    const mockClient = createMockClient("client_1");
 
     room.onJoin(mockClient, { name: "Player One" });
 
@@ -87,10 +91,7 @@ describe("GeometryWarsRoom Lifecycle & Normalization", () => {
   });
 
   it("should support client reconnection on leave", async () => {
-    const mockClient = {
-      sessionId: "client_1",
-      send: jest.fn(),
-    } as unknown as Client;
+    const mockClient = createMockClient("client_1");
 
     room.onJoin(mockClient, { name: "Player One" });
 
@@ -104,10 +105,7 @@ describe("GeometryWarsRoom Lifecycle & Normalization", () => {
   });
 
   it("should permanently clean up player state if leave is consented", async () => {
-    const mockClient = {
-      sessionId: "client_1",
-      send: jest.fn(),
-    } as unknown as Client;
+    const mockClient = createMockClient("client_1");
 
     room.onJoin(mockClient, { name: "Player One" });
 
@@ -123,10 +121,7 @@ describe("GeometryWarsRoom Lifecycle & Normalization", () => {
   });
 
   it("should process input and sync players, enemies, and bullets to Colyseus state in simulation steps", () => {
-    const mockClient = {
-      sessionId: "client_1",
-      send: jest.fn(),
-    } as unknown as Client;
+    const mockClient = createMockClient("client_1");
 
     room.onJoin(mockClient, { name: "Player One" });
 
@@ -275,6 +270,40 @@ describe("GeometryWarsRoom Lifecycle & Normalization", () => {
 
       // Player movement per tick is already covered by the existing input test;
       // here we only assert the fixed timestep value itself to avoid adding casts.
+    });
+  });
+
+  // MP-04/Q1 (MP-A07): GeometryWarsGameScene.onEnter always creates one default
+  // local player at init. The room must remove it ONCE during setupSimulation —
+  // joins must never wipe player entities, or every subsequent join destroys the
+  // entities of already-joined players.
+  describe("MP-04/Q1 multi-join player integrity", () => {
+    it("removes the default scene player during setup, before any join", () => {
+      const internal = getRoomInternal(room);
+      expect(internal.world.query("Player")).toHaveLength(0);
+    });
+
+    it("keeps two joined players as distinct live entities (no wipe on join)", () => {
+      const clientA = createMockClient("gw_player_a");
+      const clientB = createMockClient("gw_player_b");
+
+      room.onJoin(clientA, { name: "A" });
+      room.onJoin(clientB, { name: "B" });
+
+      const internal = getRoomInternal(room);
+      const entityA = internal.playerEntities.get("gw_player_a");
+      const entityB = internal.playerEntities.get("gw_player_b");
+
+      // Two distinct entities...
+      expect(entityA).toBeDefined();
+      expect(entityB).toBeDefined();
+      expect(entityA).not.toBe(entityB);
+      // ...both alive in the world...
+      expect(internal.world.hasEntity(entityA!)).toBe(true);
+      expect(internal.world.hasEntity(entityB!)).toBe(true);
+      // ...and both carrying the Player component: the default scene player was
+      // removed once at setup, and joins no longer wipe other players.
+      expect(internal.world.query("Player")).toHaveLength(2);
     });
   });
 });

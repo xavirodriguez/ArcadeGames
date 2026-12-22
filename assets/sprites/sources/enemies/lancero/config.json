@@ -1,0 +1,66 @@
+{
+  "id": "lancero",
+  "definitionSource": "manual",
+  "assetPath": "assets/sprites/enemies/lancero.png",
+  "frameWidth": 48,
+  "frameHeight": 64,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 1
+  },
+  "animations": {
+    "idle": {
+      "frameDuration": 0.12,
+      "loop": true,
+      "frames": {
+        "type": "row",
+        "x": 0,
+        "y": 0,
+        "w": 172,
+        "h": 192,
+        "count": 8,
+        "spacing": 172
+      }
+    },
+    "walk": {
+      "frameDuration": 0.09,
+      "loop": true,
+      "frames": {
+        "type": "row",
+        "x": 0,
+        "y": 192,
+        "w": 172,
+        "h": 192,
+        "count": 8,
+        "spacing": 172
+      }
+    },
+    "attack": {
+      "frameDuration": 0.07,
+      "loop": false,
+      "frames": {
+        "type": "row",
+        "x": 0,
+        "y": 384,
+        "w": 172,
+        "h": 192,
+        "count": 8,
+        "spacing": 172
+      }
+    },
+    "hurt": {
+      "frameDuration": 0.1,
+      "loop": false,
+      "frames": {
+        "type": "row",
+        "x": 0,
+        "y": 576,
+        "w": 172,
+        "h": 192,
+        "count": 6,
+        "spacing": 172
+      }
+    }
+  }
+}

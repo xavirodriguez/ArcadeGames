@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { inflateSync } from "node:zlib";
 import { z } from "zod";
 import type { SpriteSheetDefinition } from "@tiny-aster/core";
 import {
@@ -10,6 +11,7 @@ import {
   AsepriteExportSchema,
   SpriteEventsOverlaySchema,
   SpriteSourceConfigSchema,
+  type ManualSpriteSourceConfig,
   type SpriteEventsOverlay,
   type SpriteSourceConfig
 } from "./SpriteSourceSchemas";
@@ -30,6 +32,7 @@ export interface SpriteBuildArtifact {
 export interface SpriteBuildSheetSummary {
   id: string;
   category: string;
+  definitionSource: "aseprite" | "full-image" | "manual";
   sourceMode: "frames" | "full-image";
   animationNames: string[];
   assetPath: string;
@@ -54,10 +57,11 @@ export interface SpritePipelineOptions {
 interface DiscoveredSpriteSource {
   category: string;
   config: SpriteSourceConfig;
-  mode: "aseprite" | "full-image";
+  mode: "aseprite" | "full-image" | "manual";
   jsonPath?: string;
   pngPath: string;
   eventsPath?: string;
+  manualAssetPath?: string;
 }
 
 interface BuiltSpriteSheet {
@@ -80,6 +84,45 @@ function resolveRepositoryPath(repositoryRoot: string, relativePath: string): st
   ) {
     throw new Error("Sprite pipeline path escapes repository root: " + relativePath);
   }
+  return absolutePath;
+}
+
+function resolveManualAssetPath(repositoryRoot: string, assetPath: string, spriteId: string): string {
+  if (
+    assetPath.length === 0 ||
+    /\\/.test(assetPath) ||
+    /\s/.test(assetPath) ||
+    assetPath.startsWith("/") ||
+    /^[A-Za-z]:/.test(assetPath) ||
+    assetPath.split("/").some((segment) => segment === "" || segment === "." || segment === "..")
+  ) {
+    throw new Error("Manual sprite " + spriteId + " has an invalid repository-relative assetPath: " + assetPath);
+  }
+
+  const absolutePath = resolveRepositoryPath(repositoryRoot, assetPath);
+  let realRepositoryRoot: string;
+  let realAssetPath: string;
+  try {
+    realRepositoryRoot = fs.realpathSync(repositoryRoot);
+    realAssetPath = fs.realpathSync(absolutePath);
+  } catch (error: unknown) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error("Manual sprite " + spriteId + " assetPath cannot be resolved: " + assetPath + " (" + detail + ")");
+  }
+
+  const realRelativePath = path.relative(realRepositoryRoot, realAssetPath);
+  if (
+    realRelativePath === ".." ||
+    realRelativePath.startsWith(".." + path.sep) ||
+    path.isAbsolute(realRelativePath)
+  ) {
+    throw new Error("Manual sprite " + spriteId + " assetPath resolves outside the repository: " + assetPath);
+  }
+
+  if (path.extname(realAssetPath).toLowerCase() !== ".png" || !fs.statSync(realAssetPath).isFile()) {
+    throw new Error("Manual sprite " + spriteId + " assetPath must resolve to an existing PNG file: " + assetPath);
+  }
+
   return absolutePath;
 }
 
@@ -180,6 +223,29 @@ function discoverSpriteSources(
           "Sprite source directory \"" + directoryName +
           "\" must match config id \"" + config.id + "\"."
         );
+      }
+
+      if (config.definitionSource === "manual") {
+        if (hasAsepriteJson || hasSheetPng || hasStaticImage) {
+          throw new Error(
+            "Manual sprite source " + category + "/" + directoryName +
+            " declares its image through assetPath; sheet.json, sheet.png and image.png are not allowed."
+          );
+        }
+
+        const manualAssetPath = resolveManualAssetPath(
+          repositoryRoot,
+          config.assetPath,
+          config.id
+        );
+        discovered.push({
+          category,
+          config,
+          mode: "manual",
+          pngPath: manualAssetPath,
+          manualAssetPath: config.assetPath
+        });
+        continue;
       }
 
       if (hasAsepriteJson || hasSheetPng) {
@@ -337,26 +403,177 @@ function createGeneratedIndex(sheets: readonly SpriteBuildSheetSummary[]): strin
   return lines.join("\n");
 }
 
+function buildManualAnimations(
+  config: ManualSpriteSourceConfig
+): SpriteSheetDefinition["animations"] {
+  const animations: SpriteSheetDefinition["animations"] = {};
+
+  for (const [animationName, animation] of Object.entries(config.animations)) {
+    if (animationName.trim().length === 0) {
+      throw new Error("Manual sprite " + config.id + " has an empty animation name.");
+    }
+
+    const frames: Array<{ x: number; y: number; w: number; h: number }> = [];
+    if (animation.frames.type === "row") {
+      const spacing = animation.frames.spacing ?? 96;
+      for (let frameIndex = 0; frameIndex < animation.frames.count; frameIndex++) {
+        frames.push({
+          x: animation.frames.x + frameIndex * spacing,
+          y: animation.frames.y,
+          w: animation.frames.w,
+          h: animation.frames.h
+        });
+      }
+    } else {
+      frames.push(...animation.frames.rects.map((frame) => ({
+        x: frame.x,
+        y: frame.y,
+        w: frame.w,
+        h: frame.h
+      })));
+    }
+
+    if (config.sourceMode === "full-image" && frames.length > 0) {
+      throw new Error(
+        "Manual full-image sprite " + config.id + " animation " + animationName +
+        " must declare an empty rectangles frame list."
+      );
+    }
+    if (config.sourceMode === "frames" && frames.length === 0) {
+      throw new Error(
+        "Manual framed sprite " + config.id + " animation " + animationName +
+        " must declare at least one row or rectangle frame."
+      );
+    }
+
+    animations[animationName] = {
+      name: animationName,
+      frames,
+      frameDuration: animation.frameDuration,
+      loop: animation.loop
+    };
+  }
+
+  return animations;
+}
+
+function calculatePngCrc32(bytes: Buffer): number {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) {
+      crc = (crc & 1) === 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
+    }
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function validatePngBytes(bytes: Buffer, spriteId: string, filePath: string): void {
+  const dimensions = readPngDimensions(bytes);
+  if (!dimensions) {
+    throw new Error(
+      "Sprite source " + spriteId +
+      " is not a PNG with a valid signature and IHDR dimensions: " + filePath
+    );
+  }
+
+  let offset = 8;
+  let chunkIndex = 0;
+  let hasIdat = false;
+  let idatSequenceEnded = false;
+  let hasIend = false;
+  const idatChunks: Buffer[] = [];
+
+  while (offset < bytes.length) {
+    if (offset + 12 > bytes.length) {
+      throw new Error("PNG " + filePath + " has a truncated chunk header or checksum.");
+    }
+
+    const chunkLength = bytes.readUInt32BE(offset);
+    const chunkType = bytes.toString("ascii", offset + 4, offset + 8);
+    const dataStart = offset + 8;
+    const dataEnd = dataStart + chunkLength;
+    const chunkEnd = dataEnd + 4;
+
+    if (!/^[A-Za-z]{4}$/.test(chunkType) || chunkEnd > bytes.length) {
+      throw new Error("PNG " + filePath + " has an invalid or truncated " + chunkType + " chunk.");
+    }
+
+    const expectedCrc = bytes.readUInt32BE(dataEnd);
+    const actualCrc = calculatePngCrc32(bytes.subarray(offset + 4, dataEnd));
+    if (actualCrc !== expectedCrc) {
+      throw new Error("PNG " + filePath + " has a CRC mismatch in its " + chunkType + " chunk.");
+    }
+
+    if (chunkIndex === 0 && (chunkType !== "IHDR" || chunkLength !== 13)) {
+      throw new Error("PNG " + filePath + " must start with one 13-byte IHDR chunk.");
+    }
+    if (chunkType === "IHDR" && chunkIndex !== 0) {
+      throw new Error("PNG " + filePath + " contains more than one or a misplaced IHDR chunk.");
+    }
+
+    if (chunkType === "IDAT") {
+      if (idatSequenceEnded) {
+        throw new Error("PNG " + filePath + " contains non-contiguous IDAT chunks.");
+      }
+      hasIdat = true;
+      idatChunks.push(bytes.subarray(dataStart, dataEnd));
+    } else if (hasIdat && chunkType !== "IEND") {
+      idatSequenceEnded = true;
+    }
+
+    if (chunkType === "IEND") {
+      if (chunkLength !== 0 || !hasIdat) {
+        throw new Error("PNG " + filePath + " has an invalid IEND or no image data.");
+      }
+      hasIend = true;
+      if (chunkEnd !== bytes.length) {
+        throw new Error("PNG " + filePath + " contains trailing bytes after IEND.");
+      }
+    }
+
+    offset = chunkEnd;
+    chunkIndex++;
+    if (hasIend) break;
+  }
+
+  if (!hasIdat || !hasIend || offset !== bytes.length) {
+    throw new Error("PNG " + filePath + " is incomplete: expected contiguous IDAT data and a final IEND chunk.");
+  }
+
+  try {
+    const decodedImageData = inflateSync(Buffer.concat(idatChunks), { maxOutputLength: 128 * 1024 * 1024 });
+    if (decodedImageData.length === 0) {
+      throw new Error("Decoded image data is empty.");
+    }
+  } catch (error: unknown) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error("PNG " + filePath + " has corrupt image data: " + detail);
+  }
+}
+
 function buildOneSpriteSheet(
   source: DiscoveredSpriteSource,
   assetOutputRoot: string,
   definitionOutputRoot: string
 ): BuiltSpriteSheet {
   const pngBytes = fs.readFileSync(source.pngPath);
+  validatePngBytes(pngBytes, source.config.id, source.pngPath);
   const pngDimensions = readPngDimensions(pngBytes);
-
   if (!pngDimensions) {
-    throw new Error(
-      "Sprite source " + source.config.id +
-      " is not a PNG with a valid signature and IHDR dimensions: " + source.pngPath
-    );
+    throw new Error("Internal error: validated PNG dimensions disappeared for " + source.config.id + ".");
   }
 
-  const assetPath = path.posix.join(
-    assetOutputRoot,
-    source.category,
-    source.config.id + ".atlas.png"
-  );
+  const assetPath = source.mode === "manual"
+    ? source.manualAssetPath
+    : path.posix.join(
+        assetOutputRoot,
+        source.category,
+        source.config.id + ".atlas.png"
+      );
+  if (!assetPath) {
+    throw new Error("Internal error: manual sprite has no declared assetPath for " + source.config.id + ".");
+  }
   const definitionPath = path.posix.join(
     definitionOutputRoot,
     source.config.id + ".generated.ts"
@@ -365,7 +582,13 @@ function buildOneSpriteSheet(
   let animations: SpriteSheetDefinition["animations"];
   let sourceMode: "frames" | "full-image";
 
-  if (source.mode === "aseprite") {
+  if (source.mode === "manual") {
+    if (source.config.definitionSource !== "manual") {
+      throw new Error("Internal error: manual source has a non-manual config for " + source.config.id + ".");
+    }
+    animations = buildManualAnimations(source.config);
+    sourceMode = source.config.sourceMode;
+  } else if (source.mode === "aseprite") {
     if (!source.jsonPath) {
       throw new Error("Internal error: Aseprite source has no JSON path for " + source.config.id + ".");
     }
@@ -397,7 +620,7 @@ function buildOneSpriteSheet(
         frameWidth: source.config.frameWidth,
         frameHeight: source.config.frameHeight,
         anchor: source.config.anchor,
-        defaultLoop: source.config.defaultLoop,
+        defaultLoop: "defaultLoop" in source.config ? source.config.defaultLoop : undefined,
         animationOverrides: source.config.animations,
         eventsOverlay: events?.animations
       }
@@ -440,6 +663,7 @@ function buildOneSpriteSheet(
   const summary: SpriteBuildSheetSummary = {
     id: source.config.id,
     category: source.category,
+    definitionSource: source.mode,
     sourceMode,
     animationNames: Object.keys(animations).sort(lexicalCompare),
     assetPath,
@@ -449,7 +673,7 @@ function buildOneSpriteSheet(
   return {
     summary,
     artifacts: [
-      { path: assetPath, content: pngBytes },
+      ...(source.mode === "manual" ? [] : [{ path: assetPath, content: pngBytes }]),
       { path: definitionPath, content: createDefinitionCode(definition, definitionPath) }
     ]
   };

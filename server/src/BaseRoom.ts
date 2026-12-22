@@ -64,6 +64,8 @@ export abstract class BaseRoom<
   TEvents extends EventRegistry = EventRegistry
 > extends GenericRoom<TState> {
   protected fixedTimeStep = 16.66;
+  /** Fixed reconnect window shared by every room; clients cannot override it. */
+  protected readonly reconnectionGraceSeconds = 10;
   /**
    * Maximum number of ticks a client may run ahead of the authoritative server
    * tick when buffering predictive input frames. Clients legitimately submit
@@ -275,6 +277,14 @@ export abstract class BaseRoom<
     this.inputBuffers.set(client.sessionId, new InputRingBuffer(2048));
     this.newClients.add(client.sessionId);
 
+    // Colyseus re-enters onJoin after a successful reconnection with the same
+    // sessionId. Keep the existing live player entity; only respawn if it died
+    // while the client was disconnected.
+    const existingEntity = this.playerEntities.get(client.sessionId);
+    if (existingEntity !== undefined && this.world?.hasEntity(existingEntity)) {
+      return;
+    }
+
     const entity = this.spawnPlayer(client, validOptions);
     if (typeof entity === "number") {
       this.playerEntities.set(client.sessionId, entity);
@@ -288,7 +298,7 @@ export abstract class BaseRoom<
       if (code === CloseCode.CONSENTED) {
         throw new Error("consented leave");
       }
-      await this.allowReconnection(client, 10);
+      await this.allowReconnection(client, this.reconnectionGraceSeconds);
     } catch {
       this.cleanupClient(client);
     }

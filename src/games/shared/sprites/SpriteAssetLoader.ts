@@ -52,27 +52,45 @@ export class SpriteAssetLoader<TImage> {
 
     const generation = this.getGeneration(assetId);
     const token = Symbol(assetId);
-    const promise = Promise.resolve()
-      .then(() => this.decode(assetId))
-      .then((image) => {
+    let resolvePending!: () => void;
+    let rejectPending!: (error: unknown) => void;
+    const promise = new Promise<void>((resolve, reject) => {
+      resolvePending = resolve;
+      rejectPending = reject;
+    });
+
+    // Publish the in-flight request before invoking the decoder. This preserves
+    // synchronous start semantics while remaining safe if a decoder re-enters
+    // preload() for the same key.
+    this.pendingLoads.set(assetId, { token, promise });
+
+    let decodePromise: Promise<TImage>;
+    try {
+      decodePromise = this.decode(assetId);
+    } catch (error: unknown) {
+      decodePromise = Promise.reject(error);
+    }
+
+    void decodePromise.then(
+      (image) => {
         if (this.isCurrentGeneration(assetId, generation)) {
           this.images.set(assetId, image);
           this.failedLoads.delete(assetId);
         }
-      })
-      .catch((error: unknown) => {
+        resolvePending();
+      },
+      (error: unknown) => {
         if (this.isCurrentGeneration(assetId, generation)) {
           this.failedLoads.add(assetId);
         }
-        throw error;
-      })
-      .finally(() => {
-        if (this.pendingLoads.get(assetId)?.token === token) {
-          this.pendingLoads.delete(assetId);
-        }
-      });
+        rejectPending(error);
+      }
+    ).finally(() => {
+      if (this.pendingLoads.get(assetId)?.token === token) {
+        this.pendingLoads.delete(assetId);
+      }
+    });
 
-    this.pendingLoads.set(assetId, { token, promise });
     return promise;
   }
 

@@ -128,7 +128,7 @@ import {
   drawSkiaLanceroSprite,
   LANCERO_SHAPE
 } from "../shared/sprites/LanceroSpriteVisuals";
-import { SpriteRegistry, loadSpriteSheetWithAssetLoader } from "../shared/sprites";
+import { SpriteRegistry, loadSpriteSheetWithAssetLoader, preloadAllSpriteSheets } from "../shared/sprites";
 import { getHitRunCharacterSpriteSheet, HIT_RUN_SUMI_E_SAMURAI_SHEET_ID } from "./rendering/HitRunSpriteAtlas";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";
 import { runWithUnlockedRandomAndMutators } from "../shared/configHelper";
@@ -237,6 +237,7 @@ export function registerHitRunRenderers(
   renderer.registerShape("core", drawHitRunMonoCore);
 
   SpriteRegistry.init();
+  void preloadAllSpriteSheets(["lancero"], renderer.type === "canvas" ? "canvas" : "skia");
   renderer.registerShape(
     LANCERO_SHAPE,
     renderer.type === "skia" ? (drawSkiaLanceroSprite) : drawLanceroSpriteCanvas

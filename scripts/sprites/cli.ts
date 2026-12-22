@@ -66,7 +66,7 @@ function main(): void {
     if (options.verbose) {
       for (const sheet of result.sheets) {
         console.log(
-          "[sprites:build] " + sheet.id + " (" + sheet.category + ", " +
+          "[sprites:build] " + sheet.id + " (" + sheet.category + ", " + sheet.definitionSource + ", " +
           sheet.sourceMode + "): " + sheet.animationNames.join(", ")
         );
       }

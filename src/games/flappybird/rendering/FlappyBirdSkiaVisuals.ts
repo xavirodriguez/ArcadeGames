@@ -42,7 +42,6 @@ import {
   drawSpriteSkia,
   getSkiaImage,
   getSkiaSpriteLoadState,
-  preloadSpriteSheetSkia,
   reportSpriteDrawFailure
 } from "../../shared/sprites";
 import {
@@ -72,8 +71,6 @@ function drawSkiaStretchedSprite(
         skCanvas.drawRect(Skia.XYWHRect(dstX, dstY, dstW, dstH), paint);
         return false;
       }
-    } else if (loadState === "not-loaded") {
-      void preloadSpriteSheetSkia(sheetId);
     }
     return false;
   }

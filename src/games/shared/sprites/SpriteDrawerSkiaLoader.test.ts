@@ -28,7 +28,9 @@ jest.mock("../rendering/SkiaContext", () => {
 });
 
 import { SpriteRegistry } from "./SpriteRegistry";
+import type { SkCanvas } from "@shopify/react-native-skia";
 import {
+  drawSpriteSkia,
   getCanvasSpriteLoadState,
   getSkiaImage,
   getSkiaSpriteLoadState,
@@ -62,6 +64,22 @@ describe("SpriteDrawer Skia decoder integration", () => {
 
   afterEach(() => {
     SpriteRegistry.resetForTest();
+  });
+
+  it("does not start Skia I/O when drawing a registered sprite that is not cached", () => {
+    const sheetId = "sprite_skia_draw_is_pure";
+    SpriteRegistry.register(createTestSheet(sheetId, "sprite://must-not-load"));
+    const animator = {
+      type: "SpriteAnimator" as const,
+      sheetId,
+      currentAnim: "idle",
+      frameIndex: 0,
+      timer: 0,
+      flipX: false,
+      scale: 1
+    };
+    expect(drawSpriteSkia({} as SkCanvas, animator, 0, 0)).toBe(false);
+    expect(getSkiaSpriteLoadState(sheetId)).toBe("not-loaded");
   });
 
   it("decodes a registered sheet into the Skia cache without changing Canvas state", async () => {

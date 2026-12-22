@@ -1,0 +1,22 @@
+{
+  "id": "urban_house_01",
+  "definitionSource": "manual",
+  "assetPath": "assets/sprites/background/urban/casa1.png",
+  "frameWidth": 260,
+  "frameHeight": 230,
+  "sourceMode": "full-image",
+  "anchor": {
+    "x": 0.5,
+    "y": 1
+  },
+  "animations": {
+    "idle": {
+      "frameDuration": 1,
+      "loop": true,
+      "frames": {
+        "type": "rectangles",
+        "rects": []
+      }
+    }
+  }
+}

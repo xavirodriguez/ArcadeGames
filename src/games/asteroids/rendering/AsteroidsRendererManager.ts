@@ -8,12 +8,14 @@ import { AsteroidsComponentRegistry } from "@tiny-aster/games";
 import {
   drawAsteroidsPlayerShip as canvasDrawAsteroidsPlayerShip,
   drawAsteroidsAsteroid as canvasDrawAsteroidsAsteroid,
-  drawAsteroidsBullet as canvasDrawAsteroidsBullet
+  drawAsteroidsBullet as canvasDrawAsteroidsBullet,
+  drawAsteroidsUfo as canvasDrawAsteroidsUfo
 } from "./AsteroidsCanvasVisuals";
 import {
   drawSkiaAsteroidsPlayerShip as skiaDrawAsteroidsPlayerShip,
   drawSkiaAsteroidsAsteroid as skiaDrawAsteroidsAsteroid,
-  drawSkiaAsteroidsBullet as skiaDrawAsteroidsBullet
+  drawSkiaAsteroidsBullet as skiaDrawAsteroidsBullet,
+  drawSkiaAsteroidsUfo as skiaDrawAsteroidsUfo
 } from "./AsteroidsSkiaVisuals";
 import type { ThemeModule } from "../presentation/types";
 
@@ -21,6 +23,7 @@ interface BackendShapeDefaults<TContext> {
   player_ship: ShapeDrawer<TContext, AsteroidsComponentRegistry>;
   asteroid: ShapeDrawer<TContext, AsteroidsComponentRegistry>;
   bullet: ShapeDrawer<TContext, AsteroidsComponentRegistry>;
+  ufo: ShapeDrawer<TContext, AsteroidsComponentRegistry>;
 }
 
 function registerBackendAssets<TContext>(
@@ -34,6 +37,7 @@ function registerBackendAssets<TContext>(
   customDrawers?: Record<string, ShapeDrawer<TContext, AsteroidsComponentRegistry>>
 ): void {
   if (themeModule) {
+    r.registerShape("ufo", defaults.ufo);
     themeModule.registerDrawers((b, shape, drawer) => {
       if (b === targetBackend) {
         r.registerShape(shape, drawer);
@@ -77,6 +81,7 @@ export const initializeAsteroidsRenderer = (
           player_ship: canvasDrawAsteroidsPlayerShip,
           asteroid: canvasDrawAsteroidsAsteroid,
           bullet: canvasDrawAsteroidsBullet,
+          ufo: canvasDrawAsteroidsUfo,
         },
         themeModule,
         customDrawers
@@ -89,6 +94,7 @@ export const initializeAsteroidsRenderer = (
           player_ship: skiaDrawAsteroidsPlayerShip,
           asteroid: skiaDrawAsteroidsAsteroid,
           bullet: skiaDrawAsteroidsBullet,
+          ufo: skiaDrawAsteroidsUfo,
         },
         themeModule,
         customDrawers

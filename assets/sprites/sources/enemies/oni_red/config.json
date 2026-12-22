@@ -1,0 +1,75 @@
+{
+  "id": "oni_red",
+  "definitionSource": "manual",
+  "assetPath": "assets/sprites/enemies/enemy2.png",
+  "frameWidth": 56,
+  "frameHeight": 90,
+  "sourceMode": "frames",
+  "animations": {
+    "idle": {
+      "frameDuration": 0.12,
+      "loop": true,
+      "frames": {
+        "type": "row",
+        "x": 128,
+        "y": 19,
+        "w": 54,
+        "h": 82,
+        "count": 8,
+        "spacing": 96
+      }
+    },
+    "walk": {
+      "frameDuration": 0.09,
+      "loop": true,
+      "frames": {
+        "type": "row",
+        "x": 128,
+        "y": 124,
+        "w": 54,
+        "h": 86,
+        "count": 8,
+        "spacing": 96
+      }
+    },
+    "attack": {
+      "frameDuration": 0.07,
+      "loop": false,
+      "frames": {
+        "type": "row",
+        "x": 128,
+        "y": 236,
+        "w": 54,
+        "h": 91,
+        "count": 8,
+        "spacing": 96
+      }
+    },
+    "hurt": {
+      "frameDuration": 0.1,
+      "loop": false,
+      "frames": {
+        "type": "row",
+        "x": 128,
+        "y": 352,
+        "w": 54,
+        "h": 83,
+        "count": 6,
+        "spacing": 96
+      }
+    },
+    "death": {
+      "frameDuration": 0.12,
+      "loop": false,
+      "frames": {
+        "type": "row",
+        "x": 128,
+        "y": 467,
+        "w": 54,
+        "h": 63,
+        "count": 8,
+        "spacing": 96
+      }
+    }
+  }
+}

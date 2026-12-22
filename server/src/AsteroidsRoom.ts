@@ -44,6 +44,12 @@ export class AsteroidsRoom extends BaseRoom<AsteroidsState, AsteroidsComponentRe
    * precedent as `BaseRoom.newClients`/`world`. No runtime effect.
    */
   protected budgetManager = new NetworkBudgetManager();
+
+  /** Release per-session replication state when a disconnect becomes final. */
+  protected override cleanupClient(client: Client): void {
+    this.budgetManager.removeSession(client.sessionId);
+    super.cleanupClient(client);
+  }
   private deltaSystem = new NetworkDeltaSystem(this.replicationTracker);
   private REPLICATION_MODE: 'legacy' | 'interest' | 'delta' | 'budget' | 'binary' = 'binary';
 

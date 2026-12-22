@@ -1,0 +1,89 @@
+{
+  "id": "echorunner_kuchisake_onna",
+  "definitionSource": "manual",
+  "assetPath": "assets/sprites/enemies/kichisake-onna.png",
+  "frameWidth": 160,
+  "frameHeight": 143,
+  "sourceMode": "frames",
+  "anchor": {
+    "x": 0.5,
+    "y": 1
+  },
+  "animations": {
+    "idle": {
+      "frameDuration": 1,
+      "loop": true,
+      "frames": {
+        "type": "rectangles",
+        "rects": [
+          {
+            "x": 360,
+            "y": 55,
+            "w": 145,
+            "h": 143
+          }
+        ]
+      }
+    },
+    "walk": {
+      "frameDuration": 0.12,
+      "loop": true,
+      "frames": {
+        "type": "rectangles",
+        "rects": [
+          {
+            "x": 695,
+            "y": 60,
+            "w": 160,
+            "h": 138
+          }
+        ]
+      }
+    },
+    "attack": {
+      "frameDuration": 0.12,
+      "loop": false,
+      "frames": {
+        "type": "rectangles",
+        "rects": [
+          {
+            "x": 680,
+            "y": 438,
+            "w": 180,
+            "h": 127
+          }
+        ]
+      }
+    },
+    "hurt": {
+      "frameDuration": 0.1,
+      "loop": false,
+      "frames": {
+        "type": "rectangles",
+        "rects": [
+          {
+            "x": 850,
+            "y": 250,
+            "w": 165,
+            "h": 125
+          }
+        ]
+      }
+    },
+    "death": {
+      "frameDuration": 0.12,
+      "loop": false,
+      "frames": {
+        "type": "rectangles",
+        "rects": [
+          {
+            "x": 325,
+            "y": 645,
+            "w": 185,
+            "h": 90
+          }
+        ]
+      }
+    }
+  }
+}

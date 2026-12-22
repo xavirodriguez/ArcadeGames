@@ -73,12 +73,17 @@ codeGenerator, parámetros URL. Todo fuera de este epic.
 | ST-030 | Port reglas shogun + tests (Jest) | 1.5d | 0 | READY |
 | ST-031 | Port reglas + stages streets + tests (Jest) | 1.5d | 0 | READY |
 | ST-032 | Port asteroidsLevels + tests (Jest) | 1d | 0 | READY |
-| ST-033 | `ShogunGame` ECS + golden determinism | 3d | 1 | (crear con /create-stories) |
-| ST-034 | `StreetsGame` ECS + golden determinism | 3d | 1 | (crear con /create-stories) |
-| ST-035 | Renderer shogun canvas + art cache | 3d | 2 | (crear con /create-stories) |
-| ST-036 | Renderer streets canvas | 2.5d | 2 | (crear con /create-stories) |
-| ST-037 | Sistema de niveles en asteroids existente | 2.5d | 3 | (crear con /create-stories) |
-| ST-038 | Registro, pantallas src/app, i18n, touch, smoke tests | 2d | 4 | (crear con /create-stories) |
+| ST-033 | `ShogunGame` ECS + golden determinism | 3d | 1 | READY |
+| ST-034 | `StreetsGame` ECS + golden determinism | 3d | 1 | READY |
+| ST-035 | Renderer shogun canvas + art cache | 3d | 2 | READY |
+| ST-036 | Renderer streets canvas | 2.5d | 2 | READY |
+| ST-037 | Sistema de niveles en asteroids existente | 2.5d | 3 | READY |
+| ST-038 | Registro, pantallas src/app, i18n, touch, smoke tests | 2d | 4 | READY (cierra epic) |
+
+> Las 9 stories están escritas. ST-033/034 son **adaptaciones arquitectónicas**
+> (la fuente es closure-factory, no BaseGame/systems): golden determinism
+> rojo→verde es la puerta obligatoria. ST-037 toca simulación con rollback
+> netcode: revisión de superficie de red obligatoria en code review.
 
 ---
 

@@ -190,5 +190,10 @@
   "engines": {
     "node": ">=20.19.0"
   },
-  "description": "Private Expo application workspace for the Tiny Aster arcade engine monorepo."
+  "description": "Private Expo application workspace for the Tiny Aster arcade engine monorepo.",
+  "pnpm": {
+    "overrides": {
+      "@tiny-aster/core>zod": "4.4.3"
+    }
+  }
 }

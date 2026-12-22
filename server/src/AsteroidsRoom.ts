@@ -207,6 +207,11 @@ export class AsteroidsRoom extends BaseRoom<AsteroidsState, AsteroidsComponentRe
     return this.sessionPlayerIds.get(sessionId);
   }
 
+  /** MP-04 (MP-A10): release the per-session budget cursor on final leave. */
+  protected override onFinalLeaveCleanup(sessionId: string): void {
+    this.budgetManager.removeSession(sessionId);
+  }
+
   protected despawnPlayer(client: Client, entity?: number): void {
     const player = this.state.players.get(client.sessionId);
     if (player && player.score > 0) {

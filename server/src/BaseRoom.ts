@@ -15,6 +15,15 @@ export const BaseRoomOptionsSchema = z.object({
   replicationMode: z.enum(['legacy', 'interest', 'delta', 'budget', 'binary']).optional()
 });
 
+/**
+ * Default reconnection grace window in seconds (MP-04/Q3). Fixed by design:
+ * client-supplied room-creation options reach `onCreate` and must not control
+ * server-side retention policy (a room creator could otherwise pin a huge
+ * value and hold slots). Rooms that need a different value override the
+ * `reconnectionGraceSeconds` property.
+ */
+const DEFAULT_RECONNECTION_GRACE_SECONDS = 10;
+
 export const BaseJoinOptionsSchema = z.object({
   name: z.string().max(32).optional()
 });
@@ -72,6 +81,12 @@ export abstract class BaseRoom<
    * ~2 s at 60 Hz and matches the per-client input buffer bound.
    */
   protected maxInputTickLead = 120;
+  /**
+   * Reconnection grace window in seconds (MP-04/Q3). Subclasses may override
+   * this property; it is intentionally NOT part of client-supplied
+   * `BaseRoomOptions` (see {@link DEFAULT_RECONNECTION_GRACE_SECONDS}).
+   */
+  protected reconnectionGraceSeconds: number = DEFAULT_RECONNECTION_GRACE_SECONDS;
   protected inputBuffers: Map<string, InputRingBuffer> = new Map();
   protected clientAcks = new Map<string, number>();
   /**
@@ -275,6 +290,17 @@ export abstract class BaseRoom<
     this.inputBuffers.set(client.sessionId, new InputRingBuffer(2048));
     this.newClients.add(client.sessionId);
 
+    // MP-04 (MP-A07): reconnection within the grace period re-invokes onJoin
+    // with the same sessionId. If the session's previous entity is still
+    // alive, reuse it — spawning again would orphan a duplicate entity that
+    // keeps simulating without inputs. Respawn only when the entity died or
+    // was despawned. `newClients` was set above, so replication delivers a
+    // full snapshot to the recovered client.
+    const existingEntity = this.playerEntities.get(client.sessionId);
+    if (existingEntity !== undefined && this.world?.hasEntity(existingEntity)) {
+      return;
+    }
+
     const entity = this.spawnPlayer(client, validOptions);
     if (typeof entity === "number") {
       this.playerEntities.set(client.sessionId, entity);
@@ -288,11 +314,19 @@ export abstract class BaseRoom<
       if (code === CloseCode.CONSENTED) {
         throw new Error("consented leave");
       }
-      await this.allowReconnection(client, 10);
+      await this.allowReconnection(client, this.reconnectionGraceSeconds);
     } catch {
       this.cleanupClient(client);
     }
   }
+
+  /**
+   * Room-specific cleanup for final leave (MP-04/MP-A10). Invoked by
+   * `cleanupClient` after common per-session state is dropped; rooms owning
+   * additional per-session state (e.g. budget replication cursors) override
+   * this to release it. Must be idempotent.
+   */
+  protected onFinalLeaveCleanup(_sessionId: string): void {}
 
   protected cleanupClient(client: Client): void {
     const entity = this.playerEntities.get(client.sessionId);
@@ -307,6 +341,8 @@ export abstract class BaseRoom<
     this.inputBuffers.delete(client.sessionId);
     this.clientAcks.delete(client.sessionId);
     this.newClients.delete(client.sessionId);
+
+    this.onFinalLeaveCleanup(client.sessionId);
   }
 
   public update(dt: number): void {

@@ -37,3 +37,30 @@ Previous task (paused): Designing onboarding UX spec — Sections B, B2, B3, C w
 - **ASSET-055..090 reconciliation:** completos en disco los 36 `.aseprite` (055-066 Asteroids `Done` en manifest; 067-090 Platformer/Racing `Placeholder Created`, aceptados como placeholders por el usuario según la nota superior); el Progress Summary del manifest (76 Needed/14 placeholder) quedó obsoleto y su recuento sigue diferido al cierre del trabajo concurrente de Asteroids. Sin cambios en filas 055-090 por esta tarea.
 - **Pendiente coordinador/PO:** aprobar placeholders 067/079 como arte launcher final (o encargar arte final) para cerrar B003 de Platformer/Racing; reconciliar rutas de audio onboarding (052-054); actualizar `appIdentity.notes` en release-targets.json (aún dice iconos ausentes).
 
+
+## Session Extract — /dev-story 2026-12-22 (ST-030)
+- Story: production/stories/ST-030-esteroids-shogun-rules-port.md — Port reglas shogun + tests (Jest)
+- Files changed: src/games/shogun/shogunRules.ts, src/games/shogun/jest.config.cjs, src/games/shogun/__tests__/shogunRules.test.ts, src/games/shogun/__tests__/shogunTrackGolden.test.ts, jest.config.cjs, scripts/color-literals-baseline.json, production/stories/ST-030 (evidencia+DoD)
+- Test written: src/games/shogun/__tests__/shogunRules.test.ts + shogunTrackGolden.test.ts (9 tests, PASS; golden ee290756…f10cd; paridad runtime 9/9 vs archive @ ab1164a3)
+- Blockers: typecheck:app OOM ambiental (preexistente); typecheck dirigido OK
+- Next: /code-review src/games/shogun/ then /story-done production/stories/ST-030-esteroids-shogun-rules-port.md
+
+## Session Extract — /story-done 2026-12-22
+- Verdict: COMPLETE WITH NOTES
+- Story: production/stories/ST-030-esteroids-shogun-rules-port.md — ST-030: Port reglas shogun + tests (Jest)
+- Tech debt logged: None (advisory items kept in story Completion Notes as ST-033 gates)
+- Next recommended: ST-032 (Port asteroidsLevels + tests) or ST-033 (ShogunGame ECS + golden determinism, unlocked by ST-030) — production/epics/EP-010-esteroids-content-migration.md
+
+## Session Extract — /dev-story 2026-12-22 (ST-031)
+- Story: production/stories/ST-031-esteroids-streets-rules-stages-port.md — Port reglas + stages streets + tests (Jest)
+- Files changed: src/games/streets/streetsRules.ts, src/games/streets/streetsStages.ts, src/games/streets/jest.config.cjs, src/games/streets/__tests__/streetsRules.test.ts, src/games/streets/__tests__/streetsStagesGolden.test.ts, jest.config.cjs, scripts/duplication-baseline.json, scripts/color-literals-baseline.json, production/stories/ST-031 (evidencia+DoD)
+- Test written: streetsRules.test.ts + streetsStagesGolden.test.ts (9 tests, PASS; golden etapas 18c40f07…9964; paridad runtime 11/11 vs archive @ ab1164a3; método cp byte-a-byte + solo header)
+- Blockers: ninguno (baselines duplication +5 líneas / colors +366 actualizados vía tooling oficial, justificados en la story)
+- Next: /code-review src/games/streets/ then /story-done production/stories/ST-031-esteroids-streets-rules-stages-port.md
+
+## Session Extract — /dev-story 2026-12-22 (ST-032)
+- Story: production/stories/ST-032-esteroids-asteroids-levels-port.md — Port asteroidsLevels + tests (Jest)
+- Files changed: src/games/asteroids/levels/asteroidsLevels.ts, src/games/asteroids/levels/__tests__/asteroidsLevels.test.ts, src/games/asteroids/levels/__tests__/asteroidsLevelsGolden.test.ts, production/stories/ST-032 (evidencia+DoD)
+- Test written: asteroidsLevels.test.ts + asteroidsLevelsGolden.test.ts (proyecto asteroids existente: 15 suites/83 tests PASS incl. 2 nuevas; golden niveles a60ba43e…aa3; paridad runtime 9/9 vs archive @ ab1164a3)
+- Blockers: ninguno; guardrails exit 0 SIN updates de baseline
+- Next: /code-review src/games/asteroids/levels/ then /story-done production/stories/ST-032-esteroids-asteroids-levels-port.md — FASE 0 COMPLETA (ST-030+031+032)

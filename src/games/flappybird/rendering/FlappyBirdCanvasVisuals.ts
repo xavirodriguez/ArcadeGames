@@ -40,7 +40,6 @@ import {
   drawSpriteCanvas,
   getCanvasSpriteImage,
   getCanvasSpriteLoadState,
-  preloadSpriteSheetCanvas,
   drawSpritePlaceholder,
   reportSpriteDrawFailure
 } from "../../shared/sprites";
@@ -420,9 +419,6 @@ export const drawFlappyPipe: ShapeDrawer<CanvasRenderingContext2D, FlappyBirdCom
           drawSpritePlaceholder(ctx, -halfWidth, pipeY, width, pipeHeight);
           return;
         }
-      } else if (pipeLoadState === "not-loaded") {
-        void preloadSpriteSheetCanvas(pipeSheetId);
-      }
       const pillarGrad = getCachedCanvasGradient(ctx, `pillar_${halfWidth}_${variant}`, () => {
         const g = ctx.createLinearGradient(-halfWidth, 0, halfWidth, 0);
         applyPipeGradientStops(g, variant, [0.25, 0.5, 0.75]);

@@ -3,6 +3,8 @@ import path from "path";
 import { listAsteroidsThemes, resolveAsteroidsTheme, resolveAsteroidsThemeId } from "../presentation/themeRegistry";
 import { icebergTheme } from "../mods/iceberg/IcebergTheme";
 import { classicTheme } from "../mods/classic/ClassicTheme";
+import { drawAsteroidsUfo as canvasDrawAsteroidsUfo } from "../rendering/AsteroidsCanvasVisuals";
+import { drawSkiaAsteroidsUfo as skiaDrawAsteroidsUfo } from "../rendering/AsteroidsSkiaVisuals";
 import { icebergGameplayMod } from "@tiny-aster/games";
 import { resolveAsteroidsGameplayMod } from "@tiny-aster/games";
 import { icebergMod, classicMod } from "../mods";
@@ -45,6 +47,24 @@ describe("Asteroids theme/gameplay split", () => {
     expect(classicMod.gameplay.id).toBe("classic");
     expect("spawnDestructionEffect" in icebergTheme).toBe(false);
     expect("registerDrawers" in icebergGameplayMod).toBe(false);
+  });
+
+  it("registers the procedural UFO drawer for both backends in Classic", () => {
+    const registrations: Array<{ backend: "canvas" | "skia"; shape: string; drawer: unknown }> = [];
+    classicTheme.registerDrawers((backend, shape, drawer) => {
+      registrations.push({ backend, shape, drawer });
+    });
+
+    expect(registrations).toContainEqual({
+      backend: "canvas",
+      shape: "ufo",
+      drawer: canvasDrawAsteroidsUfo
+    });
+    expect(registrations).toContainEqual({
+      backend: "skia",
+      shape: "ufo",
+      drawer: skiaDrawAsteroidsUfo
+    });
   });
 
   it("keeps URL theme selection compatible with the existing two-option start screen", () => {

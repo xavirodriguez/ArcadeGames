@@ -2,9 +2,9 @@
  * Ghost galleon drawers for Space Invaders Nautical mod (bonus ship / UFO).
  * Sheet id: ghost_galleon (SpriteRegistry). Animations: sail / hit / death.
  */
-import type { Asset } from "expo-asset";
 import type { RenderComponent, ShapeDrawer, World } from "@tiny-aster/core";
 import type { SkCanvas } from "../../shared/rendering/SkiaContext";
+import { Skia } from "../../shared/rendering/SkiaContext";
 import {
   createSpriteAnimator,
   drawSpriteCanvas,
@@ -12,28 +12,19 @@ import {
   getSkiaImage,
   isCanvasSpriteReady,
   playAnimation,
-  setSkiaImage,
+  preloadSpriteSheetSkia,
   updateSpriteAnimator,
   type SpriteAnimatorComponent,
 } from "../../shared/sprites";
 import type { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
 import { AQUI_HAY_DRAGONES_PALETTE } from "../../../theme/conceptPacks/aquiHayDragonesConceptPack";
-import { createCanvasPreloadKicker, readVisibleRender } from "./RenderHelper";
+import { readVisibleRender } from "./RenderHelper";
 
 export const GHOST_GALLEON_SPRITE_ID = "ghost_galleon";
 export const GHOST_GALLEON_SHAPE = "ghost_galleon";
 export const GHOST_GALLEON_SECONDS_PER_TICK = 1 / 60;
 export const GHOST_GALLEON_BASE_SIZE = 15;
 const MAX_ANIMATION_STEP_SECONDS = 0.2;
-
-export function getGhostGalleonAssetModule() {
-  return require("../../../../assets/sprites/enemies/ghost_galleon.png");
-}
-
-export function createGhostGalleonAsset(): Asset {
-  const { Asset: ExpoAsset } = require("expo-asset") as typeof import("expo-asset");
-  return ExpoAsset.fromModule(getGhostGalleonAssetModule());
-}
 
 export interface GhostGalleonAnimatorState {
   animator: SpriteAnimatorComponent;
@@ -71,28 +62,8 @@ export function advanceGhostGalleonAnimation(
   return state.animator;
 }
 
-let skiaLoadPromise: Promise<void> | undefined;
 export function preloadGhostGalleonSkiaImage(): Promise<void> {
-  if (skiaLoadPromise) return skiaLoadPromise;
-  if (getSkiaImage(GHOST_GALLEON_SPRITE_ID)) return Promise.resolve();
-  skiaLoadPromise = (async () => {
-    try {
-      const { Skia } = require("@shopify/react-native-skia") as {
-        Skia?: { Data: { fromURI: (u: string) => Promise<unknown> }; Image: { MakeImageFromEncoded: (d: unknown) => unknown } };
-      };
-      if (!Skia) return;
-      const asset = createGhostGalleonAsset();
-      await asset.downloadAsync();
-      const uri = asset.localUri ?? asset.uri;
-      if (!uri) return;
-      const data = await Skia.Data.fromURI(uri);
-      const image = data ? Skia.Image.MakeImageFromEncoded(data) : null;
-      if (image) setSkiaImage(GHOST_GALLEON_SPRITE_ID, image as never);
-    } catch {
-      /* headless / tests */
-    }
-  })();
-  return skiaLoadPromise;
+  return preloadSpriteSheetSkia(GHOST_GALLEON_SPRITE_ID);
 }
 
 function drawFallbackCanvas(ctx: CanvasRenderingContext2D, render: RenderComponent): void {
@@ -105,7 +76,19 @@ function drawFallbackCanvas(ctx: CanvasRenderingContext2D, render: RenderCompone
   ctx.globalAlpha = 1;
 }
 
-const kickOffCanvasPreload = createCanvasPreloadKicker(GHOST_GALLEON_SPRITE_ID);
+function drawFallbackSkia(canvas: SkCanvas, render: RenderComponent): void {
+  if (!Skia) return;
+  const s = Math.max(8, (render.size ?? GHOST_GALLEON_BASE_SIZE) * 0.9);
+  const paint = Skia.Paint();
+  paint.setAntiAlias(true);
+  paint.setStyle(Skia.PaintStyle.Fill);
+  paint.setAlphaf(Math.max(0, Math.min(1, render.opacity ?? 1)));
+  paint.setColor(Skia.Color(AQUI_HAY_DRAGONES_PALETTE.ink));
+  canvas.drawRect(Skia.XYWHRect(-s, -s * 0.35, s * 2, s * 0.7), paint);
+  paint.setColor(Skia.Color(AQUI_HAY_DRAGONES_PALETTE.red));
+  canvas.drawRect(Skia.XYWHRect(-s * 0.2, -s * 0.9, s * 0.15, s * 0.55), paint);
+  paint.reset();
+}
 
 function resolveGhostGalleonEntityAnimator(
   world: World<SpaceInvadersComponentRegistry>,
@@ -130,7 +113,6 @@ export const drawGhostGalleonSpriteCanvas: ShapeDrawer<
       drawSpriteCanvas(ctx, animator, 0, 0, { anchor: "center", opacity: render.opacity });
       return;
     }
-    kickOffCanvasPreload();
     drawFallbackCanvas(ctx, render);
   },
 };
@@ -143,8 +125,10 @@ export const drawSkiaGhostGalleonSprite: ShapeDrawer<
     const render = readVisibleRender(world, entity);
     if (!render) return;
     const animator = resolveGhostGalleonEntityAnimator(world, entity);
-    void preloadGhostGalleonSkiaImage();
-    if (!getSkiaImage(GHOST_GALLEON_SPRITE_ID)) return;
+    if (!getSkiaImage(GHOST_GALLEON_SPRITE_ID)) {
+      drawFallbackSkia(canvas, render);
+      return;
+    }
     drawSpriteSkia(canvas, animator, 0, 0, undefined, {
       anchor: "center",
       opacity: render.opacity,

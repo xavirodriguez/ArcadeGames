@@ -13,7 +13,6 @@
  */
 import { ShapeDrawer, World } from "@tiny-aster/core";
 import type { RenderComponent } from "@tiny-aster/core";
-import type { Asset } from "expo-asset";
 import type { SkCanvas } from "../../shared/rendering/SkiaContext";
 import { Skia } from "../../shared/rendering/SkiaContext";
 import {
@@ -24,13 +23,13 @@ import {
   getSkiaImage,
   isCanvasSpriteReady,
   playAnimation,
-  setSkiaImage,
+  preloadSpriteSheetSkia,
   updateSpriteAnimator,
 } from "../../shared/sprites";
 import { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
 
 import { AQUI_HAY_DRAGONES_PALETTE } from "../../../theme/conceptPacks/aquiHayDragonesConceptPack";
-import { createCanvasPreloadKicker, readVisibleRender } from "./RenderHelper";
+import { readVisibleRender } from "./RenderHelper";
 
 /** Sprite sheet id registered in the shared SpriteRegistry. */
 export const SEA_DRAGON_SPRITE_ID = "sea_dragon";
@@ -54,21 +53,6 @@ const MAX_ANIMATION_STEP_SECONDS = 0.2;
  */
 export const SEA_DRAGON_FRAME_SIZE = { width: 40, height: 32 } as const;
 export const SEA_DRAGON_BASE_SIZE = 15;
-
-// ---------------------------------------------------------------------------
-// Static asset (Metro require kept lazy so headless/test imports stay safe)
-// ---------------------------------------------------------------------------
-
-/** Static module handle of the PNG; resolved by Metro on web and native. */
-export function getSeaDragonAssetModule(): number | string | { uri: string; width: number; height: number } {
-  return require("../../../../assets/sprites/enemies/sea_dragon.png");
-}
-
-/** Bundled asset handle, mirroring SamuraiVisualAssets.loadSamuraiSpritesheetAsset. */
-export function createSeaDragonAsset(): Asset {
-  const { Asset: ExpoAsset } = require("expo-asset") as typeof import("expo-asset");
-  return ExpoAsset.fromModule(getSeaDragonAssetModule());
-}
 
 // ---------------------------------------------------------------------------
 // Deterministic animation driven from the ECS tick (presentation-only state;
@@ -117,35 +101,11 @@ export function advanceSeaDragonAnimation(
 }
 
 // ---------------------------------------------------------------------------
-// Skia image load (Skia needs an explicit SkImage; Canvas lazily loads itself)
+// Backwards-compatible entry point over the shared Skia loader.
 // ---------------------------------------------------------------------------
 
-let skiaLoadPromise: Promise<void> | undefined;
-
-/**
- * Starts the async Skia decode of the sea dragon sheet with expo-asset, exactly
- * once. While the image is not ready the drawers render the procedural fallback
- * silhouette, so no first-frame pop-in ever flashes.
- */
 export function preloadSeaDragonSkiaImage(): Promise<void> {
-  if (skiaLoadPromise) return skiaLoadPromise;
-  if (getSkiaImage(SEA_DRAGON_SPRITE_ID)) return Promise.resolve();
-  if (!Skia) return Promise.resolve();
-
-  skiaLoadPromise = (async () => {
-    try {
-      const asset = createSeaDragonAsset();
-      await asset.downloadAsync();
-      const uri = asset.localUri ?? asset.uri;
-      if (!uri) return;
-      const data = await Skia!.Data.fromURI(uri);
-      const image = data ? Skia!.Image.MakeImageFromEncoded(data) : null;
-      if (image) setSkiaImage(SEA_DRAGON_SPRITE_ID, image);
-    } catch {
-      // Asset pipeline unavailable (headless / tests): keep the fallback silhouette.
-    }
-  })();
-  return skiaLoadPromise;
+  return preloadSpriteSheetSkia(SEA_DRAGON_SPRITE_ID);
 }
 
 // ---------------------------------------------------------------------------
@@ -295,8 +255,6 @@ function drawSkiaSeaDragonFallback(canvas: SkCanvas, render: RenderComponent): v
 // reflexively retries on cache miss, so images always converge once decoded)
 // ---------------------------------------------------------------------------
 
-const kickOffCanvasPreload = createCanvasPreloadKicker(SEA_DRAGON_SPRITE_ID);
-
 // ---------------------------------------------------------------------------
 // ShapeDrawer implementations (entity-local space: the renderer has already
 // translated to the entity transform, like every other Space Invaders drawer)
@@ -328,8 +286,7 @@ export const drawSeaDragonSpriteCanvas: ShapeDrawer<
       });
       return;
     }
-    // Browser asset still decoding (or headless): start the load and stay visible.
-    kickOffCanvasPreload();
+    // Renderer initialization owns loading; keep the silhouette visible meanwhile.
     drawSeaDragonFallbackCanvas(ctx, render);
   },
 };
@@ -342,7 +299,6 @@ export const drawSkiaSeaDragonSprite: ShapeDrawer<
     const render = readVisibleRender(world, entity);
     if (!render) return;
     const animator = resolveSeaDragonEntityAnimator(world, entity);
-    void preloadSeaDragonSkiaImage();
     if (!getSkiaImage(SEA_DRAGON_SPRITE_ID)) {
       drawSkiaSeaDragonFallback(canvas, render);
       return;

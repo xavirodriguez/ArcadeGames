@@ -74,7 +74,7 @@ import { ArcadeEntityBuilder, registerPlatformerEnemyBlueprints, registerPlatfor
 import { setupPlatformerMovementComponents, registerPlatformerTilemapBlueprint, createMainCamera2D, registerPresentationSystems, generateAndInstantiatePlatformerLevel, registerStandardPlatformerCollectibles, registerCollectibleTriggerBlueprint } from "../shared/componentBuilders";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";
 import defaultLevelData from "./levels/level-01.json";
-import { SpriteRegistry, createSpriteAnimator } from "../shared/sprites";
+import { SpriteRegistry, createSpriteAnimator, preloadAllSpriteSheets } from "../shared/sprites";
 import { EchoRunnerSpriteSystem } from "./systems/EchoRunnerSpriteSystem";
 import { JuiceOrchestrator } from "../shared/rendering/JuiceOrchestrator";
 import * as SharedVFX from "../shared/rendering/SharedVFX";
@@ -568,6 +568,7 @@ export class EchoRunnerGame extends PlatformerArcadeGame<EchoRunnerGameState, Ec
   }
 
   public initializeRenderer(renderer: Renderer<CoreComponentRegistry, RenderContext>): void {
+    void preloadAllSpriteSheets(["oni_red"], renderer.type === "canvas" ? "canvas" : "skia");
     SharedVFX.registerSharedVFX(renderer);
     if (renderer.type === "skia") {
       const r = renderer as Renderer<CoreComponentRegistry, any>;

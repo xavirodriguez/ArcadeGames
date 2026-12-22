@@ -11,7 +11,6 @@ import {
   drawSpriteCanvas,
   drawSpriteSkia,
   isCanvasSpriteReady,
-  preloadSpriteSheetCanvas,
   updateSpriteAnimator,
   SpriteRegistry,
   type SpriteAnimatorComponent,
@@ -39,15 +38,6 @@ function readRender(world: World<CoreComponentRegistry>, entity: number): Render
   const render = world.getComponent(entity, "Render") as RenderComponent | undefined;
   return !render || !render.visible ? null : render;
 }
-let canvasPreloadStarted = false;
-function kickOffCanvasPreload(): void {
-  if (canvasPreloadStarted || typeof Image === "undefined") return;
-  canvasPreloadStarted = true;
-  preloadSpriteSheetCanvas(LANCERO_SPRITE_ID).catch(() => {
-    canvasPreloadStarted = false;
-  });
-}
-
 function drawLanceroFallback(ctx: CanvasRenderingContext2D, size: number): void {
   const s = Math.max(12, size);
   ctx.fillStyle = "#c4a574";
@@ -68,7 +58,6 @@ export const drawLanceroSpriteCanvas: ShapeDrawer<CanvasRenderingContext2D, Core
       drawSpriteCanvas(ctx, animator, 0, 0, { anchor: "feet", opacity: render.opacity });
       return;
     }
-    kickOffCanvasPreload();
     drawLanceroFallback(ctx, render.size ?? 32);
   },
 };
@@ -117,8 +106,7 @@ export const drawSkiaLanceroSprite: ShapeDrawer<RenderContext, CoreComponentRegi
       return;
     }
 
-    // drawSpriteSkia starts the existing async preload and returns false while
-    // the image is unavailable; keep Lancero visible until the cache is ready.
+    // Renderer initialization starts the preload; keep Lancero visible until the cache is ready.
     canvas.save();
     try {
       const offsetX = (animator.offsetX ?? 0) * animator.scale;

@@ -164,6 +164,7 @@ export class TowerDefenseGame extends BaseGame<
 
   protected override async onRegisterSystems(): Promise<void> {
     SpriteRegistry.init();
+    void preloadAllSpriteSheets(["tower_basic_art", "tower_sniper_art"]);
 
     this.config = this.setupArcadeGameConfig(
       this.baseConfig,
@@ -417,7 +418,6 @@ export class TowerDefenseGame extends BaseGame<
             drawTdMapBackground,
             drawTdVfxCanvas,
           } = require("./rendering/TowerDefenseCanvasVisuals");
-          preloadAllSpriteSheets(["tower_basic_art", "tower_sniper_art"]).catch(() => {});
           r.registerShape("tower_basic", drawTowerBasic);
           r.registerShape("tower_sniper", drawTowerSniper);
           r.registerShape("tower_rapid", drawTowerRapid);

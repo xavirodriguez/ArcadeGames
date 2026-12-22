@@ -38,7 +38,12 @@ export class AsteroidsRoom extends BaseRoom<AsteroidsState, AsteroidsComponentRe
   private sessionPlayerIds = new Map<string, string>();
   private networkMetrics = new NetworkMetricsCollector();
   private replicationTracker = new ReplicationStateTracker();
-  private budgetManager = new NetworkBudgetManager();
+  /**
+   * Protected (not private) so test internal-access intersections can expose
+   * it without reducing the intersection to `never` — same visibility-change
+   * precedent as `BaseRoom.newClients`/`world`. No runtime effect.
+   */
+  protected budgetManager = new NetworkBudgetManager();
   private deltaSystem = new NetworkDeltaSystem(this.replicationTracker);
   private REPLICATION_MODE: 'legacy' | 'interest' | 'delta' | 'budget' | 'binary' = 'binary';
 

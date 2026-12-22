@@ -1,11 +1,11 @@
 import { AsteroidsRoom } from "../AsteroidsRoom";
 import { type Client, CloseCode } from "@colyseus/core";
-import { World, TouchInputState } from "@tiny-aster/core";
+import { World, TouchInputState, type NetworkBudgetManager } from "@tiny-aster/core";
 import { type InputRingBuffer } from "@tiny-aster/network";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry, findPlayerSlotByPlayerId, findShipByPlayerId } from "@tiny-aster/games";
 import { InputFrame } from "../NetTypes";
 
-type AsteroidsRoomInternalAccess = AsteroidsRoom & { world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>; playerEntities: Map<string, number>; despawnPlayer(client: Client, entity?: number): void; inputBuffers: Map<string, InputRingBuffer> };
+type AsteroidsRoomInternalAccess = AsteroidsRoom & { world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>; playerEntities: Map<string, number>; despawnPlayer(client: Client, entity?: number): void; inputBuffers: Map<string, InputRingBuffer>; cleanupClient(client: Client): void; reconnectionGraceSeconds: number; budgetManager: NetworkBudgetManager };
 function getRoomInternal(room: AsteroidsRoom): AsteroidsRoomInternalAccess { return room as unknown as AsteroidsRoomInternalAccess; }
 type MessageHandler = (client: Client, message: unknown) => void;
 type MockClient = Pick<Client, "sessionId" | "send">;
@@ -383,5 +383,93 @@ describe("MP-02 input pipeline consistency", () => {
     // Duplicate of an accepted tick: rejected, original frame intact.
     submit(client, { protocolVersion: 1, tick: 1, timestamp: 2, actions: ["shoot"], axes: {} });
     expect(stored(client.sessionId, 1)).toEqual(before);
+  });
+});
+
+// ---- MP-04: reconnect spawn idempotency & final-leave cleanup --------------
+// (a) MP-A07 remaining: reconnection within the grace period re-invokes onJoin
+// with the same sessionId — the live entity must be reused, not duplicated.
+// (b) MP-A10/Q3: fixed grace window + room-owned per-session cleanup hook.
+describe("MP-04 reconnect & cleanup", () => {
+  let room: AsteroidsRoom;
+
+  beforeEach(async () => {
+    room = await createHarnessRoom(555001);
+  });
+
+  afterEach(() => { room.onDispose(); });
+
+  it("(a): reconnection within the grace period reuses the ship entity (no duplicate spawn)", async () => {
+    const client = createMockClient("mp04-reconnect");
+    room.onJoin(client, { name: "RC" });
+    const internal = getRoomInternal(room);
+    const entityBefore = internal.playerEntities.get(client.sessionId);
+    expect(entityBefore).toBeDefined();
+    expect(internal.world.query("Ship")).toHaveLength(1);
+
+    // Temporary disconnect: reconnection succeeds, grace preserved.
+    room.allowReconnection = jest.fn().mockResolvedValue(undefined);
+    await room.onLeave(client, CloseCode.GOING_AWAY);
+    expect(room.state.players.has(client.sessionId)).toBe(true);
+
+    // Reconnect: onJoin runs again with the same sessionId.
+    room.onJoin(client, { name: "RC" });
+
+    const entityAfter = internal.playerEntities.get(client.sessionId);
+    expect(entityAfter).toBe(entityBefore); // same entity, not a duplicate
+    expect(entityAfter).toBeDefined();
+    expect(internal.world.hasEntity(entityAfter!)).toBe(true);
+    expect(internal.world.query("Ship")).toHaveLength(1);
+    expect(internal.world.query("PlayerIdentity")).toHaveLength(1);
+    expect(room.getPlayerIdForSession(client.sessionId)).toBe("player-1");
+  });
+
+  it("(a): respawn happens when the entity died during the disconnect", async () => {
+    const client = createMockClient("mp04-died");
+    room.onJoin(client, { name: "D" });
+    const internal = getRoomInternal(room);
+    const entityBefore = internal.playerEntities.get(client.sessionId);
+    if (entityBefore === undefined) throw new Error("ship not spawned");
+
+    // The ship is destroyed while the client is disconnected.
+    internal.world.getCommandBuffer().removeEntity(entityBefore);
+    internal.world.flush();
+
+    room.allowReconnection = jest.fn().mockResolvedValue(undefined);
+    await room.onLeave(client, CloseCode.GOING_AWAY);
+    room.onJoin(client, { name: "D" });
+
+    const entityAfter = internal.playerEntities.get(client.sessionId);
+    expect(entityAfter).toBeDefined();
+    expect(entityAfter).not.toBe(entityBefore);
+    expect(internal.world.hasEntity(entityAfter!)).toBe(true);
+    expect(internal.world.query("Ship")).toHaveLength(1);
+  });
+
+  it("(b): reconnection grace defaults to 10 seconds (fixed, not client-configurable)", () => {
+    const internal = getRoomInternal(room);
+    expect(internal.reconnectionGraceSeconds).toBe(10);
+  });
+
+  it("(b): cleanupClient releases room-owned per-session state (budget cursor)", () => {
+    const client = createMockClient("mp04-budget");
+    room.onJoin(client, { name: "B" });
+    const internal = getRoomInternal(room);
+    const removeSpy = jest.spyOn(internal.budgetManager, "removeSession");
+
+    internal.cleanupClient(client);
+
+    expect(removeSpy).toHaveBeenCalledWith(client.sessionId);
+    removeSpy.mockRestore();
+  });
+
+  it("(b): cleanupClient is idempotent (second call is a safe no-op)", () => {
+    const client = createMockClient("mp04-idem");
+    room.onJoin(client, { name: "I" });
+    const internal = getRoomInternal(room);
+
+    internal.cleanupClient(client);
+    expect(() => internal.cleanupClient(client)).not.toThrow();
+    expect(internal.playerEntities.has(client.sessionId)).toBe(false);
   });
 });

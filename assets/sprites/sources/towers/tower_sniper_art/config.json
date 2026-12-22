@@ -1,0 +1,22 @@
+{
+  "id": "tower_sniper_art",
+  "definitionSource": "manual",
+  "assetPath": "assets/sprites/towers/tower2.png",
+  "frameWidth": 34,
+  "frameHeight": 34,
+  "sourceMode": "full-image",
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5
+  },
+  "animations": {
+    "idle": {
+      "frameDuration": 1,
+      "loop": true,
+      "frames": {
+        "type": "rectangles",
+        "rects": []
+      }
+    }
+  }
+}

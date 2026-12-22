@@ -1,0 +1,49 @@
+{
+  "id": "ghost_galleon",
+  "definitionSource": "manual",
+  "assetPath": "assets/sprites/enemies/ghost_galleon.png",
+  "frameWidth": 40,
+  "frameHeight": 32,
+  "sourceMode": "frames",
+  "animations": {
+    "sail": {
+      "frameDuration": 0.18,
+      "loop": true,
+      "frames": {
+        "type": "row",
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 32,
+        "count": 8,
+        "spacing": 40
+      }
+    },
+    "hit": {
+      "frameDuration": 0.09,
+      "loop": false,
+      "frames": {
+        "type": "row",
+        "x": 0,
+        "y": 32,
+        "w": 40,
+        "h": 32,
+        "count": 3,
+        "spacing": 40
+      }
+    },
+    "death": {
+      "frameDuration": 0.12,
+      "loop": false,
+      "frames": {
+        "type": "row",
+        "x": 0,
+        "y": 64,
+        "w": 40,
+        "h": 32,
+        "count": 6,
+        "spacing": 40
+      }
+    }
+  }
+}

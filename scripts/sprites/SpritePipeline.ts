@@ -91,7 +91,7 @@ function resolveManualAssetPath(repositoryRoot: string, assetPath: string, sprit
   if (
     assetPath.length === 0 ||
     /\\/.test(assetPath) ||
-    /\\s/.test(assetPath) ||
+    /\s/.test(assetPath) ||
     assetPath.startsWith("/") ||
     /^[A-Za-z]:/.test(assetPath) ||
     assetPath.split("/").some((segment) => segment === "" || segment === "." || segment === "..")

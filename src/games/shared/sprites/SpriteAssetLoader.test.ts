@@ -38,16 +38,21 @@ describe("SpriteAssetLoader", () => {
 
   it("deduplicates a synchronous re-entrant preload before starting a second decode", async () => {
     const image: TestImage = { id: "decoded" };
-    let loader!: SpriteAssetLoader<TestImage>;
-    let reentrantPromise: Promise<void> | undefined;
+    const loaderRef: { current: SpriteAssetLoader<TestImage> | undefined } = {
+      current: undefined
+    };
+    const reentrant: { promise: Promise<void> | undefined } = { promise: undefined };
     const decode = jest.fn(() => {
-      reentrantPromise = loader.preload("ship");
+      const currentLoader = loaderRef.current;
+      if (!currentLoader) throw new Error("SpriteAssetLoader reference is not initialized.");
+      reentrant.promise = currentLoader.preload("ship");
       return Promise.resolve(image);
     });
-    loader = new SpriteAssetLoader<TestImage>(decode);
+    const loader = new SpriteAssetLoader<TestImage>(decode);
+    loaderRef.current = loader;
 
     const pending = loader.preload("ship");
-    expect(reentrantPromise).toBe(pending);
+    expect(reentrant.promise).toBe(pending);
     expect(decode).toHaveBeenCalledTimes(1);
 
     await pending;

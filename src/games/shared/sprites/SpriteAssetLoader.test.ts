@@ -36,6 +36,25 @@ describe("SpriteAssetLoader", () => {
     expect(loader.getImage("ship")).toBe(image);
   });
 
+  it("deduplicates a synchronous re-entrant preload before starting a second decode", async () => {
+    const image: TestImage = { id: "decoded" };
+    let loader!: SpriteAssetLoader<TestImage>;
+    let reentrantPromise: Promise<void> | undefined;
+    const decode = jest.fn(() => {
+      reentrantPromise = loader.preload("ship");
+      return Promise.resolve(image);
+    });
+    loader = new SpriteAssetLoader<TestImage>(decode);
+
+    const pending = loader.preload("ship");
+    expect(reentrantPromise).toBe(pending);
+    expect(decode).toHaveBeenCalledTimes(1);
+
+    await pending;
+    expect(loader.getImage("ship")).toBe(image);
+    expect(loader.getLoadState("ship")).toBe("ready");
+  });
+
   it("records synchronous decoder exceptions as failures and remains retryable", async () => {
     let attempts = 0;
     const loader = new SpriteAssetLoader<TestImage>(() => {

@@ -547,6 +547,56 @@ describe("SpritePipeline", () => {
     expect(() => generateSpriteArtifacts({ repositoryRoot })).toThrow(/duplicate sprite sheet id/i);
   });
 
+  it("supports manual full-image sources without copying the original PNG", () => {
+    const assetPath = "assets/sprites/manual-fixtures/full-image.png";
+    const sourcePath = path.join(repositoryRoot, assetPath);
+    fs.mkdirSync(path.dirname(sourcePath), { recursive: true });
+    fs.writeFileSync(sourcePath, makePng(24, 18));
+
+    writeSource(
+      repositoryRoot,
+      "props",
+      "manual_full_image",
+      {
+        id: "manual_full_image",
+        definitionSource: "manual",
+        assetPath,
+        frameWidth: 48,
+        frameHeight: 36,
+        sourceMode: "full-image",
+        anchor: { x: 0.5, y: 0.5 },
+        animations: {
+          idle: {
+            frameDuration: 1,
+            loop: true,
+            frames: { type: "rectangles", rects: [] }
+          }
+        }
+      },
+      "unused.png",
+      makePng(1, 1)
+    );
+    fs.rmSync(path.join(repositoryRoot, "assets/sprites/sources/props/manual_full_image/unused.png"));
+
+    const result = generateSpriteArtifacts({ repositoryRoot });
+    const definition = result.artifacts.find((artifact) =>
+      artifact.path.endsWith("manual_full_image.generated.ts")
+    );
+
+    expect(result.sheets).toHaveLength(1);
+    expect(result.sheets[0]).toMatchObject({
+      id: "manual_full_image",
+      definitionSource: "manual",
+      sourceMode: "full-image"
+    });
+    expect(definition?.content).toContain('"assetPath": "assets/sprites/manual-fixtures/full-image.png"');
+    expect(definition?.content).toContain('"sourceMode": "full-image"');
+    expect(definition?.content).toContain('"frames": []');
+    expect(result.artifacts.map((artifact) => artifact.path)).not.toContain(
+      "assets/sprites/generated/props/manual_full_image.atlas.png"
+    );
+  });
+
   it("writes manual artifacts deterministically and verifies them in check mode", () => {
     const assetPath = "assets/sprites/manual-fixtures/deterministic.png";
     const assetFile = path.join(repositoryRoot, assetPath);

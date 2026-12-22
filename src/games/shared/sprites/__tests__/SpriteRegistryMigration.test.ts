@@ -1,5 +1,5 @@
 import { SPRITE_SHEET_CATALOG } from "../SpriteRegistry";
-import { LEGACY_MANUAL_SPRITE_CATALOG } from "./fixtures/legacy-manual-sprite-catalog";
+import { LEGACY_MANUAL_SPRITE_CATALOG } from "../fixtures/legacy-manual-sprite-catalog";
 
 const DEFAULT_SOURCE_MODE = "frames" as const;
 const DEFAULT_ANCHOR = { x: 0.5, y: 1 } as const;

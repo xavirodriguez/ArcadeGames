@@ -467,6 +467,10 @@ describe("SpritePipeline", () => {
       );
       fs.rmSync(path.join(repositoryRoot, "assets/sprites/sources/enemies/manual_external_path", "unused.png"));
       expect(() => generateSpriteArtifacts({ repositoryRoot })).toThrow(/invalid repository-relative assetPath/i);
+      fs.rmSync(
+        path.join(repositoryRoot, "assets/sprites/sources/enemies/manual_external_path"),
+        { recursive: true, force: true }
+      );
 
       const symlinkAsset = path.join(repositoryRoot, "assets/sprites/manual-fixtures/external.png");
       fs.mkdirSync(path.dirname(symlinkAsset), { recursive: true });

@@ -620,7 +620,7 @@ function buildOneSpriteSheet(
         frameWidth: source.config.frameWidth,
         frameHeight: source.config.frameHeight,
         anchor: source.config.anchor,
-        defaultLoop: source.config.defaultLoop,
+        defaultLoop: "defaultLoop" in source.config ? source.config.defaultLoop : undefined,
         animationOverrides: source.config.animations,
         eventsOverlay: events?.animations
       }

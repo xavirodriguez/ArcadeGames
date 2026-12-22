@@ -23,7 +23,7 @@ export interface LegacyManualSpriteSheet {
 }
 
 /** Snapshot of the 18 pre-migration SpriteRegistry definitions, before runtime defaults. */
-export const LEGACY_MANUAL_SPRITE_CATALOG = [
+export const LEGACY_MANUAL_SPRITE_CATALOG: readonly LegacyManualSpriteSheet[] = [
   {
     "id": "oni_red",
     "assetPath": "assets/sprites/enemies/enemy2.png",
@@ -1089,4 +1089,4 @@ export const LEGACY_MANUAL_SPRITE_CATALOG = [
       }
     }
   }
-] as const satisfies readonly LegacyManualSpriteSheet[];
+];

@@ -105,6 +105,23 @@ describe("SpriteDrawer loading lifecycle", () => {
 
 
 describe("SpriteDrawer cache characterization", () => {
+  beforeEach(() => {
+    attempts = 0;
+    Object.defineProperty(globalThis, "Image", {
+      configurable: true,
+      writable: true,
+      value: RetryTestImage
+    });
+  });
+
+  afterEach(() => {
+    if (originalImageDescriptor) {
+      Object.defineProperty(globalThis, "Image", originalImageDescriptor);
+    } else {
+      Reflect.deleteProperty(globalThis, "Image");
+    }
+  });
+
   it("deduplicates concurrent Canvas preloads and exposes loading-to-failed transitions", async () => {
     const sheetId = "sprite_concurrent_preload_characterization";
     SpriteRegistry.register({ ...RETRY_SHEET, id: sheetId });
@@ -114,10 +131,13 @@ describe("SpriteDrawer cache characterization", () => {
     const firstRequest = preloadSpriteSheetCanvas(sheetId);
     const secondRequest = preloadSpriteSheetCanvas(sheetId);
 
-    expect(secondRequest).toBe(firstRequest);
     expect(getCanvasSpriteLoadState(sheetId)).toBe("loading");
 
-    await expect(firstRequest).rejects.toThrow("Failed to load sprite sheet");
+    const outcomes = await Promise.allSettled([firstRequest, secondRequest]);
+    expect(outcomes).toEqual([
+      expect.objectContaining({ status: "rejected" }),
+      expect.objectContaining({ status: "rejected" })
+    ]);
     expect(attempts).toBe(1);
     expect(getCanvasSpriteLoadState(sheetId)).toBe("failed");
   });

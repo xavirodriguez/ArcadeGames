@@ -68,7 +68,7 @@ That last pair means a resolved preload promise does **not** always mean the she
 | Preload an unregistered id | Resolves as a no-op; state remains `unregistered`. |
 | Preload an already-ready id | Resolves as a no-op. |
 | Preload an id already marked failed | Resolves as a no-op; the failure remains recorded. |
-| Start a second preload while the same backend is pending | Returns the existing pending promise; one decode is shared for that id/backend. |
+| Start a second preload while the same backend is pending | Reuses the same underlying in-flight decode for that id/backend. The exported `async` preload function may return distinct promise wrappers, so callers must assert one decode attempt rather than promise-reference identity. |
 | Successful Canvas/Skia decode | Stores the decoded image and removes the pending entry in `finally`. |
 | Failed Canvas/Skia decode | Marks only that backend failed and removes its pending entry in `finally`. The caller's preload promise rejects. |
 | Retry a registered id | Clears the selected backend's failure marker, starts/joins its preload, and awaits selected backends. Unknown ids throw. |
@@ -155,10 +155,12 @@ The next implementation should preserve these verified behaviors:
 - [x] Inspect current registry, loader, tests, provider adapter, ECS adapter and representative callers.
 - [x] Create a dedicated branch from the current `master` head.
 - [x] Add regression characterization for concurrent Canvas deduplication and backend state isolation.
-- [ ] Run `pnpm exec jest --runInBand src/games/shared/sprites/SpriteDrawer.test.ts`.
-- [ ] Run `pnpm run sprites:ci`.
-- [ ] Run `pnpm run check:agent-guardrails`.
-- [ ] Run `pnpm run ci` and the PR CI workflows.
+- [x] Run `pnpm run sprites:validate` in CI (passed on the initial T0 commit).
+- [x] Run `pnpm run check:agent-guardrails` in CI (passed on the initial T0 commit).
+- [ ] Run `pnpm exec jest --runInBand src/games/shared/sprites/SpriteDrawer.test.ts` after the assertion/setup correction.
+- [ ] Re-run the complete CI workflow after the correction.
+
+**Initial CI result (commit `8f255de6`):** the two newly added tests failed because the test compared promise wrapper identity and the second describe block did not install its fake `Image` constructor. Those test-harness defects are corrected in the follow-up commit; they do not establish a loader regression. The main CI job also reported an existing worker heap exhaustion in `@tiny-aster/games#build` (`ERR_WORKER_OUT_OF_MEMORY`), Jest workers terminated with `SIGTERM`, and an application typecheck process exhausted its 4 GiB heap. These are separate resource failures; no unrelated thresholds or test settings were changed.
 
 The GitHub file-editing connection can create commits and PRs but cannot execute repository shell commands. CI results must be used for executable verification; no local test/build result is claimed by this audit.
 

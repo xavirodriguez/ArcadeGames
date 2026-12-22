@@ -1,6 +1,6 @@
 # MP-04 — Identidad y lifecycle comunes: auditoría documental y plan de ejecución
 
-**Estado:** Auditoría completada (solo lectura); decisiones pendientes de aprobación
+**Estado:** Auditoría completada (solo lectura); decisiones Q1-Q3 tomadas (2026-12-22, §5); Q1 corregido en PR propio `fix/gw-multi-join-player-wipe`
 **Repositorio:** `xavirodriguez/ArcadeGames`
 **Base auditada:** `master` @ `3b28bcbc` (rama `docs/mp-04-identity-lifecycle-audit`). MP-02 está fusionado; MP-03 (rama `fix/mp-03-replication-sequence-ack`, pendiente de PR) añade limpieza de trackers en `cleanupClient` y elimina `clientAcks` — ambos relevantes para este inventario y señalados donde aplica.
 **Alcance:** modelos de identidad por sala, ciclo de vida de conexión (join/drop/reconexión/expiración), inventario de estado por sesión y su cobertura de limpieza, política de host/autoridad.
@@ -56,14 +56,16 @@ Separar jugador, sesión y entidad sin imponer un modelo de juego: `playerId` (i
 
 | ID | Hallazgo | Severidad | Estado |
 |---|---|---:|---|
-| MP-A07 | El spawn de reconexión no es idempotente: `onJoin`→`spawnPlayer` se re-ejecuta y la entidad anterior queda huérfana (Asteroids/SI) o el wipe destruye otros jugadores (GW) | Alta | Verificado |
-| MP-A08 | No existe contrato común de identidad: solo Asteroids separa `sessionId` de `playerId`; GW/SI incrustan `sessionId` en estado de gameplay y nombres | Media | Verificado |
-| MP-A09 | La semántica del grace period (10 s, qué persiste, qué se limpia, rejoin tras expirar) es implícita y no está documentada ni testeada | Media | Verificado |
+| MP-A07 | El spawn de reconexión no es idempotente: `onJoin`→`spawnPlayer` se re-ejecuta y la entidad anterior queda huérfana (Asteroids/SI) o el wipe destruye otros jugadores (GW) | Alta | GW **corregido** (`fix/gw-multi-join-player-wipe`); Asteroids/SI pendiente MP-04 proper |
+| MP-A08 | No existe contrato común de identidad: solo Asteroids separa `sessionId` de `playerId`; GW/SI incrustan `sessionId` en estado de gameplay y nombres | Media | Diferido por decisión Q2 (§5): `sessionId` vale como identidad mientras dure la plaza; C1 queda en Asteroids |
+| MP-A09 | La semántica del grace period (10 s, qué persiste, qué se limpia, rejoin tras expirar) es implícita y no está documentada ni testeada | Media | Decidido en Q3 (§5): constante de 10 s fijos + propiedad `protected` sobrescribible; implementación MP-04 proper |
 | MP-A10 | `NetworkBudgetManager.cursors` retiene un cursor por sesión definitiva (sin `removeSession`) | Baja | Verificado |
 | MP-A11 | `spawnPlayer(client, validOptions: any)` y `onCreate(options: any)` en GW/SI: deuda de tipado en la frontera de opciones (BaseRoom ya valida con `BaseJoinOptionsSchema`) | Baja | Verificado |
 | MP-A12 | No hay patrón de host/autoridad en ninguna sala; nada que formalizar por ahora | Info | Verificado (búsqueda sin hallazgos) |
 
 ### MP-A07 — Spawn no idempotente en reconexión (Alta)
+
+> **Actualización 2026-12-22:** la parte de Geometry Wars está corregida en `fix/gw-multi-join-player-wipe` (wipe movido a `setupSimulation`; tests de dos joins). Quedan pendientes Asteroids y Space Invaders (entidad duplicada en reconexión) para MP-04 proper.
 
 Colyseus vuelve a invocar `onJoin` con el mismo `sessionId` cuando el cliente reconecta dentro del grace. `BaseRoom.onJoin` llama `spawnPlayer` sin comprobar si ya existe una entidad viva para esa sesión:
 
@@ -134,11 +136,11 @@ Grace = 10 s (default compartido; ver Q3 sobre configurabilidad). Desconexión t
 
 `MP-A07 (spawn idempotente) → MP-A10/4.4 (hook de limpieza) → MP-A09 (tests de lifecycle) → MP-A08 (contrato identidad + adaptación GW/SI, según Q2) → MP-A11 (tipos)`. MP-A07 es P0: es un defecto de correcta jugabilidad multi-sesión, no solo higiene.
 
-## 5. Decisiones pendientes (bloquean la implementación)
+## 5. Decisiones (tomadas 2026-12-22)
 
-- **Q1 — GW wipe-all:** ¿se corrige dentro de MP-04 (spawn idempotente + fin del wipe) o el multiplayer de GW se declara fuera de alcance (juego no funcional en producción) y se limita a documentar? Recomendación: corregir — el patrón es incorrecto en cualquier caso y el test de no-interferencia entre sesiones lo cubre de paso.
-- **Q2 — Identidad GW/SI:** ¿adoptan el puente `playerId` estilo C1 ahora (migración por juego: schema + componentes + tests) o se documenta `sessionId` como identidad opaca aceptable hasta que cada juego lo requiera? Recomendación: contrato común ya definido; migración GW/SI como tarea por juego diferida (MP-04 define el contrato y el adaptador de Asteroids como referencia; la migración effective de GW/SI puede ser fase separada para no mezclar riesgo).
-- **Q3 — Grace period:** ¿10 s fijo como default compartido, o configurable por sala vía `BaseRoomOptions`? Recomendación: default 10 s + opción `reconnectionGraceSeconds` opcional (sin romper salas existentes).
+- **Q1 — GW wipe-all: CORREGIDO en PR propio, antes que el resto** (`fix/gw-multi-join-player-wipe`, commits `88480104` + `e8453a06`). No basta con borrar el bucle: `GeometryWarsGameScene.ts:176` crea siempre un jugador local en el `onEnter` de la escena, y el bucle existía para quitarlo. El borrado se movió a `setupSimulation`, después de `init()` (ocurre una sola vez); `spawnPlayer` ya no limpia. Verificado empíricamente (test en rojo): el jugador por defecto existe de forma síncrona tras `init()` (`query("Player")=1` tras `onCreate` en master), así que el wipe en setup lo captura. Tests: dos joins → dos entidades distintas y vivas + `query("Player").length === 2`; jugador por defecto ausente antes de cualquier join. Rojo→verde demostrado; server 75/75, ratchet exit 0 (−8 casts), server tsc exit 0. **Queda pendiente para MP-04 proper:** el spawn duplicado en reconexión de Asteroids/SI (MP-A07 restante) y la idempotencia general de `spawnPlayer`.
+- **Q2 — Identidad GW/SI: DIFERIDA.** No se crea ahora el contrato común ni el adaptador. El `sessionId` se conserva al reconectar, así que sirve como identidad mientras dure la plaza. Se documenta (este documento) y el puente C1 queda en Asteroids como implementación concreta. Volver a ello cuando un juego necesite reconocer a alguien tras un join nuevo (p. ej. conservar puntuación). Si molesta que el nombre por defecto enseñe el `sessionId` (`Player ${sessionId}` en GW/SI), es un arreglo aparte y pequeño.
+- **Q3 — Grace period: 10 s fijos, sin opción en `BaseRoomOptions`.** Las opciones que manda el cliente al crear la sala llegan a `onCreate`, así que quien crea la sala podría fijar 3600 s y retener plazas. El 10 se extrae a una constante; si alguna sala necesita otro valor, será una propiedad `protected` que la subclase sobrescriba (no opciones de red del cliente). Implementación: MP-04 proper.
 
 ## 6. Estado de ejecución
 

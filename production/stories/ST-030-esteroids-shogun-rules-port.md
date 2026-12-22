@@ -1,7 +1,7 @@
 # ST-030: Port reglas shogun + tests (Jest)
 
 > **Epic:** EP-010 (Migración arcade-esteroids)
-> **Status:** IMPLEMENTED — awaiting code review + /story-done (2026-12-22)
+> **Status:** Complete (2026-12-22)
 > **Type:** Migration
 > **Estimate:** 1.5 days
 > **Assignee:** gameplay-programmer
@@ -97,7 +97,7 @@ resumen de la comparación de paridad con el archive (SHA fijado).
 - [x] Golden de pista fijado y verde (ejecución repetida): sha256 `ee290756adbc829b6f0bd599022eb260823109dcd5ac79685130d814e0df10cd`
 - [x] Paridad contra archive verificada y evidenciada (ver Evidence)
 - [x] `pnpm run check:agent-guardrails` + `check:duplication` exit 0 (guardrails 0 errors; jscpd ratchet PASS, −5 líneas vs baseline)
-- [ ] Code review PASS (revisor: technical-director)
+- [x] Code review PASS — APPROVED WITH SUGGESTIONS (`/code-review src/games/shogun/`, 2026-12-22; sin cambios bloqueantes; revisión automatizada con especialistas, firma humana de technical-director no registrada)
 
 ---
 
@@ -140,3 +140,17 @@ resumen de la comparación de paridad con el archive (SHA fijado).
 
 - Controlador ECS y systems → ST-033. Renderer → ST-035. Balance/tuning → fase de playtest.
 - Depends on: nada (primera story del epic). Unlocks: ST-033.
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-22
+**Criteria**: 5/5 passing (AC-01…AC-05; 0 deferred, 0 untested)
+**Deviations**:
+- ADVISORY: `docs/architecture/tr-registry.yaml` no existe en este repo; gobernanza = ADR-022 (ya documentado arriba).
+- ADVISORY: `src/games/shogun/types/` previsto en la spec no se creó; tipos exportados inline desde `shogunRules.ts`.
+- ADVISORY: `Type: Migration` no pertenece al catálogo canónico; evaluada bajo gate Logic (unit tests PASS). Añadir `Type: Logic` en futuras stories de reglas puras.
+- ADVISORY: `src/games/shogun/jest.config.cjs` mantiene `diagnostics: false` y `moduleNameMapper` vestigial; recomendado eliminar antes de ST-033.
+- ADVISORY: deudas heredadas del port fiel (complejidad/hardcoded/JSDoc/`Math.sin` cross-engine/edge cases) diferidas a ST-033/035 según ADR-022 y `/code-review` (APPROVED WITH SUGGESTIONS). No se registran en `docs/tech-debt-register.md` por decisión del usuario; quedan como gates de ST-033.
+**Test Evidence**: Logic — `src/games/shogun/__tests__/shogunRules.test.ts` + `shogunTrackGolden.test.ts` (2 suites / 9 tests PASS; golden `ee290756…f10cd`; paridad 9/9 vs archive `@ ab1164a3`). Guardrails `pnpm run check:agent-guardrails` exit 0 (2026-12-22).
+**Code Review**: Complete — `/code-review src/games/shogun/` = APPROVED WITH SUGGESTIONS (revisor declarado: technical-director; sin firma humana separada).

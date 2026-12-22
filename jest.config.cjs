@@ -25,6 +25,7 @@ module.exports = {
     "<rootDir>/src/games/outrun/jest.config.cjs",
     "<rootDir>/src/games/galaxian/jest.config.cjs",
     "<rootDir>/src/games/centipede/jest.config.cjs",
-    "<rootDir>/src/games/shogun/jest.config.cjs"
+    "<rootDir>/src/games/shogun/jest.config.cjs",
+    "<rootDir>/src/games/streets/jest.config.cjs"
   ]
 };

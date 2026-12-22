@@ -44,3 +44,10 @@ Previous task (paused): Designing onboarding UX spec — Sections B, B2, B3, C w
 - Test written: src/games/shogun/__tests__/shogunRules.test.ts + shogunTrackGolden.test.ts (9 tests, PASS; golden ee290756…f10cd; paridad runtime 9/9 vs archive @ ab1164a3)
 - Blockers: typecheck:app OOM ambiental (preexistente); typecheck dirigido OK
 - Next: /code-review src/games/shogun/ then /story-done production/stories/ST-030-esteroids-shogun-rules-port.md
+
+## Session Extract — /dev-story 2026-12-22 (ST-031)
+- Story: production/stories/ST-031-esteroids-streets-rules-stages-port.md — Port reglas + stages streets + tests (Jest)
+- Files changed: src/games/streets/streetsRules.ts, src/games/streets/streetsStages.ts, src/games/streets/jest.config.cjs, src/games/streets/__tests__/streetsRules.test.ts, src/games/streets/__tests__/streetsStagesGolden.test.ts, jest.config.cjs, scripts/duplication-baseline.json, scripts/color-literals-baseline.json, production/stories/ST-031 (evidencia+DoD)
+- Test written: streetsRules.test.ts + streetsStagesGolden.test.ts (9 tests, PASS; golden etapas 18c40f07…9964; paridad runtime 11/11 vs archive @ ab1164a3; método cp byte-a-byte + solo header)
+- Blockers: ninguno (baselines duplication +5 líneas / colors +366 actualizados vía tooling oficial, justificados en la story)
+- Next: /code-review src/games/streets/ then /story-done production/stories/ST-031-esteroids-streets-rules-stages-port.md

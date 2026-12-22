@@ -173,6 +173,28 @@ describe("MultiplayerSystems", () => {
       const page2FarIds = page2.slice(16).map(e => e.entityId);
       expect(page1FarIds).not.toEqual(page2FarIds);
     });
+
+    it("removeSession resets the per-session far-entity cursor (MP-04 final-leave cleanup)", () => {
+      const budgetManager = new NetworkBudgetManager();
+      const items = Array.from({ length: 30 }, (_, i) => ({
+        entityId: (i + 1).toString(),
+        distance: (i + 1) * 10
+      }));
+
+      const page1 = budgetManager.prioritize("sess1", items, "1");
+      const page1FarIds = page1.slice(16).map(e => e.entityId);
+
+      // The cursor advances between calls (tail rotation).
+      const page2 = budgetManager.prioritize("sess1", items, "1");
+      expect(page2.slice(16).map(e => e.entityId)).not.toEqual(page1FarIds);
+
+      // Final-leave cleanup drops the session's cursor...
+      budgetManager.removeSession("sess1");
+
+      // ...so the next page for that session restarts from the initial rotation.
+      const pageAfterReset = budgetManager.prioritize("sess1", items, "1");
+      expect(pageAfterReset.slice(16).map(e => e.entityId)).toEqual(page1FarIds);
+    });
   });
 
   describe("InterestManagerSystem", () => {

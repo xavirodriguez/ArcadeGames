@@ -690,4 +690,28 @@ describe("SpaceInvadersRoom Lifecycle & Normalization", () => {
       expect(endX - startX).toBeCloseTo(60 * (1 / 60), 5);
     });
   });
+
+  // MP-04 (a) / MP-A07: reconnection within the grace period re-invokes onJoin
+  // with the same sessionId — the live player entity must be reused, not duplicated.
+  describe("MP-04 reconnection", () => {
+    it("reuses the player entity on reconnection (no duplicate spawn)", async () => {
+      const client = createMockClient("si-reconnect");
+      room.onJoin(client, { name: "SI RC" });
+      const internal = getRoomInternal(room);
+      const entityBefore = internal.playerEntities.get(client.sessionId);
+      expect(entityBefore).toBeDefined();
+      const entitiesBefore = internal.world.entities.length;
+
+      // The harness mocks allowReconnection to resolve: grace preserved.
+      await room.onLeave(client, CloseCode.GOING_AWAY);
+      room.onJoin(client, { name: "SI RC" });
+
+      const entityAfter = internal.playerEntities.get(client.sessionId);
+      expect(entityAfter).toBe(entityBefore); // same entity, not a duplicate
+      expect(entityAfter).toBeDefined();
+      expect(internal.world.hasEntity(entityAfter!)).toBe(true);
+      // The re-join spawned no extra entities.
+      expect(internal.world.entities.length).toBe(entitiesBefore);
+    });
+  });
 });

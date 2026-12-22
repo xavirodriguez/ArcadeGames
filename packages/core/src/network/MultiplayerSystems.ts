@@ -347,6 +347,14 @@ export class NetworkBudgetManager {
 
     return result.slice(0, MAX_ENTITIES_PER_TICK);
   }
+
+  /**
+   * Drops the per-session replication cursor. Call on final leave so
+   * long-lived rooms do not retain per-session metadata (MP-04 / MP-A10).
+   */
+  public removeSession(sessionId: string): void {
+    this.cursors.delete(sessionId);
+  }
 }
 /**  
  * Thin wrapper around `msgpackr` for binary (de)serialization of network  

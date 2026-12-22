@@ -249,7 +249,7 @@ Total catalog count: **76** sprite sheets in `SPRITE_SHEET_CATALOG` (58 generate
 | `hitrun_sumi_e_player` | frames | Hit & Run Sumi-E theme player atlas (`player.png`). |
 | `hitrun_sumi_e_samurai` | frames | Hit & Run Sumi-E theme samurai atlas (`samurai.png`). |
 
-### 3.5 Hybrid ShapeDrawer pattern (recommended)
+### 3.6 Hybrid ShapeDrawer pattern (recommended)
 
 ```ts
 export const drawFooCanvas: ShapeDrawer = {

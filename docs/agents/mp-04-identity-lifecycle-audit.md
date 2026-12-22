@@ -48,7 +48,7 @@ Separar jugador, sesión y entidad sin imponer un modelo de juego: `playerId` (i
 | `stateHistory` (30 ticks) | AsteroidsRoom | autofrenado | Clave por tick, acotado |
 | `replayFrames` (18000) | AsteroidsRoom | autofrenado | Acotado |
 | `NetworkMetricsCollector` | AsteroidsRoom | ✅ n/a | Verificado: sin datos por sesión (contadores agregados) |
-| `NetworkBudgetManager.cursors` | AsteroidsRoom/core | ❌ **F4** | Un número por sesión; sin `removeSession` |
+| `NetworkBudgetManager.cursors` | AsteroidsRoom/core | ✅ (MP-04 proper) | `removeSession` + hook `onFinalLeaveCleanup` en `fix/mp-04-reconnect-spawn-and-cleanup` |
 | `state.birds` | FlappyBirdRoom | ✅ `despawnPlayer` | |
 | `clientAcks` | — | — | **Eliminado en MP-03** (item MP-04 ya cumplido) |
 
@@ -56,16 +56,16 @@ Separar jugador, sesión y entidad sin imponer un modelo de juego: `playerId` (i
 
 | ID | Hallazgo | Severidad | Estado |
 |---|---|---:|---|
-| MP-A07 | El spawn de reconexión no es idempotente: `onJoin`→`spawnPlayer` se re-ejecuta y la entidad anterior queda huérfana (Asteroids/SI) o el wipe destruye otros jugadores (GW) | Alta | GW **corregido** (`fix/gw-multi-join-player-wipe`); Asteroids/SI pendiente MP-04 proper |
+| MP-A07 | El spawn de reconexión no es idempotente: `onJoin`→`spawnPlayer` se re-ejecuta y la entidad anterior queda huérfana (Asteroids/SI) o el wipe destruye otros jugadores (GW) | Alta | GW wipe **corregido** (`fix/gw-multi-join-player-wipe`); Asteroids/SI **corregido** (`fix/mp-04-reconnect-spawn-and-cleanup`: `onJoin` reutiliza la entidad viva; test GW pendiente del merge del PR de GW que introduce el helper del archivo) |
 | MP-A08 | No existe contrato común de identidad: solo Asteroids separa `sessionId` de `playerId`; GW/SI incrustan `sessionId` en estado de gameplay y nombres | Media | Diferido por decisión Q2 (§5): `sessionId` vale como identidad mientras dure la plaza; C1 queda en Asteroids |
-| MP-A09 | La semántica del grace period (10 s, qué persiste, qué se limpia, rejoin tras expirar) es implícita y no está documentada ni testeada | Media | Decidido en Q3 (§5): constante de 10 s fijos + propiedad `protected` sobrescribible; implementación MP-04 proper |
-| MP-A10 | `NetworkBudgetManager.cursors` retiene un cursor por sesión definitiva (sin `removeSession`) | Baja | Verificado |
+| MP-A09 | La semántica del grace period (10 s, qué persiste, qué se limpia, rejoin tras expirar) es implícita y no está documentada ni testeada | Media | Decidido en Q3 (§5) e **implementado** (`fix/mp-04-reconnect-spawn-and-cleanup`): `DEFAULT_RECONNECTION_GRACE_SECONDS` + `reconnectionGraceSeconds` protected; tests de reconexión dentro del grace (Asteroids/SI). Pendiente MP-04 proper: test de expiración/rejoin con identidad nueva |
+| MP-A10 | `NetworkBudgetManager.cursors` retiene un cursor por sesión definitiva (sin `removeSession`) | Baja | **Corregido** (`fix/mp-04-reconnect-spawn-and-cleanup`): `NetworkBudgetManager.removeSession` + hook `onFinalLeaveCleanup` en `BaseRoom.cleanupClient`, override en AsteroidsRoom |
 | MP-A11 | `spawnPlayer(client, validOptions: any)` y `onCreate(options: any)` en GW/SI: deuda de tipado en la frontera de opciones (BaseRoom ya valida con `BaseJoinOptionsSchema`) | Baja | Verificado |
 | MP-A12 | No hay patrón de host/autoridad en ninguna sala; nada que formalizar por ahora | Info | Verificado (búsqueda sin hallazgos) |
 
 ### MP-A07 — Spawn no idempotente en reconexión (Alta)
 
-> **Actualización 2026-12-22:** la parte de Geometry Wars está corregida en `fix/gw-multi-join-player-wipe` (wipe movido a `setupSimulation`; tests de dos joins). Quedan pendientes Asteroids y Space Invaders (entidad duplicada en reconexión) para MP-04 proper.
+> **Actualización 2026-12-22 (2):** la parte compartida está corregida en `fix/mp-04-reconnect-spawn-and-cleanup`: `BaseRoom.onJoin` reutiliza la entidad viva del `sessionId` (respawn solo si murió/fue despawned), cubierto por tests de Asteroids (reutilización + respawn-on-death) y Space Invaders (reutilización). Geometry Wars se beneficia del mismo fix compartido; su test específico queda pendiente del merge de `fix/gw-multi-join-player-wipe` (que introduce el helper `createMockClient` del archivo de tests de GW). Pendiente MP-04 proper: test de expiración del grace con identidad nueva.
 
 Colyseus vuelve a invocar `onJoin` con el mismo `sessionId` cuando el cliente reconecta dentro del grace. `BaseRoom.onJoin` llama `spawnPlayer` sin comprobar si ya existe una entidad viva para esa sesión:
 

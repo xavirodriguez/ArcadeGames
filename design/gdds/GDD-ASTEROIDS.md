@@ -341,7 +341,7 @@ Registered per renderer type: `diffuse_milky_way`, `drifting_nebula`, `starfield
 | Phase | Systems |
 |-------|---------|
 | **Input** | `LocalPredictionSystem` (MP only) |
-| **Simulation** | `AsteroidInputSystem`, `MagneticCollectionSystem`, `MovementSystem`, `BoundarySystem`, `FrictionSystem`, `CCDSystem`, `SpatialCullingSystem`, `SpatialPartitioningSystem`, `TTLSystem`, `InvulnerabilitySystem`, `PowerUpSystem`, `ComboSystem`, `DifficultyDirectorSystem`, `AchievementSystem`, `MutatorSystem`, `DialogueSystem` (story) |
+| **Simulation** | `AsteroidInputSystem`, `MagneticCollectionSystem`, `PhysicsIntegrateSystem`, `BoundarySystem`, `FrictionSystem`, `CCDSystem`, `SpatialCullingSystem`, `SpatialPartitioningSystem`, `TTLSystem`, `InvulnerabilitySystem`, `PowerUpSystem`, `ComboSystem`, `DifficultyDirectorSystem`, `AchievementSystem`, `MutatorSystem`, `DialogueSystem` (story) |
 | **Transform** | `HierarchySystem` |
 | **Collision** | `CollisionSystem2D`, `CombatSystem` |
 | **GameRules** | `AsteroidCollisionSystem`, `ResourceCollectionSystem`, `AsteroidGameStateSystem` (non-client), `LootSystem`, `MissionSystem`, `StoryDirectorSystem` (story) |

@@ -151,14 +151,48 @@ function checkJestConfigRegistration(): string[] {
   return errors;
 }
 
+// -------------------------------------------------------------
+// Guard 3d: deprecated MovementSystem instantiation in production
+// -------------------------------------------------------------
+function checkDeprecatedMovementSystemUsage(): string[] {
+  const errors: string[] = [];
+  const files = getAllFiles(ROOT_DIR);
+  const declarationFile = path.join("packages", "core", "src", "physics", "systems", "MovementSystem.ts");
+
+  files.forEach((filePath) => {
+    const relPath = path.relative(ROOT_DIR, filePath);
+
+    if (
+      relPath.startsWith("scripts") ||
+      relPath.includes("__tests__") ||
+      relPath.endsWith(".test.ts") ||
+      relPath.endsWith(".test.tsx") ||
+      relPath.endsWith(".spec.ts") ||
+      relPath.endsWith(declarationFile)
+    ) {
+      return;
+    }
+
+    const content = fs.readFileSync(filePath, "utf-8");
+    if (/new\s+MovementSystem\s*\(/.test(content)) {
+      errors.push(
+        `[3d] Deprecated 'new MovementSystem()' found in '${relPath}'. Register 'PhysicsIntegrateSystem' in SystemPhase.Simulation instead.`,
+      );
+    }
+  });
+
+  return errors;
+}
+
 function runPatternChecks(): void {
   console.log("🤖 Running Anti-Duplication & Architecture Guard Linter...\n");
 
   const errs3a = checkGameplayRandomLockdown();
   const errs3b = checkInlinePaddleColliders();
   const errs3c = checkJestConfigRegistration();
+  const errs3d = checkDeprecatedMovementSystemUsage();
 
-  const allErrors = [...errs3a, ...errs3b, ...errs3c];
+  const allErrors = [...errs3a, ...errs3b, ...errs3c, ...errs3d];
 
   if (allErrors.length > 0) {
     console.error("❌ Architectural pattern violations detected:");
@@ -169,6 +203,7 @@ function runPatternChecks(): void {
     console.log("✅ Guard 3a: No unauthorized gameplayRandom unlock/lock calls detected.");
     console.log("✅ Guard 3b: No duplicate inline paddle collider definitions detected.");
     console.log("✅ Guard 3c: All games with test suites have registered local jest.config.cjs files.");
+    console.log("✅ Guard 3d: No deprecated 'new MovementSystem()' registrations detected.");
     console.log("\n🎉 All automated pattern checks passed successfully!");
   }
 }

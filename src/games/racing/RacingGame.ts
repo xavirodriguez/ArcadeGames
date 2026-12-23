@@ -6,7 +6,7 @@ import {
   Renderer,
   RenderContext,
   SystemPhase,
-  MovementSystem,
+  PhysicsIntegrateSystem,
   HierarchySystem,
   VehicleSteeringSystem,
   CollisionSystem2D,
@@ -115,7 +115,7 @@ export class RacingGame extends BaseGame<
     });
 
     this.world.addSystem(new RacingInputSystem(this.config), { phase: SystemPhase.Simulation });
-    this.world.addSystem(new MovementSystem(), { phase: SystemPhase.Simulation });
+    this.world.addSystem(new PhysicsIntegrateSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new HierarchySystem(), { phase: SystemPhase.Transform });
     this.world.addSystem(new RacingSurfaceSystem(this.config), { phase: SystemPhase.Simulation });
     this.world.addSystem(new RacingWallSystem(), { phase: SystemPhase.Collision });

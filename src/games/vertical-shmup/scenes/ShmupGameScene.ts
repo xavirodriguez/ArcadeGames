@@ -1,4 +1,4 @@
-import { Scene, World, System, SystemPhase, MovementSystem, BoundarySystem, TTLSystem, CollisionSystem2D, Camera2DSystem, RenderUpdateSystem, JuiceSystem, SpatialPartitioningSystem, HierarchySystem, ComboSystem } from "@tiny-aster/core";
+import { Scene, World, System, SystemPhase, PhysicsIntegrateSystem, BoundarySystem, TTLSystem, CollisionSystem2D, Camera2DSystem, RenderUpdateSystem, JuiceSystem, SpatialPartitioningSystem, HierarchySystem, ComboSystem } from "@tiny-aster/core";
 import { CombatSystem } from "@tiny-aster/gameplay-kit";
 import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes";
 import { ShmupConfig } from "../types/ShmupConfigSchema";
@@ -186,7 +186,7 @@ export class ShmupGameScene extends Scene<ShmupComponentRegistry, ShmupEventRegi
     this.world.addSystem(new ShmupBulletBudgetSystem(), { phase: SystemPhase.Input, priority: 100 });
     this.world.addSystem(new ShmupInputSystem(), { phase: SystemPhase.Input });
     this.world.addSystem(new ShmupBombSystem(), { phase: SystemPhase.Input });
-    this.world.addSystem(new MovementSystem(), { phase: SystemPhase.Simulation });
+    this.world.addSystem(new PhysicsIntegrateSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new ShmupOptionSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new EnemyPathSystem(), { phase: SystemPhase.Simulation });
     // Slice mode replaces the endless spawner with the authored stage runtime;

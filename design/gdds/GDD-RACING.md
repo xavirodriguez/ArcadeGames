@@ -323,7 +323,7 @@ Pistas definidas en JSON en `src/games/racing/config/tracks/`. Cada pista contie
 
 1. RacingInputSystem (Input)
 2. VehicleSteeringSystem (Simulation)
-3. MovementSystem (Simulation)
+3. PhysicsIntegrateSystem (Simulation)
 4. HierarchySystem (Transform)
 5. CollisionSystem2D (Collision)
 6. SpatialPartitioningSystem (Collision)

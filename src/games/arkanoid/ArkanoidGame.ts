@@ -1,6 +1,6 @@
 import {
   BaseGame,
-  MovementSystem,
+  PhysicsIntegrateSystem,
   BoundarySystem,
   AssetLoader,
   IAssetProvider,
@@ -257,7 +257,7 @@ export class ArkanoidGame extends BaseGame<ArkanoidStateComponent, ArkanoidInput
     }
 
     this.world.addSystem(new ArkanoidInputSystem(), { phase: SystemPhase.Simulation });
-    this.world.addSystem(new MovementSystem(), { phase: SystemPhase.Simulation });
+    this.world.addSystem(new PhysicsIntegrateSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new ArkanoidSpinSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new EnemySpawnSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new EnemyMovementSystem(), { phase: SystemPhase.Simulation });

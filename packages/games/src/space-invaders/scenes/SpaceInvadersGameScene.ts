@@ -2,7 +2,7 @@ import {
   Scene,
   World,
   EventBus,
-  MovementSystem,
+  PhysicsIntegrateSystem,
   TTLSystem,
   JuiceSystem,
   RenderUpdateSystem,
@@ -175,7 +175,7 @@ export class SpaceInvadersGameScene extends Scene<SpaceInvadersComponentRegistry
 
     // HitStopSystem is registered by SpaceInvadersGame.onRegisterSystems (headless parity).
     this.world.addSystem(inputSys, { phase: SystemPhase.Simulation, group: "simulation" });
-    this.world.addSystem(new MovementSystem(), { phase: SystemPhase.Simulation, group: "simulation" });
+    this.world.addSystem(new PhysicsIntegrateSystem(), { phase: SystemPhase.Simulation, group: "simulation" });
     this.world.addSystem(new BoundarySystem(), { phase: SystemPhase.Simulation, group: "simulation" });
     this.world.addSystem(new HierarchySystem(), { phase: SystemPhase.Transform, group: "simulation" });
     this.world.addSystem(new SpaceInvadersFormationSystem(this.enemyBulletPool), { phase: SystemPhase.Simulation, group: "simulation" });

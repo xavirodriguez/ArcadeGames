@@ -11,6 +11,9 @@ import { SpatialCullingSystem } from "../../systems/SpatialCullingSystem";
  * - `wrap`: Teleports the entity to the opposite edge when leaving bounds (e.g., Asteroids screen wrap).
  * - `destroy`: Removes out-of-bounds entities via `WorldCommandBuffer` or recycles them via `Reclaimable` object pools.
  * - `bounce`: Reverses velocity vectors along breached boundary axes (e.g., Pong ball bouncing off walls).
+ *   Setting `bounceX/Y: false` together with `clampX/Y: true` clamps position
+ *   without reflecting velocity, which is how bounded bosses and platforms
+ *   achieve "clamp" behavior without a dedicated mode literal.
  *
  * @public
  */

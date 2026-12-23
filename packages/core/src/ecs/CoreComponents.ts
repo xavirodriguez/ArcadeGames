@@ -112,6 +112,12 @@ export interface FrictionComponent extends Component {
 /**
  * Component specifying playfield boundary constraints and out-of-bounds behavior.
  *
+ * @remarks
+ * There is no dedicated `"clamp"` mode. To contain an entity inside bounds
+ * without wrapping or reflecting its velocity (e.g. multi-part bosses or
+ * bounded platforms), use `mode: "bounce"` with `bounceX: false`,
+ * `bounceY: false`, and `clampX: true` / `clampY: true` as needed.
+ *
  * @example
  * ```ts
  * const boundary: BoundaryComponent = {
@@ -121,6 +127,18 @@ export interface FrictionComponent extends Component {
  *   mode: "wrap"
  * };
  * world.addComponent(entity, boundary);
+ *
+ * // Clamp to horizontal bounds with zero velocity reflection:
+ * const contained: BoundaryComponent = {
+ *   type: "Boundary",
+ *   width: 800,
+ *   height: 600,
+ *   mode: "bounce",
+ *   bounceX: false,
+ *   bounceY: false,
+ *   clampX: true,
+ *   clampY: false
+ * };
  * ```
  *
  * @public
@@ -1386,6 +1404,10 @@ export interface JuiceComponent extends Component {
  *
  * @remarks
  * Updated every frame by collision systems. Holds active physical collisions and trigger enter/exit events.
+ * Optional by design: `CollisionSystem2D` only populates this component on
+ * entities that explicitly declare it, so omit it on purely passive colliders
+ * to avoid per-frame writes. If an entity needs to react to hits (bullets,
+ * breakables, player ships), attach `CollisionEvents` alongside `Collider`.
  *
  * @example
  * ```ts
@@ -1419,6 +1441,10 @@ export interface CollisionEventsComponent extends Component {
  *
  * @remarks
  * Used by 2D physics and broadphase systems for collision queries and physical response.
+ * `CollisionSystem2D` records contact results only on entities that also carry
+ * `CollisionEvents`. Attach `CollisionEvents` to any entity that needs to read
+ * collisions or triggers (in practice, both colliding parties when either one
+ * reacts to the hit).
  *
  * @example
  * ```ts

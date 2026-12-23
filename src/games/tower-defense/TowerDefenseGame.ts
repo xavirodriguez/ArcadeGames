@@ -14,7 +14,7 @@ import {
   CanonicalInputState,
   BlueprintDefinition,
   NullBaseGame,
-  MovementSystem,
+  PhysicsIntegrateSystem,
   HierarchySystem,
   TTLSystem,
   BoundarySystem,
@@ -282,7 +282,7 @@ export class TowerDefenseGame extends BaseGame<
       phase: SystemPhase.Simulation,
     });
     this.world.addSystem(new ProjectileHomingSystem(), { phase: SystemPhase.Simulation });
-    this.world.addSystem(new MovementSystem(), { phase: SystemPhase.Simulation });
+    this.world.addSystem(new PhysicsIntegrateSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new HierarchySystem(), { phase: SystemPhase.Transform });
     this.world.addSystem(new TTLSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new BoundarySystem(), { phase: SystemPhase.Simulation });

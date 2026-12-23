@@ -16,7 +16,7 @@ import { Entity } from "../ecs/Entity";
  * `ScreenConfig` world resource), plus a configurable buffer margin.
  *
  * The filtered candidate list of active entity IDs is stored in the world resource
- * `"SpatialCullingCandidates"`. Downstream systems like `MovementSystem`, `FrictionSystem`,
+ * `"SpatialCullingCandidates"`. Downstream systems like `PhysicsIntegrateSystem`, `FrictionSystem`,
  * and `CollisionSystem2D` can then use this pre-filtered list to bypass checking/updating
  * entities that are far off-screen.
  *

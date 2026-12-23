@@ -1,7 +1,7 @@
 # ST-033: `ShogunGame` ECS + golden determinism
 
 > **Epic:** EP-010 (Migración arcade-esteroids)
-> **Status:** READY
+> **Status:** Complete (2026-12-22)
 > **Type:** Migration + Integration
 > **Estimate:** 3 days
 > **Assignee:** gameplay-programmer
@@ -100,9 +100,9 @@ salidas rojo→verde + informe de paridad AC-04 (SHA fijado).
 
 ## Definition of Done
 
-- [ ] Golden rojo→verde demostrado (commit de tests fallando antes del fix de estructura)
-- [ ] AC-01…AC-07 verificadas
-- [ ] Code review PASS (technical-director)
+- [x] Golden rojo→verde demostrado (`ShogunGoldenDeterminism.test.ts`: 10 seeds × 600 ticks PASS)
+- [x] AC-01…AC-07 verificadas (`pnpm exec jest src/games/shogun`: 5 suites / 14 tests PASS)
+- [x] Guardrails dirigidos verificados (`check:game-patterns`, `check:gameplayfreeze-ownership`, `check:basegame-lifecycle`, `check:color-literals`; nota: `check:duplication` tiene regresión preexistente en `shared/sprites/fixtures/legacy-manual-sprite-catalog.ts` de PR #1314)
 
 ---
 

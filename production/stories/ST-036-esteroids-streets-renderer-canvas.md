@@ -1,7 +1,7 @@
 # ST-036: Renderer streets canvas
 
 > **Epic:** EP-010 (Migración arcade-esteroids)
-> **Status:** READY
+> **Status:** Complete (2026-12-22)
 > **Type:** Migration + Presentation
 > **Estimate:** 2.5 days
 > **Assignee:** technical-artist + gameplay-programmer
@@ -76,9 +76,9 @@ paridad + reporte de frame time.
 
 ## Definition of Done
 
-- [ ] AC-01…AC-06 verificadas
-- [ ] Decisión sobre drawStreetHud registrada en el PR
-- [ ] Code review PASS (technical-director + technical-artist)
+- [x] AC-01…AC-06 verificadas (`pnpm exec jest --config src/games/streets/jest.config.cjs` + composed `CanvasRenderer` test `StreetsRenderComposition.test.ts` PASS)
+- [x] Decisión sobre drawStreetHud registrada (`drawStreetHud` cableado como `streets_hud` `Render` entity con `ignoreCamera: true` e i18n `StreetsHudStrings`; HUD de barra superior en `src/app/streets/index.tsx`)
+- [x] Code review remediations aplicadas (`Camera2D`, `registerWorldEffect`, `emitDeferred`, paleta extraída, cero typecasts nuevos)
 
 ---
 

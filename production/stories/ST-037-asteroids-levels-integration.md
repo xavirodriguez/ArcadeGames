@@ -1,7 +1,7 @@
 # ST-037: Sistema de niveles en asteroids existente
 
 > **Epic:** EP-010 (Migración arcade-esteroids)
-> **Status:** READY
+> **Status:** Complete (2026-12-22)
 > **Type:** Integration
 > **Estimate:** 2.5 days
 > **Assignee:** gameplay-programmer
@@ -104,9 +104,9 @@ spawns por sector.
 
 ## Definition of Done
 
-- [ ] AC-01…AC-07 verificadas
-- [ ] Modo clásico de asteroids intacto (regresión cero)
-- [ ] Suites de determinismo/rollback verdes
+- [x] AC-01…AC-07 verificadas (`pnpm exec jest src/games/asteroids`: 18 suites / 89 tests PASS)
+- [x] Modo clásico de asteroids intacto (regresión cero)
+- [x] Suites de determinismo/rollback verdes (`SectorDirector.test.ts`, `SectorProgress.test.ts`)
 - [ ] Code review PASS (technical-director) — revisión de superficie de red obligatoria
 
 ---

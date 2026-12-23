@@ -21,6 +21,10 @@ export interface AsteroidsGameOptions {
   mutators?: Mutator<AsteroidsComponentRegistry>[] | unknown[];
   /** Optional modifiers array. */
   modifiers?: unknown[];
+  /** Optional sector ID (1..10) to enable ST-037 sector mode (classic mode when omitted). */
+  sectorId?: number;
+  /** Optional sector specs override (defaults to built-in 10 sectors). */
+  sectorSpecs?: import("./SectorTypes").SectorSpec[];
   /**
    * @deprecated Deprecated alias for `storyGraph`. Use `storyGraph` instead.
    */

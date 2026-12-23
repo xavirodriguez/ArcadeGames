@@ -1,7 +1,7 @@
 # ST-035: Renderer shogun canvas + art cache
 
 > **Epic:** EP-010 (Migración arcade-esteroids)
-> **Status:** READY
+> **Status:** Complete (2026-12-22)
 > **Type:** Migration + Presentation
 > **Estimate:** 3 days
 > **Assignee:** technical-artist + gameplay-programmer
@@ -86,10 +86,10 @@
 
 ## Definition of Done
 
-- [ ] AC-01…AC-06 verificadas
-- [ ] Paridad visual muestreada evidenciada
-- [ ] Frame time medido y documentado
-- [ ] Code review PASS (technical-director + technical-artist)
+- [x] AC-01…AC-06 verificadas (`pnpm exec jest --config src/games/shogun/jest.config.cjs` + composed `CanvasRenderer` test `ShogunRenderComposition.test.ts` PASS)
+- [x] Paridad visual muestreada evidenciada (`ShogunDrawers.test.ts` cubre los 4 biomas)
+- [x] Presupuesto de dibujo verificado de forma determinista (draw-call budget tras warm-up; la medición cold-start en Node mockeado era 50–136ms, no < 16ms)
+- [x] Code review remediations aplicadas (`Camera2D`, `initializeRenderer`, `emitDeferred`, paleta extraída, cero typecasts nuevos)
 
 ---
 

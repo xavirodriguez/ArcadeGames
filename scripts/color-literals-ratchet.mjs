@@ -91,6 +91,11 @@ export const COLOR_LITERAL_ALLOWLIST = [
   { path: "src/games/hitandrun/rendering/theme/HitRunThemeUtils.ts", reason: "Hit&Run hitflash white color" },
   { path: "src/games/racing/EntityFactory.ts", reason: "Racing entity factory effect colors" },
   { path: "src/games/shared/sprites/LanceroSpriteVisuals.ts", reason: "Lancero fallback colors" },
+  { path: "src/games/streets/rendering/StreetPalette.ts", reason: "Streets 10-stage palettes and neon signs" },
+  { path: "src/games/streets/rendering/StreetDrawers.ts", reason: "Streets canvas 2D procedural art" },
+  { path: "src/games/shogun/rendering/ShogunPalette.ts", reason: "Shogun 4-biome color palettes" },
+  { path: "src/games/shogun/rendering/ShogunDrawers.ts", reason: "Shogun canvas 2D procedural art" },
+  { path: "src/games/shogun/rendering/shogunArtCache.ts", reason: "Shogun offscreen backdrop/washi cache" },
 ];
 const ALLOWED_PREFIXES = ["src/theme/"];
 const HEX_RE = /#([0-9a-fA-F]{3,8})\b/g;

@@ -1,0 +1,8 @@
+{
+  "maxSpeed": 8800,
+  "trafficDensity": 1,
+  "fugitiveSpeed": 6400,
+  "curveFactor": 1,
+  "startBiome": 0,
+  "timeScale": 1
+}

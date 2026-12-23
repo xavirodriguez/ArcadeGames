@@ -1,0 +1,8 @@
+{
+  "playerSpeed": 215,
+  "damageMult": 1,
+  "enemySpeed": 110,
+  "enemyHpMult": 1,
+  "timeScale": 1,
+  "startStage": 1
+}

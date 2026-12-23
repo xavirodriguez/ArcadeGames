@@ -75,8 +75,11 @@ describe("Replication Strategies Integration", () => {
     const firstCallArgs = mockClient.send.mock.calls[0][1];
     const initialPayloadLength = firstCallArgs.delta.length;
 
-    // Simulate client ACKing sequence 1
-    ackTracker.recordAck("client-1", 1, 1);
+    // MP-03 wire contract: the first payload carries the replication sequence.
+    expect(firstCallArgs.sequence).toBe(1);
+    // Ack through the range-validated path using the sequence actually emitted
+    // on the wire (no manual recordAck — MP-03 DoD).
+    expect(ackTracker.tryRecordAck("client-1", firstCallArgs.sequence, 1)).toEqual({ ok: true });
 
     // Tick 2: Mutate only 1 component on 1 entity
     world.mutateComponent(1, "Transform", (t) => {
@@ -88,6 +91,8 @@ describe("Replication Strategies Integration", () => {
     expect(mockClient.send).toHaveBeenCalledTimes(1);
     const secondCallArgs = mockClient.send.mock.calls[0][1];
     const deltaPayloadLength = secondCallArgs.delta.length;
+    // Sequence advances monotonically per session (MP-03).
+    expect(secondCallArgs.sequence).toBe(2);
 
     // Delta payload size should be smaller than full snapshot
     expect(deltaPayloadLength).toBeLessThan(initialPayloadLength);

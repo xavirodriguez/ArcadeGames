@@ -1,4 +1,5 @@
 import { ReplicationResult } from "./ReplicationStrategy";
+import type { WorldDeltaMessage } from "@tiny-aster/core";
 import type {
   ReplicationClient,
   ReplicationDeltaRoom,
@@ -83,11 +84,15 @@ export function sendDeltaState(
   const serialized = JSON.stringify(deltaPacket);
   const serializationMs = Date.now() - serializationStart;
 
+  // MP-03 / ADR-013: the wire message carries the replication sequence so the
+  // client can acknowledge the exact update it applied. The ack must reference
+  // this sequence — never the world state version.
   client.send("world_delta", {
     protocolVersion: state.protocolVersion,
     tick: tick,
+    sequence: sequence,
     delta: serialized,
-  });
+  } satisfies WorldDeltaMessage);
 
   return { serializationMs, bytesSent: serialized.length };
 }

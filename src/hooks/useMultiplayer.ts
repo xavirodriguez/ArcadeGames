@@ -17,39 +17,12 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { ColyseusTransport } from "@tiny-aster/network-colyseus";
 import type { Room } from "@colyseus/sdk";
-import { BinaryCompression, type InputFrame, type ServerUpdatePayload } from "@tiny-aster/core";
+import { BinaryCompression, type InputFrame, type ServerUpdatePayload, type WorldDeltaMessage, type SyncTickRequest, type SyncTickResponse } from "@tiny-aster/core";
 
-/**
- * Server→client clock-sync reply (sent by `BaseRoom.handleSyncTickMessage`).
- *
- * All fields are optional: the handler applies per-field sanitization
- * (finite, non-negative numbers; `??` fallbacks), so valid-but-odd payloads
- * degrade to the documented fallbacks instead of being rejected.
- */
-export interface SyncTickMessage {
-  /** Authoritative server simulation tick echoed back to the client. */
-  serverTick?: number;
-  /** Client timestamp echoed back, used for the RTT estimate. */
-  timestamp?: number;
-  /** Server protocol version (informational on this direction). */
-  protocolVersion?: number;
-  /** Delta version acknowledged by the client (server→client direction only). */
-  lastAckedVersion?: number;
-}
-
-/**
- * Server→client JSON delta message (sent by `sendDeltaState` in
- * `server/src/replication/ReplicationHelpers.ts`). `delta` is a
- * JSON-serialized world delta packet.
- */
-export interface WorldDeltaMessage {
-  /** Target simulation tick for this delta. */
-  tick: number;
-  /** JSON-serialized delta payload. */
-  delta: string;
-  /** Server protocol version (informational). */
-  protocolVersion?: number;
-}
+// MP-03 / ADR-013: the replication wire contracts live in @tiny-aster/core so
+// server and client share one definition. The `sequence` field (replication
+// ack) replaces the removed `lastAckedVersion` world-version alias.
+export type { WorldDeltaMessage, SyncTickRequest, SyncTickResponse } from "@tiny-aster/core";
 
 /**
  * Fields this hook reads from an unpacked `world_delta_bin` packet. The packet
@@ -139,18 +112,23 @@ export interface SyncTickHandlerRefs {
 /** Dependencies consumed by the JSON `world_delta` handler. */
 export interface WorldDeltaHandlerDeps {
   lastProcessedTickRef: { current: number };
-  lastAckedVersionRef: { current: number };
+  /** Last replication sequence applied; piggybacked on periodic sync_tick acks (MP-03). */
+  lastAckedSequenceRef: { current: number };
   setServerState: (update: MultiplayerServerUpdate) => void;
   ackSender: DeltaAckSender;
 }
 
-/** Dependencies consumed by the binary `world_delta_bin` handler. */
+/**
+ * Dependencies consumed by the binary `world_delta_bin` handler.
+ *
+ * @remarks
+ * No ack sender: binary mode is a filtered full-snapshot delivery without a
+ * delivery-confirmation contract (MP-03 / ADR-013, decision D1).
+ */
 export interface WorldDeltaBinHandlerDeps {
   lastProcessedTickRef: { current: number };
-  lastAckedVersionRef: { current: number };
   serverTickRef: { current: number };
   setServerState: (update: MultiplayerServerUpdate) => void;
-  ackSender: DeltaAckSender;
 }
 
 /**
@@ -161,20 +139,23 @@ export interface WorldDeltaBinHandlerDeps {
  * previously they would have run the fallback path and still advanced the
  * local tick estimate.
  */
-export function isSyncTickMessage(value: unknown): value is SyncTickMessage {
+export function isSyncTickMessage(value: unknown): value is SyncTickResponse {
   return typeof value === "object" && value !== null;
 }
 
 /**
- * Boundary guard for `world_delta` messages: `tick` must be a finite number
- * and `delta` a string. Previously the handler read `data.tick` unvalidated
- * (a non-finite tick such as `NaN` would slip past the stale-tick comparison).
+ * Boundary guard for `world_delta` messages: `tick` must be a finite number,
+ * `delta` a string, and `sequence` a nonnegative integer (MP-03: the
+ * replication sequence is required — there is no state-version fallback).
+ * Previously the handler read `data.tick` unvalidated (a non-finite tick such
+ * as `NaN` would slip past the stale-tick comparison).
  */
 export function isWorldDeltaMessage(value: unknown): value is WorldDeltaMessage {
   if (typeof value !== "object" || value === null) return false;
-  if (!("tick" in value) || !("delta" in value)) return false;
-  const { tick, delta } = value;
-  return typeof tick === "number" && isFinite(tick) && typeof delta === "string";
+  if (!("tick" in value) || !("delta" in value) || !("sequence" in value)) return false;
+  const { tick, delta, sequence } = value;
+  return typeof tick === "number" && isFinite(tick) && typeof delta === "string"
+    && typeof sequence === "number" && Number.isInteger(sequence) && sequence >= 0;
 }
 
 /**
@@ -359,9 +340,29 @@ export function createSyncTickHandler(refs: SyncTickHandlerRefs): (data: unknown
 }
 
 /**
+ * Builds a clock-sync + piggybacked replication ack request (MP-03 / ADR-013).
+ *
+ * @remarks
+ * Carries the last applied replication sequence so the server can recover from
+ * lost delta acks even when no new `world_delta` arrives. Sent on join and on
+ * the periodic clock-sync path.
+ */
+export function buildSyncTickRequest(lastAckedSequence: number): SyncTickRequest {
+  return {
+    protocolVersion: 1,
+    timestamp: Date.now(),
+    sequence: lastAckedSequence
+  };
+}
+
+/**
  * Handles JSON-based delta state updates (`world_delta`).
- * Extracts the world state version for acknowledgment. Stale ticks
- * (`tick <= lastProcessedTick`) are skipped before any parsing.
+ *
+ * @remarks
+ * Ack-on-apply (MP-03 / ADR-013): after the update is applied, the handler
+ * acknowledges the message's exact replication `sequence` — never a world
+ * state version. Stale ticks (`tick <= lastProcessedTick`) are skipped before
+ * any parsing and are NOT acked: only applied state is confirmed.
  */
 export function createWorldDeltaHandler(deps: WorldDeltaHandlerDeps): (data: unknown) => void {
   return (data: unknown): void => {
@@ -370,21 +371,18 @@ export function createWorldDeltaHandler(deps: WorldDeltaHandlerDeps): (data: unk
     try {
       const parsed: unknown = JSON.parse(data.delta);
       if (!isParsedWorldDelta(parsed)) return;
-      let versionChanged = false;
-      if (parsed.stateVersion !== undefined && parsed.stateVersion !== deps.lastAckedVersionRef.current) {
-        deps.lastAckedVersionRef.current = parsed.stateVersion;
-        versionChanged = true;
-      }
       // Forward parsed delta to avoid double parsing in the game
       deps.setServerState({ delta: parsed, tick: data.tick });
 
-      // Acknowledge version if it changed
-      if (versionChanged) {
-        deps.ackSender.send("sync_tick", {
-          timestamp: Date.now(),
-          lastAckedVersion: deps.lastAckedVersionRef.current
-        });
+      // Keep the acked sequence monotonic; out-of-order deliveries may ack a
+      // lower sequence, which the server ignores as regressive.
+      if (data.sequence > deps.lastAckedSequenceRef.current) {
+        deps.lastAckedSequenceRef.current = data.sequence;
       }
+      deps.ackSender.send("sync_tick", {
+        timestamp: Date.now(),
+        sequence: data.sequence
+      });
     } catch (e) {
       console.error("[useMultiplayer] Failed to parse world_delta:", e);
     }
@@ -395,6 +393,10 @@ export function createWorldDeltaHandler(deps: WorldDeltaHandlerDeps): (data: unk
  * Handles binary delta updates (`world_delta_bin`). The packet is a packed SoA
  * world snapshot; this hook defensively reads the optional `tick`/`stateVersion`
  * metadata when present. Non-binary payloads are skipped before unpacking.
+ *
+ * @remarks
+ * No acknowledgment path (MP-03 / ADR-013): binary mode is a filtered
+ * full-snapshot delivery without a delivery-confirmation contract.
  */
 export function createWorldDeltaBinHandler(deps: WorldDeltaBinHandlerDeps): (data: unknown) => void {
   return (data: unknown): void => {
@@ -404,19 +406,7 @@ export function createWorldDeltaBinHandler(deps: WorldDeltaBinHandlerDeps): (dat
       if (!isBinaryWorldDelta(unpacked)) return;
       if (unpacked.tick !== undefined && unpacked.tick <= deps.lastProcessedTickRef.current) return;
 
-      let versionChanged = false;
-      if (unpacked.stateVersion !== undefined && unpacked.stateVersion !== deps.lastAckedVersionRef.current) {
-        deps.lastAckedVersionRef.current = unpacked.stateVersion;
-        versionChanged = true;
-      }
       deps.setServerState({ delta: unpacked, tick: unpacked.tick || deps.serverTickRef.current });
-
-      if (versionChanged) {
-        deps.ackSender.send("sync_tick", {
-          timestamp: Date.now(),
-          lastAckedVersion: deps.lastAckedVersionRef.current
-        });
-      }
     } catch (e) {
       console.error("[useMultiplayer] Failed to unpack binary delta:", e);
     }
@@ -439,7 +429,7 @@ export function useMultiplayer(roomName: string, playerName: string, active: boo
   const localTickRef = useRef(0);
   const serverTickRef = useRef(0);
   const lastProcessedTickRef = useRef(0);
-  const lastAckedVersionRef = useRef(0);
+  const lastAckedSequenceRef = useRef(0);
   const inputBufferRef = useRef<InputFrame[]>([]);
 
   const persistentInputRef = useRef<PersistentInputState>({
@@ -491,24 +481,18 @@ export function useMultiplayer(roomName: string, playerName: string, active: boo
 
         joinedRoom.onMessage("world_delta", createWorldDeltaHandler({
           lastProcessedTickRef,
-          lastAckedVersionRef,
+          lastAckedSequenceRef,
           setServerState,
           ackSender: joinedRoom,
         }));
 
         joinedRoom.onMessage("world_delta_bin", createWorldDeltaBinHandler({
           lastProcessedTickRef,
-          lastAckedVersionRef,
           serverTickRef,
           setServerState,
-          ackSender: joinedRoom,
         }));
 
-        joinedRoom.send("sync_tick", {
-          protocolVersion: 1,
-          timestamp: Date.now(),
-          lastAckedVersion: lastAckedVersionRef.current
-        });
+        joinedRoom.send("sync_tick", buildSyncTickRequest(lastAckedSequenceRef.current));
 
         joinedRoom.onLeave((_code: number) => {
           setConnected(false);
@@ -537,11 +521,9 @@ export function useMultiplayer(roomName: string, playerName: string, active: boo
     applyMultiplayerInput(persistentInputRef.current, input);
 
     if (localTickRef.current % 10 === 0) {
-        room.send("sync_tick", {
-            protocolVersion: 1,
-            timestamp: Date.now(),
-            lastAckedVersion: lastAckedVersionRef.current
-        });
+        // Piggybacked replication ack: carries the last applied sequence so the
+        // server recovers from lost delta acks (MP-03 / ADR-013).
+        room.send("sync_tick", buildSyncTickRequest(lastAckedSequenceRef.current));
     }
 
     const rawLocalTick = localTickRef.current;

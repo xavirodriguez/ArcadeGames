@@ -11,6 +11,7 @@
 import { BinaryCompression, type ServerUpdatePayload } from "@tiny-aster/core";
 import {
   applyMultiplayerInput,
+  buildSyncTickRequest,
   createSyncTickHandler,
   createWorldDeltaBinHandler,
   createWorldDeltaHandler,
@@ -65,13 +66,18 @@ describe("useMultiplayer boundary guards", () => {
     expect(isSyncTickMessage("sync")).toBe(false);
   });
 
-  it("isWorldDeltaMessage requires a finite numeric tick and a string delta", () => {
-    expect(isWorldDeltaMessage({ tick: 5, delta: "{}" })).toBe(true);
-    expect(isWorldDeltaMessage({ tick: Number.NaN, delta: "{}" })).toBe(false);
-    expect(isWorldDeltaMessage({ tick: Number.POSITIVE_INFINITY, delta: "{}" })).toBe(false);
-    expect(isWorldDeltaMessage({ tick: 5, delta: 123 })).toBe(false);
-    expect(isWorldDeltaMessage({ delta: "{}" })).toBe(false);
-    expect(isWorldDeltaMessage({ tick: 5 })).toBe(false);
+  it("isWorldDeltaMessage requires a finite tick, a string delta, and a nonnegative integer sequence", () => {
+    expect(isWorldDeltaMessage({ tick: 5, delta: "{}", sequence: 1 })).toBe(true);
+    expect(isWorldDeltaMessage({ tick: Number.NaN, delta: "{}", sequence: 1 })).toBe(false);
+    expect(isWorldDeltaMessage({ tick: Number.POSITIVE_INFINITY, delta: "{}", sequence: 1 })).toBe(false);
+    expect(isWorldDeltaMessage({ tick: 5, delta: 123, sequence: 1 })).toBe(false);
+    // MP-03: sequence is required — the ack contract has no version fallback.
+    expect(isWorldDeltaMessage({ tick: 5, delta: "{}" })).toBe(false);
+    expect(isWorldDeltaMessage({ tick: 5, sequence: 1 })).toBe(false);
+    expect(isWorldDeltaMessage({ tick: 5, delta: "{}", sequence: "1" })).toBe(false);
+    expect(isWorldDeltaMessage({ tick: 5, delta: "{}", sequence: -1 })).toBe(false);
+    expect(isWorldDeltaMessage({ tick: 5, delta: "{}", sequence: 1.5 })).toBe(false);
+    expect(isWorldDeltaMessage({ tick: 5, delta: "{}", sequence: Number.NaN })).toBe(false);
     expect(isWorldDeltaMessage(null)).toBe(false);
   });
 
@@ -252,57 +258,71 @@ describe("createWorldDeltaHandler", () => {
 
   function makeDeps() {
     const lastProcessedTickRef = { current: 0 };
-    const lastAckedVersionRef = { current: 0 };
+    const lastAckedSequenceRef = { current: 0 };
     const setServerState = jest.fn();
     const ackSender = fakeAckSender();
     return {
       lastProcessedTickRef,
-      lastAckedVersionRef,
+      lastAckedSequenceRef,
       setServerState,
       ackSender,
       handle: createWorldDeltaHandler({
         lastProcessedTickRef,
-        lastAckedVersionRef,
+        lastAckedSequenceRef,
         setServerState,
         ackSender,
       }),
     };
   }
 
-  it("forwards parsed delta and acknowledges a new state version", () => {
+  it("forwards the parsed delta and acks the exact replication sequence (MP-03)", () => {
     const deps = makeDeps();
     const payload = { stateVersion: 2, entities: [] };
-    deps.handle({ tick: 5, delta: JSON.stringify(payload) });
+    deps.handle({ tick: 5, sequence: 7, delta: JSON.stringify(payload) });
 
     expect(deps.setServerState).toHaveBeenCalledWith({ delta: payload, tick: 5 });
-    expect(deps.lastAckedVersionRef.current).toBe(2);
+    expect(deps.lastAckedSequenceRef.current).toBe(7);
+    // The ack references the replication sequence, never the world state version.
     expect(deps.ackSender.send).toHaveBeenCalledWith("sync_tick", {
       timestamp: 2_000_000,
-      lastAckedVersion: 2,
+      sequence: 7,
     });
   });
 
-  it("does not re-acknowledge an unchanged state version", () => {
+  it("acks each applied update with its own sequence", () => {
     const deps = makeDeps();
-    deps.handle({ tick: 5, delta: JSON.stringify({ stateVersion: 2 }) });
-    deps.handle({ tick: 6, delta: JSON.stringify({ stateVersion: 2 }) });
+    deps.handle({ tick: 5, sequence: 1, delta: JSON.stringify({ stateVersion: 2 }) });
+    deps.handle({ tick: 6, sequence: 2, delta: JSON.stringify({ stateVersion: 2 }) });
 
     expect(deps.setServerState).toHaveBeenCalledTimes(2);
-    expect(deps.ackSender.send).toHaveBeenCalledTimes(1);
+    expect(deps.ackSender.send).toHaveBeenCalledTimes(2);
+    expect(deps.ackSender.send).toHaveBeenNthCalledWith(1, "sync_tick", { timestamp: 2_000_000, sequence: 1 });
+    expect(deps.ackSender.send).toHaveBeenNthCalledWith(2, "sync_tick", { timestamp: 2_000_000, sequence: 2 });
+    expect(deps.lastAckedSequenceRef.current).toBe(2);
   });
 
-  it("skips stale ticks before parsing", () => {
+  it("keeps the acked sequence monotonic on out-of-order delivery", () => {
+    const deps = makeDeps();
+    deps.handle({ tick: 6, sequence: 2, delta: JSON.stringify({ stateVersion: 2 }) });
+    deps.handle({ tick: 5, sequence: 1, delta: JSON.stringify({ stateVersion: 2 }) });
+
+    expect(deps.lastAckedSequenceRef.current).toBe(2);
+    expect(deps.setServerState).toHaveBeenCalledTimes(2);
+  });
+
+  it("skips stale ticks before parsing and does not ack them", () => {
     const deps = makeDeps();
     deps.lastProcessedTickRef.current = 10;
-    deps.handle({ tick: 10, delta: "{invalid" });
+    deps.handle({ tick: 10, sequence: 3, delta: "{invalid" });
 
     expect(deps.setServerState).not.toHaveBeenCalled();
+    expect(deps.ackSender.send).not.toHaveBeenCalled();
     expect(errorSpy).not.toHaveBeenCalled();
   });
 
   it("logs and drops malformed JSON payloads", () => {
     const deps = makeDeps();
-    deps.handle({ tick: 5, delta: "{not json" });
+    deps.handle({ tick: 5, sequence: 1, delta: "{not json" });
 
     expect(errorSpy).toHaveBeenCalledWith(
       "[useMultiplayer] Failed to parse world_delta:",
@@ -313,8 +333,8 @@ describe("createWorldDeltaHandler", () => {
 
   it("drops non-object JSON parses and non-numeric stateVersion", () => {
     const deps = makeDeps();
-    deps.handle({ tick: 5, delta: "42" });
-    deps.handle({ tick: 6, delta: JSON.stringify({ stateVersion: "2" }) });
+    deps.handle({ tick: 5, sequence: 1, delta: "42" });
+    deps.handle({ tick: 6, sequence: 2, delta: JSON.stringify({ stateVersion: "2" }) });
 
     expect(deps.setServerState).not.toHaveBeenCalled();
     expect(deps.ackSender.send).not.toHaveBeenCalled();
@@ -322,12 +342,27 @@ describe("createWorldDeltaHandler", () => {
 
   it("rejects invalid message shapes", () => {
     const deps = makeDeps();
-    deps.handle({ tick: Number.NaN, delta: "{}" });
-    deps.handle({ tick: 5, delta: 99 });
+    deps.handle({ tick: Number.NaN, delta: "{}", sequence: 1 });
+    deps.handle({ tick: 5, delta: 99, sequence: 1 });
+    deps.handle({ tick: 5, delta: "{}" }); // missing sequence
+    deps.handle({ tick: 5, delta: "{}", sequence: -1 });
     deps.handle(null);
 
     expect(deps.setServerState).not.toHaveBeenCalled();
     expect(errorSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe("buildSyncTickRequest", () => {
+  it("carries the last applied replication sequence for piggybacked acks (MP-03)", () => {
+    const request = buildSyncTickRequest(7);
+    expect(request.protocolVersion).toBe(1);
+    expect(typeof request.timestamp).toBe("number");
+    expect(request.sequence).toBe(7);
+  });
+
+  it("sends sequence 0 before any update is applied", () => {
+    expect(buildSyncTickRequest(0).sequence).toBe(0);
   });
 });
 
@@ -344,27 +379,21 @@ describe("createWorldDeltaBinHandler", () => {
 
   function makeDeps() {
     const lastProcessedTickRef = { current: 0 };
-    const lastAckedVersionRef = { current: 0 };
     const serverTickRef = { current: 77 };
     const setServerState = jest.fn();
-    const ackSender = fakeAckSender();
     return {
       lastProcessedTickRef,
-      lastAckedVersionRef,
       serverTickRef,
       setServerState,
-      ackSender,
       handle: createWorldDeltaBinHandler({
         lastProcessedTickRef,
-        lastAckedVersionRef,
         serverTickRef,
         setServerState,
-        ackSender,
       }),
     };
   }
 
-  it("unpacks a valid packet and acknowledges a new version", () => {
+  it("unpacks a valid packet without acking (binary mode has no delivery-confirmation contract)", () => {
     const deps = makeDeps();
     const packet = BinaryCompression.pack({ tick: 50, stateVersion: 2 });
     deps.handle(packet);
@@ -373,8 +402,6 @@ describe("createWorldDeltaBinHandler", () => {
       delta: { tick: 50, stateVersion: 2 },
       tick: 50,
     });
-    expect(deps.lastAckedVersionRef.current).toBe(2);
-    expect(deps.ackSender.send).toHaveBeenCalledTimes(1);
   });
 
   it("falls back to the stored server tick when packet tick is absent", () => {
@@ -393,7 +420,6 @@ describe("createWorldDeltaBinHandler", () => {
     deps.handle(BinaryCompression.pack({ tick: 50, stateVersion: 9 }));
 
     expect(deps.setServerState).not.toHaveBeenCalled();
-    expect(deps.lastAckedVersionRef.current).toBe(0);
   });
 
   it("logs and drops incomplete binary packets", () => {
@@ -423,6 +449,5 @@ describe("createWorldDeltaBinHandler", () => {
 
     expect(errorSpy).not.toHaveBeenCalled();
     expect(deps.setServerState).not.toHaveBeenCalled();
-    expect(deps.ackSender.send).not.toHaveBeenCalled();
   });
 });

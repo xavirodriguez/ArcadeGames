@@ -971,6 +971,7 @@ export function clearSpriteFailure(entity: Entity): void;
 
 // @public
 export class ClientAckTracker {
+    getCurrentSequence(sessionId: string): number;
     // (undocumented)
     getIdleTime(sessionId: string): number;
     // (undocumented)
@@ -978,6 +979,13 @@ export class ClientAckTracker {
     // (undocumented)
     nextSequence(sessionId: string): number;
     recordAck(sessionId: string, sequence: number, _tick: number): void;
+    removeSession(sessionId: string): void;
+    tryRecordAck(sessionId: string, sequence: number, _tick: number): {
+        ok: true;
+    } | {
+        ok: false;
+        reason: "invalid" | "out-of-range" | "regressive";
+    };
 }
 
 // @public
@@ -4131,6 +4139,7 @@ export class NarrativeTimelineEngine {
 export class NetworkBudgetManager {
     // (undocumented)
     prioritize<T = unknown>(sessionId: string, interest: T[], selfEntityId?: string): T[];
+    removeSession(sessionId: string): void;
 }
 
 // @public
@@ -5252,6 +5261,7 @@ export class ReplayRecorder {
 
 // @public
 export class ReplicationStateTracker {
+    constructor(maxSessionHistory?: number);
     // (undocumented)
     getBaselineVersion(sessionId: string, ack: number): {
         stateVersion: number;
@@ -5261,6 +5271,7 @@ export class ReplicationStateTracker {
     prune(sessionId: string, ack: number): void;
     // (undocumented)
     recordSent(sessionId: string, sequence: number, stateVersion: number, structureVersion: number): void;
+    removeSession(sessionId: string): void;
 }
 
 // @public
@@ -6673,6 +6684,20 @@ export interface StoryTransition {
 export function syncEntitiesFromServer<TServerState = Record<string, unknown>, TItemState = unknown, TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends Record<string, unknown> = Record<string, unknown>, TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>>(world: World<TComponents, TEvents, TBlueprints>, replicator: IStateReplicator<TComponents>, descriptor: EntitySyncDescriptor<TServerState, TItemState, TComponents, TEvents, TBlueprints>, rootState: TServerState, currentServerEntities: Set<string>, localSessionId?: string): void;
 
 // @public
+export interface SyncTickRequest {
+    protocolVersion?: number;
+    sequence?: number;
+    timestamp?: number;
+}
+
+// @public
+export interface SyncTickResponse {
+    protocolVersion?: number;
+    serverTick?: number;
+    timestamp?: number;
+}
+
+// @public
 export abstract class System<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends EventRegistry = EventRegistry> {
     dispose(): void;
     onRegister(_world: World<TComponents, TEvents>): void;
@@ -7435,6 +7460,7 @@ export class World<TComponents extends ComponentRegistry = CoreComponentRegistry
     removeEntity(entity: Entity): void;
     reserveEntityId(): Entity;
     restore(state: WorldSnapshot): void;
+    runManualUpdate(deltaTime: number, update: (world: World<TComponents, TEvents, TBlueprints>, deltaTime: number) => void): void;
     get schedule(): Schedule<TComponents, TEvents, TBlueprints>;
     setResource<T>(name: string, resource: T): void;
     snapshot(target?: WorldSnapshot): WorldSnapshot;
@@ -7458,6 +7484,14 @@ export class WorldCommandBuffer<TComponents extends ComponentRegistry = Componen
     spawnFromBlueprint<TId extends keyof TBlueprints & string>(blueprintId: TId, args: BlueprintArgs<TBlueprints, TId>): void;
     spawnFromBlueprintForEntity<TId extends keyof TBlueprints & string>(entity: number, blueprintId: TId, args: BlueprintArgs<TBlueprints, TId>): void;
     truncate(length: number): void;
+}
+
+// @public
+export interface WorldDeltaMessage {
+    delta: string;
+    protocolVersion?: number;
+    sequence: number;
+    tick: number;
 }
 
 // @public

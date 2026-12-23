@@ -3,7 +3,7 @@ import { GeometryWarsState, GeometryWarsPlayer, GeometryWarsEnemy, GeometryWarsB
 import { z } from "zod";
 import { GeometryWarsGame, type GeometryWarsComponentRegistry, type GeometryWarsEventRegistry } from "@tiny-aster/games";
 import { World } from "@tiny-aster/core";
-import { BaseRoom } from "./BaseRoom";
+import { BaseRoom, type BaseJoinOptions } from "./BaseRoom";
 
 const RoomOptionsSchema = z.object({
   seed: z.number().int().optional()
@@ -38,10 +38,19 @@ export class GeometryWarsRoom extends BaseRoom<GeometryWarsState> {
     await gameSimulation.init();
     const world = gameSimulation.getWorld();
 
+    // MP-04/Q1 (MP-A07): GeometryWarsGameScene.onEnter always creates one
+    // default local player at init. Remove it ONCE here, before any join.
+    // Joins must never wipe player entities: that destroyed the entities of
+    // already-joined players on every subsequent join.
+    for (const defaultPlayer of world.query("Player")) {
+      world.getCommandBuffer().removeEntity(defaultPlayer);
+    }
+    world.flush();
+
     return { world, gameSimulation };
   }
 
-  async onCreate(options: any): Promise<void> {
+  async onCreate(options: unknown): Promise<void> {
     await super.onCreate(options);
     this.allowedActions = ["fire", "bomb"];
 
@@ -51,13 +60,10 @@ export class GeometryWarsRoom extends BaseRoom<GeometryWarsState> {
     });
   }
 
-  protected spawnPlayer(client: Client, validOptions: any): number {
-    const defaultPlayers = this.world.query("Player");
-    for (const p of defaultPlayers) {
-      this.world.getCommandBuffer().removeEntity(p);
-    }
-    this.world.flush();
-
+  protected spawnPlayer(client: Client, validOptions: BaseJoinOptions): number {
+    // NOTE (MP-04/Q1): no player wipe here. The default scene player is removed
+    // once in setupSimulation; wiping on every join destroyed other players'
+    // entities (MP-A07).
     const player = new GeometryWarsPlayer();
     player.sessionId = client.sessionId;
     player.name = validOptions.name || `Player ${client.sessionId}`;

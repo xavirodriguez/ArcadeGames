@@ -1,17 +1,20 @@
 import { AsteroidsRoom } from "../AsteroidsRoom";
 import { type Client, CloseCode } from "@colyseus/core";
-import { World, TouchInputState, type NetworkBudgetManager } from "@tiny-aster/core";
+import { World, TouchInputState, type NetworkBudgetManager, type ClientAckTracker, type ReplicationStateTracker } from "@tiny-aster/core";
 import { type InputRingBuffer } from "@tiny-aster/network";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry, findPlayerSlotByPlayerId, findShipByPlayerId } from "@tiny-aster/games";
 import { InputFrame } from "../NetTypes";
 
-type AsteroidsRoomInternalAccess = AsteroidsRoom & { world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>; playerEntities: Map<string, number>; despawnPlayer(client: Client, entity?: number): void; inputBuffers: Map<string, InputRingBuffer>; cleanupClient(client: Client): void; reconnectionGraceSeconds: number; budgetManager: NetworkBudgetManager };
+type AsteroidsRoomInternalAccess = AsteroidsRoom & { world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>; playerEntities: Map<string, number>; despawnPlayer(client: Client, entity?: number): void; inputBuffers: Map<string, InputRingBuffer>; cleanupClient(client: Client): void; reconnectionGraceSeconds: number; budgetManager: NetworkBudgetManager; ackTracker: ClientAckTracker; replicationStateTracker: ReplicationStateTracker | null; replicate(): void };
 function getRoomInternal(room: AsteroidsRoom): AsteroidsRoomInternalAccess { return room as unknown as AsteroidsRoomInternalAccess; }
 type MessageHandler = (client: Client, message: unknown) => void;
 type MockClient = Pick<Client, "sessionId" | "send">;
-function createMockClient(sessionId: string): Client {
+// The intersection keeps every existing `Client` usage valid while letting
+// replication tests introspect captured sends (`client.send.mock.calls`).
+type AckMockClient = Client & { send: jest.Mock };
+function createMockClient(sessionId: string): AckMockClient {
   const mock: MockClient = { sessionId, send: jest.fn() };
-  return mock as unknown as Client;
+  return mock as unknown as AckMockClient;
 }
 
 // Shared room harness: real AsteroidsRoom + real ECS bootstrap with the
@@ -19,7 +22,7 @@ function createMockClient(sessionId: string): Client {
 // onMessage/broadcast). Message handlers registered via onMessage are captured
 // so tests can drive onCreate → onJoin → input → update like a real room.
 const messageHandlers = new Map<string, MessageHandler>();
-async function createHarnessRoom(seed: number): Promise<AsteroidsRoom> {
+async function createHarnessRoom(seed: number, options?: Record<string, unknown>): Promise<AsteroidsRoom> {
   messageHandlers.clear();
   const newRoom = new AsteroidsRoom();
   newRoom.setState = jest.fn((state) => { newRoom.state = state; });
@@ -30,7 +33,7 @@ async function createHarnessRoom(seed: number): Promise<AsteroidsRoom> {
     return (() => {}) as unknown as ReturnType<typeof newRoom.onMessage>;
   }) as unknown as typeof newRoom.onMessage;
   newRoom.broadcast = jest.fn();
-  await newRoom.onCreate({ seed });
+  await newRoom.onCreate({ seed, ...options });
   return newRoom;
 }
 
@@ -471,5 +474,211 @@ describe("MP-04 reconnect & cleanup", () => {
     internal.cleanupClient(client);
     expect(() => internal.cleanupClient(client)).not.toThrow();
     expect(internal.playerEntities.has(client.sessionId)).toBe(false);
+  });
+
+  it("MP-A09: grace expiration cleans all per-session state and rejoin allocates a new playerId", async () => {
+    const client1 = createMockClient("mp04-expire-1");
+    room.onJoin(client1, { name: "E1" });
+    const internal = getRoomInternal(room);
+    const entity1 = internal.playerEntities.get(client1.sessionId);
+    expect(entity1).toBeDefined();
+    expect(room.getPlayerIdForSession(client1.sessionId)).toBe("player-1");
+
+    // Simulate emitted/acked replication metadata for this session.
+    internal.ackTracker.nextSequence(client1.sessionId);
+    internal.ackTracker.tryRecordAck(client1.sessionId, 1, 0);
+    internal.replicationStateTracker?.recordSent(client1.sessionId, 1, 1, 0);
+
+    // Grace period expires: allowReconnection rejects -> cleanupClient runs.
+    room.allowReconnection = jest.fn().mockRejectedValue(new Error("expired"));
+    await room.onLeave(client1, CloseCode.GOING_AWAY);
+    internal.world.flush();
+
+    expect(room.state.players.has(client1.sessionId)).toBe(false);
+    expect(internal.playerEntities.has(client1.sessionId)).toBe(false);
+    expect(internal.inputBuffers.has(client1.sessionId)).toBe(false);
+    expect(internal.ackTracker.getCurrentSequence(client1.sessionId)).toBe(0);
+    expect(internal.replicationStateTracker?.getBaselineVersion(client1.sessionId, 1)).toBeUndefined();
+    expect(room.getPlayerIdForSession(client1.sessionId)).toBeUndefined();
+    expect(internal.world.hasEntity(entity1!)).toBe(false);
+    expect(internal.world.query("Ship")).toHaveLength(0);
+    expect(internal.world.query("PlayerIdentity")).toHaveLength(0);
+
+    // Rejoin after expiration with a new transport sessionId -> new playerId, no ghost entity.
+    const client2 = createMockClient("mp04-expire-2");
+    room.onJoin(client2, { name: "E2" });
+    expect(room.getPlayerIdForSession(client2.sessionId)).toBe("player-2");
+    expect(internal.world.query("Ship")).toHaveLength(1);
+    expect(internal.playerEntities.get(client2.sessionId)).not.toBe(entity1);
+  });
+
+  it("MP-A09: two concurrent sessions do not share entity, input, ACK, or playerId", () => {
+    const clientA = createMockClient("mp04-iso-a");
+    const clientB = createMockClient("mp04-iso-b");
+    room.onJoin(clientA, { name: "A" });
+    room.onJoin(clientB, { name: "B" });
+    const internal = getRoomInternal(room);
+
+    const entityA = internal.playerEntities.get(clientA.sessionId);
+    const entityB = internal.playerEntities.get(clientB.sessionId);
+    expect(entityA).toBeDefined();
+    expect(entityB).toBeDefined();
+    expect(entityA).not.toBe(entityB);
+    expect(room.getPlayerIdForSession(clientA.sessionId)).toBe("player-1");
+    expect(room.getPlayerIdForSession(clientB.sessionId)).toBe("player-2");
+    expect(internal.inputBuffers.get(clientA.sessionId)).not.toBe(
+      internal.inputBuffers.get(clientB.sessionId)
+    );
+
+    internal.ackTracker.nextSequence(clientA.sessionId);
+    internal.ackTracker.tryRecordAck(clientA.sessionId, 1, 0);
+    expect(internal.ackTracker.getLastAckedSequence(clientA.sessionId)).toBe(1);
+    expect(internal.ackTracker.getLastAckedSequence(clientB.sessionId)).toBe(0);
+  });
+});
+
+// ---- MP-03 replication sequence & ACK contract ------------------------------
+// Validates the sync_tick ACK boundary (runtime schema + range validation),
+// per-session tracker cleanup, and the DoD integration: full snapshot → real
+// sequence ACK through the message handler → delta on the acknowledged
+// baseline. No test in this block calls recordAck() manually (MP-03 DoD).
+describe("MP-03 replication ACK", () => {
+  let room: AsteroidsRoom;
+
+  beforeEach(async () => {
+    room = await createHarnessRoom(90210);
+  });
+
+  afterEach(() => { room.onDispose(); });
+
+  function syncTick(client: Client, data: unknown): void {
+    const handler = messageHandlers.get("sync_tick");
+    if (!handler) throw new Error("sync_tick handler not registered");
+    handler(client, data);
+  }
+
+  function syncReplies(client: AckMockClient): unknown[] {
+    return client.send.mock.calls.filter((c: unknown[]) => c[0] === "sync_tick");
+  }
+
+  it("records a valid in-range sequence ack, refreshes activity, and still replies", () => {
+    const client = createMockClient("ack-valid");
+    const internal = getRoomInternal(room);
+    internal.ackTracker.nextSequence(client.sessionId); // emit sequence 1
+    expect(internal.ackTracker.getIdleTime(client.sessionId)).toBe(99999999);
+
+    syncTick(client, { sequence: 1, timestamp: Date.now() });
+
+    expect(internal.ackTracker.getLastAckedSequence(client.sessionId)).toBe(1);
+    expect(internal.ackTracker.getIdleTime(client.sessionId)).toBeLessThan(1000);
+    expect(syncReplies(client)).toHaveLength(1);
+  });
+
+  it("ignores malformed acks without touching ack state or activity", () => {
+    const client = createMockClient("ack-malformed");
+    const internal = getRoomInternal(room);
+    internal.ackTracker.nextSequence(client.sessionId);
+
+    syncTick(client, { sequence: "1", timestamp: Date.now() });
+    syncTick(client, { sequence: Number.NaN, timestamp: Date.now() });
+    syncTick(client, { sequence: -1, timestamp: Date.now() });
+    syncTick(client, { sequence: 1.5, timestamp: Date.now() });
+
+    expect(internal.ackTracker.getLastAckedSequence(client.sessionId)).toBe(0);
+    expect(internal.ackTracker.getIdleTime(client.sessionId)).toBe(99999999);
+    // Clock-sync replies are independent of ack validity: one per message.
+    expect(syncReplies(client)).toHaveLength(4);
+  });
+
+  it("rejects acks above the last emitted sequence without touching state", () => {
+    const client = createMockClient("ack-future");
+    const internal = getRoomInternal(room);
+    internal.ackTracker.nextSequence(client.sessionId); // currentSeq = 1
+
+    syncTick(client, { sequence: 5, timestamp: Date.now() });
+
+    expect(internal.ackTracker.getLastAckedSequence(client.sessionId)).toBe(0);
+    expect(internal.ackTracker.getIdleTime(client.sessionId)).toBe(99999999);
+  });
+
+  it("ignores regressive acks below the last acked sequence", () => {
+    const client = createMockClient("ack-regressive");
+    const internal = getRoomInternal(room);
+    internal.ackTracker.nextSequence(client.sessionId);
+    internal.ackTracker.nextSequence(client.sessionId); // currentSeq = 2
+
+    syncTick(client, { sequence: 2, timestamp: Date.now() });
+    syncTick(client, { sequence: 1, timestamp: Date.now() }); // regressive
+
+    expect(internal.ackTracker.getLastAckedSequence(client.sessionId)).toBe(2);
+  });
+
+  it("treats clock-sync-only messages as valid with no ack", () => {
+    const client = createMockClient("ack-clockonly");
+    const internal = getRoomInternal(room);
+
+    syncTick(client, { timestamp: Date.now() });
+    syncTick(client, {});
+
+    expect(internal.ackTracker.getLastAckedSequence(client.sessionId)).toBe(0);
+    expect(syncReplies(client)).toHaveLength(2);
+  });
+
+  it("cleanupClient drops tracker state for the session", () => {
+    const client = createMockClient("ack-cleanup");
+    const internal = getRoomInternal(room);
+    const tracker = internal.replicationStateTracker;
+    if (!tracker) throw new Error("replicationStateTracker not wired");
+    internal.ackTracker.nextSequence(client.sessionId);
+    internal.ackTracker.tryRecordAck(client.sessionId, 1, 0);
+    tracker.recordSent(client.sessionId, 1, 7, 0);
+
+    internal.cleanupClient(client);
+
+    expect(internal.ackTracker.getCurrentSequence(client.sessionId)).toBe(0);
+    expect(internal.ackTracker.getLastAckedSequence(client.sessionId)).toBe(0);
+    expect(tracker.getBaselineVersion(client.sessionId, 1)).toBeUndefined();
+  });
+
+  it("DoD: full snapshot → real sequence ACK → delta on the acknowledged baseline", async () => {
+    const deltaRoom = await createHarnessRoom(777, { replicationMode: "delta" });
+    try {
+      const client = createMockClient("delta-client");
+      deltaRoom.onJoin(client, { name: "Delta" });
+      const internal = getRoomInternal(deltaRoom);
+      const entity = internal.playerEntities.get(client.sessionId);
+      if (entity === undefined) throw new Error("ship not spawned");
+
+      // Register the mock client for replication routing.
+      deltaRoom.clients.push(client);
+
+      // Replication pass 1: new session → full snapshot carrying sequence 1.
+      internal.replicate();
+      const firstCall = client.send.mock.calls.find((c) => c[0] === "world_delta");
+      if (!firstCall) throw new Error("no world_delta sent on first replication");
+      const firstPayload = firstCall[1];
+      expect(firstPayload.sequence).toBe(1);
+      expect(JSON.parse(firstPayload.delta).kind).toBe("full");
+
+      // The client acks the exact emitted sequence through the real message
+      // handler — no manual recordAck (MP-03 DoD). createHarnessRoom re-registered
+      // the handlers for deltaRoom, so the shared helper routes to it.
+      syncTick(client, { sequence: firstPayload.sequence, timestamp: Date.now() });
+      expect(internal.ackTracker.getLastAckedSequence(client.sessionId)).toBe(1);
+
+      // Non-structural mutation: stateVersion advances, structureVersion holds.
+      internal.world.mutateComponent(entity, "Transform", (t) => { t.x += 1; });
+
+      // Replication pass 2: delta built on the acknowledged baseline.
+      client.send.mockClear();
+      internal.replicate();
+      const secondCall = client.send.mock.calls.find((c) => c[0] === "world_delta");
+      if (!secondCall) throw new Error("no world_delta sent on second replication");
+      const secondPayload = secondCall[1];
+      expect(secondPayload.sequence).toBe(2);
+      expect(JSON.parse(secondPayload.delta).kind).toBe("delta");
+    } finally {
+      deltaRoom.onDispose();
+    }
   });
 });

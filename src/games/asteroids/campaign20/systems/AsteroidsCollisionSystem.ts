@@ -1,4 +1,5 @@
 import { System, type Entity } from '@tiny-aster/core';
+import { computeChainDetonations } from '@tiny-aster/gameplay-kit';
 import type {
   AsteroidSize,
   AsteroidsComponentRegistry,
@@ -28,7 +29,7 @@ import {
  * - Requires `CollisionEvents` on querying entities (`player` and `bullet`).
  * - Maintains a per-tick `destroyed` Set and defers removals via `world.getCommandBuffer()`
  *   so simultaneous impacts or chain blasts never double-score or double-remove an entity.
- * - The BFS chain-explosion queue is a promotion candidate for `@tiny-aster/gameplay-kit`.
+ * - BFS detonation ordering is delegated to `computeChainDetonations` from `@tiny-aster/gameplay-kit` (ADR-024).
  */
 export class AsteroidsCollisionSystem extends System<AsteroidsComponentRegistry, AsteroidsEvents> {
   public update(world: AsteroidsWorld, _deltaTime: number): void {
@@ -226,14 +227,37 @@ export class AsteroidsCollisionSystem extends System<AsteroidsComponentRegistry,
     };
 
     const triggerChainExplosion = (originX: number, originY: number, initialRadius: number) => {
-      const queue: Array<{ x: number; y: number; radius: number }> = [
-        { x: originX, y: originY, radius: initialRadius },
-      ];
-      let chainCount = 0;
+      const chainCandidates: Array<{
+        entity: Entity;
+        x: number;
+        y: number;
+        radius: number;
+        blastRadius: number;
+      }> = [];
+      const chainables = world.query('AsteroidsInteractable', 'Transform');
+      for (let i = 0; i < chainables.length; i++) {
+        const ce = chainables[i];
+        if (destroyed.has(ce)) continue;
+        const comp = world.getComponent(ce, 'AsteroidsInteractable');
+        const ct = world.getComponent(ce, 'Transform');
+        if (!comp || !ct || (comp.kind !== 'mine' && comp.kind !== 'reactor') || comp.blastRadius <= 0) continue;
+        chainCandidates.push({
+          entity: ce,
+          x: ct.x,
+          y: ct.y,
+          radius: comp.radius,
+          blastRadius: comp.blastRadius,
+        });
+      }
 
-      while (queue.length > 0) {
-        const blast = queue.shift()!;
-        chainCount++;
+      const detonations = computeChainDetonations(
+        { x: originX, y: originY, radius: initialRadius },
+        chainCandidates,
+      );
+      const chainCount = detonations.length;
+
+      for (let b = 0; b < detonations.length; b++) {
+        const blast = detonations[b];
         const rSq = blast.radius * blast.radius;
 
         spawnVfx(world, 'ring', blast.x, blast.y, 0, 0, 0.45, 10, blast.radius, 'amber');
@@ -292,9 +316,6 @@ export class AsteroidsCollisionSystem extends System<AsteroidsComponentRegistry,
               y: it.y,
               points: gained,
             });
-            if ((item.kind === 'mine' || item.kind === 'reactor') && item.blastRadius > 0) {
-              queue.push({ x: it.x, y: it.y, radius: item.blastRadius });
-            }
           }
         }
 

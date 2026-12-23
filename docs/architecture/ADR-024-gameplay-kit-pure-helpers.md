@@ -1,7 +1,7 @@
 # ADR-024: Promoción de helpers puros de `campaign20` a `@tiny-aster/gameplay-kit`
 
 ## Status
-Proposed — requiere aprobación de `technical-director` y `lead-programmer` (API pública de `gameplay-kit`).
+Accepted (2026-12-23, aprobado por el usuario).
 
 ## Date
 2026-12-23
@@ -194,6 +194,16 @@ una segunda consumadora real:
 - `check:gameplay-kit-boundaries`, `check:core-barrel` y `check:ratchet` PASS.
 - Cero imports de `src/games`, `src/app` o `campaign20` dentro de
   `packages/gameplay-kit/src`.
+
+## Implementation record (2026-12-23)
+
+PR atómico ejecutado tras aprobación:
+
+- `packages/gameplay-kit/src/physics/fieldMath.ts` + `__tests__/fieldMath.test.ts` (4 suites / 4 tests de paridad).
+- `packages/gameplay-kit/src/combat/chainExplosion.ts` + `__tests__/chainExplosion.test.ts` (3 tests de paridad BFS).
+- Exports nominales en `packages/gameplay-kit/src/index.ts`.
+- `campaign20/scenarioMath.ts` reducido a re-export; `AsteroidsCollisionSystem` usa `computeChainDetonations` y elimina su cola local.
+- Verificado: `@tiny-aster/gameplay-kit` 13 suites / 52 tests PASS, `campaign20` oráculo 13/13 PASS (600 ticks), `check:ratchet` PASS (-9 casts), `check:duplication` sin clone nuevo neto (1784 → 1776 líneas), `check:gameplay-kit-boundaries` PASS, typecheck del kit y de `campaign20` PASS, build del kit PASS. Quedan documentadas las derivas preexistentes de `docs:check` y `check:duplication` (ADR-023).
 
 ## Related Decisions
 - ADR-022 (migración de contenido de `arcade-esteroids`): define el origen y

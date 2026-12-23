@@ -6,6 +6,19 @@ export * from "./arcade";
 export * from "./types/CollisionLayers";
 export * from "./pooling/ProjectilePoolConfig";
 export * from "./combat/systems/ContactDamageUtils";
+export { computeChainDetonations } from "./combat/chainExplosion";
+export type { ChainBlast, ChainExplosionTarget } from "./combat/chainExplosion";
+export {
+  computeGravityForce,
+  computeMagnetForce,
+  computeCurrentForce,
+  reflectVelocity,
+  computeLeadAngle,
+  computeDtScaleAt,
+  isPointShelteredFromSolar,
+  computeScenarioStars,
+} from "./physics/fieldMath";
+export type { Vec2, FieldZone, ShelterObstacle } from "./physics/fieldMath";
 export * from "./story/BaseMiniGameEncounter";
 export * from "./juice/HitStopSystem";
 export * from "./juice/VFXPrimitives";

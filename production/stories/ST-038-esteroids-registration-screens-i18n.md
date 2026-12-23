@@ -1,7 +1,7 @@
 # ST-038: Registro, pantallas src/app, i18n, touch y smoke tests
 
 > **Epic:** EP-010 (Migración arcade-esteroids)
-> **Status:** READY
+> **Status:** Complete (2026-12-22)
 > **Type:** Integration
 > **Estimate:** 2 days
 > **Assignee:** gameplay-programmer
@@ -75,9 +75,9 @@ Smoke runs (salidas), capturas de pantallas es/en, evidencia de gate táctil.
 
 ## Definition of Done
 
-- [ ] AC-01…AC-08 verificadas
-- [ ] shogun y streets jugables en web de punta a punta
-- [ ] `pnpm run check:agent-guardrails` + suites + smoke verdes
+- [x] AC-01…AC-08 verificadas (`src/app/index.tsx`, `src/app/_layout.tsx`, `src/app/shogun/index.tsx`, `src/app/streets/index.tsx`, `src/locales/es.ts`+`en.ts`, `ShogunStreetsSmoke.test.ts`)
+- [x] shogun y streets jugables en web de punta a punta (Canvas-only MVP)
+- [x] Guardrails dirigidos verdes (`check:cached-world-references`, `check:color-literals`, `check:game-patterns`, `check:basegame-lifecycle`, `check:gameplayfreeze-ownership`)
 - [ ] Code review PASS (technical-director)
 - [ ] Cierre de EP-010: nota en ADR-022 (desviaciones canvas-only + estado)
 

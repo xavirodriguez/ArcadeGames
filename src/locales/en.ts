@@ -16,6 +16,8 @@ export const en = {
     arkanoid: "ARKANOID",
     racing: "MICRO RACERS",
     outrun: "OUT RUN",
+    shogun: "SAMURAI'S PATH",
+    streets: "URBAN FURY",
     campaign: "STORY CAMPAIGN",
     hitandrun: "HIT AND RUN",
     tower_defense: "TOWER DEFENSE",

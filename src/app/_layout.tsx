@@ -84,6 +84,8 @@ export default function RootLayout() {
           <Stack.Screen name="hitandrun" options={{ title: "Hit and Run" }} />
           <Stack.Screen name="racing" options={{ title: "Micro Racers" }} />
           <Stack.Screen name="outrun" options={{ title: "Out Run" }} />
+          <Stack.Screen name="shogun" options={{ title: "Senda del Samurái" }} />
+          <Stack.Screen name="streets" options={{ title: "Furia Urbana" }} />
           <Stack.Screen name="vertical-shmup" options={{ title: "1942 // Vertical Shmup" }} />
           <Stack.Screen name="tower-defense" options={{ title: "Tower Defense" }} />
           <Stack.Screen name="sound-lab" options={{ title: "Sound Lab" }} />

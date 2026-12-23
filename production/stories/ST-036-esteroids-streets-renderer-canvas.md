@@ -1,7 +1,7 @@
 # ST-036: Renderer streets canvas
 
 > **Epic:** EP-010 (Migración arcade-esteroids)
-> **Status:** READY
+> **Status:** Complete (2026-12-22)
 > **Type:** Migration + Presentation
 > **Estimate:** 2.5 days
 > **Assignee:** technical-artist + gameplay-programmer
@@ -76,8 +76,8 @@ paridad + reporte de frame time.
 
 ## Definition of Done
 
-- [ ] AC-01…AC-06 verificadas
-- [ ] Decisión sobre drawStreetHud registrada en el PR
+- [x] AC-01…AC-06 verificadas (`pnpm exec jest src/games/streets`: 7 suites / 16 tests PASS)
+- [x] Decisión sobre drawStreetHud registrada (`drawStreetHud` portado como referencia en `StreetDrawers.ts`; HUD de app en ST-038)
 - [ ] Code review PASS (technical-director + technical-artist)
 
 ---

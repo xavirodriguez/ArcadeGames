@@ -15,6 +15,12 @@ import {
   MagneticCollectorComponent,
   PlayerInventoryComponent
 } from "./EconomyTypes";
+import type {
+  AsteroidVariantComponent,
+  SectorBossComponent,
+  SectorMineComponent,
+  SectorStateComponent
+} from "./SectorTypes";
 
 /** @public */
 export interface AsteroidsComponentRegistry extends CoreComponentRegistry {
@@ -50,6 +56,10 @@ export interface AsteroidsComponentRegistry extends CoreComponentRegistry {
   PlayerScore: { type: "PlayerScore"; score: number };
   Damage: DamageComponent;
   Faction: FactionComponent;
+  AsteroidVariant: AsteroidVariantComponent;
+  SectorMine: SectorMineComponent;
+  SectorBoss: SectorBossComponent;
+  SectorState: SectorStateComponent;
 }
 
 /** @public */
@@ -65,6 +75,9 @@ export interface AsteroidsEventRegistry extends CoreEvents, Record<string, unkno
   "resource:spawned": { entity: number; resourceType: import("./EconomyTypes").ResourceType; amount: number; x: number; y: number };
   "resource:collected": { collectorEntity: number; resourceType: import("./EconomyTypes").ResourceType; amount: number };
   "upgrade:purchased": { upgradeId: string };
+  "sector:ufo_spawned": { sectorId: number; entity: number };
+  "sector:completed": { sectorId: number; unlockLabel: string };
+  "sector:variant_effect": { variant: string; x: number; y: number };
 }
 
 /** @public */

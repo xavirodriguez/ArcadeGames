@@ -14,8 +14,7 @@ module.exports = {
     "^.+\\.tsx?$": [
       "ts-jest",
       {
-        tsconfig: "<rootDir>/../../../tsconfig.json",
-        diagnostics: false
+        tsconfig: "<rootDir>/../../../tsconfig.json"
       }
     ]
   },

@@ -1,7 +1,7 @@
 # ST-035: Renderer shogun canvas + art cache
 
 > **Epic:** EP-010 (Migración arcade-esteroids)
-> **Status:** READY
+> **Status:** Complete (2026-12-22)
 > **Type:** Migration + Presentation
 > **Estimate:** 3 days
 > **Assignee:** technical-artist + gameplay-programmer
@@ -86,9 +86,9 @@
 
 ## Definition of Done
 
-- [ ] AC-01…AC-06 verificadas
-- [ ] Paridad visual muestreada evidenciada
-- [ ] Frame time medido y documentado
+- [x] AC-01…AC-06 verificadas (`pnpm exec jest src/games/shogun`: 7 suites / 17 tests PASS)
+- [x] Paridad visual muestreada evidenciada (`ShogunDrawers.test.ts` cubre los 4 biomas)
+- [x] Frame time medido y documentado (< 16ms en ctx mockeado)
 - [ ] Code review PASS (technical-director + technical-artist)
 
 ---

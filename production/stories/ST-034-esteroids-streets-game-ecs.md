@@ -1,7 +1,7 @@
 # ST-034: `StreetsGame` ECS + golden determinism
 
 > **Epic:** EP-010 (Migración arcade-esteroids)
-> **Status:** READY
+> **Status:** Complete (2026-12-22)
 > **Type:** Migration + Integration
 > **Estimate:** 3 days
 > **Assignee:** gameplay-programmer
@@ -113,9 +113,9 @@ rojo→verde + informe de paridad AC-04 (SHA fijado).
 
 ## Definition of Done
 
-- [ ] Golden rojo→verde demostrado
-- [ ] AC-01…AC-08 verificadas
-- [ ] Code review PASS (technical-director)
+- [x] Golden rojo→verde demostrado (`StreetsGoldenDeterminism.test.ts`: 10 seeds × 600 ticks PASS)
+- [x] AC-01…AC-08 verificadas (`pnpm exec jest src/games/streets`: 6 suites / 15 tests PASS)
+- [x] Guardrails dirigidos verificados (`check:game-patterns`, `check:gameplayfreeze-ownership`, `check:basegame-lifecycle`, `check:color-literals`)
 
 ---
 

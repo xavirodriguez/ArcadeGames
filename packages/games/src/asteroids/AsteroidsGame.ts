@@ -66,6 +66,11 @@ import { HumanInputSystem, LOCAL_HUMAN_INPUT_LOCKED, LocalHumanInputResource } f
 import { CombatSystem } from "@tiny-aster/gameplay-kit";
 import { MagneticCollectionSystem } from "./systems/MagneticCollectionSystem";
 import { ResourceCollectionSystem } from "./systems/ResourceCollectionSystem";
+import { AsteroidVariantSystem, handleAsteroidVariantDestroyed } from "./systems/AsteroidVariantSystem";
+import { SectorDirectorSystem } from "./systems/SectorDirectorSystem";
+import { SectorProgressSystem } from "./systems/SectorProgressSystem";
+import { getSectorSpec } from "./levels/sectorCatalog";
+import { initializeSectorEntities } from "./levels/spawnSectorEntities";
 import { INITIAL_GAME_STATE } from "./types/AsteroidTypes";
 import { createShip, createPowerUp, spawnAsteroidWave, registerAsteroidsBlueprints } from "./EntityFactory";
 import { createPlayerSlot } from "./PlayerIdentity";
@@ -293,6 +298,20 @@ export class AsteroidsGame
     const activeMutators = (this._config.gameOptions?.mutators as Mutator<AsteroidsComponentRegistry>[]) || [];
     this.world.addSystem(new MutatorSystem(activeMutators), { phase: SystemPhase.Simulation });
 
+    const options = this._config.gameOptions as AsteroidsGameOptions | undefined;
+    if (typeof options?.sectorId === "number" && options.sectorId >= 1) {
+      this.world.addSystem(new SectorDirectorSystem(), { phase: SystemPhase.Simulation });
+      this.world.addSystem(new AsteroidVariantSystem(), { phase: SystemPhase.GameRules });
+      this.world.addSystem(new SectorProgressSystem(), { phase: SystemPhase.GameRules });
+      this.eventBus.on("asteroid:destroyed", (ev) => {
+        if (this.world.isReSimulating) return;
+        handleAsteroidVariantDestroyed(
+          this.world,
+          ev as { entity: number; size: "large" | "medium" | "small"; x?: number; y?: number }
+        );
+      });
+    }
+
     if (!this.isHeadless) {
       this.world.addSystem(new ScreenShakeSystem(), { phase: SystemPhase.Presentation });
       this.world.addSystem(new FeedbackSystem(), { phase: SystemPhase.Presentation });
@@ -371,7 +390,13 @@ export class AsteroidsGame
         axes: {}
       });
 
-      spawnAsteroidWave(this.world, 1);
+      const options = this._config.gameOptions as AsteroidsGameOptions | undefined;
+      if (typeof options?.sectorId === "number" && options.sectorId >= 1) {
+        const spec = getSectorSpec(options.sectorId, options.sectorSpecs);
+        initializeSectorEntities(this.world, spec);
+      } else {
+        spawnAsteroidWave(this.world, 1);
+      }
 
       if (this.missionSystem) {
         const selectedMission = ASTEROIDS_MINI_MISSIONS[0];

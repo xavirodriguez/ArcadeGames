@@ -22,6 +22,16 @@ const packr = new Packr({
 export class ReplicationStateTracker {
   private sessions = new Map<string, Map<number, { stateVersion: number; structureVersion: number }>>();
 
+  /**
+   * @param maxSessionHistory - Maximum number of sent-update entries retained
+   *   per session (default 256). Entries are recorded in increasing sequence
+   *   order; on overflow the oldest entries are evicted. Evicting the baseline
+   *   a client might still ack forces a full resync on the next delta
+   *   (`NetworkDeltaSystem` treats a missing baseline as `mustSendFull`), which
+   *   is the intended recovery for clients that stop acking (MP-03 / ADR-013).
+   */
+  constructor(private readonly maxSessionHistory: number = 256) {}
+
   public recordSent(
     sessionId: string,
     sequence: number,
@@ -34,6 +44,19 @@ export class ReplicationStateTracker {
       this.sessions.set(sessionId, sessionMap);
     }
     sessionMap.set(sequence, { stateVersion, structureVersion });
+
+    // Bound per-session history: evict the oldest entries on overflow. Map
+    // iteration order is insertion order and sequences are recorded in
+    // increasing order, so the first keys are the oldest.
+    if (sessionMap.size > this.maxSessionHistory) {
+      const excess = sessionMap.size - this.maxSessionHistory;
+      let evicted = 0;
+      for (const key of sessionMap.keys()) {
+        if (evicted >= excess) break;
+        sessionMap.delete(key);
+        evicted++;
+      }
+    }
   }
 
     /**  
@@ -60,6 +83,14 @@ export class ReplicationStateTracker {
         sessionMap.delete(sequence);
       }
     }
+  }
+
+  /**
+   * Drops all recorded history for a session. Call on final leave so
+   * long-lived rooms do not retain per-session metadata (MP-03 / ADR-013).
+   */
+  public removeSession(sessionId: string): void {
+    this.sessions.delete(sessionId);
   }
 }
 /**  
@@ -102,6 +133,63 @@ export class ClientAckTracker {
   public getLastAckedSequence(sessionId: string): number {
     const entry = this.sessions.get(sessionId);
     return entry ? entry.lastAck : 0;
+  }
+
+  /**
+   * Last replication sequence emitted for this session (0 when the session is
+   * unknown). An ack above this value references an update the server never
+   * sent and must be rejected (MP-03 / ADR-013).
+   */
+  public getCurrentSequence(sessionId: string): number {
+    const entry = this.sessions.get(sessionId);
+    return entry ? entry.currentSeq : 0;
+  }
+
+  /**
+   * Range-validated ack for `sequence`, for untrusted boundaries such as
+   * `BaseRoom.handleSyncTickMessage`.
+   *
+   * @returns `{ ok: true }` when the ack was accepted (an ack equal to the
+   *   current `lastAck` is a harmless no-op that still refreshes activity —
+   *   piggybacked acks repeat the last sequence until new updates apply);
+   *   `{ ok: false, reason }` when nothing was recorded and activity was not
+   *   refreshed:
+   *   - `"invalid"`: non-integer or negative sequence (shape guard; the zod
+   *     message boundary normally rejects these first);
+   *   - `"out-of-range"`: sequence above the last emitted one;
+   *   - `"regressive"`: sequence below the last acked one (`lastAck` only
+   *     increases).
+   * @public
+   */
+  public tryRecordAck(
+    sessionId: string,
+    sequence: number,
+    _tick: number
+  ): { ok: true } | { ok: false; reason: "invalid" | "out-of-range" | "regressive" } {
+    if (!Number.isInteger(sequence) || sequence < 0) {
+      return { ok: false, reason: "invalid" };
+    }
+    const entry = this.getOrCreate(sessionId);
+    if (sequence > entry.currentSeq) {
+      return { ok: false, reason: "out-of-range" };
+    }
+    if (sequence < entry.lastAck) {
+      return { ok: false, reason: "regressive" };
+    }
+    if (sequence > entry.lastAck) {
+      entry.lastAck = sequence;
+    }
+    entry.lastActive = Date.now();
+    return { ok: true };
+  }
+
+  /**
+   * Drops all ack state for a session. Call on final leave so long-lived rooms
+   * do not retain per-session metadata (MP-03 / ADR-013). Reconnection within
+   * the grace period must NOT call this: the session identity survives.
+   */
+  public removeSession(sessionId: string): void {
+    this.sessions.delete(sessionId);
   }
 
   public getIdleTime(sessionId: string): number {

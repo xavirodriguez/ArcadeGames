@@ -48,7 +48,7 @@ export function spawnIceShardFracture(
   const pool = world.getResource("ParticlePool") as ParticlePool | undefined;
   if (!pool) return;
 
-  const rng = world.gameplayRandom ?? world.renderRandom;
+  const rng = world.gameplayRandom;
   const next = () => (rng && typeof rng.next === "function" ? rng.next() : 0.5);
   const count = SHARD_COUNT[size] ?? 10;
   const speedBase = size === "large" ? 140 : size === "ship" ? 160 : size === "medium" ? 110 : 90;

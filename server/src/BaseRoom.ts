@@ -5,7 +5,7 @@ import { InputFrame } from "@tiny-aster/network";
 import { InputValidator } from "@tiny-aster/core";
 import { InputRingBuffer } from "@tiny-aster/network";
 import { MAX_INPUT_ACTIONS, MAX_ACTION_KEY_LENGTH, MAX_AXIS_KEY_LENGTH, InputFrameSchema } from "@tiny-aster/core";
-import { ClientAckTracker, World, ComponentRegistry, EventRegistry } from "@tiny-aster/core";
+import { ClientAckTracker, ReplicationStateTracker, World, ComponentRegistry, EventRegistry } from "@tiny-aster/core";
 import { ReplicationStrategy } from "./replication/ReplicationStrategy";
 
 const GenericRoom = ColyseusRoom as unknown as { new <T extends Schema = Schema>(): ColyseusRoom<{ state: T }> };
@@ -15,9 +15,21 @@ export const BaseRoomOptionsSchema = z.object({
   replicationMode: z.enum(['legacy', 'interest', 'delta', 'budget', 'binary']).optional()
 });
 
+/**
+ * Default reconnection grace window in seconds (MP-04/Q3). Fixed by design:
+ * client-supplied room-creation options reach `onCreate` and must not control
+ * server-side retention policy (a room creator could otherwise pin a huge
+ * value and hold slots). Rooms that need a different value override the
+ * `reconnectionGraceSeconds` property.
+ */
+const DEFAULT_RECONNECTION_GRACE_SECONDS = 10;
+
 export const BaseJoinOptionsSchema = z.object({
   name: z.string().max(32).optional()
 });
+
+/** Validated join options produced by {@link BaseJoinOptionsSchema}. */
+export type BaseJoinOptions = z.infer<typeof BaseJoinOptionsSchema>;
 
 /**
  * Core interface representing properties expected on Colyseus room states.
@@ -49,14 +61,27 @@ export interface ISimulationEngine {
 }
 
 /**
+ * Runtime schema for incoming `sync_tick` messages (MP-03 / ADR-013).
+ *
+ * @remarks
+ * `sequence` carries the replication sequence the client last applied; it
+ * replaces the removed `lastAckedVersion` alias (a world state version was
+ * never a valid transport ack). All fields are optional: a message without
+ * `sequence` is a clock-sync-only request. Malformed values are rejected at
+ * this boundary — TypeScript types are not a security boundary.
+ * @public
+ */
+export const SyncTickDataSchema = z.object({
+  protocolVersion: z.number().int().positive().optional(),
+  timestamp: z.number().finite().positive().optional(),
+  sequence: z.number().int().nonnegative().optional(),
+});
+
+/**
  * Minimal contract for incoming tick synchronisation messages.
  * @public
  */
-export interface SyncTickData {
-  lastAckedVersion?: number;
-  sequence?: number;
-  timestamp?: number;
-}
+export type SyncTickData = z.infer<typeof SyncTickDataSchema>;
 
 export abstract class BaseRoom<
   TState extends Schema = Schema,
@@ -64,8 +89,12 @@ export abstract class BaseRoom<
   TEvents extends EventRegistry = EventRegistry
 > extends GenericRoom<TState> {
   protected fixedTimeStep = 16.66;
-  /** Fixed reconnect window shared by every room; clients cannot override it. */
-  protected readonly reconnectionGraceSeconds = 10;
+  /**
+   * Reconnection grace window in seconds (MP-04/Q3). Subclasses may override
+   * this property; it is intentionally NOT part of client-supplied
+   * `BaseRoomOptions` (see {@link DEFAULT_RECONNECTION_GRACE_SECONDS}).
+   */
+  protected reconnectionGraceSeconds: number = DEFAULT_RECONNECTION_GRACE_SECONDS;
   /**
    * Maximum number of ticks a client may run ahead of the authoritative server
    * tick when buffering predictive input frames. Clients legitimately submit
@@ -75,7 +104,12 @@ export abstract class BaseRoom<
    */
   protected maxInputTickLead = 120;
   protected inputBuffers: Map<string, InputRingBuffer> = new Map();
-  protected clientAcks = new Map<string, number>();
+  /**
+   * Replication send-history tracker shared by the delta system and the
+   * `sync_tick` ACK path (MP-03 / ADR-013). Rooms without delta replication
+   * leave it null; `handleSyncTickMessage` and `cleanupClient` are null-safe.
+   */
+  protected replicationStateTracker: ReplicationStateTracker | null = null;
   /**
    * Public so `this` structurally satisfies `ReplicationRoomCore` at the
    * `replicate()` call site: TypeScript interfaces cannot express protected
@@ -124,7 +158,7 @@ export abstract class BaseRoom<
   /**
    * Abstract hook to spawn a player entity and return its entity ID or state representation.
    */
-  protected abstract spawnPlayer(client: Client, validOptions: unknown): number | void;
+  protected abstract spawnPlayer(client: Client, validOptions: BaseJoinOptions): number | void;
 
   /**
    * Abstract hook to despawn a player entity when disconnected.
@@ -175,7 +209,7 @@ export abstract class BaseRoom<
       this.handleInputMessage(client, frame);
     });
 
-    this.onMessage("sync_tick", (client: Client, data: SyncTickData) => {
+    this.onMessage("sync_tick", (client: Client, data: unknown) => {
       this.handleSyncTickMessage(client, data);
     });
   }
@@ -252,21 +286,35 @@ export abstract class BaseRoom<
     clientBuffer.set(finalFrame);
   }
 
-  protected handleSyncTickMessage(client: Client, data: SyncTickData): void {
+  protected handleSyncTickMessage(client: Client, data: unknown): void {
     const currentServerTick = this.roomState?.serverTick ?? 0;
     const protocolVersion = this.roomState?.protocolVersion ?? 1;
 
-    if (data?.lastAckedVersion !== undefined) {
-      this.clientAcks.set(client.sessionId, data.lastAckedVersion);
-    }
-    if (data?.sequence !== undefined) {
-      this.ackTracker.recordAck(client.sessionId, data.sequence, currentServerTick);
+    // MP-03 / ADR-013: runtime-validated ACK boundary. Invalid messages never
+    // update ack state or activity; the clock-sync reply is sent regardless,
+    // because clock sync is independent of ack validity.
+    const parsed = SyncTickDataSchema.safeParse(data);
+    if (!parsed.success) {
+      console.warn(`[${this.constructor.name}] Malformed sync_tick message from ${client.sessionId}`);
+    } else if (parsed.data.sequence !== undefined) {
+      const ackResult = this.ackTracker.tryRecordAck(client.sessionId, parsed.data.sequence, currentServerTick);
+      if (ackResult.ok) {
+        this.replicationStateTracker?.prune(client.sessionId, parsed.data.sequence);
+      } else if (ackResult.reason === "out-of-range") {
+        console.warn(
+          `[${this.constructor.name}] Ignoring replication ack ${parsed.data.sequence} > last emitted ` +
+          `${this.ackTracker.getCurrentSequence(client.sessionId)} from ${client.sessionId}`
+        );
+      }
+      // "regressive" acks are ignored silently: piggybacked acks legitimately
+      // repeat the last sequence until new updates apply.
     }
 
+    const echoTimestamp = parsed.success && parsed.data.timestamp !== undefined ? parsed.data.timestamp : Date.now();
     client.send("sync_tick", {
       protocolVersion,
       serverTick: currentServerTick,
-      timestamp: (typeof data?.timestamp === "number" && !isNaN(data.timestamp) && isFinite(data.timestamp) && data.timestamp > 0) ? data.timestamp : Date.now()
+      timestamp: echoTimestamp
     });
   }
 
@@ -304,6 +352,14 @@ export abstract class BaseRoom<
     }
   }
 
+  /**
+   * Room-specific cleanup for final leave (MP-04/MP-A10). Invoked by
+   * `cleanupClient` after common per-session state is dropped; rooms owning
+   * additional per-session state (e.g. budget replication cursors) override
+   * this to release it. Must be idempotent.
+   */
+  protected onFinalLeaveCleanup(_sessionId: string): void {}
+
   protected cleanupClient(client: Client): void {
     const entity = this.playerEntities.get(client.sessionId);
     this.despawnPlayer(client, entity);
@@ -315,8 +371,14 @@ export abstract class BaseRoom<
 
     this.playerEntities.delete(client.sessionId);
     this.inputBuffers.delete(client.sessionId);
-    this.clientAcks.delete(client.sessionId);
+    // MP-03 / ADR-013: drop per-session replication metadata on final leave so
+    // long-lived rooms do not retain it. Reconnection within the grace period
+    // does not reach here: the session identity survives.
+    this.ackTracker.removeSession(client.sessionId);
+    this.replicationStateTracker?.removeSession(client.sessionId);
     this.newClients.delete(client.sessionId);
+
+    this.onFinalLeaveCleanup(client.sessionId);
   }
 
   public update(dt: number): void {
@@ -396,7 +458,6 @@ export abstract class BaseRoom<
   onDispose(): void {
     this.playerEntities.clear();
     this.inputBuffers.clear();
-    this.clientAcks.clear();
     this.newClients.clear();
     const simulationRoom = this as unknown as {
       _simulationInterval?: ReturnType<typeof setInterval>;

@@ -1,6 +1,6 @@
 # MP-04 — Identidad y lifecycle comunes: auditoría documental y plan de ejecución
 
-**Estado:** Auditoría completada (solo lectura); decisiones pendientes de aprobación
+**Estado:** Implementada (MP-A07, MP-A09, MP-A10, MP-A11 cerrados; Q1 corregido; Q2 diferido por juego; Q3 `DEFAULT_RECONNECTION_GRACE_SECONDS = 10`)
 **Repositorio:** `xavirodriguez/ArcadeGames`
 **Base auditada:** `master` @ `3b28bcbc` (rama `docs/mp-04-identity-lifecycle-audit`). MP-02 está fusionado; MP-03 (rama `fix/mp-03-replication-sequence-ack`, pendiente de PR) añade limpieza de trackers en `cleanupClient` y elimina `clientAcks` — ambos relevantes para este inventario y señalados donde aplica.
 **Alcance:** modelos de identidad por sala, ciclo de vida de conexión (join/drop/reconexión/expiración), inventario de estado por sesión y su cobertura de limpieza, política de host/autoridad.
@@ -134,11 +134,11 @@ Grace = 10 s (default compartido; ver Q3 sobre configurabilidad). Desconexión t
 
 `MP-A07 (spawn idempotente) → MP-A10/4.4 (hook de limpieza) → MP-A09 (tests de lifecycle) → MP-A08 (contrato identidad + adaptación GW/SI, según Q2) → MP-A11 (tipos)`. MP-A07 es P0: es un defecto de correcta jugabilidad multi-sesión, no solo higiene.
 
-## 5. Decisiones pendientes (bloquean la implementación)
+## 5. Decisiones resueltas (2026-12-23)
 
-- **Q1 — GW wipe-all:** ¿se corrige dentro de MP-04 (spawn idempotente + fin del wipe) o el multiplayer de GW se declara fuera de alcance (juego no funcional en producción) y se limita a documentar? Recomendación: corregir — el patrón es incorrecto en cualquier caso y el test de no-interferencia entre sesiones lo cubre de paso.
-- **Q2 — Identidad GW/SI:** ¿adoptan el puente `playerId` estilo C1 ahora (migración por juego: schema + componentes + tests) o se documenta `sessionId` como identidad opaca aceptable hasta que cada juego lo requiera? Recomendación: contrato común ya definido; migración GW/SI como tarea por juego diferida (MP-04 define el contrato y el adaptador de Asteroids como referencia; la migración effective de GW/SI puede ser fase separada para no mezclar riesgo).
-- **Q3 — Grace period:** ¿10 s fijo como default compartido, o configurable por sala vía `BaseRoomOptions`? Recomendación: default 10 s + opción `reconnectionGraceSeconds` opcional (sin romper salas existentes).
+- **Q1 — GW wipe-all:** **Corregido en MP-04.** La limpieza del jugador por defecto de la escena se mueve a `GeometryWarsRoom.setupSimulation`; `spawnPlayer` deja de borrar entidades `"Player"`.
+- **Q2 — Identidad GW/SI:** **Contrato común formalizado; migración por juego diferida.** Asteroids (C1) queda como implementación de referencia (`playerId` estable + `sessionPlayerIds`). Geometry Wars y Space Invaders conservan `sessionId` como identidad opaca temporal hasta sus respectivas tareas por juego.
+- **Q3 — Grace period:** **Default compartido `DEFAULT_RECONNECTION_GRACE_SECONDS = 10`** en `BaseRoom.reconnectionGraceSeconds`, sobrescribible por subclase en código y nunca configurable por opciones de cliente (`BaseRoomOptions`).
 
 ## 6. Estado de ejecución
 

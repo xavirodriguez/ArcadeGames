@@ -1,4 +1,4 @@
-import { BaseGame, World, System, SystemPhase, MovementSystem, CollisionSystem2D, JuiceSystem, Renderer, EventRegistry, MutatorSystem, NetworkManager, LocalPredictionSystem, RemoteInterpolationSystem, HierarchySystem, TTLSystem, WebAudioPlayer, ConfigService, NullBaseGame, InterpolationSnapshotEntry, EntitySyncDescriptor, applyServerState, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, IAudioPlayer, Mutator, ComboComponent, hasInputAction, CanonicalActionName } from "@tiny-aster/core";
+import { BaseGame, World, System, SystemPhase, PhysicsIntegrateSystem, CollisionSystem2D, JuiceSystem, Renderer, EventRegistry, MutatorSystem, NetworkManager, LocalPredictionSystem, RemoteInterpolationSystem, HierarchySystem, TTLSystem, WebAudioPlayer, ConfigService, NullBaseGame, InterpolationSnapshotEntry, EntitySyncDescriptor, applyServerState, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, IAudioPlayer, Mutator, ComboComponent, hasInputAction, CanonicalActionName } from "@tiny-aster/core";
 import { FlappyBirdInput, INITIAL_FLAPPY_STATE, createFlappyState, FlappyBirdState, BirdComponent, PipeComponent, FlappyBirdComponentRegistry, FlappyBirdEventRegistry } from "./types/FlappyBirdTypes";
 import { resolveFlappyTheme } from "./mods/registry";
 import { drawFlappyBirdMissionHUD } from "./rendering/FlappyBirdMissionHUD";
@@ -325,7 +325,7 @@ export class FlappyBirdGame
     this.world.addSystem(new ComboSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(inputSys, { phase: SystemPhase.Simulation });
     this.world.addSystem(new FlappyBirdGlideSystem(), { phase: SystemPhase.Simulation });
-    this.world.addSystem(new MovementSystem() as System<FlappyBirdComponentRegistry>, { phase: SystemPhase.Simulation });
+    this.world.addSystem(new PhysicsIntegrateSystem() as System<FlappyBirdComponentRegistry>, { phase: SystemPhase.Simulation });
     this.world.addSystem(new FlappyBirdPipeMovementSystem(), { phase: SystemPhase.Simulation, priority: 5 });
     this.world.addSystem(new HierarchySystem() as System<FlappyBirdComponentRegistry>, { phase: SystemPhase.Transform });
     this.world.addSystem(new TTLSystem() as System<FlappyBirdComponentRegistry>, { phase: SystemPhase.Simulation });

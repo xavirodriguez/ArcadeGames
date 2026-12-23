@@ -19,13 +19,17 @@
         "paths": {
             "@tiny-aster/games": ["./src/index.ts"],
             "@tiny-aster/games/*": ["./src/*"],
-            "@tiny-aster/gameplay-kit": ["../gameplay-kit/src/index.ts"],
-            "@tiny-aster/gameplay-kit/*": ["../gameplay-kit/src/*"],
-            "@tiny-aster/core": ["../core/src/index.ts"],
-            "@tiny-aster/core/*": ["../core/src/*"]
+            "@tiny-aster/gameplay-kit": ["../gameplay-kit/dist/index.d.ts"],
+            "@tiny-aster/core": ["../core/dist/index.d.ts"],
+            "@tiny-aster/core/internal": ["../core/dist/internal.d.ts"],
+            "@tiny-aster/core/simulation": ["../core/dist/simulation.d.ts"],
+            "zod": ["../../node_modules/zod/index.d.cts"]
         }
     },
     "include": [
         "src/**/*.ts"
+    ],
+    "exclude": [
+        "src/**/__tests__/**"
     ]
 }

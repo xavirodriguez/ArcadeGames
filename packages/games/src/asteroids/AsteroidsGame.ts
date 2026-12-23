@@ -10,7 +10,7 @@ import {
   SpatialPartitioningSystem,
   SpatialCullingSystem,
   RenderUpdateSystem,
-  MovementSystem,
+  PhysicsIntegrateSystem,
   BoundarySystem,
   FrictionSystem,
   ScreenShakeSystem,
@@ -251,7 +251,7 @@ export class AsteroidsGame
     this.world.addSystem(new SpatialCullingSystem({ margin: 100 }), { phase: SystemPhase.Simulation, priority: 100 });
     this.world.addSystem(new AsteroidInputSystem(this.config), { phase: SystemPhase.Simulation });
     this.world.addSystem(new MagneticCollectionSystem(), { phase: SystemPhase.Simulation });
-    this.world.addSystem(new MovementSystem(), { phase: SystemPhase.Simulation });
+    this.world.addSystem(new PhysicsIntegrateSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new BoundarySystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new FrictionSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new CCDSystem(), { phase: SystemPhase.Simulation, priority: -10 });

@@ -535,7 +535,18 @@ export abstract class BaseGame<
    * Sequence of execution:
    * 1. Invokes `onRegisterSystems()` hook to populate system schedules.
    * 2. Invokes `onInitializeEntities()` hook to populate initial entities and scenes.
-   * 3. Transitions lifecycle state to `READY` and triggers `start()`.
+   * 3. Transitions lifecycle state to `READY` and calls `start()` automatically.
+   *
+   * @remarks
+   * `init()` starts the game loop on completion; callers should not invoke
+   * `start()` afterwards (a second call is a no-op while `RUNNING`). Use
+   * `manualLoop: true` or `isMultiplayer: true` in `BaseGameConfig` if the
+   * host must drive ticks explicitly. Game-specific world resources must be
+   * registered in `onRegisterSystems()` because `restart()` rebuilds the
+   * `World` and only re-registers internal resources before calling `init()`.
+   * `world.gameplayRandom` is locked during `onInitializeEntities()`; use
+   * deterministic pure functions of `getSeed()` for initial placement or
+   * defer gameplay PRNG draws to `Schedule.update()`.
    *
    * If execution exceeds `initTimeout`, the operation rejects and sets lifecycle state to `ERROR`.
    * If destroyed during initialization, startup sequence aborts gracefully.
@@ -977,6 +988,9 @@ export abstract class BaseGame<
    *    `Schedule` error reporter (with this game's diagnostic context) to
    *    the new world's schedule.
    * 4. Re-executes `init()` to re-register systems and initialize initial entities.
+   *    Subclasses must re-register any game-specific world resources inside
+   *    `onRegisterSystems()`; constructor-only `world.setResource(...)` calls
+   *    are lost because `restart()` constructs a fresh `World`.
    * 5. Reconciles the session-bound kernel states: if the `ArcadeKernel` is
    *    in `GAME_OVER` or `PAUSED`, it transitions to `PLAYING` (ADR-014).
    *    Navigation states (`BOOT`, `LOADING`, `TITLE`, `MENU`, `STORY`) are
@@ -1087,6 +1101,12 @@ export abstract class BaseGame<
 
   /**
    * Template method hook for subclasses to initialize initial entities and scenes. Executed during `init()`.
+   *
+   * @remarks
+   * `world.gameplayRandom` is locked here to protect deterministic snapshot
+   * state. Initial entity placement must use pure deterministic functions of
+   * `getSeed()`; gameplay randomness belongs in systems running inside
+   * `Schedule.update()`, where `runDeterministicStep()` temporarily unlocks it.
    */
   protected async onInitializeEntities(): Promise<void> {
     // Overridden by subclasses to initialize entities

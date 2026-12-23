@@ -2,7 +2,7 @@ import {
   BaseGame,
   SystemPhase,
   System,
-  MovementSystem,
+  PhysicsIntegrateSystem,
   HierarchySystem,
   CollisionSystem2D,
   JuiceSystem,
@@ -104,7 +104,7 @@ export class FroggerGame extends BaseGame<
     this.gameStateSystem = new FroggerGameStateSystem(this as unknown as BaseGame);
 
     this.world.addSystem(new FroggerInputSystem(), { phase: SystemPhase.Simulation });
-    this.world.addSystem(new MovementSystem() as System<FroggerComponentRegistry>, { phase: SystemPhase.Simulation });
+    this.world.addSystem(new PhysicsIntegrateSystem() as System<FroggerComponentRegistry>, { phase: SystemPhase.Simulation });
     this.world.addSystem(new HierarchySystem() as System<FroggerComponentRegistry>, { phase: SystemPhase.Transform });
     this.world.addSystem(new BoundarySystem() as System<FroggerComponentRegistry>, { phase: SystemPhase.Simulation });
     this.world.addSystem(new CollisionSystem2D() as System<FroggerComponentRegistry>, { phase: SystemPhase.Collision });

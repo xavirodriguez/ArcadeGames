@@ -37,20 +37,16 @@ export class AsteroidsRoom extends BaseRoom<AsteroidsState, AsteroidsComponentRe
   /** Transport boundary only: Colyseus sessionId -> stable gameplay playerId. Never stored in ECS gameplay components. */
   private sessionPlayerIds = new Map<string, string>();
   private networkMetrics = new NetworkMetricsCollector();
-  private replicationTracker = new ReplicationStateTracker();
   /**
    * Protected (not private) so test internal-access intersections can expose
    * it without reducing the intersection to `never` — same visibility-change
    * precedent as `BaseRoom.newClients`/`world`. No runtime effect.
    */
   protected budgetManager = new NetworkBudgetManager();
-
-  /** Release per-session replication state when a disconnect becomes final. */
-  protected override cleanupClient(client: Client): void {
-    this.budgetManager.removeSession(client.sessionId);
-    super.cleanupClient(client);
-  }
-  private deltaSystem = new NetworkDeltaSystem(this.replicationTracker);
+  // MP-03 / ADR-013: assigned in setupSimulation together with the room-owned
+  // replicationStateTracker. A field initializer cannot reference it because
+  // base-class fields initialize after derived-class field initializers.
+  private deltaSystem!: NetworkDeltaSystem;
   private REPLICATION_MODE: 'legacy' | 'interest' | 'delta' | 'budget' | 'binary' = 'binary';
 
   private spawnAsteroids(count: number) {
@@ -75,6 +71,11 @@ export class AsteroidsRoom extends BaseRoom<AsteroidsState, AsteroidsComponentRe
     if (validOptions.replicationMode) {
       this.REPLICATION_MODE = validOptions.replicationMode;
     }
+
+    // MP-03 / ADR-013: the room owns the replication state tracker; the delta
+    // system and the BaseRoom sync_tick ACK path share this instance.
+    this.replicationStateTracker = new ReplicationStateTracker();
+    this.deltaSystem = new NetworkDeltaSystem(this.replicationStateTracker);
 
     switch (this.REPLICATION_MODE) {
       case 'legacy':
@@ -211,6 +212,11 @@ export class AsteroidsRoom extends BaseRoom<AsteroidsState, AsteroidsComponentRe
   /** Resolves the stable gameplay playerId for a transport session, if connected. */
   public getPlayerIdForSession(sessionId: string): string | undefined {
     return this.sessionPlayerIds.get(sessionId);
+  }
+
+  /** MP-04 (MP-A10): release the per-session budget cursor on final leave. */
+  protected override onFinalLeaveCleanup(sessionId: string): void {
+    this.budgetManager.removeSession(sessionId);
   }
 
   protected despawnPlayer(client: Client, entity?: number): void {

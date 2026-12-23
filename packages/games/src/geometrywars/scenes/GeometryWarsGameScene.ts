@@ -1,7 +1,7 @@
 import {
   Scene,
   World,
-  MovementSystem,
+  PhysicsIntegrateSystem,
   HierarchySystem,
   CollisionSystem2D,
   TTLSystem,
@@ -88,7 +88,7 @@ export class GeometryWarsGameScene extends Scene<GeometryWarsComponentRegistry, 
     this.gworld.addSystem(new ComboSystem(), { phase: SystemPhase.Simulation });
     this.gworld.addSystem(new KineticAccumulatorSystem(), { phase: SystemPhase.Simulation });
     this.gworld.addSystem(new WeaponSystem(), { phase: SystemPhase.Simulation });
-    this.gworld.addSystem(new MovementSystem(), { phase: SystemPhase.Simulation });
+    this.gworld.addSystem(new PhysicsIntegrateSystem(), { phase: SystemPhase.Simulation });
     this.gworld.addSystem(new HierarchySystem(), { phase: SystemPhase.Transform });
     this.gworld.addSystem(new CollisionSystem2D(), { phase: SystemPhase.Collision });
     this.gworld.addSystem(new CombatSystem<GeometryWarsComponentRegistry, GeometryWarsEventRegistry>(), { phase: SystemPhase.Collision });

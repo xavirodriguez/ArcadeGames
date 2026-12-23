@@ -97,6 +97,12 @@ function shouldCollideLayers(
  * Detects and resolves 2D collisions between entities using a broad-phase / narrow-phase pipeline.
  *
  * @remarks
+ * **CollisionEvents contract**: contacts are recorded on an entity only when it
+ * has a `CollisionEvents` component. Both the querying entity and any target
+ * expected to receive collision/trigger results must declare `CollisionEvents`
+ * in addition to `Collider`; otherwise overlaps are detected geometrically but
+ * no contact results are written for that entity.
+ *
  * **Reconstructible Cache Contract ("Reconstructible in 1 tick")**:
  * Internal fields `activePairs`, `currentFramePairs`, `candidateEntities`, `tempQuery`, `seenEntities`, and `broadPhaseScratch`
  * are ephemeral scratch buffers and transient tracking sets used strictly for frame-local contact evaluation.

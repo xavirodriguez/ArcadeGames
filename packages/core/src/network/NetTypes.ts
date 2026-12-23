@@ -195,3 +195,62 @@ export interface DeltaSnapshotPayload {
  * @public
  */
 export type ServerUpdatePayload = FullSnapshotPayload | DeltaSnapshotPayload;
+
+/**
+ * Server→client replicated update envelope (delta and budget replication
+ * modes, sent as the Colyseus `world_delta` message).
+ *
+ * @remarks
+ * `sequence` is the monotonic per-session replication sequence this update
+ * occupies in the server's emission order (see `ClientAckTracker`). The client
+ * MUST acknowledge this exact sequence — never the world `stateVersion` — via
+ * `SyncTickRequest.sequence`, so the server can build deltas against a baseline
+ * the client confirmed receiving (ADR-013).
+ *
+ * @public
+ */
+export interface WorldDeltaMessage {
+  /** Protocol version of this message (informational; validated from MP-05). */
+  protocolVersion?: number;
+  /** Authoritative simulation tick this update reflects. */
+  tick: number;
+  /** Monotonic per-session replication sequence for this update. */
+  sequence: number;
+  /** JSON-serialized {@link ServerUpdatePayload} (`kind: "full" | "delta"`). */
+  delta: string;
+}
+
+/**
+ * Client→server clock-sync + replication acknowledgment request (the Colyseus
+ * `sync_tick` message).
+ *
+ * @remarks
+ * `sequence` replaces the removed `lastAckedVersion` alias: it carries the last
+ * replication sequence the client has applied, not a world state version. When
+ * absent, the message is clock-sync-only (no ack).
+ *
+ * @public
+ */
+export interface SyncTickRequest {
+  /** Client protocol version (informational; validated from MP-05). */
+  protocolVersion?: number;
+  /** Client wall-clock timestamp, echoed back for RTT estimation. */
+  timestamp?: number;
+  /** Last replication sequence applied by the client. Absent = no ack. */
+  sequence?: number;
+}
+
+/**
+ * Server→client clock-sync reply (the Colyseus `sync_tick` response sent by
+ * `BaseRoom.handleSyncTickMessage`).
+ *
+ * @public
+ */
+export interface SyncTickResponse {
+  /** Server protocol version. */
+  protocolVersion?: number;
+  /** Authoritative server simulation tick. */
+  serverTick?: number;
+  /** Client timestamp echoed back (or server `Date.now()` when absent/invalid). */
+  timestamp?: number;
+}

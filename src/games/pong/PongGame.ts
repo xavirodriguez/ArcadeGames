@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 import {
   BaseGame,
-  MovementSystem,
+  PhysicsIntegrateSystem,
   BoundarySystem,
   AssetLoader,
   CollisionSystem2D,
@@ -226,7 +226,7 @@ export class PongGame extends BaseGame<PongState, PongInput, PongComponentRegist
       this.world.addSystem(new PongInputSystem(aiDifficulty as "easy" | "medium" | "hard" | undefined), { phase: SystemPhase.Simulation });
     }
 
-    this.world.addSystem(new MovementSystem(), { phase: SystemPhase.Simulation });
+    this.world.addSystem(new PhysicsIntegrateSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new PongSpinSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new BoundarySystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new HierarchySystem(), { phase: SystemPhase.Transform });

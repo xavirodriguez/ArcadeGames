@@ -3,7 +3,7 @@ import { SpaceInvadersState, SpaceInvadersPlayer, SpaceInvaderEntity, SpaceInvad
 import { z } from "zod";
 import { SpaceInvadersGame, type SpaceInvadersComponentRegistry, type SpaceInvadersEventRegistry } from "@tiny-aster/games";
 import { World } from "@tiny-aster/core";
-import { BaseRoom } from "./BaseRoom";
+import { BaseRoom, type BaseJoinOptions } from "./BaseRoom";
 
 const RoomOptionsSchema = z.object({
   seed: z.number().int().optional()
@@ -42,7 +42,7 @@ export class SpaceInvadersRoom extends BaseRoom<SpaceInvadersState> {
     return { world, gameSimulation };
   }
 
-  async onCreate(options: any): Promise<void> {
+  async onCreate(options: unknown): Promise<void> {
     await super.onCreate(options);
     this.allowedActions = ["shoot"];
 
@@ -96,7 +96,7 @@ export class SpaceInvadersRoom extends BaseRoom<SpaceInvadersState> {
     });
   }
 
-  protected spawnPlayer(client: Client, validOptions: any): number {
+  protected spawnPlayer(client: Client, validOptions: BaseJoinOptions): number {
     this.world.setResource("UseNetworkInputs", true);
 
     const player = new SpaceInvadersPlayer();

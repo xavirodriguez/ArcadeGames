@@ -191,7 +191,13 @@ export interface StreetsEventRegistry extends EventRegistry {
   "streets:sfx": { name: string };
 }
 
-export type StreetsInput = {
-  actions: readonly ["left", "right", "up", "down", "attack", "jump", "special"];
-  axes: readonly ["moveX", "moveY"];
-};
+export interface StreetsInput {
+  left: boolean;
+  right: boolean;
+  up: boolean;
+  down: boolean;
+  attack: boolean;
+  jump: boolean;
+  special: boolean;
+  [key: string]: unknown;
+}

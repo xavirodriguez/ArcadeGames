@@ -148,6 +148,9 @@ export const es = {
     touch_controls: "Controles táctiles",
     solo: "SOLO",
     multi: "MULTI",
+    pause: "PAUSA",
+    resume: "REANUDAR",
+    victory: "¡VICTORIA!",
   },
   campaign: {
     title: "CAMPAÑA HISTORIA",

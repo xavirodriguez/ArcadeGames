@@ -117,7 +117,7 @@ export class ShogunGame extends BaseGame<
     this.world.addSystem(new ShogunPhysicsSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new ShogunFugitiveSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new ShogunTrafficSystem(), { phase: SystemPhase.Simulation });
-    this.world.addSystem(new HierarchySystem<ShogunComponentRegistry>(), {
+    this.world.addSystem(new HierarchySystem(), {
       phase: SystemPhase.Transform,
     });
     this.world.addSystem(new ShogunRaceRulesSystem(), { phase: SystemPhase.GameRules });
@@ -276,6 +276,10 @@ export class ShogunGame extends BaseGame<
       fugitiveSpeed: this.config.fugitiveSpeed,
       bannerText: SHOGUN_BIOMES[0]!.name,
     });
+  }
+
+  public override update(dt: number): void {
+    this.world.update(dt);
   }
 
   public override isGameOver(): boolean {

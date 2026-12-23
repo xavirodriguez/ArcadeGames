@@ -67,7 +67,7 @@ export class StreetsGame extends BaseGame<
   ) {
     super({
       pauseKey: "Escape",
-      theme: createThemeFromGameAccents("combat"),
+      theme: createThemeFromGameAccents("hitandrun"),
       gameOptions: { ...options.gameOptions, seed: options.gameOptions?.seed ?? options.seed },
       audio: options.audio ?? (options.headless ? new NullAudioPlayer() : new WebAudioPlayer()),
       headless: options.headless,
@@ -112,7 +112,7 @@ export class StreetsGame extends BaseGame<
     this.world.addSystem(new StreetsInputSystem(), { phase: SystemPhase.Input });
     this.world.addSystem(new StreetsFighterSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new StreetsEnemyAISystem(), { phase: SystemPhase.Simulation });
-    this.world.addSystem(new HierarchySystem<StreetsComponentRegistry>(), {
+    this.world.addSystem(new HierarchySystem(), {
       phase: SystemPhase.Transform,
     });
     this.world.addSystem(new StreetsCombatRulesSystem(), { phase: SystemPhase.Collision });
@@ -227,6 +227,10 @@ export class StreetsGame extends BaseGame<
       };
     }
     return createDefaultStreetState(0);
+  }
+
+  public override update(dt: number): void {
+    this.world.update(dt);
   }
 
   public override isGameOver(): boolean {

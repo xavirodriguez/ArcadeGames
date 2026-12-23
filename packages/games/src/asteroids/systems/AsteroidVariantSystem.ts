@@ -73,11 +73,10 @@ export function handleAsteroidVariantDestroyed(
  */
 export class AsteroidVariantSystem extends System<
   AsteroidsComponentRegistry,
-  AsteroidsEventRegistry,
-  AsteroidsBlueprintMap
+  AsteroidsEventRegistry
 > {
   public override update(
-    _world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBlueprintMap>,
+    _world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>,
     _deltaTime: number
   ): void {
     // Event-driven via handleAsteroidVariantDestroyed bound on world.getEventBus()

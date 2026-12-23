@@ -55,6 +55,9 @@ export const en = {
     touch_controls: "Touch Controls",
     solo: "SOLO",
     multi: "MULTI",
+    pause: "PAUSE",
+    resume: "RESUME",
+    victory: "VICTORY!",
   },
   campaign: {
     title: "STORY CAMPAIGN",

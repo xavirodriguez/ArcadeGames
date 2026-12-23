@@ -168,7 +168,11 @@ export interface ShogunEventRegistry extends EventRegistry {
   };
 }
 
-export type ShogunInput = {
-  actions: readonly ["accelerate", "brake", "left", "right", "boost"];
-  axes: readonly ["steer", "throttle"];
-};
+export interface ShogunInput {
+  accelerate: boolean;
+  brake: boolean;
+  left: boolean;
+  right: boolean;
+  boost: boolean;
+  [key: string]: unknown;
+}

@@ -1,6 +1,6 @@
 import { System, World } from "@tiny-aster/core";
 import type { StorageAdapter } from "@tiny-aster/gameplay-kit";
-import type { AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBlueprintMap } from "../types/AsteroidRegistry";
+import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 import {
   SECTOR_UNLOCKS_STORAGE_KEY,
   type SectorProgressRecord,
@@ -12,11 +12,10 @@ import {
  */
 export class SectorProgressSystem extends System<
   AsteroidsComponentRegistry,
-  AsteroidsEventRegistry,
-  AsteroidsBlueprintMap
+  AsteroidsEventRegistry
 > {
   public override update(
-    world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBlueprintMap>,
+    world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>,
     _deltaTime: number
   ): void {
     const sectorEntity = world.query("SectorState")[0];

@@ -1,5 +1,5 @@
 import { System, World, getWorldSize } from "@tiny-aster/core";
-import type { AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBlueprintMap } from "../types/AsteroidRegistry";
+import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 
 /**
  * Orchestrates active sector hazards: UFO spawn intervals in ticks,
@@ -8,11 +8,10 @@ import type { AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBluep
  */
 export class SectorDirectorSystem extends System<
   AsteroidsComponentRegistry,
-  AsteroidsEventRegistry,
-  AsteroidsBlueprintMap
+  AsteroidsEventRegistry
 > {
   public override update(
-    world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBlueprintMap>,
+    world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>,
     deltaTime: number
   ): void {
     const sectorEntity = world.query("SectorState")[0];

@@ -105,7 +105,7 @@ export default function ShogunScreen() {
             </Text>
           }
           topRightSlot={
-            <NeonButton variant="magenta" onPress={togglePause}>
+            <NeonButton variant="pink" onPress={togglePause}>
               {isPaused ? t.common.resume : t.common.pause}
             </NeonButton>
           }

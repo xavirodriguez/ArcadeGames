@@ -111,6 +111,7 @@ export function initializeSectorEntities(
       type: "Velocity",
       vx: (rng.nextFloat() - 0.5) * 32,
       vy: (rng.nextFloat() - 0.5) * 32,
+      angularVelocity: 0,
     });
     world.addComponent(mine, {
       type: "SectorMine",
@@ -135,7 +136,7 @@ export function initializeSectorEntities(
       worldScaleY: 1,
       dirty: false,
     });
-    world.addComponent(boss, { type: "Velocity", vx: 78, vy: 0 });
+    world.addComponent(boss, { type: "Velocity", vx: 78, vy: 0, angularVelocity: 0 });
     world.addComponent(boss, {
       type: "SectorBoss",
       name: spec.bossName,

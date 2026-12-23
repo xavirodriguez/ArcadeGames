@@ -106,11 +106,11 @@ export default function StreetsScreen() {
           topLeftSlot={<BackButton label={t.common.menu} />}
           centerHudSlot={
             <Text style={styles.hudText}>
-              {t.common.level} {gameState.stageIndex + 1} · {gameState.comboCount}x
+              {t.menu.level} {gameState.stageIndex + 1} · {gameState.comboCount}x
             </Text>
           }
           topRightSlot={
-            <NeonButton variant="magenta" onPress={togglePause}>
+            <NeonButton variant="pink" onPress={togglePause}>
               {isPaused ? t.common.resume : t.common.pause}
             </NeonButton>
           }

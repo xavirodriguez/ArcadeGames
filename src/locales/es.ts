@@ -24,6 +24,17 @@ export const es = {
     centipede: "CENTIPEDE",
     level: "NIVEL",
   },
+  streetsHud: {
+    heroName: "AXEL",
+    pipe: "TUBERÍA",
+    hits: "golpes",
+    stageLabel: "P",
+    stageBanner: "PANTALLA",
+    ofTotal: "DE",
+    advance: "AVANZA →",
+    combo: "COMBO",
+    hitSuffix: "HIT",
+  },
   daily: {
     title: "RETO DIARIO",
     played: "JUGADO",

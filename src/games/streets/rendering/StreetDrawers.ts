@@ -8,13 +8,41 @@ import {
 import type { StreetStageSpec } from '../streetsStages';
 import type {
   FighterComponent,
+  FloatTextComponent,
   MetaStateComponent,
   StreetPickupComponent,
   StreetPropComponent,
   StreetStateComponent,
   StreetsComponentRegistry,
   StreetsEventRegistry,
+  StreetsHudStrings,
 } from '../types/StreetsTypes';
+
+const DEFAULT_HUD_STRINGS: StreetsHudStrings = {
+  heroName: 'AXEL',
+  pipe: 'TUBERÍA',
+  hits: 'golpes',
+  stageLabel: 'P',
+  stageBanner: 'PANTALLA',
+  ofTotal: 'DE',
+  advance: 'AVANZA →',
+  combo: 'COMBO',
+  hitSuffix: 'HIT',
+};
+
+type DrawItem = { id: number; z: number; kind: 'fighter' | 'prop' | 'pickup' };
+const scratchDrawItems: DrawItem[] = [];
+
+export function findPlayerEntityInWorld(
+  world: World<StreetsComponentRegistry, StreetsEventRegistry>
+): Entity | undefined {
+  const fighters = world.query('Fighter');
+  for (let i = 0; i < fighters.length; i++) {
+    const f = world.getComponent(fighters[i]!, 'Fighter');
+    if (f?.team === 'player') return fighters[i];
+  }
+  return undefined;
+}
 
 interface SkylineBuilding {
   x: number;
@@ -46,7 +74,11 @@ const ARCHETYPE_PALETTES = {
   boss: { skin: '#D6A478', hair: '#1F2937', jacket: '#7F1D1D', shirt: '#111827', pants: '#0F172A', shoes: '#B45309', accent: '#F43F5E' },
 };
 
-export function drawStreetBackground(
+/**
+ * Draws viewport-space / parallax backdrop layers (sky, horizon, skyline, harbor water,
+ * base wall/sidewalk/road fills, and rain overlay). Runs in `registerBackgroundEffect`.
+ */
+export function drawStreetParallaxBackdrop(
   ctx: CanvasRenderingContext2D,
   cameraX: number,
   elapsed: number,
@@ -82,13 +114,11 @@ export function drawStreetBackground(
       const by = 212 - b.h;
       ctx.fillStyle = pal.skylineTint;
       ctx.fillRect(bx, by, b.w, b.h);
-      // Subtle crane silhouettes on docks
       if (stage.backdrop === 'dock' && b.seed % 3 === 0) {
         ctx.fillStyle = '#1E2D2F';
         ctx.fillRect(bx + 12, by - 46, 5, 48);
         ctx.fillRect(bx + 12, by - 46, 54, 4);
       }
-      // Lit windows grid
       ctx.fillStyle = stage.backdrop === 'penthouse' ? '#FDE68A' : b.litColor;
       for (let wy = by + 12; wy < 198; wy += 16) {
         for (let wx = bx + 10; wx < bx + b.w - 14; wx += 14) {
@@ -114,22 +144,84 @@ export function drawStreetBackground(
     }
   }
 
-  // Back wall / architectural backdrop (1:1 scrolling with stage)
   const wallTop = stage.backdrop === 'elevator' ? 148 : 166;
   const wallBottom = LANE_MIN_Z - 14;
   ctx.fillStyle = pal.wallBg;
   if (stage.backdrop !== 'elevator') {
     ctx.fillRect(0, wallTop, w, wallBottom - wallTop);
   } else {
-    // Open glass elevator panoramic frame
     ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
     ctx.fillRect(0, wallTop, w, wallBottom - wallTop);
   }
 
-  // Repeating bays tailored to each stage's backdropStyle
+  // Sidewalk / deck slab base
+  ctx.fillStyle = pal.sidewalk;
+  ctx.fillRect(0, wallBottom, w, 34);
+  ctx.fillStyle = pal.curbTop;
+  ctx.fillRect(0, wallBottom + 30, w, 5);
+  ctx.fillStyle = pal.curbSide;
+  ctx.fillRect(0, wallBottom + 35, w, 6);
+
+  // Road / floor surface
+  const roadTop = wallBottom + 41;
+  const roadGrad = ctx.createLinearGradient(0, roadTop, 0, h);
+  roadGrad.addColorStop(0, pal.roadTop);
+  roadGrad.addColorStop(0.55, pal.roadMid);
+  roadGrad.addColorStop(1, pal.roadBottom);
+  ctx.fillStyle = roadGrad;
+  ctx.fillRect(0, roadTop, w, h - roadTop);
+
+  if (stage.backdrop === 'penthouse') {
+    ctx.fillStyle = '#5C111B';
+    ctx.fillRect(0, 368, w, 86);
+    ctx.fillStyle = '#D97706';
+    ctx.fillRect(0, 366, w, 4);
+    ctx.fillRect(0, 452, w, 4);
+  } else {
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.fillRect(0, roadTop + 2, w, 2);
+  }
+
+  // Foreground bottom curb edge
+  ctx.fillStyle = pal.bottomCurb;
+  ctx.fillRect(0, h - 22, w, 4);
+  ctx.fillStyle = pal.bottomBg;
+  ctx.fillRect(0, h - 18, w, 18);
+
+  // Diagonal rain overlay for Callejón de la Lluvia
+  if (stage.backdrop === 'alley') {
+    ctx.strokeStyle = 'rgba(165, 180, 252, 0.24)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let i = 0; i < 42; i++) {
+      const rx = ((i * 37 - elapsed * 240) % (w + 120) + (w + 120)) % (w + 120) - 60;
+      const ry = ((i * 73 + elapsed * 680) % h);
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 8, ry + 22);
+    }
+    ctx.stroke();
+  }
+}
+
+/**
+ * Draws world-anchored stage geometry (wall bays, neon signs, sidewalk joints,
+ * lane stripes, and streetlamps) in WORLD coordinates. Registered via `registerWorldEffect`
+ * so `CanvasRenderer`'s camera transform and `VisualOffset` shake align it with entities.
+ */
+export function drawStreetWorldStage(
+  ctx: CanvasRenderingContext2D,
+  cameraX: number,
+  elapsed: number,
+  stage: StreetStageSpec,
+): void {
+  const w = STREET_VIEW_WIDTH;
+  const pal = stage.palette;
+  const wallTop = stage.backdrop === 'elevator' ? 148 : 166;
+  const wallBottom = LANE_MIN_Z - 14;
+
   const startBay = Math.floor(cameraX / 160) * 160;
   for (let sx = startBay - 160; sx < cameraX + w + 160; sx += 160) {
-    const screenX = sx - cameraX;
+    const screenX = sx;
     const idx = Math.abs(Math.floor(sx / 160)) % 3;
 
     if (stage.backdrop === 'bridge') {
@@ -297,10 +389,10 @@ export function drawStreetBackground(
     ctx.fillRect(screenX, wallTop, 160, 8);
   }
 
-  // Stage-specific glowing signs
+  // Stage-specific glowing signs (world X)
   for (const sign of stage.signs) {
-    const sx = sign.x - cameraX;
-    if (sx + sign.w < -40 || sx > w + 40) continue;
+    const sx = sign.x;
+    if (sx + sign.w < cameraX - 40 || sx > cameraX + w + 40) continue;
     const flicker = 0.92 + Math.sin(elapsed * 6 + sign.x) * 0.08;
     ctx.fillStyle = sign.glow;
     ctx.globalAlpha = flicker;
@@ -318,68 +410,34 @@ export function drawStreetBackground(
     ctx.fillText(sign.text, sx + sign.w / 2, wallTop - 6 + sign.h / 2 + 1);
   }
 
-  // Sidewalk / deck slab
-  ctx.fillStyle = pal.sidewalk;
-  ctx.fillRect(0, wallBottom, w, 34);
-  ctx.fillStyle = pal.curbTop;
-  ctx.fillRect(0, wallBottom + 30, w, 5);
-  ctx.fillStyle = pal.curbSide;
-  ctx.fillRect(0, wallBottom + 35, w, 6);
-
-  // Expansion joints / wood deck planks
+  // Expansion joints / wood deck planks (world X)
   ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
   ctx.lineWidth = 2;
   const startJoint = Math.floor(cameraX / 76) * 76;
   for (let jx = startJoint; jx < cameraX + w + 80; jx += 76) {
-    const sx = jx - cameraX;
     ctx.beginPath();
-    ctx.moveTo(sx, wallBottom);
-    ctx.lineTo(sx - 14, wallBottom + 30);
+    ctx.moveTo(jx, wallBottom);
+    ctx.lineTo(jx - 14, wallBottom + 30);
     ctx.stroke();
   }
 
-  // Road / floor surface
-  const roadTop = wallBottom + 41;
-  const roadGrad = ctx.createLinearGradient(0, roadTop, 0, h);
-  roadGrad.addColorStop(0, pal.roadTop);
-  roadGrad.addColorStop(0.55, pal.roadMid);
-  roadGrad.addColorStop(1, pal.roadBottom);
-  ctx.fillStyle = roadGrad;
-  ctx.fillRect(0, roadTop, w, h - roadTop);
-
-  // Penthouse red carpet runner with gold trim!
-  if (stage.backdrop === 'penthouse') {
-    ctx.fillStyle = '#5C111B';
-    ctx.fillRect(0, 368, w, 86);
-    ctx.fillStyle = '#D97706';
-    ctx.fillRect(0, 366, w, 4);
-    ctx.fillRect(0, 452, w, 4);
-  } else {
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
-    ctx.fillRect(0, roadTop + 2, w, 2);
+  if (stage.backdrop !== 'penthouse') {
     ctx.fillStyle = pal.laneStripe;
     const dashStart = Math.floor(cameraX / 110) * 110;
     for (let dx = dashStart; dx < cameraX + w + 120; dx += 110) {
-      ctx.fillRect(dx - cameraX, 412, 58, 6);
+      ctx.fillRect(dx, 412, 58, 6);
     }
   }
 
-  // Foreground bottom curb edge
-  ctx.fillStyle = pal.bottomCurb;
-  ctx.fillRect(0, h - 22, w, 4);
-  ctx.fillStyle = pal.bottomBg;
-  ctx.fillRect(0, h - 18, w, 18);
-
-  // Streetlamps / hanging dojo lanterns with warm light pools
+  // Streetlamps / hanging dojo lanterns with warm light pools (world X)
   const lampStart = Math.floor(cameraX / 360) * 360;
   for (let lx = lampStart; lx < cameraX + w + 360; lx += 360) {
-    const sx = lx - cameraX + 80;
-    if (sx < -140 || sx > w + 140) continue;
+    const sx = lx + 80;
+    if (sx < cameraX - 140 || sx > cameraX + w + 140) continue;
     ctx.fillStyle = pal.lampPole;
     ctx.fillRect(sx - 3, 126, 6, wallBottom - 120);
     ctx.fillRect(sx - 3, 124, 24, 5);
     if (stage.backdrop === 'dojo') {
-      // Red swaying paper lantern
       ctx.fillStyle = '#EF4444';
       ctx.beginPath();
       ctx.ellipse(sx + 20, 144 + Math.sin(elapsed * 2 + lx) * 1.5, 9, 13, 0, 0, Math.PI * 2);
@@ -398,31 +456,27 @@ export function drawStreetBackground(
     ctx.ellipse(sx + 20, 326, 130, 48, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-
-  // Diagonal rain overlay for Callejón de la Lluvia
-  if (stage.backdrop === 'alley') {
-    ctx.strokeStyle = 'rgba(165, 180, 252, 0.24)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    for (let i = 0; i < 42; i++) {
-      const rx = ((i * 37 - elapsed * 240) % (w + 120) + (w + 120)) % (w + 120) - 60;
-      const ry = ((i * 73 + elapsed * 680) % h);
-      ctx.moveTo(rx, ry);
-      ctx.lineTo(rx - 8, ry + 22);
-    }
-    ctx.stroke();
-  }
 }
 
-export function drawStreetProp(
+export function drawStreetBackground(
   ctx: CanvasRenderingContext2D,
-  x: number,
-  prop: StreetPropComponent,
   cameraX: number,
+  elapsed: number,
+  stage: StreetStageSpec,
 ): void {
-  const sx = x - cameraX;
-  const sy = prop.z;
-  if (sx < -80 || sx > STREET_VIEW_WIDTH + 80) return;
+  drawStreetParallaxBackdrop(ctx, cameraX, elapsed, stage);
+  ctx.save();
+  ctx.translate(-cameraX, 0);
+  drawStreetWorldStage(ctx, cameraX, elapsed, stage);
+  ctx.restore();
+}
+
+export function drawStreetPropLocal(
+  ctx: CanvasRenderingContext2D,
+  prop: StreetPropComponent,
+): void {
+  const sx = 0;
+  const sy = 0;
 
   // Ground shadow
   ctx.fillStyle = 'rgba(0,0,0,0.45)';
@@ -466,20 +520,31 @@ export function drawStreetProp(
   }
 }
 
-export function drawStreetPickup(
+export function drawStreetProp(
   ctx: CanvasRenderingContext2D,
   x: number,
-  pickup: StreetPickupComponent,
+  prop: StreetPropComponent,
   cameraX: number,
 ): void {
   const sx = x - cameraX;
+  if (sx < -80 || sx > STREET_VIEW_WIDTH + 80) return;
+  ctx.save();
+  ctx.translate(sx, prop.z);
+  drawStreetPropLocal(ctx, prop);
+  ctx.restore();
+}
+
+export function drawStreetPickupLocal(
+  ctx: CanvasRenderingContext2D,
+  pickup: StreetPickupComponent,
+): void {
+  const sx = 0;
   const bob = Math.sin(pickup.bobPhase * 5) * 3;
-  const sy = pickup.z - pickup.y + bob;
-  if (sx < -40 || sx > STREET_VIEW_WIDTH + 40) return;
+  const sy = -pickup.y + bob;
 
   ctx.fillStyle = 'rgba(0,0,0,0.4)';
   ctx.beginPath();
-  ctx.ellipse(sx, pickup.z + 2, 16, 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(sx, 2, 16, 6, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Subtle beacon ring
@@ -487,7 +552,7 @@ export function drawStreetPickup(
     pickup.kind === 'chicken' ? 'rgba(251,191,36,0.5)' : pickup.kind === 'pipe' ? 'rgba(148,163,184,0.6)' : 'rgba(16,185,129,0.55)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.ellipse(sx, pickup.z + 2, 18 + bob * 0.5, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(sx, 2, 18 + bob * 0.5, 7, 0, 0, Math.PI * 2);
   ctx.stroke();
 
   if (pickup.kind === 'chicken') {
@@ -535,16 +600,26 @@ export function drawStreetPickup(
   }
 }
 
-export function drawFighter(
+export function drawStreetPickup(
   ctx: CanvasRenderingContext2D,
   x: number,
-  f: FighterComponent,
+  pickup: StreetPickupComponent,
   cameraX: number,
-  elapsed: number,
 ): void {
   const sx = x - cameraX;
-  if (sx < -120 || sx > STREET_VIEW_WIDTH + 120) return;
+  if (sx < -40 || sx > STREET_VIEW_WIDTH + 40) return;
+  ctx.save();
+  ctx.translate(sx, pickup.z);
+  drawStreetPickupLocal(ctx, pickup);
+  ctx.restore();
+}
 
+export function drawFighterLocal(
+  ctx: CanvasRenderingContext2D,
+  f: FighterComponent,
+  elapsed: number,
+): void {
+  const sx = 0;
   const isBoss = f.archetype === 'boss';
   const isHeavy = f.archetype === 'donovan';
   const scale = isBoss ? 1.32 : isHeavy ? 1.1 : 1;
@@ -555,11 +630,11 @@ export function drawFighter(
     return;
   }
 
-  // Contact shadow stays on ground plane (z)
+  // Contact shadow stays on ground plane (local y = 0)
   const shadowScale = Math.max(0.45, 1 - f.y / 220);
   ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
   ctx.beginPath();
-  ctx.ellipse(sx, f.z + 2, 24 * scale * shadowScale, 8.5 * scale * shadowScale, 0, 0, Math.PI * 2);
+  ctx.ellipse(sx, 2, 24 * scale * shadowScale, 8.5 * scale * shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Enemy attack telegraph ring on ground
@@ -567,13 +642,13 @@ export function drawFighter(
     ctx.strokeStyle = isBoss ? '#F43F5E' : '#FDE68A';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(sx + f.facing * 24, f.z + 2, 24 * scale, 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(sx + f.facing * 24, 2, 24 * scale, 10, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
 
   // KO / Knockdown tilt
   const fallen = f.action === 'knockdown' || f.action === 'ko';
-  const sy = f.z - f.y;
+  const sy = -f.y;
 
   ctx.save();
   ctx.translate(sx, sy);
@@ -736,6 +811,37 @@ export function drawFighter(
   }
 }
 
+export function drawFighter(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  f: FighterComponent,
+  cameraX: number,
+  elapsed: number,
+): void {
+  const sx = x - cameraX;
+  if (sx < -120 || sx > STREET_VIEW_WIDTH + 120) return;
+  ctx.save();
+  ctx.translate(sx, f.z);
+  drawFighterLocal(ctx, f, elapsed);
+  ctx.restore();
+}
+
+export function drawFloatTextLocal(
+  ctx: CanvasRenderingContext2D,
+  ft: FloatTextComponent,
+): void {
+  const alpha = Math.max(0, 1 - ft.age / ft.maxAge);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = '700 15px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#090C11';
+  ctx.fillText(ft.text, 1, 1);
+  ctx.fillStyle = ft.color;
+  ctx.fillText(ft.text, 0, 0);
+  ctx.restore();
+}
+
 export function drawStreetHud(
   ctx: CanvasRenderingContext2D,
   world: World<StreetsComponentRegistry, StreetsEventRegistry>,
@@ -747,6 +853,7 @@ export function drawStreetHud(
 ): void {
   const hero = playerEntity ? world.getComponent(playerEntity, 'Fighter') : undefined;
   if (!hero) return;
+  const hud = world.getResource<StreetsHudStrings>('StreetsHudStrings') ?? DEFAULT_HUD_STRINGS;
 
   // Player top-left classic SoR2 HUD
   ctx.fillStyle = 'rgba(9, 12, 17, 0.82)';
@@ -762,7 +869,7 @@ export function drawStreetHud(
   ctx.font = '700 13px "Bricolage Grotesque", sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.fillText('AXEL', 26, 22);
+  ctx.fillText(hud.heroName, 26, 22);
 
   ctx.fillStyle = '#E2E8F0';
   ctx.font = '600 11px "JetBrains Mono", monospace';
@@ -800,7 +907,7 @@ export function drawStreetHud(
   ctx.font = '700 10px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(`P${stage.id}/10 · ${stage.name.toUpperCase()}`, STREET_VIEW_WIDTH / 2, 29);
+  ctx.fillText(`${hud.stageLabel}${stage.id}/10 · ${stage.name.toUpperCase()}`, STREET_VIEW_WIDTH / 2, 29);
 
   // Pipe durability indicator when equipped
   if (hero.weaponHits > 0) {
@@ -812,7 +919,7 @@ export function drawStreetHud(
     ctx.font = '600 11px "JetBrains Mono", monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(`TUBERÍA · ${hero.weaponHits} golpes`, 22, 83);
+    ctx.fillText(`${hud.pipe} · ${hero.weaponHits} ${hud.hits}`, 22, 83);
   }
 
   // Last hit enemy HP bar (top-right, classic beat 'em up!)
@@ -851,10 +958,10 @@ export function drawStreetHud(
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#FDE68A';
     ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
-    ctx.fillText(`${ss.comboCount} HIT`, STREET_VIEW_WIDTH - 22, 90);
+    ctx.fillText(`${ss.comboCount} ${hud.hitSuffix}`, STREET_VIEW_WIDTH - 22, 90);
     ctx.fillStyle = '#F59E0B';
     ctx.font = '600 11px "JetBrains Mono", monospace';
-    ctx.fillText('COMBO', STREET_VIEW_WIDTH - 22, 120);
+    ctx.fillText(hud.combo, STREET_VIEW_WIDTH - 22, 120);
   }
 
   // Dramatic Stage Intro Banner (first ~2.1s of every stage)
@@ -871,7 +978,7 @@ export function drawStreetHud(
     ctx.textBaseline = 'middle';
     ctx.font = '700 12px "JetBrains Mono", monospace';
     ctx.fillStyle = stage.palette.accent;
-    ctx.fillText(`PANTALLA ${stage.id} DE 10`, STREET_VIEW_WIDTH / 2, 170);
+    ctx.fillText(`${hud.stageBanner} ${stage.id} ${hud.ofTotal} 10`, STREET_VIEW_WIDTH / 2, 170);
     ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
     ctx.fillStyle = '#F8FAFC';
     ctx.fillText(stage.name.toUpperCase(), STREET_VIEW_WIDTH / 2, 198);
@@ -885,7 +992,7 @@ export function drawStreetHud(
     ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
-    ctx.fillText('AVANZA →', STREET_VIEW_WIDTH - 26, 200);
+    ctx.fillText(hud.advance, STREET_VIEW_WIDTH - 26, 200);
     ctx.restore();
   }
 }
@@ -900,27 +1007,29 @@ export function renderStreetWorld(
   stage: StreetStageSpec,
 ): void {
   ctx.save();
-  
+
   drawStreetBackground(ctx, ss.cameraX, meta.elapsed, stage);
 
-  // Depth-sorted draw queue (props, pickups, fighters)
-  type DrawItem = { id: number; z: number; kind: 'fighter' | 'prop' | 'pickup' };
-  const items: DrawItem[] = [];
+  // Depth-sorted draw queue (reuses module scratch array)
+  scratchDrawItems.length = 0;
 
   for (const e of world.query('StreetProp', 'Transform')) {
     const p = world.getComponent(e, 'StreetProp');
-    if (p) items.push({ id: e, z: p.z, kind: 'prop' });
+    if (p) scratchDrawItems.push({ id: e, z: p.z, kind: 'prop' });
   }
   for (const e of world.query('StreetPickup', 'Transform')) {
     const p = world.getComponent(e, 'StreetPickup');
-    if (p) items.push({ id: e, z: p.z, kind: 'pickup' });
+    if (p) scratchDrawItems.push({ id: e, z: p.z, kind: 'pickup' });
   }
   for (const e of world.query('Fighter', 'Transform')) {
     const f = world.getComponent(e, 'Fighter');
-    if (f) items.push({ id: e, z: f.z, kind: 'fighter' });
+    if (f) scratchDrawItems.push({ id: e, z: f.z, kind: 'fighter' });
   }
 
-  for (const item of sortEntitiesByDepth(items)) {
+  scratchDrawItems.sort((a, b) => (a.z !== b.z ? a.z - b.z : a.id - b.id));
+
+  for (let i = 0; i < scratchDrawItems.length; i++) {
+    const item = scratchDrawItems[i]!;
     const t = world.getComponent(item.id, 'Transform');
     if (!t) continue;
     if (item.kind === 'prop') {
@@ -940,14 +1049,10 @@ export function renderStreetWorld(
     const ft = world.getComponent(e, 'FloatText');
     const t = world.getComponent(e, 'Transform');
     if (!ft || !t) continue;
-    const alpha = Math.max(0, 1 - ft.age / ft.maxAge);
-    ctx.globalAlpha = alpha;
-    ctx.font = '700 15px "JetBrains Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#090C11';
-    ctx.fillText(ft.text, t.x - ss.cameraX + 1, t.y + 1);
-    ctx.fillStyle = ft.color;
-    ctx.fillText(ft.text, t.x - ss.cameraX, t.y);
+    ctx.save();
+    ctx.translate(t.x - ss.cameraX, t.y);
+    drawFloatTextLocal(ctx, ft);
+    ctx.restore();
   }
   ctx.globalAlpha = 1;
 

@@ -1,14 +1,13 @@
 import { System, World } from "@tiny-aster/core";
 import { HitStopPriority, isHitStopSystemRegistered, requestHitStop } from "@tiny-aster/gameplay-kit";
 import { checkRoadObstacleCollision } from "../shogunRules";
-import type { ShogunConfig } from "../types/ShogunConfigSchema";
 import {
   SHOGUN_FINISH_Z,
   type ShogunComponentRegistry,
   type ShogunEventRegistry,
   type ShogunObstacleKind,
 } from "../types/ShogunTypes";
-import { pickShogunObstacleSpec } from "./ShogunObstacleUtils";
+import { pickShogunObstacleSpec, resolveShogunTick } from "./ShogunObstacleUtils";
 
 /**
  * Advances road traffic (carts, walkers, merchants), resolves collisions,
@@ -19,13 +18,9 @@ export class ShogunTrafficSystem extends System<ShogunComponentRegistry, ShogunE
     world: World<ShogunComponentRegistry, ShogunEventRegistry>,
     deltaTime: number
   ): void {
-    const shogun = world.getSingleton("ShogunState");
-    const meta = world.getSingleton("MetaState");
-    if (!shogun || !meta || shogun.isGameOver) return;
-
-    const config = world.getResource<ShogunConfig>("GameConfig");
-    const timeScale = Math.max(0.25, Math.min(2, config?.timeScale ?? 1));
-    const dt = Math.min(Math.max(0, deltaTime), 0.05) * timeScale;
+    const ctx = resolveShogunTick(world, deltaTime);
+    if (!ctx) return;
+    const { shogun, meta, dt } = ctx;
 
     let hitTriggered: { kind: ShogunObstacleKind; speed: number } | null = null;
     const dodgeEvents: Array<{ kind: ShogunObstacleKind; dodgedCount: number; combo: number }> = [];
@@ -109,15 +104,15 @@ export class ShogunTrafficSystem extends System<ShogunComponentRegistry, ShogunE
       if (isHitStopSystemRegistered(world)) {
         requestHitStop(world, 60, HitStopPriority.NORMAL);
       }
-      world.getEventBus().emit("shogun:collision", {
+      world.getEventBus().emitDeferred("shogun:collision", {
         obstacleKind: hitTriggered.kind,
         speed: hitTriggered.speed,
       });
-      world.getEventBus().emit("shogun:sfx", { name: "crash" });
+      world.getEventBus().emitDeferred("shogun:sfx", { name: "crash" });
     }
 
     for (const ev of dodgeEvents) {
-      world.getEventBus().emit("shogun:dodge", {
+      world.getEventBus().emitDeferred("shogun:dodge", {
         obstacleKind: ev.kind,
         dodgedCount: ev.dodgedCount,
         combo: ev.combo,

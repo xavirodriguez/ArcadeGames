@@ -24,6 +24,17 @@ export const en = {
     centipede: "CENTIPEDE",
     level: "LEVEL",
   },
+  streetsHud: {
+    heroName: "AXEL",
+    pipe: "PIPE",
+    hits: "hits",
+    stageLabel: "S",
+    stageBanner: "STAGE",
+    ofTotal: "OF",
+    advance: "GO →",
+    combo: "COMBO",
+    hitSuffix: "HIT",
+  },
   daily: {
     title: "DAILY CHALLENGE",
     played: "PLAYED",

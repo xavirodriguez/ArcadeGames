@@ -1,10 +1,10 @@
 import { System, World } from "@tiny-aster/core";
-import type { ShogunConfig } from "../types/ShogunConfigSchema";
 import {
   SHOGUN_FINISH_Z,
   type ShogunComponentRegistry,
   type ShogunEventRegistry,
 } from "../types/ShogunTypes";
+import { resolveShogunTick } from "./ShogunObstacleUtils";
 
 /**
  * Updates fugitive pursuit movement with rubber-banding and syncs the fugitive
@@ -15,13 +15,9 @@ export class ShogunFugitiveSystem extends System<ShogunComponentRegistry, Shogun
     world: World<ShogunComponentRegistry, ShogunEventRegistry>,
     deltaTime: number
   ): void {
-    const shogun = world.getSingleton("ShogunState");
-    const meta = world.getSingleton("MetaState");
-    if (!shogun || !meta || shogun.isGameOver) return;
-
-    const config = world.getResource<ShogunConfig>("GameConfig");
-    const timeScale = Math.max(0.25, Math.min(2, config?.timeScale ?? 1));
-    const dt = Math.min(Math.max(0, deltaTime), 0.05) * timeScale;
+    const ctx = resolveShogunTick(world, deltaTime);
+    if (!ctx) return;
+    const { shogun, meta, dt } = ctx;
 
     let nextFugitiveZ = shogun.fugitiveZ;
     let nextFugitiveX = shogun.fugitiveX;

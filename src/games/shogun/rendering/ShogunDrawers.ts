@@ -1341,7 +1341,7 @@ function drawHorseHeadIcon(ctx: CanvasRenderingContext2D, x: number, y: number, 
   ctx.restore();
 }
 
-function drawShogunHud(
+export function drawShogunHud(
   ctx: CanvasRenderingContext2D,
   shogun: ShogunStateComponent,
   biome: ShogunBiomeSpec,
@@ -1570,12 +1570,15 @@ export function renderShogunWorld(
   let dxAccum = -baseSeg.curve * curveFactor * basePct;
   let maxY = h + 2;
 
-  const rendered: Array<{
+  type RenderedSeg = {
     seg: ShogunSegment;
+    biome: ShogunBiomeSpec;
     depthNorm: number;
     x1: number; y1: number; w1: number;
     x2: number; y2: number; w2: number;
-  }> = [];
+  };
+  const rendered: RenderedSeg[] = [];
+  const obsBySeg = new Map<number, RoadObstacleComponent[]>();
 
   for (let n = 0; n < SHOGUN_DRAW_DISTANCE; n++) {
     const idx = baseIdx + n;
@@ -1607,6 +1610,7 @@ export function renderShogunWorld(
 
     rendered.push({
       seg,
+      biome: getBiomeForSegment(seg.index),
       depthNorm: n / SHOGUN_DRAW_DISTANCE,
       x1, y1, w1,
       x2: p2.sx, y2: p2.sy, w2: p2.sw,
@@ -1615,15 +1619,14 @@ export function renderShogunWorld(
   }
 
   // Fallback fill bottom margin if hill crest sits above bottom edge
-  if (rendered.length > 0 && rendered[0].y1 < h) {
-    const closest = rendered[0];
-    const cBiome = getBiomeForSegment(closest.seg.index);
+  if (rendered.length > 0 && rendered[0]!.y1 < h) {
+    const closest = rendered[0]!;
+    const cBiome = closest.biome;
     drawRoadQuad(ctx, closest.x1, h, closest.w1 * 1.35, closest.x1, closest.y1, closest.w1 * 1.13, cBiome.rumbleLight);
     drawRoadQuad(ctx, closest.x1, h, closest.w1 * 1.2, closest.x1, closest.y1, closest.w1, cBiome.roadLight);
   }
 
   // Gather active obstacles keyed by segment index
-  const obsBySeg = new Map<number, RoadObstacleComponent[]>();
   for (const eid of world.query('RoadObstacle')) {
     const obs = world.getComponent(eid, 'RoadObstacle');
     if (!obs) continue;
@@ -1636,8 +1639,8 @@ export function renderShogunWorld(
 
   // Draw road surface & evocative biome flanks from horizon toward camera
   for (let i = rendered.length - 1; i >= 0; i--) {
-    const r = rendered[i];
-    const segBiome = getBiomeForSegment(r.seg.index);
+    const r = rendered[i]!;
+    const segBiome = r.biome;
     const alt = Math.floor(r.seg.index / 3) % 2 === 0;
     const stripH = Math.max(0, r.y1 - r.y2 + 1);
 
@@ -1732,8 +1735,8 @@ export function renderShogunWorld(
 
   // Draw roadside props & road obstacles back-to-front with distance fog
   for (let i = rendered.length - 1; i >= 0; i--) {
-    const r = rendered[i];
-    const segBiome = getBiomeForSegment(r.seg.index);
+    const r = rendered[i]!;
+    const segBiome = r.biome;
     for (const p of r.seg.props) {
       drawRoadsideProp(
         ctx,

@@ -22,7 +22,7 @@ import {
   NeonButton,
   GameLayoutShell,
 } from "@/components/ui";
-import { SHOGUN_VIEW_HEIGHT, SHOGUN_VIEW_WIDTH, formatShogunTimer } from "@/games/shogun/shogunRules";
+import { formatShogunTimer } from "@/games/shogun/shogunRules";
 
 function readSeedFromLocation(): number | undefined {
   if (Platform.OS !== "web" || typeof window === "undefined") return undefined;
@@ -98,19 +98,19 @@ export default function ShogunScreen() {
     <GameErrorBoundary gameId="shogun">
       <SafeAreaProvider>
         <GameLayoutShell
-          topBarLeft={<BackButton label={t.common.menu} />}
-          topBarCenter={
+          topLeftSlot={<BackButton label={t.common.menu} />}
+          centerHudSlot={
             <Text style={styles.hudText}>
               {formatShogunTimer(gameState.timeLeft)} · {Math.round(gameState.speed / 100)} km/h
             </Text>
           }
-          topBarRight={
+          topRightSlot={
             <NeonButton variant="magenta" onPress={togglePause}>
               {isPaused ? t.common.resume : t.common.pause}
             </NeonButton>
           }
           controlsSlot={touchSlot}
-          overlay={
+          overlaySlot={
             gameState.isGameOver ? (
               <View style={styles.overlay}>
                 <Text style={styles.overlayTitle}>
@@ -122,13 +122,14 @@ export default function ShogunScreen() {
               </View>
             ) : null
           }
-        >
-          <CanvasRenderer
-            getWorld={getActiveWorld}
-            width={SHOGUN_VIEW_WIDTH}
-            height={SHOGUN_VIEW_HEIGHT}
-          />
-        </GameLayoutShell>
+          canvasSlot={
+            <CanvasRenderer
+              world={getActiveWorld}
+              gameLoop={game.getGameLoop()}
+              onInitialize={(renderer) => game.initializeRenderer(renderer)}
+            />
+          }
+        />
       </SafeAreaProvider>
     </GameErrorBoundary>
   );

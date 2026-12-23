@@ -4,46 +4,16 @@ import { ShogunGame } from "../games/shogun/ShogunGame";
 import { SHOGUN_BIOMES } from "../games/shogun/shogunRules";
 import { DEFAULT_SHOGUN_CONFIG } from "../games/shogun/types/ShogunConfigSchema";
 import {
-  SHOGUN_INITIAL_TIME_SEC,
-  SHOGUN_INITIAL_TIME_TICKS,
+  createDefaultShogunState,
   type ShogunInput,
   type ShogunStateComponent,
 } from "../games/shogun/types/ShogunTypes";
 
-const INITIAL_SHOGUN_STATE: ShogunStateComponent = {
-  type: "ShogunState",
-  playerZ: 0,
-  prevPlayerZ: 0,
-  playerX: 0,
-  speed: 2800,
+const INITIAL_SHOGUN_STATE: ShogunStateComponent = createDefaultShogunState({
   maxSpeed: DEFAULT_SHOGUN_CONFIG.maxSpeed,
-  stamina: 100,
-  boostTimer: 0,
-  steer: 0,
-  lean: 0,
-  gallopPhase: 0,
-  hoofAccum: 0,
-  timeLeft: SHOGUN_INITIAL_TIME_SEC,
-  timeLeftTicks: SHOGUN_INITIAL_TIME_TICKS,
-  fugitiveZ: 16500,
-  fugitiveX: 0.12,
   fugitiveSpeed: DEFAULT_SHOGUN_CONFIG.fugitiveSpeed,
-  biomeIndex: 0,
-  lastCheckpoint: 0,
   bannerText: SHOGUN_BIOMES[0]!.name,
-  bannerTimer: 2.0,
-  hitCooldown: 0,
-  dustAccum: 0,
-  caught: false,
-  dodgedCount: 0,
-  isGameOver: false,
-  outcome: "none",
-  inputThrottle: false,
-  inputBrake: false,
-  inputSteer: 0,
-  inputBoost: false,
-  prevBoostHeld: false,
-};
+});
 
 export function useShogunGame(started: boolean, seed?: number) {
   const [activeMutators] = useState<readonly never[]>([]);

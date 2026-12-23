@@ -75,9 +75,59 @@ export interface StreetStateComponent {
   inputAttackEdge: boolean;
   inputJumpEdge: boolean;
   inputSpecialEdge: boolean;
+  attackBufferTicks: number;
+  jumpBufferTicks: number;
   prevAttackHeld: boolean;
   prevJumpHeld: boolean;
   prevSpecialHeld: boolean;
+}
+
+/**
+ * Creates a fresh default `StreetStateComponent` for a given stage index.
+ */
+export function createDefaultStreetState(stageIndex = 0): StreetStateComponent {
+  return {
+    type: "StreetState",
+    stageIndex,
+    stageIntroTimer: 0,
+    stageTransitionTimer: 0,
+    cameraX: 0,
+    zoneIndex: 0,
+    zoneSpawned: [true, false, false],
+    zoneCleared: [false, false, false],
+    goArrowTimer: 0,
+    comboCount: 0,
+    comboTimer: 0,
+    lastHitEnemyId: 0,
+    lastHitTimer: 0,
+    isGameOver: false,
+    outcome: "none",
+    inputMoveX: 0,
+    inputMoveZ: 0,
+    inputAttackEdge: false,
+    inputJumpEdge: false,
+    inputSpecialEdge: false,
+    attackBufferTicks: 0,
+    jumpBufferTicks: 0,
+    prevAttackHeld: false,
+    prevJumpHeld: false,
+    prevSpecialHeld: false,
+  };
+}
+
+/**
+ * Localized HUD strings injected into the world for the canvas HUD drawer.
+ */
+export interface StreetsHudStrings {
+  heroName: string;
+  pipe: string;
+  hits: string;
+  stageLabel: string;
+  stageBanner: string;
+  ofTotal: string;
+  advance: string;
+  combo: string;
+  hitSuffix: string;
 }
 
 export interface StreetPropComponent {

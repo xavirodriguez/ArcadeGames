@@ -1,10 +1,13 @@
-import { System, World, type TouchInputState } from "@tiny-aster/core";
+import { System, World } from "@tiny-aster/core";
+import { readUnifiedInputSnapshot } from "../../shared/input/readUnifiedInput";
 import type { StreetsComponentRegistry, StreetsEventRegistry } from "../types/StreetsTypes";
 
+const INPUT_BUFFER_TICKS = 8;
+
 /**
- * Reads keyboard/gamepad (InputSystem), CompactInputFrame (CurrentInputFrame),
- * and TouchInputState, writing normalized movement and rising-edge attack/jump/special
- * flags to StreetState.
+ * Reads keyboard/gamepad (`InputSystem`), `CompactInputFrame` (`CurrentInputFrame`),
+ * and `TouchInputState`, writing normalized movement, rising-edge triggers, and
+ * short input buffers (`attackBufferTicks`, `jumpBufferTicks`) to `StreetState`.
  */
 export class StreetsInputSystem extends System<StreetsComponentRegistry, StreetsEventRegistry> {
   public override update(
@@ -14,52 +17,26 @@ export class StreetsInputSystem extends System<StreetsComponentRegistry, Streets
     const ss = world.getSingleton("StreetState");
     if (!ss || ss.isGameOver) return;
 
-    const inputSys = world.getResource<{
-      getAction?: (a: string) => boolean;
-      isActionActive?: (a: string) => boolean;
-    }>("InputSystem");
+    const { isActionHeld, frameAxes, touchState } = readUnifiedInputSnapshot(world);
 
-    const readAction = (name: string): boolean => {
-      if (!inputSys) return false;
-      if (typeof inputSys.getAction === "function") return !!inputSys.getAction(name);
-      if (typeof inputSys.isActionActive === "function") return !!inputSys.isActionActive(name);
-      return false;
-    };
-
-    let left = readAction("left");
-    let right = readAction("right");
-    let up = readAction("up");
-    let down = readAction("down");
-    let attackHeld = readAction("attack");
-    let jumpHeld = readAction("jump");
-    let specialHeld = readAction("special");
+    const left = isActionHeld("left");
+    const right = isActionHeld("right");
+    const up = isActionHeld("up");
+    const down = isActionHeld("down");
+    const attackHeld = isActionHeld("attack");
+    const jumpHeld = isActionHeld("jump");
+    const specialHeld = isActionHeld("special");
 
     let moveX = 0;
     let moveZ = 0;
 
-    const frame = world.getResource<{
-      actions?: Record<string, boolean>;
-      axes?: Record<string, number>;
-    }>("CurrentInputFrame");
-
-    if (frame?.actions) {
-      left = left || !!frame.actions["left"];
-      right = right || !!frame.actions["right"];
-      up = up || !!frame.actions["up"];
-      down = down || !!frame.actions["down"];
-      attackHeld = attackHeld || !!frame.actions["attack"];
-      jumpHeld = jumpHeld || !!frame.actions["jump"];
-      specialHeld = specialHeld || !!frame.actions["special"];
-    }
-
-    if (frame?.axes) {
-      const ax = frame.axes["moveX"] ?? 0;
-      const ay = frame.axes["moveY"] ?? 0;
+    if (frameAxes) {
+      const ax = frameAxes["moveX"] ?? 0;
+      const ay = frameAxes["moveY"] ?? 0;
       if (Math.abs(ax) > 0.1) moveX = Math.max(-1, Math.min(1, ax));
       if (Math.abs(ay) > 0.1) moveZ = Math.max(-1, Math.min(1, ay));
     }
 
-    const touchState = world.getResource<TouchInputState>("TouchInputState");
     if (touchState) {
       if (Math.abs(touchState.moveX) > 0.1 && moveX === 0) {
         moveX = Math.max(-1, Math.min(1, touchState.moveX));
@@ -67,9 +44,6 @@ export class StreetsInputSystem extends System<StreetsComponentRegistry, Streets
       if (Math.abs(touchState.moveY) > 0.1 && moveZ === 0) {
         moveZ = Math.max(-1, Math.min(1, touchState.moveY));
       }
-      attackHeld = attackHeld || !!touchState.buttons["attack"];
-      jumpHeld = jumpHeld || !!touchState.buttons["jump"];
-      specialHeld = specialHeld || !!touchState.buttons["special"];
     }
 
     if (moveX === 0) {
@@ -80,11 +54,19 @@ export class StreetsInputSystem extends System<StreetsComponentRegistry, Streets
     }
 
     world.mutateSingleton("StreetState", (s) => {
+      const attackEdge = attackHeld && !s.prevAttackHeld;
+      const jumpEdge = jumpHeld && !s.prevJumpHeld;
       s.inputMoveX = moveX;
       s.inputMoveZ = moveZ;
-      s.inputAttackEdge = attackHeld && !s.prevAttackHeld;
-      s.inputJumpEdge = jumpHeld && !s.prevJumpHeld;
+      s.inputAttackEdge = attackEdge;
+      s.inputJumpEdge = jumpEdge;
       s.inputSpecialEdge = specialHeld && !s.prevSpecialHeld;
+      s.attackBufferTicks = attackEdge
+        ? INPUT_BUFFER_TICKS
+        : Math.max(0, s.attackBufferTicks - 1);
+      s.jumpBufferTicks = jumpEdge
+        ? INPUT_BUFFER_TICKS
+        : Math.max(0, s.jumpBufferTicks - 1);
       s.prevAttackHeld = attackHeld;
       s.prevJumpHeld = jumpHeld;
       s.prevSpecialHeld = specialHeld;

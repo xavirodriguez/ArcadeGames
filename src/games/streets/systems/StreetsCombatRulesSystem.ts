@@ -101,7 +101,7 @@ export class StreetsCombatRulesSystem extends System<
             `${spec.damage}`,
             kind === "uppercut" ? semanticColors.warning : semanticColors.neutral[100]
           );
-          world.getEventBus().emit("streets:hit", {
+          world.getEventBus().emitDeferred("streets:hit", {
             attackerTeam: "player",
             damage: spec.damage,
             attackKind: kind,
@@ -119,20 +119,20 @@ export class StreetsCombatRulesSystem extends System<
               m.score += bonus;
               m.bestScore = Math.max(m.bestScore, m.score);
             });
-            world.getEventBus().emit("streets:ko", {
+            world.getEventBus().emitDeferred("streets:ko", {
               archetype: ef.archetype,
               scoreAwarded: bonus,
             });
-            world.getEventBus().emit("streets:sfx", { name: "ko" });
+            world.getEventBus().emitDeferred("streets:sfx", { name: "ko" });
           } else if (spec.launchY > 0 && ef.archetype !== "boss") {
             ef.action = "knockdown";
             ef.actionDuration = 0.72;
             ef.vy = spec.launchY;
-            world.getEventBus().emit("streets:sfx", { name: "heavy" });
+            world.getEventBus().emitDeferred("streets:sfx", { name: "heavy" });
           } else {
             ef.action = "hurt";
             ef.actionDuration = 0.24;
-            world.getEventBus().emit("streets:sfx", { name: "hit" });
+            world.getEventBus().emitDeferred("streets:sfx", { name: "hit" });
           }
         }
       }
@@ -160,7 +160,7 @@ export class StreetsCombatRulesSystem extends System<
           struckSomething = true;
           prop.hp -= spec.damage;
           prop.hitFlash = 0.09;
-          world.getEventBus().emit("streets:sfx", { name: "hit" });
+          world.getEventBus().emitDeferred("streets:sfx", { name: "hit" });
           if (prop.hp <= 0) {
             if (prop.drop !== "none") spawnPickup(world, pt.x, prop.z, prop.drop);
             world.commands.removeEntity(pid);

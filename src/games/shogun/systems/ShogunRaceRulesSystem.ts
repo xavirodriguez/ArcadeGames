@@ -1,6 +1,5 @@
 import { System, World } from "@tiny-aster/core";
 import { SHOGUN_SEG_LENGTH, getBiomeForSegment } from "../shogunRules";
-import type { ShogunConfig } from "../types/ShogunConfigSchema";
 import {
   SHOGUN_CHECKPOINT_BONUS_SEC,
   SHOGUN_CHECKPOINT_BONUS_TICKS,
@@ -8,6 +7,7 @@ import {
   type ShogunComponentRegistry,
   type ShogunEventRegistry,
 } from "../types/ShogunTypes";
+import { resolveShogunTick } from "./ShogunObstacleUtils";
 
 /**
  * Evaluates distance scoring, tick-based countdown timer, biome checkpoints (+18s),
@@ -18,13 +18,10 @@ export class ShogunRaceRulesSystem extends System<ShogunComponentRegistry, Shogu
     world: World<ShogunComponentRegistry, ShogunEventRegistry>,
     deltaTime: number
   ): void {
-    const shogun = world.getSingleton("ShogunState");
-    const meta = world.getSingleton("MetaState");
-    if (!shogun || !meta || shogun.isGameOver) return;
-
-    const config = world.getResource<ShogunConfig>("GameConfig");
+    const ctx = resolveShogunTick(world, deltaTime);
+    if (!ctx) return;
+    const { shogun, meta, config, dt } = ctx;
     const timeScale = Math.max(0.25, Math.min(2, config?.timeScale ?? 1));
-    const dt = Math.min(Math.max(0, deltaTime), 0.05) * timeScale;
 
     let checkpointEvent: {
       biomeIndex: number;
@@ -103,7 +100,8 @@ export class ShogunRaceRulesSystem extends System<ShogunComponentRegistry, Shogu
       }
     });
 
-    const gapMeters = Math.max(0, Math.round((shogun.fugitiveZ - shogun.playerZ) / 100));
+    const updatedShogun = world.getSingleton("ShogunState") ?? shogun;
+    const gapMeters = Math.max(0, Math.round((updatedShogun.fugitiveZ - updatedShogun.playerZ) / 100));
     world.mutateSingleton("MetaState", (m) => {
       m.score = nextScore;
       m.wave = nextWave;
@@ -113,15 +111,15 @@ export class ShogunRaceRulesSystem extends System<ShogunComponentRegistry, Shogu
     });
 
     if (checkpointEvent !== null) {
-      world.getEventBus().emit("shogun:checkpoint", checkpointEvent);
-      world.getEventBus().emit("shogun:sfx", { name: "gong" });
+      world.getEventBus().emitDeferred("shogun:checkpoint", checkpointEvent);
+      world.getEventBus().emitDeferred("shogun:sfx", { name: "gong" });
     }
     if (victoryScore !== null) {
-      world.getEventBus().emit("shogun:victory", victoryScore);
-      world.getEventBus().emit("shogun:sfx", { name: "victory" });
+      world.getEventBus().emitDeferred("shogun:victory", victoryScore);
+      world.getEventBus().emitDeferred("shogun:sfx", { name: "victory" });
     } else if (defeatResult !== null) {
-      world.getEventBus().emit("shogun:defeat", defeatResult);
-      world.getEventBus().emit("shogun:sfx", { name: "gameover" });
+      world.getEventBus().emitDeferred("shogun:defeat", defeatResult);
+      world.getEventBus().emitDeferred("shogun:sfx", { name: "gameover" });
     }
   }
 }

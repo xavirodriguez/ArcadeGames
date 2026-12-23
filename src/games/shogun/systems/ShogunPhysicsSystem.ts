@@ -5,8 +5,8 @@ import {
   computeHorseAccel,
   type ShogunSegment,
 } from "../shogunRules";
-import type { ShogunConfig } from "../types/ShogunConfigSchema";
 import type { ShogunComponentRegistry, ShogunEventRegistry } from "../types/ShogunTypes";
+import { resolveShogunTick } from "./ShogunObstacleUtils";
 
 /**
  * Advances horse physics, boost/stamina, steering, centrifugal drift,
@@ -17,16 +17,11 @@ export class ShogunPhysicsSystem extends System<ShogunComponentRegistry, ShogunE
     world: World<ShogunComponentRegistry, ShogunEventRegistry>,
     deltaTime: number
   ): void {
-    const shogun = world.getSingleton("ShogunState");
-    const meta = world.getSingleton("MetaState");
-    if (!shogun || !meta || shogun.isGameOver) return;
-
-    const config = world.getResource<ShogunConfig>("GameConfig");
+    const ctx = resolveShogunTick(world, deltaTime);
+    if (!ctx) return;
+    const { config, dt } = ctx;
     const track = world.getResource<ShogunSegment[]>("ShogunTrack");
     if (!track || track.length === 0) return;
-
-    const timeScale = Math.max(0.25, Math.min(2, config?.timeScale ?? 1));
-    const dt = Math.min(Math.max(0, deltaTime), 0.05) * timeScale;
     const curveFactor = config?.curveFactor ?? 1;
     const maxSpeed = config?.maxSpeed ?? 8800;
 
@@ -100,10 +95,10 @@ export class ShogunPhysicsSystem extends System<ShogunComponentRegistry, ShogunE
     });
 
     if (emitWhinny) {
-      world.getEventBus().emit("shogun:sfx", { name: "whinny" });
+      world.getEventBus().emitDeferred("shogun:sfx", { name: "whinny" });
     }
     if (emitHoof) {
-      world.getEventBus().emit("shogun:sfx", { name: "hoof" });
+      world.getEventBus().emitDeferred("shogun:sfx", { name: "hoof" });
     }
   }
 }

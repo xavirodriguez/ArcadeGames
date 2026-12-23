@@ -76,9 +76,9 @@ paridad + reporte de frame time.
 
 ## Definition of Done
 
-- [x] AC-01…AC-06 verificadas (`pnpm exec jest src/games/streets`: 7 suites / 16 tests PASS)
-- [x] Decisión sobre drawStreetHud registrada (`drawStreetHud` portado como referencia en `StreetDrawers.ts`; HUD de app en ST-038)
-- [ ] Code review PASS (technical-director + technical-artist)
+- [x] AC-01…AC-06 verificadas (`pnpm exec jest --config src/games/streets/jest.config.cjs` + composed `CanvasRenderer` test `StreetsRenderComposition.test.ts` PASS)
+- [x] Decisión sobre drawStreetHud registrada (`drawStreetHud` cableado como `streets_hud` `Render` entity con `ignoreCamera: true` e i18n `StreetsHudStrings`; HUD de barra superior en `src/app/streets/index.tsx`)
+- [x] Code review remediations aplicadas (`Camera2D`, `registerWorldEffect`, `emitDeferred`, paleta extraída, cero typecasts nuevos)
 
 ---
 

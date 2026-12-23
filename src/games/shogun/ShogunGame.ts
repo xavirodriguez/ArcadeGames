@@ -1,23 +1,32 @@
 import {
   BaseGame,
   ConfigService,
+  HierarchySystem,
   NullAudioPlayer,
   SHARED_AUDIO_MANIFEST,
   ScreenShakeSystem,
-  System,
   SystemPhase,
   WebAudioPlayer,
+  createTransformComponent,
   preloadSharedAudioManifest,
   type CompactInputFrame,
   type IAudioPlayer,
+  type Renderer,
 } from "@tiny-aster/core";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";
 import { loadAndMutateConfig, runWithUnlockedRandomAndMutators } from "../shared/configHelper";
 import { registerSharedJuiceSystems } from "../shared/rendering/registerSharedJuiceSystems";
 import shogunConfigRaw from "./config/shogun.json";
 import {
+  SHOGUN_PRESENTATION_SESSION_RESOURCE,
+  initializeShogunRenderer,
+  type ShogunPresentationSession,
+} from "./rendering/ShogunRenderer";
+import {
   SHOGUN_BIOMES,
   SHOGUN_SEG_LENGTH,
+  SHOGUN_VIEW_HEIGHT,
+  SHOGUN_VIEW_WIDTH,
   buildShogunTrack,
   type ShogunSegment,
 } from "./shogunRules";
@@ -31,9 +40,8 @@ import { ShogunConfigSchema, type ShogunConfig } from "./types/ShogunConfigSchem
 import {
   SHOGUN_BASE_TRAFFIC_COUNT,
   SHOGUN_FINISH_Z,
-  SHOGUN_INITIAL_TIME_SEC,
-  SHOGUN_INITIAL_TIME_TICKS,
   SHOGUN_INPUT_BITS,
+  createDefaultShogunState,
   type MetaStateComponent,
   type ShogunComponentRegistry,
   type ShogunEventRegistry,
@@ -88,7 +96,11 @@ export class ShogunGame extends BaseGame<
       shogunConfigRaw,
       this._config.gameOptions
     );
-    this.world.setResource("GameConfig", this.config);
+    this.world.setResource("GameConfig", {
+      ...this.config,
+      viewportWidth: SHOGUN_VIEW_WIDTH,
+      viewportHeight: SHOGUN_VIEW_HEIGHT,
+    });
 
     const track: ShogunSegment[] = buildShogunTrack();
     this.world.setResource("ShogunTrack", track);
@@ -101,17 +113,13 @@ export class ShogunGame extends BaseGame<
     this.unifiedInput.bind("right", ["ArrowRight", "KeyD"]);
     this.unifiedInput.bind("boost", ["Space", "KeyJ"]);
 
-    if (this.unifiedInput instanceof System) {
-      this.world.addSystem(
-        this.unifiedInput as System<ShogunComponentRegistry, ShogunEventRegistry>,
-        { phase: SystemPhase.Input }
-      );
-    }
-
     this.world.addSystem(new ShogunInputSystem(), { phase: SystemPhase.Input });
     this.world.addSystem(new ShogunPhysicsSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new ShogunFugitiveSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new ShogunTrafficSystem(), { phase: SystemPhase.Simulation });
+    this.world.addSystem(new HierarchySystem<ShogunComponentRegistry>(), {
+      phase: SystemPhase.Transform,
+    });
     this.world.addSystem(new ShogunRaceRulesSystem(), { phase: SystemPhase.GameRules });
     this.world.addSystem(new ScreenShakeSystem<ShogunComponentRegistry>(), {
       phase: SystemPhase.Presentation,
@@ -119,6 +127,10 @@ export class ShogunGame extends BaseGame<
   }
 
   protected override async onInitializeEntities(): Promise<void> {
+    this.world.setResource<ShogunPresentationSession>(SHOGUN_PRESENTATION_SESSION_RESOURCE, {
+      disposed: false,
+    });
+
     runWithUnlockedRandomAndMutators(this.world, this._config.gameOptions, () => {
       const startBiomeIdx = Math.max(
         0,
@@ -144,40 +156,57 @@ export class ShogunGame extends BaseGame<
       } satisfies MetaStateComponent);
 
       const shogunEntity = this.world.createEntity();
-      this.world.addComponent(shogunEntity, {
-        type: "ShogunState",
-        playerZ: startZ,
-        prevPlayerZ: startZ,
-        playerX: 0,
-        speed: 2800,
-        maxSpeed: this.config.maxSpeed,
-        stamina: 100,
-        boostTimer: 0,
-        steer: 0,
-        lean: 0,
-        gallopPhase: 0,
-        hoofAccum: 0,
-        timeLeft: SHOGUN_INITIAL_TIME_SEC,
-        timeLeftTicks: SHOGUN_INITIAL_TIME_TICKS,
-        fugitiveZ: initialFugitiveZ,
-        fugitiveX: 0.12,
-        fugitiveSpeed: this.config.fugitiveSpeed,
-        biomeIndex: startBiomeSpec.index,
-        lastCheckpoint: startBiomeSpec.index,
-        bannerText: startBiomeSpec.name,
-        bannerTimer: 2.0,
-        hitCooldown: 0,
-        dustAccum: 0,
-        caught: false,
-        dodgedCount: 0,
-        isGameOver: false,
-        outcome: "none",
-        inputThrottle: false,
-        inputBrake: false,
-        inputSteer: 0,
-        inputBoost: false,
-        prevBoostHeld: false,
-      } satisfies ShogunStateComponent);
+      this.world.addComponent(
+        shogunEntity,
+        createDefaultShogunState({
+          playerZ: startZ,
+          prevPlayerZ: startZ,
+          maxSpeed: this.config.maxSpeed,
+          fugitiveZ: initialFugitiveZ,
+          fugitiveSpeed: this.config.fugitiveSpeed,
+          biomeIndex: startBiomeSpec.index,
+          lastCheckpoint: startBiomeSpec.index,
+          bannerText: startBiomeSpec.name,
+        })
+      );
+
+      const cameraEntity = this.world.createEntity();
+      this.world.addComponent(cameraEntity, {
+        type: "Camera2D",
+        zoom: 1,
+        x: 0,
+        y: 0,
+        targetX: 0,
+        targetY: 0,
+        isMain: true,
+      });
+
+      const worldRenderEntity = this.world.createEntity();
+      this.world.addComponent(worldRenderEntity, createTransformComponent(0, 0));
+      this.world.addComponent(worldRenderEntity, {
+        type: "Render",
+        shape: "shogun_world",
+        order: 0,
+        visible: true,
+        opacity: 1,
+        rotation: 0,
+        angularVelocity: 0,
+        hitFlashFrames: 0,
+      });
+
+      const hudRenderEntity = this.world.createEntity();
+      this.world.addComponent(hudRenderEntity, createTransformComponent(0, 0));
+      this.world.addComponent(hudRenderEntity, {
+        type: "Render",
+        shape: "shogun_hud",
+        order: 100,
+        visible: true,
+        opacity: 1,
+        rotation: 0,
+        angularVelocity: 0,
+        hitFlashFrames: 0,
+        ignoreCamera: true,
+      });
 
       const fugitiveEntity = this.world.createEntity();
       this.world.addComponent(fugitiveEntity, {
@@ -206,6 +235,26 @@ export class ShogunGame extends BaseGame<
     });
   }
 
+  protected override onTeardown(): void {
+    const session = this.world.getResource<ShogunPresentationSession>(
+      SHOGUN_PRESENTATION_SESSION_RESOURCE
+    );
+    if (session) {
+      session.disposed = true;
+    }
+  }
+
+  /**
+   * Registers Canvas2D world and HUD shape drawers for Shogun.
+   */
+  public initializeRenderer(
+    renderer: Renderer<ShogunComponentRegistry, CanvasRenderingContext2D>
+  ): void {
+    if (renderer.type === "canvas") {
+      initializeShogunRenderer(renderer);
+    }
+  }
+
   protected override onApplyInputFrame(input: CompactInputFrame): void {
     this.world.setResource("CurrentInputFrame", {
       actions: {
@@ -222,40 +271,11 @@ export class ShogunGame extends BaseGame<
   public getGameState(): ShogunStateComponent {
     const state = this.world.getSingleton("ShogunState");
     if (state) return { ...state };
-    return {
-      type: "ShogunState",
-      playerZ: 0,
-      prevPlayerZ: 0,
-      playerX: 0,
-      speed: 2800,
+    return createDefaultShogunState({
       maxSpeed: this.config.maxSpeed,
-      stamina: 100,
-      boostTimer: 0,
-      steer: 0,
-      lean: 0,
-      gallopPhase: 0,
-      hoofAccum: 0,
-      timeLeft: SHOGUN_INITIAL_TIME_SEC,
-      timeLeftTicks: SHOGUN_INITIAL_TIME_TICKS,
-      fugitiveZ: 16500,
-      fugitiveX: 0.12,
       fugitiveSpeed: this.config.fugitiveSpeed,
-      biomeIndex: 0,
-      lastCheckpoint: 0,
       bannerText: SHOGUN_BIOMES[0]!.name,
-      bannerTimer: 2.0,
-      hitCooldown: 0,
-      dustAccum: 0,
-      caught: false,
-      dodgedCount: 0,
-      isGameOver: false,
-      outcome: "none",
-      inputThrottle: false,
-      inputBrake: false,
-      inputSteer: 0,
-      inputBoost: false,
-      prevBoostHeld: false,
-    };
+    });
   }
 
   public override isGameOver(): boolean {

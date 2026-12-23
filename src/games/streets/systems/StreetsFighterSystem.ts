@@ -5,7 +5,6 @@ import {
   STREET_VIEW_WIDTH,
   STREET_WORLD_WIDTH,
   clampLaneZ,
-  computeCameraTarget,
   computeSpecialHpCost,
   getComboAttackSpec,
   nextComboStep,
@@ -42,28 +41,28 @@ function startPlayerAttack(
     const cost = computeSpecialHpCost(hero.hp);
     hero.hp = Math.max(1, hero.hp - cost);
     hero.invuln = 0.55;
-    world.getEventBus().emit("streets:sfx", { name: "kick" });
+    world.getEventBus().emitDeferred("streets:sfx", { name: "kick" });
   } else if (kind === "jump_kick") {
-    world.getEventBus().emit("streets:sfx", { name: "kick" });
+    world.getEventBus().emitDeferred("streets:sfx", { name: "kick" });
   } else if (kind === "uppercut") {
-    world.getEventBus().emit("streets:sfx", { name: "heavy" });
+    world.getEventBus().emitDeferred("streets:sfx", { name: "heavy" });
   } else {
-    world.getEventBus().emit("streets:sfx", { name: "punch" });
+    world.getEventBus().emitDeferred("streets:sfx", { name: "punch" });
   }
 }
 
 /**
- * Updates player movement, jumping, attack initiation, pickups, props flash,
- * float texts, and camera target locking.
+ * Updates player movement, jumping, buffered attack initiation, pickups,
+ * breakable prop hit flashes, and floating combat text.
  */
 export class StreetsFighterSystem extends System<StreetsComponentRegistry, StreetsEventRegistry> {
   public override update(
     world: World<StreetsComponentRegistry, StreetsEventRegistry>,
     deltaTime: number
   ): void {
-    const ss = world.getSingleton("StreetState");
+    const initialSs = world.getSingleton("StreetState");
     const meta = world.getSingleton("MetaState");
-    if (!ss || !meta || ss.isGameOver) return;
+    if (!initialSs || !meta || initialSs.isGameOver) return;
 
     const config = world.getResource<StreetsConfig>("GameConfig");
     const rawDt = Math.min(Math.max(0, deltaTime), 0.05);
@@ -81,12 +80,13 @@ export class StreetsFighterSystem extends System<StreetsComponentRegistry, Stree
       if (!ft || !t) continue;
       ft.age += rawDt;
       t.y -= 36 * rawDt;
+      t.dirty = true;
       if (ft.age >= ft.maxAge) world.commands.removeEntity(e);
     }
 
     // Update timers on StreetState
     world.mutateSingleton("StreetState", (s) => {
-      if (s.stageIntroTimer > 0) s.stageIntroTimer = Math.max(0, s.stageIntroTimer - rawDt);
+      if (s.stageIntroTimer > 0) s.stageIntroTimer = Math.max(0, s.stageIntroTimer - dt);
       if (s.comboTimer > 0) {
         s.comboTimer -= dt;
         if (s.comboTimer <= 0) s.comboCount = 0;
@@ -95,9 +95,8 @@ export class StreetsFighterSystem extends System<StreetsComponentRegistry, Stree
       if (s.goArrowTimer > 0) s.goArrowTimer -= dt;
     });
 
-    if (ss.stageTransitionTimer > 0) {
-      return;
-    }
+    const ss = world.getSingleton("StreetState");
+    if (!ss || ss.stageTransitionTimer > 0) return;
 
     const stage = getStreetStage(ss.stageIndex);
     const playerEntity = findPlayerEntity(world);
@@ -136,6 +135,7 @@ export class StreetsFighterSystem extends System<StreetsComponentRegistry, Stree
     if (hero.action === "hurt" || hero.action === "knockdown") {
       hero.actionTimer += dt;
       heroT.x += heroV.vx * dt;
+      heroT.dirty = true;
       heroV.vx *= 0.88;
       if (hero.actionTimer >= hero.actionDuration) {
         hero.action = "idle";
@@ -146,24 +146,37 @@ export class StreetsFighterSystem extends System<StreetsComponentRegistry, Stree
       hero.actionTimer += dt;
       if (hero.attackKind === "jump_kick") {
         heroT.x += heroV.vx * dt;
+        heroT.dirty = true;
       }
     } else {
+      const wantAttack = ss.inputAttackEdge || ss.attackBufferTicks > 0;
+      const wantJump = ss.inputJumpEdge || ss.jumpBufferTicks > 0;
+
       if (ss.inputSpecialEdge) {
         startPlayerAttack(hero, "special", damageMult, world);
-      } else if (ss.inputAttackEdge && hero.y > 0) {
+      } else if (wantAttack && hero.y > 0) {
         startPlayerAttack(hero, "jump_kick", damageMult, world);
-      } else if (ss.inputAttackEdge) {
+        world.mutateSingleton("StreetState", (s) => {
+          s.attackBufferTicks = 0;
+        });
+      } else if (wantAttack) {
         hero.comboStep = nextComboStep(hero.comboStep, hero.comboWindow > 0);
         const kind: AttackKind =
           hero.comboStep === 1 ? "jab" : hero.comboStep === 2 ? "cross" : "uppercut";
         startPlayerAttack(hero, kind, damageMult, world);
-      } else if (ss.inputJumpEdge && hero.y <= 0) {
+        world.mutateSingleton("StreetState", (s) => {
+          s.attackBufferTicks = 0;
+        });
+      } else if (wantJump && hero.y <= 0) {
         hero.vy = 470;
         hero.y = 1;
         hero.action = "jump";
         hero.squashX = 0.85;
         hero.squashY = 1.18;
-        world.getEventBus().emit("streets:sfx", { name: "kick" });
+        world.mutateSingleton("StreetState", (s) => {
+          s.jumpBufferTicks = 0;
+        });
+        world.getEventBus().emitDeferred("streets:sfx", { name: "kick" });
       } else {
         const dx = ss.inputMoveX;
         const dz = ss.inputMoveZ;
@@ -172,6 +185,8 @@ export class StreetsFighterSystem extends System<StreetsComponentRegistry, Stree
         heroV.vy = dz * len * playerSpeed * 0.72;
         heroT.x += heroV.vx * dt;
         hero.z = clampLaneZ(hero.z + heroV.vy * dt);
+        heroT.y = hero.z;
+        heroT.dirty = true;
         if (dx !== 0) hero.facing = dx > 0 ? 1 : -1;
         if (hero.y <= 0) {
           if (dx !== 0 || dz !== 0) {
@@ -189,16 +204,12 @@ export class StreetsFighterSystem extends System<StreetsComponentRegistry, Stree
     const maxX = ss.zoneCleared[ss.zoneIndex]
       ? STREET_WORLD_WIDTH - 28
       : zInfo.lockX + STREET_VIEW_WIDTH - 28;
-    heroT.x = Math.max(minX, Math.min(maxX, heroT.x));
-
-    const lockMin = zInfo.lockX;
-    const lockMax = ss.zoneCleared[ss.zoneIndex]
-      ? STREET_WORLD_WIDTH - STREET_VIEW_WIDTH
-      : zInfo.lockX;
-    const nextCamX = computeCameraTarget(heroT.x, ss.cameraX, lockMin, lockMax);
-    world.mutateSingleton("StreetState", (s) => {
-      s.cameraX = nextCamX;
-    });
+    const clampedX = Math.max(minX, Math.min(maxX, heroT.x));
+    if (clampedX !== heroT.x || heroT.y !== hero.z) {
+      heroT.x = clampedX;
+      heroT.y = hero.z;
+      heroT.dirty = true;
+    }
 
     // Update Pickups & player collection
     for (const pid of [...world.query("StreetPickup", "Transform")]) {
@@ -228,8 +239,8 @@ export class StreetsFighterSystem extends System<StreetsComponentRegistry, Stree
           });
           spawnFloatText(world, pt.x, pk.z, 20, "+500", semanticColors.boss);
         }
-        world.getEventBus().emit("streets:pickup", { kind: pk.kind });
-        world.getEventBus().emit("streets:sfx", { name: "pickup" });
+        world.getEventBus().emitDeferred("streets:pickup", { kind: pk.kind });
+        world.getEventBus().emitDeferred("streets:sfx", { name: "pickup" });
         world.commands.removeEntity(pid);
       }
     }

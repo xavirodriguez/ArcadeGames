@@ -1,9 +1,10 @@
-import { System, World, type TouchInputState } from "@tiny-aster/core";
+import { System, World } from "@tiny-aster/core";
+import { readUnifiedInputSnapshot } from "../../shared/input/readUnifiedInput";
 import type { ShogunComponentRegistry, ShogunEventRegistry } from "../types/ShogunTypes";
 
 /**
- * Reads keyboard/gamepad (InputSystem), deterministic CompactInputFrame (CurrentInputFrame),
- * and mobile TouchInputState, writing normalized per-tick controls to ShogunState.
+ * Reads keyboard/gamepad (`InputSystem`), deterministic `CompactInputFrame` (`CurrentInputFrame`),
+ * and mobile `TouchInputState`, writing normalized per-tick controls to `ShogunState`.
  */
 export class ShogunInputSystem extends System<ShogunComponentRegistry, ShogunEventRegistry> {
   public override update(
@@ -13,51 +14,22 @@ export class ShogunInputSystem extends System<ShogunComponentRegistry, ShogunEve
     const state = world.getSingleton("ShogunState");
     if (!state || state.isGameOver) return;
 
-    let throttle = false;
-    let brake = false;
+    const { isActionHeld, frameAxes, touchState } = readUnifiedInputSnapshot(world);
+
+    let throttle = isActionHeld("accelerate");
+    let brake = isActionHeld("brake");
+    const left = isActionHeld("left");
+    const right = isActionHeld("right");
+    const boostHeld = isActionHeld("boost");
     let steerAxis = 0;
-    let left = false;
-    let right = false;
-    let boostHeld = false;
 
-    const inputSys = world.getResource<{
-      getAction?: (a: string) => boolean;
-      isActionActive?: (a: string) => boolean;
-    }>("InputSystem");
-
-    const readAction = (name: string): boolean => {
-      if (!inputSys) return false;
-      if (typeof inputSys.getAction === "function") return !!inputSys.getAction(name);
-      if (typeof inputSys.isActionActive === "function") return !!inputSys.isActionActive(name);
-      return false;
-    };
-
-    throttle = readAction("accelerate");
-    brake = readAction("brake");
-    left = readAction("left");
-    right = readAction("right");
-    boostHeld = readAction("boost");
-
-    const frame = world.getResource<{
-      actions?: Record<string, boolean>;
-      axes?: Record<string, number>;
-    }>("CurrentInputFrame");
-
-    if (frame?.actions) {
-      throttle = throttle || !!frame.actions["accelerate"];
-      brake = brake || !!frame.actions["brake"];
-      left = left || !!frame.actions["left"];
-      right = right || !!frame.actions["right"];
-      boostHeld = boostHeld || !!frame.actions["boost"];
-    }
-
-    if (frame?.axes) {
-      const rawSteer = frame.axes["steer"] ?? frame.axes["moveX"] ?? 0;
+    if (frameAxes) {
+      const rawSteer = frameAxes["steer"] ?? frameAxes["moveX"] ?? 0;
       if (rawSteer !== 0) {
         const clamped = Math.max(-1, Math.min(1, rawSteer));
         steerAxis = Math.abs(clamped) < 0.05 ? 0 : clamped;
       }
-      const rawThrottle = frame.axes["throttle"] ?? 0;
+      const rawThrottle = frameAxes["throttle"] ?? 0;
       if (rawThrottle > 0.1) {
         throttle = true;
         brake = false;
@@ -67,20 +39,12 @@ export class ShogunInputSystem extends System<ShogunComponentRegistry, ShogunEve
       }
     }
 
-    const touchState = world.getResource<TouchInputState>("TouchInputState");
     if (touchState) {
       if (Math.abs(touchState.moveX) > 0.05 && steerAxis === 0) {
         steerAxis = Math.max(-1, Math.min(1, touchState.moveX));
       }
-      if (touchState.moveY < -0.2 || touchState.buttons["accelerate"]) {
-        throttle = true;
-      }
-      if (touchState.moveY > 0.2 || touchState.buttons["brake"]) {
-        brake = true;
-      }
-      if (touchState.buttons["boost"]) {
-        boostHeld = true;
-      }
+      if (touchState.moveY < -0.2) throttle = true;
+      if (touchState.moveY > 0.2) brake = true;
     }
 
     if (steerAxis === 0) {

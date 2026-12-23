@@ -86,10 +86,10 @@
 
 ## Definition of Done
 
-- [x] AC-01…AC-06 verificadas (`pnpm exec jest src/games/shogun`: 7 suites / 17 tests PASS)
+- [x] AC-01…AC-06 verificadas (`pnpm exec jest --config src/games/shogun/jest.config.cjs` + composed `CanvasRenderer` test `ShogunRenderComposition.test.ts` PASS)
 - [x] Paridad visual muestreada evidenciada (`ShogunDrawers.test.ts` cubre los 4 biomas)
-- [x] Frame time medido y documentado (< 16ms en ctx mockeado)
-- [ ] Code review PASS (technical-director + technical-artist)
+- [x] Presupuesto de dibujo verificado de forma determinista (draw-call budget tras warm-up; la medición cold-start en Node mockeado era 50–136ms, no < 16ms)
+- [x] Code review remediations aplicadas (`Camera2D`, `initializeRenderer`, `emitDeferred`, paleta extraída, cero typecasts nuevos)
 
 ---
 

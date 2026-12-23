@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View, Text, Platform, ActivityIndicator, StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { TouchInputState } from "@tiny-aster/core";
@@ -22,7 +22,6 @@ import {
   NeonButton,
   GameLayoutShell,
 } from "@/components/ui";
-import { STREET_VIEW_HEIGHT, STREET_VIEW_WIDTH } from "@/games/streets/streetsRules";
 
 function readSeedFromLocation(): number | undefined {
   if (Platform.OS !== "web" || typeof window === "undefined") return undefined;
@@ -48,6 +47,11 @@ export default function StreetsScreen() {
 
   const getActiveWorld = useActiveWorldGetter(game, "[StreetsScreen]");
   useTouchInputStateResource(game, touchStateRef);
+
+  useEffect(() => {
+    if (!game || !isReady) return;
+    game.getWorld().setResource("StreetsHudStrings", t.streetsHud);
+  }, [game, isReady, t.streetsHud]);
 
   if (!started) {
     return (
@@ -99,19 +103,19 @@ export default function StreetsScreen() {
     <GameErrorBoundary gameId="streets">
       <SafeAreaProvider>
         <GameLayoutShell
-          topBarLeft={<BackButton label={t.common.menu} />}
-          topBarCenter={
+          topLeftSlot={<BackButton label={t.common.menu} />}
+          centerHudSlot={
             <Text style={styles.hudText}>
               {t.common.level} {gameState.stageIndex + 1} · {gameState.comboCount}x
             </Text>
           }
-          topBarRight={
+          topRightSlot={
             <NeonButton variant="magenta" onPress={togglePause}>
               {isPaused ? t.common.resume : t.common.pause}
             </NeonButton>
           }
           controlsSlot={touchSlot}
-          overlay={
+          overlaySlot={
             gameState.isGameOver ? (
               <View style={styles.overlay}>
                 <Text style={styles.overlayTitle}>
@@ -123,13 +127,14 @@ export default function StreetsScreen() {
               </View>
             ) : null
           }
-        >
-          <CanvasRenderer
-            getWorld={getActiveWorld}
-            width={STREET_VIEW_WIDTH}
-            height={STREET_VIEW_HEIGHT}
-          />
-        </GameLayoutShell>
+          canvasSlot={
+            <CanvasRenderer
+              world={getActiveWorld}
+              gameLoop={game.getGameLoop()}
+              onInitialize={(renderer) => game.initializeRenderer(renderer)}
+            />
+          }
+        />
       </SafeAreaProvider>
     </GameErrorBoundary>
   );

@@ -59,6 +59,49 @@ export interface ShogunStateComponent {
 }
 
 /**
+ * Creates a fresh default `ShogunStateComponent`.
+ */
+export function createDefaultShogunState(
+  overrides: Partial<ShogunStateComponent> = {}
+): ShogunStateComponent {
+  return {
+    type: "ShogunState",
+    playerZ: 0,
+    prevPlayerZ: 0,
+    playerX: 0,
+    speed: 2800,
+    maxSpeed: 8800,
+    stamina: 100,
+    boostTimer: 0,
+    steer: 0,
+    lean: 0,
+    gallopPhase: 0,
+    hoofAccum: 0,
+    timeLeft: SHOGUN_INITIAL_TIME_SEC,
+    timeLeftTicks: SHOGUN_INITIAL_TIME_TICKS,
+    fugitiveZ: 16500,
+    fugitiveX: 0.12,
+    fugitiveSpeed: 6400,
+    biomeIndex: 0,
+    lastCheckpoint: 0,
+    bannerText: "",
+    bannerTimer: 2.0,
+    hitCooldown: 0,
+    dustAccum: 0,
+    caught: false,
+    dodgedCount: 0,
+    isGameOver: false,
+    outcome: "none",
+    inputThrottle: false,
+    inputBrake: false,
+    inputSteer: 0,
+    inputBoost: false,
+    prevBoostHeld: false,
+    ...overrides,
+  };
+}
+
+/**
  * Road obstacle or fugitive entity component.
  */
 export interface RoadObstacleComponent {

@@ -28,12 +28,13 @@ export class StreetsStageFlowSystem extends System<
 
     const config = world.getResource<StreetsConfig>("GameConfig");
     const rawDt = Math.min(Math.max(0, deltaTime), 0.05);
+    const dt = rawDt * Math.max(0.25, Math.min(2, config?.timeScale ?? 1));
     const enemyHpMult = config?.enemyHpMult ?? 1;
 
     if (ss.stageTransitionTimer > 0) {
       let nextStageIdx = -1;
       world.mutateSingleton("StreetState", (s) => {
-        s.stageTransitionTimer -= rawDt;
+        s.stageTransitionTimer -= dt;
         if (s.stageTransitionTimer <= 0) {
           nextStageIdx = s.stageIndex + 1;
         }
@@ -66,7 +67,7 @@ export class StreetsStageFlowSystem extends System<
       world.mutateSingleton("StreetState", (s) => {
         s.zoneCleared[zIdx] = true;
       });
-      world.getEventBus().emit("streets:zone_clear", {
+      world.getEventBus().emitDeferred("streets:zone_clear", {
         stageId: stage.id,
         zoneIndex: zIdx,
       });
@@ -84,8 +85,8 @@ export class StreetsStageFlowSystem extends System<
             s.isGameOver = true;
             s.outcome = "victory";
           });
-          world.getEventBus().emit("streets:victory", { score: finalScore });
-          world.getEventBus().emit("streets:sfx", { name: "victory" });
+          world.getEventBus().emitDeferred("streets:victory", { score: finalScore });
+          world.getEventBus().emitDeferred("streets:sfx", { name: "victory" });
           return;
         } else {
           world.mutateSingleton("MetaState", (m) => {
@@ -104,15 +105,15 @@ export class StreetsStageFlowSystem extends System<
             `¡PANTALLA ${stage.id} SUPERADA!`,
             semanticColors.warning
           );
-          world.getEventBus().emit("streets:stage_clear", { stageId: stage.id });
-          world.getEventBus().emit("streets:sfx", { name: "victory" });
+          world.getEventBus().emitDeferred("streets:stage_clear", { stageId: stage.id });
+          world.getEventBus().emitDeferred("streets:sfx", { name: "victory" });
           return;
         }
       } else {
         world.mutateSingleton("StreetState", (s) => {
           s.goArrowTimer = 9;
         });
-        world.getEventBus().emit("streets:sfx", { name: "go" });
+        world.getEventBus().emitDeferred("streets:sfx", { name: "go" });
       }
     }
 

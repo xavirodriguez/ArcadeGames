@@ -1,9 +1,36 @@
 import type { World } from "@tiny-aster/core";
+import type { ShogunConfig } from "../types/ShogunConfigSchema";
 import type {
+  MetaStateComponent,
   RoadObstacleComponent,
   ShogunComponentRegistry,
   ShogunEventRegistry,
+  ShogunStateComponent,
 } from "../types/ShogunTypes";
+
+export interface ShogunTickContext {
+  shogun: ShogunStateComponent;
+  meta: MetaStateComponent;
+  config: ShogunConfig | undefined;
+  dt: number;
+}
+
+/**
+ * Resolves active Shogun singletons and scaled fixed-timestep delta,
+ * returning `null` when the game is not initialized or already over.
+ */
+export function resolveShogunTick(
+  world: World<ShogunComponentRegistry, ShogunEventRegistry>,
+  deltaTime: number
+): ShogunTickContext | null {
+  const shogun = world.getSingleton("ShogunState");
+  const meta = world.getSingleton("MetaState");
+  if (!shogun || !meta || shogun.isGameOver) return null;
+  const config = world.getResource<ShogunConfig>("GameConfig");
+  const timeScale = Math.max(0.25, Math.min(2, config?.timeScale ?? 1));
+  const dt = Math.min(Math.max(0, deltaTime), 0.05) * timeScale;
+  return { shogun, meta, config, dt };
+}
 
 export interface ShogunObstacleSpec {
   kind: "cart" | "walker" | "merchant";

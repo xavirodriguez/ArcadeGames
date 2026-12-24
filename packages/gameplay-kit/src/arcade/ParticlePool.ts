@@ -1,6 +1,8 @@
 import {
   ProjectilePool,
   ProjectileParams,
+  ParticleParams,
+  IPrefabPool,
   World,
   Entity
 } from "@tiny-aster/core";
@@ -17,13 +19,31 @@ export interface SharedParticlePoolConfig {
   shape?: string;
   order?: number;
   isTrigger?: boolean;
+  initialSize?: number;
+  maxSize?: number;
+}
+
+export interface SharedParticleAcquireParams {
+  x: number;
+  y: number;
+  vx?: number;
+  dx?: number;
+  vy?: number;
+  dy?: number;
+  size: number;
+  color: string;
+  ttl: number;
 }
 
 /**
  * Reusable, high-performance particle pool across TinyAster games.
+ * Implements {@link IPrefabPool} for {@link ParticleParams} while preserving
+ * compatibility with legacy `dx`/`dy` callers.
  * @public
  */
-export class SharedParticlePool extends ProjectilePool<BasePooledComponents, ProjectileParams> {
+export class SharedParticlePool
+  extends ProjectilePool<BasePooledComponents, ProjectileParams>
+  implements IPrefabPool<ParticleParams> {
   constructor(config: SharedParticlePoolConfig = {}) {
     const poolId = config.poolId ?? "ParticlePool";
     const shape = config.shape ?? "particle";
@@ -46,13 +66,15 @@ export class SharedParticlePool extends ProjectilePool<BasePooledComponents, Pro
       initializer: (data, p) => {
         unfreezePoolData(data, ["position", "velocity", "render", "collider", "ttl"]);
         initBasePooledComponents(data, p);
-      }
+      },
+      initialSize: config.initialSize,
+      maxSize: config.maxSize
     });
   }
 
   public override acquire(
     world: World,
-    params: { x: number; y: number; vx?: number; dx?: number; vy?: number; dy?: number; size: number; color: string; ttl: number }
+    params: SharedParticleAcquireParams
   ): Entity {
     const dx = params.dx ?? params.vx ?? 0;
     const dy = params.dy ?? params.vy ?? 0;
@@ -72,5 +94,10 @@ export class SharedParticlePool extends ProjectilePool<BasePooledComponents, Pro
     return this.acquire(world, { x, y, dx, dy, size, color, ttl });
   }
 
-  public clear(): void {}
+  /**
+   * Clears all idle pooled component sets so world teardown/restart does not retain stale buffers.
+   */
+  public override clear(): void {
+    super.clear();
+  }
 }

@@ -2,6 +2,7 @@ import {
   System,
   computeShipPhysics,
   getForwardVector,
+  resetTrailComponent,
 } from '@tiny-aster/core';
 import type { AsteroidsComponentRegistry } from '../types/components';
 import type { AsteroidsConfig } from '../types/config';
@@ -68,6 +69,8 @@ export class AsteroidsShipSystem extends System<AsteroidsComponentRegistry, Aste
           transform.dirty = true;
           velocity.vx = 0;
           velocity.vy = 0;
+          const trail = world.getMutableComponent(entity, 'Trail');
+          if (trail) resetTrailComponent(trail);
           player.invulnerableTimer = config.player.invulnerableDuration;
           player.shieldEnergy = config.player.shieldMax;
           const col = world.getMutableComponent(entity, 'Collider');
@@ -141,6 +144,8 @@ export class AsteroidsShipSystem extends System<AsteroidsComponentRegistry, Aste
         transform.dirty = true;
         velocity.vx *= 0.25;
         velocity.vy *= 0.25;
+        const trail = world.getMutableComponent(entity, 'Trail');
+        if (trail) resetTrailComponent(trail);
         player.hyperspaceCooldown = config.player.hyperspaceCooldown;
         player.invulnerableTimer = Math.max(player.invulnerableTimer, 0.55);
         spawnVfx(world, 'warp', toX, toY, 0, 0, 0.34, 42, 14, 'cyan');

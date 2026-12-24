@@ -1,6 +1,6 @@
 # MP-04 — Identidad y lifecycle comunes: auditoría documental y plan de ejecución
 
-**Estado:** Implementada (MP-A07, MP-A09, MP-A10, MP-A11 cerrados; Q1 corregido; Q2 diferido por juego; Q3 `DEFAULT_RECONNECTION_GRACE_SECONDS = 10`)
+**Estado:** Implementada y cerrada (MP-A07, MP-A08/Q2, MP-A09, MP-A10, MP-A11 cerrados; Q1 corregido; Q2 formalizado con Opción B por juego; Q3 `DEFAULT_RECONNECTION_GRACE_SECONDS = 10`)
 **Repositorio:** `xavirodriguez/ArcadeGames`
 **Base auditada:** `master` @ `3b28bcbc` (rama `docs/mp-04-identity-lifecycle-audit`). MP-02 está fusionado; MP-03 (rama `fix/mp-03-replication-sequence-ack`, pendiente de PR) añade limpieza de trackers en `cleanupClient` y elimina `clientAcks` — ambos relevantes para este inventario y señalados donde aplica.
 **Alcance:** modelos de identidad por sala, ciclo de vida de conexión (join/drop/reconexión/expiración), inventario de estado por sesión y su cobertura de limpieza, política de host/autoridad.
@@ -57,7 +57,7 @@ Separar jugador, sesión y entidad sin imponer un modelo de juego: `playerId` (i
 | ID | Hallazgo | Severidad | Estado |
 |---|---|---:|---|
 | MP-A07 | El spawn de reconexión no es idempotente: `onJoin`→`spawnPlayer` se re-ejecuta y la entidad anterior queda huérfana (Asteroids/SI) o el wipe destruye otros jugadores (GW) | Alta | Verificado |
-| MP-A08 | No existe contrato común de identidad: solo Asteroids separa `sessionId` de `playerId`; GW/SI incrustan `sessionId` en estado de gameplay y nombres | Media | Verificado |
+| MP-A08 | Contrato de identidad por sala: Asteroids separa `sessionId` de `playerId` (C1); GW/SI formalizan `sessionId` opaco como clave de sesión (Q2 Opción B) | Media | Cerrado (Opción B) |
 | MP-A09 | La semántica del grace period (10 s, qué persiste, qué se limpia, rejoin tras expirar) es implícita y no está documentada ni testeada | Media | Verificado |
 | MP-A10 | `NetworkBudgetManager.cursors` retiene un cursor por sesión definitiva (sin `removeSession`) | Baja | Verificado |
 | MP-A11 | `spawnPlayer(client, validOptions: any)` y `onCreate(options: any)` en GW/SI: deuda de tipado en la frontera de opciones (BaseRoom ya valida con `BaseJoinOptionsSchema`) | Baja | Verificado |
@@ -76,9 +76,7 @@ Colyseus vuelve a invocar `onJoin` con el mismo `sessionId` cuando el cliente re
 
 ### MP-A08 — Contrato común de identidad (Media)
 
-El contrato objetivo MP-01 ya define `playerId`/`sessionId`/`Entity`. Hoy solo Asteroids lo implementa (C1). GW/SI usan `sessionId` como identidad de gameplay (mapas de schema, nombres visibles). El plan no debe trasladar componentes de Asteroids a Core: cada juego declara su adaptador de identidad; el bridge C1 queda como implementación de referencia.
-
-**Decisión pendiente (Q2 abajo):** ¿GW/SI adoptan el puente `playerId` ahora (migración por juego) o se documenta `sessionId` como identidad opaca aceptable mientras el juego no requiera identidad estable entre sesiones?
+El contrato objetivo MP-01 ya define `playerId`/`sessionId`/`Entity`. Asteroids implementa el puente C1 (`playerId` estable + `sessionPlayerIds`) como referencia para salas que prometan identidad persistente entre sesiones o atribución de autoría cross-reconexión. Para Geometry Wars y Space Invaders, se formaliza `sessionId` opaco como contrato válido en su alcance actual (Q2 Opción B; ver §5). El plan no traslada componentes de Asteroids a Core: cada juego declara su adaptador de identidad.
 
 ### MP-A09 — Semántica del grace period (Media)
 
@@ -137,7 +135,7 @@ Grace = 10 s (default compartido; ver Q3 sobre configurabilidad). Desconexión t
 ## 5. Decisiones resueltas (2026-12-23)
 
 - **Q1 — GW wipe-all:** **Corregido en MP-04.** La limpieza del jugador por defecto de la escena se mueve a `GeometryWarsRoom.setupSimulation`; `spawnPlayer` deja de borrar entidades `"Player"`.
-- **Q2 — Identidad GW/SI:** **Contrato común formalizado; migración por juego diferida.** Asteroids (C1) queda como implementación de referencia (`playerId` estable + `sessionPlayerIds`). Geometry Wars y Space Invaders conservan `sessionId` como identidad opaca temporal hasta sus respectivas tareas por juego.
+- **Q2 — Identidad GW/SI:** **Cerrada (2026-12-24, Opción B).** Asteroids (C1) queda como implementación de referencia (`playerId` estable + `sessionPlayerIds`) obligatoria únicamente para juegos que prometan identidad persistente entre sesiones o atribución de autoría independiente de la sesión. Geometry Wars y Space Invaders formalizan `sessionId` opaco como identidad de sala válida en su alcance actual (clave de `state.players` / `playerEntities`, sin persistencia cross-sesión tras expirar el grace period), manteniendo compatibilidad sin cambios en `server/`. Si en el futuro GW/SI requieren reconexión con estado persistente más allá del grace o atribución por `playerId`, se abrirá una tarea dedicada siguiendo C1.
 - **Q3 — Grace period:** **Default compartido `DEFAULT_RECONNECTION_GRACE_SECONDS = 10`** en `BaseRoom.reconnectionGraceSeconds`, sobrescribible por subclase en código y nunca configurable por opciones de cliente (`BaseRoomOptions`).
 
 ## 6. Estado de ejecución

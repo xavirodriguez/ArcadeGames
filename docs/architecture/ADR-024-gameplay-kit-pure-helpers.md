@@ -112,8 +112,8 @@ una segunda consumadora real:
 | `LocalTimeScale` en `PhysicsIntegrateSystem` | Cambiaría `core` y el contrato de `deltaTime` por entidad; afecta a determinismo/rollback de todos los juegos. Necesita ADR propia y medición antes/después. |
 | `ScenarioObjectiveSystem` | Los cuatro modos (`destroy_all`, `sabotage`, `survival`, `boss_parts`) están hoy entrelazados con `AsteroidsGameState`; requiere un contrato de objetivo independiente del juego. |
 | Comportamientos top-down en `EnemyBehaviorRegistry` | El registro actual está acoplado a plataformeros (`GroundDetector`, `Patrol`, `zeroVelocityXOnEnter`); añadir `seek`/`orbit`/`lead_shoot` exige diseñar una interfaz de IA 360° y verificar que no degrade los juegos existentes. |
-| `BasicParticlePool implements IPrefabPool<ParticleParams>` | Requiere revisar `ParticleSystem` y los pools existentes de `gameplay-kit/src/pooling/` para evitar un tercer canal de partículas. |
-| Registro de `TrailSystem` en `campaign20` | El sistema ya existe en Core con ring buffer y `maxDiscontinuitySq` para portales/wraps; su activación es trabajo de integración de juego, no de promoción de motor. |
+| `BasicParticlePool implements IPrefabPool<ParticleParams>` | **Resuelto por consolidación (2026-12-24):** en lugar de crear un tercer canal de partículas, `SharedParticlePool` (`packages/gameplay-kit/src/arcade/ParticlePool.ts`) declara `implements IPrefabPool<ParticleParams>`, propaga `initialSize`/`maxSize` a `ProjectilePool` y delega `clear()` a `super.clear()`. |
+| Registro de `TrailSystem` en `campaign20` | **Integrado en juego (2026-12-24):** `AsteroidsCampaignGame` registra `TrailSystem` en `SystemPhase.Presentation`, `EntityFactory.ts` usa `createTrailComponent(...)`, y `@tiny-aster/renderer-canvas` exporta `drawTrailRibbon` / `CanvasTrailWorldEffect`. |
 
 ### 3. Reglas de gobernanza para la promoción
 

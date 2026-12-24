@@ -464,7 +464,7 @@ Esta guarda complementa la regresión runtime sin `process` de `SimulationEntryp
 
 - I1 inicial se integró mediante PR #1301 (merge commit `4ee5c09d0a28a01ded94f132d3a0530156b162c5`).
 - La CI principal de PR #1301 terminó correctamente; el job de Sentinel Core & Network Build quedó `skipped` de forma intencionada porque la CI principal posee build y tests de workspace.
-- I1 sigue pendiente de completar su validación de bundle transitivo y consumo browser independiente; no marcar la iniciativa como completamente cerrada hasta añadir esa evidencia.
+- I1 queda **cerrada (2026-12-24)** tras añadir la validación de bundle transitivo browser y consumo aislado (`packages/core/scripts/verify-simulation-consumer.mjs`).
 - I2 comienza en `fix/core-snapshot-commandbuffer-consistency`: invalidación de caché, prevalidación de snapshot, seguridad de Trail durante restores fallidos y limpieza de lotes de CommandBuffer tras excepciones.
 
 
@@ -478,3 +478,12 @@ La primera ejecución completa de CI de PR #1302 detectó dos regresiones en la 
 Se añadió una regresión explícita de snapshot AoS serializado y restaurado mediante JSON. No se modificaron los tests de caracterización que descubrieron la incompatibilidad.
 
 La primera CI de PR #1302 falló en `@tiny-aster/core#test` (3 suites, 15 tests) y en el test de componentes de Arkanoid (1 suite, 6 tests), todos los fallos relacionados con la validación de generaciones JSON, salvo el test que detectó la aplicación anticipada de recursos. La nueva ejecución debe confirmar que ambas causas quedan resueltas.
+
+## Cierre de I1 — bundle transitivo browser y consumidor aislado (2026-12-24)
+
+- Script reproducible: `packages/core/scripts/verify-simulation-consumer.mjs` (`pnpm --filter=@tiny-aster/core check:simulation-consumer` / `pnpm run check:core-simulation-consumer`, integrado en `.github/workflows/ci.yml`).
+- El arnés copia únicamente `package.json` y `dist/` de `@tiny-aster/core` a un directorio temporal aislado sin `node_modules` de Expo, React Native, Skia, Colyseus, Zod ni `msgpackr`.
+- Validación de tipos (`tsc --noEmit` con `skipLibCheck: false`, `moduleResolution: Node16`, `strict: true` contra `dist/simulation.d.ts`): **PASS**.
+- Bundle transitivo browser (`esbuild`, `platform: browser`, `format: esm`, `target: es2022`): **113.89 KB raw (27.52 KB gzip)**, cero imports/requires de `node:*`, `zod`, `msgpackr`, `react-native`, `expo`, `@shopify/react-native-skia` o `@colyseus`.
+- Smoke test runtime aislado (`World` + `System` + `SeededRandom` + `GameLoop` + `SnapshotSerializerSoA` + `SnapshotRestoreSoA` + `hashSoA`): `midHash=3e367419`, `finalHash=34edef48`, `tick=102`, `entities=4`, determinismo idéntico tras restore.
+- `pnpm --filter=@tiny-aster/core check:simulation-boundary`: **37 archivos fuente / 2 archivos ESM / External ESM imports: none — PASS**.

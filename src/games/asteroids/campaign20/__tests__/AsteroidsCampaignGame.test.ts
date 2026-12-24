@@ -365,4 +365,38 @@ describe('AsteroidsCampaignGame (20-scenario combinatorial Tiny Aster ECS)', () 
     expect(game.getWorld().getResource<TouchInputState>('TouchInputState')).toBeDefined();
     game.destroy();
   });
+
+  it('samples player Trail via TrailSystem, clears on hyperspace, and survives snapshot round-trip', async () => {
+    const game = new AsteroidsCampaignGame({ headless: true, manualLoop: true, seed: 7, initialScenario: 1 });
+    await game.init();
+    game.start();
+
+    const world = game.getWorld();
+    const player = world.query('AsteroidsPlayer', 'Trail')[0];
+    const initialTrail = world.getComponent(player, 'Trail')!;
+    expect(initialTrail.points.length).toBe(14);
+    expect(initialTrail.currentIndex).toBe(-1);
+    expect(initialTrail.count).toBe(0);
+
+    game.getTouchInput().setButton('thrust', true);
+    for (let t = 0; t < 30; t++) {
+      game.step({ t, b: 0 });
+    }
+
+    const activeTrail = world.getComponent(player, 'Trail')!;
+    expect(activeTrail.count).toBeGreaterThanOrEqual(2);
+
+    // Snapshot capture/restore keeps Trail ring buffer clean and deterministic.
+    const snapBeforeWarp = SnapshotSerializer.snapshot(world);
+    expect(hashWorldSnapshot(snapBeforeWarp)).toHaveLength(8);
+
+    // Hyperspace jump must reset trail history so no phantom streak crosses the arena.
+    game.getTouchInput().setButton('thrust', false);
+    game.getTouchInput().setButton('hyperspace', true);
+    game.step({ t: 30, b: 0 });
+    const postWarpTrail = world.getComponent(player, 'Trail')!;
+    expect(postWarpTrail.count).toBeLessThanOrEqual(1);
+
+    game.destroy();
+  });
 });

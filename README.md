@@ -25,7 +25,7 @@ This makes the engine:
 ```mermaid
 flowchart TD
     subgraph "Game Modules"
-        GAMES["src/games/* (16 game modules)"]
+        GAMES["src/games/* (18 game modules)"]
     end
 
     subgraph "Engine Core (platform-agnostic)"
@@ -115,7 +115,7 @@ The engine features a platform-agnostic audio system designed for a decouple-fir
 
 ## 🎮 Games included
 
-The repository currently contains **16 game modules** (directories other than `shared/`) under `src/games/`. A directory's presence documents a module; it does **not** by itself certify that the game is complete, production-ready or fully playable.
+The repository currently contains **18 game modules** (directories other than `shared/`) under `src/games/`. A directory's presence documents a module; it does **not** by itself certify that the game is complete, production-ready or fully playable.
 
 | Game module | Source directory |
 | ----------- | ---------------- |
@@ -132,7 +132,9 @@ The repository currently contains **16 game modules** (directories other than `s
 | `platformer` | `src/games/platformer` |
 | `pong` | `src/games/pong` |
 | `racing` | `src/games/racing` |
+| `shogun` | `src/games/shogun` |
 | `space-invaders` | `src/games/space-invaders` |
+| `streets` | `src/games/streets` |
 | `tower-defense` | `src/games/tower-defense` |
 | `vertical-shmup` | `src/games/vertical-shmup` |
 

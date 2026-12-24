@@ -31,8 +31,7 @@ export type EnemyKind =
 
 export type SolarPhase = 'calm' | 'warn' | 'flare';
 
-export interface AsteroidsGameStateComponent extends Component {
-  type: 'AsteroidsGameState';
+export interface AsteroidsCampaignCommonFields {
   phase: AsteroidsPhase;
   mode: AsteroidsPlayMode;
   score: number;
@@ -50,6 +49,10 @@ export interface AsteroidsGameStateComponent extends Component {
   objectiveProgress: number;
   objectiveTarget: number;
   survivalRemaining: number;
+}
+
+export interface AsteroidsGameStateComponent extends Component, AsteroidsCampaignCommonFields {
+  type: 'AsteroidsGameState';
   waveTimer: number;
   saucerTimer: number;
   elapsedTime: number;

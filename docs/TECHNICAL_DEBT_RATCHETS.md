@@ -28,12 +28,12 @@ These values are calculated from the committed baseline JSON files on `master`; 
 | Current `as any` / `as unknown` / `as never` total | 785 | Sum of the three per-file counters in `scripts/typecast-baseline.json` |
 | Files with current `as any` / `as unknown` assertions | 122 | `scripts/typecast-baseline.json` |
 | Files with current `as never` assertions | 82 | `scripts/typecast-baseline.json` |
-| Duplicated lines | 1,364 | `scripts/duplication-baseline.json` |
-| Duplicate clones | 181 | `scripts/duplication-baseline.json` |
-| Duplication ratio | 0.91% | `scripts/duplication-baseline.json` |
-| Lines scanned by jscpd | 149,287 | `scripts/duplication-baseline.json` |
-| Color-literal occurrences | 462 | `scripts/color-literals-baseline.json`, re-synced 2026-12-20 |
-| Unique color-literal location keys | 461 | `scripts/color-literals-baseline.json` |
+| Duplicated lines | 1,499 | `scripts/duplication-baseline.json` |
+| Duplicate clones | 199 | `scripts/duplication-baseline.json` |
+| Duplication ratio | 0.92% | `scripts/duplication-baseline.json` |
+| Lines scanned by jscpd | 162,225 | `scripts/duplication-baseline.json` |
+| Color-literal occurrences | 458 | `scripts/color-literals-baseline.json`, re-synced 2026-12-24 |
+| Unique color-literal location keys | 457 | `scripts/color-literals-baseline.json` |
 
 The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount` and `neverCount`. The two-category value (536) is reported separately so it is not confused with the full three-category total (785). The color baseline's `count` is the number of scanner hits; `keys` is a set of path/line/value keys, so the counts can differ when repeated hits share the same key.
 

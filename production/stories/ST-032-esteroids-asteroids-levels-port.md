@@ -1,7 +1,7 @@
 # ST-032: Port asteroidsLevels + tests (Jest)
 
 > **Epic:** EP-010 (Migración arcade-esteroids)
-> **Status:** IMPLEMENTED — awaiting code review + /story-done (2026-12-22)
+> **Status:** Complete (2026-12-24)
 > **Type:** Migration
 > **Estimate:** 1 day
 > **Assignee:** gameplay-programmer

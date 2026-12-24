@@ -1,6 +1,6 @@
 # Epic: EP-010 — Migración de contenido arcade-esteroids (Tiny Aster Studio)
 
-> **Status:** PLANNING
+> **Status:** IN_PROGRESS (9/9 stories Complete; AC-07 frame budget profiling pending)
 > **Priority:** P1 (rescate con caducidad: el repo GitHub se elimina en pocas semanas; el espejo local es la fuente de verdad)
 > **Estimated:** ~19 dev-days
 > **Sprint Target:** sprint-007-esteroids-migration (propuesto)

@@ -10,6 +10,7 @@ import {
   SystemPhase,
   TTLSystem,
   TouchInputState,
+  TrailSystem,
   type BaseGameConfig,
   type CompactInputFrame,
 } from '@tiny-aster/core';
@@ -190,6 +191,10 @@ export class AsteroidsCampaignGame extends BaseGame<
     this.world.addSystem(new ScreenShakeSystem(), {
       phase: SystemPhase.Presentation,
       priority: 0,
+    });
+    this.world.addSystem(new TrailSystem(), {
+      phase: SystemPhase.Presentation,
+      priority: -5,
     });
   }
 

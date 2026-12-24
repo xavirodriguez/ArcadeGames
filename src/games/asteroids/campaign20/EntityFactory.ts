@@ -1,5 +1,6 @@
 import {
   ShapeType,
+  createTrailComponent,
   getForwardVector,
   type Entity,
   type World,
@@ -257,15 +258,14 @@ export function createPlayerEntity(world: AsteroidsWorld, config: AsteroidsConfi
     triggersEntered: [],
     triggersExited: [],
   });
-  world.addComponent(entity, {
-    type: 'Trail',
-    points: [],
-    maxLength: 14,
-    currentIndex: 0,
-    count: 0,
-    width: 3,
-    hotBlend: true,
-  });
+  world.addComponent(
+    entity,
+    createTrailComponent({
+      maxLength: 14,
+      width: 3,
+      hotBlend: true,
+    }),
+  );
   world.addComponent(entity, {
     type: 'VisualOffset',
     offsetX: 0,

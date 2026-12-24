@@ -1,4 +1,4 @@
-import { System } from '@tiny-aster/core';
+import { System, clearAllTrails } from '@tiny-aster/core';
 import type { AsteroidsComponentRegistry } from '../types/components';
 import type { AsteroidsConfig } from '../types/config';
 import { getLevelConfig } from '../types/config';
@@ -151,6 +151,7 @@ export class AsteroidsRulesSystem extends System<AsteroidsComponentRegistry, Ast
         for (let i = 0; i < toClear.length; i++) {
           cmd.removeEntity(toClear[i]);
         }
+        clearAllTrails(world);
 
         gameState.level = nextLevel;
         gameState.levelName = nextCfg.name;

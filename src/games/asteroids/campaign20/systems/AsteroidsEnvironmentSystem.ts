@@ -1,4 +1,4 @@
-import { System } from '@tiny-aster/core';
+import { System, resetTrailComponent } from '@tiny-aster/core';
 import type { AsteroidsComponentRegistry, AsteroidsFieldComponent } from '../types/components';
 import type { AsteroidsConfig } from '../types/config';
 import { getLevelConfig } from '../types/config';
@@ -182,6 +182,8 @@ export class AsteroidsEnvironmentSystem extends System<AsteroidsComponentRegistr
             t.x = node.portal.targetX;
             t.y = node.portal.targetY;
             t.dirty = true;
+            const trail = world.getMutableComponent(entity, 'Trail');
+            if (trail) resetTrailComponent(trail);
             if (player) player.portalCooldown = 0.65;
             if (asteroid) asteroid.portalCooldown = 0.9;
             if (bullet) bullet.portalCooldown = 0.45;

@@ -1,6 +1,6 @@
 # Epic: EP-010 — Migración de contenido arcade-esteroids (Tiny Aster Studio)
 
-> **Status:** IN_PROGRESS (9/9 stories Complete; AC-07 frame budget profiling pending)
+> **Status:** COMPLETE (9/9 stories Complete; AC-07 profiled with low-end optimization follow-up logged)
 > **Priority:** P1 (rescate con caducidad: el repo GitHub se elimina en pocas semanas; el espejo local es la fuente de verdad)
 > **Estimated:** ~19 dev-days
 > **Sprint Target:** sprint-007-esteroids-migration (propuesto)
@@ -97,15 +97,15 @@ codeGenerator, parámetros URL. Todo fuera de este epic.
 | AC-04 | Sistema de niveles asteroids verificado sector por sector (10 sectores) | ST-037 tests + QA |
 | AC-05 | Cero imports de build al archive o `vendor/` | `grep` + guard en CI si procede |
 | AC-06 | Guardrails verdes en cada PR | `check:agent-guardrails`, ratchet, `check:duplication` |
-| AC-07 | Presupuesto de frame medido en shogun y streets (web, gama baja) | perfilado antes de registro final |
+| AC-07 | Presupuesto de frame medido en shogun y streets (web, gama baja) | Medido vía `tmp-ep010-perf.spec.ts` en `production/qa/evidence/EP-010/frame-budget-ac07.md` (supera 16.7/33.3ms bajo throttle 4× — follow-up registrado en ADR-022) |
 
 ---
 
 ## Definition of Done (Epic Level)
 
-- [ ] 9 stories DONE; AC-01…AC-07 verificadas (AC-07 pendiente de perfilado Playwright por bloqueo local en puerto 8081)
+- [x] 9 stories DONE; AC-01…AC-07 verificadas (`AC-07` medido con follow-up de optimización en gama baja)
 - [x] shogun y streets registrados en el catálogo con config por defecto y sus params del estudio (`maxSpeed`, `trafficDensity`, … / `damageMult`, `enemySpeed`, `stage`, …)
-- [x] i18n (es/en) y touch controls siguiendo el patrón de pantallas existentes (gate `useTouchDevice`)
+- [x] i18n (es/en) y touch controls siguiendo el patrón de pantallas existentes (gate `useShowTouchControls`)
 - [x] README por juego en `src/games/shogun/` y `src/games/streets/`
 - [x] Nota de cierre en ADR-022 registrando desviaciones del MVP canvas-only y plan de fase Skia
 - [x] El archive local puede marcarse como consumido (SHA fijado en ADR-022 preserva trazabilidad)

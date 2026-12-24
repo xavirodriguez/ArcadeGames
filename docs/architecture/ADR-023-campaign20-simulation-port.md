@@ -1,7 +1,7 @@
 # ADR-023: Port de la simulación de la campaña de 20 escenarios (`campaign20`)
 
 ## Status
-Proposed — requiere aprobación de `technical-director` (enmienda de alcance sobre ADR-022).
+Accepted (2026-12-24, aprobado por el usuario).
 
 ## Date
 2026-12-23

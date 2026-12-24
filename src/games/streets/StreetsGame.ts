@@ -7,7 +7,6 @@ import {
   ScreenShakeSystem,
   SystemPhase,
   WebAudioPlayer,
-  createTransformComponent,
   preloadSharedAudioManifest,
   type CompactInputFrame,
   type IAudioPlayer,
@@ -15,6 +14,7 @@ import {
 } from "@tiny-aster/core";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";
 import { loadAndMutateConfig, runWithUnlockedRandomAndMutators } from "../shared/configHelper";
+import { createRenderLayerEntity, createStaticMainCamera2D } from "../shared/componentBuilders";
 import { registerSharedJuiceSystems } from "../shared/rendering/registerSharedJuiceSystems";
 import streetsConfigRaw from "./config/streets.json";
 import {
@@ -153,30 +153,8 @@ export class StreetsGame extends BaseGame<
       const streetEntity = this.world.createEntity();
       this.world.addComponent(streetEntity, createDefaultStreetState(stageIdx));
 
-      const cameraEntity = this.world.createEntity();
-      this.world.addComponent(cameraEntity, {
-        type: "Camera2D",
-        zoom: 1,
-        x: 0,
-        y: 0,
-        targetX: 0,
-        targetY: 0,
-        isMain: true,
-      });
-
-      const hudEntity = this.world.createEntity();
-      this.world.addComponent(hudEntity, createTransformComponent(0, 0));
-      this.world.addComponent(hudEntity, {
-        type: "Render",
-        shape: "streets_hud",
-        order: 100,
-        visible: true,
-        opacity: 1,
-        rotation: 0,
-        angularVelocity: 0,
-        hitFlashFrames: 0,
-        ignoreCamera: true,
-      });
+      createStaticMainCamera2D(this.world);
+      createRenderLayerEntity(this.world, "streets_hud", 100, true);
 
       populateStage(this.world, getStreetStage(stageIdx), false, this.config.enemyHpMult);
     });

@@ -7,7 +7,6 @@ import {
   ScreenShakeSystem,
   SystemPhase,
   WebAudioPlayer,
-  createTransformComponent,
   preloadSharedAudioManifest,
   type CompactInputFrame,
   type IAudioPlayer,
@@ -15,6 +14,7 @@ import {
 } from "@tiny-aster/core";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";
 import { loadAndMutateConfig, runWithUnlockedRandomAndMutators } from "../shared/configHelper";
+import { createRenderLayerEntity, createStaticMainCamera2D } from "../shared/componentBuilders";
 import { registerSharedJuiceSystems } from "../shared/rendering/registerSharedJuiceSystems";
 import shogunConfigRaw from "./config/shogun.json";
 import {
@@ -170,43 +170,9 @@ export class ShogunGame extends BaseGame<
         })
       );
 
-      const cameraEntity = this.world.createEntity();
-      this.world.addComponent(cameraEntity, {
-        type: "Camera2D",
-        zoom: 1,
-        x: 0,
-        y: 0,
-        targetX: 0,
-        targetY: 0,
-        isMain: true,
-      });
-
-      const worldRenderEntity = this.world.createEntity();
-      this.world.addComponent(worldRenderEntity, createTransformComponent(0, 0));
-      this.world.addComponent(worldRenderEntity, {
-        type: "Render",
-        shape: "shogun_world",
-        order: 0,
-        visible: true,
-        opacity: 1,
-        rotation: 0,
-        angularVelocity: 0,
-        hitFlashFrames: 0,
-      });
-
-      const hudRenderEntity = this.world.createEntity();
-      this.world.addComponent(hudRenderEntity, createTransformComponent(0, 0));
-      this.world.addComponent(hudRenderEntity, {
-        type: "Render",
-        shape: "shogun_hud",
-        order: 100,
-        visible: true,
-        opacity: 1,
-        rotation: 0,
-        angularVelocity: 0,
-        hitFlashFrames: 0,
-        ignoreCamera: true,
-      });
+      createStaticMainCamera2D(this.world);
+      createRenderLayerEntity(this.world, "shogun_world", 0);
+      createRenderLayerEntity(this.world, "shogun_hud", 100, true);
 
       const fugitiveEntity = this.world.createEntity();
       this.world.addComponent(fugitiveEntity, {

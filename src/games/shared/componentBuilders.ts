@@ -16,7 +16,8 @@ import {
   SegmentTemplate,
   TileDefinition,
   LOCOMOTION_PROFILE_PRESETS,
-  PHYSICS_MATERIAL_PRESETS
+  PHYSICS_MATERIAL_PRESETS,
+  createTransformComponent
 } from "@tiny-aster/core";
 import { CollisionLayers, ArcadeEntityBuilder } from "@tiny-aster/gameplay-kit";
 
@@ -395,6 +396,53 @@ export function createMainCamera2D(
     verticalDeadzone: options.verticalDeadzone ?? 45
   });
   return cameraEntity;
+}
+
+/**
+ * Creates a static main Camera2D entity at the origin (for fixed/pseudo-3D viewports).
+ * @public
+ */
+export function createStaticMainCamera2D(
+  world: World<CoreComponentRegistry>,
+  zoom = 1
+): Entity {
+  const cameraEntity = world.createEntity();
+  world.addComponent(cameraEntity, {
+    type: "Camera2D",
+    zoom,
+    x: 0,
+    y: 0,
+    targetX: 0,
+    targetY: 0,
+    isMain: true,
+  });
+  return cameraEntity;
+}
+
+/**
+ * Creates an origin-anchored Render entity for scene/HUD layer custom drawers.
+ * @public
+ */
+export function createRenderLayerEntity(
+  world: World<CoreComponentRegistry>,
+  shape: string,
+  order: number,
+  ignoreCamera = false
+): Entity {
+  const entity = world.createEntity();
+  world.addComponent(entity, createTransformComponent(0, 0));
+  world.addComponent(entity, {
+    type: "Render",
+    shape,
+    order,
+    visible: true,
+    opacity: 1,
+    rotation: 0,
+    angularVelocity: 0,
+    hitFlashFrames: 0,
+    ...(ignoreCamera ? { ignoreCamera: true } : {}),
+  });
+  return entity;
 }
 
 /**

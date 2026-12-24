@@ -1,5 +1,7 @@
-import type { AsteroidsBiomeId, ObjectiveKind, ScenarioFamily } from './config';
-import type { AsteroidsPhase, AsteroidsPlayMode, SolarPhase } from './components';
+import type {
+  AsteroidsCampaignCommonFields,
+  SolarPhase,
+} from './components';
 
 export interface AsteroidsInputMap {
   left: boolean;
@@ -11,24 +13,7 @@ export interface AsteroidsInputMap {
   hyperspace: boolean;
 }
 
-export interface AsteroidsStateSnapshot {
-  phase: AsteroidsPhase;
-  mode: AsteroidsPlayMode;
-  score: number;
-  bestScore: number;
-  lives: number;
-  maxLives: number;
-  level: number;
-  maxLevels: number;
-  levelName: string;
-  levelSubtitle: string;
-  family: ScenarioFamily;
-  biome: AsteroidsBiomeId;
-  objectiveKind: ObjectiveKind;
-  objectiveLabel: string;
-  objectiveProgress: number;
-  objectiveTarget: number;
-  survivalRemaining: number;
+export interface AsteroidsStateSnapshot extends AsteroidsCampaignCommonFields {
   combo: number;
   multiplier: number;
   shieldEnergy: number;

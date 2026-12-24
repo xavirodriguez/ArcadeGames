@@ -11,6 +11,7 @@
     "**/__tests__/**",
     "**/__mocks__/**",
     "**/mocks/**",
+    "**/fixtures/**",
     "**/dist/**",
     "**/compiled-js/**",
     "**/generated/**",

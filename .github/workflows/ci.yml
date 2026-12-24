@@ -58,6 +58,10 @@ jobs:
         if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: pnpm run check:agent-guardrails
 
+      - name: Verify isolated simulation consumer bundle and types
+        if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
+        run: pnpm run check:core-simulation-consumer
+
       - name: Validate README and quality-gate documentation
         if: ${{ always() && steps.install_dependencies.outcome == 'success' }}
         run: pnpm run docs:check

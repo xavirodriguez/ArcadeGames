@@ -13,7 +13,21 @@ export class FlappyBirdInputSystem extends System<FlappyBirdComponentRegistry> {
     super();
   }
 
-  private juice?: JuiceOrchestrator<FlappyBirdComponentRegistry>;
+  private readonly juiceByWorld = new WeakMap<
+    World<FlappyBirdComponentRegistry>,
+    JuiceOrchestrator<FlappyBirdComponentRegistry>
+  >();
+
+  private getJuice(
+    world: World<FlappyBirdComponentRegistry>
+  ): JuiceOrchestrator<FlappyBirdComponentRegistry> {
+    let juice = this.juiceByWorld.get(world);
+    if (!juice) {
+      juice = new JuiceOrchestrator<FlappyBirdComponentRegistry>(world);
+      this.juiceByWorld.set(world, juice);
+    }
+    return juice;
+  }
 
   public update(world: World<FlappyBirdComponentRegistry>, deltaTime: number): void {
     if (world.getResource<boolean>("FlappyBirdMultiplayerMode")) return;
@@ -93,8 +107,7 @@ export class FlappyBirdInputSystem extends System<FlappyBirdComponentRegistry> {
         if (!world.isReSimulating) {
           const transform = world.getComponent(entity, "Transform");
           if (transform) {
-            this.juice ??= new JuiceOrchestrator<FlappyBirdComponentRegistry>(world);
-            this.juice.triggerEvent("flappybird", "bird:flap", {
+            this.getJuice(world).triggerEvent("flappybird", "bird:flap", {
               x: transform.x,
               y: transform.y,
               rotation: -Math.PI / 2

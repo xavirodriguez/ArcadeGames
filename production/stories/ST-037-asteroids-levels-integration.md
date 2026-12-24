@@ -104,10 +104,10 @@ spawns por sector.
 
 ## Definition of Done
 
-- [x] AC-01…AC-07 verificadas (`pnpm exec jest src/games/asteroids`: 18 suites / 89 tests PASS)
+- [x] AC-01…AC-07 verificadas (`pnpm exec jest --config src/games/asteroids/jest.config.cjs --runInBand`)
 - [x] Modo clásico de asteroids intacto (regresión cero)
-- [x] Suites de determinismo/rollback verdes (`SectorDirector.test.ts`, `SectorProgress.test.ts`)
-- [ ] Code review PASS (technical-director) — revisión de superficie de red obligatoria
+- [x] Suites de determinismo/rollback verdes (`SectorDirector.test.ts`, `SectorProgress.test.ts`, `SectorRollbackDeterminism.test.ts`)
+- [x] Code review PASS (technical-director) — revisión de superficie de red completada (`handleAsteroidVariantDestroyed` replay-safe bajo `world.isReSimulating`, eventos/escrituras externas de `SectorProgressSystem`/`SectorDirectorSystem` guardados con `!world.isReSimulating`)
 
 ---
 

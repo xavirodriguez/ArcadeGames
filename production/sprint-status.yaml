@@ -65,31 +65,31 @@ stories:
     file: "production/stories/ST-023-juice-orchestrator-world-rebind.md"
     debt_id: "TD-005"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: "gameplay-programmer"
     estimate_days: 1
     blocker: "Sequenced after ST-020"
-    completed: ""
+    completed: "2026-12-24"
   - id: "ST-024"
     name: "Addendum to Flappy gameplay-pass report"
     file: "production/stories/ST-024-gameplay-pass-report-addendum.md"
     debt_id: "TD-011"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: "gameplay-programmer"
     estimate_days: 0.5
     blocker: ""
-    completed: ""
+    completed: "2026-12-24"
   - id: "ST-025"
     name: "Decision paper: authoritative Flappy multiplayer vs remove room+client path"
     file: "production/stories/ST-025-flappy-multiplayer-decision-paper.md"
     debt_id: "TD-001-DEC"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: "producer"
     estimate_days: 0.5
     blocker: ""
-    completed: ""
+    completed: "2026-12-24"
   - id: "ST-026"
     name: "Breakdown spike: split Canvas/Skia duplication into story-sized slices"
     file: "production/stories/ST-026-duplication-breakdown-spike.md"

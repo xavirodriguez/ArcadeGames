@@ -60,7 +60,7 @@ export default function StreetsScreen() {
         <GameTitle glowColor={colors.warning}>{t.menu.streets}</GameTitle>
         <GameInstructions>
           {Platform.OS === "web"
-            ? "WASD / Flechas · J/Z/Espacio: Combo · K/X: Salto · L/C: Especial"
+            ? t.streetsHud.instructionsWeb
             : t.common.touch_controls}
         </GameInstructions>
         <HighScoreText label={t.common.record} score={highScore} />
@@ -92,9 +92,21 @@ export default function StreetsScreen() {
     <View style={styles.touchRow}>
       <TouchVirtualJoystick touchState={touchStateRef.current} />
       <View style={styles.buttonsCol}>
-        <TouchActionButton touchState={touchStateRef.current} buttonName="attack" label="ATK" />
-        <TouchActionButton touchState={touchStateRef.current} buttonName="jump" label="JMP" />
-        <TouchActionButton touchState={touchStateRef.current} buttonName="special" label="SPC" />
+        <TouchActionButton
+          touchState={touchStateRef.current}
+          buttonName="attack"
+          label={t.streetsHud.attackLabel}
+        />
+        <TouchActionButton
+          touchState={touchStateRef.current}
+          buttonName="jump"
+          label={t.streetsHud.jumpLabel}
+        />
+        <TouchActionButton
+          touchState={touchStateRef.current}
+          buttonName="special"
+          label={t.streetsHud.specialLabel}
+        />
       </View>
     </View>
   ) : null;

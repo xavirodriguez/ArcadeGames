@@ -23,7 +23,9 @@ export function handleAsteroidVariantDestroyed(
         s.score += 75;
       });
     }
-    world.getEventBus().emit("sector:variant_effect", { variant: "crystal", x, y });
+    if (!world.isReSimulating) {
+      world.getEventBus().emit("sector:variant_effect", { variant: "crystal", x, y });
+    }
   } else if (variantComp.variant === "volatile") {
     const blastRadiusSq = 110 * 110;
     for (const otherId of world.query("Asteroid", "Transform")) {
@@ -41,7 +43,9 @@ export function handleAsteroidVariantDestroyed(
         }
       }
     }
-    world.getEventBus().emit("sector:variant_effect", { variant: "volatile", x, y });
+    if (!world.isReSimulating) {
+      world.getEventBus().emit("sector:variant_effect", { variant: "volatile", x, y });
+    }
   } else if (variantComp.variant === "swarm" && variantComp.tier >= 2) {
     for (let i = 0; i < 2; i++) {
       const angle = world.gameplayRandom.nextFloat() * Math.PI * 2;
@@ -62,7 +66,9 @@ export function handleAsteroidVariantDestroyed(
         tier: 1,
       });
     }
-    world.getEventBus().emit("sector:variant_effect", { variant: "swarm", x, y });
+    if (!world.isReSimulating) {
+      world.getEventBus().emit("sector:variant_effect", { variant: "swarm", x, y });
+    }
   }
 }
 

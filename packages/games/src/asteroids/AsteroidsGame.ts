@@ -304,7 +304,6 @@ export class AsteroidsGame
       this.world.addSystem(new AsteroidVariantSystem(), { phase: SystemPhase.GameRules });
       this.world.addSystem(new SectorProgressSystem(), { phase: SystemPhase.GameRules });
       this.eventBus.on("asteroid:destroyed", (ev) => {
-        if (this.world.isReSimulating) return;
         handleAsteroidVariantDestroyed(
           this.world,
           ev as { entity: number; size: "large" | "medium" | "small"; x?: number; y?: number }

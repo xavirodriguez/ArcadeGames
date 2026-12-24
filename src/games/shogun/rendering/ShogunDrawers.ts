@@ -24,8 +24,15 @@ import type {
   RoadObstacleComponent,
   ShogunComponentRegistry,
   ShogunEventRegistry,
+  ShogunHudStrings,
   ShogunStateComponent,
 } from '../types/ShogunTypes';
+
+const DEFAULT_SHOGUN_HUD_STRINGS: ShogunHudStrings = {
+  fugitivePrefix: 'Fug.',
+  captured: '¡CAPTURADO!',
+  speedUnit: '馬力 KM/H',
+};
 
 // Pre-allocated zero-GC rain/ember seed offsets so weather runs smoothly on CPU Canvas
 const RAIN_COUNT = 86;
@@ -1347,7 +1354,9 @@ export function drawShogunHud(
   biome: ShogunBiomeSpec,
   track: ShogunSegment[],
   elapsed: number,
+  hudStrings?: Partial<ShogunHudStrings>,
 ): void {
+  const hud = { ...DEFAULT_SHOGUN_HUD_STRINGS, ...hudStrings };
   const w = SHOGUN_VIEW_WIDTH;
   const h = SHOGUN_VIEW_HEIGHT;
   const gapMeters = Math.max(0, Math.round((shogun.fugitiveZ - shogun.playerZ) / 100));
@@ -1376,7 +1385,7 @@ export function drawShogunHud(
   ctx.fillText(rankText, 60, 44);
   ctx.fillStyle = '#732620';
   ctx.font = '700 11px "JetBrains Mono", monospace';
-  ctx.fillText(gapMeters > 0 ? `Fug. ${gapMeters}m` : '¡CAPTURADO!', 62, 66);
+  ctx.fillText(gapMeters > 0 ? `${hud.fugitivePrefix} ${gapMeters}m` : hud.captured, 62, 66);
   ctx.restore();
 
   // TOP-RIGHT: Brush-ink timer & biome scroll card (時間)
@@ -1489,7 +1498,7 @@ export function drawShogunHud(
   ctx.fillText(`${Math.round(shogun.speed / 120)}`, dialX, dialY + 2);
   ctx.fillStyle = '#6E2722';
   ctx.font = '700 9px "JetBrains Mono", monospace';
-  ctx.fillText('馬力 KM/H', dialX, dialY + 19);
+  ctx.fillText(hud.speedUnit, dialX, dialY + 19);
   ctx.restore();
 
   // Sleek floating calligraphy biome ribbon (leaves sky, sun, castle & torii unobstructed!)

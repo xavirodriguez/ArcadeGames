@@ -176,3 +176,12 @@ export interface ShogunInput {
   boost: boolean;
   [key: string]: unknown;
 }
+
+/**
+ * Localized HUD strings injected into the world for the Shogun canvas HUD drawer.
+ */
+export interface ShogunHudStrings {
+  fugitivePrefix: string;
+  captured: string;
+  speedUnit: string;
+}

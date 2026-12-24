@@ -16,9 +16,10 @@
  *   sumi-e / paper-dusk / nautical -> no monorepo equivalent yet (TODO ST-037;
  *   resolveAsteroidsTheme falls back to "classic" for unknown IDs)
  *
- * TODO(ST-037): loadAsteroidsProgress/saveAsteroidsProgress use raw
- * localStorage (studio mechanism); ST-037 must replace them with the
- * monorepo persistence mechanism before wiring progress into production.
+ * Progress persistence note (ST-037): `loadAsteroidsProgress`/`saveAsteroidsProgress`
+ * remain below solely for archive parity and have zero production callers.
+ * Runtime sector progress uses `SectorProgressSystem` + `StorageAdapter`
+ * (`SECTOR_UNLOCKS_STORAGE_KEY`).
  */
 
 /** Local mirror of the studio's `VisualThemeId` (sharedVisuals.ts:8). */

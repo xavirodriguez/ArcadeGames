@@ -238,3 +238,13 @@ Cada PR: `pnpm run check:agent-guardrails`, suite Jest afectada,
 - Nota de gobernanza: coexisten dos numeraciones ADR
   (`docs/architecture/ADR-0XX` y `docs/specs/adr-0XX`, colisión conocida);
   este ADR pertenece a la serie `docs/architecture/`.
+
+## Closure Note (2026-12-24 — EP-010)
+
+- **Estado de migración:** 9/9 stories (`ST-030`–`ST-038`) completadas. `shogun` (Senda del Samurái) y `streets` (Furia Urbana) están registrados en `src/app/` y localizados (`es`/`en`), y el sistema de 10 sectores (`ST-037`) está integrado en `@tiny-aster/games` bajo `options.sectorId >= 1` sin alterar el modo clásico ni romper determinismo de rollback.
+- **Estado de ACs (EP-010):** `AC-01`–`AC-05` verificadas; `AC-06` (`check:duplication` PASS, `check:agent-guardrails` en ejecución/verificación); `AC-07` (perfilado Playwright `tmp-ep010-perf.spec.ts` en web gama baja) pendiente de ejecución por bloqueo ambiental en puerto `8081` (proceso Node colgado).
+- **Exclusiones respetadas (§2):** Confirmado cero migración de `vendor/tiny-aster/`, los 16 juegos duplicados, `vfxEngine.ts`/`juiceChannel.ts`, `soundSynth.ts`, `InspectorPanel`, `codeGenerator` ni parámetros URL generales.
+- **Desviaciones MVP canvas-only (§4) y plan Skia:** Ambos juegos utilizan exclusivamente `@tiny-aster/renderer-canvas` (`ShogunRenderer`, `StreetsRenderer`) sin backend Skia en este MVP. La paridad dual (ADR-002) queda diferida a una fase dedicada de renderizado nativo (`SkiaRenderer` + `SkiaShapeDrawers`, replicando los contratos `ShogunHudStrings` / `StreetsHudStrings` y manteniendo la separación simulación/presentación).
+- **Desviaciones menores registradas:** (1) `?seed=` se lee directamente de `window.location.search` en `src/app/shogun/index.tsx:27` y `src/app/streets/index.tsx:26` en lugar del patrón `__outrunDebug` (ST-038 AC-07); (2) ambos juegos no se añaden a builds por-target hasta resolver la poda de rutas W7-B/W7-C (ST-038 §Restricciones).
+- **Alcance posterior separado:** La campaña de 20 escenarios de asteroids (`src/games/asteroids/campaign20/`) se rige por [ADR-023](ADR-023-campaign20-simulation-port.md), fuera de EP-010.
+- **Trazabilidad y consumo del espejo:** Verificado cero imports de tiempo de compilación hacia `arcade-esteroids-archive` ni `vendor/`. El espejo local `/Users/javierrodriguez/React-Projects/arcade-esteroids-archive` @ `ab1164a3589797e63b1309e0edab942dfd4e47ba` queda marcado como **consumido** para el alcance de EP-010.

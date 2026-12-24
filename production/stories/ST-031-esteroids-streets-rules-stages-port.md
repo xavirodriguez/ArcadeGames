@@ -94,7 +94,7 @@ resumen de paridad con archive (SHA fijado).
 - [x] Golden de etapas fijado y verde: sha256 `18c40f07a2489451eb800bbd0df4ea7a8ad440c1c43fc14a98bc8274bfe19964`
 - [x] Paridad contra archive verificada y evidenciada (ver Evidence)
 - [x] `check:agent-guardrails` exit 0 (tras update justificado de baselines — ver Deviations)
-- [ ] Code review PASS (technical-director)
+- [x] Code review PASS (technical-director) — 2026-12-24: `streetsRules.ts` y `streetsStages.ts` puros, deterministas, sin `as any`, 8/8 suites `streets` verdes.
 
 ---
 

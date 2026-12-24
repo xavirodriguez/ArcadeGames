@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-24  
 **Story:** `ST-025` (`TD-001-DEC`, Sprint `sprint-002-flappy-tech-debt`)  
-**Status:** **Awaiting Decision Sign-off** (Product / Technical Director)  
+**Status:** **Approved — Option B (Remove Room + Client Path)** (2026-12-24)  
 **Scope Refs:** `server/src/FlappyBirdRoom.ts`, `src/app/flappybird/index.tsx`, `src/games/flappybird/FlappyBirdGame.ts`, `src/games/shared/netcode/__tests__/UpdateFromServerGoldenMaster.test.ts`
 
 ---
@@ -80,7 +80,7 @@
 
 ## 5. Decision Record & Sign-Off
 
-- **Chosen Option:** `[ ] Option A (Fund Authoritative Multiplayer)` / `[ ] Option B (Remove Room + Client Path)`
-- **Decision Owner (Product / Technical Director):** ________________________
-- **Date:** ________________________
-- **Follow-up Story:** Drafted for next sprint planning once signed off (not executed in `ST-025`).
+- **Chosen Option:** `[ ] Option A (Fund Authoritative Multiplayer)` / `[x] Option B (Remove Room + Client Path)`
+- **Decision Owner (Product / Technical Director):** User (signed off in session)
+- **Date:** 2026-12-24
+- **Follow-up Story:** [ST-028-remove-flappy-multiplayer-path.md](file:///Users/javierrodriguez/React-Projects/ArcadeGames/production/stories/ST-028-remove-flappy-multiplayer-path.md) (drafted; not executed in `ST-025`).

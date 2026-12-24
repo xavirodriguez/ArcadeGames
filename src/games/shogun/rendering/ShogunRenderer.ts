@@ -5,6 +5,7 @@ import type {
   MetaStateComponent,
   ShogunComponentRegistry,
   ShogunEventRegistry,
+  ShogunHudStrings,
   ShogunStateComponent,
 } from "../types/ShogunTypes";
 import { drawShogunHud, renderShogunWorld } from "./ShogunDrawers";
@@ -47,7 +48,8 @@ const shogunHudDrawer: ShapeDrawer<CanvasRenderingContext2D, ShogunComponentRegi
   draw(ctx, world) {
     withActiveShogunContext(world, (shogun, meta, track) => {
       const baseIdx = Math.floor(shogun.playerZ / SHOGUN_SEG_LENGTH) % track.length;
-      drawShogunHud(ctx, shogun, getBiomeForSegment(baseIdx), track, meta.elapsed);
+      const hudStrings = world.getResource<ShogunHudStrings>("ShogunHudStrings");
+      drawShogunHud(ctx, shogun, getBiomeForSegment(baseIdx), track, meta.elapsed, hudStrings);
     });
   },
 };

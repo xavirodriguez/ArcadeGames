@@ -70,15 +70,15 @@ codeGenerator, parámetros URL. Todo fuera de este epic.
 
 | Story ID | Título | Estimate | Fase | Status |
 |----------|--------|----------|------|--------|
-| ST-030 | Port reglas shogun + tests (Jest) | 1.5d | 0 | READY |
-| ST-031 | Port reglas + stages streets + tests (Jest) | 1.5d | 0 | READY |
-| ST-032 | Port asteroidsLevels + tests (Jest) | 1d | 0 | READY |
-| ST-033 | `ShogunGame` ECS + golden determinism | 3d | 1 | READY |
-| ST-034 | `StreetsGame` ECS + golden determinism | 3d | 1 | READY |
-| ST-035 | Renderer shogun canvas + art cache | 3d | 2 | READY |
-| ST-036 | Renderer streets canvas | 2.5d | 2 | READY |
-| ST-037 | Sistema de niveles en asteroids existente | 2.5d | 3 | READY |
-| ST-038 | Registro, pantallas src/app, i18n, touch, smoke tests | 2d | 4 | READY (cierra epic) |
+| ST-030 | Port reglas shogun + tests (Jest) | 1.5d | 0 | Complete |
+| ST-031 | Port reglas + stages streets + tests (Jest) | 1.5d | 0 | Complete |
+| ST-032 | Port asteroidsLevels + tests (Jest) | 1d | 0 | Complete |
+| ST-033 | `ShogunGame` ECS + golden determinism | 3d | 1 | Complete |
+| ST-034 | `StreetsGame` ECS + golden determinism | 3d | 1 | Complete |
+| ST-035 | Renderer shogun canvas + art cache | 3d | 2 | Complete |
+| ST-036 | Renderer streets canvas | 2.5d | 2 | Complete |
+| ST-037 | Sistema de niveles en asteroids existente | 2.5d | 3 | Complete |
+| ST-038 | Registro, pantallas src/app, i18n, touch, smoke tests | 2d | 4 | Complete |
 
 > Las 9 stories están escritas. ST-033/034 son **adaptaciones arquitectónicas**
 > (la fuente es closure-factory, no BaseGame/systems): golden determinism
@@ -103,12 +103,12 @@ codeGenerator, parámetros URL. Todo fuera de este epic.
 
 ## Definition of Done (Epic Level)
 
-- [ ] 9 stories DONE; AC-01…AC-07 verificadas
-- [ ] shogun y streets registrados en el catálogo con config por defecto y sus params del estudio (`maxSpeed`, `trafficDensity`, … / `damageMult`, `enemySpeed`, `stage`, …)
-- [ ] i18n (es/en) y touch controls siguiendo el patrón de pantallas existentes (gate `useTouchDevice`)
-- [ ] README por juego en `src/games/shogun/` y `src/games/streets/`
-- [ ] Nota de cierre en ADR-022 registrando desviaciones del MVP canvas-only y plan de fase Skia
-- [ ] El archive local puede marcarse como consumido (SHA fijado en ADR-022 preserva trazabilidad)
+- [ ] 9 stories DONE; AC-01…AC-07 verificadas (AC-07 pendiente de perfilado Playwright por bloqueo local en puerto 8081)
+- [x] shogun y streets registrados en el catálogo con config por defecto y sus params del estudio (`maxSpeed`, `trafficDensity`, … / `damageMult`, `enemySpeed`, `stage`, …)
+- [x] i18n (es/en) y touch controls siguiendo el patrón de pantallas existentes (gate `useTouchDevice`)
+- [x] README por juego en `src/games/shogun/` y `src/games/streets/`
+- [x] Nota de cierre en ADR-022 registrando desviaciones del MVP canvas-only y plan de fase Skia
+- [x] El archive local puede marcarse como consumido (SHA fijado en ADR-022 preserva trazabilidad)
 
 ---
 

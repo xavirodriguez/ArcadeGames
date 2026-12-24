@@ -24,6 +24,15 @@ export const es = {
     centipede: "CENTIPEDE",
     level: "NIVEL",
   },
+  shogunHud: {
+    instructionsWeb: "WASD / Flechas · Espacio: Galope / Boost",
+    gas: "GAS",
+    brake: "FRENO",
+    boost: "BOOST",
+    fugitivePrefix: "Fug.",
+    captured: "¡CAPTURADO!",
+    speedUnit: "馬力 KM/H",
+  },
   streetsHud: {
     heroName: "AXEL",
     pipe: "TUBERÍA",
@@ -34,6 +43,10 @@ export const es = {
     advance: "AVANZA →",
     combo: "COMBO",
     hitSuffix: "HIT",
+    instructionsWeb: "WASD / Flechas · J/Z/Espacio: Combo · K/X: Salto · L/C: Especial",
+    attackLabel: "ATK",
+    jumpLabel: "JMP",
+    specialLabel: "SPC",
   },
   daily: {
     title: "RETO DIARIO",

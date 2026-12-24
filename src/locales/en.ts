@@ -24,6 +24,15 @@ export const en = {
     centipede: "CENTIPEDE",
     level: "LEVEL",
   },
+  shogunHud: {
+    instructionsWeb: "WASD / Arrows · Space: Gallop / Boost",
+    gas: "GAS",
+    brake: "BRAKE",
+    boost: "BOOST",
+    fugitivePrefix: "Target",
+    captured: "CAPTURED!",
+    speedUnit: "馬力 KM/H",
+  },
   streetsHud: {
     heroName: "AXEL",
     pipe: "PIPE",
@@ -34,6 +43,10 @@ export const en = {
     advance: "GO →",
     combo: "COMBO",
     hitSuffix: "HIT",
+    instructionsWeb: "WASD / Arrows · J/Z/Space: Combo · K/X: Jump · L/C: Special",
+    attackLabel: "ATK",
+    jumpLabel: "JMP",
+    specialLabel: "SPC",
   },
   daily: {
     title: "DAILY CHALLENGE",

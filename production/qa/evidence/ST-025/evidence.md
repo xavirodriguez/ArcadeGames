@@ -16,5 +16,6 @@
 
 ## Status
 - Paper authored with Options A, B, and C, exact blast radius, and recommendation (Option B: remove room + client path).
-- Awaiting Product / Technical Director sign-off before drafting/executing follow-up implementation story.
+- **Signed off (2026-12-24):** Option B selected by user.
+- Follow-up story drafted (not executed): `production/stories/ST-028-remove-flappy-multiplayer-path.md`.
 - No production, server, or test files modified.

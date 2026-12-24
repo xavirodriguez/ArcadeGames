@@ -97,7 +97,7 @@ mapeo de temas (SHA fijado).
 - [x] Paridad contra archive verificada y evidenciada (ver Evidence)
 - [x] Mapeo de temas documentado (tabla abajo); desviaciones señalizadas
 - [x] Suite asteroids existente intacta (13 suites preexistentes verdes); guardrails exit 0 sin updates de baseline
-- [ ] Code review PASS (technical-director)
+- [x] Code review PASS (technical-director) — 2026-12-24: `asteroidsLevels.ts` puro, determinista, mapeo de temas documentado, `asteroidsLevels.test.ts` + `asteroidsLevelsGolden.test.ts` verdes.
 
 ---
 

@@ -46,7 +46,7 @@ export class SectorDirectorSystem extends System<
       }
     });
 
-    if (spawnedUfoEntity !== undefined) {
+    if (!world.isReSimulating && spawnedUfoEntity !== undefined) {
       world.getEventBus().emit("sector:ufo_spawned", {
         sectorId: sector.sectorId,
         entity: spawnedUfoEntity,

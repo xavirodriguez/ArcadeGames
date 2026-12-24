@@ -9,6 +9,10 @@ import {
 /**
  * Evaluates sector completion (all asteroids and sector boss cleared),
  * awards unlock rewards, and persists progress via StorageAdapter (no raw localStorage).
+ *
+ * `SectorStorage` is an optional client-only resource; the headless Colyseus server
+ * never attaches it. External persistence and UI completion events are suppressed
+ * when `world.isReSimulating` is true so rollback resimulation stays side-effect-free.
  */
 export class SectorProgressSystem extends System<
   AsteroidsComponentRegistry,
@@ -34,15 +38,17 @@ export class SectorProgressSystem extends System<
       s.completed = true;
     });
 
-    const storage = world.getResource<StorageAdapter>("SectorStorage");
-    if (storage) {
-      void persistSectorUnlock(storage, sector.sectorId, sector.unlockLabel);
-    }
+    if (!world.isReSimulating) {
+      const storage = world.getResource<StorageAdapter>("SectorStorage");
+      if (storage) {
+        void persistSectorUnlock(storage, sector.sectorId, sector.unlockLabel);
+      }
 
-    world.getEventBus().emit("sector:completed", {
-      sectorId: sector.sectorId,
-      unlockLabel: sector.unlockLabel,
-    });
+      world.getEventBus().emit("sector:completed", {
+        sectorId: sector.sectorId,
+        unlockLabel: sector.unlockLabel,
+      });
+    }
   }
 }
 

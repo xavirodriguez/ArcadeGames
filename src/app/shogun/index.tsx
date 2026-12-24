@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { View, Text, Platform, ActivityIndicator, StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { TouchInputState } from "@tiny-aster/core";
@@ -49,6 +49,11 @@ export default function ShogunScreen() {
   const getActiveWorld = useActiveWorldGetter(game, "[ShogunScreen]");
   useTouchInputStateResource(game, touchStateRef);
 
+  useEffect(() => {
+    if (!game || !isReady) return;
+    game.getWorld().setResource("ShogunHudStrings", t.shogunHud);
+  }, [game, isReady, t.shogunHud]);
+
   if (!started) {
     return (
       <GameScreen>
@@ -56,7 +61,7 @@ export default function ShogunScreen() {
         <GameTitle glowColor={colors.warning}>{t.menu.shogun}</GameTitle>
         <GameInstructions>
           {Platform.OS === "web"
-            ? "WASD / Flechas · Espacio: Galope / Boost"
+            ? t.shogunHud.instructionsWeb
             : t.common.touch_controls}
         </GameInstructions>
         <HighScoreText label={t.common.record} score={highScore} />
@@ -88,8 +93,21 @@ export default function ShogunScreen() {
     <View style={styles.touchRow}>
       <TouchVirtualJoystick touchState={touchStateRef.current} />
       <View style={styles.buttonsCol}>
-        <TouchHoldButton touchState={touchStateRef.current} buttonName="accelerate" label="GAS" />
-        <TouchActionButton touchState={touchStateRef.current} buttonName="boost" label="BOOST" />
+        <TouchHoldButton
+          touchState={touchStateRef.current}
+          buttonName="brake"
+          label={t.shogunHud.brake}
+        />
+        <TouchHoldButton
+          touchState={touchStateRef.current}
+          buttonName="accelerate"
+          label={t.shogunHud.gas}
+        />
+        <TouchActionButton
+          touchState={touchStateRef.current}
+          buttonName="boost"
+          label={t.shogunHud.boost}
+        />
       </View>
     </View>
   ) : null;

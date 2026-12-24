@@ -79,7 +79,7 @@ Smoke runs (salidas), capturas de pantallas es/en, evidencia de gate táctil.
 - [x] shogun y streets cableados en `src/app/` vía `GameLayoutShell` + `<CanvasRenderer onInitialize={...}>` (Canvas-only MVP)
 - [x] Guardrails dirigidos verdes (`check:cached-world-references`, `check:color-literals`, `check:game-patterns`, `check:basegame-lifecycle`, `check:gameplayfreeze-ownership`, `check:ratchet`)
 - [x] Code review remediations aplicadas
-- [ ] Cierre de EP-010: nota en ADR-022 (desviaciones canvas-only + estado)
+- [x] Cierre de EP-010: nota en ADR-022 (desviaciones canvas-only + estado) y i18n completo en pantallas/HUD (`shogunHud` + `streetsHud`)
 
 ---
 

@@ -1,5 +1,5 @@
-import { ShogunGame } from "../ShogunGame";
-import { SHOGUN_INPUT_BITS } from "../types/ShogunTypes";
+import { ShogunGame } from "../../shogun/ShogunGame";
+import { SHOGUN_INPUT_BITS } from "../../shogun/types/ShogunTypes";
 import { StreetsGame } from "../../streets/StreetsGame";
 import { STREETS_INPUT_BITS } from "../../streets/types/StreetsTypes";
 import { en } from "../../../locales/en";

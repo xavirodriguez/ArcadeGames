@@ -1,5 +1,10 @@
+import type { OutrunLandscapeSegmentId } from "./OutrunLandscapeTypes";
 import {
   CoreComponentRegistry,
+  EventRegistry,
+  Entity
+} from "@tiny-aster/core";
+
   EventRegistry,
   Entity
 } from "@tiny-aster/core";

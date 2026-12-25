@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef, FC } from "react";
-import { StyleSheet, View, Text, TouchableOpacity, Platform, ActivityIndicator, BackHandler } from "react-native";
+import { StyleSheet, View, Text, TouchableOpacity, ScrollView, Platform, ActivityIndicator, BackHandler } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PlayerProfileService } from "../../services/PlayerProfileService";
 import { router, useLocalSearchParams } from "expo-router";
@@ -661,6 +661,12 @@ const StartScreen: FC<{
   const { t } = useTranslation();
   return (
     <GameScreen>
+      <ScrollView
+        testID="asteroids-start-scroll"
+        style={styles.startScreenScroll}
+        contentContainerStyle={styles.startScreenContent}
+        showsVerticalScrollIndicator={false}
+      >
       {showMenuButton && <BackButton label={t.common.menu} />}
       <GameTitle glowColor={colors.cyan}>{title}</GameTitle>
 
@@ -672,7 +678,7 @@ const StartScreen: FC<{
       />
 
       {/* Mode Selector */}
-      <View style={styles.modeSelector}>
+      <View testID="asteroids-mode-selector" style={styles.modeSelector}>
         <TouchableOpacity
           style={[
             sharedScreenStyles.startButton,
@@ -680,6 +686,8 @@ const StartScreen: FC<{
               backgroundColor: selectedMode === "deathmatch" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
               flex: 1,
               maxWidth: 160,
+              minWidth: 0,
+              paddingHorizontal: spacing.sm,
               paddingVertical: 12,
             }
           ]}
@@ -692,7 +700,7 @@ const StartScreen: FC<{
           accessibilityState={{ selected: selectedMode === "deathmatch" }}
           accessibilityHint="Selecciona el modo infinito clásico de Asteroids"
         >
-          <Text style={[sharedScreenStyles.startButtonText, { color: selectedMode === "deathmatch" ? "black" : colors.cyan, fontSize: 14 }]}>
+          <Text style={[sharedScreenStyles.startButtonText, { color: selectedMode === "deathmatch" ? "black" : colors.cyan, fontSize: 14 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
             DEATHMATCH
           </Text>
         </TouchableOpacity>
@@ -703,6 +711,8 @@ const StartScreen: FC<{
               backgroundColor: selectedMode === "story" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
               flex: 1,
               maxWidth: 160,
+              minWidth: 0,
+              paddingHorizontal: spacing.sm,
               paddingVertical: 12,
             }
           ]}
@@ -715,14 +725,14 @@ const StartScreen: FC<{
           accessibilityState={{ selected: selectedMode === "story" }}
           accessibilityHint="Selecciona la campaña narrativa Kepler's Ghost"
         >
-          <Text style={[sharedScreenStyles.startButtonText, { color: selectedMode === "story" ? "black" : colors.cyan, fontSize: 14 }]}>
+          <Text style={[sharedScreenStyles.startButtonText, { color: selectedMode === "story" ? "black" : colors.cyan, fontSize: 14 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
             MODO HISTORIA
           </Text>
         </TouchableOpacity>
       </View>
 
       {/* Visual Mod Selector */}
-      <View style={styles.modeSelector}>
+      <View testID="asteroids-visual-selector" style={styles.modeSelector}>
         <TouchableOpacity
           style={[
             sharedScreenStyles.startButton,
@@ -730,6 +740,8 @@ const StartScreen: FC<{
               backgroundColor: selectedVisualMod === "classic" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
               flex: 1,
               maxWidth: 160,
+              minWidth: 0,
+              paddingHorizontal: spacing.sm,
               paddingVertical: 12,
             }
           ]}
@@ -742,7 +754,7 @@ const StartScreen: FC<{
           accessibilityState={{ selected: selectedVisualMod === "classic" }}
           accessibilityHint="Selecciona el estilo visual clásico de neón"
         >
-          <Text style={[sharedScreenStyles.startButtonText, { color: selectedVisualMod === "classic" ? "black" : colors.cyan, fontSize: 14 }]}>
+          <Text style={[sharedScreenStyles.startButtonText, { color: selectedVisualMod === "classic" ? "black" : colors.cyan, fontSize: 14 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
             CLÁSICO
           </Text>
         </TouchableOpacity>
@@ -753,6 +765,8 @@ const StartScreen: FC<{
               backgroundColor: selectedVisualMod === "iceberg" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
               flex: 1,
               maxWidth: 160,
+              minWidth: 0,
+              paddingHorizontal: spacing.sm,
               paddingVertical: 12,
             }
           ]}
@@ -765,7 +779,7 @@ const StartScreen: FC<{
           accessibilityState={{ selected: selectedVisualMod === "iceberg" }}
           accessibilityHint="Selecciona el mod visual Iceberg (Borealis / cristal glaciar)"
         >
-          <Text style={[sharedScreenStyles.startButtonText, { color: selectedVisualMod === "iceberg" ? "black" : colors.cyan, fontSize: 14 }]}>
+          <Text style={[sharedScreenStyles.startButtonText, { color: selectedVisualMod === "iceberg" ? "black" : colors.cyan, fontSize: 14 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
             MOD ICEBERG
           </Text>
         </TouchableOpacity>
@@ -786,7 +800,7 @@ const StartScreen: FC<{
         />
       )}
 
-      <View style={sharedScreenStyles.buttonRow}>
+      <View testID="asteroids-start-actions" style={sharedScreenStyles.buttonRow}>
         <NeonButton
           variant="white"
           onPress={() => {
@@ -816,11 +830,23 @@ const StartScreen: FC<{
           </>
         )}
       </View>
+      </ScrollView>
     </GameScreen>
   );
 };
 
 const styles = StyleSheet.create({
+  startScreenScroll: {
+    flex: 1,
+    width: "100%",
+  },
+  startScreenContent: {
+    flexGrow: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+  },
   scorePulseHeader: {
     position: "absolute",
     top: 50,

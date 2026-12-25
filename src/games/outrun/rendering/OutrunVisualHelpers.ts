@@ -579,3 +579,68 @@ export function resolveChevronGeometry(sx: number, sy: number, size: number): Po
     { x: sx - cw / 2, y: sy - ch }
   ];
 }
+
+export interface CypressGeometry {
+  trunkRect: { x: number; y: number; width: number; height: number };
+  bodyPolygon: Point2D[];
+  highlightPolygon: Point2D[];
+}
+
+export function resolveCypressGeometry(sx: number, sy: number, h: number): CypressGeometry {
+  const w = h * 0.24;
+  const trunkH = h * 0.14;
+  return {
+    trunkRect: { x: sx - w * 0.22, y: sy - trunkH, width: w * 0.44, height: trunkH },
+    bodyPolygon: [
+      { x: sx, y: sy - h },
+      { x: sx + w * 0.5, y: sy - h * 0.36 },
+      { x: sx + w * 0.34, y: sy - trunkH },
+      { x: sx - w * 0.34, y: sy - trunkH },
+      { x: sx - w * 0.5, y: sy - h * 0.36 }
+    ],
+    highlightPolygon: [
+      { x: sx, y: sy - h },
+      { x: sx, y: sy - trunkH },
+      { x: sx - w * 0.34, y: sy - trunkH },
+      { x: sx - w * 0.5, y: sy - h * 0.36 }
+    ]
+  };
+}
+
+export function resolveStoneWallGeometry(sx: number, sy: number, w: number, h: number): {
+  basePolygon: Point2D[];
+  capPolygon: Point2D[];
+} {
+  return {
+    basePolygon: [
+      { x: sx - w * 0.62, y: sy },
+      { x: sx - w * 0.54, y: sy - h },
+      { x: sx + w * 0.54, y: sy - h },
+      { x: sx + w * 0.62, y: sy }
+    ],
+    capPolygon: [
+      { x: sx - w * 0.58, y: sy - h },
+      { x: sx + w * 0.58, y: sy - h },
+      { x: sx + w * 0.54, y: sy - h * 0.72 },
+      { x: sx - w * 0.54, y: sy - h * 0.72 }
+    ]
+  };
+}
+
+export function resolveCityLampGeometry(sx: number, sy: number, h: number): {
+  postRect: { x: number; y: number; width: number; height: number };
+  armRect: { x: number; y: number; width: number; height: number };
+  bulbCenter: Point2D;
+  bulbRadius: number;
+  haloRadius: number;
+} {
+  const postW = Math.max(1.5, h * 0.055);
+  const armW = h * 0.24;
+  return {
+    postRect: { x: sx - postW * 0.5, y: sy - h, width: postW, height: h },
+    armRect: { x: sx - postW * 0.5, y: sy - h, width: armW, height: postW * 0.9 },
+    bulbCenter: { x: sx + armW - postW * 0.5, y: sy - h + postW * 1.4 },
+    bulbRadius: Math.max(2, h * 0.065),
+    haloRadius: Math.max(4, h * 0.2)
+  };
+}

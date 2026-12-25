@@ -1,7 +1,8 @@
 import type { OutrunConfig } from "../types/OutrunConfigSchema";
 import { DEFAULT_OUTRUN_CONFIG } from "../types/OutrunConfigSchema";
-import type { OutrunSharedPaletteTokens } from "../types/OutrunVisualTypes";
+import type { OutrunSharedPaletteTokens, OutrunVisualPaletteResource } from "../types/OutrunVisualTypes";
 import type { OutrunVisualMod } from "../mods/types";
+import { lerpColor } from "../utils/palette";
 
 export type ClassicTrafficVehicleShape = "coupe" | "motorcycle" | "van" | "truck";
 
@@ -117,6 +118,38 @@ export function resolveOutrunTrafficVehiclePalette(
 export function resolveOutrunPlayerPalette(config: OutrunConfig): OutrunSharedPaletteTokens {
   const resolvedConfig = config?.visual ? config : DEFAULT_OUTRUN_CONFIG;
   return resolvedConfig.visual.palette.shared;
+}
+
+export interface OutrunPlayerRimLight {
+  readonly points: readonly { readonly x: number; readonly y: number }[];
+  readonly color: string;
+  readonly alpha: number;
+}
+
+/**
+ * Computes a flat, time-of-day tuned rim-light strip along the player car's roof/cabin
+ * inspired by Shogun's biome rim highlight without altering the coral body contrast.
+ */
+export function resolveOutrunPlayerRimLight(
+  config: OutrunConfig,
+  visualPalette?: OutrunVisualPaletteResource
+): OutrunPlayerRimLight | null {
+  const resolvedConfig = config?.visual ? config : DEFAULT_OUTRUN_CONFIG;
+  const roof = resolvedConfig.visual.tuning.playerCar.roof;
+  if (roof.length < 4) return null;
+  const sunColor = visualPalette?.tokens.sun ?? resolvedConfig.visual.palette.afternoon.sun;
+  const color = lerpColor(resolvedConfig.visual.palette.shared.carRoof, sunColor, 0.55);
+  const alpha = visualPalette?.hour === "night" ? 0.45 : 0.65;
+  return {
+    points: [
+      { x: roof[3]!.x, y: roof[3]!.y },
+      { x: roof[2]!.x, y: roof[2]!.y },
+      { x: roof[2]!.x + 1, y: roof[2]!.y + 1.4 },
+      { x: roof[3]!.x - 1, y: roof[3]!.y + 1.4 },
+    ],
+    color,
+    alpha,
+  };
 }
 
 /** Resolves a stable silhouette, palette and projected proportions from one vehicle seed. */

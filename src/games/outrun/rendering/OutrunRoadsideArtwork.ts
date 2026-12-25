@@ -1,3 +1,4 @@
+import type { OutrunLandscapeId } from "../types/OutrunLandscapeTypes";
 import type { RoadSegmentSprite } from "../types/OutrunTypes";
 import type { OutrunVisualPaletteResource } from "../types/OutrunVisualTypes";
 import type { OutrunVisualMod } from "../mods/types";
@@ -12,7 +13,10 @@ export type ClassicRoadsideKind =
   | "lighthouse"
   | "cactus"
   | "dry_shrub"
-  | "wind_tower";
+  | "wind_tower"
+  | "cypress"
+  | "stone_wall"
+  | "city_lamp";
 
 /**
  * Generalized roadside decoration kind identifier.
@@ -52,15 +56,46 @@ export function resolveOutrunRoadsideKind(kind: string, activeMod?: OutrunVisual
     case "wind_tower":
       return kind;
     case "cypress":
-      return "pine";
+    case "stone_wall":
+    case "city_lamp":
+      return kind;
     case "wall":
-      return "rock";
+      return "stone_wall";
     case "lamp":
-      return "lighthouse";
+      return "city_lamp";
     case "shrub":
       return "dry_shrub";
     default:
       return "dry_shrub";
+  }
+}
+
+/** Deterministic roadside kind selector driven by canonical `OutrunLandscapeId`. */
+export function resolveLandscapeRoadsideKind(
+  landscapeId: OutrunLandscapeId,
+  slotHash: number
+): ClassicRoadsideKind {
+  switch (landscapeId) {
+    case "coast.default":
+      return slotHash > 0.35 ? "palm" : "lighthouse";
+    case "coast.mediterranean":
+      return slotHash > 0.55 ? "cypress" : slotHash > 0.22 ? "tree" : "stone_wall";
+    case "coast.tropical":
+      return slotHash > 0.2 ? "palm" : "lighthouse";
+    case "desert.default":
+      return slotHash > 0.42 ? "cactus" : "dry_shrub";
+    case "desert.canyon":
+      return slotHash > 0.5 ? "rock" : slotHash > 0.2 ? "cactus" : "wind_tower";
+    case "sierra.default":
+      return slotHash > 0.66 ? "tree" : slotHash > 0.33 ? "pine" : "rock";
+    case "sierra.alpine":
+      return slotHash > 0.4 ? "pine" : "rock";
+    case "forest.humid":
+      return slotHash > 0.45 ? "pine" : "tree";
+    case "forest.autumn":
+      return slotHash > 0.3 ? "tree" : "stone_wall";
+    case "urban.default":
+      return slotHash > 0.28 ? "city_lamp" : "tree";
   }
 }
 
@@ -83,7 +118,10 @@ export function resolveOutrunRoadsideArtworkStyle(
     lighthouse: 0.78,
     cactus: 0.5,
     dry_shrub: 0.24,
-    wind_tower: 0.88
+    wind_tower: 0.88,
+    cypress: 0.78,
+    stone_wall: 0.26,
+    city_lamp: 0.72
   };
   const factor = heightFactor[kind] ?? 0.5;
   const height = Math.max(2, roadHalfWidth * factor);

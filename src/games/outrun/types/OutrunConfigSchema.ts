@@ -138,12 +138,34 @@ const configuredPaletteSchema = z.object({
   night: paletteTokensSchema.default(DEFAULT_OUTRUN_VISUAL_CONFIG.palette.night)
 });
 
+const landscapeIdSchema = z.enum([
+  "coast.default",
+  "coast.mediterranean",
+  "coast.tropical",
+  "desert.default",
+  "desert.canyon",
+  "sierra.default",
+  "sierra.alpine",
+  "forest.humid",
+  "forest.autumn",
+  "urban.default",
+]);
+
+const landscapeRouteSchema = z.object({
+  stages: z.array(z.object({
+    landscapeId: landscapeIdSchema,
+    hour: z.enum(["dawn", "noon", "afternoon", "twilight", "night"]),
+  })).min(1),
+  transitionFraction: z.number().min(0).max(1),
+});
+
 /** Runtime-validated, data-driven visual settings for Out Run. */
 export const OutrunVisualConfigSchema = z.object({
   stages: z.array(z.object({
     hour: z.enum(["dawn", "noon", "afternoon", "twilight", "night"]),
     decor: z.enum(["sierra", "coast", "desert"])
   })).min(1).default(DEFAULT_OUTRUN_VISUAL_CONFIG.stages),
+  landscapeRoute: landscapeRouteSchema.optional(),
   transitionFraction: z.number().min(0).max(1).default(DEFAULT_OUTRUN_VISUAL_CONFIG.transitionFraction),
   palette: configuredPaletteSchema.default(DEFAULT_OUTRUN_VISUAL_CONFIG.palette),
   paletteColorblind: timedPaletteSchema.default(DEFAULT_OUTRUN_VISUAL_CONFIG.paletteColorblind),

@@ -1,3 +1,5 @@
+import type { OutrunLandscapeRoute } from "./OutrunLandscapeTypes";
+
 export type OutrunHour = "dawn" | "noon" | "afternoon" | "twilight" | "night";
 export type OutrunPaletteHour = Exclude<OutrunHour, "twilight">;
 export type OutrunDecor = "sierra" | "coast" | "desert";
@@ -132,6 +134,7 @@ export interface OutrunVisualTuning {
 
 export interface OutrunVisualConfig {
   stages: OutrunVisualStage[];
+  landscapeRoute?: OutrunLandscapeRoute;
   transitionFraction: number;
   palette: OutrunVisualPaletteConfig;
   paletteColorblind: OutrunTimedPaletteSet;

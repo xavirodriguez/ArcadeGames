@@ -260,7 +260,7 @@ describe("Outrun Visual Mods Architecture", () => {
 
     expect(registeredCanvasShapes).toEqual(["road", "outrun_car", "outrun_racer"]);
     expect(registeredSkiaShapes).toEqual(["road", "outrun_car", "outrun_racer"]);
-    expect(arcadeMotorcycleMod.resolveRoadsideKind?.("cypress")).toBe("pine");
+    expect(arcadeMotorcycleMod.resolveRoadsideKind?.("cypress")).toBe("cypress");
     expect(arcadeMotorcycleMod.resolveTrafficVehicleShape?.(2)).toBe(
       classicMod.resolveTrafficVehicleShape?.(2)
     );
@@ -303,6 +303,6 @@ describe("Outrun Visual Mods Architecture", () => {
     expect(registeredCanvasShapes).toEqual(["road", "outrun_car", "outrun_racer"]);
     expect(classicMod.resolveScenarioDecorKind("coast", 0.1)).toBe("lighthouse");
     expect(classicMod.resolveScenarioDecorKind("coast", 0.9)).toBe("palm");
-    expect(classicMod.resolveRoadsideKind?.("cypress")).toBe("pine");
+    expect(classicMod.resolveRoadsideKind?.("cypress")).toBe("cypress");
   });
 });

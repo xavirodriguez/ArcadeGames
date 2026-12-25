@@ -1,4 +1,5 @@
 import type { OutrunConfig } from "../types/OutrunConfigSchema";
+import type { OutrunLandscapeId } from "../types/OutrunLandscapeTypes";
 import type { ProjectedSegment, RaceStateComponent } from "../types/OutrunTypes";
 import type { OutrunVisualPaletteResource } from "../types/OutrunVisualTypes";
 import { groundColorAtDepth, lerpColor, roadColorAtDepth } from "../utils/palette";
@@ -9,6 +10,10 @@ export interface OutrunRoadSegmentArtwork {
   kerbColor: string;
   laneColor: string;
   waterColor: string | null;
+  waterHighlightColor: string | null;
+  terraceLineColor: string | null;
+  roadLightPoolColor: string | null;
+  wetRoadShimmerColor: string | null;
   drawLane: boolean;
   kerbWidthRatio: number;
   laneMarkWidthRatio: number;
@@ -53,7 +58,8 @@ function decorWeight(
 export function resolveOutrunRoadSegmentArtwork(
   segmentIndex: number,
   depth: number,
-  visualPalette: OutrunVisualPaletteResource
+  visualPalette: OutrunVisualPaletteResource,
+  landscapeId?: OutrunLandscapeId
 ): OutrunRoadSegmentArtwork {
   const { tokens, shared, tuning } = visualPalette;
   const stripeMix = tuning.road.stripeWhiteMix;
@@ -61,22 +67,57 @@ export function resolveOutrunRoadSegmentArtwork(
   const rawGround = groundColorAtDepth(tokens, normalizedDepth, segmentIndex, stripeMix);
   const desertW = decorWeight(visualPalette, "desert");
   const coastW = decorWeight(visualPalette, "coast");
-  const groundColor = desertW > 0.01
-    ? lerpColor(rawGround, tuning.decor.desertSandColor, tuning.decor.desertGroundMix * desertW)
-    : rawGround;
+  const isCanyon = landscapeId === "desert.canyon";
+  const isAutumn = landscapeId === "forest.autumn";
+  const isHumid = landscapeId === "forest.humid";
+  const isUrban = landscapeId === "urban.default";
+
+  let groundColor = rawGround;
+  if (desertW > 0.01) {
+    const sandMix = isCanyon ? lerpColor(tuning.decor.desertSandColor, tokens.horizon, 0.25) : tuning.decor.desertSandColor;
+    groundColor = lerpColor(rawGround, sandMix, tuning.decor.desertGroundMix * desertW);
+  } else if (isAutumn) {
+    groundColor = lerpColor(rawGround, tokens.horizon, 0.14);
+  }
+
   const rawWater = lerpColor(tokens.skyMid, tokens.skyLow, normalizedDepth);
   const stripedWater = Math.abs(segmentIndex % 2) === 1
     ? lerpColor(rawWater, "#FFFFFF", stripeMix)
     : rawWater;
   // Soft presence: only expose water when coast weight is meaningful.
   const waterColor = coastW > 0.05 ? stripedWater : null;
+  const waterHighlightColor =
+    waterColor !== null && Math.abs(segmentIndex % 2) === 0 && normalizedDepth < 0.7
+      ? lerpColor(rawWater, shared.cream, 0.24)
+      : null;
+
+  const terraceLineColor =
+    (landscapeId === "coast.mediterranean" || isAutumn) && Math.abs(segmentIndex % 6) === 0
+      ? lerpColor(groundColor, tokens.mtnNear, 0.35)
+      : null;
+
+  const roadColor = roadColorAtDepth(tokens, normalizedDepth, segmentIndex, stripeMix);
+  const lightsFactor = visualPalette.lightsFactor ?? (visualPalette.hour === "night" ? 1 : 0);
+  const roadLightPoolColor =
+    (isUrban || lightsFactor > 0.35) && Math.abs(segmentIndex % 9) === 2 && normalizedDepth < 0.72
+      ? lerpColor(roadColor, tokens.sun, 0.32 * Math.max(0.4, lightsFactor))
+      : null;
+
+  const wetRoadShimmerColor =
+    isHumid && visualPalette.quality === "high" && Math.abs(segmentIndex % 2) === 0 && normalizedDepth < 0.75
+      ? lerpColor(roadColor, tokens.skyLow, 0.14)
+      : null;
 
   return {
     groundColor,
-    roadColor: roadColorAtDepth(tokens, normalizedDepth, segmentIndex, stripeMix),
+    roadColor,
     kerbColor: Math.abs(segmentIndex % 2) === 0 ? tokens.kerbB : shared.cream,
     laneColor: shared.cream,
     waterColor,
+    waterHighlightColor,
+    terraceLineColor,
+    roadLightPoolColor,
+    wetRoadShimmerColor,
     drawLane: Math.abs(segmentIndex % 2) === 0,
     kerbWidthRatio: tuning.road.kerbWidthToRoadHalfWidth,
     laneMarkWidthRatio: tuning.road.laneMarkWidthToRoadHalfWidth

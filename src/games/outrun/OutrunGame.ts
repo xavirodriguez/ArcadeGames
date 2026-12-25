@@ -36,6 +36,11 @@ import { applyVisualMod } from "./mods/applyVisualMod";
 import { classicTheme } from "./mods/classic/ClassicTheme";
 import type { OutrunThemeModule } from "./mods/types";
 import { initializeOutrunRenderer } from "./rendering/OutrunRendererManager";
+import {
+  resolveOutrunLandscapeRoute,
+  resolveSegmentLandscapeAtRatio,
+} from "./landscape/OutrunLandscapeResolver";
+import { resolveLandscapeRoadsideKind } from "./rendering/OutrunRoadsideArtwork";
 
 import outrunConfigRaw from "./config/outrun.json";
 
@@ -266,6 +271,7 @@ export class OutrunGame extends BaseGame<
 
     const total = segments.length;
     const cpInterval = Math.floor(total / 6);
+    const landscapeRoute = resolveOutrunLandscapeRoute(config);
 
     for (let i = 0; i < total; i++) {
       const seg = segments[i];
@@ -287,6 +293,7 @@ export class OutrunGame extends BaseGame<
         scenarioId = "classic_coast";
       }
       seg.scenarioId = scenarioId;
+      seg.landscapeId = resolveSegmentLandscapeAtRatio(landscapeRoute, ratio);
 
       const sprites: import("./types/OutrunTypes").RoadSegmentSprite[] = [];
 
@@ -314,7 +321,10 @@ export class OutrunGame extends BaseGame<
         const offset = 1.4 + scenarioHash(scenarioId, i * 11) * 1.5;
         const val = scenarioHash(scenarioId, i * 13);
 
-        const kind = visualMod.resolveScenarioDecorKind(scenarioId, val);
+        const kind =
+          visualMod.id === "classic" && seg.landscapeId
+            ? resolveLandscapeRoadsideKind(seg.landscapeId, val)
+            : visualMod.resolveScenarioDecorKind(scenarioId, val);
 
         sprites.push({ offset, side, kind });
       }

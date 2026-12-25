@@ -30,8 +30,6 @@ export class FlappyBirdInputSystem extends System<FlappyBirdComponentRegistry> {
   }
 
   public update(world: World<FlappyBirdComponentRegistry>, deltaTime: number): void {
-    if (world.getResource<boolean>("FlappyBirdMultiplayerMode")) return;
-
     const inputState = world.getSingleton("InputState");
     const touchState = world.getResource<TouchInputState>("TouchInputState");
     const touchFlapRequested = touchState ? (touchState.getButton("flap") || touchState.consumeTaps().length > 0 || touchState.moveY < -0.25) : false;

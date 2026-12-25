@@ -11,13 +11,11 @@ describe("Server headless import boundary", () => {
       });
 
       const { AsteroidsRoom } = require("../AsteroidsRoom") as typeof import("../AsteroidsRoom");
-      const { FlappyBirdRoom } = require("../FlappyBirdRoom") as typeof import("../FlappyBirdRoom");
       const { PongRoom } = require("../PongRoom") as typeof import("../PongRoom");
       const { SpaceInvadersRoom } = require("../SpaceInvadersRoom") as typeof import("../SpaceInvadersRoom");
       const { GeometryWarsRoom } = require("../GeometryWarsRoom") as typeof import("../GeometryWarsRoom");
 
       expect(AsteroidsRoom).toBeDefined();
-      expect(FlappyBirdRoom).toBeDefined();
       expect(PongRoom).toBeDefined();
       expect(SpaceInvadersRoom).toBeDefined();
       expect(GeometryWarsRoom).toBeDefined();

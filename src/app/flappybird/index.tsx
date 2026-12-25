@@ -14,7 +14,6 @@ import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { useFlappyBirdGame } from "@/hooks/useFlappyBirdGame";
 import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
 import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
-import { useMultiplayer, isServerRecordState } from "@/hooks/useMultiplayer";
 import { SeedWidget } from "@/components/SeedWidget";
 import { DailyChallengeBanner } from "@/components/DailyChallengeBanner";
 import { DailyResultsOverlay } from "@/components/DailyResultsOverlay";
@@ -23,7 +22,6 @@ import { MutatorBadge } from "@/components/MutatorBadge";
 import { Mutator } from "@/config/MutatorConfig";
 import { FlappyBirdInput } from "../../games/flappybird";
 import { GameErrorBoundary } from "@/components/GameErrorBoundary";
-import { MULTIPLAYER_CONFIG } from "@/config/MultiplayerConfig";
 import { useGameSession } from "@/hooks/useGameSession";
 import { useKeyboardControls } from "../../hooks/useKeyboardControls";
 import { RadialBackground } from "@/components/RadialBackground";
@@ -96,9 +94,8 @@ export default function FlappyBirdScreen() {
     PlayerProfileService.updateDisplayName(name);
   };
   const [started, setStarted] = useState(false);
-  const [isMulti, setIsMulti] = useState(false);
   const [isDaily, setIsDaily] = useState(false);
-  const { game, gameState, handleInput, isPaused, isReady, togglePause, highScore, seed, restartWithSeed } = useFlappyBirdGame(started, isMulti && started, initialSeed, selectedTheme);
+  const { game, gameState, handleInput, isPaused, isReady, togglePause, highScore, seed, restartWithSeed } = useFlappyBirdGame(started, initialSeed, selectedTheme);
 
   const touchStateRef = useRef<TouchInputState | null>(null);
   if (!touchStateRef.current) {
@@ -118,7 +115,6 @@ export default function FlappyBirdScreen() {
       const dailySeed = parseInt(params.seed, 10);
       if (!isNaN(dailySeed)) {
         setIsDaily(true);
-        setIsMulti(false);
         setInitialSeed(dailySeed);
         setStarted(true);
       }
@@ -144,8 +140,6 @@ export default function FlappyBirdScreen() {
 
   const [activeMutators, setActiveMutators] = useState<Mutator[]>([]);
 
-  const { room, connected, serverState } = useMultiplayer("flappybird", playerName, isMulti && started);
-
   useEffect(() => {
     MutatorService.isMutatorModeEnabled().then(enabled => {
       if (enabled) {
@@ -161,34 +155,14 @@ export default function FlappyBirdScreen() {
     gameState,
   });
 
-  useEffect(() => {
-    if (isMulti && connected && game) {
-      game.setMultiplayerMode(true);
-    }
-  }, [isMulti, connected, game]);
-
-  useEffect(() => {
-    if (isMulti && serverState && game && isServerRecordState(serverState)) {
-      game.updateFromServer(serverState);
-    }
-  }, [isMulti, serverState, game]);
-
   const handleInputState = useCallback((input: Partial<FlappyBirdInput>) => {
-    if (isMulti && room) {
-      if (input.flap) room.send("flap");
-    } else {
-      handleInput(input);
-      game?.setInputState(input);
-    }
-  }, [isMulti, room, handleInput, game]);
+    handleInput(input);
+    game?.setInputState(input);
+  }, [handleInput, game]);
 
   const handleRestart = useCallback(() => {
-    if (isMulti) {
-      room?.send("start_game");
-    } else {
-      game?.restart();
-    }
-  }, [isMulti, room, game]);
+    game?.restart();
+  }, [game]);
 
   useEffect(() => {
     if (Platform.OS !== "web" || !started || !gameState) return;
@@ -251,11 +225,6 @@ export default function FlappyBirdScreen() {
             setStarted(true);
           }
         }}
-        onStartMulti={() => {
-          hapticSelection();
-          setIsMulti(true);
-          setStarted(true);
-        }}
         playerName={playerName}
         onPlayerNameChange={handlePlayerNameChange}
         instructions={Platform.OS === "web" ? (t?.flappybird?.instructions || "Space to jump") : (t?.flappybird?.touch_instructions || "Touch screen to jump")}
@@ -264,7 +233,6 @@ export default function FlappyBirdScreen() {
           hapticSelection();
           restartWithSeed(dailySeed);
           setIsDaily(true);
-          setIsMulti(false);
           setStarted(true);
         }}
         activeMutators={activeMutators}
@@ -378,14 +346,9 @@ export default function FlappyBirdScreen() {
             />
           </View>
         ) : null}
-        debugSlot={<DebugOverlay game={game} room={room} />}
+        debugSlot={<DebugOverlay game={game} />}
         overlaySlot={
           <>
-            {isMulti && !connected && (
-              <View style={sharedScreenStyles.overlay}>
-                <Text style={sharedScreenStyles.overlayText}>{t?.common?.connecting || "Connecting..."}</Text>
-              </View>
-            )}
             {(flappyState?.readyRemaining ?? 0) > 0 && (
               <ReadyOverlay
                 remaining={flappyState.readyRemaining ?? 0}
@@ -432,7 +395,6 @@ const StartScreen: FC<{
   selectedThemeKey: string;
   onThemeChange: (themeKey: string) => void;
   onStart: () => void;
-  onStartMulti: () => void;
   playerName: string;
   onPlayerNameChange: (name: string) => void;
   instructions: string;
@@ -445,7 +407,6 @@ const StartScreen: FC<{
   selectedThemeKey,
   onThemeChange,
   onStart,
-  onStartMulti,
   playerName,
   onPlayerNameChange,
   instructions,
@@ -524,23 +485,6 @@ const StartScreen: FC<{
         >
           {t?.common?.solo || "Solo"}
         </NeonButton>
-
-        {MULTIPLAYER_CONFIG.STATE !== 'hidden' && (
-          <>
-            <View style={styles.spacerHorizontal20} />
-            <NeonButton
-              variant="cyan"
-              onPress={() => {
-                hapticSelection();
-                onStartMulti();
-              }}
-              accessibilityLabel={t?.common?.multi || "Multi"}
-              accessibilityHint="Inicia una sesión multijugador en línea"
-            >
-              {t?.common?.multi || "Multi"}
-            </NeonButton>
-          </>
-        )}
       </View>
     </GameScreen>
   );

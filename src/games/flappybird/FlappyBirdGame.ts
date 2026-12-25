@@ -1,4 +1,4 @@
-import { BaseGame, World, System, SystemPhase, PhysicsIntegrateSystem, CollisionSystem2D, JuiceSystem, Renderer, EventRegistry, MutatorSystem, NetworkManager, LocalPredictionSystem, RemoteInterpolationSystem, HierarchySystem, TTLSystem, WebAudioPlayer, ConfigService, NullBaseGame, InterpolationSnapshotEntry, EntitySyncDescriptor, applyServerState, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, IAudioPlayer, Mutator, ComboComponent, hasInputAction, CanonicalActionName } from "@tiny-aster/core";
+import { BaseGame, World, System, SystemPhase, PhysicsIntegrateSystem, CollisionSystem2D, JuiceSystem, Renderer, EventRegistry, MutatorSystem, HierarchySystem, TTLSystem, WebAudioPlayer, ConfigService, NullBaseGame, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, IAudioPlayer, Mutator, ComboComponent, hasInputAction, CanonicalActionName } from "@tiny-aster/core";
 import { FlappyBirdInput, INITIAL_FLAPPY_STATE, createFlappyState, FlappyBirdState, BirdComponent, PipeComponent, FlappyBirdComponentRegistry, FlappyBirdEventRegistry } from "./types/FlappyBirdTypes";
 import { resolveFlappyTheme } from "./mods/registry";
 import { drawFlappyBirdMissionHUD } from "./rendering/FlappyBirdMissionHUD";
@@ -72,19 +72,17 @@ export class FlappyBirdGame
 
   private gameStateSystem!: FlappyBirdGameStateSystem;
   private missionSystem!: MissionSystem<FlappyBirdComponentRegistry>;
-  private networkManager!: NetworkManager<FlappyBirdComponentRegistry>;
   public readonly gameId = "flappybird";
   private baseConfig: FlappyBirdConfigType;
   private config: FlappyBirdConfigType;
-  public isMultiplayer = false;
+  public readonly isMultiplayer = false;
   private activeRendererType: "canvas" | "skia" = "canvas";
 
-  constructor(config: { isMultiplayer?: boolean, seed?: number, gameOptions?: Record<string, unknown>, audio?: IAudioPlayer, theme?: Theme } = {}) {
+  constructor(config: { seed?: number, gameOptions?: Record<string, unknown>, audio?: IAudioPlayer, theme?: Theme } = {}) {
     const seed = config.gameOptions?.seed as number || config.seed;
     super({
       pauseKey: DEFAULT_FLAPPY_BIRD_CONFIG.KEYS.PAUSE,
       restartKey: DEFAULT_FLAPPY_BIRD_CONFIG.KEYS.RESTART,
-      isMultiplayer: config.isMultiplayer,
       theme: config.theme ?? createThemeFromGameAccents("flappy-bird"),
       gameOptions: { ...config.gameOptions, seed },
       audio: config.audio || new WebAudioPlayer()
@@ -95,12 +93,9 @@ export class FlappyBirdGame
       config.gameOptions?.rawConfig ?? {}
     );
     this.config = this.baseConfig;
-    this.isMultiplayer = !!config.isMultiplayer;
   }
 
   protected override async onRegisterSystems(): Promise<void> {
-    this.world.registerSnapshotResource("FlappyBirdMultiplayerMode");
-    this.world.setResource("FlappyBirdMultiplayerMode", this.isMultiplayer);
     this.config = this.setupArcadeGameConfig(this.baseConfig, applyMutators);
 
     // Register blueprints
@@ -394,19 +389,9 @@ export class FlappyBirdGame
         }
       });
     }
-
-    if (!this.networkManager) {
-      this.networkManager = NetworkManager.registerGame(this.gameId, this, {
-        strategy: 'snapshot',
-        interpolationDelay: 100
-      });
-    }
-    this.world.addSystem(new LocalPredictionSystem<FlappyBirdComponentRegistry>(this.networkManager, () => {}), { phase: SystemPhase.Input });
-    this.world.addSystem(new RemoteInterpolationSystem<FlappyBirdComponentRegistry>(this.networkManager), { phase: SystemPhase.Presentation });
   }
 
   protected override async onInitializeEntities(): Promise<void> {
-    if (this.isMultiplayer) return;
     const config = this.world.getResource<FlappyBirdConfigType>("GameConfig") || DEFAULT_FLAPPY_BIRD_CONFIG;
     createGameState(this.world);
     createBird({ world: this.world, x: config.BIRD_X, y: config.BIRD_START_Y });
@@ -424,9 +409,6 @@ export class FlappyBirdGame
 
   protected override async onBeforeRestart(): Promise<void> {
     this.gameStateSystem?.resetGameOverState(this.world);
-    if (this.isMultiplayer) {
-      this.networkManager?.reset();
-    }
   }
 
   public override update(dt: number): void {
@@ -436,13 +418,6 @@ export class FlappyBirdGame
   protected override async onPreloadAssets(): Promise<void> {
     if (this.audio) {
       await preloadSharedAudioManifest(this.audio);
-    }
-  }
-
-  public setMultiplayerMode(active: boolean) {
-    this.isMultiplayer = active;
-    if (this.world) {
-      this.world.setResource("FlappyBirdMultiplayerMode", active);
     }
   }
 
@@ -482,77 +457,6 @@ export class FlappyBirdGame
 
   public setInput(input: Partial<FlappyBirdInput>) {
     this.setInputState(input);
-  }
-
-  private readonly ENTITY_SYNC_DESCRIPTORS: EntitySyncDescriptor<Record<string, unknown>, unknown, FlappyBirdComponentRegistry>[] = [
-    {
-      serverIdPrefix: "player",
-      getStateMap: (root) => root.players as Record<string, unknown>,
-      spawn: (world, entity, rawState) => {
-        const state = rawState as { x: number; y: number; alive: boolean; velocityY: number };
-        const commands = world.getCommandBuffer();
-        commands.addComponent(entity, { type: "Transform", x: state.x, y: state.y, rotation: 0, scaleX: 1, scaleY: 1, worldX: state.x, worldY: state.y, worldRotation: 0, worldScaleX: 1, worldScaleY: 1, dirty: false } as TransformComponent);
-        commands.addComponent(entity, { type: "Render", shape: "bird", size: 15, color: "yellow", rotation: 0, visible: true, opacity: 1, order: 0, hitFlashFrames: 0, angularVelocity: 0 } as RenderComponent);
-        commands.addComponent(entity, {
-          type: "Bird",
-          velocityY: state.velocityY,
-          isAlive: state.alive,
-          isGliding: false,
-          nearMissTimer: 0
-        } as BirdComponent);
-      },
-      sync: (world, entity, rawState) => {
-        const state = rawState as { x: number; y: number; alive: boolean; velocityY: number };
-        world.mutateComponent(entity, "Bird", bird => {
-          bird.isAlive = state.alive;
-          bird.velocityY = state.velocityY;
-        });
-
-        world.mutateComponent(entity, "Render", render => {
-          render.color = state.alive ? "yellow" : "gray";
-        });
-      }
-    },
-    {
-      serverIdPrefix: "pipe",
-      getStateMap: (root) => root.pipes as Record<string, unknown>,
-      spawn: (world, entity, rawState) => {
-        const state = rawState as { x: number; gapY: number; id: string };
-        const commands = world.getCommandBuffer();
-        commands.addComponent(entity, { type: "Transform", x: state.x, y: 0, rotation: 0, scaleX: 1, scaleY: 1, worldX: state.x, worldY: 0, worldRotation: 0, worldScaleX: 1, worldScaleY: 1, dirty: false } as TransformComponent);
-        commands.addComponent(entity, { type: "Render", shape: "pipe", size: 60, color: "green", rotation: 0, visible: true, opacity: 1, order: 0, hitFlashFrames: 0, angularVelocity: 0 } as RenderComponent);
-        commands.addComponent(entity, { type: "Pipe", gapY: state.gapY, gapSize: 140, scored: false } as PipeComponent);
-      },
-      sync: () => {}
-    }
-  ];
-
-  public updateFromServer(state: Record<string, unknown>, localSessionId?: string) {
-    if (!this.isMultiplayer || !state) return;
-
-    const replicator = this.networkManager.getReplicator();
-    const entries: InterpolationSnapshotEntry[] = [];
-    if (state.players) {
-      Object.entries(state.players as Record<string, { x: number; y: number }>).forEach(([sessionId, p]) => {
-        const entityId = replicator.getLocalId(`player_${sessionId}`);
-        if (entityId !== undefined) entries.push({ entityId, x: p.x, y: p.y });
-      });
-    }
-    if (state.pipes) {
-      Object.entries(state.pipes as Record<string, { x: number }>).forEach(([id, p]) => {
-        const entityId = replicator.getLocalId(`pipe_${id}`);
-        if (entityId !== undefined) entries.push({ entityId, x: p.x, y: 0 });
-      });
-    }
-
-    applyServerState(
-      this.getWorld(),
-      this.networkManager,
-      this.ENTITY_SYNC_DESCRIPTORS,
-      state,
-      entries,
-      localSessionId
-    );
   }
 
   /**

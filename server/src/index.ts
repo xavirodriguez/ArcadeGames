@@ -3,7 +3,6 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import express from "express";
 import { createServer } from "http";
 import { AsteroidsRoom } from "./AsteroidsRoom";
-import { FlappyBirdRoom } from "./FlappyBirdRoom";
 import { PongRoom } from "./PongRoom";
 import { SpaceInvadersRoom } from "./SpaceInvadersRoom";
 import { GeometryWarsRoom } from "./GeometryWarsRoom";
@@ -20,7 +19,6 @@ const gameServer = new Server({
 });
 
 gameServer.define("asteroids", AsteroidsRoom);
-gameServer.define("flappybird", FlappyBirdRoom);
 gameServer.define("pong", PongRoom);
 gameServer.define("spaceinvaders", SpaceInvadersRoom);
 gameServer.define("geometrywars", GeometryWarsRoom);

@@ -9,7 +9,7 @@ import type { Theme } from "@tiny-aster/core";
 /**
  * Custom hook to manage the lifecycle of the Flappy Bird game engine.
  */
-export function useFlappyBirdGame(started: boolean, isMultiplayer: boolean = false, seed?: number, theme?: Theme) {
+export function useFlappyBirdGame(started: boolean, seed?: number, theme?: Theme) {
   const [activeMutators, setActiveMutators] = useState<Mutator[]>([]);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export function useFlappyBirdGame(started: boolean, isMultiplayer: boolean = fal
   const { game, gameState, isPaused, isReady, handleInput, togglePause, restart } =
     useGame<FlappyBirdGame, FlappyBirdState, FlappyBirdInput>(
       started ? FlappyBirdGame : null,
-      isMultiplayer,
+      false,
       { gameOptions, initialState: INITIAL_FLAPPY_STATE, seed, theme }
     );
 

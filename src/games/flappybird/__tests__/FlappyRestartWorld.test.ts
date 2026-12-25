@@ -246,18 +246,6 @@ describe("FlappyRestartWorld (ST-023 / TD-005)", () => {
     expect(countFlapGustEffects(world)).toBe(0);
   });
 
-  it("AC-03: FlappyBirdMultiplayerMode world resource skips local input and juice", () => {
-    const sharedInputSystem = new FlappyBirdInputSystem(FLAPPY_CONFIG);
-    const { world, touchState } = createStandaloneFlappyWorld();
-    world.addSystem(sharedInputSystem, { phase: SystemPhase.Simulation });
-    world.setResource("FlappyBirdMultiplayerMode", true);
-
-    touchState.pushTap({ x: 50, y: 50 });
-    world.update(DT);
-
-    expect(countFlapGustEffects(world)).toBe(0);
-  });
-
   it("AC-01/AC-04: system instance exposes no mutable gameplay or world-bound orchestrator field", () => {
     const sharedInputSystem = new FlappyBirdInputSystem(FLAPPY_CONFIG);
     const { world, touchState } = createStandaloneFlappyWorld();

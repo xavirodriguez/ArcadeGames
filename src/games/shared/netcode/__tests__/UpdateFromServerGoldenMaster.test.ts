@@ -1,49 +1,10 @@
 import { NullAudioPlayer } from "@tiny-aster/core";
-import { FlappyBirdGame } from "../../../flappybird/FlappyBirdGame";
 import { GeometryWarsGame } from "@tiny-aster/games";
 import { SpaceInvadersGame } from "@tiny-aster/games";
-import { FlappyBirdComponentRegistry } from "../../../flappybird/types/FlappyBirdTypes";
 import { GeometryWarsComponentRegistry } from "@tiny-aster/games";
 import { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
 
 describe("UpdateFromServer Golden Master Tests", () => {
-  describe("FlappyBirdGame.updateFromServer", () => {
-    it("matches golden master snapshot for entity state and components", async () => {
-      const game = new FlappyBirdGame({ isMultiplayer: true, audio: new NullAudioPlayer() });
-      await game.init();
-
-      const serverState = {
-        tick: 42,
-        players: {
-          p1: { x: 100, y: 200, alive: true, velocityY: -50 },
-          p2: { x: 120, y: 250, alive: false, velocityY: 10 },
-        },
-        pipes: {
-          pipe1: { x: 300, gapY: 150, id: "pipe1" },
-        },
-      };
-
-      game.updateFromServer(serverState);
-
-      const world = game.getWorld();
-      const entities = world.query("Transform");
-
-      const compNames: Array<keyof FlappyBirdComponentRegistry & string> = ["Transform", "Render", "Bird", "Pipe"];
-      const entitySnapshots = entities.map((id: number) => {
-        const components: Record<string, unknown> = {};
-        for (const compName of compNames) {
-          if (world.hasComponent(id, compName)) {
-            components[compName] = world.getComponent(id, compName);
-          }
-        }
-        return { id, components };
-      });
-
-      expect(entitySnapshots).toMatchSnapshot();
-      game.destroy();
-    });
-  });
-
   describe("GeometryWarsGame.updateFromServer", () => {
     it("matches golden master snapshot for entity state and components with localSessionId", async () => {
       const game = new GeometryWarsGame({ isMultiplayer: true, headless: true, audio: new NullAudioPlayer() });

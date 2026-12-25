@@ -57,8 +57,8 @@
 
 ## Definition of Done
 
-- [ ] AC-01…AC-05 verified
-- [ ] First slice ready for `/story-readiness` (no `/dev-story` yet)
+- [x] AC-01…AC-05 verified (`production/qa/evidence/ST-026/evidence.md`, `docs/specs/td-003-duplication-breakdown.md`)
+- [x] First slice ready for `/story-readiness` (`production/stories/DRAFT-td-003-slice-1-primitives-and-hud.md`, no `/dev-story` yet)
 - [ ] Story status updated via `/story-done`
 
 ## Out of Scope / Dependencies

@@ -1,0 +1,45 @@
+=== pnpm run check:duplication ===
+
+> asteroides@1.0.0 check:duplication /Users/javierrodriguez/React-Projects/ArcadeGames
+> pnpm exec tsx scripts/duplication-ratchet.ts
+
+🔍 Ejecutando jscpd para medir duplicación de código...
+🤖 Duplication Ratchet Results
+===========================================================
+Líneas duplicadas actuales: 1499 (0.92%)
+Líneas duplicadas baseline: 1499 (0.92%)
+Total clones: 199
+
+📂 Desglose por carpeta:
+   - rendering/          : 879 líneas (106 clones)
+   - systems/            : 311 líneas (36 clones)
+   - other/              : 249 líneas (30 clones)
+   - other/ <-> rendering/: 77 líneas (9 clones)
+   - shared/             : 75 líneas (7 clones)
+   - other/ <-> systems/ : 40 líneas (4 clones)
+   - physics/            : 20 líneas (3 clones)
+   - rendering/ <-> shared/: 17 líneas (1 clones)
+   - systems/ <-> other/ : 16 líneas (1 clones)
+   - systems/ <-> rendering/: 8 líneas (1 clones)
+   - rendering/ <-> other/: 6 líneas (1 clones)
+
+✅ Ratchet verification passed! La duplicación no superó el baseline.
+
+=== Flappy Bird jscpd clones (from scratch report) ===
+Repo total dup lines: 1499 (0.9234958538178144%), clones: 199
+Flappy clones: 15 | summed clone lines: 132
+16L | flappybird/systems/FlappyBirdAnnouncementSystem.ts:65-80 <-> vertical-shmup/juice/ShmupJuiceHelpers.ts:58-73
+11L | flappybird/mods/officePaper/OfficePaperSkiaVisuals.ts:167-177 <-> flappybird/rendering/FlappyBirdSkiaVisuals.ts:550-561
+10L | flappybird/mods/officePaper/OfficePaperCanvasVisuals.ts:177-186 <-> flappybird/mods/officePaper/OfficePaperSkiaVisuals.ts:171-180
+10L | flappybird/mods/officePaper/OfficePaperSkiaVisuals.ts:126-135 <-> flappybird/rendering/FlappyBirdSkiaVisuals.ts:448-456
+10L | flappybird/mods/officePaper/OfficePaperSkiaVisuals.ts:147-156 <-> flappybird/rendering/FlappyBirdSkiaVisuals.ts:487-495
+9L | flappybird/mods/officePaper/OfficePaperCanvasVisuals.ts:116-124 <-> flappybird/rendering/FlappyBirdCanvasVisuals.ts:359-367
+9L | flappybird/rendering/FlappyBirdRenderUtils.ts:382-390 <-> shared/rendering/SharedVFXInternal.ts:306-314
+8L | flappybird/mods/officePaper/OfficePaperCanvasVisuals.ts:131-138 <-> flappybird/mods/officePaper/OfficePaperSkiaVisuals.ts:110-116
+8L | flappybird/mods/officePaper/OfficePaperCanvasVisuals.ts:175-182 <-> flappybird/rendering/FlappyBirdCanvasVisuals.ts:573-581
+8L | flappybird/mods/officePaper/OfficePaperSkiaVisuals.ts:70-77 <-> flappybird/rendering/FlappyBirdSkiaVisuals.ts:274-281
+7L | flappybird/mods/officePaper/OfficePaperCanvasVisuals.ts:110-116 <-> flappybird/rendering/FlappyBirdCanvasVisuals.ts:351-357
+7L | flappybird/rendering/FlappyBirdCanvasVisuals.ts:85-91 <-> flappybird/rendering/FlappyBirdSkiaVisuals.ts:203-209
+7L | flappybird/systems/FlappyBirdGameStateSystem.ts:184-190 <-> pong/systems/PongCollisionSystem.ts:70-78
+6L | flappybird/rendering/FlappyBirdCanvasVisuals.ts:398-403 <-> flappybird/rendering/FlappyBirdSkiaVisuals.ts:419-424
+6L | flappybird/rendering/FlappyBirdCanvasVisuals.ts:809-814 <-> flappybird/rendering/FlappyBirdSkiaVisuals.ts:777-781

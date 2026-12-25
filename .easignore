@@ -1,0 +1,46 @@
+# Dependencias y artefactos compilados (EAS ejecuta pnpm install + eas-build-post-install)
+node_modules/
+.turbo/
+**/.turbo/
+.pnpm-store/
+.expo/
+dist/
+packages/*/dist/
+web-build/
+/dist-e2e/
+/ios/
+/android/
+
+# Evitar que variables locales (.env con ws://...) contaminen el APK cloud
+.env
+.env.*
+!.env.example
+
+# Documentación pesada, reportes, E2E y herramientas de agentes (~50+ MB)
+docs/
+production/
+e2e/
+reports/
+report/
+coverage/
+test-results/
+study/
+temp/
+.agents/
+.opencode/
+.vscode/
+.github/
+
+# Código fuente del servidor Colyseus (CONSERVAR server/package.json para pnpm --frozen-lockfile)
+server/src/
+server/__tests__/
+server/dist/
+
+# Tests unitarios (no necesarios para compilar el APK)
+**/__tests__/
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+
+# WASM exclusivo de Skia Web (8 MB innecesarios en Android nativo)
+public/canvaskit.wasm

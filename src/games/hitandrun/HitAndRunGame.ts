@@ -19,7 +19,8 @@ import {
   generateBackdrop,
   BlueprintDefinition,
   Theme,
-  World
+  World,
+  resolveViewportDimensions
 } from "@tiny-aster/core";
 import { updateRunProgress } from "@tiny-aster/gameplay-kit";
 import { PlatformerArcadeGame, setupArcadeRunState } from "../shared/PlatformerArcadeGame";
@@ -457,8 +458,11 @@ export class HitAndRunGame extends BaseGame<
         verticalDeadzone: 40
       });
 
-      const gameConfig = this.world.getResource<{ viewportWidth?: number; viewportHeight?: number }>("GameConfig");
-      this.installProceduralBackdrop(gameConfig?.viewportWidth ?? 800, gameConfig?.viewportHeight ?? 600);
+      const { viewportWidth, viewportHeight } = resolveViewportDimensions(
+        this.world.getResource<{ viewportWidth?: number; viewportHeight?: number }>("GameConfig"),
+        this.world.getResource<{ width?: number; height?: number }>("ScreenConfig")
+      );
+      this.installProceduralBackdrop(viewportWidth, viewportHeight);
 
       this.world.flush();
     });

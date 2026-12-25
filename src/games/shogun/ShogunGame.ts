@@ -100,6 +100,7 @@ export class ShogunGame extends BaseGame<
       ...this.config,
       viewportWidth: SHOGUN_VIEW_WIDTH,
       viewportHeight: SHOGUN_VIEW_HEIGHT,
+      aspectRatioPolicy: this.config.aspectRatioPolicy ?? "contain",
     });
 
     const track: ShogunSegment[] = buildShogunTrack();

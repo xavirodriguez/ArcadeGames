@@ -15,7 +15,8 @@ import type {
 } from "@tiny-aster/core";
 import {
   getHitRunTheme,
-  hasActiveHitRunPresentationSession
+  hasActiveHitRunPresentationSession,
+  resolveHitRunViewport
 } from "./theme/HitRunPresentationSession";
 import { resolveMainCamera } from "./HitRunBackdropCanvas";
 import { resolveActiveHitRunSkiaCanvas } from "./HitRunBackdropSkia";
@@ -46,8 +47,7 @@ function resolveFloorBounds(world: {
   const movement =
     world.getResource<BeltMovementConfig>(BELT_MOVEMENT_CONFIG_RESOURCE) ??
     DEFAULT_BELT_MOVEMENT_CONFIG;
-  const gameConfig = world.getResource<{ viewportWidth?: number }>("GameConfig");
-  const viewportWidth = gameConfig?.viewportWidth ?? 800;
+  const { width: viewportWidth } = resolveHitRunViewport(world);
   const camera = resolveMainCamera(world);
   const camX = camera?.x ?? 0;
   const zoom = camera?.zoom && camera.zoom > 0 ? camera.zoom : 1;

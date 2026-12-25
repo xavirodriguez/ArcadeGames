@@ -282,7 +282,11 @@ export const GameLayoutShell: React.FC<GameLayoutShellProps> = ({
   
   // Compute slot heights based on profile
   const topSlotHeight = hudProfile === "compact" ? 36 : 44;
-  const bottomSlotHeight = resolveBottomSlotHeight(controlsReservedHeight);
+  const hasControlsSlot = Boolean(controlsSlot);
+  const bottomSlotHeight =
+    !hasControlsSlot && controlsReservedHeight === undefined
+      ? 0
+      : resolveBottomSlotHeight(controlsReservedHeight);
 
   // insetContainer has already applied all safe-area insets. Keep fieldRect
   // local to that parent; only the header band remains as a local offset.

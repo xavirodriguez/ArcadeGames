@@ -97,6 +97,7 @@ export class StreetsGame extends BaseGame<
       ...this.config,
       viewportWidth: STREET_VIEW_WIDTH,
       viewportHeight: STREET_VIEW_HEIGHT,
+      aspectRatioPolicy: this.config.aspectRatioPolicy ?? "contain",
     });
 
     registerSharedJuiceSystems(this.world, { hitStop: true, kineticFlow: false });

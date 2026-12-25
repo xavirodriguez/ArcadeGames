@@ -123,6 +123,9 @@ describe("Arcade Minigame Config Schemas", () => {
       if (parsed.success) {
         expect(parsed.data.worldWidth).toBe(800);
         expect(parsed.data.worldHeight).toBe(600);
+        expect(parsed.data.viewportWidth).toBe(800);
+        expect(parsed.data.viewportHeight).toBe(600);
+        expect(parsed.data.aspectRatioPolicy).toBe("contain");
         expect(parsed.data.PLAYER_SPEED).toBe(300);
         expect(parsed.data.PLAYER_INITIAL_LIVES).toBe(3);
         expect(parsed.data.PLAYER_BULLET_SPEED).toBe(500);
@@ -171,6 +174,9 @@ describe("Arcade Minigame Config Schemas", () => {
       if (parsed.success) {
         expect(parsed.data.worldWidth).toBe(800);
         expect(parsed.data.worldHeight).toBe(600);
+        expect(parsed.data.viewportWidth).toBe(800);
+        expect(parsed.data.viewportHeight).toBe(600);
+        expect(parsed.data.aspectRatioPolicy).toBe("contain");
         expect(parsed.data.PLAYER_SPEED).toBe(220);
         expect(parsed.data.BULLET_SPEED).toBe(500);
         expect(parsed.data.INITIAL_LIVES).toBe(3);
@@ -193,6 +199,9 @@ describe("Arcade Minigame Config Schemas", () => {
       if (parsed.success) {
         expect(parsed.data.worldWidth).toBe(800);
         expect(parsed.data.worldHeight).toBe(600);
+        expect(parsed.data.viewportWidth).toBe(800);
+        expect(parsed.data.viewportHeight).toBe(600);
+        expect(parsed.data.aspectRatioPolicy).toBe("contain");
         expect(parsed.data.BALL_SIZE).toBe(8);
         expect(parsed.data.BALL_SPEED_START).toBe(300);
         expect(parsed.data.PADDLE_SPEED).toBe(400);

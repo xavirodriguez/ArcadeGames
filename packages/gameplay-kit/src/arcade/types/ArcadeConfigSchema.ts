@@ -1,3 +1,4 @@
+import type { AspectRatioPolicy } from "@tiny-aster/core";
 import { z } from "zod";
 
 /**
@@ -9,6 +10,31 @@ export const ScreenDimensionsSchema = z.object({
   worldHeight: z.number().default(600),
   aspectRatio: z.number().default(4 / 3)
 });
+
+/**
+ * Derives fixed logical viewport dimensions and aspect-ratio policy from `worldWidth`/`worldHeight`
+ * unless explicitly overridden in config.
+ * @public
+ */
+export function applyFixedViewportDefaults<
+  T extends {
+    worldWidth: number;
+    worldHeight: number;
+    viewportWidth?: number;
+    viewportHeight?: number;
+    aspectRatioPolicy?: AspectRatioPolicy;
+  }
+>(
+  config: T,
+  defaultPolicy: AspectRatioPolicy = "contain"
+): T & { viewportWidth: number; viewportHeight: number; aspectRatioPolicy: AspectRatioPolicy } {
+  return {
+    ...config,
+    viewportWidth: config.viewportWidth ?? config.worldWidth,
+    viewportHeight: config.viewportHeight ?? config.worldHeight,
+    aspectRatioPolicy: config.aspectRatioPolicy ?? defaultPolicy
+  };
+}
 
 /**
  * Reusable Zod schema shape for combo scoring configuration.

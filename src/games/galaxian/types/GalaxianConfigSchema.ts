@@ -1,3 +1,5 @@
+import { AspectRatioPolicySchema } from "@tiny-aster/core";
+import { applyFixedViewportDefaults } from "@tiny-aster/gameplay-kit";
 import { z } from "zod";
 
 export const GalaxianFormationRowSchema = z.object({
@@ -63,6 +65,9 @@ export const GalaxianVisualSchema = z.object({
 export const GalaxianConfigSchema = z.object({
   worldWidth: z.number().positive().default(480),
   worldHeight: z.number().positive().default(640),
+  viewportWidth: z.number().positive().optional(),
+  viewportHeight: z.number().positive().optional(),
+  aspectRatioPolicy: AspectRatioPolicySchema.optional(),
   KEYS: z.object({
     LEFT: z.string().default("ArrowLeft"),
     RIGHT: z.string().default("ArrowRight"),
@@ -108,6 +113,6 @@ export const GalaxianConfigSchema = z.object({
     maxConcurrentDivesCap: z.number().int().positive().default(6),
   }),
   visual: GalaxianVisualSchema,
-});
+}).transform((config) => applyFixedViewportDefaults(config));
 
 export type GalaxianConfig = z.infer<typeof GalaxianConfigSchema>;

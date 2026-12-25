@@ -1,6 +1,6 @@
 import { BaseConfigSchema } from "@tiny-aster/core";
 import { z } from "zod";
-import { ComboConfigSchema, ScreenDimensionsSchema } from "@tiny-aster/gameplay-kit";
+import { applyFixedViewportDefaults, ComboConfigSchema, ScreenDimensionsSchema } from "@tiny-aster/gameplay-kit";
 
 export const SpaceInvadersConfigSchema = BaseConfigSchema.extend({
   ...ScreenDimensionsSchema.shape,
@@ -76,7 +76,7 @@ export const SpaceInvadersConfigSchema = BaseConfigSchema.extend({
   TRAIL_MAX_LENGTH: z.number().default(0),
 
   ...ComboConfigSchema.shape
-});
+}).transform((config) => applyFixedViewportDefaults(config));
 
 export type SpaceInvadersConfig = z.infer<typeof SpaceInvadersConfigSchema>;
 

@@ -107,6 +107,46 @@ describe("GameLayoutShell controlsReservedHeight", () => {
     }
   });
 
+  it("reserves 0px bottom height when controlsSlot is absent and controlsReservedHeight is omitted", () => {
+    const dimSpy = jest.spyOn(ReactNative, "useWindowDimensions").mockReturnValue({
+      width: 1280,
+      height: 720,
+      scale: 1,
+      fontScale: 1,
+    });
+
+    try {
+      const Probe: React.FC = () => {
+        const fieldRect = useFieldRect();
+        return React.createElement(Text, null, `FIELD:${fieldRect.y}:${fieldRect.height}`);
+      };
+
+      const noControlsHtml = renderToStaticMarkup(
+        React.createElement(GameLayoutShell, {
+          canvasSlot: React.createElement(Probe),
+        })
+      );
+      const falseControlsHtml = renderToStaticMarkup(
+        React.createElement(GameLayoutShell, {
+          canvasSlot: React.createElement(Probe),
+          controlsSlot: false,
+        })
+      );
+      const explicitReservedHtml = renderToStaticMarkup(
+        React.createElement(GameLayoutShell, {
+          canvasSlot: React.createElement(Probe),
+          controlsReservedHeight: 80,
+        })
+      );
+
+      expect(noControlsHtml).toContain("FIELD:44:676");
+      expect(falseControlsHtml).toContain("FIELD:44:676");
+      expect(explicitReservedHtml).toContain("FIELD:44:596");
+    } finally {
+      dimSpy.mockRestore();
+    }
+  });
+
   it("keeps fieldRect coordinates local after the inset container applies safe areas", () => {
     const dimSpy = jest.spyOn(ReactNative, "useWindowDimensions").mockReturnValue({
       width: 390,
@@ -132,7 +172,7 @@ describe("GameLayoutShell controlsReservedHeight", () => {
         })
       );
 
-      expect(html).toContain("FIELD:0:44:366:589");
+      expect(html).toContain("FIELD:0:44:366:719");
     } finally {
       insetsSpy.mockReturnValue({ top: 0, right: 0, bottom: 0, left: 0 });
       dimSpy.mockRestore();

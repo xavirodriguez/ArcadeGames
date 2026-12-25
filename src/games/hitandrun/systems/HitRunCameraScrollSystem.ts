@@ -17,7 +17,8 @@ import {
   World,
   CoreComponentRegistry,
   Camera2DComponent,
-  TransformComponent
+  TransformComponent,
+  resolveViewportDimensions
 } from "@tiny-aster/core";
 
 const RIGHT_THRESHOLD = 0.65; // scroll when player crosses 65% of viewport
@@ -73,8 +74,10 @@ export class HitRunCameraScrollSystem extends System<CoreComponentRegistry> {
       maxH = Math.max(maxH, plan.totalHeight * tileSize);
     }
 
-    const vpW = cfg.viewportWidth ?? cfg.worldWidth ?? 800;
-    const vpH = cfg.viewportHeight ?? cfg.worldHeight ?? 600;
+    const { viewportWidth: vpW, viewportHeight: vpH } = resolveViewportDimensions(
+      cfg,
+      world.getResource<{ width?: number; height?: number }>("ScreenConfig")
+    );
 
     // 5 segments × 20 tiles × 40px = 4000 — if still tiny, force a playable corridor
     if (maxW < vpW * 1.5) {
@@ -120,8 +123,10 @@ export class HitRunCameraScrollSystem extends System<CoreComponentRegistry> {
     }
 
     const cfg = world.getResource<GameConfigLike>("GameConfig");
-    const vpW = cfg?.viewportWidth ?? 800;
-    const vpH = cfg?.viewportHeight ?? 600;
+    const { viewportWidth: vpW, viewportHeight: vpH } = resolveViewportDimensions(
+      cfg,
+      world.getResource<{ width?: number; height?: number }>("ScreenConfig")
+    );
     const worldW = cfg?.worldWidth ?? vpW;
     const worldH = cfg?.worldHeight ?? vpH;
 

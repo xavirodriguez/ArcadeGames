@@ -1,4 +1,4 @@
-import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, buildRenderPlan, RenderQueueEntry, ViewportSnapshot, isVisualOffsetComponent, resolveRenderViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS, FrameTimeMeter, FrameTimeStats, recordAdaptiveRenderSample, warnInvalidDrawerOnce, registerValidatedDrawer, executeEffectPass } from "@tiny-aster/core";
+import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, buildRenderPlan, RenderQueueEntry, ViewportSnapshot, type AspectRatioPolicy, isVisualOffsetComponent, resolveRenderViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS, FrameTimeMeter, FrameTimeStats, recordAdaptiveRenderSample, warnInvalidDrawerOnce, registerValidatedDrawer, executeEffectPass } from "@tiny-aster/core";
 import { SkCanvas, SkPaint, Skia, PaintStyle } from "@shopify/react-native-skia";
 import { SkiaCircleDrawer, SkiaBoxDrawer, SkiaPolygonDrawer } from "./SkiaShapeDrawers";
 import { SkiaSpriteDrawer } from "./SkiaSpriteDrawer";
@@ -105,8 +105,8 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
   public render(world: World<TRegistry>, canvas: SkCanvas, _interpolation?: number): void {
     const hasPerfClock = typeof performance !== "undefined";
     const startMs = hasPerfClock ? performance.now() : 0;
-    const screenConfig = world.getResource<{ width: number; height: number }>("ScreenConfig");
-    const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+    const screenConfig = world.getResource<{ width: number; height: number; pixelRatio?: number }>("ScreenConfig");
+    const dpr = screenConfig?.pixelRatio ?? (typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
     const plan = buildRenderPlan(world, this.entriesBuffer);
     // Keep buffer reference in case buildRenderPlan replaced the array
     this.entriesBuffer = plan.entries;
@@ -117,14 +117,16 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
     // snapshots (resize / DPR change / scene transition) fall back to the fit
     // recomputed from ScreenConfig so letterboxing stays within the canvas.
     const viewportSnapshot = world.getResource<ViewportSnapshot>("ViewportSnapshot");
+    const gameConfig = world.getResource<{ aspectRatioPolicy?: AspectRatioPolicy }>("GameConfig");
     const viewportFit = resolveRenderViewportFit(
       viewportSnapshot,
       screenConfig,
       viewportWidth,
       viewportHeight,
-      dpr
+      dpr,
+      gameConfig?.aspectRatioPolicy
     );
-    const { scale, offsetX, offsetY } = viewportFit;
+    const { scaleX, scaleY, offsetX, offsetY } = viewportFit;
 
     skiaViewportAdapter.save(canvas);
 
@@ -147,7 +149,7 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
     }
 
     skiaViewportAdapter.translate(canvas, offsetX, offsetY);
-    skiaViewportAdapter.scale(canvas, scale, scale);
+    skiaViewportAdapter.scale(canvas, scaleX, scaleY);
     skiaViewportAdapter.clipRect(canvas, 0, 0, viewportWidth, viewportHeight);
 
     // Draw background effects first (e.g. scrolling starfield, retro CRT)

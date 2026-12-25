@@ -1,6 +1,7 @@
 import { BaseConfigSchema } from "@tiny-aster/core";
 import { z } from "zod";
 import {
+  applyFixedViewportDefaults,
   ScreenDimensionsSchema,
   ComboConfigSchema,
   StandardControlKeysSchema,
@@ -40,7 +41,7 @@ export const ArkanoidConfigSchema = BaseConfigSchema.extend({
   BRICK_PADDING: z.number().default(6),
   BRICK_OFFSET_TOP: z.number().default(60),
   BRICK_OFFSET_LEFT: z.number().default(25)
-});
+}).transform((config) => applyFixedViewportDefaults(config));
 
 export type ArkanoidConfig = z.infer<typeof ArkanoidConfigSchema>;
 

@@ -19,7 +19,7 @@ import type {
   HitRunPresentationHudSnapshot,
   HitRunPresentationBannerSnapshot
 } from "./theme/HitRunPresentationSnapshots";
-import { getHitRunPresentationSession } from "./theme/HitRunPresentationSession";
+import { getHitRunPresentationSession, resolveHitRunViewport } from "./theme/HitRunPresentationSession";
 import { fonts } from "../../../theme/typography";
 import type { HitRunWeaponState } from "../weapons/HitRunWeaponTypes";
 import type { WaveDirectorState, WaveScript } from "../waves/HitRunWaveTypes";
@@ -54,19 +54,6 @@ export interface HitRunHudPresentationData {
   readonly frame: PresentationFrame;
 }
 
-function resolveViewport(world: HitRunHudWorld): { readonly width: number; readonly height: number } {
-  const config = world.getResource<{
-    readonly viewportWidth?: number;
-    readonly viewportHeight?: number;
-    readonly worldWidth?: number;
-    readonly worldHeight?: number;
-  }>("GameConfig");
-  return {
-    width: config?.viewportWidth ?? config?.worldWidth ?? 800,
-    height: config?.viewportHeight ?? config?.worldHeight ?? 600
-  };
-}
-
 function resolveCamera(world: HitRunHudWorld): { readonly x: number; readonly y: number } {
   const cameras = world.query("Camera2D");
   for (let index = 0; index < cameras.length; index++) {
@@ -90,7 +77,7 @@ function countAliveEnemies(world: HitRunHudWorld): number {
 }
 
 export function createHitRunHudPresentationData(world: HitRunHudWorld): HitRunHudPresentationData {
-  const viewport = resolveViewport(world);
+  const viewport = resolveHitRunViewport(world);
   const camera = resolveCamera(world);
   let players = world.query("BeltInput", "Health");
   if (players.length === 0) players = world.query("PlatformerInput", "Health");

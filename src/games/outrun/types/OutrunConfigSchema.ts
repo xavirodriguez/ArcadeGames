@@ -209,7 +209,12 @@ export const OutrunConfigSchema = BaseConfigSchema.extend({
   WIDTH: z.number().positive().default(800),
   HEIGHT: z.number().positive().default(600),
   visual: OutrunVisualConfigSchema
-});
+}).transform((config) => ({
+  ...config,
+  viewportWidth: config.viewportWidth ?? config.WIDTH,
+  viewportHeight: config.viewportHeight ?? config.HEIGHT,
+  aspectRatioPolicy: config.aspectRatioPolicy ?? ("contain" as const),
+}));
 
 export type OutrunConfig = z.infer<typeof OutrunConfigSchema>;
 export const DEFAULT_OUTRUN_CONFIG: OutrunConfig = OutrunConfigSchema.parse({});

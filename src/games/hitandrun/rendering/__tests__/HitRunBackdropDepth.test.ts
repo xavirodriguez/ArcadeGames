@@ -17,6 +17,14 @@ import { getHitRunTheme, HIT_RUN_PRESENTATION_SESSION_RESOURCE } from "../theme/
 jest.mock("../theme/HitRunPresentationSession", () => ({
   getHitRunTheme: jest.fn(),
   resizeHitRunPresentationSession: jest.fn(),
+  resolveHitRunViewport: jest.fn((world: { getResource: <T>(key: string) => T | undefined }) => {
+    const { resolveViewportDimensions } = jest.requireActual<typeof import("@tiny-aster/core")>("@tiny-aster/core");
+    const { viewportWidth, viewportHeight } = resolveViewportDimensions(
+      world.getResource<{ viewportWidth?: number; viewportHeight?: number }>("GameConfig"),
+      world.getResource<{ width?: number; height?: number }>("ScreenConfig")
+    );
+    return { width: viewportWidth, height: viewportHeight };
+  }),
   hasActiveHitRunPresentationSession: jest.fn(
     (world: { getResource: (key: string) => { disposed?: boolean } | undefined }) => {
       const session = world.getResource("HitRunPresentationSession");

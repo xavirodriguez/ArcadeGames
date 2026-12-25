@@ -6,6 +6,7 @@ import {
   getHitRunTheme,
   hasActiveHitRunPresentationSession,
   resizeHitRunPresentationSession,
+  resolveHitRunViewport,
   type PresentationWorldReader
 } from "./theme/HitRunPresentationSession";
 import {
@@ -33,9 +34,7 @@ export const drawHitRunProceduralBackdropSkia: EffectDrawer<RenderContext, CoreC
     const canvas = resolveActiveHitRunSkiaCanvas(context, world);
     if (!canvas) return;
 
-    const gameConfig = world.getResource<{ viewportWidth?: number; viewportHeight?: number }>("GameConfig");
-    const width = gameConfig?.viewportWidth ?? 800;
-    const height = gameConfig?.viewportHeight ?? 600;
+    const { width, height } = resolveHitRunViewport(world);
     const cameraX = resolveMainCameraX(world);
     const elapsed = resolveElapsed(world);
     resizeHitRunPresentationSession(world, width, height);

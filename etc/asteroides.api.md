@@ -205,6 +205,13 @@ export function asCoreWorld<TComponents extends ComponentRegistry>(world: World<
 export type AspectRatioPolicy = "contain" | "cover" | "stretch";
 
 // @public
+export const AspectRatioPolicySchema: z.ZodEnum<{
+    contain: "contain";
+    cover: "cover";
+    stretch: "stretch";
+}>;
+
+// @public
 export type AssetDescriptor = z.infer<typeof AssetDescriptorSchema>;
 
 // @public
@@ -443,6 +450,13 @@ export const BaseConfigSchema: z.ZodObject<{
         RESTART: z.ZodString;
     }, z.core.$strip>>;
     ENEMY_SFX_ENABLED: z.ZodOptional<z.ZodBoolean>;
+    viewportWidth: z.ZodOptional<z.ZodNumber>;
+    viewportHeight: z.ZodOptional<z.ZodNumber>;
+    aspectRatioPolicy: z.ZodOptional<z.ZodEnum<{
+        contain: "contain";
+        cover: "cover";
+        stretch: "stretch";
+    }>>;
 }, z.core.$strip>;
 
 // @public

@@ -1,6 +1,6 @@
 import { BaseConfigSchema } from "@tiny-aster/core";
 import { z } from "zod";
-import { ScreenDimensionsSchema, StandardControlKeysSchema } from "@tiny-aster/gameplay-kit";
+import { applyFixedViewportDefaults, ScreenDimensionsSchema, StandardControlKeysSchema } from "@tiny-aster/gameplay-kit";
 
 export const DEFAULT_PALETTE = {
   soil: "#0A0F1C",
@@ -189,7 +189,7 @@ export const CentipedeConfigSchema = BaseConfigSchema.extend({
     palette: DEFAULT_PALETTE,
     paletteColorblind: DEFAULT_PALETTE_COLORBLIND,
   }),
-});
+}).transform((config) => applyFixedViewportDefaults(config));
 
 export type CentipedeConfig = z.infer<typeof CentipedeConfigSchema>;
 

@@ -11,7 +11,8 @@ import type {
 import {
   getHitRunTheme,
   hasActiveHitRunPresentationSession,
-  resizeHitRunPresentationSession
+  resizeHitRunPresentationSession,
+  resolveHitRunViewport
 } from "./theme/HitRunPresentationSession";
 import {
   drawAmbientParticlesCanvas,
@@ -55,9 +56,7 @@ export const drawHitRunProceduralBackdrop: EffectDrawer<
   draw(ctx, world) {
     if (!hasActiveHitRunPresentationSession(world)) return;
 
-    const gameConfig = world.getResource<{ viewportWidth?: number; viewportHeight?: number }>("GameConfig");
-    const w = gameConfig?.viewportWidth ?? 800;
-    const h = gameConfig?.viewportHeight ?? 600;
+    const { width: w, height: h } = resolveHitRunViewport(world);
     const camX = resolveMainCameraX(world);
     const elapsed = resolveElapsed(world);
 

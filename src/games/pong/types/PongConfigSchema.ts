@@ -1,5 +1,5 @@
 import { BaseConfigSchema } from "@tiny-aster/core";
-import { ScreenDimensionsSchema } from "@tiny-aster/gameplay-kit";
+import { applyFixedViewportDefaults, ScreenDimensionsSchema } from "@tiny-aster/gameplay-kit";
 import { z } from "zod";
 
 /**
@@ -17,7 +17,7 @@ export const PongConfigSchema = BaseConfigSchema.extend({
   PADDLE_SPEED: z.number().default(400),
   MAX_SCORE: z.number().default(5),
   BALL_INVISIBLE_AFTER_HIT_TICKS: z.number().min(0).max(600).optional()
-});
+}).transform((config) => applyFixedViewportDefaults(config));
 
 export type PongConfig = z.infer<typeof PongConfigSchema>;
 

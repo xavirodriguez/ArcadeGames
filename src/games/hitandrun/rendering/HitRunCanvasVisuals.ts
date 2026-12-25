@@ -15,6 +15,7 @@ import type { PresentationFrame, PresentationPainter } from "../../shared/presen
 import type { HitRunPresentationEntitySnapshot } from "./theme/HitRunPresentationSnapshots";
 import {
   getHitRunPresentationSession,
+  resolveHitRunViewport,
   type HitRunPresentationSession
 } from "./theme/HitRunPresentationSession";
 import { getInterpolatedPosition } from "./HitRunRenderInterpolation";
@@ -40,12 +41,7 @@ export function getSkiaPainter(context: SkCanvas): SkiaPresentationPainter {
 }
 
 export function createPresentationFrame(world: World<CoreComponentRegistry>): PresentationFrame {
-  const config = world.getResource<{
-    readonly viewportWidth?: number;
-    readonly viewportHeight?: number;
-    readonly worldWidth?: number;
-    readonly worldHeight?: number;
-  }>("GameConfig");
+  const { width, height } = resolveHitRunViewport(world);
   const tick = world.presentationTick ?? 0;
   return {
     frameId: tick,
@@ -53,8 +49,8 @@ export function createPresentationFrame(world: World<CoreComponentRegistry>): Pr
     elapsedSeconds: tick / 60,
     deltaSeconds: 0,
     viewport: {
-      width: config?.viewportWidth ?? config?.worldWidth ?? 800,
-      height: config?.viewportHeight ?? config?.worldHeight ?? 600,
+      width,
+      height,
       pixelRatio: 1
     },
     camera: {

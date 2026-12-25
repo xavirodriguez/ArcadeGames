@@ -1,5 +1,5 @@
 import { BaseConfigSchema } from "@tiny-aster/core";
-import { ScreenDimensionsSchema } from "@tiny-aster/gameplay-kit";
+import { applyFixedViewportDefaults, ScreenDimensionsSchema } from "@tiny-aster/gameplay-kit";
 import { z } from "zod";
 
 export const GeometryWarsConfigSchema = BaseConfigSchema.extend({
@@ -18,7 +18,7 @@ export const GeometryWarsConfigSchema = BaseConfigSchema.extend({
   KINETIC_BURST_RADIUS: z.number().default(180),
   OVERDRIVE_DURATION: z.number().default(5.0),
   OVERDRIVE_FIRE_RATE_MULT: z.number().default(2.5),
-});
+}).transform((config) => applyFixedViewportDefaults(config));
 
 export type GeometryWarsConfig = z.infer<typeof GeometryWarsConfigSchema>;
 

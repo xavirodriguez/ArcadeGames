@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { BaseConfigSchema } from "@tiny-aster/core";
-import { ScreenDimensionsSchema } from "@tiny-aster/gameplay-kit";
+import { applyFixedViewportDefaults, ScreenDimensionsSchema } from "@tiny-aster/gameplay-kit";
 
 export const FroggerConfigSchema = BaseConfigSchema.extend({
   ...ScreenDimensionsSchema.shape,
@@ -65,7 +65,7 @@ export const FroggerConfigSchema = BaseConfigSchema.extend({
       PAUSE: "KeyP",
       RESTART: "KeyR",
     }),
-});
+}).transform((config) => applyFixedViewportDefaults(config));
 
 export type FroggerConfig = z.infer<typeof FroggerConfigSchema>;
 

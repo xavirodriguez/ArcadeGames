@@ -17,7 +17,8 @@ import {
   TileDefinition,
   LOCOMOTION_PROFILE_PRESETS,
   PHYSICS_MATERIAL_PRESETS,
-  createTransformComponent
+  createTransformComponent,
+  resolveViewportDimensions
 } from "@tiny-aster/core";
 import { CollisionLayers, ArcadeEntityBuilder } from "@tiny-aster/gameplay-kit";
 
@@ -548,14 +549,28 @@ export function syncLevelWorldDimensions(
   levelPlan: { totalWidth: number; totalHeight: number },
   defaultConfig: Record<string, unknown> & { TILE_SIZE: number; worldWidth?: number; worldHeight?: number }
 ): void {
-  const config = world.getResource<typeof defaultConfig & { viewportWidth?: number; viewportHeight?: number }>("GameConfig") || defaultConfig;
+  const config = world.getResource<
+    typeof defaultConfig & {
+      viewportWidth?: number;
+      viewportHeight?: number;
+      aspectRatioPolicy?: "contain" | "cover" | "stretch";
+    }
+  >("GameConfig") || defaultConfig;
   const worldWidth = levelPlan.totalWidth * config.TILE_SIZE;
   const worldHeight = levelPlan.totalHeight * config.TILE_SIZE;
+  const { viewportWidth, viewportHeight } = resolveViewportDimensions(
+    {
+      viewportWidth: config.viewportWidth ?? config.worldWidth,
+      viewportHeight: config.viewportHeight ?? config.worldHeight,
+    },
+    world.getResource<{ width?: number; height?: number }>("ScreenConfig")
+  );
 
   world.setResource("GameConfig", {
     ...config,
-    viewportWidth: config.viewportWidth ?? config.worldWidth ?? 800,
-    viewportHeight: config.viewportHeight ?? config.worldHeight ?? 600,
+    viewportWidth,
+    viewportHeight,
+    aspectRatioPolicy: config.aspectRatioPolicy ?? "contain",
     worldWidth,
     worldHeight
   });

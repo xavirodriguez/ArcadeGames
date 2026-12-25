@@ -1,4 +1,4 @@
-import type { CoreComponentRegistry, World } from "@tiny-aster/core";
+import { resolveViewportDimensions, type CoreComponentRegistry, type World } from "@tiny-aster/core";
 import type {
   PresentationRandom,
   PresentationSceneSnapshot,
@@ -784,6 +784,16 @@ export function getHitRunTheme(world: PresentationWorldReader): HitRunTheme {
 }
 
 const sessionViewport = new WeakMap<HitRunPresentationSession, { readonly width: number; readonly height: number }>();
+
+export function resolveHitRunViewport(
+  world: Pick<World<CoreComponentRegistry>, "getResource">
+): { readonly width: number; readonly height: number } {
+  const { viewportWidth, viewportHeight } = resolveViewportDimensions(
+    world.getResource<{ viewportWidth?: number; viewportHeight?: number }>("GameConfig"),
+    world.getResource<{ width?: number; height?: number }>("ScreenConfig")
+  );
+  return { width: viewportWidth, height: viewportHeight };
+}
 
 export function resizeHitRunPresentationSession(
   world: PresentationWorldReader,

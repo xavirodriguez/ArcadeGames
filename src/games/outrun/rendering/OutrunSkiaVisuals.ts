@@ -350,8 +350,22 @@ function createSkiaPath() {
   return Skia.Path.Make();
 }
 type CachedSkiaPath = ReturnType<typeof createSkiaPath>;
-const skiaMountainPathCache = new Map<string, CachedSkiaPath>();
-const skiaSnowPathCache = new Map<string, CachedSkiaPath>();
+import { BoundedLruCache } from "../../shared/rendering/BoundedLruCache";
+
+export const OUTRUN_SCENERY_CACHE_MAX_ENTRIES = 48;
+const skiaMountainPathCache = new BoundedLruCache<CachedSkiaPath>(OUTRUN_SCENERY_CACHE_MAX_ENTRIES);
+const skiaSnowPathCache = new BoundedLruCache<CachedSkiaPath>(OUTRUN_SCENERY_CACHE_MAX_ENTRIES);
+
+/** Returns current sizes of Skia scenery path caches (used by regression tests). */
+export function getOutrunSkiaSceneryCacheSizes(): { mountain: number; snow: number } {
+  return { mountain: skiaMountainPathCache.size, snow: skiaSnowPathCache.size };
+}
+
+/** Clears Skia scenery path caches (context invalidation or test reset). */
+export function clearOutrunSkiaSceneryCaches(): void {
+  skiaMountainPathCache.clear();
+  skiaSnowPathCache.clear();
+}
 function buildSkiaMountainPath(layer: MountainLayerLayout, screenW: number, horizonY: number): CachedSkiaPath {
   const path = createSkiaPath(); path.moveTo(0, horizonY);
   for (const point of layer.profile) path.lineTo(point.x, horizonY - point.height);

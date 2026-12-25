@@ -324,8 +324,22 @@ function drawAstroCanvas(ctx: CanvasRenderingContext2D, layout: OutrunSceneryLay
   ctx.beginPath(); ctx.arc(astro.x, astro.y, astro.radius, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
-const canvasMountainPathCache = new Map<string, Path2D>();
-const canvasSnowPathCache = new Map<string, Path2D>();
+import { BoundedLruCache } from "../../shared/rendering/BoundedLruCache";
+
+export const OUTRUN_SCENERY_CACHE_MAX_ENTRIES = 48;
+const canvasMountainPathCache = new BoundedLruCache<Path2D>(OUTRUN_SCENERY_CACHE_MAX_ENTRIES);
+const canvasSnowPathCache = new BoundedLruCache<Path2D>(OUTRUN_SCENERY_CACHE_MAX_ENTRIES);
+
+/** Returns current sizes of Canvas scenery path caches (used by regression tests). */
+export function getOutrunCanvasSceneryCacheSizes(): { mountain: number; snow: number } {
+  return { mountain: canvasMountainPathCache.size, snow: canvasSnowPathCache.size };
+}
+
+/** Clears Canvas scenery path caches (context invalidation or test reset). */
+export function clearOutrunCanvasSceneryCaches(): void {
+  canvasMountainPathCache.clear();
+  canvasSnowPathCache.clear();
+}
 function buildCanvasMountainPath(layer: MountainLayerLayout, screenW: number, horizonY: number): Path2D {
   const path = new Path2D();
   path.moveTo(0, horizonY);

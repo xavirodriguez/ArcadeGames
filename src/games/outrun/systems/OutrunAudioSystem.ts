@@ -1,21 +1,37 @@
 import { System, World } from "@tiny-aster/core";
+import type { IAudioPlayer } from "@tiny-aster/core";
 import type { OutrunComponentRegistry, OutrunEventRegistry, RaceStateComponent } from "../types/OutrunTypes";
-import { resolveOutrunSystemContext } from "./OutrunSystemUtils";
 import { createRaceAudioState, updateRaceAudioPhase, updateRaceEngineAudio } from "../../shared/audio/RaceAudio";
+
+/** Audio operations consumed by OutrunAudioSystem. */
+export type OutrunAudioPlayer = Pick<IAudioPlayer, "playSFX" | "playLoop" | "updateLoop" | "stopLoop">;
+
+/** Default speed thresholds (world units) when not overridden by game config. */
+export const OUTRUN_AUDIO_DEFAULTS = {
+  maxSpeed: 12000,
+  scrapeSpeed: 6000,
+} as const;
 
 /**
  * Manages audio playback for Out Run: continuous engine loop with pitch tied to speed,
  * skid loop during off-road driving, and one-shot SFX for race events.
  */
 export class OutrunAudioSystem extends System<OutrunComponentRegistry, OutrunEventRegistry> {
-  private audio: any;
+  private readonly audio: OutrunAudioPlayer | undefined;
+  private readonly maxSpeed: number;
+  private readonly scrapeSpeed: number;
   private readonly audioState = createRaceAudioState();
   private skidRunning = false;
   private checkpointCount = 0;
 
-  constructor(audio: any) {
+  constructor(
+    audio: OutrunAudioPlayer | undefined,
+    options?: { maxSpeed?: number; scrapeSpeed?: number }
+  ) {
     super();
     this.audio = audio;
+    this.maxSpeed = options?.maxSpeed ?? OUTRUN_AUDIO_DEFAULTS.maxSpeed;
+    this.scrapeSpeed = options?.scrapeSpeed ?? OUTRUN_AUDIO_DEFAULTS.scrapeSpeed;
   }
 
   public override update(
@@ -50,7 +66,7 @@ export class OutrunAudioSystem extends System<OutrunComponentRegistry, OutrunEve
     }
 
     // Update engine pitch based on speed
-    const speedRatio = (state.speed ?? 0) / 12000; // maxSpeed default
+    const speedRatio = (state.speed ?? 0) / this.maxSpeed;
     updateRaceEngineAudio(this.audioState, this.audio, speedRatio);
 
     // Skid detection (off-road or high lateral speed)
@@ -64,7 +80,7 @@ export class OutrunAudioSystem extends System<OutrunComponentRegistry, OutrunEve
     }
 
     // Scrape detection (off-road at high speed)
-    if (isSkidding && (state.speed ?? 0) > 6000) {
+    if (isSkidding && (state.speed ?? 0) > this.scrapeSpeed) {
       // Play scrape occasionally (cooldown handled by preset)
       this.audio.playSFX?.("car_scrape");
     }
@@ -78,6 +94,11 @@ export class OutrunAudioSystem extends System<OutrunComponentRegistry, OutrunEve
   }
 
   private stopAllLoops(): void {
+    if (!this.audio) {
+      this.audioState.engineRunning = false;
+      this.skidRunning = false;
+      return;
+    }
     if (this.audioState.engineRunning) {
       this.audio.stopLoop?.("engine_idle");
       this.audioState.engineRunning = false;
@@ -94,6 +115,7 @@ export class OutrunAudioSystem extends System<OutrunComponentRegistry, OutrunEve
   }
 
   public onResume(state: RaceStateComponent): void {
+    if (!this.audio) return;
     const phase = state?.racePhase ?? "racing";
     if (phase === "racing" && !this.audioState.engineRunning) {
       this.audio.playLoop?.("engine_idle", { volume: 0.4, playbackRate: 1.0 });
@@ -107,6 +129,7 @@ export class OutrunAudioSystem extends System<OutrunComponentRegistry, OutrunEve
     this.audioState.lastGearIndex = 0;
     this.audioState.countdownPlayed = false;
     this.audioState.goPlayed = false;
+    this.audioState.lastPhase = null;
     this.skidRunning = false;
     this.checkpointCount = 0;
   }

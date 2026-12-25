@@ -125,7 +125,6 @@ async function profileGame(
     consoleErrors.length,
     pageErrors.length
   );
-  // eslint-disable-next-line no-console
   console.log(`EP010_AC07_METRICS:${JSON.stringify(metrics)}`);
   expect(pageErrors).toHaveLength(0);
   expect(consoleErrors).toHaveLength(0);

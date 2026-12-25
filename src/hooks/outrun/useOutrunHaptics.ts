@@ -70,11 +70,15 @@ export function useOutrunHaptics(
   const shouldHapticsBeEnabled = useCallback((): boolean => {
     if (Platform.OS !== "web") return true;
     if (typeof window === "undefined") return true;
-    // Check prefers-reduced-motion
+    // Check prefers-reduced-motion; if matchMedia throws, keep haptics enabled as a feature-detect fallback.
     try {
       const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
       if (mediaQuery.matches) return false;
-    } catch (_e) {}
+    } catch (error) {
+      if (typeof __DEV__ !== "undefined" && __DEV__) {
+        console.warn("[useOutrunHaptics] matchMedia check failed; defaulting haptics enabled", error);
+      }
+    }
     // Check navigator.vibrate support
     if (typeof navigator === "undefined" || !navigator.vibrate) return false;
     return true;

@@ -41,12 +41,21 @@ export type OutrunLandscapeLegacyDecor = "coast" | "desert" | "sierra";
  * Profile references are registry keys, not drawing functions or assets.
  * Their registries are introduced by later implementation increments.
  */
-export interface OutrunLandscapeDescriptor {
-  readonly id: OutrunLandscapeId;
-  readonly family: OutrunLandscapeFamily;
-  readonly variant: OutrunLandscapeVariant;
-  /** Existing palette/decor family used by the compatibility adapter. */
-  readonly legacyDecor: OutrunLandscapeLegacyDecor;
+interface OutrunLandscapeIdentityMap {
+  "coast.default": { family: "coast"; variant: "default"; legacyDecor: "coast" };
+  "coast.mediterranean": { family: "coast"; variant: "mediterranean"; legacyDecor: "coast" };
+  "coast.tropical": { family: "coast"; variant: "tropical"; legacyDecor: "coast" };
+  "desert.default": { family: "desert"; variant: "default"; legacyDecor: "desert" };
+  "desert.canyon": { family: "desert"; variant: "canyon"; legacyDecor: "desert" };
+  "sierra.default": { family: "sierra"; variant: "default"; legacyDecor: "sierra" };
+  "sierra.alpine": { family: "sierra"; variant: "alpine"; legacyDecor: "sierra" };
+  "forest.humid": { family: "forest"; variant: "humid"; legacyDecor: "sierra" };
+  "forest.autumn": { family: "forest"; variant: "autumn"; legacyDecor: "sierra" };
+  "urban.default": { family: "urban"; variant: "default"; legacyDecor: "coast" };
+}
+
+type OutrunLandscapeProfileReferences = {
+  /** Profile keys, never drawing functions or graphics resources. */
   readonly paletteProfileId: string;
   readonly horizonProfileId: string;
   readonly roadsideProfileId: string;
@@ -54,7 +63,17 @@ export interface OutrunLandscapeDescriptor {
   readonly panoramaProfileId: string | null;
   /** Null until a regional atmosphere profile is registered. */
   readonly atmosphereProfileId: string | null;
-}
+};
+
+/**
+ * Descriptor identity is discriminated by ID: impossible family/variant
+ * combinations are rejected by TypeScript.
+ */
+export type OutrunLandscapeDescriptor = {
+  [Id in OutrunLandscapeId]: {
+    readonly id: Id;
+  } & OutrunLandscapeIdentityMap[Id] & OutrunLandscapeProfileReferences;
+}[OutrunLandscapeId];
 
 /** One ordered route stage. Hour is intentionally independent of region. */
 export interface OutrunLandscapeStage {

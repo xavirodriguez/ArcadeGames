@@ -16,6 +16,8 @@
     "preview-asteroids": {
       "distribution": "internal",
       "channel": "preview-asteroids",
+      "node": "22.14.0",
+      "pnpm": "10.30.3",
       "env": {
         "EXPO_PUBLIC_GAME_ID": "asteroids",
         "EXPO_PUBLIC_MULTIPLAYER_STATE": "hidden"

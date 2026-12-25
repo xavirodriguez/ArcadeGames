@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
 import {
   LayoutChangeEvent,
+  Platform,
   StyleProp,
   StyleSheet,
   View,
@@ -17,6 +18,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { TouchInputState, applyDeadzone2D } from "@tiny-aster/core";
 import { colors } from "@/theme/colors";
+import { HUD_SURFACE_TOKENS } from "@/theme/hudTokens";
 import { hapticImpactLight } from "@/utils/haptics";
 import { useGestureHandlerRootViewCheck } from "./useGestureHandlerRootViewCheck";
 
@@ -78,11 +80,20 @@ export function TouchVirtualJoystick({
   // On desktop PC with mouse, pointer is "fine"; on mobile devices, it's "coarse".
   // We hide the virtual joystick by default on coarse=false (PC/desktop) unless
   // the user starts a gesture, at which point it becomes visible temporarily.
-  const [isCoarsePointer, setIsCoarsePointer] = React.useState(
-    typeof window !== "undefined" ? window.matchMedia("(pointer: coarse)").matches : false
-  );
+  const [isCoarsePointer, setIsCoarsePointer] = React.useState(() => {
+    if (Platform.OS !== "web") {
+      return true;
+    }
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+      return window.matchMedia("(pointer: coarse)").matches;
+    }
+    return false;
+  });
 
   React.useEffect(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return;
+    }
     const mq = window.matchMedia("(pointer: coarse)");
     setIsCoarsePointer(mq.matches);
     const listener = (e: MediaQueryListEvent) => setIsCoarsePointer(e.matches);
@@ -243,7 +254,7 @@ export function TouchVirtualJoystick({
               height: BASE_RADIUS * 2,
               borderRadius: BASE_RADIUS,
               borderColor: color,
-              backgroundColor: "rgba(255,255,255,0.06)",
+              backgroundColor: HUD_SURFACE_TOKENS.overlayWhite06,
             },
           ]}
         >

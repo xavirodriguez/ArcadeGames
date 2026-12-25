@@ -1,6 +1,6 @@
 import React from "react";
 import { View, StyleSheet, ViewStyle, StyleProp } from "react-native";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { RadialBackground } from "@/components/RadialBackground";
 import { colors } from "@/theme";
 
@@ -10,17 +10,35 @@ interface GameScreenProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export const GameScreen: React.FC<GameScreenProps> = ({
+const GameScreenContent: React.FC<GameScreenProps> = ({
   children,
   showRadialBackground = true,
   style,
 }) => {
+  const insets = useSafeAreaInsets();
+  return (
+    <View
+      style={[
+        styles.container,
+        {
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        },
+        style,
+      ]}
+    >
+      {showRadialBackground && <RadialBackground />}
+      {children}
+    </View>
+  );
+};
+
+export const GameScreen: React.FC<GameScreenProps> = (props) => {
   return (
     <SafeAreaProvider>
-      <View style={[styles.container, style]}>
-        {showRadialBackground && <RadialBackground />}
-        {children}
-      </View>
+      <GameScreenContent {...props} />
     </SafeAreaProvider>
   );
 };

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { View, StyleSheet, Platform } from "react-native";
-import { useSharedValue } from "react-native-reanimated";
+import { useFrameCallback, useSharedValue, runOnJS } from "react-native-reanimated";
 import { World, GameLoop, CoreComponentRegistry, resolveViewport } from "@tiny-aster/core";
 import { CanvasRenderer as EngineCanvasRenderer } from "@tiny-aster/renderer-canvas";
 import { useGameWheel } from "@/src/hooks/useGameWheel";
@@ -11,6 +11,8 @@ import { HUD_SURFACE_TOKENS } from "@/src/theme";
 
 let SkiaRendererClass: any = null;
 let SkiaCanvasComponent: any = null;
+let SkiaPictureComponent: any = null;
+let SkiaApi: any = null;
 if (Platform.OS !== "web") {
   try {
     const SkiaModule = require("@tiny-aster/renderer-skia");
@@ -21,9 +23,20 @@ if (Platform.OS !== "web") {
   try {
     const SkiaModule = require("@shopify/react-native-skia");
     SkiaCanvasComponent = SkiaModule.Canvas;
+    SkiaPictureComponent = SkiaModule.Picture;
+    SkiaApi = SkiaModule.Skia;
   } catch (_err) {
     // Skia Canvas optional; native canvas absent until wired
   }
+}
+
+function createEmptySkiaPicture(): any {
+  if (!SkiaApi || typeof SkiaApi.PictureRecorder !== "function" || typeof SkiaApi.XYWHRect !== "function") {
+    return null;
+  }
+  const recorder = SkiaApi.PictureRecorder();
+  recorder.beginRecording(SkiaApi.XYWHRect(0, 0, 1, 1));
+  return recorder.finishRecordingAsPicture();
 }
 
 interface CanvasRendererProps<TRegistry extends CoreComponentRegistry> {
@@ -54,28 +67,35 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
   const skiaCanvasRef = useRef<any>(null);
   const onInitializeRef = useRef(onInitialize);
   onInitializeRef.current = onInitialize;
-  const [dpr, setDpr] = useState(() => (typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1));
+  const [dpr, setDpr] = useState(() =>
+    Platform.OS === "web" && typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1
+  );
 
   // Get fieldRect from GameLayoutShell (single source of truth for geometry)
   const fieldRect = useFieldRect();
   const insets = useGameLayoutInsets();
+  const effectiveDpr = Platform.OS === "web" ? dpr : 1;
   const screenConfigRef = useRef({
     width: fieldRect.width,
     height: fieldRect.height,
-    pixelRatio: dpr,
+    pixelRatio: effectiveDpr,
   });
   const viewportInputKeyRef = useRef<string | null>(null);
   const viewportRevisionRef = useRef(0);
   screenConfigRef.current = {
     width: fieldRect.width,
     height: fieldRect.height,
-    pixelRatio: dpr,
+    pixelRatio: effectiveDpr,
   };
   // Latest layout/insets/dpr for callbacks subscribed once per world/gameLoop.
-  const viewportSourceRef = useRef({ fieldRect, insets, dpr });
-  viewportSourceRef.current = { fieldRect, insets, dpr };
+  const viewportSourceRef = useRef({ fieldRect, insets, dpr: effectiveDpr });
+  viewportSourceRef.current = { fieldRect, insets, dpr: effectiveDpr };
   const lastSyncedWorldRef = useRef<World<TRegistry> | null>(null);
-  const skiaRedrawAlpha = useSharedValue(0);
+  const initialNativePictureRef = useRef<any>(undefined);
+  if (Platform.OS !== "web" && initialNativePictureRef.current === undefined) {
+    initialNativePictureRef.current = createEmptySkiaPicture();
+  }
+  const skiaPicture = useSharedValue<any>(initialNativePictureRef.current ?? null);
 
   // Scoped wheel event listener to handle scroll blocking and custom wheel mechanics
   useGameWheel(canvasRef, {
@@ -84,7 +104,14 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
   });
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (
+      Platform.OS !== "web" ||
+      typeof window === "undefined" ||
+      typeof window.addEventListener !== "function" ||
+      typeof window.matchMedia !== "function"
+    ) {
+      return;
+    }
 
     const handleDprChange = () => {
       setDpr(window.devicePixelRatio || 1);
@@ -112,6 +139,33 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
       mediaQuery?.removeEventListener("change", handleResolutionChange);
     };
   }, []);
+
+  // Sync ScreenConfig / ViewportSnapshot whenever layout or insets change (Web + Native)
+  useEffect(() => {
+    const activeWorld = typeof world === "function" ? world() : world;
+    const syncDpr = Platform.OS === "web" ? dpr : 1;
+    const nextWidth = Math.max(1, fieldRect.width);
+    const nextHeight = Math.max(1, fieldRect.height);
+    activeWorld.setResource("ScreenConfig", {
+      width: nextWidth,
+      height: nextHeight,
+      pixelRatio: syncDpr,
+    });
+    const gameConfig = activeWorld.getResource<ViewportGameConfigLike>("GameConfig");
+    const input = buildViewportInput({
+      fieldRect: { ...fieldRect, width: nextWidth, height: nextHeight },
+      insets,
+      dpr: syncDpr,
+      gameConfig,
+    });
+    viewportInputKeyRef.current = buildViewportInputKey(input, activeWorld);
+    viewportRevisionRef.current += 1;
+    const result = resolveViewport({ revision: viewportRevisionRef.current, ...input });
+    if (result.status === "success") {
+      activeWorld.setResource("ViewportSnapshot", result.snapshot);
+    }
+    lastSyncedWorldRef.current = activeWorld;
+  }, [world, fieldRect, insets, dpr]);
 
   useEffect(() => {
     if (Platform.OS !== "web" || !canvasRef.current) return;
@@ -160,41 +214,79 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
     };
   }, [world, gameLoop]);
 
-  // Native Skia render path (iOS/Android)
+  // Native Reanimated frame driver + Skia PictureRecorder render path (iOS/Android)
+  const shouldUseNativeLoop = Platform.OS !== "web" && Boolean(gameLoop) && Boolean(SkiaRendererClass);
+  const tickNativeGameLoop = useCallback(() => {
+    gameLoop?.tick();
+  }, [gameLoop]);
+
+  useFrameCallback(() => {
+    "worklet";
+    runOnJS(tickNativeGameLoop)();
+  }, shouldUseNativeLoop);
+
   useEffect(() => {
-    if (Platform.OS === "web" || !SkiaRendererClass || !gameLoop) return;
+    if (Platform.OS === "web" || !SkiaRendererClass || !SkiaApi || !gameLoop) return;
 
     if (!skiaRendererRef.current) {
-      skiaRendererRef.current = new SkiaRendererClass();
+      const renderer = new SkiaRendererClass();
+      skiaRendererRef.current = renderer;
+      const initResult = onInitializeRef.current?.(renderer);
+      if (initResult) {
+        initResult.catch((err) => console.error("[CanvasRenderer] onInitialize failed:", err));
+      }
     }
 
-    const unsub = gameLoop.subscribeRender((alpha) => {
-      const activeWorld = typeof world === "function" ? world() : world;
-      activeWorld.setResource("ScreenConfig", screenConfigRef.current);
-      const gameConfig = activeWorld.getResource<ViewportGameConfigLike>("GameConfig");
-      const input = buildViewportInput({ ...viewportSourceRef.current, gameConfig });
-      const key = buildViewportInputKey(input, activeWorld);
-      if (key !== viewportInputKeyRef.current) {
-        viewportInputKeyRef.current = key;
-        viewportRevisionRef.current += 1;
-        const result = resolveViewport({ revision: viewportRevisionRef.current, ...input });
-        if (result.status === "success") {
-          activeWorld.setResource("ViewportSnapshot", result.snapshot);
+    gameLoop.stopInternalLoop();
+
+    const unsub = subscribeRenderFrames(
+      gameLoop,
+      () => (typeof world === "function" ? world() : world),
+      (activeWorld, alpha) => {
+        const renderer = skiaRendererRef.current;
+        if (!renderer) return;
+
+        const { fieldRect: currentRect, insets: currentInsets } = viewportSourceRef.current;
+        const logicalW = Math.max(1, currentRect.width);
+        const logicalH = Math.max(1, currentRect.height);
+        const nativeScreenConfig = { width: logicalW, height: logicalH, pixelRatio: 1 };
+        const gameConfig = activeWorld.getResource<ViewportGameConfigLike>("GameConfig");
+        const input = buildViewportInput({
+          fieldRect: { ...currentRect, width: logicalW, height: logicalH },
+          insets: currentInsets,
+          dpr: 1,
+          gameConfig,
+        });
+        const key = buildViewportInputKey(input, activeWorld);
+        if (key !== viewportInputKeyRef.current) {
+          viewportInputKeyRef.current = key;
+          activeWorld.setResource("ScreenConfig", nativeScreenConfig);
+          viewportRevisionRef.current += 1;
+          const result = resolveViewport({ revision: viewportRevisionRef.current, ...input });
+          if (result.status === "success") {
+            activeWorld.setResource("ViewportSnapshot", result.snapshot);
+          }
+          lastSyncedWorldRef.current = activeWorld;
         }
+
+        const recorder = SkiaApi.PictureRecorder();
+        const recordingCanvas = recorder.beginRecording(
+          SkiaApi.XYWHRect(0, 0, logicalW, logicalH)
+        );
+        renderer.render(activeWorld, recordingCanvas, alpha);
+        skiaPicture.value = recorder.finishRecordingAsPicture();
       }
-      skiaRedrawAlpha.value = alpha;
-    });
+    );
 
     return () => {
-      unsub?.();
+      unsub();
     };
-  }, [world, gameLoop, SkiaRendererClass]);
+  }, [world, gameLoop, skiaPicture]);
 
   if (Platform.OS !== "web") {
-    if (!SkiaRendererClass || !SkiaCanvasComponent) return null;
-
-    const physicalWidth = Math.round(fieldRect.width * dpr);
-    const physicalHeight = Math.round(fieldRect.height * dpr);
+    if (!SkiaRendererClass || !SkiaCanvasComponent || !SkiaPictureComponent || !SkiaApi) {
+      return null;
+    }
 
     const containerStyle = {
       position: "absolute" as const,
@@ -208,35 +300,13 @@ export const CanvasRenderer = <TRegistry extends CoreComponentRegistry>({
       <View style={containerStyle}>
         <SkiaCanvasComponent
           ref={skiaCanvasRef}
-          style={{
-            width: physicalWidth,
-            height: physicalHeight,
-            touchAction: "none",
-          } as any}
+          style={styles.nativeCanvas}
         >
-          {(_canvas: any) => {
-            const activeWorld = typeof world === "function" ? world() : world;
-            skiaRendererRef.current?.render(activeWorld, _canvas, skiaRedrawAlpha.value);
-          }}
+          {initialNativePictureRef.current ? <SkiaPictureComponent picture={skiaPicture} /> : null}
         </SkiaCanvasComponent>
       </View>
     );
   }
-
-  // Sync ScreenConfig resource for backward compatibility with renderers that still read it
-  useEffect(() => {
-    const activeWorld = typeof world === "function" ? world() : world;
-    activeWorld.setResource("ScreenConfig", screenConfigRef.current);
-    const gameConfig = activeWorld.getResource<ViewportGameConfigLike>("GameConfig");
-    const input = buildViewportInput({ fieldRect, insets, dpr, gameConfig });
-    viewportInputKeyRef.current = buildViewportInputKey(input, activeWorld);
-    viewportRevisionRef.current += 1;
-    const result = resolveViewport({ revision: viewportRevisionRef.current, ...input });
-    if (result.status === "success") {
-      activeWorld.setResource("ViewportSnapshot", result.snapshot);
-    }
-    lastSyncedWorldRef.current = activeWorld;
-  }, [world, fieldRect, insets, dpr]);
 
   // The backing store derives from the same ScreenConfig the engine's
   // syncSize() reads (width/height/pixelRatio), so React and the renderer
@@ -275,5 +345,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: HUD_SURFACE_TOKENS.shadow,
+  },
+  nativeCanvas: {
+    width: "100%",
+    height: "100%",
   },
 });

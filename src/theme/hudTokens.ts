@@ -73,6 +73,8 @@ export const HUD_SURFACE_TOKENS = {
   scrim40: "rgba(0,0,0,0.4)",
   /** Notification card background (slightly stronger than hudBackground). */
   notificationBackground: "rgba(10, 14, 39, 0.92)",
+  /** 6% white overlay (virtual joystick base fill). */
+  overlayWhite06: "rgba(255,255,255,0.06)",
   /** 8% white overlay (critical/empty progress segments). */
   overlayWhite08: "rgba(255,255,255,0.08)",
   /** 10% white overlay (inactive tracks and segments). */

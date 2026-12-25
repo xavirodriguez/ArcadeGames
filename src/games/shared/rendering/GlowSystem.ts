@@ -214,12 +214,14 @@ export function renderSkiaGlow(
   const sharedPaint = getPaint();
   if (!sharedPaint) return;
 
+  const blurNormal = Skia.BlurStyle?.Normal ?? Skia.BlurMode?.Normal;
+
   // 1. Halo Layer — same p95 degradation threshold as Canvas.
   if (level < 1 && glow.haloAlpha > 0 && glow.haloBlur > 0) {
     sharedPaint.setColor(Skia.Color(glow.color));
     sharedPaint.setAlphaf(glow.haloAlpha);
-    if (Skia.MaskFilter) {
-      sharedPaint.setMaskFilter(Skia.MaskFilter.MakeBlur(Skia.BlurMode.Normal, glow.haloBlur, true));
+    if (Skia.MaskFilter && blurNormal !== undefined) {
+      sharedPaint.setMaskFilter(Skia.MaskFilter.MakeBlur(blurNormal, glow.haloBlur, true));
     } else {
       sharedPaint.setMaskFilter(null);
     }
@@ -230,8 +232,8 @@ export function renderSkiaGlow(
   if (level < 2 && glow.auraAlpha > 0 && glow.auraBlur > 0) {
     sharedPaint.setColor(Skia.Color(glow.color));
     sharedPaint.setAlphaf(glow.auraAlpha);
-    if (Skia.MaskFilter) {
-      sharedPaint.setMaskFilter(Skia.MaskFilter.MakeBlur(Skia.BlurMode.Normal, glow.auraBlur, true));
+    if (Skia.MaskFilter && blurNormal !== undefined) {
+      sharedPaint.setMaskFilter(Skia.MaskFilter.MakeBlur(blurNormal, glow.auraBlur, true));
     } else {
       sharedPaint.setMaskFilter(null);
     }

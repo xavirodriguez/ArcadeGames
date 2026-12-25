@@ -8,6 +8,7 @@ import type {
 } from "../types/OutrunTypes";
 import { DEFAULT_OUTRUN_CONFIG } from "../types/OutrunConfigSchema";
 import { createVisualPaletteResource } from "../utils/palette";
+import { createOutrunLandscapeResource } from "../landscape/OutrunLandscapeResolver";
 
 /**
  * Presentation-only daylight script. Reads race position and road length but
@@ -26,6 +27,8 @@ export class ColorScriptSystem extends System<OutrunComponentRegistry, OutrunEve
     if (!raceState || !roadData || roadData.trackLength <= 0 || config.visual.stages.length === 0) return;
 
     const visualPalette = createVisualPaletteResource(raceState, roadData, config);
+    const landscapeResource = createOutrunLandscapeResource(raceState, roadData, config);
     world.setResource("VisualPalette", visualPalette);
+    world.setResource("LandscapeResource", landscapeResource);
   }
 }

@@ -25,15 +25,28 @@ import {
   resolveCactusLineSegments,
   resolveDryShrubLineSegments,
   resolveWindTowerGeometry,
-  resolveChevronGeometry
+  resolveChevronGeometry,
+  resolveCypressGeometry,
+  resolveStoneWallGeometry,
+  resolveCityLampGeometry
 } from "./OutrunVisualHelpers";
 import { computeOutrunRoadSpeedLineSegments, resolveOutrunRoadSegmentArtwork } from "./OutrunRoadArtwork";
 import { fogIntensity, resolveRoadFogColor } from "./OutrunFog";
 import { resolveOutrunRoadsideArtworkStyle } from "./OutrunRoadsideArtwork";
-import { resolveOutrunPlayerPalette, resolveOutrunTrafficArtworkStyle, resolveOutrunTrafficVehicleGeometry } from "./OutrunVehicleArtwork";
+import {
+  resolveOutrunPlayerPalette,
+  resolveOutrunPlayerRimLight,
+  resolveOutrunTrafficArtworkStyle,
+  resolveOutrunTrafficVehicleGeometry
+} from "./OutrunVehicleArtwork";
 import { computeOutrunHeadlightBeams } from "./OutrunLighting";
 import { resolveOutrunHudLayout } from "./OutrunHudArtwork";
 import { resolveOutrunSceneryLayout, type OutrunSceneryLayout, type MountainLayerLayout } from "./OutrunScenery";
+import { resolvePanoramaDrawPlan } from "./panorama/OutrunPanoramaBuilder";
+import { clearOutrunPanoramaCaches, getSkiaPanoramaImage } from "./panorama/OutrunPanoramaCache";
+import type { OutrunPanoramaLayerRef } from "./panorama/OutrunPanoramaTypes";
+import { resolveHighSpeedWheelWakeParams } from "./OutrunAtmosphere";
+import type { OutrunVisualPaletteResource } from "../types/OutrunVisualTypes";
 import { colors } from "../../../theme/colors";
 import { hexToRgba } from "../../shared/rendering/CosmicPalette";
 
@@ -313,6 +326,55 @@ function drawRoadSpriteSkia(
         canvas.drawPath(bladesPath, bladesPaint);
         break;
       }
+      case "cypress": {
+        const cyp = resolveCypressGeometry(sx, sy, h);
+        const trunkPaint = Skia.Paint();
+        trunkPaint.setColor(Skia.Color(style.trunkColor));
+        trunkPaint.setStyle(Skia.PaintStyle.Fill);
+        canvas.drawRect(
+          Skia.XYWHRect(cyp.trunkRect.x, cyp.trunkRect.y, cyp.trunkRect.width, cyp.trunkRect.height),
+          trunkPaint
+        );
+        fillRoadsidePolygonSkia(canvas, cyp.bodyPolygon, style.foliageColor);
+        if (sw >= 28) {
+          fillRoadsidePolygonSkia(canvas, cyp.highlightPolygon, style.foliageLightColor);
+        }
+        break;
+      }
+      case "stone_wall": {
+        const wall = resolveStoneWallGeometry(sx, sy, style.width, h);
+        fillRoadsidePolygonSkia(canvas, wall.basePolygon, style.rockBaseColor);
+        if (sw >= 28) {
+          fillRoadsidePolygonSkia(canvas, wall.capPolygon, style.rockShadeColor);
+        }
+        break;
+      }
+      case "city_lamp": {
+        const lamp = resolveCityLampGeometry(sx, sy, h);
+        const postPaint = Skia.Paint();
+        postPaint.setColor(Skia.Color(style.rockShadeColor));
+        postPaint.setStyle(Skia.PaintStyle.Fill);
+        canvas.drawRect(
+          Skia.XYWHRect(lamp.postRect.x, lamp.postRect.y, lamp.postRect.width, lamp.postRect.height),
+          postPaint
+        );
+        canvas.drawRect(
+          Skia.XYWHRect(lamp.armRect.x, lamp.armRect.y, lamp.armRect.width, lamp.armRect.height),
+          postPaint
+        );
+        if (lightsOn && sw >= 32) {
+          const haloPaint = Skia.Paint();
+          haloPaint.setColor(Skia.Color(style.lightColor));
+          haloPaint.setAlphaf(0.25);
+          haloPaint.setStyle(Skia.PaintStyle.Fill);
+          canvas.drawCircle(lamp.bulbCenter.x, lamp.bulbCenter.y, lamp.haloRadius, haloPaint);
+        }
+        const bulbPaint = Skia.Paint();
+        bulbPaint.setColor(Skia.Color(style.lightColor));
+        bulbPaint.setStyle(Skia.PaintStyle.Fill);
+        canvas.drawCircle(lamp.bulbCenter.x, lamp.bulbCenter.y, lamp.bulbRadius, bulbPaint);
+        break;
+      }
     }
   }
 }
@@ -365,6 +427,7 @@ export function getOutrunSkiaSceneryCacheSizes(): { mountain: number; snow: numb
 export function clearOutrunSkiaSceneryCaches(): void {
   skiaMountainPathCache.clear();
   skiaSnowPathCache.clear();
+  clearOutrunPanoramaCaches();
 }
 function buildSkiaMountainPath(layer: MountainLayerLayout, screenW: number, horizonY: number): CachedSkiaPath {
   const path = createSkiaPath(); path.moveTo(0, horizonY);
@@ -418,12 +481,68 @@ function drawMountainLayersSkia(canvas: SkCanvas, layout: OutrunSceneryLayout, s
     }
   }
 }
+function drawPanoramaLayerSkia(
+  canvas: SkCanvas,
+  layer: OutrunPanoramaLayerRef | null,
+  horizonY: number,
+  screenW: number
+): void {
+  if (!Skia) return;
+  const plan = resolvePanoramaDrawPlan(layer, horizonY, screenW);
+  if (!plan) return;
+  const image = getSkiaPanoramaImage(plan.scene);
+  if (!image) return;
+  const paint = Skia.Paint();
+  paint.setAlphaf(plan.alpha);
+  for (const s of plan.slices) {
+    canvas.drawImageRect(
+      image,
+      Skia.XYWHRect(s.srcX, 0, s.srcW, plan.scene.height),
+      Skia.XYWHRect(s.destX, plan.destY, s.destW, plan.destH),
+      paint
+    );
+  }
+}
+
+function drawAtmosphereSkia(canvas: SkCanvas, layout: OutrunSceneryLayout, screenW: number): void {
+  if (!Skia) return;
+  const atmo = layout.atmosphere;
+  if (atmo.mistWisps.length > 0) {
+    const paint = Skia.Paint();
+    paint.setStyle(Skia.PaintStyle.Fill);
+    for (const wisp of atmo.mistWisps) {
+      paint.setColor(Skia.Color(wisp.color));
+      paint.setAlphaf(wisp.alpha);
+      canvas.drawOval(Skia.XYWHRect(wisp.x - wisp.rx, wisp.y - wisp.ry, wisp.rx * 2, wisp.ry * 2), paint);
+    }
+  }
+  if (atmo.horizonMotes.length > 0) {
+    const paint = Skia.Paint();
+    paint.setColor(Skia.Color(atmo.moteColor));
+    paint.setStyle(Skia.PaintStyle.Fill);
+    for (const mote of atmo.horizonMotes) {
+      paint.setAlphaf(mote.alpha);
+      canvas.drawCircle(mote.x, mote.y, mote.radius, paint);
+    }
+  }
+  if (atmo.horizonVeil.alpha > 0.01) {
+    const paint = Skia.Paint();
+    paint.setColor(Skia.Color(atmo.horizonVeil.color));
+    paint.setAlphaf(atmo.horizonVeil.alpha);
+    paint.setStyle(Skia.PaintStyle.Fill);
+    canvas.drawRect(Skia.XYWHRect(0, atmo.horizonVeil.topY, screenW, atmo.horizonVeil.height), paint);
+  }
+}
+
 function drawOutrunScenerySkia(canvas: SkCanvas, layout: OutrunSceneryLayout, screenW: number, screenH: number): void {
   drawSkyBandsSkia(canvas, layout, screenW);
   drawStarsSkia(canvas, layout);
   drawCloudsSkia(canvas, layout);
   drawAstroSkia(canvas, layout);
+  drawPanoramaLayerSkia(canvas, layout.panorama.primary, layout.horizonY, screenW);
+  drawPanoramaLayerSkia(canvas, layout.panorama.secondary, layout.horizonY, screenW);
   drawMountainLayersSkia(canvas, layout, screenW);
+  drawAtmosphereSkia(canvas, layout, screenW);
   const groundPaint = Skia.Paint(); groundPaint.setColor(Skia.Color(layout.groundColor));
   groundPaint.setStyle(Skia.PaintStyle.Fill);
   canvas.drawRect(Skia.XYWHRect(0, layout.horizonY, screenW, screenH - layout.horizonY), groundPaint);
@@ -452,7 +571,8 @@ function fillVehiclePolygonSkia(
 
 function drawOutrunPlayerVehicleSkia(
   canvas: SkCanvas,
-  config: import("../types/OutrunConfigSchema").OutrunConfig
+  config: import("../types/OutrunConfigSchema").OutrunConfig,
+  visualPalette?: OutrunVisualPaletteResource
 ): void {
   if (!Skia) return;
   const tuning = config.visual.tuning.playerCar;
@@ -491,6 +611,11 @@ function drawOutrunPlayerVehicleSkia(
   fillVehicleRoundedRectSkia(canvas, tuning.lightEndLeft, shared.carLightEnd);
   fillVehicleRoundedRectSkia(canvas, tuning.lightEndRight, shared.carLightEnd);
   fillVehicleRoundedRectSkia(canvas, tuning.licensePlate, shared.cream);
+
+  const rim = resolveOutrunPlayerRimLight(config, visualPalette);
+  if (rim) {
+    fillRoadsidePolygonSkia(canvas, rim.points, rim.color, rim.alpha);
+  }
 }
 
 function drawOutrunTrafficVehicleSkia(
@@ -584,13 +709,20 @@ export const drawSkiaOutrunRoad: ShapeDrawer<SkCanvas, OutrunComponentRegistry> 
       if (p.y1 <= p.y2 || p.y2 >= p.clip) continue;
       renderedCount++;
 
-      const artwork = resolveOutrunRoadSegmentArtwork(p.index, p.fog, visualPalette);
+      const artwork = resolveOutrunRoadSegmentArtwork(p.index, p.fog, visualPalette, sceneryLayout.landscapeId);
 
       // Depth haze and alternating ground stripe.
       const groundPaint = Skia.Paint();
       groundPaint.setColor(Skia.Color(artwork.groundColor));
       groundPaint.setStyle(Skia.PaintStyle.Fill);
       canvas.drawRect(Skia.XYWHRect(0, p.y2, screenW, p.y1 - p.y2), groundPaint);
+
+      if (artwork.terraceLineColor !== null) {
+        const terracePaint = Skia.Paint();
+        terracePaint.setColor(Skia.Color(artwork.terraceLineColor));
+        terracePaint.setStyle(Skia.PaintStyle.Fill);
+        canvas.drawRect(Skia.XYWHRect(0, p.y2, screenW, Math.max(1, (p.y1 - p.y2) * 0.22)), terracePaint);
+      }
 
       // Coast water pass.
       if (artwork.waterColor !== null) {
@@ -606,6 +738,15 @@ export const drawSkiaOutrunRoad: ShapeDrawer<SkCanvas, OutrunComponentRegistry> 
         waterPaint.setColor(Skia.Color(artwork.waterColor));
         waterPaint.setStyle(Skia.PaintStyle.Fill);
         canvas.drawPath(waterPath, waterPaint);
+        if (artwork.waterHighlightColor !== null) {
+          const highlightPaint = Skia.Paint();
+          highlightPaint.setColor(Skia.Color(artwork.waterHighlightColor));
+          highlightPaint.setStyle(Skia.PaintStyle.Fill);
+          canvas.drawRect(
+            Skia.XYWHRect(0, p.y2, Math.max(0, (p.x2 - outerW2) * 0.65), Math.max(1, (p.y1 - p.y2) * 0.35)),
+            highlightPaint
+          );
+        }
       }
 
       // Pianos pass.
@@ -633,6 +774,22 @@ export const drawSkiaOutrunRoad: ShapeDrawer<SkCanvas, OutrunComponentRegistry> 
       roadPaint.setColor(Skia.Color(artwork.roadColor));
       roadPaint.setStyle(Skia.PaintStyle.Fill);
       canvas.drawPath(roadPath, roadPaint);
+
+      if (artwork.wetRoadShimmerColor !== null && p.w1 > 18) {
+        const shimmerPaint = Skia.Paint();
+        shimmerPaint.setColor(Skia.Color(artwork.wetRoadShimmerColor));
+        shimmerPaint.setStyle(Skia.PaintStyle.Fill);
+        canvas.drawRect(Skia.XYWHRect(p.x1 - p.w1 * 0.28, p.y2, p.w1 * 0.56, p.y1 - p.y2), shimmerPaint);
+      }
+
+      if (artwork.roadLightPoolColor !== null && p.w1 > 18) {
+        const poolPaint = Skia.Paint();
+        poolPaint.setColor(Skia.Color(artwork.roadLightPoolColor));
+        poolPaint.setStyle(Skia.PaintStyle.Fill);
+        const rx = p.w1 * 0.3;
+        const ry = Math.max(1.5, (p.y1 - p.y2) * 1.4);
+        canvas.drawOval(Skia.XYWHRect(p.x1 - p.w1 * 0.55 - rx, p.y1 - ry, rx * 2, ry * 2), poolPaint);
+      }
 
       // Lane dashes pass.
       if (artwork.drawLane) {
@@ -707,6 +864,17 @@ export const drawSkiaOutrunRoad: ShapeDrawer<SkCanvas, OutrunComponentRegistry> 
     iterateOutrunSprites(canvas, count, roadData, config, palette.lightsOn, (c, sp, sx, sy, _sw, _roadW, lightsOn, clipY, depth) => {
       drawRoadSpriteSkia(c, sp, sx, sy, _sw, clipY, visualPalette, depth, lightsOn, activeMod, world);
     });
+
+    if (sceneryLayout.atmosphere.rainStreaks.length > 0) {
+      const rainPaint = Skia.Paint();
+      rainPaint.setColor(Skia.Color(sceneryLayout.atmosphere.rainColor));
+      rainPaint.setStyle(Skia.PaintStyle.Stroke);
+      rainPaint.setStrokeWidth(1);
+      for (const drop of sceneryLayout.atmosphere.rainStreaks) {
+        rainPaint.setAlphaf(drop.alpha);
+        canvas.drawLine(drop.x1, drop.y1, drop.x2, drop.y2, rainPaint);
+      }
+    }
   }
 };
 
@@ -721,7 +889,7 @@ export const drawSkiaOutrunCar: ShapeDrawer<SkCanvas, OutrunComponentRegistry> =
 
     canvas.save();
 
-    // Offroad Dust
+    // Offroad Dust & High-Speed Wheel Wake
     if (isOffroad && speedRatio > 0) {
       const { dustColor, particles } = resolveOffroadDustParams(world, state.playerZ, speedRatio);
       for (const p of particles) {
@@ -730,6 +898,17 @@ export const drawSkiaOutrunCar: ShapeDrawer<SkCanvas, OutrunComponentRegistry> =
         dustPaint.setAlphaf(p.alpha);
         dustPaint.setStyle(Skia.PaintStyle.Fill);
         canvas.drawCircle(baseX + p.dx, baseY + p.dy, p.radius, dustPaint);
+      }
+    } else {
+      const wake = resolveHighSpeedWheelWakeParams(world, state.lapTime, speedRatio);
+      if (wake) {
+        for (const p of wake.particles) {
+          const wakePaint = Skia.Paint();
+          wakePaint.setColor(Skia.Color(wake.color));
+          wakePaint.setAlphaf(p.alpha);
+          wakePaint.setStyle(Skia.PaintStyle.Fill);
+          canvas.drawCircle(baseX + p.dx, baseY + p.dy, p.radius, wakePaint);
+        }
       }
     }
 
@@ -750,7 +929,7 @@ export const drawSkiaOutrunCar: ShapeDrawer<SkCanvas, OutrunComponentRegistry> =
     canvas.translate(baseX, baseY);
     canvas.rotate((tiltAngle * 180) / Math.PI, 0, 0);
     canvas.scale(carScale * vehicleScale, carScale * vehicleScale);
-    drawOutrunPlayerVehicleSkia(canvas, config);
+    drawOutrunPlayerVehicleSkia(canvas, config, world.getResource<OutrunVisualPaletteResource>("VisualPalette"));
     canvas.restore();
   }
 };

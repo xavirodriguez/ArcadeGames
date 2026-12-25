@@ -13,3 +13,4 @@ export * from "./systems/ColorScriptSystem";
 export * from "./rendering/OutrunScenery";
 export * from "./systems/ParallaxSystem";
 export * from "./mods";
+export * from "./types/OutrunLandscapeTypes";

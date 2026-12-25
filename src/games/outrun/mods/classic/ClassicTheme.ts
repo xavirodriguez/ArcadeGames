@@ -58,8 +58,9 @@ export const classicTheme: OutrunThemeModule = {
     const KNOWN: Record<string, string> = {
       tree: "tree", pine: "pine", rock: "rock", palm: "palm",
       lighthouse: "lighthouse", cactus: "cactus", dry_shrub: "dry_shrub",
-      wind_tower: "wind_tower", cypress: "pine", wall: "rock",
-      lamp: "lighthouse", shrub: "dry_shrub"
+      wind_tower: "wind_tower", cypress: "cypress", stone_wall: "stone_wall",
+      city_lamp: "city_lamp", wall: "stone_wall",
+      lamp: "city_lamp", shrub: "dry_shrub"
     };
     return KNOWN[kind] ?? "dry_shrub";
   },

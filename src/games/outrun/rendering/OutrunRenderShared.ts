@@ -20,6 +20,8 @@ import { colors } from "../../../theme/colors";
 import type { OutrunVisualPaletteResource } from "../types/OutrunVisualTypes";
 import { createVisualPaletteResource } from "../utils/palette";
 import { shouldDrawOutrunRoadsideSprite } from "./OutrunRoadsideArtwork";
+import { getLandscapeDescriptor, resolveSegmentLandscapeId } from "../landscape/OutrunLandscapeRegistry";
+import { resolveVisibleRoadSegment } from "../landscape/OutrunLandscapeResolver";
 
 /** Standard racer vehicle body color options. */
 /** Capacity of module-level projection buffer. */
@@ -323,16 +325,19 @@ export function resolveOutrunHorizonContext(
     ? computeCloudParams(screenW, screenH, state.playerZ, state.playerX, 8, curveParallax * 0.4)
     : null;
 
-  const scenarioId = roadData.segments[0]?.scenarioId ?? palette.id;
+  const visibleSegment = resolveVisibleRoadSegment(roadData, state.playerZ);
+  const landscapeId = resolveSegmentLandscapeId(visibleSegment);
+  const descriptor = getLandscapeDescriptor(landscapeId);
+  const scenarioId = visibleSegment?.scenarioId ?? palette.id;
   let peaks: FacetedPeak[] | null = null;
   let buildings: CoastalBuilding[] | null = null;
   let hazeLines: HeatHazeLine[] | null = null;
 
-  if (scenarioId.includes("mountain")) {
+  if (descriptor.family === "sierra" || descriptor.family === "forest") {
     peaks = computeFacetedPeaks(screenW, horizonY, state.playerZ, state.playerX, palette.id, curveParallax);
-  } else if (scenarioId.includes("coast")) {
+  } else if (descriptor.family === "coast" || descriptor.family === "urban") {
     buildings = computeCoastalBuildings(screenW, horizonY, state.playerZ, state.playerX, curveParallax).buildings;
-  } else if (scenarioId.includes("desert")) {
+  } else if (descriptor.family === "desert") {
     hazeLines = computeHeatHazeLines(screenW, screenH, state.playerZ, state.playerX);
   }
 

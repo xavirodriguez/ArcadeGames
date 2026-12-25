@@ -2,7 +2,13 @@ import type { World } from "@tiny-aster/core";
 import { scenarioHash } from "./OutrunPalettes";
 import { computeOutrunCurvatureParallaxPx } from "./OutrunVisualHelpers";
 import { createVisualPaletteResource, groundColorAtDepth, lerpColor } from "../utils/palette";
+import { createOutrunLandscapeResource } from "../landscape/OutrunLandscapeResolver";
+import { getLandscapeDescriptor, resolveLegacyDecorLandscapeId } from "../landscape/OutrunLandscapeRegistry";
+import { buildOutrunPanoramaScene } from "./panorama/OutrunPanoramaBuilder";
+import type { OutrunPanoramaLayerRef } from "./panorama/OutrunPanoramaTypes";
+import { buildOutrunAtmosphereLayout, type OutrunAtmosphereLayout } from "./OutrunAtmosphere";
 import type { OutrunConfig } from "../types/OutrunConfigSchema";
+import type { OutrunLandscapeId, OutrunLandscapeResource } from "../types/OutrunLandscapeTypes";
 import type {
   OutrunVisualPoint, OutrunVisualPaletteResource, OutrunParallaxState
 } from "../types/OutrunVisualTypes";
@@ -24,6 +30,9 @@ export interface MountainLayerLayout {
 }
 export interface OutrunSceneryLayout {
   decor: OutrunVisualPaletteResource["decor"];
+  landscapeId: OutrunLandscapeId;
+  nextLandscapeId: OutrunLandscapeId;
+  horizonTransitionMode: "compatible-morph" | "crossfade";
   hour: OutrunVisualPaletteResource["hour"];
   quality: OutrunVisualPaletteResource["quality"];
   horizonY: number;
@@ -34,6 +43,11 @@ export interface OutrunSceneryLayout {
   clouds: CloudLayout[];
   stars: StarLayout[];
   astro: AstroLayout;
+  panorama: {
+    primary: OutrunPanoramaLayerRef | null;
+    secondary: OutrunPanoramaLayerRef | null;
+  };
+  atmosphere: OutrunAtmosphereLayout;
   mountainLayers: MountainLayerLayout[];
   snowPeakAlpha: number;
 }
@@ -76,14 +90,17 @@ export function resolveOutrunSceneryLayout(
     ?? createVisualPaletteResource(state, roadData, config);
   const parallaxState = world.getResource<OutrunParallaxState>("ParallaxState")
     ?? computeParallaxState(state, roadData, config);
-  return buildOutrunSceneryLayout(state, config, visualPalette, parallaxState);
+  const landscape = world.getResource<OutrunLandscapeResource>("LandscapeResource")
+    ?? createOutrunLandscapeResource(state, roadData, config);
+  return buildOutrunSceneryLayout(state, config, visualPalette, parallaxState, landscape);
 }
 
 export function buildOutrunSceneryLayout(
   state: RaceStateComponent,
   config: OutrunConfig,
   visualPalette: OutrunVisualPaletteResource,
-  parallax: OutrunParallaxState
+  parallax: OutrunParallaxState,
+  landscape?: OutrunLandscapeResource
 ): OutrunSceneryLayout {
   const screenW = config.WIDTH;
   const screenH = config.HEIGHT;
@@ -231,10 +248,62 @@ export function buildOutrunSceneryLayout(
     ? lerpColor(farGround, tuning.decor.desertSandColor, tuning.decor.desertGroundMix * desertWeight)
     : farGround;
 
+  const landscapeId = landscape?.landscapeId ?? resolveLegacyDecorLandscapeId(visualPalette.decor);
+  const nextLandscapeId = landscape?.nextLandscapeId ?? resolveLegacyDecorLandscapeId(visualPalette.nextDecor ?? visualPalette.decor);
+  const landscapeBlend = clamp01(landscape?.transitionBlend ?? decorBlend);
+  const currentDesc = getLandscapeDescriptor(landscapeId);
+  const nextDesc = getLandscapeDescriptor(nextLandscapeId);
+  const primaryScene = currentDesc.panoramaProfileId !== null
+    ? buildOutrunPanoramaScene({
+        landscapeId,
+        hour: visualPalette.hour,
+        quality: visualPalette.quality,
+        paletteMode: visualPalette.paletteMode,
+        tokens: visualPalette.tokens,
+        shared: visualPalette.shared,
+      })
+    : null;
+  const secondaryScene =
+    landscapeBlend > 0.01 &&
+    nextLandscapeId !== landscapeId &&
+    nextDesc.panoramaProfileId !== null
+      ? buildOutrunPanoramaScene({
+          landscapeId: nextLandscapeId,
+          hour: visualPalette.nextHour,
+          quality: visualPalette.quality,
+          paletteMode: visualPalette.paletteMode,
+          tokens: visualPalette.tokens,
+          shared: visualPalette.shared,
+        })
+      : null;
+
+  const panoramaScroll = primaryScene ? wrap(parallax.farOffsetX * 0.75, primaryScene.width) : 0;
+  const secondaryScroll = secondaryScene ? wrap(parallax.farOffsetX * 0.75, secondaryScene.width) : 0;
+  const panorama = {
+    primary: primaryScene ? { scene: primaryScene, scrollOffsetX: panoramaScroll, alpha: secondaryScene ? 1 - landscapeBlend : 1 } : null,
+    secondary: secondaryScene ? { scene: secondaryScene, scrollOffsetX: secondaryScroll, alpha: landscapeBlend } : null,
+  };
+  const atmosphere = buildOutrunAtmosphereLayout(state, config, visualPalette, landscapeId, horizonY, parallax.farOffsetX);
+  const horizonTransitionMode = landscape?.transition.horizon ?? "compatible-morph";
+
   return {
-    decor: visualPalette.decor, hour: visualPalette.hour, quality: visualPalette.quality,
-    horizonY, groundColor, creamColor: visualPalette.shared.cream,
-    cloudAlpha: tuning.clouds.alpha, skyBands, clouds, stars, astro, mountainLayers: layers,
-    snowPeakAlpha: tuning.mountains.snowPeakAlpha
+    decor: visualPalette.decor,
+    landscapeId,
+    nextLandscapeId,
+    horizonTransitionMode,
+    hour: visualPalette.hour,
+    quality: visualPalette.quality,
+    horizonY,
+    groundColor,
+    creamColor: visualPalette.shared.cream,
+    cloudAlpha: tuning.clouds.alpha,
+    skyBands,
+    clouds,
+    stars,
+    astro,
+    panorama,
+    atmosphere,
+    mountainLayers: layers,
+    snowPeakAlpha: tuning.mountains.snowPeakAlpha,
   };
 }

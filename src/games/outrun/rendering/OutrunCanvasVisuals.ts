@@ -23,16 +23,29 @@ import {
   resolveCactusLineSegments,
   resolveDryShrubLineSegments,
   resolveWindTowerGeometry,
-  resolveChevronGeometry
+  resolveChevronGeometry,
+  resolveCypressGeometry,
+  resolveStoneWallGeometry,
+  resolveCityLampGeometry
 } from "./OutrunVisualHelpers";
 import { computeOutrunRoadSpeedLineSegments, resolveOutrunRoadSegmentArtwork } from "./OutrunRoadArtwork";
 import { fogIntensity, resolveRoadFogColor } from "./OutrunFog";
 import { resolveOutrunRoadsideArtworkStyle } from "./OutrunRoadsideArtwork";
-import { resolveOutrunPlayerPalette, resolveOutrunTrafficArtworkStyle, resolveOutrunTrafficVehicleGeometry } from "./OutrunVehicleArtwork";
+import {
+  resolveOutrunPlayerPalette,
+  resolveOutrunPlayerRimLight,
+  resolveOutrunTrafficArtworkStyle,
+  resolveOutrunTrafficVehicleGeometry
+} from "./OutrunVehicleArtwork";
 import { computeOutrunHeadlightBeams } from "./OutrunLighting";
 import { resolveOutrunHudLayout } from "./OutrunHudArtwork";
 import { resolveOutrunSceneryLayout, type OutrunSceneryLayout, type MountainLayerLayout } from "./OutrunScenery";
+import { resolvePanoramaDrawPlan } from "./panorama/OutrunPanoramaBuilder";
+import { clearOutrunPanoramaCaches, getCanvasPanoramaSurface } from "./panorama/OutrunPanoramaCache";
+import type { OutrunPanoramaLayerRef } from "./panorama/OutrunPanoramaTypes";
+import { resolveHighSpeedWheelWakeParams } from "./OutrunAtmosphere";
 import { colors } from "../../../theme/colors";
+import type { OutrunVisualPaletteResource } from "../types/OutrunVisualTypes";
 import { hexToRgba } from "../../shared/rendering/CosmicPalette";
 
 type RoadsidePoint = { x: number; y: number };
@@ -287,6 +300,44 @@ function drawRoadSpriteCanvas(
         }
         break;
       }
+      case "cypress": {
+        const cyp = resolveCypressGeometry(sx, sy, h);
+        ctx.fillStyle = style.trunkColor;
+        ctx.fillRect(cyp.trunkRect.x, cyp.trunkRect.y, cyp.trunkRect.width, cyp.trunkRect.height);
+        fillRoadsidePolygonCanvas(ctx, cyp.bodyPolygon, style.foliageColor);
+        if (sw >= 28) {
+          fillRoadsidePolygonCanvas(ctx, cyp.highlightPolygon, style.foliageLightColor);
+        }
+        break;
+      }
+      case "stone_wall": {
+        const wall = resolveStoneWallGeometry(sx, sy, style.width, h);
+        fillRoadsidePolygonCanvas(ctx, wall.basePolygon, style.rockBaseColor);
+        if (sw >= 28) {
+          fillRoadsidePolygonCanvas(ctx, wall.capPolygon, style.rockShadeColor);
+        }
+        break;
+      }
+      case "city_lamp": {
+        const lamp = resolveCityLampGeometry(sx, sy, h);
+        ctx.fillStyle = style.rockShadeColor;
+        ctx.fillRect(lamp.postRect.x, lamp.postRect.y, lamp.postRect.width, lamp.postRect.height);
+        ctx.fillRect(lamp.armRect.x, lamp.armRect.y, lamp.armRect.width, lamp.armRect.height);
+        if (lightsOn && sw >= 32) {
+          ctx.save();
+          ctx.globalAlpha = 0.25;
+          ctx.fillStyle = style.lightColor;
+          ctx.beginPath();
+          ctx.arc(lamp.bulbCenter.x, lamp.bulbCenter.y, lamp.haloRadius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = style.lightColor;
+        ctx.beginPath();
+        ctx.arc(lamp.bulbCenter.x, lamp.bulbCenter.y, lamp.bulbRadius, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      }
     }
   }
 
@@ -339,6 +390,7 @@ export function getOutrunCanvasSceneryCacheSizes(): { mountain: number; snow: nu
 export function clearOutrunCanvasSceneryCaches(): void {
   canvasMountainPathCache.clear();
   canvasSnowPathCache.clear();
+  clearOutrunPanoramaCaches();
 }
 function buildCanvasMountainPath(layer: MountainLayerLayout, screenW: number, horizonY: number): Path2D {
   const path = new Path2D();
@@ -392,6 +444,61 @@ function drawMountainLayersCanvas(
     }
   }
 }
+function drawPanoramaLayerCanvas(
+  ctx: CanvasRenderingContext2D,
+  layer: OutrunPanoramaLayerRef | null,
+  horizonY: number,
+  screenW: number
+): void {
+  const plan = resolvePanoramaDrawPlan(layer, horizonY, screenW);
+  if (!plan) return;
+  const surface = getCanvasPanoramaSurface(plan.scene);
+  if (!surface) return;
+  ctx.save();
+  ctx.globalAlpha = plan.alpha;
+  for (const s of plan.slices) {
+    ctx.drawImage(surface, s.srcX, 0, s.srcW, plan.scene.height, s.destX, plan.destY, s.destW, plan.destH);
+  }
+  ctx.restore();
+}
+
+function drawAtmosphereCanvas(
+  ctx: CanvasRenderingContext2D,
+  layout: OutrunSceneryLayout,
+  screenW: number
+): void {
+  const atmo = layout.atmosphere;
+  if (atmo.mistWisps.length > 0) {
+    ctx.save();
+    for (const wisp of atmo.mistWisps) {
+      ctx.globalAlpha = wisp.alpha;
+      ctx.fillStyle = wisp.color;
+      ctx.beginPath();
+      ctx.ellipse(wisp.x, wisp.y, wisp.rx, wisp.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  if (atmo.horizonMotes.length > 0) {
+    ctx.save();
+    ctx.fillStyle = atmo.moteColor;
+    for (const mote of atmo.horizonMotes) {
+      ctx.globalAlpha = mote.alpha;
+      ctx.beginPath();
+      ctx.arc(mote.x, mote.y, mote.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  if (atmo.horizonVeil.alpha > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = atmo.horizonVeil.alpha;
+    ctx.fillStyle = atmo.horizonVeil.color;
+    ctx.fillRect(0, atmo.horizonVeil.topY, screenW, atmo.horizonVeil.height);
+    ctx.restore();
+  }
+}
+
 function drawOutrunSceneryCanvas(
   ctx: CanvasRenderingContext2D, layout: OutrunSceneryLayout, screenW: number, screenH: number
 ): void {
@@ -399,7 +506,10 @@ function drawOutrunSceneryCanvas(
   drawStarsCanvas(ctx, layout);
   drawCloudsCanvas(ctx, layout);
   drawAstroCanvas(ctx, layout);
+  drawPanoramaLayerCanvas(ctx, layout.panorama.primary, layout.horizonY, screenW);
+  drawPanoramaLayerCanvas(ctx, layout.panorama.secondary, layout.horizonY, screenW);
   drawMountainLayersCanvas(ctx, layout, screenW);
+  drawAtmosphereCanvas(ctx, layout, screenW);
   ctx.fillStyle = layout.groundColor;
   ctx.fillRect(0, layout.horizonY, screenW, screenH - layout.horizonY);
 }
@@ -439,7 +549,8 @@ function fillVehiclePolygonCanvas(
 
 function drawOutrunPlayerVehicleCanvas(
   ctx: CanvasRenderingContext2D,
-  config: import("../types/OutrunConfigSchema").OutrunConfig
+  config: import("../types/OutrunConfigSchema").OutrunConfig,
+  visualPalette?: OutrunVisualPaletteResource
 ): void {
   const tuning = config.visual.tuning.playerCar;
   const shared = resolveOutrunPlayerPalette(config);
@@ -469,6 +580,14 @@ function drawOutrunPlayerVehicleCanvas(
   fillVehicleRoundedRectCanvas(ctx, tuning.lightEndLeft, shared.carLightEnd);
   fillVehicleRoundedRectCanvas(ctx, tuning.lightEndRight, shared.carLightEnd);
   fillVehicleRoundedRectCanvas(ctx, tuning.licensePlate, shared.cream);
+
+  const rim = resolveOutrunPlayerRimLight(config, visualPalette);
+  if (rim) {
+    ctx.save();
+    ctx.globalAlpha = rim.alpha;
+    fillVehiclePolygonCanvas(ctx, rim.points, rim.color);
+    ctx.restore();
+  }
 }
 
 function drawOutrunTrafficVehicleCanvas(
@@ -559,11 +678,16 @@ export const drawOutrunRoad: ShapeDrawer<CanvasRenderingContext2D, OutrunCompone
       if (p.y1 <= p.y2 || p.y2 >= p.clip) continue;
       renderedCount++;
 
-      const artwork = resolveOutrunRoadSegmentArtwork(p.index, p.fog, visualPalette);
+      const artwork = resolveOutrunRoadSegmentArtwork(p.index, p.fog, visualPalette, sceneryLayout.landscapeId);
 
       // Depth haze and alternating ground stripe.
       ctx.fillStyle = artwork.groundColor;
       ctx.fillRect(0, p.y2, screenW, p.y1 - p.y2);
+
+      if (artwork.terraceLineColor !== null) {
+        ctx.fillStyle = artwork.terraceLineColor;
+        ctx.fillRect(0, p.y2, screenW, Math.max(1, (p.y1 - p.y2) * 0.22));
+      }
 
       // Coast water pass.
       if (artwork.waterColor !== null) {
@@ -577,6 +701,10 @@ export const drawOutrunRoad: ShapeDrawer<CanvasRenderingContext2D, OutrunCompone
         ctx.lineTo(0, p.y1);
         ctx.closePath();
         ctx.fill();
+        if (artwork.waterHighlightColor !== null) {
+          ctx.fillStyle = artwork.waterHighlightColor;
+          ctx.fillRect(0, p.y2, Math.max(0, (p.x2 - outerW2) * 0.65), Math.max(1, (p.y1 - p.y2) * 0.35));
+        }
       }
 
       // Pianos pass.
@@ -600,6 +728,18 @@ export const drawOutrunRoad: ShapeDrawer<CanvasRenderingContext2D, OutrunCompone
       ctx.lineTo(p.x1 - p.w1, p.y1);
       ctx.closePath();
       ctx.fill();
+
+      if (artwork.wetRoadShimmerColor !== null && p.w1 > 18) {
+        ctx.fillStyle = artwork.wetRoadShimmerColor;
+        ctx.fillRect(p.x1 - p.w1 * 0.28, p.y2, p.w1 * 0.56, p.y1 - p.y2);
+      }
+
+      if (artwork.roadLightPoolColor !== null && p.w1 > 18) {
+        ctx.fillStyle = artwork.roadLightPoolColor;
+        ctx.beginPath();
+        ctx.ellipse(p.x1 - p.w1 * 0.55, p.y1, p.w1 * 0.3, Math.max(1.5, (p.y1 - p.y2) * 1.4), 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Lane dashes pass.
       if (artwork.drawLane) {
@@ -669,9 +809,40 @@ export const drawOutrunRoad: ShapeDrawer<CanvasRenderingContext2D, OutrunCompone
       drawRoadSpriteCanvas(c, sp, sx, sy, _sw, clipY, visualPalette, depth, lightsOn, activeMod, world);
     });
 
+    if (sceneryLayout.atmosphere.rainStreaks.length > 0) {
+      ctx.save();
+      ctx.strokeStyle = sceneryLayout.atmosphere.rainColor;
+      ctx.lineWidth = 1;
+      for (const drop of sceneryLayout.atmosphere.rainStreaks) {
+        ctx.globalAlpha = drop.alpha;
+        ctx.beginPath();
+        ctx.moveTo(drop.x1, drop.y1);
+        ctx.lineTo(drop.x2, drop.y2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 };
+
+function drawWheelParticlesCanvas(
+  ctx: CanvasRenderingContext2D,
+  baseX: number,
+  baseY: number,
+  color: string,
+  particles: ReadonlyArray<{ dx: number; dy: number; radius: number; alpha: number }>
+): void {
+  ctx.fillStyle = color;
+  for (const p of particles) {
+    ctx.globalAlpha = p.alpha;
+    ctx.beginPath();
+    ctx.arc(baseX + p.dx, baseY + p.dy, p.radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1.0;
+}
 
 export const drawOutrunCar: ShapeDrawer<CanvasRenderingContext2D, OutrunComponentRegistry> = {
   draw(ctx, world, entity) {
@@ -684,17 +855,15 @@ export const drawOutrunCar: ShapeDrawer<CanvasRenderingContext2D, OutrunComponen
 
     ctx.save();
 
-    // Offroad Dust
+    // Offroad Dust & High-Speed Wheel Wake
     if (isOffroad && speedRatio > 0) {
       const { dustColor, particles } = resolveOffroadDustParams(world, state.playerZ, speedRatio);
-      for (const p of particles) {
-        ctx.fillStyle = dustColor;
-        ctx.globalAlpha = p.alpha;
-        ctx.beginPath();
-        ctx.arc(baseX + p.dx, baseY + p.dy, p.radius, 0, Math.PI * 2);
-        ctx.fill();
+      drawWheelParticlesCanvas(ctx, baseX, baseY, dustColor, particles);
+    } else {
+      const wake = resolveHighSpeedWheelWakeParams(world, state.lapTime, speedRatio);
+      if (wake) {
+        drawWheelParticlesCanvas(ctx, baseX, baseY, wake.color, wake.particles);
       }
-      ctx.globalAlpha = 1.0;
     }
 
     // Speed Lines
@@ -717,7 +886,7 @@ export const drawOutrunCar: ShapeDrawer<CanvasRenderingContext2D, OutrunComponen
     ctx.translate(baseX, baseY);
     ctx.rotate(tiltAngle);
     ctx.scale(carScale * vehicleScale, carScale * vehicleScale);
-    drawOutrunPlayerVehicleCanvas(ctx, config);
+    drawOutrunPlayerVehicleCanvas(ctx, config, world.getResource<OutrunVisualPaletteResource>("VisualPalette"));
     ctx.restore();
   }
 };

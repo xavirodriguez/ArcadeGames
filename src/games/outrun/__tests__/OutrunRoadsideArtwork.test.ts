@@ -47,9 +47,9 @@ function makeSprite(kind: string): RoadSegmentSprite {
 
 describe("Out Run roadside artwork", () => {
   it("maps legacy object kinds to the new biome silhouettes", () => {
-    expect(resolveOutrunRoadsideKind("cypress")).toBe("pine");
-    expect(resolveOutrunRoadsideKind("wall")).toBe("rock");
-    expect(resolveOutrunRoadsideKind("lamp")).toBe("lighthouse");
+    expect(resolveOutrunRoadsideKind("cypress")).toBe("cypress");
+    expect(resolveOutrunRoadsideKind("wall")).toBe("stone_wall");
+    expect(resolveOutrunRoadsideKind("lamp")).toBe("city_lamp");
     expect(resolveOutrunRoadsideKind("shrub")).toBe("dry_shrub");
     expect(resolveOutrunRoadsideKind("palm")).toBe("palm");
     expect(resolveOutrunRoadsideKind("cactus")).toBe("cactus");

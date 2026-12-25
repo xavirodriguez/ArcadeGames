@@ -5,10 +5,6 @@ import {
   Entity
 } from "@tiny-aster/core";
 
-  EventRegistry,
-  Entity
-} from "@tiny-aster/core";
-
 /**
  * Singleton race state for the player.
  * Stored as a singleton component; mutated only by simulation systems.
@@ -94,6 +90,8 @@ export interface RoadSegment {
   hill: number;
   /** Visual scenario theme for this segment. */
   scenarioId?: "coast" | "desert" | "mountain" | "classic_coast" | "classic_desert" | "classic_mountain";
+  /** Canonical regional identity; absent on legacy road data until migrated. */
+  landscapeId?: OutrunLandscapeSegmentId;
   /** Decorative roadside or over-road elements. */
   sprites?: RoadSegmentSprite[];
 }

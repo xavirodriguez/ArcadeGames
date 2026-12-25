@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef, FC } from "react";
-import { StyleSheet, View, Text, TouchableOpacity, Platform, ActivityIndicator } from "react-native";
+import { StyleSheet, View, Text, TouchableOpacity, Platform, ActivityIndicator, BackHandler } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PlayerProfileService } from "../../services/PlayerProfileService";
 import { router, useLocalSearchParams } from "expo-router";
@@ -44,6 +44,11 @@ import { TransitionOverlay } from "@/components/TransitionOverlay";
 import { TouchInputState } from "@tiny-aster/core";
 import { ScorePulse } from "@/components/ScorePulse";
 import { createAsteroidsHudDebugApi } from "@/debug/HudE2EDebug";
+import {
+  isStandaloneGameBuild,
+  resolveStandaloneHardwareBackAction,
+  shouldShowArcadeMenuButton,
+} from "@/games/shared/standaloneNavigation";
 import {
   GameScreen,
   GameTitle,
@@ -204,12 +209,47 @@ export default function AsteroidsScreen() {
     handleMultiplayerInput({ hyperspace: false });
   }, [handleMultiplayerInput]);
 
+  const isStandalone = isStandaloneGameBuild();
+
+  const handleExitToTitle = useCallback(() => {
+    setStarted(false);
+    setIsMulti(false);
+    setIsDaily(false);
+  }, []);
+
+  useEffect(() => {
+    if (!isStandalone || Platform.OS === "web") return;
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      const action = resolveStandaloneHardwareBackAction({
+        isSingleGame: true,
+        started,
+        isReady,
+        isPaused,
+        isGameOver: gameState?.isGameOver ?? false,
+      });
+      if (action === "allow-system-exit") {
+        return false;
+      }
+      if (action === "pause-game") {
+        togglePause();
+        return true;
+      }
+      if (action === "exit-to-title") {
+        handleExitToTitle();
+        return true;
+      }
+      return false;
+    });
+    return () => subscription.remove();
+  }, [isStandalone, started, isReady, isPaused, gameState?.isGameOver, togglePause, handleExitToTitle]);
+
   if (!started) {
     return (
       <GameThemeProvider gameKey="asteroids">
         <StartScreen
           title={t.menu.asteroids}
           highScore={highScore ?? 0}
+          showMenuButton={shouldShowArcadeMenuButton(isStandalone)}
           onStart={() => {
             if (initialSeed !== undefined) {
               restartWithSeed(initialSeed);
@@ -274,6 +314,7 @@ export default function AsteroidsScreen() {
           showDailyResults={showDailyResults}
           setShowDailyResults={setShowDailyResults}
           touchState={touchStateRef.current}
+          onExitToTitle={isStandalone ? handleExitToTitle : undefined}
         />
       </SafeAreaProvider>
     </GameErrorBoundary>
@@ -299,6 +340,7 @@ interface AsteroidsGameContentProps {
   showDailyResults: boolean;
   setShowDailyResults: (show: boolean) => void;
   touchState: TouchInputState | null;
+  onExitToTitle?: () => void;
 }
 
 function AsteroidsGameContent({
@@ -320,6 +362,7 @@ function AsteroidsGameContent({
   showDailyResults,
   setShowDailyResults,
   touchState,
+  onExitToTitle,
 }: AsteroidsGameContentProps) {
   const { t } = useTranslation();
   const showTouchControls = useShowTouchControls();
@@ -415,8 +458,9 @@ function AsteroidsGameContent({
           topRightSlot={
             <BackButton
               label={t.common.menu}
+              onPress={onExitToTitle}
               accessibilityLabel={t.common.back}
-              accessibilityHint="Regresa a la pantalla principal"
+              accessibilityHint={onExitToTitle ? "Regresa a la pantalla de título" : "Regresa a la pantalla principal"}
             />
           }
           missionSlot={
@@ -584,6 +628,7 @@ function AsteroidsGameContent({
 const StartScreen: FC<{
   title: string;
   highScore: number;
+  showMenuButton?: boolean;
   onStart: () => void;
   onStartMulti: () => void;
   playerName: string;
@@ -599,6 +644,7 @@ const StartScreen: FC<{
 }> = ({
   title,
   highScore,
+  showMenuButton = true,
   onStart,
   onStartMulti,
   playerName,
@@ -615,7 +661,7 @@ const StartScreen: FC<{
   const { t } = useTranslation();
   return (
     <GameScreen>
-      <BackButton label={t.common.menu} />
+      {showMenuButton && <BackButton label={t.common.menu} />}
       <GameTitle glowColor={colors.cyan}>{title}</GameTitle>
 
       <PlayerNameInput

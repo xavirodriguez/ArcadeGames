@@ -86,7 +86,9 @@ export class ExpoAudioPlayer implements IAudioPlayer {
 
   private bgmPlayer: AudioPlayer | null = null;
   private currentBgmUrl: string | null = null;
+  private isBgmPlaying = false;
   private wasBgmPlayingBeforeBackground = false;
+  private pausedLoopIdsOnBackground = new Set<string>();
 
   private masterVolume = 1.0;
   private sfxVolume = 0.85;
@@ -107,16 +109,27 @@ export class ExpoAudioPlayer implements IAudioPlayer {
   }
 
   /**
-   * Handles React Native AppState changes to pause BGM on background and resume on active.
+   * Handles React Native AppState changes to pause active BGM/loops on background and resume on active.
    */
   private handleAppStateChange = (nextAppState: AppStateStatus): void => {
     if (nextAppState === "background" || nextAppState === "inactive") {
-      if (this.bgmPlayer) {
+      if (this.bgmPlayer && this.isBgmPlaying) {
         try {
           this.wasBgmPlayingBeforeBackground = true;
+          this.isBgmPlaying = false;
           this.bgmPlayer.pause();
         } catch (_e) {
           // Defensive safe catch
+        }
+      }
+      for (const [id, loopPlayer] of this.loopPlayers.entries()) {
+        if (!this.pausedLoopIdsOnBackground.has(id)) {
+          try {
+            loopPlayer.pause();
+            this.pausedLoopIdsOnBackground.add(id);
+          } catch (_e) {
+            // Defensive safe catch
+          }
         }
       }
     } else if (nextAppState === "active") {
@@ -124,11 +137,24 @@ export class ExpoAudioPlayer implements IAudioPlayer {
       if (this.wasBgmPlayingBeforeBackground && this.bgmPlayer) {
         try {
           this.bgmPlayer.play();
+          this.isBgmPlaying = true;
         } catch (_e) {
           // Defensive safe catch
         }
       }
       this.wasBgmPlayingBeforeBackground = false;
+
+      for (const id of this.pausedLoopIdsOnBackground) {
+        const loopPlayer = this.loopPlayers.get(id);
+        if (loopPlayer) {
+          try {
+            loopPlayer.play();
+          } catch (_e) {
+            // Defensive safe catch
+          }
+        }
+      }
+      this.pausedLoopIdsOnBackground.clear();
     }
   };
 
@@ -280,6 +306,7 @@ export class ExpoAudioPlayer implements IAudioPlayer {
     if (this.currentBgmUrl === url && this.bgmPlayer) {
       try {
         this.bgmPlayer.play();
+        this.isBgmPlaying = true;
       } catch (e) {
         console.warn(`[ExpoAudioPlayer] Error resuming BGM "${url}":`, e);
       }
@@ -297,6 +324,7 @@ export class ExpoAudioPlayer implements IAudioPlayer {
         this.bgmPlayer.loop = true;
         this.bgmPlayer.volume = Math.max(0, Math.min(1, this.masterVolume * this.bgmVolume));
         this.bgmPlayer.play();
+        this.isBgmPlaying = true;
       }
     } catch (e) {
       console.warn(`[ExpoAudioPlayer] Failed to play BGM "${url}":`, e);
@@ -319,6 +347,7 @@ export class ExpoAudioPlayer implements IAudioPlayer {
     }
     this.currentBgmUrl = null;
     this.bgmPlayer = null;
+    this.isBgmPlaying = false;
     this.wasBgmPlayingBeforeBackground = false;
   }
 
@@ -326,6 +355,8 @@ export class ExpoAudioPlayer implements IAudioPlayer {
    * Pauses active background music.
    */
   public pauseBGM(): void {
+    this.isBgmPlaying = false;
+    this.wasBgmPlayingBeforeBackground = false;
     if (this.bgmPlayer) {
       try {
         this.bgmPlayer.pause();
@@ -468,6 +499,7 @@ export class ExpoAudioPlayer implements IAudioPlayer {
    * Stops a looping sound effect.
    */
   public stopLoop(id: string): void {
+    this.pausedLoopIdsOnBackground.delete(id);
     const player = this.loopPlayers.get(id);
     if (player) {
       try {
@@ -539,6 +571,7 @@ export class ExpoAudioPlayer implements IAudioPlayer {
     this.sfxPoolIndices.clear();
     this.sfxSources.clear();
     this.sfxLastPlayTime.clear();
+    this.pausedLoopIdsOnBackground.clear();
   }
 
   /**

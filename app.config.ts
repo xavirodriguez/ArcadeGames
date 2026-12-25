@@ -51,7 +51,13 @@ function basePlugins(splashImage: string): NonNullable<ExpoConfig["plugins"]> {
     "expo-router",
     "expo-asset",
     "expo-secure-store",
-    "expo-audio",
+    [
+      "expo-audio",
+      {
+        recordAudioAndroid: false,
+        enableBackgroundPlayback: false,
+      },
+    ],
     "expo-web-browser",
     "expo-font",
     [

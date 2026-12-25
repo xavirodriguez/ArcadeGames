@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 import { useKeepAwake } from "./useKeepAwake";
 import { useGameServices } from "../providers/GameServicesProvider";
 import { ExpoAudioPlayer } from "../audio/ExpoAudioPlayer";
@@ -10,6 +10,7 @@ import {
   releaseAudioAfterFailedConstruction,
   releaseUnadoptedCreatedAudio
 } from "./useGameAudioOwnership";
+import { createAppStatePauseHandler } from "./useGameAppStatePause";
 
 export type GameConfig = BaseGameConfig & {
   seed?: number;
@@ -221,6 +222,25 @@ export function useGame<
     };
   // Re-initialize if game class, external audio, or config change
   }, [GameClass, config, initialState, externalAudio]);
+
+  useEffect(() => {
+    if (
+      Platform.OS === "web" ||
+      !game ||
+      !isReady ||
+      typeof AppState?.addEventListener !== "function"
+    ) {
+      return;
+    }
+
+    const controller = createAppStatePauseHandler(game);
+    const subscription = AppState.addEventListener("change", controller.handleStateChange);
+
+    return () => {
+      controller.dispose();
+      subscription.remove();
+    };
+  }, [game, isReady]);
 
   const handleInput = useCallback((input: Partial<TInput>) => {
     if (!game) return;

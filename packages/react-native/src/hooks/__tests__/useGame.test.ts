@@ -11,6 +11,7 @@ import {
   releaseAudioAfterFailedConstruction,
   releaseUnadoptedCreatedAudio
 } from "../useGameAudioOwnership";
+import { createAppStatePauseHandler } from "../useGameAppStatePause";
 
 let mockPlatformOS = "web";
 
@@ -205,5 +206,56 @@ describe("useGame audio ownership (single disposer)", () => {
     } finally {
       consoleErrorSpy.mockRestore();
     }
+  });
+});
+
+describe("useGame AppState pause/resume lifecycle", () => {
+  test("auto-pauses running game on background/inactive and resumes on active", () => {
+    let paused = false;
+    const target = {
+      isPausedState: () => paused,
+      pause: jest.fn(() => {
+        paused = true;
+      }),
+      resume: jest.fn(() => {
+        paused = false;
+      }),
+    };
+
+    const handler = createAppStatePauseHandler(target);
+
+    handler.handleStateChange("background");
+    expect(target.pause).toHaveBeenCalledTimes(1);
+    expect(paused).toBe(true);
+
+    // Repeated background/inactive transitions do not pause twice
+    handler.handleStateChange("inactive");
+    expect(target.pause).toHaveBeenCalledTimes(1);
+
+    handler.handleStateChange("active");
+    expect(target.resume).toHaveBeenCalledTimes(1);
+    expect(paused).toBe(false);
+  });
+
+  test("preserves manual pause across background -> active transitions", () => {
+    let paused = true;
+    const target = {
+      isPausedState: () => paused,
+      pause: jest.fn(() => {
+        paused = true;
+      }),
+      resume: jest.fn(() => {
+        paused = false;
+      }),
+    };
+
+    const handler = createAppStatePauseHandler(target);
+
+    handler.handleStateChange("background");
+    expect(target.pause).not.toHaveBeenCalled();
+
+    handler.handleStateChange("active");
+    expect(target.resume).not.toHaveBeenCalled();
+    expect(paused).toBe(true);
   });
 });

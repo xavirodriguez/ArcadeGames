@@ -234,6 +234,44 @@ describe("ExpoAudioPlayer", () => {
     expect(mockPlayer.play).toHaveBeenCalled();
   });
 
+  test("does not resume manually paused BGM when returning from background", () => {
+    const player = new ExpoAudioPlayer();
+    player.playBGM("bgm1", "/audio/bgm.mp3");
+    player.pauseBGM();
+    mockPlayer.play.mockClear();
+    mockPlayer.pause.mockClear();
+
+    appStateListener!("background");
+    expect(mockPlayer.pause).not.toHaveBeenCalled();
+
+    appStateListener!("active");
+    expect(mockPlayer.play).not.toHaveBeenCalled();
+  });
+
+  test("pauses active loop players on background and resumes them on active", () => {
+    const loopPlayer = {
+      volume: 1.0,
+      playbackRate: 1.0,
+      loop: false,
+      play: jest.fn(),
+      pause: jest.fn(),
+      seekTo: jest.fn().mockResolvedValue(undefined),
+      setPlaybackRate: jest.fn(),
+      remove: jest.fn()
+    };
+    (createAudioPlayer as jest.Mock).mockReturnValueOnce(loopPlayer);
+
+    const player = new ExpoAudioPlayer();
+    player.playLoop("thrust_loop");
+    expect(loopPlayer.play).toHaveBeenCalledTimes(1);
+
+    appStateListener!("background");
+    expect(loopPlayer.pause).toHaveBeenCalledTimes(1);
+
+    appStateListener!("active");
+    expect(loopPlayer.play).toHaveBeenCalledTimes(2);
+  });
+
   test("pools SFX players for rapid triggers without cut-offs", async () => {
     const player = new ExpoAudioPlayer();
     await player.loadSFX("shoot", "/assets/audio/combat/shoot.wav");

@@ -13,6 +13,17 @@
       "distribution": "internal",
       "channel": "preview"
     },
+    "preview-asteroids": {
+      "distribution": "internal",
+      "channel": "preview-asteroids",
+      "env": {
+        "EXPO_PUBLIC_GAME_ID": "asteroids",
+        "EXPO_PUBLIC_MULTIPLAYER_STATE": "hidden"
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    },
     "production": {
       "autoIncrement": true,
       "channel": "production"

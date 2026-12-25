@@ -1,3 +1,4 @@
+import type { OutrunLandscapeSegmentId } from "./OutrunLandscapeTypes";
 import {
   CoreComponentRegistry,
   EventRegistry,
@@ -89,6 +90,8 @@ export interface RoadSegment {
   hill: number;
   /** Visual scenario theme for this segment. */
   scenarioId?: "coast" | "desert" | "mountain" | "classic_coast" | "classic_desert" | "classic_mountain";
+  /** Canonical regional identity; absent on legacy road data until migrated. */
+  landscapeId?: OutrunLandscapeSegmentId;
   /** Decorative roadside or over-road elements. */
   sprites?: RoadSegmentSprite[];
 }

@@ -45,7 +45,6 @@ export const AUTHORIZED_SCREEN_CONFIG_WRITERS = new Set([
 export const LEGACY_SCREEN_CONFIG_ALLOWLIST = new Set([
   "packages/games/src/geometrywars/scenes/GeometryWarsGameScene.ts",
   "packages/games/src/space-invaders/scenes/SpaceInvadersGameScene.ts",
-  "src/games/asteroids/campaign20/AsteroidsCampaignGame.ts",
   "src/games/vertical-shmup/scenes/ShmupGameScene.ts",
 ]);
 

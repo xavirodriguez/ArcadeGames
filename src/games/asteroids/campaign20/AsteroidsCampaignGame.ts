@@ -64,14 +64,15 @@ const INPUT_BITS = {
  * Portability contract:
  * - Imports strictly from `@tiny-aster/core`, `@tiny-aster/gameplay-kit`, and `@tiny-aster/renderer-canvas`.
  * - No DOM, React, `localStorage`, `AudioContext`, `Math.random`, or `Date.now` inside simulation code.
- * - Fixed logical arena (`800x540`) is kept in `ScreenConfig`; host CSS scales the canvas viewport.
+ * - Fixed logical arena (`800x540`) is published through `GameConfig`; `ScreenConfig` tracks the host render surface.
  *
  * Engine notes (see `/ENGINE_FEEDBACK.md`):
  * - Uses `PhysicsIntegrateSystem` (replaces deprecated `MovementSystem`).
  * - Registers `HierarchySystem` in `SystemPhase.Transform` so `worldX/worldY/worldRotation` stay synced
  *   for both `CollisionSystem2D` and `CanvasRenderer`.
- * - Re-registers `AsteroidsConfig`, `TouchInputState`, and `ScreenConfig` in `onRegisterSystems()`
+ * - Re-registers `AsteroidsConfig`, `GameConfig`, and `TouchInputState` in `onRegisterSystems()`
  *   because `BaseGame.restart()` creates a fresh `World`.
+ * - `CanvasRenderer` exclusively publishes the live `ScreenConfig` and `ViewportSnapshot`.
  */
 export class AsteroidsCampaignGame extends BaseGame<
   AsteroidsStateSnapshot,
@@ -83,6 +84,23 @@ export class AsteroidsCampaignGame extends BaseGame<
   public readonly touchInput: TouchInputState;
   private currentScenario: number;
   private playMode: AsteroidsPlayMode;
+
+  /**
+   * Publishes the fixed arena independently from the host render surface.
+   * CanvasRenderer updates ScreenConfig to the measured fieldRect; render-plan
+   * dimensions must continue to describe the 800x540 logical game world.
+   */
+  private syncGameConfigResource(): void {
+    const { width, height } = this.gameConfig.arena;
+    this.world.setResource('GameConfig', {
+      ...this.gameConfig,
+      worldWidth: width,
+      worldHeight: height,
+      viewportWidth: width,
+      viewportHeight: height,
+      aspectRatioPolicy: 'contain' as const,
+    });
+  }
 
   constructor(options: AsteroidsCampaignGameOptions = {}) {
     super({
@@ -104,21 +122,13 @@ export class AsteroidsCampaignGame extends BaseGame<
 
     this.world.setResource('AsteroidsConfig', this.gameConfig);
     this.world.setResource('TouchInputState', this.touchInput);
-    this.world.setResource('ScreenConfig', {
-      width: this.gameConfig.arena.width,
-      height: this.gameConfig.arena.height,
-      pixelRatio: 1,
-    });
+    this.syncGameConfigResource();
   }
 
   protected override async onRegisterSystems(): Promise<void> {
     this.world.setResource('AsteroidsConfig', this.gameConfig);
     this.world.setResource('TouchInputState', this.touchInput);
-    this.world.setResource('ScreenConfig', {
-      width: this.gameConfig.arena.width,
-      height: this.gameConfig.arena.height,
-      pixelRatio: typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
-    });
+    this.syncGameConfigResource();
 
     // Input phase
     this.world.addSystem(new AsteroidsInputSystem(), {

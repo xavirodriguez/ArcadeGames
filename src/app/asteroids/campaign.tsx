@@ -31,7 +31,7 @@ import { useAsteroidsCampaignGame } from "@/hooks/useAsteroidsCampaignGame";
 import { useShowTouchControls } from "@/hooks/useShowTouchControls";
 import { useTranslation } from "@/hooks/useTranslation";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
-import { colors, spacing, typography, HUD_ACCENT_TOKENS, HUD_SURFACE_TOKENS } from "@/theme";
+import { colors, spacing, typography, HUD_ACCENT_TOKENS, HUD_SURFACE_TOKENS, OVERLAY_TOKENS } from "@/theme";
 import { hapticSelection } from "@/utils/haptics";
 
 type FamilyFilter = "all" | ScenarioFamily;
@@ -360,68 +360,72 @@ export default function AsteroidsCampaignScreen() {
 
   const overlaySlot =
     gameState.isVictory || gameState.isGameOver ? (
-      <View testID="campaign-end-overlay" style={styles.overlay}>
-        <Text style={styles.overlayTitle}>
-          {gameState.isVictory
-            ? campaignCopy.overlays.victory_title
-            : campaignCopy.overlays.gameover_title}
-        </Text>
-        <Text style={styles.overlayScore}>
-          {campaignCopy.overlays.final_score}: {gameState.score}
-        </Text>
-        <View style={styles.overlayButtons}>
-          {gameState.level < gameState.maxLevels && (
+      <View testID="campaign-end-overlay" style={styles.overlayBackdrop}>
+        <View style={styles.overlayPanel}>
+          <Text style={styles.overlayTitle}>
+            {gameState.isVictory
+              ? campaignCopy.overlays.victory_title
+              : campaignCopy.overlays.gameover_title}
+          </Text>
+          <Text style={styles.overlayScore}>
+            {campaignCopy.overlays.final_score}: {gameState.score}
+          </Text>
+          <View style={styles.overlayButtons}>
+            {gameState.level < gameState.maxLevels && (
+              <NeonButton
+                variant="white"
+                onPress={() => {
+                  hapticSelection();
+                  const next = gameState.level + 1;
+                  setSelectedLevel(next);
+                  void selectScenario(next, playMode);
+                }}
+              >
+                {campaignCopy.overlays.next_scenario}
+              </NeonButton>
+            )}
             <NeonButton
-              variant="white"
+              variant="cyan"
               onPress={() => {
                 hapticSelection();
-                const next = gameState.level + 1;
-                setSelectedLevel(next);
-                void selectScenario(next, playMode);
+                void restart();
               }}
             >
-              {campaignCopy.overlays.next_scenario}
+              {campaignCopy.overlays.retry}
             </NeonButton>
-          )}
-          <NeonButton
-            variant="cyan"
-            onPress={() => {
-              hapticSelection();
-              void restart();
-            }}
-          >
-            {campaignCopy.overlays.retry}
-          </NeonButton>
-          <NeonButton
-            variant="pink"
-            onPress={() => {
-              hapticSelection();
-              setStarted(false);
-            }}
-          >
-            {campaignCopy.overlays.scenario_select}
-          </NeonButton>
+            <NeonButton
+              variant="pink"
+              onPress={() => {
+                hapticSelection();
+                setStarted(false);
+              }}
+            >
+              {campaignCopy.overlays.scenario_select}
+            </NeonButton>
+          </View>
         </View>
       </View>
     ) : isPaused ? (
-      <View testID="campaign-pause-overlay" style={styles.overlay}>
-        <Text style={styles.overlayTitle}>{campaignCopy.overlays.paused_title}</Text>
-        <View style={styles.overlayButtons}>
-          <NeonButton variant="cyan" onPress={togglePause}>
-            {campaignCopy.overlays.resume}
-          </NeonButton>
-          <NeonButton variant="white" onPress={() => void restart()}>
-            {campaignCopy.overlays.retry}
-          </NeonButton>
-          <NeonButton
-            variant="pink"
-            onPress={() => {
-              hapticSelection();
-              setStarted(false);
-            }}
-          >
-            {campaignCopy.overlays.scenario_select}
-          </NeonButton>
+      <View testID="campaign-pause-overlay" style={styles.overlayBackdrop}>
+        <View style={styles.overlayPanel}>
+          <Text style={styles.overlayTitle}>{campaignCopy.overlays.paused_title}</Text>
+          <View style={styles.overlayButtons}>
+            <NeonButton variant="cyan" onPress={togglePause}>
+              {campaignCopy.overlays.resume}
+            </NeonButton>
+            <NeonButton variant="white" onPress={() => void restart()}>
+              {campaignCopy.overlays.retry}
+            </NeonButton>
+            <NeonButton
+              variant="pink"
+              onPress={() => {
+                hapticSelection();
+                setStarted(false);
+              }}
+            >
+              {campaignCopy.overlays.scenario_select}
+            </NeonButton>
+          </View>
         </View>
       </View>
     ) : null;
@@ -852,7 +856,20 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "800",
   },
-  overlay: {
+  overlayBackdrop: {
+    flex: 1,
+    alignSelf: "stretch",
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    backgroundColor: OVERLAY_TOKENS.scrim70,
+  },
+  overlayPanel: {
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: 960,
     alignItems: "center",
     justifyContent: "center",
     gap: 12,
@@ -862,7 +879,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.gold,
     backgroundColor: HUD_SURFACE_TOKENS.notificationBackground,
-    marginHorizontal: spacing.md,
   },
   overlayTitle: {
     color: colors.gold,
@@ -876,6 +892,7 @@ const styles = StyleSheet.create({
     fontFamily: typography.game,
     fontSize: 15,
     fontWeight: "700",
+    textAlign: "center",
   },
   overlayButtons: {
     flexDirection: "row",

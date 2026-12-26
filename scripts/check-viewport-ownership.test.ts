@@ -55,3 +55,17 @@ test("allows legacy ScreenConfig allowlist entries but blocks ViewportSnapshot t
   assert.equal(violations.length, 1);
   assert.equal(violations[0].resource, "ViewportSnapshot");
 });
+
+
+test("flags a regression if Asteroids campaign starts publishing the live ScreenConfig", () => {
+  const violations = findViewportOwnershipViolations([
+    {
+      file: "src/games/asteroids/campaign20/AsteroidsCampaignGame.ts",
+      text: `this.world.setResource("ScreenConfig", { width: 800, height: 540 });`,
+    },
+  ]);
+  assert.deepEqual(
+    violations.map((violation) => violation.resource),
+    ["ScreenConfig"],
+  );
+});

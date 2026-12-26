@@ -121,6 +121,40 @@ describe('AsteroidsCampaignGame (20-scenario combinatorial Tiny Aster ECS)', () 
     expect(families.has('physics')).toBe(true);
   });
 
+  it('publishes the fixed arena viewport without replacing the host surface, including after restart', async () => {
+    const game = new AsteroidsCampaignGame({ headless: true, manualLoop: true, seed: 7 });
+    const hostScreenConfig = { width: 1440, height: 900, pixelRatio: 2 };
+    game.getWorld().setResource('ScreenConfig', hostScreenConfig);
+
+    await game.init();
+
+    const { width, height } = game.gameConfig.arena;
+    const expectFixedViewport = (): void => {
+      expect(
+        game.getWorld().getResource<{
+          worldWidth?: number;
+          worldHeight?: number;
+          viewportWidth?: number;
+          viewportHeight?: number;
+          aspectRatioPolicy?: string;
+        }>('GameConfig'),
+      ).toMatchObject({
+        worldWidth: width,
+        worldHeight: height,
+        viewportWidth: width,
+        viewportHeight: height,
+        aspectRatioPolicy: 'contain',
+      });
+    };
+
+    expectFixedViewport();
+    expect(game.getWorld().getResource('ScreenConfig')).toEqual(hostScreenConfig);
+
+    await game.restart(9);
+    expectFixedViewport();
+    game.destroy();
+  });
+
   it('produces identical snapshot hash over 600 ticks across multiple scenario families', async () => {
     for (const scenario of [1, 5, 14, 16, 19]) {
       const a = await runDeterministicSession(7, 600, scenario);

@@ -13,7 +13,10 @@ import {
   TrailSystem,
   type BaseGameConfig,
   type CompactInputFrame,
+  type Renderer,
 } from '@tiny-aster/core';
+import { registerAsteroidsCampaignVisuals } from './rendering/AsteroidsCanvasVisuals';
+import type { SkCanvas } from '@shopify/react-native-skia';
 import rawConfig from './config/asteroids.json';
 import {
   AsteroidsConfigSchema,
@@ -207,7 +210,6 @@ export class AsteroidsCampaignGame extends BaseGame<
 
   protected override onApplyInputFrame(input: CompactInputFrame): void {
     const bits = input.b ?? 0;
-    if (bits === 0) return;
     this.touchInput.setButton('left', (bits & INPUT_BITS.LEFT) !== 0);
     this.touchInput.setButton('right', (bits & INPUT_BITS.RIGHT) !== 0);
     this.touchInput.setButton('thrust', (bits & INPUT_BITS.THRUST) !== 0);
@@ -215,6 +217,28 @@ export class AsteroidsCampaignGame extends BaseGame<
     this.touchInput.setButton('fire', (bits & INPUT_BITS.FIRE) !== 0);
     this.touchInput.setButton('shield', (bits & INPUT_BITS.SHIELD) !== 0);
     this.touchInput.setButton('hyperspace', (bits & INPUT_BITS.HYPERSPACE) !== 0);
+  }
+
+  /**
+   * Registers Canvas2D or native React Native Skia drawers for the 20-scenario campaign.
+   * Skia visuals are loaded lazily inside the `skia` branch so Canvas/headless tests
+   * never pull native Skia modules.
+   */
+  public initializeRenderer(
+    renderer:
+      | Renderer<AsteroidsComponentRegistry, CanvasRenderingContext2D>
+      | Renderer<AsteroidsComponentRegistry, SkCanvas>,
+  ): void {
+    if (renderer.type === 'canvas') {
+      registerAsteroidsCampaignVisuals(
+        renderer as Renderer<AsteroidsComponentRegistry, CanvasRenderingContext2D>,
+      );
+    } else if (renderer.type === 'skia') {
+      const { registerAsteroidsCampaignSkiaVisuals } = require('./rendering/AsteroidsSkiaVisuals') as typeof import('./rendering/AsteroidsSkiaVisuals');
+      registerAsteroidsCampaignSkiaVisuals(
+        renderer as Renderer<AsteroidsComponentRegistry, SkCanvas>,
+      );
+    }
   }
 
   public override update(dt: number): void {
@@ -311,5 +335,9 @@ export class AsteroidsCampaignGame extends BaseGame<
     return this.touchInput;
   }
 }
+
+export const ASTEROIDS_CAMPAIGN_CONFIG: AsteroidsConfig = AsteroidsConfigSchema.parse(rawConfig);
+export const ASTEROIDS_CAMPAIGN_SCENARIOS: readonly AsteroidsLevelConfig[] =
+  ASTEROIDS_CAMPAIGN_CONFIG.waves.levels;
 
 export { INPUT_BITS as ASTEROIDS_INPUT_BITS };

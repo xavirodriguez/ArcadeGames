@@ -20,13 +20,16 @@ const expoAssetProvider = new ExpoAssetProvider();
  * y configuración del modo multijugador.
  */
 
+export type AsteroidsUiMode = "deathmatch" | "story" | "sectors";
+
 export function useAsteroidsGame(
   started: boolean,
   isMultiplayer: boolean = false,
   seed?: number,
-  mode: "deathmatch" | "story" = "deathmatch",
+  mode: AsteroidsUiMode = "deathmatch",
   visualMod: "classic" | "iceberg" = "classic",
-  storyGraph?: StoryGraph
+  storyGraph?: StoryGraph,
+  sectorId?: number
 ) {
   const [mutators, setMutators] = useState<Mutator[] | null>(null);
 
@@ -41,10 +44,13 @@ export function useAsteroidsGame(
 
   const memoizedGameOptions = useMemo(() => ({
     mutators: mutators || [],
-    mode,
+    mode: mode === "sectors" ? "deathmatch" : mode,
     mod: visualMod,
-    ...(mode === "story" && storyGraph ? { storyGraph } : {})
-  }), [mutators, mode, visualMod, storyGraph]);
+    ...(mode === "story" && storyGraph ? { storyGraph } : {}),
+    ...(mode === "sectors" && typeof sectorId === "number" && sectorId >= 1
+      ? { sectorId }
+      : {})
+  }), [mutators, mode, visualMod, storyGraph, sectorId]);
 
   const { game, gameState, isPaused, isReady, handleInput, togglePause, restart } =
     useGame<AsteroidsGame, GameStateComponent, InputState>(

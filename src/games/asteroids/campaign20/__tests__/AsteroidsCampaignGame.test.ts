@@ -3,7 +3,7 @@ import {
   hashWorldSnapshot,
   type TouchInputState,
 } from '@tiny-aster/core';
-import { AsteroidsCampaignGame } from '../AsteroidsCampaignGame';
+import { AsteroidsCampaignGame, ASTEROIDS_INPUT_BITS } from '../AsteroidsCampaignGame';
 import rawConfig from '../config/asteroids.json';
 import { AsteroidsConfigSchema } from '../types/config';
 import {
@@ -348,10 +348,8 @@ describe('AsteroidsCampaignGame (20-scenario combinatorial Tiny Aster ECS)', () 
     const player = world.query('AsteroidsPlayer')[0];
     const pBefore = { ...world.getComponent(player, 'Transform')! };
 
-    game.getTouchInput().setButton('right', true);
-    game.getTouchInput().setButton('thrust', true);
     for (let t = 0; t < 45; t++) {
-      game.step({ t, b: 0 });
+      game.step({ t, b: ASTEROIDS_INPUT_BITS.RIGHT | ASTEROIDS_INPUT_BITS.THRUST });
     }
 
     const pAfter = world.getComponent(player, 'Transform')!;
@@ -378,9 +376,8 @@ describe('AsteroidsCampaignGame (20-scenario combinatorial Tiny Aster ECS)', () 
     expect(initialTrail.currentIndex).toBe(-1);
     expect(initialTrail.count).toBe(0);
 
-    game.getTouchInput().setButton('thrust', true);
     for (let t = 0; t < 30; t++) {
-      game.step({ t, b: 0 });
+      game.step({ t, b: ASTEROIDS_INPUT_BITS.THRUST });
     }
 
     const activeTrail = world.getComponent(player, 'Trail')!;
@@ -391,9 +388,7 @@ describe('AsteroidsCampaignGame (20-scenario combinatorial Tiny Aster ECS)', () 
     expect(hashWorldSnapshot(snapBeforeWarp)).toHaveLength(8);
 
     // Hyperspace jump must reset trail history so no phantom streak crosses the arena.
-    game.getTouchInput().setButton('thrust', false);
-    game.getTouchInput().setButton('hyperspace', true);
-    game.step({ t: 30, b: 0 });
+    game.step({ t: 30, b: ASTEROIDS_INPUT_BITS.HYPERSPACE });
     const postWarpTrail = world.getComponent(player, 'Trail')!;
     expect(postWarpTrail.count).toBeLessThanOrEqual(1);
 

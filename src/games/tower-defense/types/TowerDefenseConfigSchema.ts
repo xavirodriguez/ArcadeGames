@@ -1,6 +1,6 @@
 import { BaseConfigSchema } from "@tiny-aster/core";
 import { z } from "zod";
-import { ScreenDimensionsSchema } from "@tiny-aster/gameplay-kit";
+import { applyFixedViewportDefaults, ScreenDimensionsSchema } from "@tiny-aster/gameplay-kit";
 
 export const TileTypeSchema = z.enum(["path", "buildable", "blocked", "spawn", "base"]);
 
@@ -97,7 +97,7 @@ export const TowerDefenseConfigSchema = BaseConfigSchema.extend({
   PROJECTILE_TTL: z.number().positive().default(3000),
   MAX_DELTA_TIME: z.number().default(100),
   INTERMISSION_DURATION: z.number().nonnegative().default(5),
-});
+}).transform((config) => applyFixedViewportDefaults(config));
 
 export type TowerDefenseConfig = z.infer<typeof TowerDefenseConfigSchema>;
 export type TowerDefinition = z.infer<typeof TowerDefinitionSchema>;

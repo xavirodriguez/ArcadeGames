@@ -228,6 +228,8 @@ pnpm run check:input-contract
 pnpm run check:gameplayfreeze-ownership
 pnpm run check:basegame-lifecycle
 pnpm run check:cached-world-references
+pnpm run check:canvas-slot-contract
+pnpm run check:viewport-ownership
 pnpm run check:ratchet
 pnpm run check:duplication
 pnpm run check:color-literals

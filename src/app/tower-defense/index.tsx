@@ -5,12 +5,10 @@ import {
   Text,
   TouchableOpacity,
   Platform,
-  LayoutChangeEvent,
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
 import { CanvasRenderer } from "@/components/CanvasRenderer";
-import { GameRenderer } from "@/components/GameRenderer";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { useTowerDefenseGame } from "@/hooks/useTowerDefenseGame";
 import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
@@ -18,12 +16,6 @@ import { GameErrorBoundary } from "@/components/GameErrorBoundary";
 import { useTranslation } from "@/hooks/useTranslation";
 import { hapticSelection } from "../../utils/haptics";
 import { colors, spacing, typography, HUD_SURFACE_TOKENS } from "../../theme";
-import {
-  touchToCellCoords,
-  cellCenter,
-  fitContain,
-} from "../../games/tower-defense/MapUtils";
-import { resolveViewport } from "@tiny-aster/core";
 import towerDefenseConfigRaw from "../../games/tower-defense/config/tower-defense.json";
 import type { TowerDefenseConfig } from "../../games/tower-defense/types/TowerDefenseConfigSchema";
 import type {
@@ -31,7 +23,7 @@ import type {
   TowerDefenseComponentRegistry,
 } from "../../games/tower-defense/types/TowerDefenseTypes";
 import { paperDuskConceptPack } from "../../theme/conceptPacks/paperDuskConceptPack";
-import type { Theme, Renderer } from "@tiny-aster/core";
+import type { Theme, Renderer, ViewportSnapshot } from "@tiny-aster/core";
 
 import {
   GameScreen,
@@ -41,8 +33,10 @@ import {
   BackButton,
   GameLayoutShell,
 } from "../../components/ui";
+import { useFieldRect } from "../../components/ui/GameLayoutShell";
 import { TowerDefenseControls } from "@/components/TowerDefenseControls";
 import { TowerDefenseHud } from "../../games/tower-defense/presentation/TowerDefenseHud";
+import { mapFieldPointToTowerCell } from "../../games/tower-defense/presentation/TowerDefensePointerMapping";
 import {
   createTowerDefenseHudDebugApi,
   type HudTapInputSample,
@@ -271,40 +265,7 @@ function TowerDefensePlay({
     };
   }, [game]);
 
-  const [canvasLayout, setCanvasLayout] = useState<{
-    width: number;
-    height: number;
-  }>({
-    width: towerDefenseConfigRaw.worldWidth,
-    height: towerDefenseConfigRaw.worldHeight,
-  });
-
-  const handleContainerLayout = (e: LayoutChangeEvent) => {
-    const { width, height } = e.nativeEvent.layout;
-    if (width > 0 && height > 0) {
-      const fitted = fitContain(
-        width,
-        height,
-        towerDefenseConfigRaw.worldWidth,
-        towerDefenseConfigRaw.worldHeight
-      );
-      setCanvasLayout(fitted);
-      // Publish unified viewport snapshot (renderer prefers it over ScreenConfig).
-      const world = game?.getWorld?.();
-      if (world) {
-        const result = resolveViewport({
-          revision: 1,
-          screen: { x: 0, y: 0, width: fitted.width, height: fitted.height, safeArea: { top: 0, right: 0, bottom: 0, left: 0 } },
-          surface: { pixelWidth: fitted.width, pixelHeight: fitted.height, pixelRatio: 1 },
-          availableRegion: { x: 0, y: 0, width: fitted.width, height: fitted.height },
-          gameConfig: { referenceWidth: towerDefenseConfigRaw.worldWidth, referenceHeight: towerDefenseConfigRaw.worldHeight, aspectRatioPolicy: "contain" },
-        });
-        if (result.status === "success") {
-          world.setResource("ViewportSnapshot", result.snapshot);
-        }
-      }
-    }
-  };
+  // ViewportSnapshot and ScreenConfig are published exclusively by CanvasRenderer.
 
   // Keyboard shortcuts for web
   useEffect(() => {
@@ -361,32 +322,23 @@ function TowerDefensePlay({
       offsetX: towerDefenseConfigRaw.GRID_OFFSET_X,
       offsetY: towerDefenseConfigRaw.GRID_OFFSET_Y,
     };
-    const cell = touchToCellCoords(
+    const snapshot = getActiveWorld().getResource<ViewportSnapshot>("ViewportSnapshot");
+    const resolved = mapFieldPointToTowerCell(
       locationX,
       locationY,
-      canvasLayout.width,
-      canvasLayout.height,
+      snapshot,
       towerDefenseConfigRaw as TowerDefenseConfig,
       layout
     );
-    const cols = towerDefenseConfigRaw.GRID_COLS ?? 16;
-    const rows = towerDefenseConfigRaw.GRID_ROWS ?? 12;
-    const inBounds =
-      Number.isInteger(cell.col) &&
-      Number.isInteger(cell.row) &&
-      cell.col >= 0 &&
-      cell.col < cols &&
-      cell.row >= 0 &&
-      cell.row < rows;
     if (isE2E && selectCell) {
       lastTapRef.current = {
-        col: inBounds ? cell.col : -1,
-        row: inBounds ? cell.row : -1,
+        col: resolved.col,
+        row: resolved.row,
         localX: locationX,
         localY: locationY,
       };
     }
-    if (!inBounds) {
+    if (!resolved.inBounds || !resolved.worldPosition) {
       handleInput({
         cursorX: -1,
         cursorY: -1,
@@ -398,12 +350,11 @@ function TowerDefensePlay({
     }
 
     // Send the resolved cell as well as its world-space center.
-    const worldPosition = cellCenter(cell.col, cell.row, layout);
     handleInput({
-      cursorX: worldPosition.x,
-      cursorY: worldPosition.y,
-      cursorCol: cell.col,
-      cursorRow: cell.row,
+      cursorX: resolved.worldPosition.x,
+      cursorY: resolved.worldPosition.y,
+      cursorCol: resolved.col,
+      cursorRow: resolved.row,
       ...(selectCell ? { selectCell: true } : {}),
     });
   };
@@ -484,16 +435,6 @@ function TowerDefensePlay({
   const threatInfo = game.getWorld().getResource<ThreatInfo>("ThreatInfo");
   const aliveEnemies = threatInfo?.alive ?? 0;
   const remainingInWave = threatInfo?.remainingInWave ?? aliveEnemies;
-  const phaseText =
-    gameState?.phase === "build"
-      ? "CONSTRUCCIÓN"
-      : gameState?.phase === "wave"
-      ? "OLEADA EN CURSO"
-      : gameState?.phase === "intermission"
-      ? `INTERMISIÓN (${Math.ceil(gameState.intermissionRemaining ?? 0)}s)`
-      : gameState?.phase === "victory"
-      ? "¡VICTORIA!"
-      : "DERROTA";
 
   return (
     <SafeAreaProvider>
@@ -520,47 +461,25 @@ function TowerDefensePlay({
           ) : undefined
         }
         canvasSlot={
-          <View style={styles.canvasContainer} onLayout={handleContainerLayout}>
-            <View
-              style={[
-                styles.canvasTouchArea,
-                { width: canvasLayout.width, height: canvasLayout.height },
-              ]}
+          <>
+            <CanvasRenderer
+              world={getActiveWorld}
+              gameLoop={game.getGameLoop()}
+              onInitialize={(renderer) =>
+                game.initializeRenderer(
+                  renderer as never as Renderer<TowerDefenseComponentRegistry>
+                )
+              }
+            />
+            <TowerDefensePointerOverlay
+              onPress={Platform.OS === "web" ? handleCanvasPress : undefined}
+              onPointerMove={Platform.OS === "web" ? handleCanvasCoordinate : undefined}
               onTouchStart={Platform.OS === "web" ? undefined : handleTouchStart}
               onTouchMove={Platform.OS === "web" ? undefined : handleTouchMove}
               onTouchEnd={Platform.OS === "web" ? undefined : handleTouchEnd}
               onTouchCancel={Platform.OS === "web" ? undefined : handleTouchCancel}
-            >
-              <TouchableOpacity
-                activeOpacity={1}
-                onPress={Platform.OS === "web" ? handleCanvasPress : undefined}
-                onPointerMove={Platform.OS === "web" ? handleCanvasCoordinate : undefined}
-                style={{ flex: 1 }}
-              >
-              {Platform.OS === "web" ? (
-                <CanvasRenderer
-                  world={getActiveWorld}
-                  gameLoop={game.getGameLoop()}
-                  onInitialize={(renderer) =>
-                    game.initializeRenderer(
-                      renderer as never as Renderer<TowerDefenseComponentRegistry>
-                    )
-                  }
-                />
-              ) : (
-                <GameRenderer
-                  world={getActiveWorld}
-                  gameLoop={game.getGameLoop()}
-                  onInitialize={(renderer) =>
-                    game.initializeRenderer(
-                      renderer as never as Renderer<TowerDefenseComponentRegistry>
-                    )
-                  }
-                />
-              )}
-              </TouchableOpacity>
-            </View>
-          </View>
+            />
+          </>
         }
         controlsSlot={
           <TowerDefenseControls
@@ -612,6 +531,39 @@ function TowerDefensePlay({
     </SafeAreaProvider>
   );
 }
+
+const TowerDefensePointerOverlay: FC<{
+  onPress?: (event: CanvasCoordinateEvent) => void;
+  onPointerMove?: (event: CanvasCoordinateEvent) => void;
+  onTouchStart?: (event: CanvasCoordinateEvent) => void;
+  onTouchMove?: (event: CanvasCoordinateEvent) => void;
+  onTouchEnd?: (event: CanvasCoordinateEvent) => void;
+  onTouchCancel?: () => void;
+}> = ({ onPress, onPointerMove, onTouchStart, onTouchMove, onTouchEnd, onTouchCancel }) => {
+  const fieldRect = useFieldRect();
+  return (
+    <View
+      style={{
+        position: "absolute",
+        left: fieldRect.x,
+        top: fieldRect.y,
+        width: fieldRect.width,
+        height: fieldRect.height,
+      }}
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={onTouchEnd}
+      onTouchCancel={onTouchCancel}
+    >
+      <TouchableOpacity
+        activeOpacity={1}
+        onPress={onPress}
+        onPointerMove={onPointerMove}
+        style={styles.pointerFill}
+      />
+    </View>
+  );
+};
 
 const StartScreen: FC<{
   title: string;
@@ -784,16 +736,10 @@ const styles = StyleSheet.create({
     color: "#ff5252",
     fontWeight: "bold",
   },
-  canvasContainer: {
+  pointerFill: {
     flex: 1,
     width: "100%",
     height: "100%",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  canvasTouchArea: {
-    alignItems: "center",
-    justifyContent: "center",
   },
   overlay: {
     ...StyleSheet.absoluteFill,

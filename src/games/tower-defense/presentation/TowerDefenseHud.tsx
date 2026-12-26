@@ -31,10 +31,9 @@ export const TowerDefenseHud: React.FC<TowerDefenseHudProps> = ({
   const { tokens, accentColors } = useGameTheme();
   const themeProfile = useHudProfile();
   const shell = useOptionalGameLayoutShell();
-  // Directly use shell's isCompact which already has hysteresis built in via
-  // fieldRectHeightRef comparison with COMPACT_THRESHOLD. This avoids profile
-  // desynchronization between GameLayoutShell and this HUD component.
-  const isCompact = shell?.isCompact || themeProfile === "compact";
+  // Always use the compact horizontal row inside GameLayoutShell so the HUD stays
+  // within the 36-44px header band instead of stacking 3 rows over the playfield.
+  const isCompact = Boolean(shell) || themeProfile === "compact";
   const profile = isCompact ? "compact" : "regular";
 
   const spacing = tokens.hud.spacing[profile];
@@ -165,8 +164,8 @@ const styles = StyleSheet.create({
   compactRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    flexWrap: "wrap",
+    justifyContent: "center",
+    flexWrap: "nowrap",
   },
   compactStat: {
     flexDirection: "row",

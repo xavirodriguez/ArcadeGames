@@ -11,7 +11,8 @@ import { useMissionHud } from "@/hooks/useMissionHud";
 import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
 import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
-import { useAsteroidsGame } from "@/hooks/useAsteroidsGame";
+import { useAsteroidsGame, type AsteroidsUiMode } from "@/hooks/useAsteroidsGame";
+import { SectorPicker } from "@/components/asteroids/SectorPicker";
 import { useMultiplayerGame } from "@/hooks/useMultiplayerGame";
 import { AsteroidsGame } from "@/games/asteroids";
 import { resolveAsteroidsThemeId } from "@/games/asteroids/presentation/themeRegistry";
@@ -81,18 +82,20 @@ export default function AsteroidsScreen() {
     setPlayerName(name);
     PlayerProfileService.updateDisplayName(name);
   };
-  const [selectedMode, setSelectedMode] = useState<"deathmatch" | "story">("deathmatch");
+  const [selectedMode, setSelectedMode] = useState<AsteroidsUiMode>("deathmatch");
+  const [selectedSectorId, setSelectedSectorId] = useState<number>(1);
   const [selectedVisualMod, setSelectedVisualMod] = useState<"classic" | "iceberg">(() => resolveAsteroidsThemeId(requestedTheme));
 
   const storyGraph = selectedMode === "story" ? keplersGhostStoryGraph : undefined;
 
   const { game, gameState, handleInput, isPaused, isReady, togglePause, highScore, seed, restartWithSeed } = useAsteroidsGame(
     started,
-    isMulti && started,
+    isMulti && started && selectedMode !== "sectors",
     initialSeed,
     selectedMode,
     selectedVisualMod,
-    storyGraph
+    storyGraph,
+    selectedMode === "sectors" ? selectedSectorId : undefined
   );
 
   useEffect(() => {
@@ -271,6 +274,9 @@ export default function AsteroidsScreen() {
           activeMutators={activeMutators}
           selectedMode={selectedMode}
           onModeChange={setSelectedMode}
+          selectedSectorId={selectedSectorId}
+          onSectorChange={setSelectedSectorId}
+          onOpenCampaign={() => router.push("/asteroids/campaign")}
           selectedVisualMod={selectedVisualMod}
           onVisualModChange={setSelectedVisualMod}
         />
@@ -397,14 +403,32 @@ function AsteroidsGameContent({
   useEffect(() => {
     const level = gameState?.level ?? 1;
     if (level > prevLevelRef.current) {
-      setSectorBanner(`SECTOR ${formatLevel(level)}`);
+      setSectorBanner(`${t.asteroids.sectors.sector_short.toUpperCase()} ${formatLevel(level)}`);
       const timer = setTimeout(() => setSectorBanner(null), 2500);
       prevLevelRef.current = level;
       return () => clearTimeout(timer);
     }
     prevLevelRef.current = level;
     return undefined;
-  }, [gameState?.level]);
+  }, [gameState?.level, t.asteroids.sectors.sector_short]);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = eventBus.on("sector:completed", (payload: { sectorId: number; unlockLabel: string }) => {
+      const sectorCopy = t.asteroids.sectors.items[String(payload.sectorId) as keyof typeof t.asteroids.sectors.items];
+      const unlockLabel = sectorCopy?.unlockLabel ?? payload.unlockLabel;
+      const text = t.asteroids.sectors.completed_banner
+        .replace("{id}", String(payload.sectorId))
+        .replace("{unlock}", unlockLabel);
+      setSectorBanner(text);
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => setSectorBanner(null), 3500);
+    });
+    return () => {
+      unsubscribe();
+      if (timer) clearTimeout(timer);
+    };
+  }, [eventBus, t.asteroids.sectors]);
 
   useEffect(() => {
     const currentScore = gameState?.score ?? 0;
@@ -637,8 +661,11 @@ const StartScreen: FC<{
   onSeedChange?: (seed: number) => void;
   onStartDaily?: (seed: number) => void;
   activeMutators?: Mutator[];
-  selectedMode: "deathmatch" | "story";
-  onModeChange: (mode: "deathmatch" | "story") => void;
+  selectedMode: AsteroidsUiMode;
+  onModeChange: (mode: AsteroidsUiMode) => void;
+  selectedSectorId: number;
+  onSectorChange: (sectorId: number) => void;
+  onOpenCampaign: () => void;
   selectedVisualMod: "classic" | "iceberg";
   onVisualModChange: (mod: "classic" | "iceberg") => void;
 }> = ({
@@ -655,6 +682,9 @@ const StartScreen: FC<{
   activeMutators = [],
   selectedMode,
   onModeChange,
+  selectedSectorId,
+  onSectorChange,
+  onOpenCampaign,
   selectedVisualMod,
   onVisualModChange,
 }) => {
@@ -677,72 +707,112 @@ const StartScreen: FC<{
         placeholder={t.common.your_name}
       />
 
-      {/* Mode Selector */}
-      <View testID="asteroids-mode-selector" style={styles.modeSelector}>
-        <TouchableOpacity
-          style={[
-            sharedScreenStyles.startButton,
-            {
-              backgroundColor: selectedMode === "deathmatch" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
-              flex: 1,
-              maxWidth: 160,
-              minWidth: 0,
-              paddingHorizontal: spacing.sm,
-              paddingVertical: 12,
-            }
-          ]}
-          onPress={() => {
-            hapticSelection();
-            onModeChange("deathmatch");
-          }}
-          accessibilityRole="button"
-          accessibilityLabel="Modo Deathmatch"
-          accessibilityState={{ selected: selectedMode === "deathmatch" }}
-          accessibilityHint="Selecciona el modo infinito clásico de Asteroids"
-        >
-          <Text style={[sharedScreenStyles.startButtonText, { color: selectedMode === "deathmatch" ? "black" : colors.cyan, fontSize: 14 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
-            DEATHMATCH
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            sharedScreenStyles.startButton,
-            {
-              backgroundColor: selectedMode === "story" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
-              flex: 1,
-              maxWidth: 160,
-              minWidth: 0,
-              paddingHorizontal: spacing.sm,
-              paddingVertical: 12,
-            }
-          ]}
-          onPress={() => {
-            hapticSelection();
-            onModeChange("story");
-          }}
-          accessibilityRole="button"
-          accessibilityLabel="Modo Historia"
-          accessibilityState={{ selected: selectedMode === "story" }}
-          accessibilityHint="Selecciona la campaña narrativa Kepler's Ghost"
-        >
-          <Text style={[sharedScreenStyles.startButtonText, { color: selectedMode === "story" ? "black" : colors.cyan, fontSize: 14 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
-            MODO HISTORIA
-          </Text>
-        </TouchableOpacity>
+      {/* Mode Selector (2x2 grid: Classic / Story / 10 Sectors / 20-Scenario Campaign) */}
+      <View testID="asteroids-mode-selector" style={styles.modeSelectorGrid}>
+        <View style={styles.modeSelectorRow}>
+          <TouchableOpacity
+            style={[
+              sharedScreenStyles.startButton,
+              styles.modeButton,
+              {
+                backgroundColor: selectedMode === "deathmatch" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
+              }
+            ]}
+            onPress={() => {
+              hapticSelection();
+              onModeChange("deathmatch");
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={t.asteroids.modes.deathmatch_a11y}
+            accessibilityState={{ selected: selectedMode === "deathmatch" }}
+            accessibilityHint={t.asteroids.modes.deathmatch_hint}
+          >
+            <Text style={[sharedScreenStyles.startButtonText, { color: selectedMode === "deathmatch" ? colors.black : colors.cyan, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              {t.asteroids.modes.deathmatch}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              sharedScreenStyles.startButton,
+              styles.modeButton,
+              {
+                backgroundColor: selectedMode === "story" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
+              }
+            ]}
+            onPress={() => {
+              hapticSelection();
+              onModeChange("story");
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={t.asteroids.modes.story_a11y}
+            accessibilityState={{ selected: selectedMode === "story" }}
+            accessibilityHint={t.asteroids.modes.story_hint}
+          >
+            <Text style={[sharedScreenStyles.startButtonText, { color: selectedMode === "story" ? colors.black : colors.cyan, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              {t.asteroids.modes.story}
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <View style={styles.modeSelectorRow}>
+          <TouchableOpacity
+            testID="asteroids-mode-sectors"
+            style={[
+              sharedScreenStyles.startButton,
+              styles.modeButton,
+              {
+                backgroundColor: selectedMode === "sectors" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
+              }
+            ]}
+            onPress={() => {
+              hapticSelection();
+              onModeChange("sectors");
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={t.asteroids.modes.sectors_a11y}
+            accessibilityState={{ selected: selectedMode === "sectors" }}
+            accessibilityHint={t.asteroids.modes.sectors_hint}
+          >
+            <Text style={[sharedScreenStyles.startButtonText, { color: selectedMode === "sectors" ? colors.black : colors.cyan, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              {t.asteroids.modes.sectors}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            testID="asteroids-mode-campaign20"
+            style={[
+              sharedScreenStyles.startButton,
+              styles.modeButton,
+              styles.campaignButton,
+            ]}
+            onPress={() => {
+              hapticSelection();
+              onOpenCampaign();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={t.asteroids.modes.campaign_a11y}
+            accessibilityHint={t.asteroids.modes.campaign_hint}
+          >
+            <Text style={[sharedScreenStyles.startButtonText, { color: colors.gold, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              {t.asteroids.modes.campaign}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
+
+      {selectedMode === "sectors" && (
+        <SectorPicker
+          selectedSectorId={selectedSectorId}
+          onSelectSector={onSectorChange}
+        />
+      )}
 
       {/* Visual Mod Selector */}
       <View testID="asteroids-visual-selector" style={styles.modeSelector}>
         <TouchableOpacity
           style={[
             sharedScreenStyles.startButton,
+            styles.modeButton,
             {
               backgroundColor: selectedVisualMod === "classic" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
-              flex: 1,
-              maxWidth: 160,
-              minWidth: 0,
-              paddingHorizontal: spacing.sm,
-              paddingVertical: 12,
             }
           ]}
           onPress={() => {
@@ -750,24 +820,20 @@ const StartScreen: FC<{
             onVisualModChange("classic");
           }}
           accessibilityRole="button"
-          accessibilityLabel="Estilo Clásico"
+          accessibilityLabel={t.asteroids.visualMods.classic_a11y}
           accessibilityState={{ selected: selectedVisualMod === "classic" }}
-          accessibilityHint="Selecciona el estilo visual clásico de neón"
+          accessibilityHint={t.asteroids.visualMods.classic_hint}
         >
-          <Text style={[sharedScreenStyles.startButtonText, { color: selectedVisualMod === "classic" ? "black" : colors.cyan, fontSize: 14 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
-            CLÁSICO
+          <Text style={[sharedScreenStyles.startButtonText, { color: selectedVisualMod === "classic" ? colors.black : colors.cyan, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            {t.asteroids.visualMods.classic}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[
             sharedScreenStyles.startButton,
+            styles.modeButton,
             {
               backgroundColor: selectedVisualMod === "iceberg" ? colors.cyan : HUD_ACCENT_TOKENS.cyanOverlay20,
-              flex: 1,
-              maxWidth: 160,
-              minWidth: 0,
-              paddingHorizontal: spacing.sm,
-              paddingVertical: 12,
             }
           ]}
           onPress={() => {
@@ -775,12 +841,12 @@ const StartScreen: FC<{
             onVisualModChange("iceberg");
           }}
           accessibilityRole="button"
-          accessibilityLabel="Mod Iceberg"
+          accessibilityLabel={t.asteroids.visualMods.iceberg_a11y}
           accessibilityState={{ selected: selectedVisualMod === "iceberg" }}
-          accessibilityHint="Selecciona el mod visual Iceberg (Borealis / cristal glaciar)"
+          accessibilityHint={t.asteroids.visualMods.iceberg_hint}
         >
-          <Text style={[sharedScreenStyles.startButtonText, { color: selectedVisualMod === "iceberg" ? "black" : colors.cyan, fontSize: 14 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
-            MOD ICEBERG
+          <Text style={[sharedScreenStyles.startButtonText, { color: selectedVisualMod === "iceberg" ? colors.black : colors.cyan, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            {t.asteroids.visualMods.iceberg}
           </Text>
         </TouchableOpacity>
       </View>
@@ -813,7 +879,7 @@ const StartScreen: FC<{
           {t.common.solo}
         </NeonButton>
 
-        {MULTIPLAYER_CONFIG.STATE !== 'hidden' && (
+        {MULTIPLAYER_CONFIG.STATE !== 'hidden' && selectedMode !== "sectors" && (
           <>
             <View style={styles.spacerHorizontal20} />
             <NeonButton
@@ -886,6 +952,30 @@ const styles = StyleSheet.create({
     gap: 10,
     width: "100%",
     justifyContent: "center",
+  },
+  modeSelectorGrid: {
+    width: "100%",
+    gap: 10,
+    marginBottom: 16,
+    alignItems: "center",
+  },
+  modeSelectorRow: {
+    flexDirection: "row",
+    gap: 10,
+    width: "100%",
+    justifyContent: "center",
+  },
+  modeButton: {
+    flex: 1,
+    maxWidth: 160,
+    minWidth: 0,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 12,
+  },
+  campaignButton: {
+    backgroundColor: HUD_SURFACE_TOKENS.notificationBackground,
+    borderWidth: 1,
+    borderColor: colors.gold,
   },
   seedWidget: {
     marginBottom: 30,

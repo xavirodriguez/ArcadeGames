@@ -36,4 +36,10 @@ export * from "./mods/iceberg/IcebergGameplayMod";
 export * from "./mods/iceberg/IcebergGeometry";
 export * from "./mods/iceberg/IcebergFracture";
 export * from "./mods/iceberg/IcebergPalette";
+export * from "./levels/sectorCatalog";
+export * from "./types/SectorTypes";
+export {
+  SectorProgressSystem,
+  readSectorProgress,
+} from "./systems/SectorProgressSystem";
 export { AsteroidsArcadeAdapter } from "./story/EscapeRouteEncounter";

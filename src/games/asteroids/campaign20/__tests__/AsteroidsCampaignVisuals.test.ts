@@ -77,16 +77,32 @@ describe("Asteroids campaign20 visuals, input, and i18n contracts", () => {
     }
   });
 
-  it("initializeRenderer registers visuals only on canvas backend (Canvas-first MVP)", () => {
+  it("initializeRenderer registers visuals on both canvas and skia backends (Track A + Track B)", () => {
     const game = new AsteroidsCampaignGame({ headless: true, manualLoop: true });
     const canvasMock = createMockRenderer("canvas");
     const skiaMock = createMockRenderer("skia");
 
-    game.initializeRenderer(skiaMock.renderer);
-    expect(skiaMock.registerShape).not.toHaveBeenCalled();
-
     game.initializeRenderer(canvasMock.renderer);
+    expect(canvasMock.registerBackgroundEffect).toHaveBeenCalledWith(
+      "asteroids_bg",
+      expect.objectContaining({ draw: expect.any(Function) }),
+    );
+    expect(canvasMock.registerForegroundEffect).toHaveBeenCalledWith(
+      "asteroids_fg",
+      expect.objectContaining({ draw: expect.any(Function) }),
+    );
     expect(canvasMock.registerShape).toHaveBeenCalledTimes(EXPECTED_SHAPE_IDS.length);
+
+    game.initializeRenderer(skiaMock.renderer);
+    expect(skiaMock.registerBackgroundEffect).toHaveBeenCalledWith(
+      "asteroids_bg",
+      expect.objectContaining({ draw: expect.any(Function) }),
+    );
+    expect(skiaMock.registerForegroundEffect).toHaveBeenCalledWith(
+      "asteroids_fg",
+      expect.objectContaining({ draw: expect.any(Function) }),
+    );
+    expect(skiaMock.registerShape).toHaveBeenCalledTimes(EXPECTED_SHAPE_IDS.length);
   });
 
   it("clears held buttons when onApplyInputFrame receives bits === 0", () => {
@@ -115,6 +131,9 @@ describe("Asteroids campaign20 visuals, input, and i18n contracts", () => {
       expect(es.asteroids.sectors.items[key]?.subtitle.length).toBeGreaterThan(0);
       expect(en.asteroids.sectors.items[key]?.subtitle.length).toBeGreaterThan(0);
     }
+
+    expect(es.asteroids.campaign.families_short.physics.length).toBeGreaterThan(0);
+    expect(en.asteroids.campaign.families_short.physics.length).toBeGreaterThan(0);
 
     expect(ASTEROIDS_CAMPAIGN_SCENARIOS).toHaveLength(20);
     for (const scenario of ASTEROIDS_CAMPAIGN_SCENARIOS) {

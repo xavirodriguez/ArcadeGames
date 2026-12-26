@@ -158,6 +158,8 @@ export const en = {
       play_mode_label: "Mode",
       play_mode_campaign: "CAMPAIGN",
       play_mode_free: "FREE PLAY",
+      play_mode_campaign_short: "C",
+      play_mode_free_short: "F",
       play_mode_campaign_hint: "Progress sequentially from scenario 1 to 20",
       play_mode_free_hint: "Play and replay any scenario independently",
       play_scenario: "PLAY",
@@ -168,6 +170,13 @@ export const en = {
         enemies: "Enemies",
         structures: "Structures",
         physics: "Physics",
+      },
+      families_short: {
+        all: "All",
+        space: "Spc",
+        enemies: "Enm",
+        structures: "Str",
+        physics: "Phy",
       },
       objectives: {
         destroy_all: "Clear threats",
@@ -187,6 +196,8 @@ export const en = {
         pause_a11y: "Pause game",
         restart_a11y: "Restart scenario",
         scenarios_a11y: "Open scenario selector",
+        qa_prev_a11y: "Previous scenario (QA)",
+        qa_next_a11y: "Next scenario (QA)",
         loading: "Loading scenario...",
       },
       controls: {

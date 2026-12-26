@@ -16,6 +16,7 @@ import {
   type Renderer,
 } from '@tiny-aster/core';
 import { registerAsteroidsCampaignVisuals } from './rendering/AsteroidsCanvasVisuals';
+import type { SkCanvas } from '@shopify/react-native-skia';
 import rawConfig from './config/asteroids.json';
 import {
   AsteroidsConfigSchema,
@@ -219,13 +220,24 @@ export class AsteroidsCampaignGame extends BaseGame<
   }
 
   /**
-   * Registers Canvas2D drawers for the 20-scenario campaign (Canvas-first MVP per ADR-022/023).
+   * Registers Canvas2D or native React Native Skia drawers for the 20-scenario campaign.
+   * Skia visuals are loaded lazily inside the `skia` branch so Canvas/headless tests
+   * never pull native Skia modules.
    */
   public initializeRenderer(
-    renderer: Renderer<AsteroidsComponentRegistry, CanvasRenderingContext2D>,
+    renderer:
+      | Renderer<AsteroidsComponentRegistry, CanvasRenderingContext2D>
+      | Renderer<AsteroidsComponentRegistry, SkCanvas>,
   ): void {
     if (renderer.type === 'canvas') {
-      registerAsteroidsCampaignVisuals(renderer);
+      registerAsteroidsCampaignVisuals(
+        renderer as Renderer<AsteroidsComponentRegistry, CanvasRenderingContext2D>,
+      );
+    } else if (renderer.type === 'skia') {
+      const { registerAsteroidsCampaignSkiaVisuals } = require('./rendering/AsteroidsSkiaVisuals') as typeof import('./rendering/AsteroidsSkiaVisuals');
+      registerAsteroidsCampaignSkiaVisuals(
+        renderer as Renderer<AsteroidsComponentRegistry, SkCanvas>,
+      );
     }
   }
 

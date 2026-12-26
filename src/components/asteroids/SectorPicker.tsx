@@ -116,12 +116,14 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    justifyContent: "center",
+    justifyContent: "space-between",
     gap: 6,
   },
   chip: {
-    width: 58,
-    height: 36,
+    width: "18.2%",
+    minWidth: 50,
+    maxWidth: 64,
+    height: 44,
     borderRadius: 6,
     borderWidth: 1,
     borderColor: HUD_ACCENT_TOKENS.cyanOverlay20,

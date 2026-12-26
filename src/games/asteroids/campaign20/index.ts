@@ -9,7 +9,7 @@ export {
   type AsteroidsCampaignGameOptions,
 } from "./AsteroidsCampaignGame";
 export { registerAsteroidsCampaignVisuals } from "./rendering/AsteroidsCanvasVisuals";
-export { ASTEROIDS_BIOMES, ASTEROIDS_TOKENS, type BiomePalette } from "./rendering/AsteroidsVisualTokens";
+export { ASTEROIDS_BIOMES, ASTEROIDS_TOKENS, type BiomePalette } from "./presentation/AsteroidsVisualTokens";
 export { ASTEROIDS_LAYERS, spawnBullet, unitFromSeed } from "./EntityFactory";
 export * from "./scenarioMath";
 export * from "./types/components";

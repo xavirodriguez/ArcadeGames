@@ -251,6 +251,8 @@ export const es = {
       play_mode_label: "Modo",
       play_mode_campaign: "CAMPAÑA",
       play_mode_free: "LIBRE",
+      play_mode_campaign_short: "C",
+      play_mode_free_short: "L",
       play_mode_campaign_hint: "Avanza secuencialmente del escenario 1 al 20",
       play_mode_free_hint: "Juega y reinicia cualquier escenario de forma independiente",
       play_scenario: "JUGAR",
@@ -261,6 +263,13 @@ export const es = {
         enemies: "Enemigos",
         structures: "Estructuras",
         physics: "Física",
+      },
+      families_short: {
+        all: "Todo",
+        space: "Esp.",
+        enemies: "Enem.",
+        structures: "Estr.",
+        physics: "Fís.",
       },
       objectives: {
         destroy_all: "Eliminar amenazas",
@@ -280,6 +289,8 @@ export const es = {
         pause_a11y: "Pausar partida",
         restart_a11y: "Reiniciar escenario",
         scenarios_a11y: "Abrir selector de escenarios",
+        qa_prev_a11y: "Escenario anterior (QA)",
+        qa_next_a11y: "Siguiente escenario (QA)",
         loading: "Cargando escenario...",
       },
       controls: {

@@ -851,22 +851,9 @@ const StartScreen: FC<{
         </TouchableOpacity>
       </View>
 
-      <GameInstructions>{instructions}</GameInstructions>
       <HighScoreText label={t.common.record} score={highScore} />
 
-      {onStartDaily && <DailyChallengeBanner gameId="asteroids" onPlay={onStartDaily} />}
-
-      <MutatorBadge mutators={activeMutators} />
-
-      {onSeedChange && (
-        <SeedWidget
-          seed={0}
-          onSeedEnter={onSeedChange}
-          style={styles.seedWidget}
-        />
-      )}
-
-      <View testID="asteroids-start-actions" style={sharedScreenStyles.buttonRow}>
+      <View testID="asteroids-start-actions" style={[sharedScreenStyles.buttonRow, styles.primaryActionsRow]}>
         <NeonButton
           variant="white"
           onPress={() => {
@@ -896,6 +883,20 @@ const StartScreen: FC<{
           </>
         )}
       </View>
+
+      <GameInstructions>{instructions}</GameInstructions>
+
+      {onStartDaily && <DailyChallengeBanner gameId="asteroids" onPlay={onStartDaily} />}
+
+      <MutatorBadge mutators={activeMutators} />
+
+      {onSeedChange && (
+        <SeedWidget
+          seed={0}
+          onSeedEnter={onSeedChange}
+          style={styles.seedWidget}
+        />
+      )}
       </ScrollView>
     </GameScreen>
   );
@@ -948,10 +949,13 @@ const styles = StyleSheet.create({
   },
   modeSelector: {
     flexDirection: "row",
-    marginBottom: 20,
+    marginBottom: 12,
     gap: 10,
     width: "100%",
     justifyContent: "center",
+  },
+  primaryActionsRow: {
+    marginBottom: spacing.sm,
   },
   modeSelectorGrid: {
     width: "100%",

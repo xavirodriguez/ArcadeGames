@@ -2,7 +2,7 @@ import type { EffectDrawer, Renderer, ShapeDrawer } from '@tiny-aster/core';
 import type { AsteroidsComponentRegistry } from '../types/components';
 import type { AsteroidsConfig } from '../types/config';
 import { unitFromSeed } from '../EntityFactory';
-import { ASTEROIDS_BIOMES, ASTEROIDS_TOKENS } from './AsteroidsVisualTokens';
+import { ASTEROIDS_BIOMES, ASTEROIDS_TOKENS } from '../presentation/AsteroidsVisualTokens';
 
 /**
  * Pure read-only `CanvasRenderer` drawers for the 20-scenario Asteroids ECS game.

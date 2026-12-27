@@ -408,6 +408,10 @@ importers:
         version: 5.9.3
 
   packages/network:
+    dependencies:
+      '@arcadekernel/core':
+        specifier: workspace:*
+        version: link:../core
     devDependencies:
       tsup:
         specifier: ^8.0.0
@@ -12199,7 +12203,9 @@ snapshots:
       metro-runtime: 0.84.5
     transitivePeerDependencies:
       - '@babel/core'
+      - bufferutil
       - supports-color
+      - utf-8-validate
 
   '@react-native/normalize-colors@0.74.89': {}
 

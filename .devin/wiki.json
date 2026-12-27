@@ -11,35 +11,62 @@
     },
     {
       "content": "Documentation must distinguish three different things: what the code currently does, what the architecture intends to achieve, and what the documentation recommends as a possible improvement. Never describe a proposed architecture, roadmap item, or content of a root-level design/audit markdown file (e.g. ECS_TECHNICAL_AUDIT.md) as implemented behavior unless it has been verified directly against the source code. When documentation identifies a weakness or a possible refactoring, label it explicitly as 'current behavior', 'limitation', or 'proposed improvement', and never silently upgrade a 'proposed improvement' into a claim about what the engine does today."
+    },
+    {
+      "content": "Repository discovery is dynamic and must be repeated before substantial documentation changes. Derive package membership from workspace configuration, game inventory from src/games, workflow inventory from .github/workflows, scripts from package manifests, and runtime consumers from source call sites. Counts and lists in pages are dated snapshots, not permanent truths."
+    },
+    {
+      "content": "Use a strict evidence hierarchy: executable source and runtime wiring first; tests and executable guardrails for verified contracts; package exports and manifests for API/dependency boundaries; configuration and workflows for automation; documentation and DeepWiki only as discovery aids. Never infer production behavior from a name, export, test fixture, comment or directory."
+    },
+    {
+      "content": "For important architecture claims, trace implementation -> exported boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Distinguish implemented behavior, architectural intent, known limitation, observed defect, hypothesis and proposed improvement. Label evidence status explicitly and retain unknowns."
+    },
+    {
+      "content": "Document interactions and ownership boundaries across subsystems, not only individual modules. Prioritize lifecycle correctness, silent freezes, stale state, resource leaks, ordering, determinism and rollback safety before speculative performance work. Separate measured performance from hypotheses and proposals."
+    },
+    {
+      "content": "Keep the wiki internally consistent: use exact current page titles for parent relationships; avoid duplicate pages that merely rename an existing topic; ensure each page has a clear scope and non-overlapping responsibility. Update cross-links when titles change and validate JSON syntax and structural invariants before committing."
     }
   ],
   "pages": [
     {
       "title": "Project Overview",
-      "purpose": "High-level introduction to the Tiny Aster project and the ArcadeGames repository: its architecture, the 16 game-module directories under src/games/ (directory inventory, not a guarantee that each module is complete), and how the root Expo app, workspace packages, engine core and server relate. Links to all major child sections.",
+      "purpose": "Current, source-verified introduction to ArcadeGames / TinyAster: a pnpm monorepo containing the Expo application, reusable engine and gameplay packages, renderer backends, networking, game modules, server-side code, tooling and tests. At the time of this revision, src/games contains 18 game directories plus the shared infrastructure directory; treat counts as a dated snapshot and rediscover the tree before documenting it. Explain architecture, runtime boundaries, and links to the subsystem pages.",
       "page_notes": [
         {
-          "content": "Open by framing this repo as both a shipped product and a learning resource. Briefly explain what an ECS-based arcade engine is and why a single core engine (TinyAster) can power multiple unrelated games, before diving into the monorepo layout."
+          "content": "Start from the current repository tree and package manifests. Distinguish the ArcadeGames product/application from TinyAster engine packages and game-specific modules. Explain the problem each layer solves before listing its contents."
+        },
+        {
+          "content": "Inventory is time-sensitive: do not hardcode game/package/workflow counts as permanent facts. Recheck directories, package.json workspaces, exports and runtime composition before each substantial update."
         }
       ]
     },
     {
       "title": "Getting Started",
-      "purpose": "Step-by-step guide for setting up the development environment: prerequisites (Node 22, pnpm, Expo CLI, EAS CLI), cloning the repo, installing dependencies, configuring .env, running the Expo client, and starting the Colyseus server.",
+      "purpose": "Reproducible development setup based on the current package.json, pnpm workspace configuration, lockfile, environment templates and CI workflows. Document supported Node versions, package manager, installation, application, web/native, server, test and validation commands. Distinguish declared engine constraints from the exact runtime versions used by CI.",
       "parent": "Project Overview",
       "page_notes": [
         {
-          "content": "Keep this page purely procedural (commands and expected output), but link out to 'Monorepo Structure' and 'TinyAster Core Engine' for readers who want to understand why the setup is structured this way (e.g. why both the Expo client and the Colyseus server need to run for multiplayer games)."
+          "content": "Verify Node and pnpm versions against root package.json, packageManager, engines, pnpm-lock.yaml and active GitHub Actions workflows. Current root metadata declares Node >=20.19.0 and pnpm 10.30.3; current CI config uses Node 22. Explain this distinction rather than describing Node 22 as the only declared engine requirement."
+        },
+        {
+          "content": "Verify every command and environment variable against current scripts and configuration. Do not invent secrets or require local credentials for workflows that can be run without them. Mark platform-specific prerequisites separately."
         }
       ]
     },
     {
       "title": "Monorepo Structure",
-      "purpose": "Explains the Turborepo/pnpm workspace layout: root app (Expo), packages/core, packages/gameplay-kit, packages/network, packages/network-colyseus, packages/react-native, packages/renderer-canvas, packages/renderer-skia, and the server directory. Describes how packages depend on each other.",
+      "purpose": "Current pnpm/Turborepo workspace map, derived from package.json, pnpm-workspace.yaml, package manifests, package exports and actual imports. Include all current packages (including packages/games and packages/arcade-sound-kit), the Expo application, server and shared game infrastructure. Describe dependency direction and enforceable package boundaries.",
       "parent": "Project Overview",
       "page_notes": [
         {
-          "content": ""
+          "content": "Discover workspace membership from the current workspace configuration and package manifests; do not rely on this page's previous package list. At the time of this revision packages/ contains core, gameplay-kit, games, arcade-sound-kit, network, network-colyseus, react-native, renderer-canvas and renderer-skia."
+        },
+        {
+          "content": "For each package document responsibility, public entry points, internal-only entry points, runtime platform, dependencies and actual consumers. Confirm dependency direction from source imports and boundary checks; a package name or manifest dependency alone does not prove a runtime call path."
+        },
+        {
+          "content": "Include root application and server as distinct deployment/runtime layers. Identify shared code that is imported by multiple games versus code that is merely colocated."
         }
       ]
     },
@@ -61,10 +88,13 @@
     },
     {
       "title": "TinyAster Core Engine (packages/core)",
-      "purpose": "Overview of the @tiny-aster/core package: the platform-agnostic ECS runtime and shared engine primitives used by the game modules. Introduces World, Entity, Component, System and Schedule and links to child pages for each subsystem.",
+      "purpose": "Architecture map of the current @tiny-aster/core package, based on its source tree, public exports, internal exports and actual consumers. Cover ECS/runtime, scheduling and loop, simulation, physics, input, events, deterministic random, assets/audio, rendering contracts, snapshots/replay, diagnostics, story and supporting utilities only where present and verified.",
       "page_notes": [
         {
-          "content": "Position this page as the hub for the 'engine' half of the repo, distinct from the 'game' half documented under Game Implementations. Briefly preview each child subsystem page and why it exists (ECS storage, scheduling, physics, rendering abstraction, snapshots, shared utility systems)."
+          "content": "Rebuild the subsystem inventory from packages/core/src and its public index.ts/internal.ts/simulation.ts entry points. The current source tree includes areas such as ai, assets, audio, config, diagnostics, ecs, events, input, loop, network, physics, random, renderer, rendering, replay, runtime, scenes, snapshots, story, systems, theme, ui and utils; verify their present contents before describing them."
+        },
+        {
+          "content": "Do not imply every source directory is part of the public API or used by every game. Trace exports, imports, construction, registration and consumers. Distinguish public API, internal implementation, experimental code and test-only utilities."
         }
       ]
     },
@@ -232,10 +262,13 @@
     },
     {
       "title": "Game Implementations",
-      "purpose": "Overview of the 16 game-module directories currently under src/games/. The modules vary in structure and maturity; a directory listing is not a claim that every module is complete or fully playable. Links to the per-game pages that currently exist in this wiki.",
+      "purpose": "Current inventory of game modules under src/games, with shared infrastructure treated separately. At the time of this revision the tree contains 18 game directories plus src/games/shared; game modules vary in maturity, structure, runtime composition, renderer support and networking. Re-discover the tree before asserting counts or coverage.",
       "page_notes": [
         {
-          "content": "Present a comparison table of which structural pieces each of the 16 current game-module directories actually has (entities/, scenes/, systems/, rendering/, types/, config/, EntityPool) based on their src/games/<name>/ folder contents, rather than assuming all games are structured identically. This sets accurate expectations before the reader visits each per-game page."
+          "content": "Enumerate actual game directories dynamically and exclude shared infrastructure from the game count. Verify each game's entry point, configuration, systems, entities/scenes, renderer registration, application route/manifest and tests. Do not infer playability, release readiness or production usage from directory presence."
+        },
+        {
+          "content": "Use a consistent per-game comparison matrix while preserving meaningful differences. Record absent capabilities as absent or unknown, not as implied by a generic template."
         }
       ]
     },
@@ -291,116 +324,155 @@
     },
     {
       "title": "React Native Client Application",
-      "purpose": "Overview of the Expo/React Native application layer: expo-router file-based navigation, the GameEngine React wrapper, dual-renderer support, and the service/hook layer. Explains how routes and game manifests select the game modules hosted by the app.",
+      "purpose": "Current application-layer architecture: Expo Router routes, manifests and registries, React Native integration, game hosting/runtime adapters, renderer selection, providers, services, hooks, UI and platform-specific lifecycle. Trace the application-to-engine boundary from route selection to game construction and teardown.",
       "page_notes": [
         {
-          "content": "Explain how a single GameEngine React wrapper can host the game modules exposed through routes and manifests and switch between Canvas and Skia renderers, reinforcing the engine/game separation established in the TinyAster Core Engine section."
+          "content": "Discover current source from src/app, src/manifests, src/registry, src/providers, src/context, src/components, src/hooks, src/services, src/ui and packages/react-native. Verify actual route and manifest resolution paths."
+        },
+        {
+          "content": "Document app lifecycle, React effects/subscriptions, game instance ownership, error boundaries, navigation/unmount cleanup and renderer selection. Distinguish UI state from ECS/gameplay state."
         }
       ]
     },
     {
       "title": "UI Components & Hooks",
-      "purpose": "Documents the React components in src/components (GameEngine wrapper, GameErrorBoundary, ComboDisplay, DailyChallengeCard, LeaderboardOverlay, PassportOverlay, HyperspaceButton, ShootButton, game-specific UIs) and the hooks in src/hooks (useAsteroidsGame, useFlappyBirdGame, usePongGame, useSpaceInvadersGame, useGameSession, useHighScore, useTouchDevice, useTranslation). Covers the @tiny-aster/react-native package hooks (useGame, useGameLoop, useWorld, useMultiplayer).",
+      "purpose": "Current inventory of application UI, React components and hooks, grouped by responsibility and actual runtime consumers. Include src/components, src/hooks, src/ui, providers and relevant packages/react-native APIs; avoid preserving stale component lists without source verification.",
       "parent": "React Native Client Application",
       "page_notes": [
         {
-          "content": "Verify whether per-game hooks exist for EchoRunner, GeometryWars, and Platformer as well, and document them alongside the four listed here rather than omitting them."
+          "content": "Discover exports and imports from the live tree. For each hook/component identify state ownership, side effects, subscriptions, lifecycle cleanup, platform assumptions and the game routes that consume it."
+        },
+        {
+          "content": "Do not infer that a component is used because it exists or is exported. Trace route/manifest/render-tree consumers and tests. Distinguish reusable UI primitives from game-specific overlays and controls."
         }
       ]
     },
     {
       "title": "Services & Providers",
-      "purpose": "Documents the application-level services in src/services: LeaderboardService (daily score submission/fetch), MutatorService (weekly mutator rotation via seeded LCG), PlayerProfileService, AudioSettingsService, DailyChallengeService, PersistenceService, I18nService, PaletteService, and ServerTimeService. Covers the GameServicesProvider React context and AudioServiceAdapter interface.",
+      "purpose": "Current application and shared-service architecture across src/services, src/providers, src/context and relevant package services. Explain ownership, persistence boundaries, network dependencies, scheduling, state lifetimes and how services are provided to games and UI.",
       "parent": "React Native Client Application",
       "page_notes": [
         {
-          "content": "Explain MutatorService's seeded LCG as a concrete, approachable example of deterministic randomness, and cross-reference it with RandomService in packages/core to show the same underlying technique (seeded PRNG) applied at two different layers of the stack."
+          "content": "Rebuild the service/provider inventory from the live tree. For each service trace construction, provider/context registration, consumers, persistence or network boundaries, error handling and disposal."
+        },
+        {
+          "content": "Distinguish app-level services from engine-level services and gameplay-kit utilities. Do not assume a service is global, singleton, persistent or available to every game without verifying its construction and provider scope."
         }
       ]
     },
     {
       "title": "Renderer Backends (Canvas & Skia)",
-      "purpose": "Compares the two concrete renderer implementations: packages/renderer-canvas (CanvasRenderer, CanvasShapeDrawers, CanvasSpriteDrawer) and packages/renderer-skia (SkiaRenderer, SkiaShapeDrawers, SkiaSpriteDrawer). Explains when each is used, how game-specific rendering is registered via initializeRenderer, and the RenderCommandBuffer pattern.",
+      "purpose": "Comparative architecture of the current Canvas and React Native Skia renderer packages, including shared renderer contracts, render-plan/command production, viewport and camera coordinate contracts, game-specific drawer registration, resource ownership and lifecycle. Verify parity and differences from implementation and tests.",
       "parent": "React Native Client Application",
       "page_notes": [
         {
-          "content": "Explain the platform-driven reason two renderer backends exist (Canvas for web, Skia for native), and show, using one shared RenderCommand, how the same logical draw instruction is interpreted differently by each backend."
+          "content": "Trace the full path from simulation/render snapshot through render-plan or command construction to Canvas and Skia submission. Verify current names and responsibilities before documenting them."
+        },
+        {
+          "content": "Compare viewport dimensions, logical-to-physical coordinate conversion, camera transforms, visual offsets, clipping/culling, opacity, ordering and resource lifecycle. Treat parity as a testable claim, not an assumption."
+        },
+        {
+          "content": "Identify which renderer is selected by each application/game composition and how renderer resources are initialized, updated, reset and disposed."
         }
       ]
     },
     {
       "title": "Infrastructure & Tooling",
-      "purpose": "Overview of CI/CD pipelines, build tooling, testing strategy, and developer scripts. Links to child pages for CI workflows and testing.",
+      "purpose": "Current engineering infrastructure across package scripts, Turborepo, pnpm, TypeScript, lint, test, generated assets, architecture checks, CI workflows, release gates, benchmarks and developer automation. Explain the purpose and ownership of each control.",
       "page_notes": [
         {
-          "content": "Keep this page as a short index/dispatcher to its child pages rather than duplicating their content."
+          "content": "Start from package.json scripts, workspace configuration, turbo configuration, tsconfig/eslint/jest/playwright configuration, scripts/ and .github/workflows. Verify commands and options before documenting them."
+        },
+        {
+          "content": "Group controls by risk prevented and execution owner: local developer, package test, CI PR, scheduled sentinel, E2E or release gate. Distinguish enforced checks from optional/manual tools and from historical scripts."
+        },
+        {
+          "content": "Document baseline update procedures and the risk of changing ratchet baselines. Never recommend bypassing, weakening or regenerating a baseline without understanding its source and review policy."
         }
       ]
     },
     {
       "title": "CI/CD Pipelines",
-      "purpose": "Documents the three GitHub Actions workflows: ci.yml (build, lint, typecheck, test via Turborepo on push to master/develop), docs.yml (API reference generation with pnpm docs:build and artifact upload), and preview-update.yml (EAS OTA update to the preview channel on push to develop). Covers EAS build profiles defined in eas.json.",
+      "purpose": "Current GitHub Actions and package-script validation architecture. At the time of this revision .github/workflows contains ci.yml, docs.yml, e2e.yml, ecs-sentinel.yml, preview-update.yml, restore-shared-vfx.yml and restore-space-invaders.yml. Document triggers, job dependencies, ownership, commands, artifacts, permissions and failure semantics from the live workflow files.",
       "parent": "Infrastructure & Tooling",
       "page_notes": [
         {
-          "content": "Keep this page procedural/reference-oriented; it does not need deep pedagogical framing."
+          "content": "Discover every workflow under .github/workflows on each update. Do not describe only a remembered subset. The seven workflows listed in this page are a verified snapshot, not a permanent count."
+        },
+        {
+          "content": "Explain ci.yml separately from scheduled/manual sentinel and E2E workflows. Identify duplicated checks, checks delegated to another workflow, path filters, branch filters, continue-on-error behavior and whether a job is required or informational."
+        },
+        {
+          "content": "Cross-reference each workflow command with the current root/package scripts. Never claim a check passed unless a specific run result was inspected. Explain restore workflows as operational automation, not as ordinary CI validation."
         }
       ]
     },
     {
       "title": "Testing Strategy",
-      "purpose": "Explains the Jest configuration at the root, in packages/core, and per-game (each game folder under src/games/, e.g. geometrywars/jest.config.cjs, echorunner/jest.config.cjs, has its own Jest config), the test structure (packages/core/src/__tests__, packages/core/tests, per-game __tests__ directories), the BaseGame lifecycle tests, Schedule unit tests, and the ECS invariant checker scripts (check-ecs-invariants.sh, check-hardened-invariants.ts, check-core-boundaries.sh).",
+      "purpose": "Current testing and executable-guard architecture across root, packages, games, server and E2E. Cover unit, integration, determinism, lifecycle, renderer parity, network/replay, performance, static architecture guards, regression and Playwright coverage. Map each risk to the check that actually detects it.",
       "parent": "Infrastructure & Tooling",
       "page_notes": [
         {
-          "content": "Explain why per-game Jest configs exist alongside a root config (likely module resolution or isolation concerns specific to each game's folder) rather than presenting it as redundant duplication. Confirm the actual reason by inspecting differences between the root jest config and a per-game one."
+          "content": "Discover test configuration and test files from the live repository. Verify which Jest projects and game-specific configurations are active, and distinguish discoverable tests from commands that CI actually runs."
+        },
+        {
+          "content": "Inventory current root scripts and workflow commands, including architecture/boundary checks, agent guardrails, lifecycle/ownership checks, determinism lint, duplication/type-debt ratchets, game regression suites, E2E and benchmarks. Confirm ownership and avoid describing a script as CI-enforced unless a workflow invokes it."
+        },
+        {
+          "content": "For each architectural invariant state whether it has unit, integration, E2E, static or runtime coverage. Identify gaps and flaky/blocked tests explicitly; do not treat test names or fixtures as proof of production wiring."
         }
       ]
     },
     {
       "title": "Assets & Static Resources",
-      "purpose": "Catalogs all static assets: audio files (ambient_loop.wav, dark-atmosphere.wav, dm-minor.flac, explosion.mp3, explosion2.mp3, flap.mp3, game_over.mp3, hit.mp3, pad-chords.wav, shoot.mp3), fonts (SpaceMono-Regular.ttf), images (icon, adaptive-icon, splash, ship sprites, favicon), and the public/ directory used for web deployment. Explains AssetPaths.ts and the AssetLoader integration.",
+      "purpose": "Current asset pipeline and runtime resource architecture across packages/core, packages/arcade-sound-kit, application assets, game-specific assets and server/public resources. Explain discovery, loading, caching, registration, platform constraints, validation and disposal. Avoid a static filename catalog that becomes stale.",
       "parent": "Infrastructure & Tooling",
       "page_notes": [
         {
-          "content": "Keep this page as a reference catalog; add a short note on how AssetLoader abstracts asset loading so game code doesn't depend on platform-specific asset APIs."
+          "content": "Discover asset directories, manifests, loaders, registries, package APIs and build/validation scripts from source and configuration. Separate source assets, generated assets, bundled assets, runtime-loaded assets and deployment public files."
+        },
+        {
+          "content": "Trace representative image, sprite, font and audio assets from declaration through build/loading to runtime consumer and cleanup. Verify platform-specific behavior and fallback/error handling."
+        },
+        {
+          "content": "Record asset inventory only when it materially helps navigation; do not claim every listed file is loaded or used."
         }
       ]
     },
     {
       "title": "Glossary",
-      "purpose": "Definitions of all codebase-specific terms, abbreviations, and domain concepts an onboarding engineer needs to know, with file/class pointers.",
+      "purpose": "Codebase-specific glossary grounded in current symbols and terminology. Include concise definitions, exact source pointers and distinctions between similarly named concepts; remove or mark obsolete terms when implementations are renamed or removed.",
       "page_notes": [
         {
-          "content": "Include both engine-level terms (ECS, System, Schedule, Snapshot, Rollback, Reconciliation, Interpolation) and repo-specific terms (TinyAster, BaseGame, EntityFactory pattern, per-game roadmap docs), each with a one-line definition and a link to the page that explains it in depth."
+          "content": "Every entry must point to a currently existing symbol or explicitly be labeled historical/proposed. Do not define architecture solely from a design document or inferred naming."
+        },
+        {
+          "content": "Distinguish concepts that are easy to conflate, such as simulation tick versus render frame, registration versus runtime use, gameplay RNG versus render randomness, orchestration versus representation, and exported API versus production consumer."
         }
       ]
     },
     {
       "title": "Game Architecture Learning Guide",
-      "purpose": "Educational entry point for developers learning game development through TinyAster. Explain how to study the architecture progressively, connecting concrete code in the repository with general game-development and software-design concepts. Provide a recommended learning path from basic game loops and ECS concepts through rendering, physics and multiplayer architecture.",
+      "purpose": "Progressive, source-grounded learning path through the current ArcadeGames/TinyAster architecture. Connect concrete repository code to general game-engine concepts, starting with the runtime/game lifecycle and ECS before advancing through simulation, physics, rendering, presentation, audio, networking, persistence and reliability.",
       "page_notes": [
         {
-          "content": "This page should be tutorial-oriented rather than a repository inventory. Explain which concepts should be learned first and why. Link concepts to the existing TinyAster pages and use Asteroids as the primary running example, referencing Pong, Flappy Bird, Space Invaders, EchoRunner, GeometryWars, and Platformer where they best illustrate a variation."
+          "content": "Use current, runnable examples and verify paths before linking them. Provide progressive prerequisites and small exercises; avoid presenting one game's architecture as universal."
+        },
+        {
+          "content": "Explain the problem, naive approach, chosen pattern, trade-offs and limits. Include the difference between intended architecture and current implementation where they diverge."
         }
       ]
     },
     {
       "title": "Design Patterns in TinyAster",
-      "purpose": "Teach the main software design and game architecture patterns present in TinyAster. Cover ECS/composition, Factory, Object Pool, Command, Observer/EventBus, State Machine, Strategy, Adapter, Snapshot/Memento and other patterns clearly demonstrated by the repository. For every pattern identify concrete classes or modules that implement or resemble it.",
+      "purpose": "Catalog of design patterns that are demonstrably present in current source, with concrete implementations, consumers, trade-offs and cases where simpler alternatives are preferable. Include patterns across engine, gameplay-kit, application, renderers, audio and networking where justified.",
       "parent": "Game Architecture Learning Guide",
       "page_notes": [
         {
-          "content": "Use Asteroids as a concrete case study of how multiple engine patterns collaborate to implement one game. Explicitly identify EntityFactory as a creation abstraction, BulletPool/ParticlePool as Object Pool examples, game-specific Systems as ECS behavior, and AsteroidGameStateSystem as an example of state/rule management."
+          "content": "Only call something a pattern when its structure and usage support that interpretation. For each entry cite implementation and consumer paths; distinguish explicit pattern implementation from resemblance."
         },
         {
-          "content": "Trace one gameplay action end-to-end: player presses shoot -> input state changes -> ECS System processes input -> bullet is acquired/created -> movement occurs -> collision is detected -> game rules react -> rendering reflects the new state. Link each stage to the relevant architecture concept."
-        },
-        {
-          "content": "Where useful, explain how a beginner might implement the same Asteroids feature without the abstraction and why TinyAster's architecture becomes useful as the game grows."
-        },
-        {
-          "content": "When a pattern is only partially applied (e.g. an injectable callback that resembles Strategy but has no formal strategy interface), say so explicitly rather than labeling it as a fully formal pattern. Distinguish 'formal pattern', 'pattern-like/idiomatic usage', and 'proposed refactor toward a formal pattern' in prose."
+          "content": "Discuss costs and overengineering risks. Do not turn patterns into mandatory rules or infer that every subsystem uses ECS, factories, pools, adapters or events."
         }
       ]
     },
@@ -426,17 +498,14 @@
     },
     {
       "title": "What Happens When Things Go Wrong?",
-      "purpose": "Documents concrete failure modes that the current architecture is designed to prevent, expressed as cause-and-effect chains grounded in the actual code (e.g. incorrect system ordering, mutating entities during iteration without a command buffer, variable timestep causing non-deterministic outcomes, missing prediction causing laggy controls, incorrect reconciliation causing visible snapping, missing pooling causing GC pressure). Turns architectural safeguards into concrete teaching material.",
+      "purpose": "Failure-mode guide grounded in current safeguards, observed defects and testable hypotheses. Cover lifecycle races, stale state, silent freezes, ordering errors, unsafe ECS mutation, renderer contract mismatches, resource leaks, nondeterminism, rollback divergence and network interpolation.",
       "parent": "Game Architecture Learning Guide",
       "page_notes": [
         {
-          "content": "Each failure mode must be presented as: symptom -> root cause -> which TinyAster mechanism prevents it -> what the code would look like without that mechanism. Do not present hypothetical failure modes as things that currently happen in the codebase; make clear these are what-if scenarios illustrating why a safeguard exists, unless there is git history or a bug report showing the failure actually occurred."
+          "content": "For each failure chain distinguish: verified current safeguard, known limitation, observed defect, hypothesis and proposed improvement. Cite the exact code path and test/guard evidence."
         },
         {
-          "content": "Cross-reference each failure mode with the page that documents the corresponding safeguard (e.g. link the 'entity mutation during iteration' failure mode to the WorldCommandBuffer explanation in ECS Fundamentals, and the 'variable timestep non-determinism' failure mode to Schedule, Systems & Game Loop) instead of duplicating the explanation here."
-        },
-        {
-          "content": "Keep this page honest about severity: some failure modes are correctness bugs (e.g. invalid iteration state), others are just quality-of-feel issues (e.g. laggy controls without prediction). Do not present all of them as equally critical."
+          "content": "Prioritize correctness and observability over speculative optimization. Explain symptoms and how to reproduce or detect them without inventing incidents or asserting an unverified root cause."
         }
       ]
     },
@@ -450,6 +519,161 @@
         },
         {
           "content": "Add an exercise asking the reader to formalize an IPredictionModel/IInterpolationModel interface for LocalPredictionSystem/RemoteInterpolationSystem, extracting the currently hardcoded linear-motion and exponential-smoothing defaults into named Strategy implementations, without breaking the existing simulateFn/reconcileFn call sites."
+        }
+      ]
+    },
+    {
+      "title": "Runtime Lifecycle & Game Composition",
+      "purpose": "Trace how a game runtime is created, initialized, started, updated, paused, failed, reset and disposed across ArcadeKernel/BaseGame, scenes, game modules, application providers and server/headless compositions.",
+      "parent": "Anatomy of a TinyAster Game",
+      "page_notes": [
+        {
+          "content": "Discover lifecycle owners and current symbols from source. Trace construction -> initialization -> readiness -> active update -> pause/resume -> error -> reset -> disposal, including asynchronous initialization and cancellation races."
+        },
+        {
+          "content": "Build a per-game composition matrix: runtime/kernel, BaseGame or alternative lifecycle owner, systems/schedules, scenes, renderer, input, audio, network and persistence. Do not assume every game follows BaseGame or the same lifecycle."
+        },
+        {
+          "content": "Inspect every resource/subscription/timer/frame callback/renderer/audio/network handle acquired during construction and prove its teardown path. Include idempotence, partial-initialization failure and unmount races."
+        },
+        {
+          "content": "Distinguish lifecycle states implemented in code from proposed state models. Verify all consumers and tests before recommending a shared abstraction."
+        }
+      ]
+    },
+    {
+      "title": "Rendering Contracts & Viewport Architecture",
+      "purpose": "Explain the complete rendering contract from simulation state and render snapshots through render-plan construction, viewport/camera transforms, culling, render commands and Canvas/Skia presentation.",
+      "parent": "Rendering Pipeline",
+      "page_notes": [
+        {
+          "content": "Trace actual source paths and symbols for render-plan building, dimension resolution, viewport ownership, camera transforms, visual offsets, render command ordering and renderer submission."
+        },
+        {
+          "content": "Verify coordinate spaces and units at each boundary: world, logical viewport, local layout, global layout, camera and physical surface. Document conversions and ownership rather than using ambiguous terms such as screen coordinates."
+        },
+        {
+          "content": "Include deterministic ordering guarantees, comparator transitivity, stable tie-breaking, invisible/zero-opacity filtering and tests where present. Separate intended guarantees from verified tests."
+        },
+        {
+          "content": "Compare Canvas and Skia behavior using shared inputs and parity tests. Record lifecycle and resource ownership separately from geometry/coordinate contracts."
+        },
+        {
+          "content": "Treat profiling and viewport culling as hypotheses until measured. Report benchmark setup, workload, hardware/runtime and results when available."
+        }
+      ]
+    },
+    {
+      "title": "Presentation, Juice, VFX & Audio Architecture",
+      "purpose": "Map the boundaries between gameplay events, temporal coordination, visual representation, animation and audio. Explain ownership, admission policies, determinism, renderer parity and accessibility.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Trace JuiceOrchestrator and any hit-stop policy, GameplayFreeze writers, PresentationGateway, VFX registries/drawers, particles, trails, animation and audio producers/consumers from current source."
+        },
+        {
+          "content": "Separate gameplay state mutation, temporal coordination, visual representation and sound playback. Identify direct bypasses, duplicate side effects, resimulation behavior and ownership conflicts."
+        },
+        {
+          "content": "Verify every GameplayFreeze writer and requestHitStop consumer; inspect HitStopSystem registration and update order in each game composition. Do not infer registration from exports or tests."
+        },
+        {
+          "content": "Trace VFX/audio lifecycle, TTL, pool release/reset, renderer-specific resources and teardown. Check accessibility controls for shake/intensity/density where implemented."
+        },
+        {
+          "content": "Document audio package and app adapter boundaries, including arcade-sound-kit only after confirming its current public API and consumers. Distinguish audio events from actual playback."
+        }
+      ]
+    },
+    {
+      "title": "Audio Engine & Procedural Sound",
+      "purpose": "Document the audio subsystem across core, arcade-sound-kit, application adapters and game consumers, including asset loading, procedural generation, playback ownership, lifecycle and test strategy.",
+      "parent": "TinyAster Core Engine (packages/core)",
+      "page_notes": [
+        {
+          "content": "Discover current audio APIs, sound recipe/generation modules, adapters, settings, buses and consumers from source. Trace event/command -> adapter -> backend playback and disposal."
+        },
+        {
+          "content": "Document procedural generation inputs, seeded randomness, determinism expectations and golden-test workflow only where verified. Distinguish deterministic asset generation from runtime playback."
+        },
+        {
+          "content": "Inspect browser/React Native lifecycle, audio context initialization, interruption/resume, overlapping voices, cleanup and error handling. Do not infer platform behavior from interfaces alone."
+        },
+        {
+          "content": "Map which games and UI surfaces consume each audio capability; mark exported-only, test-only, registered-only and production-used paths separately."
+        }
+      ]
+    },
+    {
+      "title": "Theme, UI & Visual Customization",
+      "purpose": "Explain visual design-system ownership across theme tokens, palette services, game-specific themes, UI components and renderer color resolution.",
+      "parent": "React Native Client Application",
+      "page_notes": [
+        {
+          "content": "Discover theme/color APIs and their consumers from source. Verify token ownership, fallback resolution and any renderer-specific conversion path."
+        },
+        {
+          "content": "Document color-literal guardrails and baseline ownership. Do not recommend hardcoded colors or alter guardrail baselines as a shortcut."
+        },
+        {
+          "content": "Trace theme selection and propagation from application/provider or game configuration into UI and rendering. Distinguish UI styling from in-world renderer colors."
+        },
+        {
+          "content": "Document visual mods, concept packs or customization registries only if current implementation and runtime consumers exist; otherwise label them unknown or proposed."
+        }
+      ]
+    },
+    {
+      "title": "Story Runtime & Narrative Systems",
+      "purpose": "Document narrative/story graph runtime, validation, conditions, progression, persistence and UI integration where implemented in current source.",
+      "parent": "TinyAster Core Engine (packages/core)",
+      "page_notes": [
+        {
+          "content": "Discover current story modules across core, gameplay-kit, application UI and game consumers. Verify runtime ownership and distinguish schema/editor tooling from executable story behavior."
+        },
+        {
+          "content": "Trace graph/node loading, validation, condition evaluation, event/state integration, progression and persistence. Include deterministic/replay implications where story choices affect simulation."
+        },
+        {
+          "content": "Map StoryGraph or semantic lint tooling to the runtime, clearly separating validation tools from runtime execution. Mark unconsumed or experimental paths."
+        }
+      ]
+    },
+    {
+      "title": "Diagnostics, Profiling & Runtime Reliability",
+      "purpose": "Map observability and reliability mechanisms that detect failures in game loop, ECS, rendering, networking, resource lifecycle and performance.",
+      "parent": "Infrastructure & Tooling",
+      "page_notes": [
+        {
+          "content": "Discover diagnostics, telemetry, debug overlays, watchdogs, error boundaries, metrics and profiling utilities from current source. Trace where each is enabled and which runtime compositions include it."
+        },
+        {
+          "content": "Prioritize silent freezes and stalled progress: identify available tick/frame progress signals, watchdog thresholds, diagnostic snapshots and recovery behavior. Do not claim a freeze detector exists unless verified."
+        },
+        {
+          "content": "Separate instrumentation from production behavior. Record overhead, sampling cadence, allocation cost and platform constraints when measured; otherwise label performance impact unknown."
+        },
+        {
+          "content": "Map known symptoms to observable signals, logs, tests and smallest safe diagnostic improvement. Avoid asserting root causes from symptoms alone."
+        }
+      ]
+    },
+    {
+      "title": "Engineering Guardrails & CI Architecture",
+      "purpose": "Explain the repository's enforceable engineering contracts and how local scripts, CI, scheduled sentinels, E2E and release gates own their validation.",
+      "parent": "Infrastructure & Tooling",
+      "page_notes": [
+        {
+          "content": "Inventory every current quality script and map it to its owning workflow/job, trigger, package scope and failure semantics. Check ci.yml, e2e.yml, ecs-sentinel.yml and all other current workflows."
+        },
+        {
+          "content": "Cover package boundaries, ECS mutation safety, determinism, GameplayFreeze ownership, BaseGame lifecycle, cached world references, viewport/canvas contracts, type debt, duplication, color literals, agent guardrails and CI ownership where those checks currently exist."
+        },
+        {
+          "content": "Distinguish executable enforcement from prose guidance, design proposals and historical baselines. A script existing in package.json does not prove CI invokes it."
+        },
+        {
+          "content": "Document how to run each check locally, its prerequisites, expected outputs and safe baseline-update process. Never weaken a guardrail or claim success without actual command/run evidence."
         }
       ]
     }

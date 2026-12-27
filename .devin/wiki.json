@@ -343,7 +343,7 @@
     {
       "title": "UI Components & Hooks",
       "purpose": "Current inventory of application UI, React components and hooks, grouped by responsibility and actual runtime consumers. Include src/components, src/hooks, src/ui, providers and relevant packages/react-native APIs; avoid preserving stale component lists without source verification.",
-      "parent": "React Native Client Application",
+      "parent": "UX, UI & HUD Systems",
       "page_notes": [
         {
           "content": "Discover exports and imports from the live tree. For each hook/component identify state ownership, side effects, subscriptions, lifecycle cleanup, platform assumptions and the game routes that consume it."
@@ -610,7 +610,7 @@
     {
       "title": "Theme, UI & Visual Customization",
       "purpose": "Explain visual design-system ownership across theme tokens, palette services, game-specific themes, UI components and renderer color resolution.",
-      "parent": "React Native Client Application",
+      "parent": "UX, UI & HUD Systems",
       "page_notes": [
         {
           "content": "Discover theme/color APIs and their consumers from source. Verify token ownership, fallback resolution and any renderer-specific conversion path."
@@ -1490,6 +1490,304 @@
         },
         {
           "content": "Explain the underlying game-engine/software-design problem before describing the implementation. Compare simpler alternatives where useful, state correctness and performance trade-offs, and identify the tests or executable guardrails that prove the documented contract."
+        }
+      ]
+    },
+    {
+      "title": "UX, UI & HUD Systems",
+      "purpose": "Parent index for a source-verified audit of player-facing experience and presentation systems across the application, reusable engine APIs and game-specific modules. Covers UX flows and interaction, reusable UI, HUD composition/data/layout, accessibility, localization, responsive behavior and Canvas/Skia integration. This is a discovery map, not a claim that the repository has one unified UI framework or that every capability is implemented.",
+      "parent": "Project Overview",
+      "page_notes": [
+        {
+          "content": "Treat UX, UI and HUD as related but distinct concerns: UX describes player flows and interaction outcomes; UI provides interactive and informational surfaces; HUD presents contextual, often real-time game information. Map their contracts and dependencies without collapsing them into a single component layer."
+        },
+        {
+          "content": "Keep this as the canonical parent for the 12 focused child topics below. Reuse and reparent the existing 'UI Components & Hooks' and 'Theme, UI & Visual Customization' pages rather than creating duplicate inventories. The 'React Native Client Application' page remains the application/runtime overview and should link here for the detailed UX/UI/HUD audit."
+        },
+        {
+          "content": "Discover actual ownership boundaries across application routes/providers, shared UI primitives, core UI/input/theme APIs, game-specific presentation, ECS/gameplay state, network state and Canvas/Skia rendering. A HUD may be React Native UI, canvas-rendered content or a mixture; verify each game rather than assuming one architecture."
+        },
+        {
+          "content": "Prioritize correctness of state ownership, input/focus behavior, lifecycle cleanup, responsive clipping/overlap, accessibility and consistency between renderer backends. Distinguish design specifications and test reports from behavior currently wired into production."
+        },
+        {
+          "content": "Discover implementation dynamically from the current repository. Inspect packages/core/src/ui and input/theme APIs, src/components, src/hooks, src/ui, src/theme, src/app routes, src/games/*/presentation, renderer packages and real game compositions. These are search leads, not proof that a capability exists or is shared."
+        },
+        {
+          "content": "For every important behavior, trace source implementation -> exported API/component -> construction or registration -> route/game composition -> runtime producer and consumer -> unmount/disposal. Verify call sites and render-tree consumers; exports, names, design documents and isolated tests do not establish production use."
+        },
+        {
+          "content": "Distinguish authoritative gameplay/progression/network state from ephemeral UI state. Verify whether UI reads through selectors/hooks/subscriptions and whether actions emit events or commands. Flag direct gameplay-state mutation from presentation code, duplicated shadow state, stale subscriptions and hidden timing dependencies."
+        },
+        {
+          "content": "Document current behavior, architectural intent, design-spec requirement, observed defect, hypothesis and proposed improvement separately. Classify evidence as verified, partial, registered-only, duplicate, legacy, unused, blocked or unknown. Cite exact source paths/symbols and relevant tests; never invent implementation, consumers or coverage."
+        },
+        {
+          "content": "Explain the user/game-development problem before describing the chosen pattern. Compare simpler alternatives and discuss trade-offs in state ownership, accessibility, platform complexity, rendering parity, performance and maintainability. Keep recommendations small, reversible and evidence-led."
+        }
+      ]
+    },
+    {
+      "title": "UX Architecture & Ownership",
+      "purpose": "Map the UX/UI architecture and explicit ownership boundaries across application navigation, reusable UI, game-specific presentation, ECS/gameplay state and renderer layers. Identify where state lives, who may mutate it, and how UI communicates intent without becoming gameplay authority.",
+      "parent": "UX, UI & HUD Systems",
+      "page_notes": [
+        {
+          "content": "Discover implementation dynamically from the current repository. Inspect packages/core/src/ui and input/theme APIs, src/components, src/hooks, src/ui, src/theme, src/app routes, src/games/*/presentation, renderer packages and real game compositions. These are search leads, not proof that a capability exists or is shared."
+        },
+        {
+          "content": "For every important behavior, trace source implementation -> exported API/component -> construction or registration -> route/game composition -> runtime producer and consumer -> unmount/disposal. Verify call sites and render-tree consumers; exports, names, design documents and isolated tests do not establish production use."
+        },
+        {
+          "content": "Distinguish authoritative gameplay/progression/network state from ephemeral UI state. Verify whether UI reads through selectors/hooks/subscriptions and whether actions emit events or commands. Flag direct gameplay-state mutation from presentation code, duplicated shadow state, stale subscriptions and hidden timing dependencies."
+        },
+        {
+          "content": "Document current behavior, architectural intent, design-spec requirement, observed defect, hypothesis and proposed improvement separately. Classify evidence as verified, partial, registered-only, duplicate, legacy, unused, blocked or unknown. Cite exact source paths/symbols and relevant tests; never invent implementation, consumers or coverage."
+        },
+        {
+          "content": "Explain the user/game-development problem before describing the chosen pattern. Compare simpler alternatives and discuss trade-offs in state ownership, accessibility, platform complexity, rendering parity, performance and maintainability. Keep recommendations small, reversible and evidence-led."
+        }
+      ]
+    },
+    {
+      "title": "Interaction, Input & Navigation",
+      "purpose": "Audit interaction contracts across touch, mouse, keyboard and gamepad: focus, activation, cancellation, navigation loops, input mapping, priority, pause/back behavior and conflicts between UI input and gameplay input. Verify platform-specific paths and actual consumers.",
+      "parent": "UX, UI & HUD Systems",
+      "page_notes": [
+        {
+          "content": "Discover implementation dynamically from the current repository. Inspect packages/core/src/ui and input/theme APIs, src/components, src/hooks, src/ui, src/theme, src/app routes, src/games/*/presentation, renderer packages and real game compositions. These are search leads, not proof that a capability exists or is shared."
+        },
+        {
+          "content": "For every important behavior, trace source implementation -> exported API/component -> construction or registration -> route/game composition -> runtime producer and consumer -> unmount/disposal. Verify call sites and render-tree consumers; exports, names, design documents and isolated tests do not establish production use."
+        },
+        {
+          "content": "Distinguish authoritative gameplay/progression/network state from ephemeral UI state. Verify whether UI reads through selectors/hooks/subscriptions and whether actions emit events or commands. Flag direct gameplay-state mutation from presentation code, duplicated shadow state, stale subscriptions and hidden timing dependencies."
+        },
+        {
+          "content": "Document current behavior, architectural intent, design-spec requirement, observed defect, hypothesis and proposed improvement separately. Classify evidence as verified, partial, registered-only, duplicate, legacy, unused, blocked or unknown. Cite exact source paths/symbols and relevant tests; never invent implementation, consumers or coverage."
+        },
+        {
+          "content": "Explain the user/game-development problem before describing the chosen pattern. Compare simpler alternatives and discuss trade-offs in state ownership, accessibility, platform complexity, rendering parity, performance and maintainability. Keep recommendations small, reversible and evidence-led."
+        }
+      ]
+    },
+    {
+      "title": "Screen Flows, Menus & Overlays",
+      "purpose": "Trace screen and modal state transitions: title/start screens, settings, pause, confirmation, results, game-over and navigation exits. Audit overlay priority, dismissal, pause/resume semantics, focus restoration, deep links and route lifecycle where implemented.",
+      "parent": "UX, UI & HUD Systems",
+      "page_notes": [
+        {
+          "content": "Discover implementation dynamically from the current repository. Inspect packages/core/src/ui and input/theme APIs, src/components, src/hooks, src/ui, src/theme, src/app routes, src/games/*/presentation, renderer packages and real game compositions. These are search leads, not proof that a capability exists or is shared."
+        },
+        {
+          "content": "For every important behavior, trace source implementation -> exported API/component -> construction or registration -> route/game composition -> runtime producer and consumer -> unmount/disposal. Verify call sites and render-tree consumers; exports, names, design documents and isolated tests do not establish production use."
+        },
+        {
+          "content": "Distinguish authoritative gameplay/progression/network state from ephemeral UI state. Verify whether UI reads through selectors/hooks/subscriptions and whether actions emit events or commands. Flag direct gameplay-state mutation from presentation code, duplicated shadow state, stale subscriptions and hidden timing dependencies."
+        },
+        {
+          "content": "Document current behavior, architectural intent, design-spec requirement, observed defect, hypothesis and proposed improvement separately. Classify evidence as verified, partial, registered-only, duplicate, legacy, unused, blocked or unknown. Cite exact source paths/symbols and relevant tests; never invent implementation, consumers or coverage."
+        },
+        {
+          "content": "Explain the user/game-development problem before describing the chosen pattern. Compare simpler alternatives and discuss trade-offs in state ownership, accessibility, platform complexity, rendering parity, performance and maintainability. Keep recommendations small, reversible and evidence-led."
+        }
+      ]
+    },
+    {
+      "title": "HUD Architecture & Composition",
+      "purpose": "Discover HUD implementations across shared application components and game-specific presentation modules. Map HUD regions, slots, layers, z-order/elevation, composition, ownership, update cadence and integration with the gameplay viewport. Do not assume a single universal HUD framework exists.",
+      "parent": "UX, UI & HUD Systems",
+      "page_notes": [
+        {
+          "content": "Discover implementation dynamically from the current repository. Inspect packages/core/src/ui and input/theme APIs, src/components, src/hooks, src/ui, src/theme, src/app routes, src/games/*/presentation, renderer packages and real game compositions. These are search leads, not proof that a capability exists or is shared."
+        },
+        {
+          "content": "For every important behavior, trace source implementation -> exported API/component -> construction or registration -> route/game composition -> runtime producer and consumer -> unmount/disposal. Verify call sites and render-tree consumers; exports, names, design documents and isolated tests do not establish production use."
+        },
+        {
+          "content": "Distinguish authoritative gameplay/progression/network state from ephemeral UI state. Verify whether UI reads through selectors/hooks/subscriptions and whether actions emit events or commands. Flag direct gameplay-state mutation from presentation code, duplicated shadow state, stale subscriptions and hidden timing dependencies."
+        },
+        {
+          "content": "Document current behavior, architectural intent, design-spec requirement, observed defect, hypothesis and proposed improvement separately. Classify evidence as verified, partial, registered-only, duplicate, legacy, unused, blocked or unknown. Cite exact source paths/symbols and relevant tests; never invent implementation, consumers or coverage."
+        },
+        {
+          "content": "Explain the user/game-development problem before describing the chosen pattern. Compare simpler alternatives and discuss trade-offs in state ownership, accessibility, platform complexity, rendering parity, performance and maintainability. Keep recommendations small, reversible and evidence-led."
+        }
+      ]
+    },
+    {
+      "title": "HUD Data & Gameplay State",
+      "purpose": "Trace each HUD datum from authoritative source (ECS component/resource, game state, progression, network snapshot or application service) to selector/adapter/event and rendered UI. Detect duplicated state, stale subscriptions, direct UI writes to gameplay state, race conditions and incorrect multiplayer authority.",
+      "parent": "UX, UI & HUD Systems",
+      "page_notes": [
+        {
+          "content": "Discover implementation dynamically from the current repository. Inspect packages/core/src/ui and input/theme APIs, src/components, src/hooks, src/ui, src/theme, src/app routes, src/games/*/presentation, renderer packages and real game compositions. These are search leads, not proof that a capability exists or is shared."
+        },
+        {
+          "content": "For every important behavior, trace source implementation -> exported API/component -> construction or registration -> route/game composition -> runtime producer and consumer -> unmount/disposal. Verify call sites and render-tree consumers; exports, names, design documents and isolated tests do not establish production use."
+        },
+        {
+          "content": "Distinguish authoritative gameplay/progression/network state from ephemeral UI state. Verify whether UI reads through selectors/hooks/subscriptions and whether actions emit events or commands. Flag direct gameplay-state mutation from presentation code, duplicated shadow state, stale subscriptions and hidden timing dependencies."
+        },
+        {
+          "content": "Document current behavior, architectural intent, design-spec requirement, observed defect, hypothesis and proposed improvement separately. Classify evidence as verified, partial, registered-only, duplicate, legacy, unused, blocked or unknown. Cite exact source paths/symbols and relevant tests; never invent implementation, consumers or coverage."
+        },
+        {
+          "content": "Explain the user/game-development problem before describing the chosen pattern. Compare simpler alternatives and discuss trade-offs in state ownership, accessibility, platform complexity, rendering parity, performance and maintainability. Keep recommendations small, reversible and evidence-led."
+        }
+      ]
+    },
+    {
+      "title": "HUD Layout, Anchoring & Layering",
+      "purpose": "Audit HUD placement relative to screen, safe areas, viewport, camera and world coordinates. Verify anchors, slots, in-world hints, responsive constraints, clipping, overlap, pointer interception and layer/elevation contracts using actual layout and renderer code.",
+      "parent": "UX, UI & HUD Systems",
+      "page_notes": [
+        {
+          "content": "Discover implementation dynamically from the current repository. Inspect packages/core/src/ui and input/theme APIs, src/components, src/hooks, src/ui, src/theme, src/app routes, src/games/*/presentation, renderer packages and real game compositions. These are search leads, not proof that a capability exists or is shared."
+        },
+        {
+          "content": "For every important behavior, trace source implementation -> exported API/component -> construction or registration -> route/game composition -> runtime producer and consumer -> unmount/disposal. Verify call sites and render-tree consumers; exports, names, design documents and isolated tests do not establish production use."
+        },
+        {
+          "content": "Distinguish authoritative gameplay/progression/network state from ephemeral UI state. Verify whether UI reads through selectors/hooks/subscriptions and whether actions emit events or commands. Flag direct gameplay-state mutation from presentation code, duplicated shadow state, stale subscriptions and hidden timing dependencies."
+        },
+        {
+          "content": "Document current behavior, architectural intent, design-spec requirement, observed defect, hypothesis and proposed improvement separately. Classify evidence as verified, partial, registered-only, duplicate, legacy, unused, blocked or unknown. Cite exact source paths/symbols and relevant tests; never invent implementation, consumers or coverage."
+        },
+        {
+          "content": "Explain the user/game-development problem before describing the chosen pattern. Compare simpler alternatives and discuss trade-offs in state ownership, accessibility, platform complexity, rendering parity, performance and maintainability. Keep recommendations small, reversible and evidence-led."
+        }
+      ]
+    },
+    {
+      "title": "Responsive Layout & Safe Areas",
+      "purpose": "Trace responsive behavior across compact/regular layouts, portrait/landscape, mobile/web, notches, system bars, ultrawide displays and dynamic text. Verify breakpoint sources, safe-area propagation, scaling rules, scroll fallback and tested device dimensions; distinguish implemented behavior from design-spec targets.",
+      "parent": "UX, UI & HUD Systems",
+      "page_notes": [
+        {
+          "content": "Discover implementation dynamically from the current repository. Inspect packages/core/src/ui and input/theme APIs, src/components, src/hooks, src/ui, src/theme, src/app routes, src/games/*/presentation, renderer packages and real game compositions. These are search leads, not proof that a capability exists or is shared."
+        },
+        {
+          "content": "For every important behavior, trace source implementation -> exported API/component -> construction or registration -> route/game composition -> runtime producer and consumer -> unmount/disposal. Verify call sites and render-tree consumers; exports, names, design documents and isolated tests do not establish production use."
+        },
+        {
+          "content": "Distinguish authoritative gameplay/progression/network state from ephemeral UI state. Verify whether UI reads through selectors/hooks/subscriptions and whether actions emit events or commands. Flag direct gameplay-state mutation from presentation code, duplicated shadow state, stale subscriptions and hidden timing dependencies."
+        },
+        {
+          "content": "Document current behavior, architectural intent, design-spec requirement, observed defect, hypothesis and proposed improvement separately. Classify evidence as verified, partial, registered-only, duplicate, legacy, unused, blocked or unknown. Cite exact source paths/symbols and relevant tests; never invent implementation, consumers or coverage."
+        },
+        {
+          "content": "Explain the user/game-development problem before describing the chosen pattern. Compare simpler alternatives and discuss trade-offs in state ownership, accessibility, platform complexity, rendering parity, performance and maintainability. Keep recommendations small, reversible and evidence-led."
+        }
+      ]
+    },
+    {
+      "title": "Onboarding, Tutorials & Contextual Guidance",
+      "purpose": "Audit tutorial flows, contextual hints, input reminders, skip/replay behavior, modal arbitration and progression persistence. Verify that UI actions emit the intended events and read authoritative gameplay/progression state rather than maintaining shadow game state.",
+      "parent": "UX, UI & HUD Systems",
+      "page_notes": [
+        {
+          "content": "Discover implementation dynamically from the current repository. Inspect packages/core/src/ui and input/theme APIs, src/components, src/hooks, src/ui, src/theme, src/app routes, src/games/*/presentation, renderer packages and real game compositions. These are search leads, not proof that a capability exists or is shared."
+        },
+        {
+          "content": "For every important behavior, trace source implementation -> exported API/component -> construction or registration -> route/game composition -> runtime producer and consumer -> unmount/disposal. Verify call sites and render-tree consumers; exports, names, design documents and isolated tests do not establish production use."
+        },
+        {
+          "content": "Distinguish authoritative gameplay/progression/network state from ephemeral UI state. Verify whether UI reads through selectors/hooks/subscriptions and whether actions emit events or commands. Flag direct gameplay-state mutation from presentation code, duplicated shadow state, stale subscriptions and hidden timing dependencies."
+        },
+        {
+          "content": "Document current behavior, architectural intent, design-spec requirement, observed defect, hypothesis and proposed improvement separately. Classify evidence as verified, partial, registered-only, duplicate, legacy, unused, blocked or unknown. Cite exact source paths/symbols and relevant tests; never invent implementation, consumers or coverage."
+        },
+        {
+          "content": "Explain the user/game-development problem before describing the chosen pattern. Compare simpler alternatives and discuss trade-offs in state ownership, accessibility, platform complexity, rendering parity, performance and maintainability. Keep recommendations small, reversible and evidence-led."
+        }
+      ]
+    },
+    {
+      "title": "Accessibility & Inclusive Interaction",
+      "purpose": "Verify contrast, semantic labels, screen-reader announcements, keyboard/gamepad focus, reduced motion, scalable text, non-color cues, hit target sizing and high-contrast variants. Separate declared design requirements from code wiring and physical-device validation.",
+      "parent": "UX, UI & HUD Systems",
+      "page_notes": [
+        {
+          "content": "Discover implementation dynamically from the current repository. Inspect packages/core/src/ui and input/theme APIs, src/components, src/hooks, src/ui, src/theme, src/app routes, src/games/*/presentation, renderer packages and real game compositions. These are search leads, not proof that a capability exists or is shared."
+        },
+        {
+          "content": "For every important behavior, trace source implementation -> exported API/component -> construction or registration -> route/game composition -> runtime producer and consumer -> unmount/disposal. Verify call sites and render-tree consumers; exports, names, design documents and isolated tests do not establish production use."
+        },
+        {
+          "content": "Distinguish authoritative gameplay/progression/network state from ephemeral UI state. Verify whether UI reads through selectors/hooks/subscriptions and whether actions emit events or commands. Flag direct gameplay-state mutation from presentation code, duplicated shadow state, stale subscriptions and hidden timing dependencies."
+        },
+        {
+          "content": "Document current behavior, architectural intent, design-spec requirement, observed defect, hypothesis and proposed improvement separately. Classify evidence as verified, partial, registered-only, duplicate, legacy, unused, blocked or unknown. Cite exact source paths/symbols and relevant tests; never invent implementation, consumers or coverage."
+        },
+        {
+          "content": "Explain the user/game-development problem before describing the chosen pattern. Compare simpler alternatives and discuss trade-offs in state ownership, accessibility, platform complexity, rendering parity, performance and maintainability. Keep recommendations small, reversible and evidence-led."
+        }
+      ]
+    },
+    {
+      "title": "Localization & Text Presentation",
+      "purpose": "Trace locale selection, translation catalogs, interpolation, pluralization, fallback behavior, dynamic labels, font/glyph coverage, text measurement and layout expansion. Verify that UI/HUD consumers use localization APIs rather than hardcoded player-facing strings.",
+      "parent": "UX, UI & HUD Systems",
+      "page_notes": [
+        {
+          "content": "Discover implementation dynamically from the current repository. Inspect packages/core/src/ui and input/theme APIs, src/components, src/hooks, src/ui, src/theme, src/app routes, src/games/*/presentation, renderer packages and real game compositions. These are search leads, not proof that a capability exists or is shared."
+        },
+        {
+          "content": "For every important behavior, trace source implementation -> exported API/component -> construction or registration -> route/game composition -> runtime producer and consumer -> unmount/disposal. Verify call sites and render-tree consumers; exports, names, design documents and isolated tests do not establish production use."
+        },
+        {
+          "content": "Distinguish authoritative gameplay/progression/network state from ephemeral UI state. Verify whether UI reads through selectors/hooks/subscriptions and whether actions emit events or commands. Flag direct gameplay-state mutation from presentation code, duplicated shadow state, stale subscriptions and hidden timing dependencies."
+        },
+        {
+          "content": "Document current behavior, architectural intent, design-spec requirement, observed defect, hypothesis and proposed improvement separately. Classify evidence as verified, partial, registered-only, duplicate, legacy, unused, blocked or unknown. Cite exact source paths/symbols and relevant tests; never invent implementation, consumers or coverage."
+        },
+        {
+          "content": "Explain the user/game-development problem before describing the chosen pattern. Compare simpler alternatives and discuss trade-offs in state ownership, accessibility, platform complexity, rendering parity, performance and maintainability. Keep recommendations small, reversible and evidence-led."
+        }
+      ]
+    },
+    {
+      "title": "Canvas/Skia UI Integration & Parity",
+      "purpose": "Map the boundary between React Native/application UI, Canvas-rendered HUD elements and Skia/Canvas renderer output. Compare coordinate spaces, text, clipping, alpha, layering, scaling and input hit testing. Identify which elements are backend-specific and which share contracts.",
+      "parent": "UX, UI & HUD Systems",
+      "page_notes": [
+        {
+          "content": "Discover implementation dynamically from the current repository. Inspect packages/core/src/ui and input/theme APIs, src/components, src/hooks, src/ui, src/theme, src/app routes, src/games/*/presentation, renderer packages and real game compositions. These are search leads, not proof that a capability exists or is shared."
+        },
+        {
+          "content": "For every important behavior, trace source implementation -> exported API/component -> construction or registration -> route/game composition -> runtime producer and consumer -> unmount/disposal. Verify call sites and render-tree consumers; exports, names, design documents and isolated tests do not establish production use."
+        },
+        {
+          "content": "Distinguish authoritative gameplay/progression/network state from ephemeral UI state. Verify whether UI reads through selectors/hooks/subscriptions and whether actions emit events or commands. Flag direct gameplay-state mutation from presentation code, duplicated shadow state, stale subscriptions and hidden timing dependencies."
+        },
+        {
+          "content": "Document current behavior, architectural intent, design-spec requirement, observed defect, hypothesis and proposed improvement separately. Classify evidence as verified, partial, registered-only, duplicate, legacy, unused, blocked or unknown. Cite exact source paths/symbols and relevant tests; never invent implementation, consumers or coverage."
+        },
+        {
+          "content": "Explain the user/game-development problem before describing the chosen pattern. Compare simpler alternatives and discuss trade-offs in state ownership, accessibility, platform complexity, rendering parity, performance and maintainability. Keep recommendations small, reversible and evidence-led."
+        }
+      ]
+    },
+    {
+      "title": "UI Lifecycle, Performance & Testing",
+      "purpose": "Audit mount/unmount, subscriptions, timers, animation loops, async loading, focus cleanup and route transitions. Measure or profile expensive rerenders, per-frame allocations and HUD update frequency where possible; inventory unit, integration, accessibility, visual and cross-platform tests.",
+      "parent": "UX, UI & HUD Systems",
+      "page_notes": [
+        {
+          "content": "Discover implementation dynamically from the current repository. Inspect packages/core/src/ui and input/theme APIs, src/components, src/hooks, src/ui, src/theme, src/app routes, src/games/*/presentation, renderer packages and real game compositions. These are search leads, not proof that a capability exists or is shared."
+        },
+        {
+          "content": "For every important behavior, trace source implementation -> exported API/component -> construction or registration -> route/game composition -> runtime producer and consumer -> unmount/disposal. Verify call sites and render-tree consumers; exports, names, design documents and isolated tests do not establish production use."
+        },
+        {
+          "content": "Distinguish authoritative gameplay/progression/network state from ephemeral UI state. Verify whether UI reads through selectors/hooks/subscriptions and whether actions emit events or commands. Flag direct gameplay-state mutation from presentation code, duplicated shadow state, stale subscriptions and hidden timing dependencies."
+        },
+        {
+          "content": "Document current behavior, architectural intent, design-spec requirement, observed defect, hypothesis and proposed improvement separately. Classify evidence as verified, partial, registered-only, duplicate, legacy, unused, blocked or unknown. Cite exact source paths/symbols and relevant tests; never invent implementation, consumers or coverage."
+        },
+        {
+          "content": "Explain the user/game-development problem before describing the chosen pattern. Compare simpler alternatives and discuss trade-offs in state ownership, accessibility, platform complexity, rendering parity, performance and maintainability. Keep recommendations small, reversible and evidence-led."
         }
       ]
     }

@@ -285,20 +285,10 @@ for (const game of GAMES) {
       });
 
       test("scrollWidth <= innerWidth", async () => {
-        // Known failure F1: tower-defense canvas container overflows horizontally across viewports.
-        test.fail(
-          game.id === "tower-defense",
-          "F1: tower-defense canvas overflow inflates scrollWidth > innerWidth"
-        );
         expect(geo.scrollWidth).toBeLessThanOrEqual(geo.innerWidth);
       });
 
       test("canvas inside viewport", async () => {
-        // Known failure F1: tower-defense canvas right edge extends past innerWidth across viewports.
-        test.fail(
-          game.id === "tower-defense",
-          "F1: tower-defense canvas extends beyond viewport right edge"
-        );
         expect(geo.canvasRect).not.toBeNull();
         if (!geo.canvasRect) return;
         expect(geo.canvasRect.left).toBeGreaterThanOrEqual(0);
@@ -383,8 +373,6 @@ for (const game of GAMES) {
         });
 
         test("tap on map corners resolves expected cells", async () => {
-          // Known failure F1: tower-defense tap-to-cell projection mismatches actual grid cells across viewports.
-          test.fail(true, "F1: tower-defense map corner tap resolves wrong grid cell");
           expect(geo.worldRect).not.toBeNull();
           if (!geo.worldRect) return;
 

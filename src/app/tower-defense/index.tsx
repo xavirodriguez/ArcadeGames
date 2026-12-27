@@ -455,7 +455,12 @@ function TowerDefensePlay({
         topRightSlot={<BackButton label={t.common?.menu} />}
         missionSlot={
           feedback ? (
-            <View testID="td-rail-toast" style={styles.railToastContainer} accessibilityLiveRegion="polite">
+            <View
+              testID="td-rail-toast"
+              pointerEvents="none"
+              style={styles.railToastContainer}
+              accessibilityLiveRegion="polite"
+            >
               <Text style={styles.toastText}>{feedback}</Text>
             </View>
           ) : undefined

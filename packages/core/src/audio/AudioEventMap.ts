@@ -257,15 +257,12 @@ export const SHARED_AUDIO_MANIFEST: AudioAssetDefinition[] = [
   { id: "pad_chords", path: "/assets/audio/pad-chords.wav" }
 ];
 
-/**
- * Preloads all shared audio manifest assets into the provided audio player.
- *
- * @param audio - Target audio player instance implementing `IAudioPlayer`.
- * @returns A promise that resolves when all shared sound effects are preloaded.
- * @public
- */
 let sharedSoundBankInstance: SoundBank | null = null;
 
+/**
+ * Returns the lazily initialized shared {@link SoundBank} singleton.
+ * @public
+ */
 export function getSharedSoundBank(): SoundBank {
   if (!sharedSoundBankInstance) {
     sharedSoundBankInstance = new SoundBank({
@@ -276,6 +273,13 @@ export function getSharedSoundBank(): SoundBank {
   return sharedSoundBankInstance;
 }
 
+/**
+ * Preloads all shared audio manifest assets into the provided audio player.
+ *
+ * @param audio - Target audio player instance implementing `IAudioPlayer`.
+ * @returns A promise that resolves when all shared sound effects are preloaded.
+ * @public
+ */
 export async function preloadSharedAudioManifest(audio: IAudioPlayer): Promise<void> {
   if (!audio) return;
   const timeoutMs = 2500;

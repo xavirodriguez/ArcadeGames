@@ -39,6 +39,10 @@ export interface SceneEventRegistry extends Record<string, unknown> {
   "scene:warning": { message: string };
 }
 
+/**
+ * Operational state constants for the Scene Manager.
+ * @public
+ */
 export const SceneState = {
   /** No scene active or transition pending. */
   IDLE: "IDLE",

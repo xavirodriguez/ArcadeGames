@@ -54,6 +54,7 @@ export class RendererUtils {
 /**
  * Narrows a generic registry lookup to the core VisualOffset component without
  * relying on an unchecked cast in renderer implementations.
+ * @public
  */
 export function isVisualOffsetComponent(value: unknown): value is VisualOffsetComponent {
   return (

@@ -1,5 +1,5 @@
-import { System, THEME_RESOURCE_KEY } from "@arcadekernel/core";
-import type { World, Theme, TransformComponent, TTLComponent } from "@arcadekernel/core";
+import { System, THEME_RESOURCE_KEY, createTransformComponent } from "@arcadekernel/core";
+import type { World, Theme, TTLComponent } from "@arcadekernel/core";
 import { createAnnouncementEntity } from "../EntityFactory";
 import { colors } from "../../../theme/colors";
 import type {
@@ -64,20 +64,7 @@ export class FlappyBirdAnnouncementSystem extends System<
     const text = resolveFlappyAnnouncement(theme, descriptor);
     const color = theme?.colorMap?.bird ?? colors.yellow;
 
-    const transform: TransformComponent = {
-      type: "Transform",
-      x,
-      y,
-      rotation: 0,
-      scaleX: 1,
-      scaleY: 1,
-      worldX: x,
-      worldY: y,
-      worldRotation: 0,
-      worldScaleX: 1,
-      worldScaleY: 1,
-      dirty: true
-    };
+    const transform = createTransformComponent(x, y);
     const render: FlappyBirdRenderComponent = {
       type: "Render",
       shape: "floating_text",

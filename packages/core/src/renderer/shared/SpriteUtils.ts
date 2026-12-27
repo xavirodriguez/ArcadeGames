@@ -11,6 +11,10 @@ import {
 } from "../../ecs/CoreComponents";
 import { SPRITE_FAILURE_PLACEHOLDER_COLOR } from "../../theme/VisualTheme";
 
+/**
+ * Computed sprite anchor, flip signs, and uniform sprite scale.
+ * @public
+ */
 export interface SpriteTransform {
   anchorX: number;
   anchorY: number;
@@ -22,6 +26,7 @@ export interface SpriteTransform {
 /**
  * Computes the sprite transform parameters from a SpriteComponent.
  * Pure computation - no side effects.
+ * @public
  */
 export function computeSpriteTransform(sprite: SpriteComponent): SpriteTransform {
   return {
@@ -34,14 +39,18 @@ export function computeSpriteTransform(sprite: SpriteComponent): SpriteTransform
 }
 
 /**
- * Applies the sprite transform (anchor + flip) to the rendering context.
- * Platform-specific implementation delegated to adapter.
+ * Renderer adapter callbacks for applying {@link SpriteTransform} flip/scale to a context.
+ * @public
  */
 export interface SpriteTransformAdapter<TContext> {
   scale: (ctx: TContext, x: number, y: number) => void;
   translate?: (ctx: TContext, x: number, y: number) => void; // For anchor offset if needed
 }
 
+/**
+ * Applies the computed {@link SpriteTransform} to the rendering context via the adapter.
+ * @public
+ */
 export function applySpriteTransform<TContext>(
   ctx: TContext,
   transform: SpriteTransform,
@@ -66,7 +75,10 @@ const SPRITE_WARN_EVERY_FRAMES = 600;
 
 const spriteDrawFailures = new Map<Entity, number>();
 
-/** Test hook: clears per-entity sprite failure counters. */
+/**
+ * Test hook: clears per-entity sprite failure counters.
+ * @public
+ */
 export function resetSpriteDrawFailures(): void {
   spriteDrawFailures.clear();
 }
@@ -75,6 +87,7 @@ export function resetSpriteDrawFailures(): void {
  * Records a sprite draw failure and returns the current failure count.
  * Short transient gaps (image still loading) stay invisible;
  * persistent failures render a visible placeholder.
+ * @public
  */
 export function recordSpriteFailure(entity: Entity): number {
   const frames = (spriteDrawFailures.get(entity) ?? 0) + 1;
@@ -82,12 +95,18 @@ export function recordSpriteFailure(entity: Entity): number {
   return frames;
 }
 
-/** Clears the failure count for an entity (called on successful draw). */
+/**
+ * Clears the failure count for an entity (called on successful draw).
+ * @public
+ */
 export function clearSpriteFailure(entity: Entity): void {
   spriteDrawFailures.delete(entity);
 }
 
-/** Returns true if a placeholder should be drawn for this entity. */
+/**
+ * Returns true if a placeholder should be drawn for this entity.
+ * @public
+ */
 export function shouldDrawSpritePlaceholder(entity: Entity): boolean {
   const frames = spriteDrawFailures.get(entity) ?? 0;
   return frames >= SPRITE_FALLBACK_AFTER_FRAMES;
@@ -96,6 +115,7 @@ export function shouldDrawSpritePlaceholder(entity: Entity): boolean {
 /**
  * Returns true if a warning should be logged for this entity's failure.
  * Throttled to avoid console spam.
+ * @public
  */
 export function shouldWarnSpriteFailure(entity: Entity, isDev: boolean): boolean {
   if (!isDev) return false;
@@ -103,7 +123,10 @@ export function shouldWarnSpriteFailure(entity: Entity, isDev: boolean): boolean
   return frames === SPRITE_FALLBACK_AFTER_FRAMES || frames % SPRITE_WARN_EVERY_FRAMES === 0;
 }
 
-/** Gets the placeholder size based on render component or default. */
+/**
+ * Gets the placeholder size based on render component or default.
+ * @public
+ */
 export function getSpritePlaceholderSize<TRegistry extends CoreComponentRegistry>(
   world: import("@arcadekernel/core").World<TRegistry>,
   entity: Entity
@@ -112,7 +135,10 @@ export function getSpritePlaceholderSize<TRegistry extends CoreComponentRegistry
   return Math.max(4, render?.size ?? 12);
 }
 
-/** Constants for external reference if needed. */
+/**
+ * Constants for external reference if needed.
+ * @public
+ */
 export const SPRITE_FAILURE_CONSTANTS = {
   FALLBACK_AFTER_FRAMES: SPRITE_FALLBACK_AFTER_FRAMES,
   WARN_EVERY_FRAMES: SPRITE_WARN_EVERY_FRAMES,

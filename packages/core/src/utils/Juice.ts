@@ -3,6 +3,10 @@ import { EventRegistry } from "../events/EventBus";
 import { Entity } from "../ecs/Entity";
 import { RenderComponent, JuiceComponent, CoreComponentRegistry, ScreenShakeComponent } from "../ecs/CoreComponents";
 
+/**
+ * Configuration options for {@link Juice.playShootJuice}.
+ * @public
+ */
 export interface ShootJuiceConfig {
   muzzleFrames?: number;
   recoilPx?: number;
@@ -10,6 +14,10 @@ export interface ShootJuiceConfig {
   shakeDuration?: number;
 }
 
+/**
+ * Configuration options for {@link Juice.playHitJuice}.
+ * @public
+ */
 export interface HitJuiceConfig {
   flashFrames?: number;
   squashDuration?: number;
@@ -17,12 +25,20 @@ export interface HitJuiceConfig {
   shakeDuration?: number;
 }
 
+/**
+ * Configuration options for {@link Juice.playDeathJuice}.
+ * @public
+ */
 export interface DeathJuiceConfig {
   flashFrames?: number;
   shakeIntensity?: number;
   shakeDuration?: number;
 }
 
+/**
+ * Configuration options for {@link Juice.playPickupJuice}.
+ * @public
+ */
 export interface PickupJuiceConfig {
   flashFrames?: number;
   shakeIntensity?: number;

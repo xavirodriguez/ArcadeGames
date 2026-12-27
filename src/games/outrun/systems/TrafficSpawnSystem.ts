@@ -1,4 +1,4 @@
-import { System, World, createDeferredEntity } from "@arcadekernel/core";
+import { System, World, createDeferredEntity, createTransformComponent } from "@arcadekernel/core";
 import type {
   OutrunComponentRegistry,
   OutrunEventRegistry,
@@ -131,19 +131,6 @@ export class TrafficSpawnSystem extends System<
       hitFlashFrames: 0,
       ignoreCamera: true
     });
-    add({
-      type: "Transform",
-      x: 0,
-      y: 0,
-      rotation: 0,
-      scaleX: 1,
-      scaleY: 1,
-      worldX: 0,
-      worldY: 0,
-      worldRotation: 0,
-      worldScaleX: 1,
-      worldScaleY: 1,
-      dirty: false
-    });
+    add({ ...createTransformComponent(0, 0), dirty: false });
   }
 }

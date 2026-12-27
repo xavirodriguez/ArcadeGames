@@ -1,6 +1,7 @@
 import {
   World,
   Entity,
+  ProjectilePool,
   CoreComponentRegistry
 } from "@arcadekernel/core";
 import type { HitRunBulletParams } from "./HitRunWeaponTypes";
@@ -65,4 +66,31 @@ export function attachBulletBeltElevation(
   } else {
     world.addComponent(entity, elev);
   }
+}
+
+/**
+ * Shared Hit & Run projectile pool base that attaches BeltElevation on acquire.
+ */
+export class HitRunBeltBulletPool extends ProjectilePool<any, HitRunBulletParams> {
+  public acquireBullet(world: World<CoreComponentRegistry>, params: HitRunBulletParams): Entity {
+    const entity = this.acquire(world, params);
+    attachBulletBeltElevation(world, entity, params.z);
+    return entity;
+  }
+}
+
+/**
+ * Idempotently creates and registers a Hit & Run bullet pool resource on the world.
+ */
+export function registerBulletPoolResource<TPool>(
+  world: World<CoreComponentRegistry>,
+  resourceKey: string,
+  createPool: () => TPool
+): TPool {
+  const existing = world.getResource<TPool>(resourceKey);
+  if (existing) return existing;
+
+  const pool = createPool();
+  world.setResource(resourceKey, pool);
+  return pool;
 }

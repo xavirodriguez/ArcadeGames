@@ -8,9 +8,14 @@
  * - `contain`: uniform scale (smaller axis); may leave letterbox bands.
  * - `cover`: uniform scale (larger axis); may crop the logical design area.
  * - `stretch`: independent X/Y scales; no crop, may distort proportions.
+ * @public
  */
 export type AspectRatioPolicy = "contain" | "cover" | "stretch";
 
+/**
+ * Computed scale and letterbox offset result for mapping a logical viewport to a surface.
+ * @public
+ */
 export interface ViewportFitResult {
   /** Uniform scale factor from logical viewport units to render-surface units (contain/cover). For stretch, equals scaleX. */
   scale: number;
@@ -24,6 +29,10 @@ export interface ViewportFitResult {
   offsetY: number;
 }
 
+/**
+ * Width and height pair representing viewport or surface dimensions.
+ * @public
+ */
 export interface ViewportDimensions {
   width: number;
   height: number;
@@ -38,6 +47,7 @@ function isPositiveFinite(value: number | undefined): value is number {
  * surfacePoint = offset + scale * viewportPoint.
  * Invalid dimensions produce an identity transform to prevent NaN, Infinity,
  * and division by zero from entering renderer transforms.
+ * @public
  */
 export function computeViewportFit(
   screenConfig: ViewportDimensions | undefined,
@@ -87,6 +97,7 @@ export function computeViewportFit(
 /**
  * Converts physical canvas dimensions to logical dimensions using a device pixel ratio.
  * Invalid dimensions or a non-positive/non-finite DPR resolve to zero dimensions.
+ * @public
  */
 export function computeLogicalDimensions(
   canvasWidth: number,
@@ -111,6 +122,10 @@ export function computeLogicalDimensions(
 // Unified Viewport Architecture (ADR-016 .. ADR-021)
 // ---------------------------------------------------------------------------
 
+/**
+ * Edge inset measurements in logical pixels (e.g., safe-area insets).
+ * @public
+ */
 export interface Insets {
   readonly top: number;
   readonly right: number;
@@ -118,6 +133,10 @@ export interface Insets {
   readonly left: number;
 }
 
+/**
+ * Logical screen viewport rectangle, safe-area insets, and layout revision.
+ * @public
+ */
 export interface ScreenViewport {
   readonly x: number;
   readonly y: number;
@@ -127,12 +146,20 @@ export interface ScreenViewport {
   readonly revision: number;
 }
 
+/**
+ * Backing render surface dimensions in physical pixels and device pixel ratio.
+ * @public
+ */
 export interface PhysicalSurface {
   readonly pixelWidth: number;
   readonly pixelHeight: number;
   readonly pixelRatio: number;
 }
 
+/**
+ * Resolved logical game viewport area, scale factors, and letterbox offsets.
+ * @public
+ */
 export interface GameViewport {
   readonly x: number;
   readonly y: number;
@@ -148,6 +175,10 @@ export interface GameViewport {
   readonly revision: number;
 }
 
+/**
+ * Immutable snapshot combining screen, physical surface, and resolved game viewports.
+ * @public
+ */
 export interface ViewportSnapshot {
   readonly revision: number;
   readonly screen: ScreenViewport;
@@ -155,12 +186,20 @@ export interface ViewportSnapshot {
   readonly game: GameViewport;
 }
 
+/**
+ * Authoring reference dimensions and aspect-ratio policy for a game viewport.
+ * @public
+ */
 export interface GameViewportConfig {
   readonly referenceWidth: number;
   readonly referenceHeight: number;
   readonly aspectRatioPolicy: AspectRatioPolicy;
 }
 
+/**
+ * Host layout measurements and game configuration passed to {@link resolveViewport}.
+ * @public
+ */
 export interface ViewportResolveInput {
   readonly revision: number;
   readonly screen: {
@@ -180,6 +219,10 @@ export interface ViewportResolveInput {
   readonly gameConfig: GameViewportConfig;
 }
 
+/**
+ * Discriminated union returned by {@link resolveViewport}.
+ * @public
+ */
 export type ViewportResolveResult =
   | { readonly status: "success"; readonly snapshot: ViewportSnapshot }
   | { readonly status: "unavailable" };
@@ -209,10 +252,11 @@ function validateInsets(insets: Insets): void {
  * - Returns `{ status: "unavailable" }` when a dimension is zero (habitual case,
  *   e.g. container not yet laid out). No snapshot is published.
  * - Throws on contract violations: negative, non-finite (NaN/Infinity), or
- *   invalid (<=0) reference dimensions, surface pixelRatio, or insets.
+ *   invalid (`<=0`) reference dimensions, surface pixelRatio, or insets.
  *
  * The resolver is pure: it does not mutate inputs, read globals, or assign revisions
  * beyond echoing `input.revision` into the snapshot.
+ * @public
  */
 export function resolveViewport(input: ViewportResolveInput): ViewportResolveResult {
   const { revision, screen, surface, availableRegion, gameConfig } = input;
@@ -315,6 +359,7 @@ export function resolveViewport(input: ViewportResolveInput): ViewportResolveRes
  * Converts a point from ScreenViewport logical units to GameViewport logical units
  * (before camera/projection). Returns null when the point is outside the game rect
  * or the snapshot is unavailable.
+ * @public
  */
 export function screenToGame(
   point: { x: number; y: number },
@@ -346,6 +391,11 @@ export function screenToGame(
   };
 }
 
+/**
+ * Converts a point from GameViewport reference units to ScreenViewport logical units.
+ * Returns null if the input coordinates are non-finite.
+ * @public
+ */
 export function gameToScreen(
   point: { x: number; y: number },
   snapshot: ViewportSnapshot
@@ -382,6 +432,7 @@ const FRESH_DPR_EPSILON = 1e-6;
  * `stretch` to `contain`.
  *
  * Pure: does not mutate inputs or read globals beyond its arguments.
+ * @public
  */
 export function resolveRenderViewportFit(
   snapshot: ViewportSnapshot | undefined,

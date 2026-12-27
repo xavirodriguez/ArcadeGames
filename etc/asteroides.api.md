@@ -42,7 +42,7 @@ export interface ActionBinding<TExtra extends string = never> {
     };
 }
 
-// @public (undocumented)
+// @public
 export interface ActiveVoice {
     // (undocumented)
     cueId: string;
@@ -97,7 +97,7 @@ export function applyDeadzone2D(x: number, y: number, deadzone: number): {
     y: number;
 };
 
-// @public (undocumented)
+// @public
 export function applyEntityTransform<TContext>(ctx: TContext, entityTransform: EntityTransform, renderOpacity: number, adapter: EntityTransformAdapter<TContext>): void;
 
 // @public
@@ -112,7 +112,7 @@ export function applyPowerResponseCurve(value: number, exponent?: number): numbe
 // @public
 export function applyServerState<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends Record<string, unknown> = Record<string, unknown>, TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>>(world: World<TComponents, TEvents, TBlueprints>, networkManager: NetworkManager<TComponents>, descriptors: EntitySyncDescriptor<Record<string, unknown>, unknown, TComponents, any, any>[], state: Record<string, unknown>, entries: InterpolationSnapshotEntry[], localSessionId?: string): void;
 
-// @public (undocumented)
+// @public
 export function applySpriteTransform<TContext>(ctx: TContext, transform: SpriteTransform, adapter: SpriteTransformAdapter<TContext>): void;
 
 // @public
@@ -183,7 +183,7 @@ export interface ArcadeSkillProfile {
     readonly survival: number;
 }
 
-// @public (undocumented)
+// @public
 export const ArcadeState: {
     readonly BOOT: "BOOT";
     readonly LOADING: "LOADING";
@@ -1326,7 +1326,7 @@ export interface ConvexPolygonShape extends BaseShape {
     }>;
 }
 
-// @public (undocumented)
+// @public
 export interface CoreComponentRegistry extends ComponentRegistry {
     Animator: AnimatorComponent;
     BeltElevation: BeltElevationComponent;
@@ -1724,7 +1724,7 @@ export function createDistanceJoint(entityA: Entity, entityB: Entity, anchorA: {
 // @public
 export const createDistanceLimitJoint: typeof createRopeJoint;
 
-// @public (undocumented)
+// @public
 export function createEmitter<TComponents extends CoreComponentRegistry = CoreComponentRegistry, TEvents extends EventRegistry = EventRegistry, TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>>(world: World<TComponents, TEvents, TBlueprints>, config: ParticleEmitterConfig): Entity;
 
 // @public
@@ -1797,7 +1797,7 @@ export class CRTGlitchTransition extends BaseOffscreenTransitionEffect {
     protected paintOffscreen(ctx: RenderContext, offscreenCanvas: CanvasImageSource | HTMLCanvasElement, progress: number, width: number, height: number, options?: TransitionOptions): void;
 }
 
-// @public (undocumented)
+// @public
 export interface CueBankData {
     // (undocumented)
     cues: Record<string, CueSpec>;
@@ -1808,10 +1808,10 @@ export interface CueBankData {
 // @public
 export type CueInterruptPolicy = "queue" | "interrupt" | "ignore";
 
-// @public (undocumented)
+// @public
 export type CuePriority = "low" | "normal" | "high" | "critical";
 
-// @public (undocumented)
+// @public
 export interface CueSpec {
     // (undocumented)
     category: string;
@@ -1900,7 +1900,7 @@ export interface DeadComponent extends Component {
     type: "Dead";
 }
 
-// @public (undocumented)
+// @public
 export interface DeathJuiceConfig {
     // (undocumented)
     flashFrames?: number;
@@ -1915,7 +1915,7 @@ export class DeathSystem extends System<CoreComponentRegistry> {
     update(world: World<CoreComponentRegistry>, _deltaTime: number): void;
 }
 
-// @public (undocumented)
+// @public
 export interface DeathZoneComponent extends Component {
     id: string;
     // (undocumented)
@@ -2050,7 +2050,7 @@ export interface DialogueNodeBuilder extends CommonNodeBuilderMethods<DialogueNo
     setDialogue(dialogue: Dialogue): DialogueNodeBuilder;
 }
 
-// @public (undocumented)
+// @public
 export interface DiscreteFlingEvent {
     // (undocumented)
     direction: "up" | "down" | "left" | "right";
@@ -2062,7 +2062,7 @@ export interface DiscreteFlingEvent {
     velocityY: number;
 }
 
-// @public (undocumented)
+// @public
 export interface DiscreteLaneShiftEvent {
     // (undocumented)
     direction: -1 | 1 | "left" | "right";
@@ -2155,7 +2155,7 @@ export interface DrawTextPayload {
     y: number;
 }
 
-// @public (undocumented)
+// @public
 export function drawWithFallback<TRegistry extends CoreComponentRegistry, TContext>(ctx: TContext, world: World<TRegistry>, entity: Entity, render: RenderComponent, shapeDrawers: Map<string, ShapeDrawer<TContext, TRegistry>>, colliderType: Extract<keyof TRegistry, string>, callbacks: DrawFallbackCallbacks<TRegistry, TContext>): void;
 
 // @public
@@ -2587,7 +2587,7 @@ export interface GameErrorReporter {
 // @public
 export type GameId = "asteroids" | "echorunner" | "space-invaders" | "flappybird" | "pong" | "geometrywars" | "platformer" | "frogger" | "racing" | "vertical-shmup";
 
-// @public (undocumented)
+// @public
 export const GameLifecycleState: {
     readonly UNINITIALIZED: "UNINITIALIZED";
     readonly READY: "READY";
@@ -2747,7 +2747,7 @@ export class GameSession {
     readonly simulation: Simulation;
 }
 
-// @public (undocumented)
+// @public
 export function gameToScreen(point: {
     x: number;
     y: number;
@@ -2756,7 +2756,7 @@ export function gameToScreen(point: {
     y: number;
 } | null;
 
-// @public (undocumented)
+// @public
 export interface GameViewport {
     // (undocumented)
     readonly height: number;
@@ -2784,7 +2784,7 @@ export interface GameViewport {
     readonly y: number;
 }
 
-// @public (undocumented)
+// @public
 export interface GameViewportConfig {
     // (undocumented)
     readonly aspectRatioPolicy: AspectRatioPolicy;
@@ -2897,10 +2897,10 @@ export function getMissionTitle(theme: Theme | undefined, missionId: string, fal
 // @public
 export function getOrCreateStateMachineRegistry(world: World<CoreComponentRegistry>): Record<string, StateMachineDefinition>;
 
-// @public (undocumented)
+// @public
 export function getPolygonVertices<TRegistry extends CoreComponentRegistry>(world: World<TRegistry>, entity: Entity, render: RenderComponent | undefined, colliderType: Extract<keyof TRegistry, string>): PolygonVerticesResult;
 
-// @public (undocumented)
+// @public
 export function getSharedSoundBank(): SoundBank;
 
 // @public
@@ -2998,7 +2998,7 @@ export class HitDetectionSystem extends System<CoreComponentRegistry> {
     update(world: World<CoreComponentRegistry>, _deltaTime: number): void;
 }
 
-// @public (undocumented)
+// @public
 export interface HitJuiceConfig {
     // (undocumented)
     flashFrames?: number;
@@ -3210,7 +3210,7 @@ export class InputValidator {
     validateFrameSemantics(clientFrame: InputFrame): boolean;
 }
 
-// @public (undocumented)
+// @public
 export interface Insets {
     // (undocumented)
     readonly bottom: number;
@@ -4452,7 +4452,7 @@ export interface PhaseVisualSpec {
     color?: string;
 }
 
-// @public (undocumented)
+// @public
 export interface PhysicalSurface {
     // (undocumented)
     readonly pixelHeight: number;
@@ -4593,7 +4593,7 @@ export class PhysicsUtils {
     static tickTimer(remaining: number, deltaTime: number): number;
 }
 
-// @public (undocumented)
+// @public
 export interface PickupJuiceConfig {
     // (undocumented)
     flashFrames?: number;
@@ -4644,7 +4644,7 @@ export interface PlatformerGroundStateComponent extends Component {
     type: "PlatformerGroundState";
 }
 
-// @public (undocumented)
+// @public
 export interface PlatformerInputComponent extends Component {
     brake?: boolean;
     brakeActionHeld?: boolean;
@@ -4804,7 +4804,7 @@ export class PrefabPool<T extends Record<string, Component>, I> {
     get size(): number;
 }
 
-// @public (undocumented)
+// @public
 export function preloadSharedAudioManifest(audio: IAudioPlayer): Promise<void>;
 
 // @public
@@ -5066,7 +5066,7 @@ export class RenderCommandBufferImpl implements RenderCommandBuffer {
     push(command: RenderCommand): void;
 }
 
-// @public (undocumented)
+// @public
 export const RenderCommandType: {
     readonly DrawSprite: "DrawSprite";
     readonly DrawCircle: "DrawCircle";
@@ -5100,7 +5100,7 @@ export interface RenderComponent extends Component {
     visible: boolean;
 }
 
-// @public (undocumented)
+// @public
 export interface RenderComponentLike {
     // (undocumented)
     anchor?: {
@@ -5352,7 +5352,7 @@ export interface RespawnableComponent extends Component {
     type: "Respawnable";
 }
 
-// @public (undocumented)
+// @public
 export interface RespawnPointComponent extends Component {
     checkpointId: string;
     type: "RespawnPoint";
@@ -5526,7 +5526,7 @@ export class SceneManager<TComponents extends ComponentRegistry = CoreComponentR
     update(deltaTime: number): void;
 }
 
-// @public (undocumented)
+// @public
 export const SceneState: {
     readonly IDLE: "IDLE";
     readonly LOADING: "LOADING";
@@ -5589,7 +5589,7 @@ export function screenToGame(point: {
     y: number;
 } | null;
 
-// @public (undocumented)
+// @public
 export interface ScreenViewport {
     // (undocumented)
     readonly height: number;
@@ -5729,7 +5729,7 @@ export interface ShapeDrawer<TContext = RenderContext, TRegistry extends Compone
     draw(context: TContext, world: World<TRegistry>, entity: number): void;
 }
 
-// @public (undocumented)
+// @public
 export const ShapeType: {
     readonly Circle: 0;
     readonly Box: 1;
@@ -5751,7 +5751,7 @@ export const SHIP_FORWARD_AXIS: {
     readonly y: 0;
 };
 
-// @public (undocumented)
+// @public
 export interface ShootJuiceConfig {
     // (undocumented)
     muzzleFrames?: number;
@@ -5894,7 +5894,7 @@ export class SoundBank {
     registerCueBank(bankData: CueBankData): void;
 }
 
-// @public (undocumented)
+// @public
 export interface SoundBankConfig {
     // (undocumented)
     baseDir?: string;
@@ -6097,7 +6097,7 @@ export interface SpriteSheetDefinition {
 // @public
 export type SpriteSheetLookup = (sheetId: string) => SpriteSheetDefinition | undefined;
 
-// @public (undocumented)
+// @public
 export interface SpriteTransform {
     // (undocumented)
     anchorX: number;
@@ -6126,7 +6126,7 @@ export interface StateDefinition {
     onUpdate?: (world: World<CoreComponentRegistry>, entity: number, data: Record<string, unknown>, elapsed: number) => string | void;
 }
 
-// @public (undocumented)
+// @public
 export interface StateGateComponent extends Component {
     id: string;
     isOpen: boolean;
@@ -6189,7 +6189,7 @@ export function steerTowardWaypoint(transform: {
     rotation?: number;
 }, waypointsComp: VehicleWaypointComponent, minPositiveThrottle?: number): SteerWaypointResult | null;
 
-// @public (undocumented)
+// @public
 export interface SteerWaypointResult {
     // (undocumented)
     nextIndex: number;
@@ -6726,7 +6726,7 @@ export interface SystemConfig {
     priority?: number;
 }
 
-// @public (undocumented)
+// @public
 export const SystemPhase: {
     readonly Input: "Input";
     readonly Simulation: "Simulation";
@@ -6868,7 +6868,7 @@ export function timedTransition(durationKey: string, nextState: string): {
     onUpdate: (world: World, entity: Entity, data: Record<string, unknown>, elapsed: number) => string | undefined;
 };
 
-// @public (undocumented)
+// @public
 export class TimeScale implements TimeScaleState {
     constructor(scale?: number, remainingDuration?: number);
     pause(): void;
@@ -6894,7 +6894,7 @@ export function toShapeDefinition(collider2D: Readonly<Collider2DComponent>): Co
 // @public
 export function toTransformComponent(x: number, y: number, rotation?: number): TransformComponent;
 
-// @public (undocumented)
+// @public
 export class TouchInputState {
     aimX: number;
     aimY: number;
@@ -6945,7 +6945,7 @@ export class TouchInputState {
     setPointer(x: number, y: number, active?: boolean): void;
 }
 
-// @public (undocumented)
+// @public
 export interface TouchPointerState {
     // (undocumented)
     active: boolean;
@@ -7006,7 +7006,7 @@ export interface TransformComponent extends Component {
     y: number;
 }
 
-// @public (undocumented)
+// @public
 export interface TransformComponentLike {
     // (undocumented)
     rotation?: number;
@@ -7175,7 +7175,7 @@ export interface VehicleWaypointNode {
     y: number;
 }
 
-// @public (undocumented)
+// @public
 export interface VehicleWaypointSteeringContext {
     // (undocumented)
     steerRes: SteerWaypointResult;
@@ -7215,7 +7215,7 @@ export interface VelocityLike {
     vy: number;
 }
 
-// @public (undocumented)
+// @public
 export interface ViewportDimensions {
     // (undocumented)
     height: number;
@@ -7223,7 +7223,7 @@ export interface ViewportDimensions {
     width: number;
 }
 
-// @public (undocumented)
+// @public
 export interface ViewportFitResult {
     offsetX: number;
     offsetY: number;
@@ -7232,7 +7232,7 @@ export interface ViewportFitResult {
     scaleY: number;
 }
 
-// @public (undocumented)
+// @public
 export interface ViewportResolveInput {
     // (undocumented)
     readonly availableRegion: {
@@ -7257,7 +7257,7 @@ export interface ViewportResolveInput {
     readonly surface: PhysicalSurface;
 }
 
-// @public (undocumented)
+// @public
 export type ViewportResolveResult = {
     readonly status: "success";
     readonly snapshot: ViewportSnapshot;
@@ -7265,7 +7265,7 @@ export type ViewportResolveResult = {
     readonly status: "unavailable";
 };
 
-// @public (undocumented)
+// @public
 export interface ViewportSnapshot {
     // (undocumented)
     readonly game: GameViewport;

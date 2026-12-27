@@ -52,7 +52,7 @@ interface WorldLike {
 export class WorldUtils {
   /**
    * Resolves authoritative world dimensions from `GameConfig`.
-   * @see {@link getWorldSize}
+   * @remarks See {@link getWorldSize}.
    */
   static getWorldSize = getWorldSize;
   /**

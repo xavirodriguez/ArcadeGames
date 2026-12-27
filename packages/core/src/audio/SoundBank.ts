@@ -1,7 +1,15 @@
 import { IAudioPlayer } from "./IAudioPlayer";
 
+/**
+ * Voice stealing priority level for a sound cue.
+ * @public
+ */
 export type CuePriority = "low" | "normal" | "high" | "critical";
 
+/**
+ * Declarative specification for a sound cue and its playback variants.
+ * @public
+ */
 export interface CueSpec {
   id: string;
   category: string;
@@ -14,11 +22,19 @@ export interface CueSpec {
   loop?: boolean;
 }
 
+/**
+ * Serialized sound bank cue manifest.
+ * @public
+ */
 export interface CueBankData {
   version: string;
   cues: Record<string, CueSpec>;
 }
 
+/**
+ * Runtime record of an actively playing voice managed by {@link SoundBank}.
+ * @public
+ */
 export interface ActiveVoice {
   id: string;
   cueId: string;
@@ -26,6 +42,10 @@ export interface ActiveVoice {
   startTime: number;
 }
 
+/**
+ * Configuration options for constructing a {@link SoundBank}.
+ * @public
+ */
 export interface SoundBankConfig {
   maxGlobalVoices?: number;
   maxCueVoices?: number;
@@ -44,6 +64,7 @@ const PRIORITY_ORDER: Record<CuePriority, number> = {
 /**
  * Manages sound cue dispatching, voice limits, voice stealing, cooldowns,
  * variant selection without repetition, and BGM ducking.
+ * @public
  */
 export class SoundBank {
   private cues = new Map<string, CueSpec>();

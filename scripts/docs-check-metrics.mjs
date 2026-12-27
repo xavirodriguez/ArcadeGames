@@ -136,3 +136,44 @@ export function validateJscpdConfig(config) {
       `.jscpd.json is missing required ignore pattern '${pattern}' (generated, build, and test files must be excluded from duplication scans).`,
   );
 }
+
+const DEPENDENCY_SECTIONS = [
+  "dependencies",
+  "devDependencies",
+  "peerDependencies",
+  "optionalDependencies",
+];
+
+/**
+ * Validates that every `workspace:` dependency in workspace package manifests
+ * resolves to a declared package name in the workspace.
+ */
+export function validateWorkspaceDependencies(workspaceManifests) {
+  if (!Array.isArray(workspaceManifests)) {
+    return ["Workspace manifests must be provided as an array."];
+  }
+  const issues = [];
+  const knownPackages = new Set();
+  for (const entry of workspaceManifests) {
+    if (typeof entry?.manifest?.name === "string" && entry.manifest.name.length > 0) {
+      knownPackages.add(entry.manifest.name);
+    }
+  }
+  for (const entry of workspaceManifests) {
+    const manifestPath = entry?.path ?? "<unknown>";
+    const pkgManifest = entry?.manifest;
+    if (!pkgManifest || typeof pkgManifest !== "object") continue;
+    for (const section of DEPENDENCY_SECTIONS) {
+      const deps = pkgManifest[section];
+      if (!deps || typeof deps !== "object" || Array.isArray(deps)) continue;
+      for (const [depName, specifier] of Object.entries(deps)) {
+        if (typeof specifier === "string" && specifier.startsWith("workspace:") && !knownPackages.has(depName)) {
+          issues.push(
+            `${manifestPath} declares ${section} "${depName}": "${specifier}", but no workspace package is named "${depName}".`,
+          );
+        }
+      }
+    }
+  }
+  return issues;
+}

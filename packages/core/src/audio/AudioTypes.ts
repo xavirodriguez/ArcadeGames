@@ -5,8 +5,6 @@
  * Audio asset **sources** (what to load/play) are distinct from **playback options**
  * (how to play an already loaded sound). Keeping them as separate types prevents
  * passing playback options where a source is expected.
- *
- * @packageDocumentation
  */
 
 import type { AssetSource } from "../assets/AssetTypes";

@@ -906,6 +906,10 @@ export interface LocomotionProfileComponent extends Component, LocomotionProfile
   type: "LocomotionProfile";
 }
 
+/**
+ * ECS component representing normalized platformer input state for an entity.
+ * @public
+ */
 export interface PlatformerInputComponent extends Component {
   /** Aggregated held slide/crouch action consumed by PlatformerSlideSystem. */
   slideHeld?: boolean;
@@ -1665,6 +1669,10 @@ export interface BeltInputComponent extends Component {
   _prevHeldMask: number;
 }
 
+/**
+ * Default component registry containing all built-in core ECS components.
+ * @public
+ */
 export interface CoreComponentRegistry extends ComponentRegistry {
   /** Belt elevation component. */
   BeltElevation: BeltElevationComponent;
@@ -1855,6 +1863,10 @@ export interface StateTriggerComponent extends Component {
   activated: boolean;
 }
 
+/**
+ * ECS component for a gate entity toggled open or closed by a matching state trigger.
+ * @public
+ */
 export interface StateGateComponent extends Component {
   type: "StateGate";
   /** Stable ID for the gate entity. */
@@ -1865,12 +1877,20 @@ export interface StateGateComponent extends Component {
   isOpen: boolean;
 }
 
+/**
+ * ECS component marking a hazard region that triggers entity death on contact.
+ * @public
+ */
 export interface DeathZoneComponent extends Component {
   type: "DeathZone";
   /** Stable ID for level-authoring and event diagnostics. */
   id: string;
 }
 
+/**
+ * ECS component storing checkpoint coordinates for entity respawning.
+ * @public
+ */
 export interface RespawnPointComponent extends Component {
   /** Component discriminator type. */
   type: "RespawnPoint";

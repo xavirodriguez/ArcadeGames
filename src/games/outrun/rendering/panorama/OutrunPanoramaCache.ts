@@ -184,8 +184,7 @@ const skiaPanoramaCache = new BoundedByteLruCache<SkImage>(
   OUTRUN_PANORAMA_CACHE_MAX_ENTRIES,
   OUTRUN_PANORAMA_CACHE_MAX_BYTES,
   (img) => {
-    const disposable = img as unknown as { dispose?: () => void };
-    disposable.dispose?.();
+    img.dispose?.();
   }
 );
 
@@ -225,8 +224,7 @@ export function getSkiaPanoramaImage(scene: OutrunPanoramaScene): SkImage | null
     skiaPanoramaCache.set(scene.cacheKey, image, estimateRgbaBytes(scene.width, scene.height));
     return image;
   } finally {
-    const disposable = surface as unknown as { dispose?: () => void };
-    disposable.dispose?.();
+    surface.dispose?.();
   }
 }
 

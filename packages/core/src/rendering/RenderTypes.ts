@@ -1,3 +1,7 @@
+/**
+ * Structured render command type constants.
+ * @public
+ */
 export const RenderCommandType = {
   /** Command to render a textured sprite primitive. */
   DrawSprite: "DrawSprite",

@@ -15,6 +15,10 @@ export function normalizeAngle(angle: number): number {
   return diff;
 }
 
+/**
+ * Steering output produced when evaluating a vehicle's next waypoint target.
+ * @public
+ */
 export interface SteerWaypointResult {
   steering: number;
   throttle: number;
@@ -22,6 +26,10 @@ export interface SteerWaypointResult {
   reachedTarget: boolean;
 }
 
+/**
+ * Resolved waypoint steering components and computed steering output for a vehicle entity.
+ * @public
+ */
 export interface VehicleWaypointSteeringContext {
   waypointsComp: VehicleWaypointComponent;
   vehicle: VehicleSteeringComponent;

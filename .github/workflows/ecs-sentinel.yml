@@ -89,7 +89,7 @@ jobs:
         run: |
           # CI already runs the full Core Jest suite on PRs through "turbo run test".
           # Sentinel repeats it on scheduled/manual runs to retain the complete guardrail set.
-          pnpm --filter @tiny-aster/core test
+          pnpm --filter @arcadekernel/core test
 
       - name: Upload JSCPD clone report
         if: always()
@@ -134,7 +134,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build Core & Network Packages
-        run: pnpm --filter @tiny-aster/core --filter @tiny-aster/network build
+        run: pnpm --filter @arcadekernel/core --filter @arcadekernel/network build
 
 
   # ---------------------------------------------------------------------------

@@ -10,6 +10,7 @@ import { FlappyBirdGame } from "../FlappyBirdGame";
 import { FlappyBirdInputSystem } from "../systems/FlappyBirdInputSystem";
 import {
   FLAPPY_CONFIG,
+  createFlappyState,
   type FlappyBirdComponentRegistry,
 } from "../types/FlappyBirdTypes";
 
@@ -36,44 +37,24 @@ function createStandaloneFlappyWorld(): {
   world.addSystem(new TTLSystem(), { phase: SystemPhase.Simulation });
 
   const stateEntity = world.createEntity();
-  world.addComponent(stateEntity, {
-    type: "FlappyState",
-    score: 0,
-    highScore: 0,
-    pipesPassed: 0,
-    pipeSpawnTimer: 0,
-    isGameOver: false,
-    difficultyFactor: 1.0,
-    graceTimeRemaining: 0,
-    currentScenario: "classic",
-    scenarioPipesCount: 0,
-    nearMissCount: 0,
-    totalNearMissScore: 0,
-    activeSectorEvent: null,
-    sectorEventTimer: 0,
-    scenarioLaps: 0,
-    rampSpeedFactor: 1.0,
-    rampGapPx: FLAPPY_CONFIG.GAP_SIZE,
-  });
+  world.addComponent(stateEntity, createFlappyState());
 
   const inputSingleton = world.createEntity();
   const inputState: InputStateComponent = {
     type: "InputState",
     axes: {},
     buttons: {},
-    pointer: null,
   };
   world.addComponent(inputSingleton, inputState);
 
   const bird = world.createEntity();
   world.addComponent(bird, {
     type: "Bird",
+    velocityY: 0,
     isAlive: true,
-    wingAngle: 0,
-    wingDirection: 1,
-    glideEnergy: FLAPPY_CONFIG.GLIDE_MAX_ENERGY,
     isGliding: false,
-    glideOverheated: false,
+    nearMissTimer: 0,
+    coyoteTimer: 0,
   });
   world.addComponent(bird, {
     type: "Transform",
@@ -93,6 +74,7 @@ function createStandaloneFlappyWorld(): {
     type: "Velocity",
     vx: 0,
     vy: 0,
+    angularVelocity: 0,
   });
   world.addComponent(bird, {
     type: "FlappyInput",

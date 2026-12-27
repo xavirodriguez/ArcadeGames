@@ -142,7 +142,7 @@
     },
     {
       "title": "Physics Subsystem",
-      "purpose": "Documents the two-phase collision pipeline (BroadPhase Sweep & Prune + NarrowPhase SAT), dynamics systems (PhysicsIntegrateSystem, PhysicsSolveSystem), movement/friction/boundary systems, shape definitions, PhysicsQuery, and ship-specific physics helpers.",
+      "purpose": "Parent index for a source-verified deep dive into the physics implementation under packages/core/src/physics and its actual consumers. Organize the investigation into focused child subsections covering architecture/contracts, bodies/colliders/shapes, broad and narrow phase, contacts/manifolds, resolution/solver, integration/forces/velocity, movement/friction/constraints, queries/raycasting, sensors/triggers, filtering/layers, spatial acceleration, determinism/stability, and debugging/validation. This inventory is a discovery map, not a claim that every capability exists.",
       "parent": "TinyAster Core Engine (packages/core)",
       "page_notes": [
         {
@@ -153,6 +153,9 @@
         },
         {
           "content": "Discuss the trade-offs of the current physics architecture. Explain when a lightweight custom physics implementation is appropriate for arcade games and when integrating a full physics engine would be preferable."
+        },
+        {
+          "content": "Use the 14 child pages as the canonical detailed structure. This parent page should provide the subsystem overview, end-to-end collision walkthrough, dependency map and links to the focused topics; avoid duplicating each child audit. For each capability verify implementation, export boundary, registration/schedule, production consumer and teardown. Clearly label absent, partial, experimental and game-specific capabilities."
         }
       ]
     },
@@ -213,6 +216,9 @@
         },
         {
           "content": "Do not turn the audit into a broad refactor. Recommend one small, reversible, non-duplicative engineering unit at a time. Preserve existing behavior and public APIs unless a separately justified migration is approved. No new any, unsafe casts, skipped tests, or weakened guardrails. For implementation proposals, name the exact consumer and contract being changed, list affected compositions, define regression tests first, and report the actual commands and outcomes. Do not claim CI passed unless it was run and its result is available."
+        },
+        {
+          "content": "This page is the parent index for domain-specific child pages. Maintain the 16 topic areas as independently navigable subsections: lifecycle/cleanup; health/damage/combat; checkpoints/collectibles/progression; juice orchestration; VFX; animation; spatial queries/collision; culling/optimization; state machines/behavior; hierarchy/composition; pooling/spawning; EventBus; deterministic random; configuration/policies; asset/resource management; shared application infrastructure. Existing overview pages such as Presentation, Juice, VFX & Audio Architecture remain cross-cutting summaries and should link to the focused child pages rather than duplicate their full audits."
         }
       ]
     },
@@ -674,6 +680,576 @@
         },
         {
           "content": "Document how to run each check locally, its prerequisites, expected outputs and safe baseline-update process. Never weaken a guardrail or claim success without actual command/run evidence."
+        }
+      ]
+    },
+    {
+      "title": "Lifecycle & Cleanup",
+      "purpose": "Source-verified deep dive into TTL, expiration, despawn, cleanup, invulnerability expiry, death, respawn and resource release. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Trace creation through expiration/destruction and prove cleanup of components, subscriptions, timers, pooled objects and external handles. Check TTL boundary semantics, tick ordering, deferred ECS structural mutation and idempotent cleanup."
+        },
+        {
+          "content": "Compare lifecycle implementations across core, gameplay-kit, shared games and app infrastructure. Identify duplicated policies, stale references, entities that survive unexpectedly, and tests for expiry, cancellation, death/respawn and partial teardown."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Health, Damage & Combat State",
+      "purpose": "Source-verified deep dive into Health models, damage application, combat state transitions, invulnerability and the boundary between physical contacts and gameplay consequences. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Trace damage from its producer (collision, projectile, hazard or scripted event) through policy, health mutation, feedback and terminal state. Identify authoritative owner and whether damage is immediate, queued or event-driven."
+        },
+        {
+          "content": "Verify ordering, duplicate damage prevention, invulnerability windows, death transitions, rollback/resimulation behavior and production registration. Do not conflate collision detection with damage rules."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Checkpoints, Collectibles & Progression",
+      "purpose": "Source-verified deep dive into Checkpoint activation, collectible discovery/acquisition, progression state, persistence and respawn integration. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Trace trigger/query -> eligibility -> state mutation -> event/feedback -> persistence or respawn behavior. Identify whether state belongs to ECS, game state, session state or application storage."
+        },
+        {
+          "content": "Check duplicate collection, checkpoint replacement, reset/death semantics, save/load behavior and game-specific deviations. Mark concepts absent from a given composition as unknown/not present rather than assuming universal support."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Juice Orchestration & Game Feel",
+      "purpose": "Source-verified deep dive into Temporal coordination of hit-stop, screen shake, impact timing, feedback priorities and presentation admission policies. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Map gameplay event -> temporal coordinator/policy -> effect request -> runtime update -> expiry. Identify ownership of freeze state, priority arbitration, cooldowns, resimulation suppression and direct writers that bypass policy."
+        },
+        {
+          "content": "Keep orchestration separate from visual/audio representation. Verify every GameplayFreeze writer, requestHitStop consumer, HitStopSystem registration and update order in each game composition; distinguish intended policy from actual call paths."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "VFX & Visual Effects",
+      "purpose": "Source-verified deep dive into Visual effect representation including particles, trails, impact effects, effect registries/drawers, TTL and renderer integration. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Trace effect request/event -> admission/registry -> entity or render representation -> Canvas/Skia drawing -> expiry/release. Identify deterministic seed derivation and render-only versus gameplay-affecting state."
+        },
+        {
+          "content": "Audit allocation and hot-path costs, pooling/reset correctness, rollback/resimulation behavior, renderer parity and accessibility intensity/density controls where implemented. Do not treat a registered effect as a production-used effect."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Animation & Procedural Motion",
+      "purpose": "Source-verified deep dive into Animation systems, procedural motion helpers, clip/composition behavior, transform ownership and presentation timing. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Trace animation data and update ownership from registration/configuration through scheduling, evaluation and render consumption. Identify how competing animation, physics, hierarchy and visual-offset writers are resolved."
+        },
+        {
+          "content": "Look for proven duplicate helpers, priority/transform conflicts, lifecycle leaks and deterministic versus render-time motion. Separate simulation-affecting animation from presentation-only animation and cite actual consumers."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Spatial Queries & Collision",
+      "purpose": "Source-verified deep dive into Reusable spatial queries, sensors, hit detection, overlap/proximity queries and query filtering across engine/gameplay layers. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Distinguish query APIs from collision pipeline stages. Trace query inputs, coordinate spaces, filtering, candidate source, result semantics and all production callers."
+        },
+        {
+          "content": "Compare query behavior with Physics Subsystem without duplicating its algorithm documentation. Identify duplicated hit detection, inconsistent filters, stale spatial data and query correctness tests."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Culling & Spatial Optimization",
+      "purpose": "Source-verified deep dive into Viewport/entity culling, spatial partitioning, broad-phase reuse, candidate reduction and optimization mechanisms. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Trace data structure construction/update -> query/culling decision -> consumer skip path -> invalidation/cleanup. Identify whether optimization changes only presentation or can affect gameplay outcomes."
+        },
+        {
+          "content": "Separate measured performance from hypotheses. Record benchmark workload and results where available; test correctness at boundaries, camera movement, entity mutation and deterministic ordering. Do not introduce optimization claims without measurements."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "State Machines & Behavior",
+      "purpose": "Source-verified deep dive into State-machine abstractions, state transitions, behavior orchestration and enemy/player behavior composition. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Trace state definition -> transition conditions -> event/input sources -> scheduled update -> side effects and exit/cleanup. Identify who owns state and whether transitions are immediate or deferred."
+        },
+        {
+          "content": "Compare explicit state machines with ad-hoc flags and game-specific logic. Verify transition ordering, invalid transitions, re-entry, interruption and runtime consumers; do not assume all enemy behavior uses one framework."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Hierarchy & Entity Composition",
+      "purpose": "Source-verified deep dive into Entity hierarchies, parent/child relationships, transform propagation, ownership and composition helpers. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Trace hierarchy creation, parent changes, propagation order, cycle prevention, destruction semantics and interaction with ECS command buffers. Identify whether relationships are IDs, components or external registries."
+        },
+        {
+          "content": "Check transform ownership conflicts with physics, animation and rendering; inspect detach/reparent behavior, orphan cleanup, traversal costs and tests. Distinguish structural hierarchy from behavioral composition."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Pooling, Spawning & Entity Reuse",
+      "purpose": "Source-verified deep dive into Entity/object pools, factories, spawn orchestration, reuse policies and reset contracts. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Trace spawn request -> factory/blueprint/pool acquisition -> component initialization -> runtime registration -> despawn -> reset/release. Identify ownership and fallback allocation behavior."
+        },
+        {
+          "content": "Verify complete state reset (including timers, events, visual/audio handles and random state), stale-reference safety, capacity behavior, deferred structural mutation and allocation evidence. Compare pooled and non-pooled consumers."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "EventBus & Communication",
+      "purpose": "Source-verified deep dive into EventBus contracts, event types, producer/consumer wiring, dispatch semantics and cross-package communication. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Trace event definition -> producer -> bus instance/scope -> subscription/registration -> dispatch timing -> consumer -> unsubscribe/teardown. Verify sync/async semantics and ordering from implementation."
+        },
+        {
+          "content": "Find direct-call bypasses, duplicate subscriptions, leaks, ambiguous ownership, payload mutability and reentrancy hazards. Distinguish declared event types and test fixtures from live production communication."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Deterministic Random Services",
+      "purpose": "Source-verified deep dive into Seeded gameplay randomness, render randomness, random service ownership, seed derivation and reproducibility. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Trace RNG creation/seeding -> world or service ownership -> consumer -> snapshot/restore/replay behavior. Separate gameplayRandom from world.renderRandom and identify any global or ambient random calls."
+        },
+        {
+          "content": "Search for Math.random, time-derived seeds and hidden mutable state. Verify deterministic ordering and snapshot compatibility; render-only variation must not perturb gameplay determinism."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Configuration & Runtime Policies",
+      "purpose": "Source-verified deep dive into Configuration schemas/defaults, game options, profiles, runtime policy resolution and mutation boundaries. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Trace config declaration -> parsing/validation/default merge -> runtime construction -> consumer. Distinguish flat config/gameOptions patterns from schema/service-based approaches where they actually differ."
+        },
+        {
+          "content": "Identify duplicated defaults, unsafe runtime mutation, stale config snapshots and per-game deviations. Never impose a shared ConfigService/Zod model where the source uses another pattern."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Asset Loading & Resource Management",
+      "purpose": "Source-verified deep dive into Asset discovery/loading, registries, caching, handles, platform adapters, resource ownership and disposal. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Trace asset declaration -> bundling/loading -> cache/registry -> runtime consumer -> failure/fallback -> release or process-lifetime ownership. Cover images, fonts, audio and other resource types only where present."
+        },
+        {
+          "content": "Check duplicate loads, cache invalidation, async cancellation, platform differences, memory ownership and teardown. Distinguish assets present in the repository from assets actually loaded by production code."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Shared Application Infrastructure",
+      "purpose": "Source-verified deep dive into Application-level shared services and adapters that connect reusable engine/gameplay capabilities to UI, providers, navigation and platform runtime. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Shared Utility Systems",
+      "page_notes": [
+        {
+          "content": "Discover shared infrastructure from current application source, not only src/services. Trace provider/service construction, dependency scope, consumers, lifecycle and integration with engine/game modules."
+        },
+        {
+          "content": "Identify boundaries where app concerns should remain outside core, duplicated app/game services, provider ordering, async initialization races and cleanup. Document platform-specific behavior only with source evidence."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Physics Architecture & Contracts",
+      "purpose": "Source-verified deep dive into Physics subsystem boundaries, ownership, units, coordinate conventions, runtime integration and contracts with ECS/gameplay/rendering. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Physics Subsystem",
+      "page_notes": [
+        {
+          "content": "Rebuild the live physics inventory from packages/core/src/physics and all registration/composition sites. Trace public/internal exports, constructors, schedules, runtime consumers and teardown; do not infer behavior from directory names."
+        },
+        {
+          "content": "Document world-space units, timestep assumptions, mutation rules and data ownership. Separate current implementation, intended contract, limitations and proposals; identify which games actually register/use each capability."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Bodies, Colliders & Shapes",
+      "purpose": "Source-verified deep dive into Physical bodies, collider definitions, shape geometry, dimensions, material properties and entity-component representation. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Physics Subsystem",
+      "page_notes": [
+        {
+          "content": "Trace body/collider creation and attachment through component storage, query, update and destruction. Identify supported shapes and exact semantics from source rather than assuming common engine features."
+        },
+        {
+          "content": "Check shape validation, coordinate spaces, scaling, degenerate geometry, ownership and synchronization with transforms. Distinguish physical bodies from trigger-only or gameplay hitbox representations."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Broad Phase Collision Detection",
+      "purpose": "Source-verified deep dive into Candidate-pair generation, Sweep & Prune or other broad-phase algorithms, bounds and pair filtering. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Physics Subsystem",
+      "page_notes": [
+        {
+          "content": "Trace collider bounds generation -> broad-phase structure/update -> candidate pair output -> downstream narrow-phase consumer. Verify sorting keys, axis selection, temporal coherence and invalidation behavior."
+        },
+        {
+          "content": "Explain complexity and trade-offs against naive all-pairs testing. Test pair completeness, duplicates, stable ordering, moving bounds and boundary cases; do not claim a specific algorithm unless verified in current source."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Narrow Phase Collision Detection",
+      "purpose": "Source-verified deep dive into Precise shape-pair intersection tests, SAT or other narrow-phase algorithms and collision classification. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Physics Subsystem",
+      "page_notes": [
+        {
+          "content": "Trace each supported shape-pair dispatch from candidate pair to geometric test and result. Document normals, overlap/penetration semantics and unsupported combinations."
+        },
+        {
+          "content": "Use geometry-focused tests for touching, separation, containment, degenerate shapes and numerical tolerance. Distinguish detection results from contact manifold generation and resolution."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Contacts & Collision Manifolds",
+      "purpose": "Source-verified deep dive into Contact points, normals, penetration depth, manifold construction and contact lifecycle where implemented. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Physics Subsystem",
+      "page_notes": [
+        {
+          "content": "Verify whether the engine has persistent contacts/manifolds or only transient collision results. Trace result construction, storage, consumption and invalidation across ticks."
+        },
+        {
+          "content": "Document contact stability, ordering, duplicate contacts and numerical tolerances. If the code has no manifold abstraction, state that explicitly rather than inventing one."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Collision Resolution & Solver",
+      "purpose": "Source-verified deep dive into Collision response, penetration correction, impulses, solver iterations and separation of detection from resolution. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Physics Subsystem",
+      "page_notes": [
+        {
+          "content": "Trace detected collision data into PhysicsSolveSystem or the actual resolution owner. Identify whether resolution is positional, impulse-based, rule-based or absent for some collision classes."
+        },
+        {
+          "content": "Check solver ordering, iteration policy, mass/restitution/friction semantics if present, stability and interaction with gameplay movement. Test conservation/response invariants only where the implementation supports them."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Integration, Forces & Velocity",
+      "purpose": "Source-verified deep dive into Position/velocity integration, acceleration, forces, timestep handling and PhysicsIntegrateSystem responsibilities. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Physics Subsystem",
+      "page_notes": [
+        {
+          "content": "Trace force/velocity producers -> integration inputs -> fixed-tick update -> resulting transforms and downstream collision stages. Identify integration scheme and exact units from implementation."
+        },
+        {
+          "content": "Verify fixedDeltaTime use, update ordering, clamping, numerical stability and deterministic behavior. Separate physics integration from game-specific movement systems that directly write transforms."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Movement, Friction & Constraints",
+      "purpose": "Source-verified deep dive into Movement helpers, friction/drag, boundary handling, constraints and game-specific motion policies adjacent to physics. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Physics Subsystem",
+      "page_notes": [
+        {
+          "content": "Inventory movement/friction/boundary systems and their consumers. Trace which fields they read/write and their schedule relative to integration and solving."
+        },
+        {
+          "content": "Identify overlapping transform/velocity writers, order dependencies and game-specific semantics. Do not classify a gameplay movement controller as a core physics solver merely because it changes position."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Physics Queries & Raycasting",
+      "purpose": "Source-verified deep dive into PhysicsQuery, raycasts, overlap tests, point/shape queries, filters and query result semantics where present. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Physics Subsystem",
+      "page_notes": [
+        {
+          "content": "Trace query API -> broad/narrow-phase or alternate data source -> filtering -> result ordering and caller. Verify whether queries are read-only and whether they observe current-tick or stale spatial state."
+        },
+        {
+          "content": "Compare query correctness with collision detection and spatial optimization. Test edge cases, filtering, coordinate conversion and deterministic result ordering; mark unsupported query types explicitly."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Sensors & Trigger Volumes",
+      "purpose": "Source-verified deep dive into Sensor colliders, trigger volumes, proximity detection and non-resolving overlap interactions. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Physics Subsystem",
+      "page_notes": [
+        {
+          "content": "Trace sensor registration -> candidate/query path -> enter/stay/exit or equivalent state -> gameplay consumer -> teardown. Verify whether sensor semantics are implemented in physics or in gameplay systems."
+        },
+        {
+          "content": "Distinguish triggers from solid collision response and from ad-hoc distance checks. Check duplicate notifications, exit behavior on destruction/teleport, filtering and lifecycle tests."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Collision Filtering & Layers",
+      "purpose": "Source-verified deep dive into Collision categories, masks, group rules, exclusions and filtering stages. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Physics Subsystem",
+      "page_notes": [
+        {
+          "content": "Find filter data structures and every stage where filters are applied: broad phase, narrow phase, query and event generation. Verify defaults and precedence."
+        },
+        {
+          "content": "Test symmetry/asymmetry, self-collision, missing filter data and consistency between queries and simulation. Do not document layers/masks as supported if only game-specific conditionals exist."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Spatial Acceleration & Optimization",
+      "purpose": "Source-verified deep dive into Spatial partitioning, bounds caches, acceleration structures and reuse between physics, queries and culling. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Physics Subsystem",
+      "page_notes": [
+        {
+          "content": "Discover all spatial structures and map ownership, update cadence, invalidation and consumers. Determine whether physics broad phase shares structures with gameplay queries or renderer culling."
+        },
+        {
+          "content": "Require measurements before recommending optimization. Capture workload, entity/collider distribution, benchmark methodology and correctness comparison; distinguish algorithmic complexity from measured runtime cost."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Determinism & Simulation Stability",
+      "purpose": "Source-verified deep dive into Physics determinism, fixed-step behavior, ordering, floating-point sensitivity, snapshots and rollback compatibility. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Physics Subsystem",
+      "page_notes": [
+        {
+          "content": "Trace physics state through snapshots/restoration and replay/resimulation where connected. Identify unordered iteration, unstable sorting, ambient randomness and time-based inputs."
+        },
+        {
+          "content": "Verify same-input reproducibility and ordering tests. Document platform/float limitations honestly; distinguish deterministic collision ordering from bitwise deterministic simulation."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Physics Debugging & Validation",
+      "purpose": "Source-verified deep dive into Debug drawing, diagnostics, assertions, physics-focused tests, regression fixtures and performance benchmarks. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "parent": "Physics Subsystem",
+      "page_notes": [
+        {
+          "content": "Inventory unit/integration/E2E tests and debug instrumentation; map each to the production code path it exercises. Verify whether diagnostics are enabled in real game compositions."
+        },
+        {
+          "content": "Cover geometric edge cases, tunneling, high velocity, overlap, lifecycle, solver stability and query parity where relevant. Report untested risks and benchmark evidence without claiming coverage from test names alone."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
         }
       ]
     }

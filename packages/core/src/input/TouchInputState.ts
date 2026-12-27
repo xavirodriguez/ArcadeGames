@@ -11,6 +11,10 @@ export interface DiscreteTapEvent {
   timestamp: number;
 }
 
+/**
+ * Discrete fling gesture event queued by touch controls.
+ * @public
+ */
 export interface DiscreteFlingEvent {
   direction: "up" | "down" | "left" | "right";
   velocityX: number;
@@ -18,17 +22,29 @@ export interface DiscreteFlingEvent {
   timestamp: number;
 }
 
+/**
+ * Discrete lane shift gesture event queued by touch controls.
+ * @public
+ */
 export interface DiscreteLaneShiftEvent {
   direction: -1 | 1 | "left" | "right";
   timestamp: number;
 }
 
+/**
+ * Mutable 2D pointer/paddle touch coordinate and active flag.
+ * @public
+ */
 export interface TouchPointerState {
   x: number;
   y: number;
   active: boolean;
 }
 
+/**
+ * Platform-agnostic mutable state container for touch inputs.
+ * @public
+ */
 export class TouchInputState {
   /** Continuous directional axis x in [-1, 1]. */
   public moveX: number = 0;

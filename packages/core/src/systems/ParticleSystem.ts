@@ -145,6 +145,10 @@ export class ParticleSystem extends System<CoreComponentRegistry> {
   }
 }
 
+/**
+ * Spawns a deferred entity configured with a `ParticleEmitter` component.
+ * @public
+ */
 export function createEmitter<
   TComponents extends CoreComponentRegistry = CoreComponentRegistry,
   TEvents extends EventRegistry = EventRegistry,

@@ -1,11 +1,20 @@
 import { z } from "zod";
 import { WorldSnapshot } from "../snapshots/WorldSnapshot";
 
-/** Maximum number of actions allowed in a single InputFrame. */
+/**
+ * Maximum number of actions allowed in a single InputFrame.
+ * @public
+ */
 export const MAX_INPUT_ACTIONS = 16;
-/** Maximum character length allowed for an action key name. */
+/**
+ * Maximum character length allowed for an action key name.
+ * @public
+ */
 export const MAX_ACTION_KEY_LENGTH = 32;
-/** Maximum character length allowed for an axis key name. */
+/**
+ * Maximum character length allowed for an axis key name.
+ * @public
+ */
 export const MAX_AXIS_KEY_LENGTH = 32;
 
 /**

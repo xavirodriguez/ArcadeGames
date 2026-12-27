@@ -19,6 +19,10 @@ export interface TimeScaleState {
   remainingDuration?: number;
 }
 
+/**
+ * Simulation speed scaling resource class.
+ * @public
+ */
 export class TimeScale implements TimeScaleState {
   public scale: number = 1.0;
   public remainingDuration?: number;

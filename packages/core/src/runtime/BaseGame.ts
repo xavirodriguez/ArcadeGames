@@ -37,6 +37,10 @@ import {
   GameErrorPhase
 } from "../diagnostics";
 
+/**
+ * Enumeration of lifecycle execution state constants for a `BaseGame` instance.
+ * @public
+ */
 export const GameLifecycleState = {
   /** Uninitialized game instance before `init()` execution. */
   UNINITIALIZED: "UNINITIALIZED",
@@ -866,7 +870,7 @@ export abstract class BaseGame<
 
   /**
    * Tears down the current simulation only: stops the loop, clears systems
-   * and event handlers, and runs the subclass {@link onTeardown} hook.
+   * and event handlers, and runs the subclass {@link BaseGame.onTeardown} hook.
    *
    * @remarks
    * Shared by `destroy()` and `restart()`. It deliberately does NOT dispose
@@ -936,7 +940,7 @@ export abstract class BaseGame<
    * letting a subclass create them) must not dispose them independently.
    *
    * @remarks
-   * Subclasses must not override this method (see {@link onTeardown}): it is
+   * Subclasses must not override this method (see {@link BaseGame.onTeardown}): it is
    * the terminal, instance-wide release owned by `BaseGame`, and
    * `restart()` deliberately bypasses it.
    *

@@ -7,6 +7,10 @@
 
 import { VisualOffsetComponent } from "../../ecs/CoreComponents";
 
+/**
+ * Resolved visual offset translation and multiplicative visual scale values.
+ * @public
+ */
 export interface ComputedVisualOffset {
   voX: number;
   voY: number;
@@ -17,6 +21,7 @@ export interface ComputedVisualOffset {
 /**
  * Computes the resolved visual offset and scale from a VisualOffset component.
  * Combines base scale with juice (hit-stop/squash-stretch) scale.
+ * @public
  */
 export function computeVisualOffset(
   visualOffset: VisualOffsetComponent | undefined

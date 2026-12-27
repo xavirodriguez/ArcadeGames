@@ -7,6 +7,10 @@
 import type { RenderCameraState } from "../../rendering/RendererUtils";
 import type { ViewportFitResult } from "./Viewport";
 
+/**
+ * Validated main-camera state extracted from a render plan.
+ * @public
+ */
 export interface ExtractedCameraState {
   hasMainCamera: boolean;
   camX: number;
@@ -44,6 +48,7 @@ function isValidCameraState(camera: ExtractedCameraState): boolean {
 /**
  * Extracts a validated main-camera state from buildRenderPlan.
  * Invalid camera data is treated as no camera for both rendering and projection.
+ * @public
  */
 export function extractCameraState(
   mainCamera: RenderCameraState | null | undefined
@@ -69,6 +74,7 @@ export function extractCameraState(
  *
  * Returned coordinates are relative to the render surface origin, before any
  * containing view's layout offset.
+ * @public
  */
 export function projectWorldToViewport(
   worldX: number,
@@ -102,6 +108,7 @@ export function projectWorldToViewport(
 /**
  * Applies the camera transform to the rendering context.
  * Platform-specific implementation (translate/scale) is delegated to the adapter.
+ * @public
  */
 export interface CameraTransformAdapter<TContext> {
   translate: (ctx: TContext, x: number, y: number) => void;
@@ -112,6 +119,7 @@ export interface CameraTransformAdapter<TContext> {
  * Applies the main camera transform (world-to-viewport).
  * Camera origin and VisualOffset are world-space values.
  * Order: scale(camZoom) → translate(-(camX + camVoX), -(camY + camVoY)).
+ * @public
  */
 export function applyCameraTransform<TContext>(
   ctx: TContext,
@@ -132,6 +140,7 @@ export function applyCameraTransform<TContext>(
  * Unwinds the exact inverse of the validated camera transform for entities
  * with `ignoreCamera: true`. VisualOffset is in world units and participates
  * in camera zoom.
+ * @public
  */
 export function unwindCameraTransform<TContext>(
   ctx: TContext,
@@ -155,6 +164,7 @@ export function unwindCameraTransform<TContext>(
 /**
  * Combined transform for an entity: camera + visual offset + entity transform.
  * Returns the computed transform values for the entity.
+ * @public
  */
 export interface EntityTransform {
   x: number;
@@ -168,6 +178,10 @@ export interface EntityTransform {
   visualScaleY: number;
 }
 
+/**
+ * Structural subset of a Render component read by entity transform helpers.
+ * @public
+ */
 export interface RenderComponentLike {
   rotation?: number;
   opacity?: number;
@@ -183,6 +197,10 @@ export interface RenderComponentLike {
   size?: number;
 }
 
+/**
+ * Structural subset of a Transform component read by entity transform helpers.
+ * @public
+ */
 export interface TransformComponentLike {
   x: number;
   y: number;
@@ -199,6 +217,7 @@ export interface TransformComponentLike {
 /**
  * Minimal interface for VisualOffset component (compatible with core's VisualOffsetComponent).
  * Using a local name to avoid re-export conflicts.
+ * @public
  */
 export interface VisualOffsetLike {
   offsetX?: number;
@@ -212,6 +231,7 @@ export interface VisualOffsetLike {
 /**
  * Computes the complete entity transform including visual offset.
  * This is pure computation - no side effects.
+ * @public
  */
 export function computeEntityTransform(
   transform: TransformComponentLike,
@@ -243,8 +263,9 @@ export function computeEntityTransform(
 }
 
 /**
- * Applies the entity transform to the rendering context.
- * Order: translate(x + voX, y + voY) → rotate(rotation) → scale(scaleX * visualScaleX, scaleY * visualScaleY)
+ * Renderer adapter callbacks for applying {@link EntityTransform} to a backend context.
+ * Order: translate(x + voX, y + voY) → rotate(rotation) → scale(scaleX * visualScaleX, scaleY * visualScaleY).
+ * @public
  */
 export interface EntityTransformAdapter<TContext> {
   translate: (ctx: TContext, x: number, y: number) => void;
@@ -255,6 +276,10 @@ export interface EntityTransformAdapter<TContext> {
   setGlobalAlpha?: (ctx: TContext, alpha: number) => void;
 }
 
+/**
+ * Applies the computed {@link EntityTransform} and opacity to a rendering context via the provided adapter.
+ * @public
+ */
 export function applyEntityTransform<TContext>(
   ctx: TContext,
   entityTransform: EntityTransform,

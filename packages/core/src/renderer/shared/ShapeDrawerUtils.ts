@@ -19,8 +19,8 @@ import {
 } from "../../physics/shapes/Shapes";
 
 /**
- * Extracts polygon vertices from either the render component (custom vertices)
- * or the collider component (physics shape).
+ * Polygon vertices and collider offset extracted from a Render or Collider component.
+ * @public
  */
 export interface PolygonVerticesResult {
   vertices: Array<{ x: number; y: number }> | undefined;
@@ -28,6 +28,10 @@ export interface PolygonVerticesResult {
   offsetY: number;
 }
 
+/**
+ * Extracts polygon vertices and offset from either custom render vertices or a polygon collider.
+ * @public
+ */
 export function getPolygonVertices<TRegistry extends CoreComponentRegistry>(
   world: World<TRegistry>,
   entity: Entity,
@@ -63,6 +67,7 @@ export function getPolygonVertices<TRegistry extends CoreComponentRegistry>(
 
 /**
  * Gets circle radius from collider or render component.
+ * @public
  */
 export function getCircleRadius<TRegistry extends CoreComponentRegistry>(
   world: World<TRegistry>,
@@ -87,6 +92,7 @@ export function getCircleRadius<TRegistry extends CoreComponentRegistry>(
 
 /**
  * Gets box dimensions from collider or render component.
+ * @public
  */
 export function getBoxDimensions<TRegistry extends CoreComponentRegistry>(
   world: World<TRegistry>,
@@ -112,12 +118,9 @@ export function getBoxDimensions<TRegistry extends CoreComponentRegistry>(
 }
 
 /**
- * Shape drawer fallback chain:
- * 1. Custom registered shape drawer (by render.shape)
- * 2. Collider-based default drawer (Circle, Box, Polygon)
- * 3. Placeholder (magenta square)
- *
- * Platform-specific drawing is delegated to callbacks.
+ * Platform-specific callbacks for the shape drawer fallback chain
+ * (custom drawer, collider-based default drawer, or placeholder).
+ * @public
  */
 export interface DrawFallbackCallbacks<TRegistry extends CoreComponentRegistry, TContext> {
   /** Draw using a custom registered drawer */
@@ -130,6 +133,10 @@ export interface DrawFallbackCallbacks<TRegistry extends CoreComponentRegistry, 
   warnInvalidDrawer: (kind: string, name: string, drawer: unknown) => void;
 }
 
+/**
+ * Executes the shape drawer fallback chain for an entity using the supplied backend callbacks.
+ * @public
+ */
 export function drawWithFallback<TRegistry extends CoreComponentRegistry, TContext>(
   ctx: TContext,
   world: World<TRegistry>,

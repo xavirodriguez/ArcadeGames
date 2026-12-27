@@ -53,8 +53,8 @@ export function getAudioPlayer(world: World): IAudioPlayer | undefined {
  * systems can query core component keys (`"Transform"`, `"Collider"`, …) without
  * repeating `world as unknown as World<CoreComponentRegistry>`.
  *
- * @remarks Many engine systems are declared generic over `TComponents extends
- * ComponentRegistry`, but in practice operate on the core component set.
+ * @remarks Many engine systems are declared generic over `TComponents extends ComponentRegistry`,
+ * but in practice operate on the core component set.
  * TypeScript rejects `world.query("Transform", "Collider")` on a generic world
  * because `"Transform"` may not be a key of `TComponents`. This helper
  * concentrates the single, documented cast in one place instead of spreading it

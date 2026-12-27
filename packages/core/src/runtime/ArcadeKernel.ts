@@ -1,6 +1,10 @@
 import { EventBus } from "../events/EventBus";
 import { canTransition, type TransitionTable } from "../utils/guards";
 
+/**
+ * High-level application and session flow state constants in the Arcade Kernel.
+ * @public
+ */
 export const ArcadeState = {
   /** Initial engine boot and resource initialization state. */
   BOOT: "BOOT",

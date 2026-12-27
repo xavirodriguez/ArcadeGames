@@ -13,7 +13,7 @@ import { createDeferredEntity } from "../ecs/EntityHelpers";
  * un-serialized transient memory structures designed to minimize GC pressure during
  * high-frequency entity lifecycle operations.
  * Optional `maxSize` is forwarded to the underlying ObjectPool so idle sets cannot grow without bound.
- * `World.restore(snapshot)` invokes {@link onWorldRestore}, which clears the lease/release
+ * `World.restore(snapshot)` invokes {@link ComponentSetPool.onWorldRestore}, which clears the lease/release
  * bookkeeping tied to the discarded timeline while preserving idle instances. Active entities
  * with `Reclaimable` components then re-register into `activeEntities` during their next release
  * cycle without throwing double-release errors or producing state hash divergence.

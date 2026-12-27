@@ -1,3 +1,7 @@
+/**
+ * Primitive geometric shape discriminator constants supported by the physics collision pipeline.
+ * @public
+ */
 export const ShapeType = {
   /** Circular geometry defined by a central radius. */
   Circle: 0,

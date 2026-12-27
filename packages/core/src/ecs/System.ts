@@ -13,6 +13,10 @@ export interface GameplayFreeze {
   source?: string;
 }
 
+/**
+ * Execution phase constants for systems within the World update loop.
+ * @public
+ */
 export const SystemPhase = {
   /** Input processing and gathering. */
   Input: "Input",

@@ -101,20 +101,29 @@ export interface SpriteSheetDefinition {
   optional?: boolean;
 }
 
-/** Pixel dimensions read from a PNG IHDR chunk. */
+/**
+ * Pixel dimensions read from a PNG IHDR chunk.
+ * @public
+ */
 export interface SpriteImageDimensions {
   width: number;
   height: number;
 }
 
 
-/** Normalized destination anchor in the sprite's local coordinate space. */
+/**
+ * Normalized destination anchor in the sprite's local coordinate space.
+ * @public
+ */
 export interface SpriteAnchor {
   x: number;
   y: number;
 }
 
-/** Destination rectangle relative to the entity's transform origin. */
+/**
+ * Destination rectangle relative to the entity's transform origin.
+ * @public
+ */
 export interface SpriteDestinationRect {
   x: number;
   y: number;
@@ -125,6 +134,7 @@ export interface SpriteDestinationRect {
 /**
  * Calculates an anchored destination rectangle shared by Canvas, Skia and
  * game-level sprite drawers. Returns null for invalid geometry.
+ * @public
  */
 export function calculateSpriteDestinationRect(
   width: number,

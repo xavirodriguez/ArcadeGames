@@ -1,4 +1,4 @@
-import { System, World, ComponentRegistry, EventBus, EventRegistry, StoryRuntime } from "@tiny-aster/core";
+import { System, World, ComponentRegistry, EventBus, EventRegistry, StoryRuntime } from "@arcadekernel/core";
 import { StoryBeatComponent } from "./StoryBeatComponent";
 
 /**

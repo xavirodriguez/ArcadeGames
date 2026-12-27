@@ -3,8 +3,8 @@ import {
   Entity,
   ProjectilePool,
   CoreComponentRegistry
-} from "@tiny-aster/core";
-import { createProjectilePoolConfig } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { createProjectilePoolConfig } from "@arcadekernel/gameplay-kit";
 import type { HitRunBulletParams } from "./HitRunWeaponTypes";
 import {
   applyCommonHitRunBulletParams,

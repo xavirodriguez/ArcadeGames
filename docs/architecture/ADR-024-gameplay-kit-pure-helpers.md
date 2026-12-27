@@ -1,4 +1,4 @@
-# ADR-024: Promoción de helpers puros de `campaign20` a `@tiny-aster/gameplay-kit`
+# ADR-024: Promoción de helpers puros de `campaign20` a `@arcadekernel/gameplay-kit`
 
 ## Status
 Accepted (2026-12-23, aprobado por el usuario).
@@ -30,7 +30,7 @@ dependen de Asteroids ni de ninguna plataforma:
 
 El reglamento del monorepo exige:
 
-- `packages/gameplay-kit` depende solo de `@tiny-aster/core` y `zod`; tiene
+- `packages/gameplay-kit` depende solo de `@arcadekernel/core` y `zod`; tiene
   prohibido importar `src/games`, `src/app`, React Native, Expo, Skia o Colyseus
   (`scripts/check-gameplay-kit-boundaries.sh`).
 - `packages/core` es platform-agnostic y su barrel público es exportación
@@ -73,7 +73,7 @@ Notas de compatibilidad:
 - `AsteroidsFieldComponent` y `AsteroidsStructureComponent` satisfacen
   estructuralmente `FieldZone` y `ShelterObstacle` sin adaptación ni cast.
 - `src/games/asteroids/campaign20/scenarioMath.ts` pasa a ser un **re-export**
-  de `@tiny-aster/gameplay-kit/src/physics/fieldMath` (o barrel equivalente),
+  de `@arcadekernel/gameplay-kit/src/physics/fieldMath` (o barrel equivalente),
   preservando los imports y el oráculo de 13 tests de ADR-023 sin reescritura.
 
 **Tier 2 — `packages/gameplay-kit/src/combat/chainExplosion.ts`**
@@ -113,7 +113,7 @@ una segunda consumadora real:
 | `ScenarioObjectiveSystem` | Los cuatro modos (`destroy_all`, `sabotage`, `survival`, `boss_parts`) están hoy entrelazados con `AsteroidsGameState`; requiere un contrato de objetivo independiente del juego. |
 | Comportamientos top-down en `EnemyBehaviorRegistry` | El registro actual está acoplado a plataformeros (`GroundDetector`, `Patrol`, `zeroVelocityXOnEnter`); añadir `seek`/`orbit`/`lead_shoot` exige diseñar una interfaz de IA 360° y verificar que no degrade los juegos existentes. |
 | `BasicParticlePool implements IPrefabPool<ParticleParams>` | **Resuelto por consolidación (2026-12-24):** en lugar de crear un tercer canal de partículas, `SharedParticlePool` (`packages/gameplay-kit/src/arcade/ParticlePool.ts`) declara `implements IPrefabPool<ParticleParams>`, propaga `initialSize`/`maxSize` a `ProjectilePool` y delega `clear()` a `super.clear()`. |
-| Registro de `TrailSystem` en `campaign20` | **Integrado en juego (2026-12-24):** `AsteroidsCampaignGame` registra `TrailSystem` en `SystemPhase.Presentation`, `EntityFactory.ts` usa `createTrailComponent(...)`, y `@tiny-aster/renderer-canvas` exporta `drawTrailRibbon` / `CanvasTrailWorldEffect`. |
+| Registro de `TrailSystem` en `campaign20` | **Integrado en juego (2026-12-24):** `AsteroidsCampaignGame` registra `TrailSystem` en `SystemPhase.Presentation`, `EntityFactory.ts` usa `createTrailComponent(...)`, y `@arcadekernel/renderer-canvas` exporta `drawTrailRibbon` / `CanvasTrailWorldEffect`. |
 
 ### 3. Reglas de gobernanza para la promoción
 
@@ -145,7 +145,7 @@ una segunda consumadora real:
   objetivo de reutilización de `gameplay-kit`.
 - **Rechazo:** la pieza pura ya demostró portabilidad y valor transversal.
 
-### Crear un paquete nuevo `@tiny-aster/environment`
+### Crear un paquete nuevo `@arcadekernel/environment`
 - **Pros:** separa física de entorno del resto del kit.
 - **Cons:** superficie de build/CI/docs/ratchet adicional para ~250 líneas de
   funciones puras; fragmenta la API pública sin una segunda consumadora.
@@ -163,7 +163,7 @@ una segunda consumadora real:
 - Cero cambios en `packages/core` ni en APIs estables existentes.
 
 ### Negative / Risks
-- Amplía la superficie pública de `@tiny-aster/gameplay-kit` (requiere revisión
+- Amplía la superficie pública de `@arcadekernel/gameplay-kit` (requiere revisión
   de API stability y documentación de uso en JSDoc de cada función exportada).
 - Cambiar la firma de `computeDtScaleAt` / `isPointShelteredFromSolar` a
   interfaces estructurales es un cambio de tipos fuente-compatible para los
@@ -181,7 +181,7 @@ una segunda consumadora real:
      `computeChainDetonations` desde `AsteroidsCollisionSystem`.
    - Actualizar `docs/agents/types-ledger.md` si procede.
 3. Verificación obligatoria antes de merge:
-   - `pnpm --filter=@tiny-aster/gameplay-kit test`
+   - `pnpm --filter=@arcadekernel/gameplay-kit test`
    - `pnpm exec jest --config src/games/asteroids/jest.config.cjs --runInBand campaign20` (13/13, oráculo 600 ticks)
    - `pnpm run check:agent-guardrails` (salvo deriva preexistente de `check:duplication` / `docs:check`, documentada en ADR-023)
    - `pnpm run typecheck:core` + typecheck dirigido de `gameplay-kit` y `campaign20`
@@ -203,7 +203,7 @@ PR atómico ejecutado tras aprobación:
 - `packages/gameplay-kit/src/combat/chainExplosion.ts` + `__tests__/chainExplosion.test.ts` (3 tests de paridad BFS).
 - Exports nominales en `packages/gameplay-kit/src/index.ts`.
 - `campaign20/scenarioMath.ts` reducido a re-export; `AsteroidsCollisionSystem` usa `computeChainDetonations` y elimina su cola local.
-- Verificado: `@tiny-aster/gameplay-kit` 13 suites / 52 tests PASS, `campaign20` oráculo 13/13 PASS (600 ticks), `check:ratchet` PASS (-9 casts), `check:duplication` sin clone nuevo neto (1784 → 1776 líneas), `check:gameplay-kit-boundaries` PASS, typecheck del kit y de `campaign20` PASS, build del kit PASS. Quedan documentadas las derivas preexistentes de `docs:check` y `check:duplication` (ADR-023).
+- Verificado: `@arcadekernel/gameplay-kit` 13 suites / 52 tests PASS, `campaign20` oráculo 13/13 PASS (600 ticks), `check:ratchet` PASS (-9 casts), `check:duplication` sin clone nuevo neto (1784 → 1776 líneas), `check:gameplay-kit-boundaries` PASS, typecheck del kit y de `campaign20` PASS, build del kit PASS. Quedan documentadas las derivas preexistentes de `docs:check` y `check:duplication` (ADR-023).
 
 ## Related Decisions
 - ADR-022 (migración de contenido de `arcade-esteroids`): define el origen y

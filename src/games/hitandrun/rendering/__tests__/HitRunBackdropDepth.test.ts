@@ -18,7 +18,7 @@ jest.mock("../theme/HitRunPresentationSession", () => ({
   getHitRunTheme: jest.fn(),
   resizeHitRunPresentationSession: jest.fn(),
   resolveHitRunViewport: jest.fn((world: { getResource: <T>(key: string) => T | undefined }) => {
-    const { resolveViewportDimensions } = jest.requireActual<typeof import("@tiny-aster/core")>("@tiny-aster/core");
+    const { resolveViewportDimensions } = jest.requireActual<typeof import("@arcadekernel/core")>("@arcadekernel/core");
     const { viewportWidth, viewportHeight } = resolveViewportDimensions(
       world.getResource<{ viewportWidth?: number; viewportHeight?: number }>("GameConfig"),
       world.getResource<{ width?: number; height?: number }>("ScreenConfig")

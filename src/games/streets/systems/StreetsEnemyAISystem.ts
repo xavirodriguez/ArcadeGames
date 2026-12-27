@@ -1,4 +1,4 @@
-import { System, World } from "@tiny-aster/core";
+import { System, World } from "@arcadekernel/core";
 import { GRAVITY, clampLaneZ } from "../streetsRules";
 import { getStreetStage } from "../streetsStages";
 import type { StreetsConfig } from "../types/StreetsConfigSchema";

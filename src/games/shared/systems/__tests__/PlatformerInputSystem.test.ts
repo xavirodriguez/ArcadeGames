@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, TouchInputState } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, TouchInputState } from "@arcadekernel/core";
 import { PlatformerInputSystem } from "../PlatformerInputSystem";
 
 describe("PlatformerInputSystem deterministic jump edges", () => {

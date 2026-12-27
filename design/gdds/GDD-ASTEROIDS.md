@@ -98,7 +98,7 @@ grant permanent mutators. Pure loop: **Move → Shoot → Salvage → Upgrade �
 | Hit-stop | 4 ticks | `KineticFlow` + hit-stop on collision |
 | Screen shake | 8px | `ScreenShakeSystem` (Presentation) |
 | Particles | 24 on ship death | `ParticleSystem` + `ParticlePool` |
-| Combo chime | Pitch scales with multiplier | `@tiny-aster/arcade-sound-kit` |
+| Combo chime | Pitch scales with multiplier | `@arcadekernel/arcade-sound-kit` |
 
 ---
 
@@ -256,7 +256,7 @@ Upgrades applied via `UpgradeApplier` → mutate GameConfig/ship stats mid-run.
 ### 4.1 Architecture
 | Component | Role |
 |-----------|------|
-| `StoryRuntime` | Data-driven graph execution (from `@tiny-aster/core`) |
+| `StoryRuntime` | Data-driven graph execution (from `@arcadekernel/core`) |
 | `StoryDirectorSystem` | GameRules phase — triggers beats, encounters |
 | `DialogueSystem` | Simulation phase — dialogue box rendering |
 | `StoryBeats.ts` | Per-level ready text and beats |
@@ -374,7 +374,7 @@ Registered per renderer type: `diffuse_milky_way`, `drifting_nebula`, `starfield
 
 ### 8.3 Audio (REQ-ASTEROIDS-04.4)
 - `WebAudioPlayer` default, shared audio manifest preload (`preloadSharedAudioManifest`)
-- Procedural sounds via `@tiny-aster/arcade-sound-kit` (ADR-005)
+- Procedural sounds via `@arcadekernel/arcade-sound-kit` (ADR-005)
 - Combo-scaled chimes, hit-stop sync
 
 ### 8.4 Configuration (REQ-ASTEROIDS-04.6)

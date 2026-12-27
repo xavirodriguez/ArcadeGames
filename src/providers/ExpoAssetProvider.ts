@@ -1,6 +1,6 @@
 import { Asset } from "expo-asset";
 import * as Font from "expo-font";
-import type { AssetSource, IAssetProvider } from "@tiny-aster/core";
+import type { AssetSource, IAssetProvider } from "@arcadekernel/core";
 
 function resolveExpoLocator(source: AssetSource): string | number | undefined {
   if (typeof source === "string" || typeof source === "number") {

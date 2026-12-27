@@ -1,4 +1,4 @@
-import { System, SystemPhase, World } from "@tiny-aster/core";
+import { System, SystemPhase, World } from "@arcadekernel/core";
 import type { OutrunComponentRegistry, OutrunEventRegistry, RaceStateComponent, RoadData } from "../types/OutrunTypes";
 import type { OutrunConfig } from "../types/OutrunConfigSchema";
 import type { OutrunParallaxState } from "../types/OutrunVisualTypes";

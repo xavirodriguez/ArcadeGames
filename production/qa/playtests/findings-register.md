@@ -1,4 +1,4 @@
-# Registro de hallazgos — Playtests de release (Tiny Aster)
+# Registro de hallazgos — Playtests de release (ArcadeKernel)
 
 **Estado:** ESQUELETO. Sin hallazgos de release registrados todavía.
 **Protocolo:** [`protocol-release-15min.md`](protocol-release-15min.md)

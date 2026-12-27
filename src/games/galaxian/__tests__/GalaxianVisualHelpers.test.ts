@@ -1,7 +1,7 @@
-import { World, TransformComponent } from "@tiny-aster/core";
+import { World, TransformComponent } from "@arcadekernel/core";
 import { GalaxianComponentRegistry } from "../types/GalaxianTypes";
 import { GalaxianConfigSchema, GalaxianConfig } from "../types/GalaxianConfigSchema";
-import { ConfigService } from "@tiny-aster/core";
+import { ConfigService } from "@arcadekernel/core";
 import galaxianConfigRaw from "../config/galaxian.json";
 import {
   getGalaxianPalette,

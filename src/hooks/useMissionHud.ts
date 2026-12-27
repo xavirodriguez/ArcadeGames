@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Theme } from "@tiny-aster/core";
+import type { Theme } from "@arcadekernel/core";
 import { ActiveMissionState } from "@/games/shared/missions/MissionTypes";
 import { resolveMissionHudModel, MissionHudViewModel } from "@/games/shared/rendering/SharedMissionHUD";
 

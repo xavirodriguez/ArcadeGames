@@ -140,18 +140,18 @@ if (manifest.scripts["validate:story"]) {
   failures.push("story:lint is the canonical story validation script; remove the redundant validate:story alias.");
 }
 
-// Workspace package names must match their directory and the @tiny-aster scope.
+// Workspace package names must match their directory and the @arcadekernel scope.
 if (!manifest.private || manifest.name !== "asteroides") {
   failures.push("The root workspace must remain private and retain its documented legacy name 'asteroides'.");
 }
-if (!manifest.description?.includes("Tiny Aster")) {
-  failures.push("The private root workspace description must identify the Tiny Aster project.");
+if (!manifest.description?.includes("ArcadeKernel")) {
+  failures.push("The private root workspace description must identify the ArcadeKernel project.");
 }
 for (const packageName of packages) {
   try {
     const packageManifest = await readJson(`packages/${packageName}/package.json`);
-    if (packageManifest.name !== `@tiny-aster/${packageName}`) {
-      failures.push(`packages/${packageName}/package.json must use @tiny-aster/${packageName}.`);
+    if (packageManifest.name !== `@arcadekernel/${packageName}`) {
+      failures.push(`packages/${packageName}/package.json must use @arcadekernel/${packageName}.`);
     }
   } catch {
     // The missing manifest is reported by the package inventory check above.
@@ -206,11 +206,11 @@ if (
   failures.push("AGENTS.md and the operating contract must point to the canonical naming policy.");
 }
 if (
-  !contributingGuide.includes("# Contributing Guidelines & Golden Path for Tiny Aster") ||
+  !contributingGuide.includes("# Contributing Guidelines & Golden Path for ArcadeKernel") ||
   !contributingGuide.includes("GitHub: `ArcadeGames`") ||
   !contributingGuide.includes("docs/PROJECT_IDENTITY_AND_NAMING.md")
 ) {
-  failures.push("CONTRIBUTING.md must use the canonical Tiny Aster brand and identify ArcadeGames only as the repository.");
+  failures.push("CONTRIBUTING.md must use the canonical ArcadeKernel brand and identify ArcadeGames only as the repository.");
 }
 if (serverManifest.name !== "asteroides-server") {
   failures.push("server/package.json workspace name differs from the canonical identity document.");
@@ -266,11 +266,11 @@ for (const legacyGameId of ["echorunner", "flappybird", "geometrywars", "hitandr
   }
 }
 if (
-  !identityDoc.includes("Tiny Aster") ||
+  !identityDoc.includes("ArcadeKernel") ||
   !identityDoc.includes("ArcadeGames") ||
-  !identityDoc.includes("@tiny-aster")
+  !identityDoc.includes("@arcadekernel")
 ) {
-  failures.push("The naming policy must distinguish the Tiny Aster brand, ArcadeGames repository and @tiny-aster package scope.");
+  failures.push("The naming policy must distinguish the ArcadeKernel brand, ArcadeGames repository and @arcadekernel package scope.");
 }
 
 const requiredScriptNames = new Set();
@@ -296,7 +296,7 @@ for (const scriptName of ["test", "lint", "test:ci", "test:games:ci", "test:e2e"
   }
 }
 for (const command of [
-  "pnpm --filter=@tiny-aster/gameplay-kit build",
+  "pnpm --filter=@arcadekernel/gameplay-kit build",
   "pnpm run docs:extract",
   "pnpm docs:build",
 ]) {

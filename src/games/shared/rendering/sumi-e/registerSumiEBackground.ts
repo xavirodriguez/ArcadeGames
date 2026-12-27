@@ -7,7 +7,7 @@
  * when registering so consumers get the full residual feature set by default.
  */
 
-import type { Renderer, CoreComponentRegistry } from "@tiny-aster/core";
+import type { Renderer, CoreComponentRegistry } from "@arcadekernel/core";
 import {
   getAestheticTheme,
   type AestheticId,

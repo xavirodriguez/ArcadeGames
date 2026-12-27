@@ -1,8 +1,8 @@
-import { World } from "@tiny-aster/core";
-import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@tiny-aster/games";
-import type { RogueliteUpgradeDefinition, MagneticCollectorComponent } from "@tiny-aster/games";
-import { ROGUELITE_UPGRADES } from "@tiny-aster/games";
-import { purchaseRogueliteUpgrade } from "@tiny-aster/games";
+import { World } from "@arcadekernel/core";
+import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@arcadekernel/games";
+import type { RogueliteUpgradeDefinition, MagneticCollectorComponent } from "@arcadekernel/games";
+import { ROGUELITE_UPGRADES } from "@arcadekernel/games";
+import { purchaseRogueliteUpgrade } from "@arcadekernel/games";
 import type { BuyPolicy, MagnetPolicy, Observation } from "./types";
 
 /**

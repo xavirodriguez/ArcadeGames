@@ -11,8 +11,8 @@
  * spawns with shape `sea_dragon`; the drawers are wired through NauticalMod.registerDrawers
  * so a bonus-ship spawner can simply set render.shape = "sea_dragon" and get Canvas/Skia parity.
  */
-import { ShapeDrawer, World } from "@tiny-aster/core";
-import type { RenderComponent } from "@tiny-aster/core";
+import { ShapeDrawer, World } from "@arcadekernel/core";
+import type { RenderComponent } from "@arcadekernel/core";
 import type { SkCanvas } from "../../shared/rendering/SkiaContext";
 import { Skia } from "../../shared/rendering/SkiaContext";
 import {
@@ -26,7 +26,7 @@ import {
   preloadSpriteSheetSkia,
   updateSpriteAnimator,
 } from "../../shared/sprites";
-import { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
+import { SpaceInvadersComponentRegistry } from "@arcadekernel/games";
 
 import { AQUI_HAY_DRAGONES_PALETTE } from "../../../theme/conceptPacks/aquiHayDragonesConceptPack";
 import { readVisibleRender } from "./RenderHelper";

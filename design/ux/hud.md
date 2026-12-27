@@ -9,7 +9,7 @@
 
 ## HUD Philosophy
 
-> **Minimalista pero presente:** El HUD de Tiny Aster comunica únicamente la información crítica para las decisiones inmediatas de supervivencia y táctica en un encabezado ligero y en flujo sobre el borde superior, preservando el espacio negativo (**余白 / Ma**) para la lectura del campo. Todo dato secundario, evento narrativo, misión o alerta aparece de forma contextual en un carril dedicado y desaparece cuando deja de requerir acción, sin bloquear el centro de juego ni competir con los controles táctiles.
+> **Minimalista pero presente:** El HUD de ArcadeKernel comunica únicamente la información crítica para las decisiones inmediatas de supervivencia y táctica en un encabezado ligero y en flujo sobre el borde superior, preservando el espacio negativo (**余白 / Ma**) para la lectura del campo. Todo dato secundario, evento narrativo, misión o alerta aparece de forma contextual en un carril dedicado y desaparece cuando deja de requerir acción, sin bloquear el centro de juego ni competir con los controles táctiles.
 >
 > **Alcance de `fieldMode`:**
 > - El modo **`overlay`** (HUD superpuesto al lienzo completo dentro de `safe-area`) se aplica **únicamente a los dos juegos piloto (`asteroids` y `tower-defense`)** hasta F6.

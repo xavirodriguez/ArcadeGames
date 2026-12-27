@@ -1,6 +1,6 @@
 # Tower Defense — Minijuego ECS Determinista
 
-Minijuego de Tower Defense construido sobre la arquitectura ECS determinista de `@tiny-aster/core` y `@tiny-aster/gameplay-kit`.
+Minijuego de Tower Defense construido sobre la arquitectura ECS determinista de `@arcadekernel/core` y `@arcadekernel/gameplay-kit`.
 
 ## Dirección de Arte
 - **Especificación Sumi-E**: [Dirección de Arte — Tower Defense (tinta sumi-e)](../../docs/tower-defense/ART_DIRECTION_SUMI_E.md)

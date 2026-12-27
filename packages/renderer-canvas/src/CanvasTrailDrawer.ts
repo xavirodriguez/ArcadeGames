@@ -3,7 +3,7 @@ import {
   EffectDrawer,
   TrailComponent,
   World
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 const DEFAULT_MAX_DISCONTINUITY_SQ = 40000;
 const DEFAULT_RIBBON_WIDTH = 3;

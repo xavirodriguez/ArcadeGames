@@ -5,7 +5,7 @@ import {
   Juice,
   createEmitter,
   TTLComponent
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { PongConfig } from "../types/PongConfigSchema";
 import { type BallComponent, type PongComponentRegistry } from "../types";
 import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";

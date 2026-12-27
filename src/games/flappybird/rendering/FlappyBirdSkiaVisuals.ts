@@ -1,4 +1,4 @@
-import { ShapeDrawer, EffectDrawer, World } from "@tiny-aster/core";
+import { ShapeDrawer, EffectDrawer, World } from "@arcadekernel/core";
 import type { SkCanvas, SkPaint, SkPath, SkShader } from "@shopify/react-native-skia";
 import { FlappyBirdComponentRegistry } from "../types/FlappyBirdTypes";
 import { computeFlappyThrusterFlame } from "../../shared/rendering/ProceduralShapeUtils";

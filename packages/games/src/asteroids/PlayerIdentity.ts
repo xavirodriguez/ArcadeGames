@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "./types/AsteroidRegistry";
 import { ControllerKind } from "./types/AsteroidTypes";
 

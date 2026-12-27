@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, EventBus } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, EventBus } from "@arcadekernel/core";
 import {
   GridLayout,
   GridCoordinates,

@@ -24,7 +24,7 @@ Las safe areas se aplican una sola vez, en el sistema de layout. `GameViewport` 
 
 | Field | Value |
 |-------|-------|
-| **Engine** | Tiny Aster (React Native / Expo / Web Canvas) |
+| **Engine** | ArcadeKernel (React Native / Expo / Web Canvas) |
 | **Domain** | Rendering / UI |
 | **Knowledge Risk** | LOW |
 | **References Consulted** | `src/components/ui/GameLayoutShell.tsx`, `packages/core/src/runtime/GamePresentationShell.ts` |

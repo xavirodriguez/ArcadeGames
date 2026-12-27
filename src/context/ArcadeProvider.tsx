@@ -1,5 +1,5 @@
 import React from 'react';
-import type { ArcadeKernel, EventBus } from '@tiny-aster/core';
+import type { ArcadeKernel, EventBus } from '@arcadekernel/core';
 import { ArcadeContext } from './ArcadeContext';
 
 interface ArcadeProviderProps {

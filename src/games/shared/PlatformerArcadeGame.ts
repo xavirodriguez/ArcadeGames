@@ -9,8 +9,8 @@ import {
   EventBus,
   World,
   SegmentTemplate
-} from "@tiny-aster/core";
-import type { ConfigSchema } from "@tiny-aster/core";
+} from "@arcadekernel/core";
+import type { ConfigSchema } from "@arcadekernel/core";
 
 /**
  * Loads and initializes base arcade game configuration and level data.
@@ -30,7 +30,7 @@ export function loadPlatformerArcadeConfig<TConfig>(
   const customLevelData = levelDataOverride ?? (gameOptions?.levelData as { templates: SegmentTemplate[]; grammar: string[] } | undefined);
   return { baseConfig, customLevelData };
 }
-import { updateRunProgress } from "@tiny-aster/gameplay-kit";
+import { updateRunProgress } from "@arcadekernel/gameplay-kit";
 
 /**
  * Abstract base class for platformer and runner minigames sharing common arcade resource setup.

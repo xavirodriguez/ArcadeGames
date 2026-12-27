@@ -469,9 +469,9 @@ se genera con `SegmentGenerator.generatePlan(templates, grammar, levelSeed)`.
 
 | Paquete | Uso |
 |---------|-----|
-| `@tiny-aster/core` | BaseGame (vía PlatformerArcadeGame), ECS, physics, camera2D, TTL, animation, juice, audio, temas |
-| `@tiny-aster/gameplay-kit` | PowerUpSystem/Registry, blueprints de enemigos/entorno, sistemas comunes de plataformas, schemas de config compartidos |
-| `@tiny-aster/react-native` | Hooks de pantalla y servicios de juego (pantalla en `src/app/platformer`) |
+| `@arcadekernel/core` | BaseGame (vía PlatformerArcadeGame), ECS, physics, camera2D, TTL, animation, juice, audio, temas |
+| `@arcadekernel/gameplay-kit` | PowerUpSystem/Registry, blueprints de enemigos/entorno, sistemas comunes de plataformas, schemas de config compartidos |
+| `@arcadekernel/react-native` | Hooks de pantalla y servicios de juego (pantalla en `src/app/platformer`) |
 
 ### 6.2 Sistemas registrados (`PlatformerGame.onRegisterSystems`)
 

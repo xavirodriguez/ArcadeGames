@@ -13,7 +13,7 @@
  * tick). Streak decay and graze processing are tick-based; never wall-clock.
  */
 
-import { System, World } from "@tiny-aster/core";
+import { System, World } from "@arcadekernel/core";
 import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes";
 import { ShmupConfig } from "../types/ShmupConfigSchema";
 import {

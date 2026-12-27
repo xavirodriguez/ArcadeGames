@@ -1,4 +1,4 @@
-import type { EffectDrawer, Renderer, ShapeDrawer } from '@tiny-aster/core';
+import type { EffectDrawer, Renderer, ShapeDrawer } from '@arcadekernel/core';
 import type { AsteroidsComponentRegistry } from '../types/components';
 import type { AsteroidsConfig } from '../types/config';
 import { unitFromSeed } from '../EntityFactory';

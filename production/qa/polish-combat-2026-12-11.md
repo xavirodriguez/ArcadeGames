@@ -41,6 +41,6 @@
 
 All checks passed after the final edit:
 - `pnpm run check:agent-guardrails`: **PASS** (`check:duplication`: 1352 lines vs 1361 baseline, -9 lines)
-- `pnpm --filter @tiny-aster/core test -- collision`: **PASS** (2/2 suites, 11/11 tests)
-- `pnpm --filter @tiny-aster/gameplay-kit test -- combat`: **PASS** (2/2 suites, 8/8 tests)
-- `pnpm run ci`: **PASS** (`build:core`, `@tiny-aster/gameplay-kit build`, `check:agent-guardrails`, `docs:check` 7/7, `typecheck:app`, `bench:asteroids:smoke` 6/6)
+- `pnpm --filter @arcadekernel/core test -- collision`: **PASS** (2/2 suites, 11/11 tests)
+- `pnpm --filter @arcadekernel/gameplay-kit test -- combat`: **PASS** (2/2 suites, 8/8 tests)
+- `pnpm run ci`: **PASS** (`build:core`, `@arcadekernel/gameplay-kit build`, `check:agent-guardrails`, `docs:check` 7/7, `typecheck:app`, `bench:asteroids:smoke` 6/6)

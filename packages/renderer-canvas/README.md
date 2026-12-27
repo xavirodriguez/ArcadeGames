@@ -1,6 +1,6 @@
-# @tiny-aster/renderer-canvas
+# @arcadekernel/renderer-canvas
 
-HTML5 `<canvas>` implementation of the `Renderer` contract defined in `@tiny-aster/core`. Used primarily for web builds (`pnpm web`).
+HTML5 `<canvas>` implementation of the `Renderer` contract defined in `@arcadekernel/core`. Used primarily for web builds (`pnpm web`).
 
 ## What lives here
 
@@ -15,8 +15,8 @@ Historically, an empty default shape-drawer map and a missing `registerShape`/`r
 ## Scripts
 
 \`\`\`bash
-pnpm --filter=@tiny-aster/renderer-canvas build
-pnpm --filter=@tiny-aster/renderer-canvas typecheck
+pnpm --filter=@arcadekernel/renderer-canvas build
+pnpm --filter=@arcadekernel/renderer-canvas typecheck
 \`\`\`
 
 ```

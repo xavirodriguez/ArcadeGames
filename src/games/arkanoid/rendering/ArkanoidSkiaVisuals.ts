@@ -1,7 +1,7 @@
 /**
  * FINAL Skia drawers — parity with Canvas Module B+C (Imp. 9–20).
  */
-import { ShapeDrawer, EffectDrawer } from "@tiny-aster/core";
+import { ShapeDrawer, EffectDrawer } from "@arcadekernel/core";
 import { ArkanoidComponentRegistry } from "../types/ArkanoidTypes";
 import type { AmbientVFXResource } from "../types/ArkanoidVFXTypes";
 import { colors } from "../../../theme/colors";

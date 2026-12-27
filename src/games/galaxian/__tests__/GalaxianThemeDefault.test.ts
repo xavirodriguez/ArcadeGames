@@ -1,4 +1,4 @@
-import { THEME_RESOURCE_KEY, Theme } from "@tiny-aster/core";
+import { THEME_RESOURCE_KEY, Theme } from "@arcadekernel/core";
 import { GalaxianGame } from "../GalaxianGame";
 import { createThemeFromGameAccents } from "../../../theme/gameAccents";
 

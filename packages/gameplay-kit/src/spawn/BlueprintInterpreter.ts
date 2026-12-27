@@ -1,4 +1,4 @@
-import { World, isRecord } from "@tiny-aster/core";
+import { World, isRecord } from "@arcadekernel/core";
 import { EntityBlueprintDef } from "./EntityBlueprintSchema";
 
 /**

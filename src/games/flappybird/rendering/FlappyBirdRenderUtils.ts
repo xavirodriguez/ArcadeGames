@@ -1,4 +1,4 @@
-import { World, TransformComponent, RenderComponent, HealthComponent, ComboComponent, THEME_RESOURCE_KEY, Theme, resolveViewportDimensions } from "@tiny-aster/core";
+import { World, TransformComponent, RenderComponent, HealthComponent, ComboComponent, THEME_RESOURCE_KEY, Theme, resolveViewportDimensions } from "@arcadekernel/core";
 import { hexToRgba } from "../../shared/rendering/CosmicPalette";
 import {
   FlappyBirdComponentRegistry,

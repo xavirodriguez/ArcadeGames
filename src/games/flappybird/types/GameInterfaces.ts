@@ -1,6 +1,6 @@
-import { IGame } from "@tiny-aster/core";
+import { IGame } from "@arcadekernel/core";
 import { FlappyBirdState, FlappyBirdInput } from "./FlappyBirdTypes";
-import { Renderer } from "@tiny-aster/core";
+import { Renderer } from "@arcadekernel/core";
 
 /**
  * Public interface for the Flappy Bird game controller.

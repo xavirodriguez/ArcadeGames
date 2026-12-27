@@ -11,9 +11,9 @@
  * registered drawers and a matrix-tracking mock surface, then assert the
  * final draw-space origin of an enemy spawned through HitRunEnemyPool.
  */
-import { World, buildRenderPlan, type CoreComponentRegistry } from "@tiny-aster/core";
-import { CanvasRenderer, resetSpriteDrawFailures } from "@tiny-aster/renderer-canvas";
-import { SkiaRenderer } from "@tiny-aster/renderer-skia";
+import { World, buildRenderPlan, type CoreComponentRegistry } from "@arcadekernel/core";
+import { CanvasRenderer, resetSpriteDrawFailures } from "@arcadekernel/renderer-canvas";
+import { SkiaRenderer } from "@arcadekernel/renderer-skia";
 import { HitRunEnemyPool } from "../../waves/HitRunEnemyPool";
 import { SAMURAI_SPRITE_READY_RESOURCE } from "../../presentation/ThemeAssetIds";
 import {

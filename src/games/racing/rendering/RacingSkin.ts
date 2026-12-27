@@ -1,4 +1,4 @@
-import { hasInputAction, type World } from "@tiny-aster/core";
+import { hasInputAction, type World } from "@arcadekernel/core";
 import type { SkCanvas } from "@shopify/react-native-skia";
 import type { RacingComponentRegistry } from "../types/RacingRegistry";
 import type { TrackSpec } from "../types/TrackSpecSchema";

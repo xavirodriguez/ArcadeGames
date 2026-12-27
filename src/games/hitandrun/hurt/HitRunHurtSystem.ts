@@ -2,7 +2,7 @@ import {
   World,
   CoreComponentRegistry,
   Entity
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import type { CombatHitPayload } from "../systems/HitRunFeedbackTypes";
 import { applyBeltElevationKnockback } from "../belt/BeltElevationComponent";
 import {

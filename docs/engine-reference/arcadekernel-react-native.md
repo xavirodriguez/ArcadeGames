@@ -1,7 +1,7 @@
-# @tiny-aster/react-native — React Bridge Reference
+# @arcadekernel/react-native — React Bridge Reference
 
 > **Version:** Pinned in `package.json` (workspace:*)
-> **Depends on:** `@tiny-aster/core`, `@tiny-aster/renderer-canvas`, `@tiny-aster/renderer-skia`, `expo`, `react-native`, `react-native-reanimated`, `react-native-gesture-handler`
+> **Depends on:** `@arcadekernel/core`, `@arcadekernel/renderer-canvas`, `@arcadekernel/renderer-skia`, `expo`, `react-native`, `react-native-reanimated`, `react-native-gesture-handler`
 > **Source:** `packages/react-native/src/`
 
 ---
@@ -46,7 +46,7 @@
 
 ```tsx
 // App.tsx
-import { GameProvider, AutoRendererView, TouchInputProvider } from '@tiny-aster/react-native';
+import { GameProvider, AutoRendererView, TouchInputProvider } from '@arcadekernel/react-native';
 import { AsteroidsGame } from './games/asteroids';
 
 export default function App() {
@@ -65,7 +65,7 @@ export default function App() {
 
 ```typescript
 // Game system (Simulation phase)
-import { useInputFrame } from '@tiny-aster/react-native';
+import { useInputFrame } from '@arcadekernel/react-native';
 
 function AsteroidInputSystem() {
   const input = useInputFrame(); // Updated once per tick

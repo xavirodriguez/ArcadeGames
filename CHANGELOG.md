@@ -1,4 +1,4 @@
-# Changelog — Tiny Aster
+# Changelog — ArcadeKernel
 
 Todos los cambios notables de este proyecto se documentan en este archivo.
 

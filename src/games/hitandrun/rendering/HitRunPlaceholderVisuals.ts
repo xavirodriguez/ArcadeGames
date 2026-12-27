@@ -7,7 +7,7 @@ import {
   ShapeDrawer,
   CoreComponentRegistry,
   TilemapComponent,
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 /** Solid floor/wall tiles — greys only. */
 export const drawHitRunMonoTilemap: ShapeDrawer<

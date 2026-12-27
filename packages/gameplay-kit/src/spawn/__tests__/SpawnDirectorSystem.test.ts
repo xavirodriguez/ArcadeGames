@@ -1,4 +1,4 @@
-import { World, SystemPhase, BlueprintRegistry, EventBus } from "@tiny-aster/core";
+import { World, SystemPhase, BlueprintRegistry, EventBus } from "@arcadekernel/core";
 import { SpawnDirectorSystem } from "../systems/SpawnDirectorSystem";
 import { WaveDefinition } from "../components/SpawnComponents";
 

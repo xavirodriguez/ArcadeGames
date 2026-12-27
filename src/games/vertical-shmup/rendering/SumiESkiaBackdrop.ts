@@ -1,4 +1,4 @@
-import type { EffectDrawer } from "@tiny-aster/core";
+import type { EffectDrawer } from "@arcadekernel/core";
 import type { ShmupComponentRegistry } from "../types/ShmupTypes";
 import { Skia, getPaint, type SkCanvas } from "../../shared/rendering/SkiaContext";
 import { withSumiEAlpha } from "../../shared/rendering/sumi-e/SumiEColor";

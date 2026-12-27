@@ -1,5 +1,5 @@
 import { ReplicationResult } from "./ReplicationStrategy";
-import type { WorldDeltaMessage } from "@tiny-aster/core";
+import type { WorldDeltaMessage } from "@arcadekernel/core";
 import type {
   ReplicationClient,
   ReplicationDeltaRoom,

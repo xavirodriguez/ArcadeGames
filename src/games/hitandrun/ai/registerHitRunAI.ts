@@ -4,7 +4,7 @@ import {
   CoreComponentRegistry,
   StateMachineSystem,
   EnemySensorSystem
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { registerHitRunStateMachines } from "./hitRunStateMachines";
 import { HitRunShootCooldownSystem } from "./HitRunShootCooldownSystem";
 

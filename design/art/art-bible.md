@@ -1,4 +1,4 @@
-# Art Bible — Tiny Aster
+# Art Bible — ArcadeKernel
 
 > **Status:** APPROVED — Canonical v1.0.0
 > **Version:** 1.0.0

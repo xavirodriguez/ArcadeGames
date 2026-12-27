@@ -1,4 +1,4 @@
-import { hashSoA, SoAWorldSnapshot, TouchInputState, World, InputStateComponent } from "@tiny-aster/core";
+import { hashSoA, SoAWorldSnapshot, TouchInputState, World, InputStateComponent } from "@arcadekernel/core";
 import { FlappyBirdInputComponent, BirdComponent } from "../types/FlappyBirdTypes";
 import { FlappyBirdGame } from "../FlappyBirdGame";
 import { FLAPPY_CONFIG } from "../types/FlappyBirdTypes";

@@ -8,7 +8,7 @@
 
 ## 1. Context and Problem Statement
 
-ArcadeGames minigames currently employ a mixture of feedback mechanisms. While `@tiny-aster/core` provides `JuiceSystem`, `ScreenShakeSystem`, and `GameplayFreeze`, several minigames implement inline visual mutations directly inside physics or collision handlers (e.g. `ArkanoidCollisionSystem` manually setting `GameplayFreeze` resources and creating particle emitters, `HitRunFeedbackSystem` writing to both a custom `HitRunScreenShake` resource and `ScreenShakeComponent`, and `SpaceInvadersCollisionSystem` instantiating `new JuiceOrchestrator(world)` on every hit).
+ArcadeGames minigames currently employ a mixture of feedback mechanisms. While `@arcadekernel/core` provides `JuiceSystem`, `ScreenShakeSystem`, and `GameplayFreeze`, several minigames implement inline visual mutations directly inside physics or collision handlers (e.g. `ArkanoidCollisionSystem` manually setting `GameplayFreeze` resources and creating particle emitters, `HitRunFeedbackSystem` writing to both a custom `HitRunScreenShake` resource and `ScreenShakeComponent`, and `SpaceInvadersCollisionSystem` instantiating `new JuiceOrchestrator(world)` on every hit).
 
 We need a unified, strictly typed, deterministic architecture for Game Feel without rewriting gameplay physics or stripping game-specific art styles.
 

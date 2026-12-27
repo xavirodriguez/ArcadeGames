@@ -143,7 +143,7 @@ export interface BaseGameConfig<
 }
 
 /**
- * Abstract base class for all game implementations built on the TinyAster ECS engine.
+ * Abstract base class for all game implementations built on the ArcadeKernel ECS engine.
  *
  * @remarks
  * `BaseGame` provides a template-method lifecycle (`init`, `start`, `pause`, `resume`, `restart`, `destroy`),

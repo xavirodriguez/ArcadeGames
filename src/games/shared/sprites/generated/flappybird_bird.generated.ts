@@ -1,6 +1,6 @@
 // GENERATED FILE - DO NOT EDIT DIRECTLY.
 // Regenerate with: pnpm run sprites:build -- --sheet=flappybird_bird
-import type { SpriteImageSource, SpriteSheetDefinition } from "@tiny-aster/core";
+import type { SpriteImageSource, SpriteSheetDefinition } from "@arcadekernel/core";
 
 function loadGeneratedImageSource(): SpriteImageSource {
   try {

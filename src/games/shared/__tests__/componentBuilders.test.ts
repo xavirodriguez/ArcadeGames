@@ -1,4 +1,4 @@
-import { BlueprintRegistry, ShapeType, World, CoreComponentRegistry, ColliderComponent, Collider2DComponent } from "@tiny-aster/core";
+import { BlueprintRegistry, ShapeType, World, CoreComponentRegistry, ColliderComponent, Collider2DComponent } from "@arcadekernel/core";
 import { registerCollectibleTriggerBlueprint, registerStandardPlatformerCollectibles, setupPlatformerMovementComponents, setupTilemapEntity } from "../componentBuilders";
 
 describe("Shared platformer locomotion setup", () => {

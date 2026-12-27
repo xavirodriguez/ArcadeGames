@@ -1,7 +1,7 @@
 /**
  * Compatibilidad del oráculo de la campaña de 20 escenarios.
  *
- * Los helpers puros fueron promovidos a `@tiny-aster/gameplay-kit`
+ * Los helpers puros fueron promovidos a `@arcadekernel/gameplay-kit`
  * (`physics/fieldMath.ts`) según ADR-024. Este módulo conserva las rutas de
  * import relativas del port sin duplicar implementaciones.
  */
@@ -14,5 +14,5 @@ export {
   computeDtScaleAt,
   isPointShelteredFromSolar,
   computeScenarioStars,
-} from "@tiny-aster/gameplay-kit";
-export type { Vec2 } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/gameplay-kit";
+export type { Vec2 } from "@arcadekernel/gameplay-kit";

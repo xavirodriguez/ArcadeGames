@@ -1,4 +1,4 @@
-import { World, System, InputSystem, TouchInputState } from "@tiny-aster/core";
+import { World, System, InputSystem, TouchInputState } from "@arcadekernel/core";
 import { type PongComponentRegistry } from "../types";
 import { PongConfig, DEFAULT_PONG_CONFIG } from "../types/PongConfigSchema";
 import { AIPongController } from "../input/AIPongController";

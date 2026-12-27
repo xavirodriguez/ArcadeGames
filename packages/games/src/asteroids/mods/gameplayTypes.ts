@@ -1,4 +1,4 @@
-import type { World } from "@tiny-aster/core";
+import type { World } from "@arcadekernel/core";
 import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 
 /** Gameplay hooks that must not depend on renderer or theme modules. */

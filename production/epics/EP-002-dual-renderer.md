@@ -15,9 +15,9 @@ Implement **platform-agnostic renderer abstraction** with two backends:
 
 | Package | Backend | Platform | Status |
 |---------|---------|----------|--------|
-| `@tiny-aster/renderer-canvas` | `CanvasRenderingContext2D` | Web (Expo Web) | PLANNING |
-| `@tiny-aster/renderer-skia` | `@shopify/react-native-skia` | Native iOS/Android | PLANNING |
-| `@tiny-aster/core` | `IRenderer` interface | Shared contract | DONE (ADR-002) |
+| `@arcadekernel/renderer-canvas` | `CanvasRenderingContext2D` | Web (Expo Web) | PLANNING |
+| `@arcadekernel/renderer-skia` | `@shopify/react-native-skia` | Native iOS/Android | PLANNING |
+| `@arcadekernel/core` | `IRenderer` interface | Shared contract | DONE (ADR-002) |
 
 ### Renderer Interface (`IRenderer`)
 ```typescript
@@ -123,7 +123,7 @@ interface IRenderer {
 - [ ] Performance: 512 bullets @ 60fps on iPhone 12 / Pixel 5
 - [ ] Sprite pipeline: `pnpm run sprites:validate` passes for all games
 - [ ] Skia shaders compile on iOS + Android (metal/vulkan)
-- [ ] Documentation: `docs/engine-reference/tiny-aster-renderer-*.md` complete
+- [ ] Documentation: `docs/engine-reference/arcadekernel-renderer-*.md` complete
 - [ ] Architecture review: `/architecture-review` PASS
 
 ---
@@ -138,7 +138,7 @@ interface IRenderer {
 | Blocks | Epic |
 |--------|------|
 | EP-005 (Game Epics) | All games need renderer to display anything |
-| EP-007 (UI Bridge) | `@tiny-aster/react-native` needs both renderers |
+| EP-007 (UI Bridge) | `@arcadekernel/react-native` needs both renderers |
 
 ---
 

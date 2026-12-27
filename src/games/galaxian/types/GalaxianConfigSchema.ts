@@ -1,5 +1,5 @@
-import { AspectRatioPolicySchema } from "@tiny-aster/core";
-import { applyFixedViewportDefaults } from "@tiny-aster/gameplay-kit";
+import { AspectRatioPolicySchema } from "@arcadekernel/core";
+import { applyFixedViewportDefaults } from "@arcadekernel/gameplay-kit";
 import { z } from "zod";
 
 export const GalaxianFormationRowSchema = z.object({

@@ -1,4 +1,4 @@
-import { World, resolveThemeColorWithFallback } from "@tiny-aster/core";
+import { World, resolveThemeColorWithFallback } from "@arcadekernel/core";
 import { colors } from "../../../theme/colors";
 import { hexToRgba } from "./CosmicPalette";
 

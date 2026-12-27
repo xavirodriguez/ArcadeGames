@@ -9,7 +9,7 @@
  *   renderer.registerBackgroundEffect(INK_WASH_EFFECT_NAME, createInkWashCanvasEffect(theme));
  */
 
-import type { World, CoreComponentRegistry, EffectDrawer } from "@tiny-aster/core";
+import type { World, CoreComponentRegistry, EffectDrawer } from "@arcadekernel/core";
 import {
   computeInkWashLayers,
   drawInkWashLayersCanvas,

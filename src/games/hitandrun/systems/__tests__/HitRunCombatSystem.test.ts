@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, Collision } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, Collision } from "@arcadekernel/core";
 import { HitRunCombatSystem } from "../HitRunCombatSystem";
 import type { BeltInputComponent } from "../../belt/BeltMovementTypes";
 import { createHitRunCombatDefense, type HitRunCombatDefenseComponent } from "../../combat/HitRunCombatDefense";

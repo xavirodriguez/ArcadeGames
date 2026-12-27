@@ -1,6 +1,6 @@
 /**
  * AsteroidsGameClient — subclase cliente de `AsteroidsGame`
- * (simulación en `@tiny-aster/games`, Fase 2.3).
+ * (simulación en `@arcadekernel/games`, Fase 2.3).
  *
  * Registra el resolver de visual-mod (registry de la app), el hook de
  * renderer y los recursos de juice de presentación. El servidor usa la
@@ -12,7 +12,7 @@ import {
   AsteroidsGame,
   type AsteroidsRendererHook,
   type AsteroidsVisualModResolver,
-} from "@tiny-aster/games";
+} from "@arcadekernel/games";
 import { registerSharedJuiceSystems } from "../shared/rendering/registerSharedJuiceSystems";
 import { resolveVisualMod } from "./mods/registry";
 import { resolveAsteroidsTheme } from "./presentation/themeRegistry";

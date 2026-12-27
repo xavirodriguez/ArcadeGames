@@ -1,6 +1,6 @@
 # asteroides-server
 
-Headless Colyseus server for Tiny Aster. Run the suite from this directory:
+Headless Colyseus server for ArcadeKernel. Run the suite from this directory:
 
 ```bash
 pnpm exec jest

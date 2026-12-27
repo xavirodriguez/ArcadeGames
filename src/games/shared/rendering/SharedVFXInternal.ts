@@ -1,4 +1,4 @@
-import { World, ComponentRegistry, CoreComponentRegistry, RenderComponent, SeededRandom, Theme, THEME_RESOURCE_KEY, resolveViewportDimensions } from "@tiny-aster/core";
+import { World, ComponentRegistry, CoreComponentRegistry, RenderComponent, SeededRandom, Theme, THEME_RESOURCE_KEY, resolveViewportDimensions } from "@arcadekernel/core";
 import type { SkColor, SkPath, SkShader } from "@shopify/react-native-skia";
 import { Skia } from "./SkiaContext";
 import { computeAsteroidSilhouette } from "./ProceduralShapeUtils";

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "schemas/release-targets.schema.json",
-  "title": "Tiny Aster release targets manifest",
+  "title": "ArcadeKernel release targets manifest",
   "description": "Contrato de production/release/release-targets.json. El validador ejecutable scripts/validate-release-targets.ts refleja este schema a mano (ajv no es dependencia directa del repo: solo aparece transitivo en pnpm-lock), y añade comprobaciones que JSON Schema no puede expresar (existencia de rutas en disco, unicidad de id, identidad derivada del id y tamaño mínimo del GDD).",
   "type": "object",
   "required": ["version", "created", "owner", "targets"],

@@ -8,7 +8,7 @@
  * - Input priority order is respected
  */
 
-import { World, SystemPhase } from "@tiny-aster/core";
+import { World, SystemPhase } from "@arcadekernel/core";
 import { RacerInputSystem } from "../systems/RacerInputSystem";
 import type { OutrunComponentRegistry, OutrunEventRegistry, RaceStateComponent } from "../types/OutrunTypes";
 import { DEFAULT_OUTRUN_CONFIG } from "../types/OutrunConfigSchema";

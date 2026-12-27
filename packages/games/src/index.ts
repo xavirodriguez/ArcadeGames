@@ -1,5 +1,5 @@
 /**
- * @tiny-aster/games — Capa de simulación pura de los minijuegos arcade.
+ * @arcadekernel/games — Capa de simulación pura de los minijuegos arcade.
  *
  * ADR-015 (Paso 2.3): contiene las clases `*Game`, systems, types y factories
  * de cada juego, sin presentación (rendering/presentation se queda en la app).

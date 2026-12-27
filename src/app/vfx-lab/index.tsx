@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { Link } from "expo-router";
 import { Canvas as SkiaCanvas, Picture as SkiaPicture } from "@shopify/react-native-skia";
-import type { CoreComponentRegistry, World } from "@tiny-aster/core";
+import type { CoreComponentRegistry, World } from "@arcadekernel/core";
 import { getCachedCanvasDrawAdapter, getCachedSkiaDrawAdapter } from "../../games/shared/rendering/DrawAdapter";
 import { Skia } from "../../games/shared/rendering/SkiaContext";
 import { drawWorldTrails } from "../../games/shared/rendering/TrailDrawer";

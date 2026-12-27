@@ -2,7 +2,7 @@
 
 Fecha: Sun Dec 13 2026
 Rama: fix/basegame-restart-physics (desde master)
-Repositorio: xavirodriguez/ArcadeGames (TinyAster)
+Repositorio: xavirodriguez/ArcadeGames (ArcadeKernel)
 
 ## PASO 0 - Línea base (estado inicial)
 
@@ -44,7 +44,7 @@ Repositorio: xavirodriguez/ArcadeGames (TinyAster)
 
 ### Comandos ejecutados
 
-**1. `pnpm --filter @tiny-aster/core exec jest --runInBand packages/core/src/__tests__/BaseGame.characterization.test.ts`**
+**1. `pnpm --filter @arcadekernel/core exec jest --runInBand packages/core/src/__tests__/BaseGame.characterization.test.ts`**
 - 14 passed, 14 total — VERDE
 
 ```
@@ -310,18 +310,18 @@ Veredicto: **SOLO TIPADO — cero cambios en tiempo de ejecución.**
 - Comprobación ejecutable adicional: transpilación con esbuild (ESM) de la versión de `master` y de `HEAD` de este fichero → salida **byte a byte idéntica** (`ESBUILD_OUTPUT_IDENTICAL`).
 - No hay cambio de runtime: no procede detenerse por este punto.
 
-### A.4 - `@tiny-aster/core`: ¿publicado / consumido fuera del monorepo? Cambio de API pública
+### A.4 - `@arcadekernel/core`: ¿publicado / consumido fuera del monorepo? Cambio de API pública
 
 Evidencia revisada en `packages/core/package.json` y configuración de publicación:
 
-- `name: @tiny-aster/core`, `version: 1.0.0`, `type: module`.
-- **NO declara `"private": true`**, a diferencia de `@tiny-aster/gameplay-kit`, `@tiny-aster/network`, `@tiny-aster/react-native`, `@tiny-aster/renderer-canvas` y `@tiny-aster/renderer-skia`, que sí lo declaran (esos no se pueden publicar en npm).
+- `name: @arcadekernel/core`, `version: 1.0.0`, `type: module`.
+- **NO declara `"private": true`**, a diferencia de `@arcadekernel/gameplay-kit`, `@arcadekernel/network`, `@arcadekernel/react-native`, `@arcadekernel/renderer-canvas` y `@arcadekernel/renderer-skia`, que sí lo declaran (esos no se pueden publicar en npm).
 - `exports` apunta a artefactos construidos (`./dist/index.d.ts`, `./dist/index.js`, `./dist/index.cjs`), con `build` vía tsup.
 - `PhysicsUtils` se re-exporta desde la entrada pública (`packages/core/src/index.ts:128`) y el API report (`etc/asteroides.api.md`, generado con api-extractor) lo marca `// @public`.
 - Sin `.npmrc` y sin workflow de publicación npm en `.github/workflows/` (`ci.yml`, `docs.yml`, `e2e.yml`, `ecs-sentinel.yml`, `preview-update.yml`, `restore-*.yml`): ninguno ejecuta `npm publish` / `pnpm publish`.
-- `npm view @tiny-aster/core version name dist-tags` → **404 Not Found** en el registro público a fecha de esta comprobación: hoy por hoy el paquete no está publicado en npm público y sus únicos consumidores en el repo son los workspaces del monorepo.
+- `npm view @arcadekernel/core version name dist-tags` → **404 Not Found** en el registro público a fecha de esta comprobación: hoy por hoy el paquete no está publicado en npm público y sus únicos consumidores en el repo son los workspaces del monorepo.
 
-**Anotación requerida (registrada por tanto):** aun sin publicación efectiva hoy, `@tiny-aster/core` tiene forma publicable (sin `private`, exports a `dist`, superficie `@public` en el API report), así que **estrechar los parámetros `unknown` de `PhysicsUtils` en `a1635c75a` fue un cambio de API pública** a efectos de contrato: `applyBodyImpulse.hasVelocity`, `applyBodyPairImpulse.velA/velB` pasaron de `unknown` a `VelocityComponent | undefined | null` y `applyPositionCorrection.hasTransform` a `TransformComponent | undefined | null`. En runtime el comportamiento para los llamadores del monorepo no cambia (suite completa verde en A.2); el efecto es de tipos: un consumidor TS externo que pasara valores arbitrarios truthy (p. ej. `true` u objetos ajenos) dejaría de compilar. Tratar como cambio breaking de tipos si el paquete se publica.
+**Anotación requerida (registrada por tanto):** aun sin publicación efectiva hoy, `@arcadekernel/core` tiene forma publicable (sin `private`, exports a `dist`, superficie `@public` en el API report), así que **estrechar los parámetros `unknown` de `PhysicsUtils` en `a1635c75a` fue un cambio de API pública** a efectos de contrato: `applyBodyImpulse.hasVelocity`, `applyBodyPairImpulse.velA/velB` pasaron de `unknown` a `VelocityComponent | undefined | null` y `applyPositionCorrection.hasTransform` a `TransformComponent | undefined | null`. En runtime el comportamiento para los llamadores del monorepo no cambia (suite completa verde en A.2); el efecto es de tipos: un consumidor TS externo que pasara valores arbitrarios truthy (p. ej. `true` u objetos ajenos) dejaría de compilar. Tratar como cambio breaking de tipos si el paquete se publica.
 
 ### Hallazgos fuera de alcance (PASO A)
 
@@ -495,14 +495,14 @@ Nota de entorno: durante la sesión hubo commits externos concurrentes en el mis
 
 Etiquetas: `[EJECUTADO]` = ejecutado ahora, con resultado. `[LECTURA]` = conclusión por inspección. `[NO VERIFICABLE]` = no comprobable en este entorno.
 
-1. `[EJECUTADO]` `pnpm --filter @tiny-aster/core exec jest --runInBand src/__tests__/BaseGame.RestartTeardown.test.ts` — PASS 14/14 (ciclos init→restart×3→destroy, reporter del Schedule tras 2 restarts, fallo de init, destroy tras fallo, destroy repetido, restart tras destroy, restart concurrente, onTeardown que lanza en destroy y en restart).
+1. `[EJECUTADO]` `pnpm --filter @arcadekernel/core exec jest --runInBand src/__tests__/BaseGame.RestartTeardown.test.ts` — PASS 14/14 (ciclos init→restart×3→destroy, reporter del Schedule tras 2 restarts, fallo de init, destroy tras fallo, destroy repetido, restart tras destroy, restart concurrente, onTeardown que lanza en destroy y en restart).
 2. `[EJECUTADO]` Prueba de regresión negativa del reporter: retirando temporalmente la línea `setErrorReporter` de `restart()`, el test "new World schedule reports errors with gameId/sessionId context after two restarts" FALLA (0 reportes del Schedule); restaurada la línea, PASS. Evidencia de que el test es una regresión real y no una comprobación vacía.
 3. `[EJECUTADO]` `pnpm exec jest --runInBand packages/react-native/src/hooks/__tests__/useGame.test.ts src/games/asteroids/__tests__/AsteroidsRestartPools.test.ts src/games/hitandrun/__tests__/HitRunRestartTeardown.test.ts` — useGame PASS (suite de propiedad única añadida), Asteroids pools PASS (incl. nuevo test de ciclos+destroy idempotente), HitRun PASS 3/3 tras ajustar un spy imposible (la `presentationSession` está congelada: `dispose` es de solo lectura; se aserta comportamiento observable).
-4. `[EJECUTADO]` `pnpm --filter @tiny-aster/core exec jest --runInBand` sobre `BaseGame.lifecycle`, `BaseGame.characterization`, `BaseGame.PlaySFXRestart`, `BaseGame.RestartTeardown` — PASS 42/42 tests, 4 suites.
+4. `[EJECUTADO]` `pnpm --filter @arcadekernel/core exec jest --runInBand` sobre `BaseGame.lifecycle`, `BaseGame.characterization`, `BaseGame.PlaySFXRestart`, `BaseGame.RestartTeardown` — PASS 42/42 tests, 4 suites.
 5. `[EJECUTADO]` `pnpm exec jest --runInBand` sobre input/audio/contrato: `UnifiedInputSystem.test`, `WebAudioPlayer.test`, `ExpoAudioPlayer.test`, `AsteroidsGame.contract.test` — PASS 35/35 (aviso "Jest did not exit" preexistente en alguna suite, sin fallos).
 6. `[EJECUTADO]` `pnpm exec jest --runInBand src/games/hitandrun/__tests__/HitAndRun.test.ts packages/core/tests/UnifiedLifecycle.test.ts packages/core/tests/BaseGameHash.test.ts packages/core/src/tests/BaseGameLifecycle.test.ts` — PASS 42/42.
-7. `[EJECUTADO]` `pnpm run typecheck:core` — VERDE. `pnpm --filter @tiny-aster/react-native typecheck` — VERDE. `pnpm run typecheck:app` — VERDE.
-8. `[EJECUTADO]` `pnpm run build:core` — VERDE (ESM/CJS/DTS). `pnpm --filter=@tiny-aster/gameplay-kit build` — VERDE.
+7. `[EJECUTADO]` `pnpm run typecheck:core` — VERDE. `pnpm --filter @arcadekernel/react-native typecheck` — VERDE. `pnpm run typecheck:app` — VERDE.
+8. `[EJECUTADO]` `pnpm run build:core` — VERDE (ESM/CJS/DTS). `pnpm --filter=@arcadekernel/gameplay-kit build` — VERDE.
 9. `[EJECUTADO]` `pnpm run docs:check` — VERDE (7/7 scripts + consistencia). `[LECTURA]` Sin cambio de firmas públicas en core en este paso (campos nuevos privados; solo comentarios), por lo que `etc/asteroides.api.md` no requiere actualización; las dos líneas `onTeardown`/`teardownSimulation` ya venían del paso anterior.
 10. `[EJECUTADO]` `pnpm run check:agent-guardrails` — FALLA solo en `check:color-literals` por ficheros ajenos a este paso (`src/components/DraftOverlayUI.tsx`, `src/games/tower-defense/presentation/TowerDefenseHud.tsx`, de commits externos concurrentes). Los sub-checks previos (boundaries core/gameplay-kit/network, input contract, gameplayfreeze ownership, ratchet de typecasts, duplicación) pasaron dentro de la misma corrida; `pnpm run story:lint` re-ejecutado aparte — VERDE (0 errores). Ningún fichero de este paso contiene literales de color `[LECTURA: grep = 0 en los 5 ficheros del paso]`. No se ha modificado ningún baseline ni assertion para enmascarar este fallo ajeno.
 11. `[EJECUTADO]` `pnpm run bench:asteroids:smoke` — PASS 6/6.

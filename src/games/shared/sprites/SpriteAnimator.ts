@@ -5,7 +5,7 @@ import {
   stepSpriteAnimator,
   playAnimation as playCoreAnimation,
   type SpriteAnimatorComponent
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { SpriteRegistry } from "./SpriteRegistry";
 
 export type { SpriteAnimatorComponent };
@@ -14,7 +14,7 @@ export type { SpriteAnimatorComponent };
  * Creates a new SpriteAnimator component.
  *
  * @remarks
- * Re-exported from `@tiny-aster/core` for backward compatibility.
+ * Re-exported from `@arcadekernel/core` for backward compatibility.
  */
 export function createSpriteAnimator(
   sheetId: string,
@@ -39,7 +39,7 @@ export function updateSpriteAnimator(
  * Switches to a new animation (restarts unless already playing and forceRestart=false).
  *
  * @remarks
- * Re-exported from `@tiny-aster/core` for backward compatibility.
+ * Re-exported from `@arcadekernel/core` for backward compatibility.
  */
 export function playAnimation(
   animator: SpriteAnimatorComponent,

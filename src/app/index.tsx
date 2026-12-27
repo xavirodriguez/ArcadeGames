@@ -7,7 +7,7 @@ import { PlayerProfileService, PlayerProfile } from "../services/PlayerProfileSe
 import { AudioSettingsService } from "../services/AudioSettingsService";
 import { I18nService } from "../services/I18nService";
 import { useTranslation } from "../hooks/useTranslation";
-import { useGameServices } from "@tiny-aster/react-native";
+import { useGameServices } from "@arcadekernel/react-native";
 import { PassportOverlay } from "../components/PassportOverlay";
 import { DailyChallengeCard } from "../components/DailyChallengeCard";
 import { LeaderboardOverlay } from "../components/LeaderboardOverlay";

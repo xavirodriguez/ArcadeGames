@@ -1,7 +1,8 @@
-import type { EffectDrawer, Renderer, ShapeDrawer } from '@tiny-aster/core';
+import type { EffectDrawer, Renderer, ShapeDrawer } from '@arcadekernel/core';
 import { Skia, getPaint, type SkCanvas, type SkPaint } from '../../../shared/rendering/SkiaContext';
 import { unitFromSeed } from '../EntityFactory';
 import type { AsteroidsComponentRegistry } from '../types/components';
+import type { AsteroidsConfig } from '../types/config';
 import { ASTEROIDS_BIOMES, ASTEROIDS_TOKENS } from '../presentation/AsteroidsVisualTokens';
 
 function setupPaint(
@@ -60,7 +61,10 @@ function drawSkiaHpBar(
 }
 
 const skiaBackgroundDrawer: EffectDrawer<SkCanvas, AsteroidsComponentRegistry> = {
-  draw(canvas, world, width, height) {
+  draw(canvas, world) {
+    const config = world.getResource<AsteroidsConfig>('AsteroidsConfig');
+    const width = config?.arena.width ?? 800;
+    const height = config?.arena.height ?? 540;
     const states = world.query('AsteroidsGameState');
     const gs = states.length > 0 ? world.getComponent(states[0], 'AsteroidsGameState') : undefined;
     const biome = ASTEROIDS_BIOMES[gs?.biome ?? 'deep-indigo'];
@@ -105,7 +109,10 @@ const skiaBackgroundDrawer: EffectDrawer<SkCanvas, AsteroidsComponentRegistry> =
 };
 
 const skiaForegroundDrawer: EffectDrawer<SkCanvas, AsteroidsComponentRegistry> = {
-  draw(canvas, world, width, height) {
+  draw(canvas, world) {
+    const config = world.getResource<AsteroidsConfig>('AsteroidsConfig');
+    const width = config?.arena.width ?? 800;
+    const height = config?.arena.height ?? 540;
     const states = world.query('AsteroidsGameState');
     const gs = states.length > 0 ? world.getComponent(states[0], 'AsteroidsGameState') : undefined;
     if (!gs) return;
@@ -287,8 +294,8 @@ const skiaEnemyDrawer: ShapeDrawer<SkCanvas, AsteroidsComponentRegistry> = {
     if (!enemy) return;
 
     const alpha = enemy.kind === 'cloaked' ? Math.max(0.14, enemy.cloakAlpha) : 1;
-    let fill = ASTEROIDS_TOKENS.interceptorFill;
-    let stroke = ASTEROIDS_TOKENS.interceptorStroke;
+    let fill: string = ASTEROIDS_TOKENS.interceptorFill;
+    let stroke: string = ASTEROIDS_TOKENS.interceptorStroke;
 
     switch (enemy.kind) {
       case 'kamikaze':

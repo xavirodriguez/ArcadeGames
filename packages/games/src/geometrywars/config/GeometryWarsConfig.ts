@@ -1,5 +1,5 @@
-import { BaseConfigSchema } from "@tiny-aster/core";
-import { applyFixedViewportDefaults, ScreenDimensionsSchema } from "@tiny-aster/gameplay-kit";
+import { BaseConfigSchema } from "@arcadekernel/core";
+import { applyFixedViewportDefaults, ScreenDimensionsSchema } from "@arcadekernel/gameplay-kit";
 import { z } from "zod";
 
 export const GeometryWarsConfigSchema = BaseConfigSchema.extend({

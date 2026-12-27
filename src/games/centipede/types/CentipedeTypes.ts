@@ -1,4 +1,4 @@
-import { CoreComponentRegistry, EventRegistry } from "@tiny-aster/core";
+import { CoreComponentRegistry, EventRegistry } from "@arcadekernel/core";
 
 export interface CentipedeInput {
   up?: boolean;

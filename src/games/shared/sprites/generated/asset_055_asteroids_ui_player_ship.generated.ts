@@ -1,6 +1,6 @@
 // GENERATED FILE - DO NOT EDIT DIRECTLY.
 // Regenerate with: pnpm run sprites:build -- --sheet=asset_055_asteroids_ui_player_ship
-import type { SpriteImageSource, SpriteSheetDefinition } from "@tiny-aster/core";
+import type { SpriteImageSource, SpriteSheetDefinition } from "@arcadekernel/core";
 
 function loadGeneratedImageSource(): SpriteImageSource {
   try {

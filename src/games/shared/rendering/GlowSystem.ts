@@ -1,4 +1,4 @@
-import { getActiveRenderP95Ms } from "@tiny-aster/core";
+import { getActiveRenderP95Ms } from "@arcadekernel/core";
 import { Skia, getPaint, type SkPaint } from "./SkiaContext";
 import { COSMIC_ARCADE_PALETTE } from "./CosmicPalette";
 import { CanvasGlowCache } from "./CanvasGlowCache";

@@ -1,4 +1,4 @@
-import { World, type CoreComponentRegistry, type Renderer, type RenderContext } from "@tiny-aster/core";
+import { World, type CoreComponentRegistry, type Renderer, type RenderContext } from "@arcadekernel/core";
 import { colors } from "../../../../theme/colors";
 import { registerPixelFxProceduralVFX } from "../PixelFxProceduralVFX";
 import {

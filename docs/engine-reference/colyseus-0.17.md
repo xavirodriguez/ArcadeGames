@@ -51,7 +51,7 @@ class GameRoom extends Room<GameState> {
   }
   
   fixedUpdate(dt: number) {
-    // Authoritative simulation (uses @tiny-aster/core World)
+    // Authoritative simulation (uses @arcadekernel/core World)
     this.world.step(dt);
     this.state.tick = this.world.tick;
     // Sync entities → state.players
@@ -59,7 +59,7 @@ class GameRoom extends Room<GameState> {
 }
 ```
 
-## Client Connection (Tiny Aster Integration)
+## Client Connection (ArcadeKernel Integration)
 ```typescript
 // packages/network-colyseus/src/ColyseusClient.ts
 const client = new Client('wss://server.example.com');
@@ -83,11 +83,11 @@ room.state.players.onRemove = (player, sessionId) => {
 room.send('input', compactInputFrame);
 ```
 
-## Tiny Aster Network Integration
+## ArcadeKernel Network Integration
 | Package | Role |
 |---------|------|
-| `@tiny-aster/network` | Prediction, reconciliation, serialization |
-| `@tiny-aster/network-colyseus` | Colyseus transport adapter |
+| `@arcadekernel/network` | Prediction, reconciliation, serialization |
+| `@arcadekernel/network-colyseus` | Colyseus transport adapter |
 | `server/` | Authoritative simulation (headless) |
 
 ## Message Types (Custom)
@@ -105,14 +105,14 @@ room.onMessage('pong', (data) => { /* RTT calc */ });
 | Target | Command |
 |--------|---------|
 | Local dev | `pnpm --filter=server dev` |
-| Docker | `docker build -t tiny-aster-server ./server` |
+| Docker | `docker build -t arcadekernel-server ./server` |
 | Fly.io / Railway / Render | `fly deploy` / `railway up` |
 | Health check | `GET /health` → `{ status: 'ok', rooms: 3 }` |
 
 ## Scaling Considerations
 - **Single-threaded** per room (Node.js event loop)
 - **Horizontal scaling**: Multiple room processes + matchmaker
-- **State size**: Keep schema minimal (SoA snapshots via `@tiny-aster/network`)
+- **State size**: Keep schema minimal (SoA snapshots via `@arcadekernel/network`)
 - **Tick rate**: 60Hz fixed (matches client `GameLoop`)
 
 ## Upgrade Notes

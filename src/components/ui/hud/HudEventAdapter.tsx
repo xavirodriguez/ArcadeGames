@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import { useGameTheme, useReduceMotion } from "@/hooks";
 
 /**

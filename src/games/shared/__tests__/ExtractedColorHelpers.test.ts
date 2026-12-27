@@ -1,4 +1,4 @@
-import { World, THEME_RESOURCE_KEY, Theme } from "@tiny-aster/core";
+import { World, THEME_RESOURCE_KEY, Theme } from "@arcadekernel/core";
 import { resolveFlappyVfxColors } from "../../flappybird/rendering/FlappyBirdRenderUtils";
 import { resolveFroggerSlotColors } from "../../frogger/rendering/FroggerRenderUtils";
 import { resolveFinishCheckers, DEFAULT_FINISH_CHECKERS } from "../../racing/rendering/RacingVisualHelpers";

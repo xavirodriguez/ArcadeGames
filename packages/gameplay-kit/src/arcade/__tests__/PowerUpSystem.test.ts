@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import { PowerUpRegistry, PowerUpSystem } from "../index";
 
 describe("PowerUpRegistry & PowerUpSystem", () => {

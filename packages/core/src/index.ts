@@ -1,6 +1,6 @@
 /**
  * @packageDocumentation
- * TinyAster Core: A lightweight, extensible ECS engine designed for
+ * ArcadeKernel Core: A lightweight, extensible ECS engine designed for
  * arcade-style games.
  *
  * @remarks

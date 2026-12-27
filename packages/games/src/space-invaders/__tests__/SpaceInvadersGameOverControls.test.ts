@@ -1,4 +1,4 @@
-import { World, SystemPhase, EventBus } from "@tiny-aster/core";
+import { World, SystemPhase, EventBus } from "@arcadekernel/core";
 import { SpaceInvadersGameStateSystem } from "../systems/SpaceInvadersGameStateSystem";
 import { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../types/SpaceInvadersTypes";
 import { NullSpaceInvadersGame } from "../SpaceInvadersGame";

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { useGame } from "@tiny-aster/react-native";
-import type { Theme } from "@tiny-aster/core";
+import { useGame } from "@arcadekernel/react-native";
+import type { Theme } from "@arcadekernel/core";
 import { useHighScore } from "./useHighScore";
 import { CentipedeGame, CentipedeEntityFactory, CentipedeStateComponent, CentipedeInput, DEFAULT_CENTIPEDE_CONFIG } from "../games/centipede";
 import { MutatorService } from "../services/MutatorService";

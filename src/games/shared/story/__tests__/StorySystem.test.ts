@@ -1,4 +1,4 @@
-import { World, SystemPhase, EventBus, CutsceneScene, SceneManager } from "@tiny-aster/core";
+import { World, SystemPhase, EventBus, CutsceneScene, SceneManager } from "@arcadekernel/core";
 import { StoryDirectorSystem } from "../StoryDirectorSystem";
 import { StoryBeatComponent } from "../StoryBeatComponent";
 import { RunStoryChoices } from "../RunStoryChoices";

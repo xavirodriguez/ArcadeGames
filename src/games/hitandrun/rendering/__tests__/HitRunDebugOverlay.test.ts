@@ -1,5 +1,5 @@
-import { World, CoreComponentRegistry, ShapeDrawer } from "@tiny-aster/core";
-import { CanvasRenderer } from "@tiny-aster/renderer-canvas";
+import { World, CoreComponentRegistry, ShapeDrawer } from "@arcadekernel/core";
+import { CanvasRenderer } from "@arcadekernel/renderer-canvas";
 import {
   drawHitRunDebugOverlay,
   drawHitRunDebugWorldOverlay,

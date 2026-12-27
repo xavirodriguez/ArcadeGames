@@ -1,4 +1,4 @@
-import { World, EventBus, BaseGameStateSystem } from "@tiny-aster/core";
+import { World, EventBus, BaseGameStateSystem } from "@arcadekernel/core";
 import {
   PipeComponent,
   FLAPPY_CONFIG,

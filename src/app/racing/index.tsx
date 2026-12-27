@@ -7,7 +7,7 @@ import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { GameErrorBoundary } from "@/components/GameErrorBoundary";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { TouchVirtualJoystick, TouchHoldButton, TouchActionButton } from "@/components/controls";
-import { TouchInputState, hasInputAction } from "@tiny-aster/core";
+import { TouchInputState, hasInputAction } from "@arcadekernel/core";
 import { useRacingGame } from "@/hooks/useRacingGame";
 import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
 import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";

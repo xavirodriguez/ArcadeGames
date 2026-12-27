@@ -1,4 +1,4 @@
-import type { ShapeDrawer } from "@tiny-aster/core";
+import type { ShapeDrawer } from "@arcadekernel/core";
 import type { SkCanvas } from "@shopify/react-native-skia";
 import type { OutrunComponentRegistry, RoadSegmentSprite } from "../types/OutrunTypes";
 import type { OutrunVisualMod, OutrunBitmapSpriteSpec } from "../mods/types";
@@ -41,7 +41,7 @@ import {
 } from "./OutrunVehicleArtwork";
 import { computeOutrunHeadlightBeams } from "./OutrunLighting";
 import { resolveOutrunHudLayout } from "./OutrunHudArtwork";
-import { resolveOutrunSceneryLayout, type OutrunSceneryLayout, type MountainLayerLayout } from "./OutrunScenery";
+import { resolveOutrunSceneryLayout, OUTRUN_SCENERY_CACHE_MAX_ENTRIES, type OutrunSceneryLayout, type MountainLayerLayout } from "./OutrunScenery";
 import { resolvePanoramaDrawPlan } from "./panorama/OutrunPanoramaBuilder";
 import { clearOutrunPanoramaCaches, getSkiaPanoramaImage } from "./panorama/OutrunPanoramaCache";
 import type { OutrunPanoramaLayerRef } from "./panorama/OutrunPanoramaTypes";
@@ -80,7 +80,7 @@ function drawOutrunBitmapSpriteSkia(
   sy: number,
   sw: number,
   clipY: number,
-  world: import("@tiny-aster/core").World<OutrunComponentRegistry>
+  world: import("@arcadekernel/core").World<OutrunComponentRegistry>
 ): boolean {
   if (!Skia) return false;
   const asset = resolveOutrunBitmapSpriteAsset(world, spec, sx, sy, sw, clipY);
@@ -113,7 +113,7 @@ function drawRoadSpriteSkia(
   depth: number,
   lightsOn: boolean,
   activeMod?: OutrunVisualMod,
-  world?: import("@tiny-aster/core").World<OutrunComponentRegistry>
+  world?: import("@arcadekernel/core").World<OutrunComponentRegistry>
 ): void {
   if (!Skia || sy > clipY || sw < 2) return;
 
@@ -414,7 +414,7 @@ function createSkiaPath() {
 type CachedSkiaPath = ReturnType<typeof createSkiaPath>;
 import { BoundedLruCache } from "../../shared/rendering/BoundedLruCache";
 
-export const OUTRUN_SCENERY_CACHE_MAX_ENTRIES = 48;
+export { OUTRUN_SCENERY_CACHE_MAX_ENTRIES };
 const skiaMountainPathCache = new BoundedLruCache<CachedSkiaPath>(OUTRUN_SCENERY_CACHE_MAX_ENTRIES);
 const skiaSnowPathCache = new BoundedLruCache<CachedSkiaPath>(OUTRUN_SCENERY_CACHE_MAX_ENTRIES);
 
@@ -626,7 +626,7 @@ function drawOutrunTrafficVehicleSkia(
   width: number,
   styleIndex: number,
   activeMod?: OutrunVisualMod,
-  world?: import("@tiny-aster/core").World<OutrunComponentRegistry>
+  world?: import("@arcadekernel/core").World<OutrunComponentRegistry>
 ): void {
   if (!Skia) return;
 
@@ -988,7 +988,7 @@ function drawOutrunSkiaHudPill(
 }
 
 export const drawSkiaOutrunHud = {
-  draw(canvas: SkCanvas, world: import("@tiny-aster/core").World<OutrunComponentRegistry>): void {
+  draw(canvas: SkCanvas, world: import("@arcadekernel/core").World<OutrunComponentRegistry>): void {
     if (!Skia) return;
     const hudCtx = resolveOutrunHudContext(world);
     if (!hudCtx) return;

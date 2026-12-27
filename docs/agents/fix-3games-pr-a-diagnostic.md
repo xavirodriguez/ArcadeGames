@@ -77,7 +77,7 @@ This formula is a simplified camera-centred projection. It is not equivalent to 
 - The native path does not call `onInitialize`.
 - The Skia canvas callback obtains the active world and invokes `skiaRendererRef.current?.render(...)`.
 - The native path uses `any` for the dynamically loaded renderer/component and callback canvas, plus a style cast. These are existing integration escape hatches, not evidence that the underlying Skia API itself is untyped.
-- Root dependency is pinned to `@shopify/react-native-skia: 2.6.2`; `@tiny-aster/renderer-skia` also declares 2.6.2.
+- Root dependency is pinned to `@shopify/react-native-skia: 2.6.2`; `@arcadekernel/renderer-skia` also declares 2.6.2.
 
 ### Open questions requiring runtime/type evidence
 
@@ -134,8 +134,8 @@ Proceed only after dependency declarations and native runtime behavior are verif
 **Static source inspection only.** No local checkout, emulator, device, Jest process, or CI workflow was executed as part of this PR-A investigation. Therefore no test or runtime check is marked PASS.
 
 Required local/CI verification before closing PR-A:
-- `pnpm --filter=@tiny-aster/renderer-skia typecheck`
-- `pnpm --filter=@tiny-aster/renderer-canvas typecheck`
+- `pnpm --filter=@arcadekernel/renderer-skia typecheck`
+- `pnpm --filter=@arcadekernel/renderer-canvas typecheck`
 - focused renderer and onboarding Jest suites identified from the repository's actual test tree
 - native iOS/Android smoke test for the Skia callback/lifecycle
 - `pnpm run check:agent-guardrails`

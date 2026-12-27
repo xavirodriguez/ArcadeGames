@@ -1,4 +1,4 @@
-import type { World, CoreComponentRegistry } from "@tiny-aster/core";
+import type { World, CoreComponentRegistry } from "@arcadekernel/core";
 
 export interface ShmupBloomConfig {
   /** Master switch. Default true when resource missing. */

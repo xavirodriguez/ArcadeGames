@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, SystemPhase } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, SystemPhase } from "@arcadekernel/core";
 import { HitRunMeleeSystem, createMeleeAttackComponent } from "../HitRunMeleeSystem";
 import { DEFAULT_MELEE_ATTACK_CONFIG } from "../MeleeAttackTypes";
 

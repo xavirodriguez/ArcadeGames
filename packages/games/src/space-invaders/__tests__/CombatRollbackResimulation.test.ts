@@ -12,8 +12,8 @@ import {
   DivergenceDetector,
   Simulation,
   CompactInputFrame,
-} from "@tiny-aster/core";
-import { CombatSystem, FactionComponent } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { CombatSystem, FactionComponent } from "@arcadekernel/gameplay-kit";
 import { SpaceInvadersCollisionSystem } from "../systems/SpaceInvadersCollisionSystem";
 import { ParticlePool, PlayerBulletPool } from "../EntityPool";
 import {

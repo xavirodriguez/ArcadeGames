@@ -1,4 +1,4 @@
-# Epic: EP-010 — Migración de contenido arcade-esteroids (Tiny Aster Studio)
+# Epic: EP-010 — Migración de contenido arcade-esteroids (ArcadeKernel Studio)
 
 > **Status:** COMPLETE (9/9 stories Complete; AC-07 profiled with low-end optimization follow-up logged)
 > **Priority:** P1 (rescate con caducidad: el repo GitHub se elimina en pocas semanas; el espejo local es la fuente de verdad)
@@ -13,7 +13,7 @@
 ## Scope
 
 Rescatar e integrar el contenido único del proyecto hijo `arcade-esteroids`
-(Tiny Aster Studio) antes de la eliminación del repositorio GitHub.
+(ArcadeKernel Studio) antes de la eliminación del repositorio GitHub.
 
 **Fuente de verdad (verificada 2026-12-22):**
 `/Users/javierrodriguez/React-Projects/arcade-esteroids-archive`
@@ -35,7 +35,7 @@ importar en build algo del archive o de `vendor/` — es solo fuente de lectura.
 
 ### Exclusiones (ADR-022 §2)
 
-`vendor/tiny-aster/` (nunca merge), 16 juegos duplicados del estudio,
+`vendor/arcadekernel/` (nunca merge), 16 juegos duplicados del estudio,
 `vfxEngine.ts`/`juiceChannel.ts`, `soundSynth.ts`, InspectorPanel,
 codeGenerator, parámetros URL. Todo fuera de este epic.
 

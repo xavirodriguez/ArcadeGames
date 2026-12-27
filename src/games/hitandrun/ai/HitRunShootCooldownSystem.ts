@@ -1,4 +1,4 @@
-import { System, World, CoreComponentRegistry } from "@tiny-aster/core";
+import { System, World, CoreComponentRegistry } from "@arcadekernel/core";
 import { isSimulationFrozen } from "../systems/HitRunFeedbackSystem";
 import { tickShootCooldown } from "./enemyShoot";
 

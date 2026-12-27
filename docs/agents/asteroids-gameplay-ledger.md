@@ -234,7 +234,7 @@
 - **Verificado.** `pnpm exec jest --runInBand src/games/asteroids/__tests__/AsteroidsNetworkRole.test.ts src/games/asteroids/__tests__/AsteroidsMultiplayer.test.ts src/games/asteroids/__tests__/AsteroidInputSystem.test.ts server/src/__tests__/AsteroidsRoom.test.ts packages/core/tests/snapshots.test.ts` pasó: 5 suites, 14 tests.
 - **Verificado.** `pnpm run check:agent-guardrails` terminó en verde, incluidos límites de paquetes, contrato de input, ratchets, patrones y lint de story.
 - **Verificado.** Existe infraestructura Playwright y un smoke E2E genérico de ruta que abre Asteroids en un navegador (`playwright.config.ts:1-20`; `e2e/games.spec.ts:3-22,59-97`), pero no un escenario multiplayer de dos clientes. No se ejecutó E2E en esta invocación; queda pendiente añadir/ejecutar el escenario de dos clientes.
-- **Verificado.** `pnpm run ci` terminó en verde: build de `@tiny-aster/core` y `@tiny-aster/gameplay-kit`, `check:agent-guardrails`, `docs:check` y `typecheck:app` completados sin fallos.
+- **Verificado.** `pnpm run ci` terminó en verde: build de `@arcadekernel/core` y `@arcadekernel/gameplay-kit`, `check:agent-guardrails`, `docs:check` y `typecheck:app` completados sin fallos.
 - **Estado de ejecución:** Jest pertinente (5 suites, 14 tests) y `pnpm run check:agent-guardrails` ejecutados en verde; `pnpm run ci` ejecutado en verde. E2E multiplayer de dos clientes no ejecutado y no existe spec para ese escenario. U1a/U1b quedan `awaiting-review` por checkpoint humano pendiente; U1c–U1f permanecen `pending` por falta de implementación.
 
 ### U2 — Preflight bloqueado (2026-11-29)

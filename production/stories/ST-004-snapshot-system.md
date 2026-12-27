@@ -153,7 +153,7 @@ function reconcile(serverTick: number, serverSnapshot: WorldSnapshot, serverInpu
 - [ ] All 4 test files pass
 - [ ] TypeScript strict + ratchets pass
 - [ ] Performance: snapshot < 1ms @ 10k entities (CI benchmark)
-- [ ] Documentation: `docs/engine-reference/tiny-aster-core.md` updated
+- [ ] Documentation: `docs/engine-reference/arcadekernel-core.md` updated
 - [ ] Code review: `/code-review` PASS
 
 ---

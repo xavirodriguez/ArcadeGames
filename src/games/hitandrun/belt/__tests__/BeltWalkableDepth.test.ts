@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
 import {
   BELT_MOVEMENT_CONFIG_RESOURCE,
   DEFAULT_BELT_MOVEMENT_CONFIG,

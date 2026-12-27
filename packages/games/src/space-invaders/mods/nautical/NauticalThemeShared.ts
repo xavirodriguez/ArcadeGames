@@ -1,4 +1,4 @@
-import { Theme } from "@tiny-aster/core";
+import { Theme } from "@arcadekernel/core";
 import { NAUTICAL_CONCEPT_PACK_IDS } from "../constants";
 
 export function isNauticalChartTheme(theme: Theme | undefined | null): boolean {

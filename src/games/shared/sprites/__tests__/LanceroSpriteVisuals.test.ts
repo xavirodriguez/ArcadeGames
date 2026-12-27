@@ -24,7 +24,7 @@ jest.mock("../../rendering/SkiaContext", () => {
   };
 });
 
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import {
   SpriteRegistry,
   createSpriteAnimator,

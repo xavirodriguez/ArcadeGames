@@ -1,7 +1,7 @@
-import { CoreComponentRegistry, CoreEvents, Component, BlueprintRegistryMap, MultiplayerRegistry } from "@tiny-aster/core";
-import { DamageComponent, FactionComponent, CombatHitEvent, CombatDeathEvent } from "@tiny-aster/gameplay-kit";
-import { SpawnDirectorComponent, WaveMemberComponent } from "@tiny-aster/gameplay-kit";
-import { ComboComponent } from "@tiny-aster/core";
+import { CoreComponentRegistry, CoreEvents, Component, BlueprintRegistryMap, MultiplayerRegistry } from "@arcadekernel/core";
+import { DamageComponent, FactionComponent, CombatHitEvent, CombatDeathEvent } from "@arcadekernel/gameplay-kit";
+import { SpawnDirectorComponent, WaveMemberComponent } from "@arcadekernel/gameplay-kit";
+import { ComboComponent } from "@arcadekernel/core";
 
 /**
  * State component containing overall score, lives, current wave, and game-over status.
@@ -47,7 +47,7 @@ export interface WeaponComponent extends Component {
   cooldownDuration: number;
 }
 
-import { KineticAccumulatorComponent as CoreKineticAccumulatorComponent } from "@tiny-aster/core";
+import { KineticAccumulatorComponent as CoreKineticAccumulatorComponent } from "@arcadekernel/core";
 
 /**
  * KineticAccumulatorComponent tracks energy accumulation, burst availability, and overdrive mode.

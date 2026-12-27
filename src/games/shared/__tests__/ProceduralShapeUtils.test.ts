@@ -1,4 +1,4 @@
-import { RandomService } from "@tiny-aster/core";
+import { RandomService } from "@arcadekernel/core";
 import { computeMotionSecondaryEffect } from "../rendering/ProceduralShapeUtils";
 
 describe("computeMotionSecondaryEffect", () => {

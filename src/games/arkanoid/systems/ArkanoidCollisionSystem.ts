@@ -6,8 +6,8 @@ import {
   CoreComponentRegistry,
   createEmitter,
   Entity
-} from "@tiny-aster/core";
-import { spawnScorePopup, CombatHitEvent, CombatDeathEvent, subscribeToCombatEvents } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { spawnScorePopup, CombatHitEvent, CombatDeathEvent, subscribeToCombatEvents } from "@arcadekernel/gameplay-kit";
 import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
 import { ArkanoidComponentRegistry, ArkanoidEventRegistry } from "../types/ArkanoidTypes";
 import { ArkanoidConfig, DEFAULT_ARKANOID_CONFIG } from "../types/ArkanoidConfigSchema";

@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import type { ArcadeKernel, EventBus } from '@tiny-aster/core';
+import type { ArcadeKernel, EventBus } from '@arcadekernel/core';
 
 export interface ArcadeContextType {
   kernel: ArcadeKernel;

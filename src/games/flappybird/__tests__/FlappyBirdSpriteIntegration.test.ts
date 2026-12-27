@@ -1,4 +1,4 @@
-import type { Renderer, RenderContext, ShapeDrawer } from "@tiny-aster/core";
+import type { Renderer, RenderContext, ShapeDrawer } from "@arcadekernel/core";
 import {
   isCanvasSpriteReady,
   preloadSpriteSheetCanvas,

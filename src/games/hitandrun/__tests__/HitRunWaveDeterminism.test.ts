@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
 import { HitRunWaveSystem, startWaveScript } from "../waves/HitRunWaveSystem";
 import {
   ENEMY_POOL_RESOURCE,

@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import { resolveFlappyVfxColors } from "../FlappyBirdRenderUtils";
 import { hexToRgba } from "../../../shared/rendering/CosmicPalette";
 import { colors } from "../../../../theme/colors";

@@ -5,7 +5,7 @@
  * hashes), AC-03 (version gate INCOMPATIBLE), AC-04 (Training → no ranking).
  */
 
-import { TouchInputState } from "@tiny-aster/core";
+import { TouchInputState } from "@arcadekernel/core";
 import { VerticalShmupGame } from "../VerticalShmupGame";
 import { ShmupReplayRecorder, SHMUP_CONTENT_VERSION, SHMUP_RULES_VERSION, SHMUP_SHIP_ID } from "../ghost/ShmupReplayRecorder";
 import { playReplay, type ShmupRuntimeVersions } from "../ghost/ShmupReplayPlayer";

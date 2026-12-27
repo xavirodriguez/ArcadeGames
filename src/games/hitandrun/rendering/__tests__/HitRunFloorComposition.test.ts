@@ -7,9 +7,9 @@
  * The old screen-space backdrop kept the band fixed while shake moved actors,
  * making characters appear to leave the floor.
  */
-import { World, CoreComponentRegistry, ShapeDrawer } from "@tiny-aster/core";
-import { CanvasRenderer } from "@tiny-aster/renderer-canvas";
-import { SkiaRenderer } from "@tiny-aster/renderer-skia";
+import { World, CoreComponentRegistry, ShapeDrawer } from "@arcadekernel/core";
+import { CanvasRenderer } from "@arcadekernel/renderer-canvas";
+import { SkiaRenderer } from "@arcadekernel/renderer-skia";
 import {
   createHitRunPresentationSession,
   HIT_RUN_PRESENTATION_SESSION_RESOURCE

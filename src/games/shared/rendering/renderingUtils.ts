@@ -1,4 +1,4 @@
-import { World, Entity, RenderComponent, TransformComponent, ShapeDrawer, ComponentRegistry, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, Entity, RenderComponent, TransformComponent, ShapeDrawer, ComponentRegistry, CoreComponentRegistry } from "@arcadekernel/core";
 import { Skia, getPaint } from "./SkiaContext";
 import type { SkCanvas, SkPaint } from "./SkiaContext";
 

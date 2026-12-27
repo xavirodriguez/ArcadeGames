@@ -1,4 +1,4 @@
-import { resolveViewportDimensions, type CoreComponentRegistry, type World } from "@tiny-aster/core";
+import { resolveViewportDimensions, type CoreComponentRegistry, type World } from "@arcadekernel/core";
 import type {
   PresentationRandom,
   PresentationSceneSnapshot,

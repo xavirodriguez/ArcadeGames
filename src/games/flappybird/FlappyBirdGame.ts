@@ -1,10 +1,10 @@
-import { BaseGame, World, System, SystemPhase, PhysicsIntegrateSystem, CollisionSystem2D, JuiceSystem, Renderer, EventRegistry, MutatorSystem, HierarchySystem, TTLSystem, WebAudioPlayer, ConfigService, NullBaseGame, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, IAudioPlayer, Mutator, ComboComponent, hasInputAction, CanonicalActionName } from "@tiny-aster/core";
+import { BaseGame, World, System, SystemPhase, PhysicsIntegrateSystem, CollisionSystem2D, JuiceSystem, Renderer, EventRegistry, MutatorSystem, HierarchySystem, TTLSystem, WebAudioPlayer, ConfigService, NullBaseGame, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, IAudioPlayer, Mutator, ComboComponent, hasInputAction, CanonicalActionName } from "@arcadekernel/core";
 import { FlappyBirdInput, INITIAL_FLAPPY_STATE, createFlappyState, FlappyBirdState, BirdComponent, PipeComponent, FlappyBirdComponentRegistry, FlappyBirdEventRegistry } from "./types/FlappyBirdTypes";
 import { resolveFlappyTheme } from "./mods/registry";
 import { drawFlappyBirdMissionHUD } from "./rendering/FlappyBirdMissionHUD";
 import { drawSkiaFlappyBirdMissionHUD } from "./rendering/FlappyBirdSkiaMissionHUD";
 import { FlappyBirdConfigSchema, FlappyBirdConfig as FlappyBirdConfigType, DEFAULT_FLAPPY_BIRD_CONFIG } from "./types/FlappyBirdConfigSchema";
-import { ComboSystem } from "@tiny-aster/core";
+import { ComboSystem } from "@arcadekernel/core";
 import { MissionSystem } from "../shared/missions/MissionSystem";
 import { FLAPPY_BIRD_MINI_MISSIONS } from "./FlappyBirdMissions";
 import { applyMissionReward } from "../shared/missions/MissionHelpers";
@@ -23,7 +23,7 @@ import {
 } from "./EntityFactory";
 import { registerMutatorHook } from "../../utils/MutatorRegistry";
 import { applyMutators } from "../shared/configHelper";
-import { AchievementSystem } from "@tiny-aster/gameplay-kit";
+import { AchievementSystem } from "@arcadekernel/gameplay-kit";
 
 /**
  * Controlador principal del juego Flappy Bird.
@@ -32,8 +32,8 @@ import { AchievementSystem } from "@tiny-aster/gameplay-kit";
  * Implementa mecánicas de scroll infinito y generación procedural de obstáculos (tuberías).
  * Utiliza un sistema de gravedad simple y una única acción de entrada ("jump").
  */
-import { ShapeType, CircleShape, BoxShape, TransformComponent, RenderComponent, HealthComponent, BlueprintDefinition, createEmitter, Theme, resolveThemeColorStrict, EntityBuilder, THEME_RESOURCE_KEY } from "@tiny-aster/core";
-import { CollisionLayers } from "@tiny-aster/gameplay-kit";
+import { ShapeType, CircleShape, BoxShape, TransformComponent, RenderComponent, HealthComponent, BlueprintDefinition, createEmitter, Theme, resolveThemeColorStrict, EntityBuilder, THEME_RESOURCE_KEY } from "@arcadekernel/core";
+import { CollisionLayers } from "@arcadekernel/gameplay-kit";
 import { spawnVisualParticle as spawnCanvasParticle } from "./rendering/FlappyBirdCanvasVisuals";
 import { spawnVisualParticle as spawnSkiaParticle } from "./rendering/FlappyBirdSkiaVisuals";
 import {

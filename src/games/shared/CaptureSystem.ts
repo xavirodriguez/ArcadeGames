@@ -1,4 +1,4 @@
-import { System, World, CoreComponentRegistry, ComponentRegistry, Component, Entity, EventBus, EventRegistry, VelocityComponent } from "@tiny-aster/core";
+import { System, World, CoreComponentRegistry, ComponentRegistry, Component, Entity, EventBus, EventRegistry, VelocityComponent } from "@arcadekernel/core";
 
 /**
  * Event registry requirement for capture lifecycle events emitted by

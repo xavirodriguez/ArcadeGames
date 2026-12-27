@@ -1,5 +1,5 @@
 import { GalaxianGame } from "../GalaxianGame";
-import { ConfigService } from "@tiny-aster/core";
+import { ConfigService } from "@arcadekernel/core";
 import { GalaxianConfigSchema, GalaxianConfig } from "../types/GalaxianConfigSchema";
 import galaxianConfigRaw from "../config/galaxian.json";
 

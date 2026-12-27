@@ -1,8 +1,8 @@
-import { World, CoreComponentRegistry, EventRegistry, MiniGameRunContext, RunState, ConfigService, Renderer, RenderContext } from "@tiny-aster/core";
-import { CanvasRenderer } from "@tiny-aster/renderer-canvas";
+import { World, CoreComponentRegistry, EventRegistry, MiniGameRunContext, RunState, ConfigService, Renderer, RenderContext } from "@arcadekernel/core";
+import { CanvasRenderer } from "@arcadekernel/renderer-canvas";
 import { EchoRunnerGame } from "../EchoRunnerGame";
 import { PlatformerInputSystem } from "../../shared/systems/PlatformerInputSystem";
-import { PlatformerJumpSystem } from "@tiny-aster/core";
+import { PlatformerJumpSystem } from "@arcadekernel/core";
 import { EchoRunnerArcadeAdapter } from "../story/EchoRunnerEncounter";
 import { EchoRunnerConfigSchema, EchoRunnerConfig } from "../types/EchoRunnerConfigSchema";
 import { EchoRunnerInputComponent } from "../types/EchoRunnerTypes";

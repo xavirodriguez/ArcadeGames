@@ -72,7 +72,7 @@ is not assignable to parameter of type 'Renderer<FlappyBirdComponentRegistry, Re
 
 **Clasificación:** preexistente. Afecta a un test; no bloquea ningún producto del plan.
 **Hipótesis a demostrar:** los 6 fallos de Jest y los 3 errores de `tsc` comparten causa raíz. No asumido.
-**Riesgo asociado:** toca el límite entre `renderer-skia`, `renderer-canvas` y `@tiny-aster/core`. Cualquier corrección es una decisión de contrato de renderer, no un arreglo local de test.
+**Riesgo asociado:** toca el límite entre `renderer-skia`, `renderer-canvas` y `@arcadekernel/core`. Cualquier corrección es una decisión de contrato de renderer, no un arreglo local de test.
 
 ---
 

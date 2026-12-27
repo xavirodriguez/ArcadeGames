@@ -1,4 +1,4 @@
-import { World, ComponentRegistry, CoreComponentRegistry, TransformComponent, RenderComponent, TTLComponent, Entity, asCoreWorld } from "@tiny-aster/core";
+import { World, ComponentRegistry, CoreComponentRegistry, TransformComponent, RenderComponent, TTLComponent, Entity, asCoreWorld } from "@arcadekernel/core";
 
 /**
  * Spawns a floating score or combo popup text at (x, y) coordinates.

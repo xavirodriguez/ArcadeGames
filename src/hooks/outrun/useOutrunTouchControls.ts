@@ -1,6 +1,6 @@
 import { useEffect, useRef, useCallback } from "react";
 import { Platform, AppState, AppStateStatus } from "react-native";
-import { IGame } from "@tiny-aster/core";
+import { IGame } from "@arcadekernel/core";
 
 /**
  * OutRun-specific unified touch controls lifecycle hook.

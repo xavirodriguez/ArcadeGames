@@ -1,4 +1,4 @@
-import { EffectDrawer, CoreComponentRegistry, World } from "@tiny-aster/core";
+import { EffectDrawer, CoreComponentRegistry, World } from "@arcadekernel/core";
 import { Skia, SkCanvas } from "../SkiaContext";
 import {
   createParallaxLayer,

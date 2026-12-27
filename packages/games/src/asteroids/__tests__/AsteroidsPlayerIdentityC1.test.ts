@@ -1,4 +1,4 @@
-import { World, EventBus, System, SystemPhase } from "@tiny-aster/core";
+import { World, EventBus, System, SystemPhase } from "@arcadekernel/core";
 import { AsteroidsGame } from "../AsteroidsGame";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 import {

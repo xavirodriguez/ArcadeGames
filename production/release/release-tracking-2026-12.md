@@ -1,4 +1,4 @@
-# Release tracking — Tiny Aster (3 productos independientes)
+# Release tracking — ArcadeKernel (3 productos independientes)
 
 **Fecha:** 2026-12-12
 **Coordinador:** AGENT 0 (Release Coordinator)

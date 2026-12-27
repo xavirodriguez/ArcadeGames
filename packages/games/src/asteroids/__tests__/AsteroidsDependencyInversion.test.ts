@@ -1,4 +1,4 @@
-import { StoryRuntime, GameLifecycleState, StoryGraph } from "@tiny-aster/core";
+import { StoryRuntime, GameLifecycleState, StoryGraph } from "@arcadekernel/core";
 import { AsteroidsGame } from "../AsteroidsGame";
 import { keplersGhostStoryGraph } from "../story/KeplersGhostGraph";
 

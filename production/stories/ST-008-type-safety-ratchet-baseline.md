@@ -198,7 +198,7 @@ process.exit(checkRatchet(update) ? 0 : 1);
 - [ ] Baseline captured: `pnpm run ratchet:update` (initial)
 - [ ] `pnpm run check:ratchet` passes (zero violations)
 - [ ] `pnpm run check:agent-guardrails` includes ratchet check
-- [ ] Documentation: `docs/engine-reference/tiny-aster-core.md` includes ratchet rules
+- [ ] Documentation: `docs/engine-reference/arcadekernel-core.md` includes ratchet rules
 - [ ] Code review: `/code-review` PASS
 
 ---

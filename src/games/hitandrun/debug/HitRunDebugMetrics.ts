@@ -1,4 +1,4 @@
-import { System, SystemPhase, World, CoreComponentRegistry } from "@tiny-aster/core";
+import { System, SystemPhase, World, CoreComponentRegistry } from "@arcadekernel/core";
 
 export const HIT_RUN_DEBUG_METRICS_RESOURCE = "HitRunDebugMetrics";
 

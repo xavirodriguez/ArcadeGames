@@ -11,7 +11,7 @@
 
 ## Scope
 
-Implement the **deterministic ECS core** that all games depend on (`@tiny-aster/core`):
+Implement the **deterministic ECS core** that all games depend on (`@arcadekernel/core`):
 
 | Module | Components |
 |--------|------------|
@@ -99,7 +99,7 @@ Implement the **deterministic ECS core** that all games depend on (`@tiny-aster/
 - [ ] Dual renderer parity: deterministic frame dump matches
 - [ ] Network reconciliation test: 100 rollback cycles, 0 desyncs
 - [ ] Architecture review: `/architecture-review` PASS
-- [ ] Documentation: `docs/engine-reference/tiny-aster-core.md` complete
+- [ ] Documentation: `docs/engine-reference/arcadekernel-core.md` complete
 
 ---
 

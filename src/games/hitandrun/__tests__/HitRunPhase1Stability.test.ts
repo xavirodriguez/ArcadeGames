@@ -1,4 +1,4 @@
-import { EventBus, World, CoreComponentRegistry } from "@tiny-aster/core";
+import { EventBus, World, CoreComponentRegistry } from "@arcadekernel/core";
 import { createBeltInputComponent, createBeltMovementComponent, BELT_MOVEMENT_CONFIG_RESOURCE, DEFAULT_BELT_MOVEMENT_CONFIG } from "../belt/BeltMovementTypes";
 import { mutateBeltInputState } from "../belt/mutateBeltInputState";
 import { BeltMovementSystem } from "../belt/BeltMovementSystem";

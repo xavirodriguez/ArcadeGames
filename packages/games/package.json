@@ -1,5 +1,5 @@
 {
-  "name": "@tiny-aster/games",
+  "name": "@arcadekernel/games",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -23,8 +23,8 @@
     "clean:artifacts": "[ -d src ] && find src -type f \\( -name \"*.js\" -o -name \"*.js.map\" \\) -delete || true"
   },
   "dependencies": {
-    "@tiny-aster/core": "workspace:*",
-    "@tiny-aster/gameplay-kit": "workspace:*"
+    "@arcadekernel/core": "workspace:*",
+    "@arcadekernel/gameplay-kit": "workspace:*"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",

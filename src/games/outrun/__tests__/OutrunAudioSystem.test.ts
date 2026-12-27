@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import { OutrunAudioSystem, type OutrunAudioPlayer } from "../systems/OutrunAudioSystem";
 import type { OutrunComponentRegistry, OutrunEventRegistry, RaceStateComponent } from "../types/OutrunTypes";
 

@@ -17,22 +17,22 @@ señalado para eliminación conserva ahora esos commits en la rama verificada
 `/Users/javierrodriguez/React-Projects/arcade-esteroids-archive`
 (`856e8f8301258ef27d03f200da0f8ffb2fc12930`).
 
-El motor local `packages/core` es byte-idéntico a `vendor/tiny-aster/core/src`
+El motor local `packages/core` es byte-idéntico a `vendor/arcadekernel/core/src`
 en los 6 archivos señalados por el feedback, por lo que las 9 fricciones aplican
 1:1 y ninguna impide la portación: son problemas de documentación, de
 conveniencia de API o de diagnóstico en desarrollo.
 
 La capa de simulación del juego (`src/games/asteroids/` en el espejo) importa
-únicamente `@tiny-aster/core`, `@tiny-aster/gameplay-kit`, `zod` y rutas
+únicamente `@arcadekernel/core`, `@arcadekernel/gameplay-kit`, `zod` y rutas
 relativas; no contiene React, Vite, Canvas, DOM ni `Math.random()`/`Date.now()`.
 Esto permite migrarla sin tocar el motor ni el juego Asteroids existente del
-monorepo (`src/games/asteroids/AsteroidsGameClient.ts` + `@tiny-aster/games`).
+monorepo (`src/games/asteroids/AsteroidsGameClient.ts` + `@arcadekernel/games`).
 
 ## Decision
 
 1. **Fuente de verdad ampliada**: ADR-022 pasa a cubrir también el commit
    `856e8f8` de `archive-db3134d` como fuente de solo lectura para `campaign20`.
-   `vendor/tiny-aster/` sigue excluido de la fusión inversa.
+   `vendor/arcadekernel/` sigue excluido de la fusión inversa.
 2. **Ubicación y alcance**: portar solo la capa de simulación a
    `src/games/asteroids/campaign20/` (config zod, types, `scenarioMath`,
    `EntityFactory`, 8 sistemas, `AsteroidsCampaignGame` y suite Jest).
@@ -57,10 +57,10 @@ monorepo (`src/games/asteroids/AsteroidsGameClient.ts` + `@tiny-aster/games`).
   regresión en la app Expo ni en el servidor headless.
 - La suite de 13 tests (600 ticks de hash determinista, restore, explosiones en
   cadena, portales, jefe y `restart()`) sirve de oráculo para futuras promociones
-  de helpers a `@tiny-aster/gameplay-kit`.
+  de helpers a `@arcadekernel/gameplay-kit`.
 
 ### Negative / Risks
-- Duplicación temporal de conceptos de Asteroids entre `@tiny-aster/games` y
+- Duplicación temporal de conceptos de Asteroids entre `@arcadekernel/games` y
   `campaign20` hasta que se decida la unificación (ADR-015 / W7-A).
 - `check:duplication` muestra un clone nuevo de 17 líneas entre
   `types/components.ts` y `types/state.ts`, además de la deriva preexistente del

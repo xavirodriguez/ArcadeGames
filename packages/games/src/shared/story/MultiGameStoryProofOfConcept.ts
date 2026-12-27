@@ -6,7 +6,7 @@ import {
   MiniGameRunContext,
   StoryGraph,
   MetaProgressionService
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { proofOfConceptStoryGraph } from "./ProofOfConceptStoryGraph";
 import {
   asteroidsPOCEncounter,

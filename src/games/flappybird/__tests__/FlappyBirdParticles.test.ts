@@ -1,6 +1,6 @@
 import { VisualParticlePool, createParticlePool, VisualParticle } from "../../shared/rendering/VisualParticlePool";
 import { processFlappyBirdParticleEvents } from "../rendering/particleEvents";
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import { FlappyBirdComponentRegistry, BirdComponent } from "../types/FlappyBirdTypes";
 
 describe("VisualParticlePool & FlappyBird Particle Events", () => {

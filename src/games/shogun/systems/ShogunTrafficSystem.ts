@@ -1,5 +1,5 @@
-import { System, World } from "@tiny-aster/core";
-import { HitStopPriority, isHitStopSystemRegistered, requestHitStop } from "@tiny-aster/gameplay-kit";
+import { System, World } from "@arcadekernel/core";
+import { HitStopPriority, isHitStopSystemRegistered, requestHitStop } from "@arcadekernel/gameplay-kit";
 import { checkRoadObstacleCollision } from "../shogunRules";
 import {
   SHOGUN_FINISH_Z,

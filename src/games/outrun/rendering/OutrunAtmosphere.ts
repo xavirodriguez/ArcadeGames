@@ -1,4 +1,4 @@
-import type { World } from "@tiny-aster/core";
+import type { World } from "@arcadekernel/core";
 import type { OutrunLandscapeId, OutrunLandscapeResource } from "../types/OutrunLandscapeTypes";
 import type { OutrunVisualPaletteResource } from "../types/OutrunVisualTypes";
 import type { OutrunConfig } from "../types/OutrunConfigSchema";

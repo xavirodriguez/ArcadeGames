@@ -12,7 +12,7 @@ import {
   Clipboard,
   ActivityIndicator
 } from 'react-native';
-import { BaseGame, isRecord } from "@tiny-aster/core";
+import { BaseGame, isRecord } from "@arcadekernel/core";
 import Svg, { Circle, Rect } from 'react-native-svg';
 
 export interface EventLogEntry {

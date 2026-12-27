@@ -299,7 +299,7 @@ si entra en v1.0; spatial hash 64×64.
 
 **Actual:** sound kit + FM synth, 5 stage + 5 boss tracks.
 
-**Propuesto v1.0:** solo `@tiny-aster/arcade-sound-kit` con cues (shot, death,
+**Propuesto v1.0:** solo `@arcadekernel/arcade-sound-kit` con cues (shot, death,
 graze chime, bomb, extend, boss warning). **FM/YM2612 y música de 5 stages pasan
 a 1.x.** El graze chime mantiene pitch = streak.
 

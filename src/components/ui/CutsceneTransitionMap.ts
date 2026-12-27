@@ -1,4 +1,4 @@
-import { TransitionRegistry } from "@tiny-aster/core";
+import { TransitionRegistry } from "@arcadekernel/core";
 import { colors } from "../../theme/colors";
 
 /**

@@ -9,7 +9,7 @@ import {
   System,
   SystemPhase,
   World,
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { InputRingBuffer } from "../InputRingBuffer";
 import { InputSerializer } from "../InputSerializer";
 import { InputFrame } from "../NetTypes";

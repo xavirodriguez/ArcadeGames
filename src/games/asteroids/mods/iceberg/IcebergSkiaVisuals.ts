@@ -1,4 +1,4 @@
-import type { ShapeDrawer, RenderComponent } from "@tiny-aster/core";
+import type { ShapeDrawer, RenderComponent } from "@arcadekernel/core";
 import { resolveHitFlash, resolveInvulnerabilityPulse, resolveAsteroidHitFlash } from "../../../shared/rendering/RenderUtils";
 import {
   resolveAsteroidDrawSetup,
@@ -7,19 +7,19 @@ import {
 import { Skia, getPaint, type SkCanvas } from "../../../shared/rendering/SkiaContext";
 import type { SkPath } from "@shopify/react-native-skia";
 import { getVisibleSkiaRender } from "../../../shared/rendering/renderingUtils";
-import type { AsteroidsComponentRegistry } from "@tiny-aster/games";
+import type { AsteroidsComponentRegistry } from "@arcadekernel/games";
 import {
   ICEBERG_PALETTE,
   ICEBERG_SHADOW_OFFSET,
   iceToneColor,
   hullToneColor
-} from "@tiny-aster/games";
+} from "@arcadekernel/games";
 import {
   ICEBREAKER_HULL_VERTS,
   ICEBREAKER_DECK_VERTS,
   scaleVerts,
   type IcebergVertex
-} from "@tiny-aster/games";
+} from "@arcadekernel/games";
 import { buildFanFacets } from "./IcebergFacets";
 import { vertsForAsteroidEntity } from "./IcebergDrawUtils";
 

@@ -1,4 +1,4 @@
-import { World, spawnBlueprintEntity, Entity } from "@tiny-aster/core";
+import { World, spawnBlueprintEntity, Entity } from "@arcadekernel/core";
 import { ArkanoidComponentRegistry, ArkanoidEventRegistry, BrickKind, BrickColorName, CapsuleType } from "./types/ArkanoidTypes";
 import type { ArkanoidBlueprintMap } from "./ArkanoidGame";
 

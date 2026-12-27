@@ -1,4 +1,4 @@
-# Contrato de licencia de usuario final (EULA) — Tiny Aster
+# Contrato de licencia de usuario final (EULA) — ArcadeKernel
 
 > **DRAFT — revisión humana obligatoria.** Borrador coherente con las
 > funcionalidades reales verificadas de los tres productos de release
@@ -9,7 +9,7 @@
 
 ## 1. Objeto
 
-Este acuerdo regula el uso de Tiny Aster y de sus tres productos
+Este acuerdo regula el uso de ArcadeKernel y de sus tres productos
 independientes —Asteroids, Platformer y Micro Racers (identidad técnica
 `racing`)— tal como se definen en `production/release/release-targets.json`.
 Cada producto se distribuye como aplicación independiente (web, Android e

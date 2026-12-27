@@ -38,14 +38,14 @@ function assertBuiltArtifacts() {
     const fullPath = resolve(distDir, file);
     if (!existsSync(fullPath)) {
       throw new Error(
-        `[simulation-consumer] Missing build artifact ${fullPath}. Run "pnpm --filter=@tiny-aster/core build" first.`
+        `[simulation-consumer] Missing build artifact ${fullPath}. Run "pnpm --filter=@arcadekernel/core build" first.`
       );
     }
   }
 }
 
 function buildCorePackage() {
-  const result = spawnSync("pnpm", ["--filter=@tiny-aster/core", "build"], {
+  const result = spawnSync("pnpm", ["--filter=@arcadekernel/core", "build"], {
     cwd: resolve(packageRoot, "../.."),
     stdio: "inherit"
   });
@@ -65,7 +65,7 @@ const consumerSource = `import {
   hashSoA,
   type Component,
   type ComponentRegistry
-} from "@tiny-aster/core/simulation";
+} from "@arcadekernel/core/simulation";
 
 interface PositionComponent extends Component {
   type: "Position";
@@ -186,7 +186,7 @@ async function main() {
 
   const stageDir = mkdtempSync(join(tmpdir(), "tiny-aster-sim-consumer-"));
   try {
-    const coreCopyDir = join(stageDir, "node_modules", "@tiny-aster", "core");
+    const coreCopyDir = join(stageDir, "node_modules", "@arcadekernel", "core");
     mkdirSync(coreCopyDir, { recursive: true });
     cpSync(pkgJsonPath, join(coreCopyDir, "package.json"));
     cpSync(distDir, join(coreCopyDir, "dist"), { recursive: true });

@@ -1,5 +1,5 @@
 import { SpaceInvadersGame } from "../SpaceInvadersGame";
-import { GameLifecycleState } from "@tiny-aster/core";
+import { GameLifecycleState } from "@arcadekernel/core";
 
 describe("SpaceInvadersGame Headless Mode", () => {
   it("should initialize cleanly in headless singleplayer mode and spawn entities", async () => {

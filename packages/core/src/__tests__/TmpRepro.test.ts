@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, SystemPhase, System } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, SystemPhase, System } from "@arcadekernel/core";
 import { EntityBuilder } from "../ecs/EntityBuilder";
 
 class ReproSystem extends System<CoreComponentRegistry> {

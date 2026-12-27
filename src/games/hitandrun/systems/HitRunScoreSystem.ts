@@ -5,7 +5,7 @@ import {
   EventBus,
   SystemPhase,
   Entity
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 export interface ScorePopupSlot {
   active: boolean;

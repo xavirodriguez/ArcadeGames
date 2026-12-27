@@ -5,7 +5,7 @@
  * runtime, matching the Canvas/Skia backend separation used by the rest of the
  * shmup visuals.
  */
-import type { ShapeDrawer } from "@tiny-aster/core";
+import type { ShapeDrawer } from "@arcadekernel/core";
 import { Skia, getPaint, type SkCanvas } from "../../shared/rendering/SkiaContext";
 import type { ShmupComponentRegistry } from "../types/ShmupTypes";
 import { SHMUP_COLOR_TOKENS } from "./ShmupColorTokens";

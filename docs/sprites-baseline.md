@@ -18,7 +18,7 @@
 ## 2. Inventario y Clasificación de Consumidores (Fase 0.1)
 
 ### Clasificación de uso:
-- **Core Contract:** Ya importa/usa `SpriteSheetDefinition` o contrato canónico de `@tiny-aster/core`.
+- **Core Contract:** Ya importa/usa `SpriteSheetDefinition` o contrato canónico de `@arcadekernel/core`.
 - **Shared Helper:** Utiliza `createSpriteAnimator`, `updateSpriteAnimator`, `playAnimation` o `SpriteRegistry` desde `src/games/shared/sprites`.
 - **Legacy Index-Based:** Utiliza `AnimatorComponent` / `AnimationSystem` con números enteros de frame en lugar de rects nombrados.
 - **Drawer Only:** Solo invoca funciones de renderizado (`drawSpriteCanvas` / `drawSpriteSkia`) recibiendo un animator o config.

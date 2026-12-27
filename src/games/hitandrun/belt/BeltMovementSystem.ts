@@ -9,7 +9,7 @@ import {
   World,
   CoreComponentRegistry,
   Entity
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import {
   resolveBeltSystemConfig,
   type BeltInputComponent,

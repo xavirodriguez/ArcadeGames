@@ -2,7 +2,7 @@
  * Ghost galleon drawers for Space Invaders Nautical mod (bonus ship / UFO).
  * Sheet id: ghost_galleon (SpriteRegistry). Animations: sail / hit / death.
  */
-import type { RenderComponent, ShapeDrawer, World } from "@tiny-aster/core";
+import type { RenderComponent, ShapeDrawer, World } from "@arcadekernel/core";
 import type { SkCanvas } from "../../shared/rendering/SkiaContext";
 import { Skia } from "../../shared/rendering/SkiaContext";
 import {
@@ -16,7 +16,7 @@ import {
   updateSpriteAnimator,
   type SpriteAnimatorComponent,
 } from "../../shared/sprites";
-import type { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
+import type { SpaceInvadersComponentRegistry } from "@arcadekernel/games";
 import { AQUI_HAY_DRAGONES_PALETTE } from "../../../theme/conceptPacks/aquiHayDragonesConceptPack";
 import { readVisibleRender } from "./RenderHelper";
 

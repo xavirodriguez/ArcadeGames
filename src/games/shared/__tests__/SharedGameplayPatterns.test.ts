@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, EventBus, EventRegistry } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, EventBus, EventRegistry } from "@arcadekernel/core";
 import {
   CaptureSystem,
   createCapturable,

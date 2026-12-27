@@ -18,7 +18,7 @@ import {
   getBiomeBackdropCanvas,
   getWashiOverlayCanvas,
 } from './shogunArtCache';
-import type { World } from '@tiny-aster/core';
+import type { World } from '@arcadekernel/core';
 import type {
   MetaStateComponent,
   RoadObstacleComponent,

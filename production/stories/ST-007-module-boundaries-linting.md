@@ -26,7 +26,7 @@
 
 | AC | Criterion | Verification |
 |----|-----------|--------------|
-| AC-01 | `check:core-boundaries` passes — core imports zero @tiny-aster packages | Script exits 0 |
+| AC-01 | `check:core-boundaries` passes — core imports zero @arcadekernel packages | Script exits 0 |
 | AC-02 | `check:gameplay-kit-boundaries` passes — gameplay-kit imports only core | Script exits 0 |
 | AC-03 | `check:network-boundaries` passes — network imports only core | Script exits 0 |
 | AC-04 | `check:input-contract` passes — game systems use InputFrame resource | Script exits 0 |
@@ -50,18 +50,18 @@ index.ts
 
 ### Dependency Graph (Enforced)
 ```
-@tiny-aster/core                    ← NO @tiny-aster deps
+@arcadekernel/core                    ← NO @arcadekernel deps
     ↑
-@tiny-aster/gameplay-kit            ← ONLY core
+@arcadekernel/gameplay-kit            ← ONLY core
     ↑
-@tiny-aster/network                 ← ONLY core
+@arcadekernel/network                 ← ONLY core
     ↑
-@tiny-aster/network-colyseus        ← ONLY core + network
+@arcadekernel/network-colyseus        ← ONLY core + network
 
-@tiny-aster/renderer-canvas         ← IMPLEMENTS core/IRenderer
-@tiny-aster/renderer-skia           ← IMPLEMENTS core/IRenderer
-@tiny-aster/react-native            ← CONSUMES core + renderers
-@tiny-aster/arcade-sound-kit        ← STANDALONE (core/audio only)
+@arcadekernel/renderer-canvas         ← IMPLEMENTS core/IRenderer
+@arcadekernel/renderer-skia           ← IMPLEMENTS core/IRenderer
+@arcadekernel/react-native            ← CONSUMES core + renderers
+@arcadekernel/arcade-sound-kit        ← STANDALONE (core/audio only)
 
 Root (asteroides)                   ← CONSUMES ALL
 Server                              ← CONSUMES core + network + gameplay-kit ONLY
@@ -75,13 +75,13 @@ import { Project, SourceFile } from 'ts-morph';
 const project = new Project({ tsConfigFilePath: 'packages/core/tsconfig.json' });
 
 const FORBIDDEN_PACKAGES = [
-  '@tiny-aster/gameplay-kit',
-  '@tiny-aster/network',
-  '@tiny-aster/network-colyseus',
-  '@tiny-aster/renderer-canvas',
-  '@tiny-aster/renderer-skia',
-  '@tiny-aster/react-native',
-  '@tiny-aster/arcade-sound-kit',
+  '@arcadekernel/gameplay-kit',
+  '@arcadekernel/network',
+  '@arcadekernel/network-colyseus',
+  '@arcadekernel/renderer-canvas',
+  '@arcadekernel/renderer-skia',
+  '@arcadekernel/react-native',
+  '@arcadekernel/arcade-sound-kit',
   'react',
   'react-native',
   'expo',
@@ -90,7 +90,7 @@ const FORBIDDEN_PACKAGES = [
 ];
 
 const FORBIDDEN_DEEP_IMPORTS = [
-  'packages/core/src/',  // Must use barrel: @tiny-aster/core
+  'packages/core/src/',  // Must use barrel: @arcadekernel/core
 ];
 
 function checkFile(file: SourceFile) {
@@ -107,7 +107,7 @@ function checkFile(file: SourceFile) {
     // Check deep imports
     for (const forbidden of FORBIDDEN_DEEP_IMPORTS) {
       if (specifier.includes(forbidden)) {
-        reportError(file, imp, `Deep import forbidden: use @tiny-aster/core barrel`);
+        reportError(file, imp, `Deep import forbidden: use @arcadekernel/core barrel`);
       }
     }
   }
@@ -150,7 +150,7 @@ const FORBIDDEN_PATTERNS = [
 - [ ] All 4 test files pass
 - [ ] `pnpm run check:agent-guardrails` includes all boundary checks
 - [ ] CI: boundary checks run on every PR
-- [ ] Documentation: `docs/engine-reference/tiny-aster-core.md` includes boundary rules
+- [ ] Documentation: `docs/engine-reference/arcadekernel-core.md` includes boundary rules
 - [ ] Code review: `/code-review` PASS
 
 ---

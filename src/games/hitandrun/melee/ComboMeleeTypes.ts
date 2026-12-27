@@ -3,7 +3,7 @@
  * jab → jab → finisher, plus throw and special (arcane burst).
  */
 
-import type { Component } from "@tiny-aster/core";
+import type { Component } from "@arcadekernel/core";
 import {
   DEFAULT_MELEE_ATTACK_CONFIG,
   type MeleeAttackConfig

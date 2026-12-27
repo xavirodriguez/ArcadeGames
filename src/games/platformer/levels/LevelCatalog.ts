@@ -1,4 +1,4 @@
-import { SegmentTemplate } from "@tiny-aster/core";
+import { SegmentTemplate } from "@arcadekernel/core";
 import level01 from "./level-01.json";
 import level02 from "./level-02.json";
 import level03 from "./level-03.json";

@@ -1,12 +1,12 @@
-import { EffectDrawer } from "@tiny-aster/core";
-import { SpaceInvadersComponentRegistry, GAME_CONFIG } from "@tiny-aster/games";
+import { EffectDrawer } from "@arcadekernel/core";
+import { SpaceInvadersComponentRegistry, GAME_CONFIG } from "@arcadekernel/games";
 import {
   AQUI_HAY_DRAGONES_PALETTE,
 } from "../../../../../theme/conceptPacks/aquiHayDragonesConceptPack";
 import {
   NAUTICAL_WIND_RESOURCE,
   NauticalWindState,
-} from "@tiny-aster/games";
+} from "@arcadekernel/games";
 
 const P = AQUI_HAY_DRAGONES_PALETTE;
 

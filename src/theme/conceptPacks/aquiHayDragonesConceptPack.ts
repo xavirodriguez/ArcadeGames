@@ -1,4 +1,4 @@
-import { Theme, EntityGeometryProfile, Point2D } from "@tiny-aster/core";
+import { Theme, EntityGeometryProfile, Point2D } from "@arcadekernel/core";
 import { createThemeFromGameAccents } from "../gameAccents";
 
 export const AQUI_HAY_DRAGONES_PALETTE = {

@@ -8,7 +8,7 @@ import {
   MiniGameResult,
   MiniGameRunContext,
   StoryRuntimeSnapshot
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { AsteroidsGame } from "../AsteroidsGame";
 import { BaseArcadeAdapter } from "../../shared/story/adapters/BaseArcadeAdapter";
 

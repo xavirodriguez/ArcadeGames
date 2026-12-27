@@ -2,13 +2,13 @@
  * JuiceOrchestrator (app): subclase cliente de `JuiceSpawner` (gameplay-kit).
  *
  * El núcleo (catálogo, hit-stop, shake, spawn de entidades ECS) vive en
- * `@tiny-aster/gameplay-kit` para que la simulación de los juegos pueda
+ * `@arcadekernel/gameplay-kit` para que la simulación de los juegos pueda
  * usarlo en servidor headless. Esta subclase añade lo propio de presentación:
  * resolución de descriptores VFX (`spawnEffect`) vía VFXEffectIR, el perfil
  * visual activo desde el tema del mundo y el `VFXWorldState` completo.
  */
-import { JuiceSpawner } from "@tiny-aster/gameplay-kit";
-import type { VFXVisualProfileId } from "@tiny-aster/gameplay-kit";
+import { JuiceSpawner } from "@arcadekernel/gameplay-kit";
+import type { VFXVisualProfileId } from "@arcadekernel/gameplay-kit";
 import {
   resolveActiveVFXProfileId,
   resolveVFXPlacement,
@@ -21,7 +21,7 @@ import { spawnLayeredExplosion as spawnVisualLayeredExplosion } from "../../spac
 
 export {
   JUICE_CATALOG,
-} from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/gameplay-kit";
 export type {
   BaseJuiceOptions,
   JuiceSpawnOptions,
@@ -32,10 +32,10 @@ export type {
   JuiceWorldState,
   VFXFamily,
   SharedVFXPrimitiveName,
-} from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/gameplay-kit";
 
 export class JuiceOrchestrator<
-  TComponents extends import("@tiny-aster/core").CoreComponentRegistry = import("@tiny-aster/core").CoreComponentRegistry
+  TComponents extends import("@arcadekernel/core").CoreComponentRegistry = import("@arcadekernel/core").CoreComponentRegistry
 > extends JuiceSpawner<TComponents> {
   public override spawnVisualExplosion(x: number, y: number, color: string, intensity = 1.0): void {
     spawnVisualLayeredExplosion(x, y, color, intensity);

@@ -1,4 +1,4 @@
-import type { World, CoreComponentRegistry } from "@tiny-aster/core";
+import type { World, CoreComponentRegistry } from "@arcadekernel/core";
 import { zeroVx } from "./telegraphedAttackHelpers";
 
 export interface FlankConfig {

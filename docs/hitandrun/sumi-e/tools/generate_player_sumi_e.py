@@ -527,7 +527,7 @@ def write_json(path: Path, atlas_path: Path) -> None:
             for i, name in enumerate(FRAME_ORDER)
         },
         "meta": {
-            "app": "TinyAster Hit & Run (sumi-e player generator)",
+            "app": "ArcadeKernel Hit & Run (sumi-e player generator)",
             "version": "1.0",
             "image": atlas_path.name,
             "format": "RGBA8888",

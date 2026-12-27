@@ -37,7 +37,7 @@
 
 ### 🔴 Critical
 - **Multiplayer desync** (BUG-001) — blocks all MP testing
-- **Audio missing** — `@tiny-aster/arcade-sound-kit` not integrated
+- **Audio missing** — `@arcadekernel/arcade-sound-kit` not integrated
 
 ## Metrics
 | Metric | Value | Target |

@@ -1,4 +1,4 @@
-import { System, World } from "@tiny-aster/core";
+import { System, World } from "@arcadekernel/core";
 import type { RacingComponentRegistry, RacingEventRegistry } from "../types/RacingRegistry";
 import type { RacingConfig } from "../types/RacingConfigSchema";
 import type { TrackSpec } from "../types/TrackSpecSchema";

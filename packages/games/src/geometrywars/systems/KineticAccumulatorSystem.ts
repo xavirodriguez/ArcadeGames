@@ -1,6 +1,6 @@
-import { System, World, ComboComponent, Juice, TransformComponent, RenderComponent, TTLComponent, PhysicsUtils } from "@tiny-aster/core";
+import { System, World, ComboComponent, Juice, TransformComponent, RenderComponent, TTLComponent, PhysicsUtils } from "@arcadekernel/core";
 import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../types/GeometryWarsRegistry";
-import { getJuiceSpawner } from "@tiny-aster/gameplay-kit";
+import { getJuiceSpawner } from "@arcadekernel/gameplay-kit";
 import { GeometryWarsConfig } from "../config/GeometryWarsConfig";
 import { GWParticlePool } from "../EntityPool";
 

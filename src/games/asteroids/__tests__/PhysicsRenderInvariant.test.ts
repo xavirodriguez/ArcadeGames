@@ -1,6 +1,6 @@
-import { computeShipPhysics, SHIP_FORWARD_AXIS, World, RenderComponent } from "@tiny-aster/core";
+import { computeShipPhysics, SHIP_FORWARD_AXIS, World, RenderComponent } from "@arcadekernel/core";
 import { drawAsteroidsPlayerShip } from "../rendering/AsteroidsCanvasVisuals";
-import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@tiny-aster/games";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@arcadekernel/games";
 
 describe("Physics and Render Cross-Invariant Test", () => {
   it("verifies that for rotation = 0, thrust accelerates strictly along SHIP_FORWARD_AXIS (+X)", () => {

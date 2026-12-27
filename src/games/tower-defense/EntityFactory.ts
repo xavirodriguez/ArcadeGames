@@ -1,5 +1,5 @@
-import { World, EntityBuilder, ShapeType, CircleShape, BoundaryComponent, TTLComponent, HealthComponent } from "@tiny-aster/core";
-import { CollisionLayers, FactionComponent, DamageComponent } from "@tiny-aster/gameplay-kit";
+import { World, EntityBuilder, ShapeType, CircleShape, BoundaryComponent, TTLComponent, HealthComponent } from "@arcadekernel/core";
+import { CollisionLayers, FactionComponent, DamageComponent } from "@arcadekernel/gameplay-kit";
 import type {
   TowerDefenseComponentRegistry,
   InputComponent,

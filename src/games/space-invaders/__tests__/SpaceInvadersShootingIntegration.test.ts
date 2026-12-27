@@ -1,11 +1,11 @@
-import { World, SystemPhase, CollisionSystem2D, MovementSystem, HierarchySystem, EventBus, TransformComponent } from "@tiny-aster/core";
-import { SpaceInvadersInputSystem } from "@tiny-aster/games";
-import { SpaceInvadersCollisionSystem } from "@tiny-aster/games";
-import { CombatSystem } from "@tiny-aster/gameplay-kit";
-import { PlayerBulletPool, ParticlePool } from "@tiny-aster/games";
-import { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
-import { EnemyFactory } from "@tiny-aster/games";
-import { CollisionLayers } from "@tiny-aster/gameplay-kit";
+import { World, SystemPhase, CollisionSystem2D, MovementSystem, HierarchySystem, EventBus, TransformComponent } from "@arcadekernel/core";
+import { SpaceInvadersInputSystem } from "@arcadekernel/games";
+import { SpaceInvadersCollisionSystem } from "@arcadekernel/games";
+import { CombatSystem } from "@arcadekernel/gameplay-kit";
+import { PlayerBulletPool, ParticlePool } from "@arcadekernel/games";
+import { SpaceInvadersComponentRegistry } from "@arcadekernel/games";
+import { EnemyFactory } from "@arcadekernel/games";
+import { CollisionLayers } from "@arcadekernel/gameplay-kit";
 import { registerSharedJuiceSystems } from "../../shared/rendering/registerSharedJuiceSystems";
 
 describe("Space Invaders Shooting & Collision Integration", () => {

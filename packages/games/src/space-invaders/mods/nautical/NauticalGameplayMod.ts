@@ -1,4 +1,4 @@
-import { SystemPhase } from "@tiny-aster/core";
+import { SystemPhase } from "@arcadekernel/core";
 import type { SpaceInvadersGameplayMod } from "../types";
 import { NauticalWindSystem } from "./NauticalWindSystem";
 import { IslandErosionSystem } from "./IslandErosionSystem";

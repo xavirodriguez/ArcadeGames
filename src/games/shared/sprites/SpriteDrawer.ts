@@ -3,7 +3,7 @@
 // Backend-specific image caches over shared source resolution
 // ---------------------------------------------------------------------------
 import type { Asset as ExpoAssetType } from "expo-asset";
-import { calculateSpriteDestinationRect } from "@tiny-aster/core";
+import { calculateSpriteDestinationRect } from "@arcadekernel/core";
 import { getPaint, Skia } from "../rendering/SkiaContext";
 import type { SkCanvas, SkImage, SkPaint } from "@shopify/react-native-skia";
 

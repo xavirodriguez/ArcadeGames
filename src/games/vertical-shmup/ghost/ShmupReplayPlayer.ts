@@ -11,7 +11,7 @@
  */
 
 import { VerticalShmupGame } from "../VerticalShmupGame";
-import { World, hashWorldSnapshot } from "@tiny-aster/core";
+import { World, hashWorldSnapshot } from "@arcadekernel/core";
 import { RESOLVED_INPUT_FRAME_RESOURCE } from "../input/arbitration";
 import {
   ShmupReplayV1

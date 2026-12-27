@@ -1,4 +1,4 @@
-import { World, Component, CoreComponentRegistry, VelocityComponent, InvulnerableComponent, PlatformerJumperComponent } from "@tiny-aster/core";
+import { World, Component, CoreComponentRegistry, VelocityComponent, InvulnerableComponent, PlatformerJumperComponent } from "@arcadekernel/core";
 
 /** Dash unlock granted by `dash_unlock` (mirrors the platformer Dash component shape). */
 export interface DashUnlockedComponent extends Component {

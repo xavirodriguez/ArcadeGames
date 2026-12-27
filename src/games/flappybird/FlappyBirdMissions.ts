@@ -1,4 +1,4 @@
-import { World, isRecord } from "@tiny-aster/core";
+import { World, isRecord } from "@arcadekernel/core";
 import { MissionDefinition } from "../shared/missions/MissionTypes";
 import { createComboMultiplierMissionOnUpdate } from "../shared/missions/MissionHelpers";
 import { FlappyBirdState, FlappyBirdComponentRegistry } from "./types/FlappyBirdTypes";

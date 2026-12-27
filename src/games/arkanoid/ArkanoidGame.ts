@@ -25,11 +25,11 @@ import {
   RendererUtils,
   preloadSharedAudioManifest,
   SHARED_AUDIO_MANIFEST
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import * as SharedVFX from "../shared/rendering/SharedVFX";
 import { registerPixelFxProceduralVFX } from "../shared/rendering/PixelFxProceduralVFX";
-import { CombatSystem, CollisionLayers, AchievementSystem, PowerUpSystem, SharedParticlePool } from "@tiny-aster/gameplay-kit";
-import { ComboSystem } from "@tiny-aster/core";
+import { CombatSystem, CollisionLayers, AchievementSystem, PowerUpSystem, SharedParticlePool } from "@arcadekernel/gameplay-kit";
+import { ComboSystem } from "@arcadekernel/core";
 import { BENEFICIAL_MUTATORS } from "../../utils/MutatorRegistry";
 import { loadAndMutateConfig, runWithUnlockedRandomAndMutators } from "../shared/configHelper";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";

@@ -2,7 +2,7 @@ import * as fs from "fs";
 import * as path from "path";
 
 /**
- * Regression guard for asset references inside @tiny-aster/games.
+ * Regression guard for asset references inside @arcadekernel/games.
  *
  * E2E broke when `AsteroidsGame.ts` was moved from `src/games/asteroids/` into
  * `packages/games/src/asteroids/` without updating its relative

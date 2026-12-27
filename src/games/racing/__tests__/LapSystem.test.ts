@@ -1,4 +1,4 @@
-import { World, SystemPhase, EventBus } from "@tiny-aster/core";
+import { World, SystemPhase, EventBus } from "@arcadekernel/core";
 import { LapSystem } from "../systems/LapSystem";
 import type { RacingComponentRegistry, RacingEventRegistry } from "../types/RacingRegistry";
 import type { RacingConfig } from "../types/RacingConfigSchema";

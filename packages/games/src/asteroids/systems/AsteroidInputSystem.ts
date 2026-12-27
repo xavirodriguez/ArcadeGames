@@ -9,11 +9,11 @@ import {
   hasInputAction,
   TransformComponent,
   RenderComponent
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 import { AsteroidConfig } from "../types/AsteroidConfigSchema";
 import { createBullet } from "../EntityFactory";
-import { getJuiceSpawner, type JuiceSpawner } from "@tiny-aster/gameplay-kit";
+import { getJuiceSpawner, type JuiceSpawner } from "@arcadekernel/gameplay-kit";
 
 /** @public */
 export class AsteroidInputSystem extends System<AsteroidsComponentRegistry, AsteroidsEventRegistry> {

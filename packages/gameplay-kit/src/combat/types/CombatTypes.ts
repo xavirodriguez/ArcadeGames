@@ -1,4 +1,4 @@
-import { Entity } from "@tiny-aster/core";
+import { Entity } from "@arcadekernel/core";
 
 /**
  * Payload for the 'combat:hit' deferred event.

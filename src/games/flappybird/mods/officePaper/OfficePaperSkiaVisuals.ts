@@ -1,4 +1,4 @@
-import { ShapeDrawer, EffectDrawer, THEME_RESOURCE_KEY, Theme } from "@tiny-aster/core";
+import { ShapeDrawer, EffectDrawer, THEME_RESOURCE_KEY, Theme } from "@arcadekernel/core";
 import type { SkCanvas, SkPaint } from "@shopify/react-native-skia";
 import { FlappyBirdComponentRegistry } from "../../types/FlappyBirdTypes";
 import {

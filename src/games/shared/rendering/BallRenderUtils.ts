@@ -1,4 +1,4 @@
-import { World, RenderComponent, TransformComponent, ComponentRegistry } from "@tiny-aster/core";
+import { World, RenderComponent, TransformComponent, ComponentRegistry } from "@arcadekernel/core";
 import { getVisibleCanvasRenderAndTransform } from "./renderingUtils";
 
 export interface BasicBallContext {

@@ -1,13 +1,13 @@
 # TINY ASTER — Plan técnico de evolución del núcleo de simulación
 
 **Repositorio:** xavirodriguez/ArcadeGames  
-**Paquete:** @tiny-aster/core  
+**Paquete:** @arcadekernel/core  
 **Referencia:** master, 21/12/2026  
 **Estrategia:** tres iniciativas, tres PRs principales.
 
 ## Objetivo
 
-Evolucionar Tiny Aster hacia un motor ECS independiente que permita crear videojuegos sin depender de la arquitectura completa de ArcadeGames.
+Evolucionar ArcadeKernel hacia un motor ECS independiente que permita crear videojuegos sin depender de la arquitectura completa de ArcadeGames.
 
 | ID | Iniciativa | Resultado | Prioridad |
 |---|---|---|---|
@@ -28,7 +28,7 @@ Evolucionar Tiny Aster hacia un motor ECS independiente que permita crear videoj
 
 ## Relación con la arquitectura existente
 
-ADR-015 define la extracción de simulaciones específicas de juegos hacia @tiny-aster/games. Este plan es complementario: @tiny-aster/core proporciona las primitivas genéricas del motor; @tiny-aster/games aloja la simulación concreta de cada juego. No mover juegos ni lógica específica a core como parte de estas iniciativas.
+ADR-015 define la extracción de simulaciones específicas de juegos hacia @arcadekernel/games. Este plan es complementario: @arcadekernel/core proporciona las primitivas genéricas del motor; @arcadekernel/games aloja la simulación concreta de cada juego. No mover juegos ni lógica específica a core como parte de estas iniciativas.
 
 ---
 
@@ -78,7 +78,7 @@ Actualizar packages/core/package.json para añadir el subpath ./simulation, con 
 
 Actualizar el build de tsup para generar index, internal y simulation en ESM, CJS y declaraciones.
 
-Mantener @tiny-aster/core como API general compatible. No sustituirla por el nuevo entrypoint.
+Mantener @arcadekernel/core como API general compatible. No sustituirla por el nuevo entrypoint.
 
 ## Dependencias opcionales
 
@@ -373,9 +373,9 @@ Cada PR debe permanecer independiente y ser revisable sin necesitar cambios de l
 
 Ejecutar como mínimo:
 
-    pnpm --filter=@tiny-aster/core build
-    pnpm --filter=@tiny-aster/core typecheck
-    pnpm --filter=@tiny-aster/core test
+    pnpm --filter=@arcadekernel/core build
+    pnpm --filter=@arcadekernel/core typecheck
+    pnpm --filter=@arcadekernel/core test
     pnpm check:core-boundaries
     pnpm check:core-barrel
     pnpm typecheck:app
@@ -397,7 +397,7 @@ Añadir pruebas específicas de bundle del nuevo entrypoint y regresiones de sna
 # Definition of Done global
 
 **Independencia**
-- Proyecto externo puede utilizar @tiny-aster/core/simulation.
+- Proyecto externo puede utilizar @arcadekernel/core/simulation.
 - No necesita instalar Zod ni msgpackr para ese entrypoint.
 - Puede construir una simulación ECS y ejecutar el loop en navegador.
 - No depende de ArcadeGames, Expo o React Native.
@@ -414,7 +414,7 @@ Añadir pruebas específicas de bundle del nuevo entrypoint y regresiones de sna
 - RNG tiene un contrato verificable.
 - Presentation no altera la secuencia aleatoria del gameplay.
 - La modificación de componentes utiliza una API explícita.
-- Existen ejemplos y documentación suficientes para utilizar Tiny Aster sin estudiar su implementación interna.
+- Existen ejemplos y documentación suficientes para utilizar ArcadeKernel sin estudiar su implementación interna.
 
 ---
 
@@ -435,7 +435,7 @@ Añadir pruebas específicas de bundle del nuevo entrypoint y regresiones de sna
 - PR independiente contra `master`: `feat/core-manual-execution-master`. La CI solo se dispara para PRs cuyo destino es `master` o `develop`; no se usa una PR apilada para validar este cambio.
 ## Registro de ejecución — compatibilidad browser de I1
 
-La auditoría del grafo runtime de `@tiny-aster/core/simulation` detectó dos accesos adicionales a `process.env.NODE_ENV` en dependencias directas:
+La auditoría del grafo runtime de `@arcadekernel/core/simulation` detectó dos accesos adicionales a `process.env.NODE_ENV` en dependencias directas:
 - `packages/core/src/ecs/Query.ts`: evaluación de módulo.
 - `packages/core/src/loop/GameLoop.ts`: construcción de GameLoop.
 
@@ -458,7 +458,7 @@ Esta guarda complementa la regresión runtime sin `process` de `SimulationEntryp
 ## I1 — peer dependency contract
 
 - `zod` (`^4.1.4`) and `msgpackr` (`^1.11.12`) are now declared as optional peer dependencies of the compatibility entrypoint.
-- `@tiny-aster/core/simulation` remains free of both packages in its runtime source and compiled ESM dependency graph.
+- `@arcadekernel/core/simulation` remains free of both packages in its runtime source and compiled ESM dependency graph.
 - `packages/core/README.md` distinguishes the recommended lightweight simulation entrypoint from the broader compatibility API and documents which integration requires each optional peer.
 ## Registro de ejecución — actualización posterior a PR-1
 
@@ -477,13 +477,13 @@ La primera ejecución completa de CI de PR #1302 detectó dos regresiones en la 
 
 Se añadió una regresión explícita de snapshot AoS serializado y restaurado mediante JSON. No se modificaron los tests de caracterización que descubrieron la incompatibilidad.
 
-La primera CI de PR #1302 falló en `@tiny-aster/core#test` (3 suites, 15 tests) y en el test de componentes de Arkanoid (1 suite, 6 tests), todos los fallos relacionados con la validación de generaciones JSON, salvo el test que detectó la aplicación anticipada de recursos. La nueva ejecución debe confirmar que ambas causas quedan resueltas.
+La primera CI de PR #1302 falló en `@arcadekernel/core#test` (3 suites, 15 tests) y en el test de componentes de Arkanoid (1 suite, 6 tests), todos los fallos relacionados con la validación de generaciones JSON, salvo el test que detectó la aplicación anticipada de recursos. La nueva ejecución debe confirmar que ambas causas quedan resueltas.
 
 ## Cierre de I1 — bundle transitivo browser y consumidor aislado (2026-12-24)
 
-- Script reproducible: `packages/core/scripts/verify-simulation-consumer.mjs` (`pnpm --filter=@tiny-aster/core check:simulation-consumer` / `pnpm run check:core-simulation-consumer`, integrado en `.github/workflows/ci.yml`).
-- El arnés copia únicamente `package.json` y `dist/` de `@tiny-aster/core` a un directorio temporal aislado sin `node_modules` de Expo, React Native, Skia, Colyseus, Zod ni `msgpackr`.
+- Script reproducible: `packages/core/scripts/verify-simulation-consumer.mjs` (`pnpm --filter=@arcadekernel/core check:simulation-consumer` / `pnpm run check:core-simulation-consumer`, integrado en `.github/workflows/ci.yml`).
+- El arnés copia únicamente `package.json` y `dist/` de `@arcadekernel/core` a un directorio temporal aislado sin `node_modules` de Expo, React Native, Skia, Colyseus, Zod ni `msgpackr`.
 - Validación de tipos (`tsc --noEmit` con `skipLibCheck: false`, `moduleResolution: Node16`, `strict: true` contra `dist/simulation.d.ts`): **PASS**.
 - Bundle transitivo browser (`esbuild`, `platform: browser`, `format: esm`, `target: es2022`): **113.89 KB raw (27.52 KB gzip)**, cero imports/requires de `node:*`, `zod`, `msgpackr`, `react-native`, `expo`, `@shopify/react-native-skia` o `@colyseus`.
 - Smoke test runtime aislado (`World` + `System` + `SeededRandom` + `GameLoop` + `SnapshotSerializerSoA` + `SnapshotRestoreSoA` + `hashSoA`): `midHash=3e367419`, `finalHash=34edef48`, `tick=102`, `entities=4`, determinismo idéntico tras restore.
-- `pnpm --filter=@tiny-aster/core check:simulation-boundary`: **37 archivos fuente / 2 archivos ESM / External ESM imports: none — PASS**.
+- `pnpm --filter=@arcadekernel/core check:simulation-boundary`: **37 archivos fuente / 2 archivos ESM / External ESM imports: none — PASS**.

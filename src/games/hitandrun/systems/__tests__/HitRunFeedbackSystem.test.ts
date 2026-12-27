@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, getGameplayFreezeRemaining, EventBus, SystemPhase } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, getGameplayFreezeRemaining, EventBus, SystemPhase } from "@arcadekernel/core";
 import { HitStopSystem } from "../../../shared/rendering/HitStopSystem";
 import { HitRunFeedbackSystem, isSimulationFrozen } from "../HitRunFeedbackSystem";
 import {

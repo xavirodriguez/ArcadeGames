@@ -1,6 +1,6 @@
-import { ConfigService, World } from "@tiny-aster/core";
+import { ConfigService, World } from "@arcadekernel/core";
 import { z } from "zod";
-import { BENEFICIAL_MUTATORS } from "@tiny-aster/gameplay-kit";
+import { BENEFICIAL_MUTATORS } from "@arcadekernel/gameplay-kit";
 
 export interface MutatorLike<T = Record<string, unknown>> {
   apply: (cfg: T) => T;

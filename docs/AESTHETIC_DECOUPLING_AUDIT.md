@@ -1,7 +1,7 @@
 # Aesthetic Decoupling Audit & Status Report
 
 ## Executive Summary
-This document registers the decoupling of simulation logic from visual representation across all 14 arcade games in TinyAster (`asteroids`, `space-invaders`, `flappybird`, `pong`, `platformer`, `echorunner`, `hitandrun`, `geometrywars`, `arkanoid`, `frogger`, `racing`, `outrun`, `vertical-shmup`, `tower-defense`).
+This document registers the decoupling of simulation logic from visual representation across all 14 arcade games in ArcadeKernel (`asteroids`, `space-invaders`, `flappybird`, `pong`, `platformer`, `echorunner`, `hitandrun`, `geometrywars`, `arkanoid`, `frogger`, `racing`, `outrun`, `vertical-shmup`, `tower-defense`).
 
 All visual drawers (Canvas2D and Skia) resolve entity, background, and HUD colors dynamically via `resolveThemeColor(world, ...)` and `resolveThemeColorWithFallback(world, ...)` against the transversal `Theme` resource registered on the ECS `World`.
 
@@ -19,7 +19,7 @@ All visual drawers (Canvas2D and Skia) resolve entity, background, and HUD color
 
 ## Module Boundaries Guardrail
 - Automated linter `src/games/shared/__tests__/GameModuleBoundaries.test.ts` verifies that zero `src/games/<A>` files import directly from `src/games/<B>` (0 violations).
-- All shared utilities reside in `src/games/shared/` or `@tiny-aster/gameplay-kit`.
+- All shared utilities reside in `src/games/shared/` or `@arcadekernel/gameplay-kit`.
 
 ## Verification & Parity
 - Verified via `src/games/shared/__tests__/ThemeDecouplingParity.test.ts`:

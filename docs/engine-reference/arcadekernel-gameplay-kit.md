@@ -1,7 +1,7 @@
-# @tiny-aster/gameplay-kit — Gameplay Systems Reference
+# @arcadekernel/gameplay-kit — Gameplay Systems Reference
 
 > **Version:** Pinned in `package.json` (workspace:*)
-> **Depends on:** `@tiny-aster/core`
+> **Depends on:** `@arcadekernel/core`
 > **Source:** `packages/gameplay-kit/src/`
 
 ---
@@ -56,7 +56,7 @@
 
 ```typescript
 // In your game's onRegisterSystems()
-import { CombatSystem, LootSystem, PowerUpSystem, SpawnDirectorSystem } from '@tiny-aster/gameplay-kit';
+import { CombatSystem, LootSystem, PowerUpSystem, SpawnDirectorSystem } from '@arcadekernel/gameplay-kit';
 
 this.world.addSystem(new CombatSystem(), { phase: SystemPhase.GameRules });
 this.world.addSystem(new LootSystem(), { phase: SystemPhase.GameRules });

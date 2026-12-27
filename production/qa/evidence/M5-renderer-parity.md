@@ -1,6 +1,6 @@
 # M5 Renderer Parity Evidence — AC-08 (Canvas/Skia identical bullet positions @512)
 
-**Proyecto:** Tiny Aster / Vertical Shmup v1.0 slice  
+**Proyecto:** ArcadeKernel / Vertical Shmup v1.0 slice  
 **AC:** AC-08 — Canvas/Skia muestran las mismas posiciones de bala @512  
 **Métrica / Milestone:** M5 (Visual diff / state parity)  
 **Fecha:** 2026-12-14  

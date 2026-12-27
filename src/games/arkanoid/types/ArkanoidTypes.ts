@@ -3,8 +3,8 @@ import {
   CoreComponentRegistry,
   EventRegistry,
   Entity
-} from "@tiny-aster/core";
-import { PowerUpComponent, CombatHitEvent, CombatDeathEvent, DamageComponent, FactionComponent } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { PowerUpComponent, CombatHitEvent, CombatDeathEvent, DamageComponent, FactionComponent } from "@arcadekernel/gameplay-kit";
 import {
   BrickMaterial,
   BrickColorName,

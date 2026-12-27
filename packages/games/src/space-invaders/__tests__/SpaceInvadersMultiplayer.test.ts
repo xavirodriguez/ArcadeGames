@@ -1,5 +1,5 @@
 import { SpaceInvadersGame } from "../SpaceInvadersGame";
-import { GameLifecycleState, InputFrame } from "@tiny-aster/core";
+import { GameLifecycleState, InputFrame } from "@arcadekernel/core";
 
 describe("Space Invaders Authoritative Multiplayer", () => {
   it("should simulate independent movements and shooting for multiple player entities on the server", async () => {

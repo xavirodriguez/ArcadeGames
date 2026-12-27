@@ -19,8 +19,8 @@ import {
   preloadSharedAudioManifest,
   SHARED_AUDIO_MANIFEST,
   World
-} from "@tiny-aster/core";
-import { AchievementSystem, PowerUpSystem, LootSystem } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { AchievementSystem, PowerUpSystem, LootSystem } from "@arcadekernel/gameplay-kit";
 import {
   FroggerState,
   FroggerInput,

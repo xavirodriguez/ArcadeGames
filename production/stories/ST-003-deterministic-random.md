@@ -118,7 +118,7 @@ function ParticleSystem() {
 - [ ] All 3 test files pass
 - [ ] Lint rules: `no-math-random-in-gameplay`, `render-random-in-presentation`
 - [ ] TypeScript strict + ratchets pass
-- [ ] Documentation: `docs/engine-reference/tiny-aster-core.md` updated
+- [ ] Documentation: `docs/engine-reference/arcadekernel-core.md` updated
 - [ ] Code review: `/code-review` PASS
 
 ---

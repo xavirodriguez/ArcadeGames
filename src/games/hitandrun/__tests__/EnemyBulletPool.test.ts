@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
 import { registerHitRunWeapons } from "../weapons/registerHitRunWeapons";
 import { HitRunEnemyBulletPool } from "../weapons/HitRunEnemyBulletPool";
 

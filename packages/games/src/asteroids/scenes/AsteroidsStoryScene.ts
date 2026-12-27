@@ -1,4 +1,4 @@
-import { EventBus, Scene, StoryRuntime, World } from "@tiny-aster/core";
+import { EventBus, Scene, StoryRuntime, World } from "@arcadekernel/core";
 
 export interface AsteroidsStoryEvents {
   [key: string]: unknown;

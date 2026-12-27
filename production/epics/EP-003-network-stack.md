@@ -15,9 +15,9 @@ Implement **client-side prediction + server reconciliation** with Colyseus trans
 
 | Package | Responsibility |
 |---------|----------------|
-| `@tiny-aster/network` | Pure logic: `RemoteInputPredictor`, `PredictionBuffer`, `InputRingBuffer`, `InputSerializer`, `EntityInterpolator`, `ReconciliationEngine` |
-| `@tiny-aster/network-colyseus` | Transport: `ColyseusClient`, `ColyseusRoom`, message mapping, reconnection |
-| `server/` | Authoritative simulation: `GameRoom`, `Matchmaker`, headless `@tiny-aster/core` World |
+| `@arcadekernel/network` | Pure logic: `RemoteInputPredictor`, `PredictionBuffer`, `InputRingBuffer`, `InputSerializer`, `EntityInterpolator`, `ReconciliationEngine` |
+| `@arcadekernel/network-colyseus` | Transport: `ColyseusClient`, `ColyseusRoom`, message mapping, reconnection |
+| `server/` | Authoritative simulation: `GameRoom`, `Matchmaker`, headless `@arcadekernel/core` World |
 
 ### Architecture
 ```
@@ -118,7 +118,7 @@ InputFrame (local) ──────> CompactInputFrame ──────> Aut
 - [ ] Reconnection test: disconnect 5s → resync < 2s
 - [ ] Bandwidth: < 50 KB/s per client (compressed inputs + 20Hz snapshots)
 - [ ] Server: 50 concurrent rooms on 1 CPU core (load test)
-- [ ] Documentation: `docs/engine-reference/tiny-aster-network.md`, `tiny-aster-network-colyseus.md`
+- [ ] Documentation: `docs/engine-reference/arcadekernel-network.md`, `arcadekernel-network-colyseus.md`
 - [ ] Architecture review: `/architecture-review` PASS
 
 ---

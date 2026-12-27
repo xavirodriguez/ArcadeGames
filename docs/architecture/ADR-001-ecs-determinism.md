@@ -7,14 +7,14 @@ Accepted
 2026-12-03
 
 ## Context
-Tiny Aster requires bit-for-bit deterministic simulation for:
+ArcadeKernel requires bit-for-bit deterministic simulation for:
 - Rollback netcode (client prediction + server reconciliation)
 - Replay system (seed + input stream → exact reproduction)
 - Cross-platform consistency (web Canvas + native Skia)
 - Automated testing (deterministic snapshots)
 
 ## Decision
-We adopt a **deterministic ECS architecture** in `@tiny-aster/core` with:
+We adopt a **deterministic ECS architecture** in `@arcadekernel/core` with:
 
 1. **ECS Core** (`World`, `Schedule`, `System`, `Component`)
    - Components: plain data, fully serializable

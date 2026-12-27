@@ -1,4 +1,4 @@
-import type { Component, CoreComponentRegistry, Entity } from '@tiny-aster/core';
+import type { Component, CoreComponentRegistry, Entity } from '@arcadekernel/core';
 import type {
   AsteroidsBiomeId,
   ObjectiveKind,

@@ -8,14 +8,14 @@ import {
   EntityBuilder,
   HealthComponent,
   spawnBlueprintEntity
-} from "@tiny-aster/core";
-import { CollisionLayers } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { CollisionLayers } from "@arcadekernel/gameplay-kit";
 import { attachEnemyDefaults } from "../../../../../src/games/shared/enemyHelpers";
 import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry, WeaponComponent } from "../types/GeometryWarsRegistry";
 import { GEOMETRY_WARS_VISUAL_TOKENS } from "../types/GeometryWarsVisualTokens";
 import { GeometryWarsConfig } from "../config/GeometryWarsConfig";
-import { FactionComponent, DamageComponent } from "@tiny-aster/gameplay-kit";
-import { SpawnDirectorComponent } from "@tiny-aster/gameplay-kit";
+import { FactionComponent, DamageComponent } from "@arcadekernel/gameplay-kit";
+import { SpawnDirectorComponent } from "@arcadekernel/gameplay-kit";
 
 interface EnemyParams {
   x: number;

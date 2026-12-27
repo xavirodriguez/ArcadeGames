@@ -1,4 +1,4 @@
-import type { Theme } from "@tiny-aster/core";
+import type { Theme } from "@arcadekernel/core";
 import type { SpaceInvadersMod, SpaceInvadersModId, SpaceInvadersThemeModule } from "./types";
 import { classicMod } from "./classic/ClassicMod";
 import { nauticalMod } from "./nautical/NauticalMod";
@@ -6,7 +6,7 @@ import {
   NAUTICAL_CONCEPT_PACK_IDS,
   resolveSpaceInvadersGameplayMod,
   resolveSpaceInvadersModId
-} from "@tiny-aster/games";
+} from "@arcadekernel/games";
 
 /** Single canonical registry: each ID owns one bundle with independent theme/gameplay modules. */
 const MODS: Record<SpaceInvadersModId, SpaceInvadersMod> = {

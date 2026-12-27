@@ -1,4 +1,4 @@
-import { StoryGraph } from "@tiny-aster/core";
+import { StoryGraph } from "@arcadekernel/core";
 import { keplersGhostStoryGraph } from "../../asteroids/story/KeplersGhostGraph";
 
 export const asteroidsStoryGraph: StoryGraph = keplersGhostStoryGraph;

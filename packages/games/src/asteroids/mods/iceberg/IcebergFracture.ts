@@ -1,4 +1,4 @@
-import type { World } from "@tiny-aster/core";
+import type { World } from "@arcadekernel/core";
 import { ICEBERG_PALETTE } from "./IcebergPalette";
 
 const ICE_SHARD_COLORS = [

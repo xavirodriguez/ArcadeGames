@@ -1,6 +1,6 @@
 # Streets (Furia Urbana)
 
-2.5D beat 'em up across 10 stages, migrated from `arcade-esteroids` (Tiny Aster Studio) under **ADR-022 / EP-010**.
+2.5D beat 'em up across 10 stages, migrated from `arcade-esteroids` (ArcadeKernel Studio) under **ADR-022 / EP-010**.
 
 ## Controls
 
@@ -15,4 +15,4 @@
 ## Architecture & Rendering Scope
 
 - **Topology:** `src/games/streets/` (single-player, no authoritative server room; ADR-022 §3).
-- **Canvas-Only MVP (ADR-022 §4):** Uses `@tiny-aster/renderer-canvas` (`StreetsRenderer`) only. Skia backend parity (`SkiaRenderer` + `SkiaShapeDrawers` replicating `StreetsHudStrings`) is deferred to a dedicated native-rendering phase.
+- **Canvas-Only MVP (ADR-022 §4):** Uses `@arcadekernel/renderer-canvas` (`StreetsRenderer`) only. Skia backend parity (`SkiaRenderer` + `SkiaShapeDrawers` replicating `StreetsHudStrings`) is deferred to a dedicated native-rendering phase.

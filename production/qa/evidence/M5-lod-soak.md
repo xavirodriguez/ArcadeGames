@@ -1,6 +1,6 @@
 # M5 LOD Soak Evidence — AC-09R (No frameskip; LOD bajo carga)
 
-**Proyecto:** Tiny Aster / Vertical Shmup v1.0 slice  
+**Proyecto:** ArcadeKernel / Vertical Shmup v1.0 slice  
 **AC:** AC-09R — No frameskip; LOD bajo carga  
 **Métrica / Milestone:** M5 (Perf + soak)  
 **Fecha:** 2026-12-14  

@@ -962,7 +962,7 @@
     }
   },
   "meta": {
-    "app": "TinyAster Hit & Run (sumi-e generator)",
+    "app": "ArcadeKernel Hit & Run (sumi-e generator)",
     "version": "1.0",
     "image": "samurai.png",
     "format": "RGBA8888",

@@ -3,7 +3,7 @@ import {
   FROGGER_LAYOUT_TOKENS,
   resolveFroggerRenderedLayout,
 } from "./FroggerLayout";
-import { resolveViewport } from "@tiny-aster/core";
+import { resolveViewport } from "@arcadekernel/core";
 
 const CONFIG = {
   viewportWidth: 800,

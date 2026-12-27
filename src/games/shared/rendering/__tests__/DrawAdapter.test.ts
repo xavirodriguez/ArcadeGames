@@ -1,4 +1,4 @@
-import { setActiveRenderP95Ms } from "@tiny-aster/core";
+import { setActiveRenderP95Ms } from "@arcadekernel/core";
 import {
   CanvasDrawAdapter,
   SkiaDrawAdapter,

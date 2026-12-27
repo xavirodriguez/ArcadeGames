@@ -1,4 +1,4 @@
-# ADR-011 — Barrel público intencionado y subpath interno de `@tiny-aster/core`
+# ADR-011 — Barrel público intencionado y subpath interno de `@arcadekernel/core`
 
 **Date:** 2026-12-17
 **Status:** Accepted (Fase 1, Wave 2 — P1)
@@ -25,7 +25,7 @@ deja a `calculateScreenConfig` sin release tag y a `bindWindowResizeListener` co
 
 Verificado por grep: ninguno de esos símbolos se consume fuera de
 `packages/core/src`; `createBuilderInstance` es el único consumido por otro
-paquete del monorepo (`@tiny-aster/gameplay-kit`,
+paquete del monorepo (`@arcadekernel/gameplay-kit`,
 `ArcadeEntityBuilder.ts`, 3 usos). Los renderers no consumen `RenderCommand` ni
 estos tipos.
 
@@ -37,7 +37,7 @@ estos tipos.
    mixtos (`./ecs/EntityBuilder`, `./runtime/GamePresentationShell`) por exports
    explícitos de los símbolos públicos.
 2. **Subpath interno explícito.** `createBuilderInstance` (necesario para
-   `gameplay-kit`) pasa a `@tiny-aster/core/internal`, respaldado por
+   `gameplay-kit`) pasa a `@arcadekernel/core/internal`, respaldado por
    `packages/core/src/internal.ts`, una entrada adicional de tsup y una entrada
    `"./internal"` en el mapa `exports` de `packages/core/package.json`. La
    dependencia interna queda visible y auditables los consumidores.
@@ -81,9 +81,9 @@ estos tipos.
   `dist/internal.d.ts` y rompía el build del subpath. Sigue siendo interno de
   facto: no está en el barrel, solo se exporta desde `src/internal.ts`, el
   guard lo vigila y su JSDoc lo declara fuera de la API pública.
-- **`server/tsconfig.json` añade `@tiny-aster/core/*`** para que el typecheck
-  del servidor resuelva `@tiny-aster/core/internal` a través de
-  `gameplay-kit`; el path específico `@tiny-aster/core/games/asteroids` sigue
+- **`server/tsconfig.json` añade `@arcadekernel/core/*`** para que el typecheck
+  del servidor resuelva `@arcadekernel/core/internal` a través de
+  `gameplay-kit`; el path específico `@arcadekernel/core/games/asteroids` sigue
   ganando por ser más largo.
 - **`README.md` documenta `check:core-barrel`** porque `docs:check` exige que
   todo script `check:*` figure en los quality gates.
@@ -94,7 +94,7 @@ estos tipos.
   detalles internos en contrato público.
 - **Duplicar `createBuilderInstance` en `gameplay-kit`:** rechazado — duplica
   lógica de construcción de entidades y crea divergencia.
-- **Importar `@tiny-aster/core/dist/...`:** rechazado — ruta no contractual y
+- **Importar `@arcadekernel/core/dist/...`:** rechazado — ruta no contractual y
   frágil ante el bundler.
 - **Hacer `BroadPhaseScratch` interno:** rechazado — `CollisionSystem2D` lo usa
   como scratch público; ocultarlo rompe la API real.
@@ -104,7 +104,7 @@ estos tipos.
 - El barrel no exporta `ComponentCloner`, `ComponentStorage`, `MapStorage`,
   `SparseSetStorage`, `createBuilderInstance`, `bindWindowResizeListener`,
   `unbindWindowResizeListener` ni `InternalWorldAccess`.
-- `createBuilderInstance` se importa desde `@tiny-aster/core/internal` y
+- `createBuilderInstance` se importa desde `@arcadekernel/core/internal` y
   `gameplay-kit` compila y construye.
 - API Extractor no emite `ae-internal-missing-underscore`,
   `ae-forgotten-export` ni `ae-incompatible-release-tags` para estos símbolos.

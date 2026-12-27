@@ -166,7 +166,7 @@ process.exit(checkRatchet(update) ? 0 : 1);
 | **Parameterize** | Same structure, config differs | `createEnemy(config)` vs 3 separate creators |
 | **Base Class / Mixin** | Renderer parity (Canvas/Skia) | `BaseSpriteDrawer` + `CanvasSpriteDrawer` / `SkiaSpriteDrawer` |
 | **Generic System** | Cross-game pattern | `MovementSystem` in gameplay-kit |
-| **Shared Module** | Cross-cutting concern | `InputSerializer` in `@tiny-aster/network` |
+| **Shared Module** | Cross-cutting concern | `InputSerializer` in `@arcadekernel/network` |
 
 ---
 
@@ -186,7 +186,7 @@ process.exit(checkRatchet(update) ? 0 : 1);
 - [ ] `pnpm run check:duplication` passes (zero violations)
 - [ ] `pnpm run check:agent-guardrails` includes duplication check
 - [ ] `pnpm run jscpd` generates HTML report at `reports/jscpd/`
-- [ ] Documentation: `docs/engine-reference/tiny-aster-core.md` includes duplication rules
+- [ ] Documentation: `docs/engine-reference/arcadekernel-core.md` includes duplication rules
 - [ ] Code review: `/code-review` PASS
 
 ---

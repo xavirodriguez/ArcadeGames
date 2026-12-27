@@ -9,7 +9,7 @@ import {
   HealthComponent,
   CollisionEventsComponent,
   ComponentSetPool,
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { CombatSystem } from "../systems/CombatSystem";
 import { CombatHitEvent, CombatDeathEvent } from "../types/CombatTypes";
 import { DamageComponent, FactionComponent } from "../../index";

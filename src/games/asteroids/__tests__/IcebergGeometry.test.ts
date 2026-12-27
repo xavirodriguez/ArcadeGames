@@ -3,9 +3,9 @@ import {
   ICEBREAKER_HULL_VERTS,
   ICEBREAKER_DECK_VERTS,
   scaleVerts
-} from "@tiny-aster/games";
+} from "@arcadekernel/games";
 import { buildFacets, buildFanFacets } from "../mods/iceberg/IcebergFacets";
-import { iceToneColor, ICEBERG_PALETTE } from "@tiny-aster/games";
+import { iceToneColor, ICEBERG_PALETTE } from "@arcadekernel/games";
 import { icebergMod } from "../mods/iceberg/IcebergMod";
 
 function seqRandom(seedValues: number[]): () => number {

@@ -3,8 +3,8 @@ import {
   World,
   CoreComponentRegistry,
   Entity
-} from "@tiny-aster/core";
-import { ArcadeEntityBuilder } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { ArcadeEntityBuilder } from "@arcadekernel/gameplay-kit";
 import { isSimulationFrozen } from "../systems/HitRunFeedbackSystem";
 import { isPlayerControlLocked } from "../hurt/HitRunHurtSystem";
 import { depthZOverlap } from "../combat/HitVolume";

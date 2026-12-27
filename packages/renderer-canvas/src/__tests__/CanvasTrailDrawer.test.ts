@@ -1,4 +1,4 @@
-import { World, createTrailComponent, type CoreComponentRegistry } from "@tiny-aster/core";
+import { World, createTrailComponent, type CoreComponentRegistry } from "@arcadekernel/core";
 import { CanvasTrailWorldEffect, drawTrailRibbon } from "../CanvasTrailDrawer";
 
 interface RecordedSegment {

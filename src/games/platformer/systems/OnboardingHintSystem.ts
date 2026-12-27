@@ -4,7 +4,7 @@ import {
   CoreComponentRegistry,
   IAudioPlayer,
   RunState
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { PlatformerConfig, DEFAULT_PLATFORMER_CONFIG } from "../types/PlatformerConfigSchema";
 import {
   ONBOARDING_SEGMENT_METADATA,

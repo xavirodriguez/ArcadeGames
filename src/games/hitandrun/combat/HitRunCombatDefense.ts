@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, Entity } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, Entity } from "@arcadekernel/core";
 
 export interface HitRunCombatDefenseComponent {
   type: "CombatDefense";

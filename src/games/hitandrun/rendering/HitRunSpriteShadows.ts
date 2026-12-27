@@ -8,7 +8,7 @@ import type {
   EffectDrawer,
   RenderContext,
   World
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import type { SkCanvas } from "@shopify/react-native-skia";
 import type { PresentationPainter } from "../../shared/presentation/PresentationContracts";
 import { SAMURAI_ASSET_KEY } from "../presentation/ThemeAssetIds";

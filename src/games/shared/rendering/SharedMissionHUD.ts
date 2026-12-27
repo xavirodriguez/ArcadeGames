@@ -1,4 +1,4 @@
-import { EffectDrawer, ComponentRegistry, THEME_RESOURCE_KEY, Theme, getMissionTitle } from "@tiny-aster/core";
+import { EffectDrawer, ComponentRegistry, THEME_RESOURCE_KEY, Theme, getMissionTitle } from "@arcadekernel/core";
 import { ActiveMissionState } from "../missions/MissionTypes";
 import { colors } from "../../../theme/colors";
 import { Skia, getPaint, type SkCanvas } from "./SkiaContext";

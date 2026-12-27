@@ -1,5 +1,5 @@
-import { World, EntityBuilder, ShapeType, CircleShape, BoxShape, HealthComponent, BoundaryComponent, BlueprintDefinition, BlueprintRegistry, EventRegistry } from "@tiny-aster/core";
-import { CollisionLayers } from "@tiny-aster/gameplay-kit";
+import { World, EntityBuilder, ShapeType, CircleShape, BoxShape, HealthComponent, BoundaryComponent, BlueprintDefinition, BlueprintRegistry, EventRegistry } from "@arcadekernel/core";
+import { CollisionLayers } from "@arcadekernel/gameplay-kit";
 import { FroggerComponentRegistry } from "./types/FroggerTypes";
 import { FroggerConfig, DEFAULT_FROGGER_CONFIG } from "./types/FroggerConfigSchema";
 import { FROGGER_VISUAL_TOKENS } from "./rendering/FroggerVisualTokens";

@@ -1,6 +1,6 @@
 # Guía de Uso: Transiciones de Cutscene e Intros de Minijuegos en CampaignScreen
 
-Esta guía explica cómo configurar y aprovechar las transiciones visuales en nodos de tipo `cutscene` y las animaciones de `intro` previas al inicio de minijuegos en la arquitectura de campañas de TinyAster (`CampaignScreen`).
+Esta guía explica cómo configurar y aprovechar las transiciones visuales en nodos de tipo `cutscene` y las animaciones de `intro` previas al inicio de minijuegos en la arquitectura de campañas de ArcadeKernel (`CampaignScreen`).
 
 ---
 
@@ -102,7 +102,7 @@ const gameplayKeplerNode: StoryNode = {
 ## 3. Ejemplo Completo de Flujo Narrativo
 
 ```typescript
-import { StoryGraph } from "@tiny-aster/core";
+import { StoryGraph } from "@arcadekernel/core";
 
 export const sampleCampaignGraph: StoryGraph = {
   id: "sample_campaign_graph",

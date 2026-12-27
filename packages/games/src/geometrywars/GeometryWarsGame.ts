@@ -26,7 +26,7 @@ import {
   EntitySyncDescriptor,
   hasInputAction,
   CanonicalActionName
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import {
   GeometryWarsComponentRegistry,
   GeometryWarsEventRegistry,
@@ -36,10 +36,10 @@ import {
 } from "./types/GeometryWarsRegistry";
 import { GeometryWarsConfig, GeometryWarsConfigSchema, DEFAULT_CONFIG } from "./config/GeometryWarsConfig";
 import { GeometryWarsGameScene } from "./scenes/GeometryWarsGameScene";
-import { registerHitStopSystem } from "@tiny-aster/gameplay-kit";
+import { registerHitStopSystem } from "@arcadekernel/gameplay-kit";
 import { GEOMETRY_WARS_VISUAL_TOKENS } from "./types/GeometryWarsVisualTokens";
 import { GEOMETRY_WARS_RENDERER_HOOK_RESOURCE, type GeometryWarsRendererHook, type GWRegisterPresentationSystems } from "./types/PresentationHooks";
-import { createThemeFromGameAccents } from "@tiny-aster/gameplay-kit";
+import { createThemeFromGameAccents } from "@arcadekernel/gameplay-kit";
 import { markLocalPlayerEntity, NO_OP_SYNC, applyServerSnapshot } from "../shared/networkUtils";
 
 function createTransformComponent(x: number, y: number, rotation: number): TransformComponent {

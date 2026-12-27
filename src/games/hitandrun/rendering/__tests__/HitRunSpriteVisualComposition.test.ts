@@ -1,7 +1,7 @@
-import { AssetLoader, World, type CoreComponentRegistry } from "@tiny-aster/core";
+import { AssetLoader, World, type CoreComponentRegistry } from "@arcadekernel/core";
 import type { SkCanvas } from "@shopify/react-native-skia";
-import { CanvasRenderer } from "@tiny-aster/renderer-canvas";
-import { SkiaRenderer } from "@tiny-aster/renderer-skia";
+import { CanvasRenderer } from "@arcadekernel/renderer-canvas";
+import { SkiaRenderer } from "@arcadekernel/renderer-skia";
 import { SpriteRegistry } from "../../../shared/sprites";
 import { spawnBeltPlayer } from "../../belt/registerBeltPlayerBlueprint";
 import {

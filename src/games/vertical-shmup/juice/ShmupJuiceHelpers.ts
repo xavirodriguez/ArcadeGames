@@ -4,7 +4,7 @@ import {
   TransformComponent,
   RenderComponent,
   TTLComponent
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { createSharedParticle } from "../../shared/rendering/SharedVFX";
 import { SHMUP_COLOR_TOKENS } from "../rendering/ShmupColorTokens";
 import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes";

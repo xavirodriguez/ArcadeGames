@@ -1,4 +1,4 @@
-import type { CompactInputFrame } from "@tiny-aster/core";
+import type { CompactInputFrame } from "@arcadekernel/core";
 import { AsteroidsGame } from "../AsteroidsGame";
 import { defineGameContractSuite } from "../../../../../src/games/shared/testing/GameContractSuite";
 

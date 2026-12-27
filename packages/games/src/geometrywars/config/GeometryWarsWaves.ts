@@ -1,4 +1,4 @@
-import { WaveDefinition } from "@tiny-aster/gameplay-kit";
+import { WaveDefinition } from "@arcadekernel/gameplay-kit";
 
 /**
  * Generates deterministic wave definitions for Geometry Wars.

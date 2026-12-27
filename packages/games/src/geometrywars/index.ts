@@ -1,4 +1,4 @@
-// Simulación Geometry Wars (paquete @tiny-aster/games, ADR-015 / Paso 2.3).
+// Simulación Geometry Wars (paquete @arcadekernel/games, ADR-015 / Paso 2.3).
 export { GeometryWarsGame, GeometryWarsDefinition } from "./GeometryWarsGame";
 export * from "./types/GeometryWarsRegistry";
 export * from "./types/GeometryWarsVisualTokens";

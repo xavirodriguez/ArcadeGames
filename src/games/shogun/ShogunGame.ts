@@ -11,7 +11,7 @@ import {
   type CompactInputFrame,
   type IAudioPlayer,
   type Renderer,
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";
 import { loadAndMutateConfig, runWithUnlockedRandomAndMutators } from "../shared/configHelper";
 import { createRenderLayerEntity, createStaticMainCamera2D } from "../shared/componentBuilders";

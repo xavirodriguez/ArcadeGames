@@ -5,7 +5,7 @@ import {
   BaseGame,
   MiniGameRunContext,
   MiniGameResult
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { setupStoryEventBridge } from "../useStoryEventBridge";
 
 describe("useStoryEventBridge isolated unit test", () => {

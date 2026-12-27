@@ -4,7 +4,7 @@ import {
   MiniGameRunContext,
   ArcadeGameAdapter,
   StoryRuntimeSnapshot
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { FlappyBirdGame } from "../FlappyBirdGame";
 import { applyStandardEncounterModifiers } from "../../shared/story/helpers/encounterHelpers";
 

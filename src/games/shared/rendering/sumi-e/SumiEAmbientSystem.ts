@@ -7,8 +7,8 @@
  * Register once per game that uses registerSumiEBackground with ambientParticles.
  */
 
-import { System, SystemPhase } from "@tiny-aster/core";
-import type { CoreComponentRegistry, World } from "@tiny-aster/core";
+import { System, SystemPhase } from "@arcadekernel/core";
+import type { CoreComponentRegistry, World } from "@arcadekernel/core";
 import { createParticlePool, type VisualParticlePool } from "../VisualParticlePool";
 import {
   getRegionalAtmosphere,

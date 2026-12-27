@@ -5,7 +5,7 @@ import {
   IAudioPlayer,
   LevelPlan,
   RunState
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
 import { colors } from "../../../theme/colors";
 import { SUMI_E_SEMANTIC_TOKENS } from "../../../theme/sumi-e";

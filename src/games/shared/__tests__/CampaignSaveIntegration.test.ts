@@ -5,7 +5,7 @@ import {
   StoryRuntime,
   GameDefinitionRegistry,
   BaseGame
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { proofOfConceptStoryGraph } from "../story/ProofOfConceptStoryGraph";
 import { registerDefaultCampaignGames } from "../../../services/CampaignGameRegistryService";
 

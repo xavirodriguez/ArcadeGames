@@ -1,4 +1,4 @@
-import type { GameLoop } from "@tiny-aster/core";
+import type { GameLoop } from "@arcadekernel/core";
 
 /**
  * A world supplied either as a value or as a lazy getter. ST-012:

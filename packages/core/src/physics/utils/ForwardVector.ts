@@ -1,7 +1,7 @@
 /**
  * @file ForwardVector.ts
  *
- * Single Source of Truth for Entity Orientation & Forward Vectors in TinyAsterEngine.
+ * Single Source of Truth for Entity Orientation & Forward Vectors in ArcadeKernelEngine.
  *
  * ## Convention Rules & Invariants
  * 1. **Canonical Orientation**: `rotation = 0` corresponds to facing strictly right along the positive X-axis (`+X`),

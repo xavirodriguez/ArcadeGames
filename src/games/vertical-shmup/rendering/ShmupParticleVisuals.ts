@@ -2,7 +2,7 @@
  * Soft particle sprites for SharedParticlePool debris (spawnLayeredExplosion).
  * Presentation only — no simulation side effects.
  */
-import type { ShapeDrawer } from "@tiny-aster/core";
+import type { ShapeDrawer } from "@arcadekernel/core";
 import type { ShmupComponentRegistry } from "../types/ShmupTypes";
 import { SHMUP_COLOR_TOKENS, colorWithAlpha } from "./ShmupColorTokens";
 

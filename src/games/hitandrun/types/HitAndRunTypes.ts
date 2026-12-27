@@ -1,4 +1,4 @@
-import { Component, CoreEvents } from "@tiny-aster/core";
+import { Component, CoreEvents } from "@arcadekernel/core";
 import { DEFAULT_HIT_AND_RUN_CONFIG } from "./HitAndRunConfigSchema";
 
 export interface HitAndRunEventRegistry extends CoreEvents, Record<string, unknown> {}

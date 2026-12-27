@@ -1,4 +1,4 @@
-import { ComboComponent, isRecord } from "@tiny-aster/core";
+import { ComboComponent, isRecord } from "@arcadekernel/core";
 import { MissionDefinition } from "../shared/missions/MissionTypes";
 import { createComboMultiplierMissionOnUpdate } from "../shared/missions/MissionHelpers";
 import { GameStateComponent } from "./types/AsteroidTypes";

@@ -1,5 +1,5 @@
-import type { CompactInputFrame, Renderer } from "@tiny-aster/core";
-import { ASTEROIDS_SECTOR_SPECS } from "@tiny-aster/games";
+import type { CompactInputFrame, Renderer } from "@arcadekernel/core";
+import { ASTEROIDS_SECTOR_SPECS } from "@arcadekernel/games";
 import { en } from "../../../../locales/en";
 import { es } from "../../../../locales/es";
 import {

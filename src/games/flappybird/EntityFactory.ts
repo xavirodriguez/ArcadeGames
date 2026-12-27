@@ -1,5 +1,5 @@
-import { spawnBlueprintEntity } from "@tiny-aster/core";
-import type { Entity, TTLComponent, TransformComponent, World } from "@tiny-aster/core";
+import { spawnBlueprintEntity } from "@arcadekernel/core";
+import type { Entity, TTLComponent, TransformComponent, World } from "@arcadekernel/core";
 import { getScenarioConfig, samplePipeFromRecipe } from "./ScenarioDefinitions";
 import type {
   FlappyBirdComponentRegistry,

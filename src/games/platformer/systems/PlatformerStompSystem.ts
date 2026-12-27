@@ -5,7 +5,7 @@ import {
   Collider2DComponent,
   IAudioPlayer,
   StompBehavior
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { PlatformerConfig, DEFAULT_PLATFORMER_CONFIG } from "../types/PlatformerConfigSchema";
 import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
 import { colors } from "../../../theme/colors";

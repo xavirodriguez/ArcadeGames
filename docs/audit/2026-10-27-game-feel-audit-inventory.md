@@ -8,7 +8,7 @@
 
 ## 1. Overview & Objective
 
-This document provides a comprehensive inventory of all audiovisual feedback ("Game Feel" / "Juice") paths across `@tiny-aster/core` and ArcadeGames minigames. Every route has been inspected in source code and classified according to its architectural role:
+This document provides a comprehensive inventory of all audiovisual feedback ("Game Feel" / "Juice") paths across `@arcadekernel/core` and ArcadeGames minigames. Every route has been inspected in source code and classified according to its architectural role:
 
 - `shared`: Shared core or shared presentation infrastructure with clean contracts.
 - `game-specific`: Custom visual or gameplay feedback tied strictly to a specific minigame's mechanics/theme.

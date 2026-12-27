@@ -2,7 +2,7 @@ import {
   applyCameraTransform,
   extractCameraState,
   unwindCameraTransform
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { skiaCameraAdapter } from "../SkiaAdapter";
 
 interface TransformRecorder {

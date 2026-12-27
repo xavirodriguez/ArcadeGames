@@ -1,4 +1,4 @@
-import { World, CYOAScene } from "@tiny-aster/core";
+import { World, CYOAScene } from "@arcadekernel/core";
 import {
   BlindStationGraph,
   BlindStationValidation,

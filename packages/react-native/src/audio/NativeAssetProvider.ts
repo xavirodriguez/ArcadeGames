@@ -1,4 +1,4 @@
-import type { AssetSource, IAssetProvider } from "@tiny-aster/core";
+import type { AssetSource, IAssetProvider } from "@arcadekernel/core";
 import { resolveNativeAudioSource } from "./nativeAudioManifest";
 
 /**

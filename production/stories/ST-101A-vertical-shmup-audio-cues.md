@@ -35,7 +35,7 @@
 ## Technical Specification
 
 ### Existing code to reuse
-- `@tiny-aster/arcade-sound-kit` procedural recipes, `SHARED_AUDIO_MANIFEST`, `WebAudioPlayer` (already wired in `VerticalShmupGame`), `preloadSharedAudioManifest`.
+- `@arcadekernel/arcade-sound-kit` procedural recipes, `SHARED_AUDIO_MANIFEST`, `WebAudioPlayer` (already wired in `VerticalShmupGame`), `preloadSharedAudioManifest`.
 
 ### New work
 - Shmup cue recipes (deterministic WAV generation via the kit CLI) + `AudioEventMap` entries for the 8 cues.

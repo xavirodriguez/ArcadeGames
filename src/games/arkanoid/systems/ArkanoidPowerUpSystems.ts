@@ -1,4 +1,4 @@
-import { System, World, WorldUtils, Juice, CoreComponentRegistry, Entity, EntityBuilder, ShapeType, BoxShape } from "@tiny-aster/core";
+import { System, World, WorldUtils, Juice, CoreComponentRegistry, Entity, EntityBuilder, ShapeType, BoxShape } from "@arcadekernel/core";
 import { ArkanoidComponentRegistry, ArkanoidEventRegistry, CapsuleType } from "../types/ArkanoidTypes";
 import { ArkanoidConfig } from "../types/ArkanoidConfigSchema";
 import { ArkanoidEntityFactory } from "../EntityFactory";

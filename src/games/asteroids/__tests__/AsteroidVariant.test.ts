@@ -1,4 +1,4 @@
-import { AsteroidsGame } from "@tiny-aster/games";
+import { AsteroidsGame } from "@arcadekernel/games";
 import { runWithUnlockedRandomAndMutators } from "../../../../packages/games/src/shared/configHelper";
 import { absorbMetalAsteroidHit } from "../../../../packages/games/src/asteroids/systems/AsteroidVariantSystem";
 

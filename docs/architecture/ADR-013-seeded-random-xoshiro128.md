@@ -2,7 +2,7 @@
 
 **Estado:** Pendiente de firma  
 **Fecha:** 2026-12-05  
-**Contexto:** Reemplazo de `RandomService` (LCG) en `@tiny-aster/core`  
+**Contexto:** Reemplazo de `RandomService` (LCG) en `@arcadekernel/core`  
 **Autores:** engine-programmer (propuesta), Technical Director + Game Designer (firma)
 
 ---

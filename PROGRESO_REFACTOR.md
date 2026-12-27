@@ -1,4 +1,4 @@
-# Progreso de refactorización — ArcadeGames / TinyAster
+# Progreso de refactorización — ArcadeGames / ArcadeKernel
 
 ## Estado actual (SHA 45837f35ca1a93abf6467ff30c66e9d5a1b1625c, Node v24.21.0, pnpm 10.30.3)
 

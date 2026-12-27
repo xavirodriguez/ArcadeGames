@@ -6,7 +6,7 @@
  * crash the 60 fps render loop with `B.draw is not a function`; these tests
  * pin the registration-time rejection and the draw-time fallback.
  */
-import { World, CoreComponentRegistry, EffectDrawer, ShapeDrawer } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, EffectDrawer, ShapeDrawer } from "@arcadekernel/core";
 import { CanvasRenderer } from "../CanvasRenderer";
 
 const VIEWPORT = { width: 800, height: 600 };

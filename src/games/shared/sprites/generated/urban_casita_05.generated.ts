@@ -1,6 +1,6 @@
 // GENERATED FILE - DO NOT EDIT DIRECTLY.
 // Regenerate with: pnpm run sprites:build -- --sheet=urban_casita_05
-import type { SpriteImageSource, SpriteSheetDefinition } from "@tiny-aster/core";
+import type { SpriteImageSource, SpriteSheetDefinition } from "@arcadekernel/core";
 
 function loadGeneratedImageSource(): SpriteImageSource {
   try {

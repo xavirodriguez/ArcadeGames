@@ -13,37 +13,37 @@
         "./*",
         "./src/*"
       ],
-      "@tiny-aster/core": [
+      "@arcadekernel/core": [
         "./packages/core/src/index.ts"
       ],
-      "@tiny-aster/core/*": [
+      "@arcadekernel/core/*": [
         "./packages/core/src/*"
       ],
-      "@tiny-aster/network": [
+      "@arcadekernel/network": [
         "./packages/network/src/index.ts"
       ],
-      "@tiny-aster/renderer-skia": [
+      "@arcadekernel/renderer-skia": [
         "./packages/renderer-skia/src/index.ts"
       ],
-      "@tiny-aster/renderer-canvas": [
+      "@arcadekernel/renderer-canvas": [
         "./packages/renderer-canvas/src/index.ts"
       ],
-      "@tiny-aster/react-native": [
+      "@arcadekernel/react-native": [
         "./packages/react-native/src/index.ts"
       ],
-      "@tiny-aster/network-colyseus": [
+      "@arcadekernel/network-colyseus": [
         "./packages/network-colyseus/src/index.ts"
       ],
-      "@tiny-aster/gameplay-kit": [
+      "@arcadekernel/gameplay-kit": [
         "./packages/gameplay-kit/src/index.ts"
       ],
-      "@tiny-aster/gameplay-kit/*": [
+      "@arcadekernel/gameplay-kit/*": [
         "./packages/gameplay-kit/src/*"
       ],
-      "@tiny-aster/games": [
+      "@arcadekernel/games": [
         "./packages/games/src/index.ts"
       ],
-      "@tiny-aster/games/*": [
+      "@arcadekernel/games/*": [
         "./packages/games/src/*"
       ]
     }

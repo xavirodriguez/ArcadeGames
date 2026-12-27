@@ -3,7 +3,7 @@
  * Scripts 100% declarativos (JSON-serializables).
  */
 
-import type { EnemyComponent } from "@tiny-aster/core";
+import type { EnemyComponent } from "@arcadekernel/core";
 
 /**
  * Enemy component as spawned by the Hit&Run pool: the core `Enemy` fields

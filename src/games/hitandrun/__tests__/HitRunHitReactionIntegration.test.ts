@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
 import { createTestWorld, spawnTestPlayer, updateStateMachineHelper } from "../ai/testHelpers";
 import { HitRunHurtSystem } from "../hurt/HitRunHurtSystem";
 

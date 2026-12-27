@@ -1,4 +1,4 @@
-import { BaseConfigSchema } from "@tiny-aster/core";
+import { BaseConfigSchema } from "@arcadekernel/core";
 import { z } from "zod";
 import {
   applyFixedViewportDefaults,
@@ -6,7 +6,7 @@ import {
   ComboConfigSchema,
   StandardControlKeysSchema,
   PlayerMovementSchema
-} from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/gameplay-kit";
 
 /**
  * Zod schema defining configuration structure and defaults for Arkanoid.

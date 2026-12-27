@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SeededRandom } from "@tiny-aster/core";
+import { SeededRandom } from "@arcadekernel/core";
 
 /** World resource holding the validated Stage 1 wave table for the active run. */
 export const SHMUP_WAVES_RESOURCE = "ShmupStage1Waves";

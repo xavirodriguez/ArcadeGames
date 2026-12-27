@@ -12,7 +12,7 @@ import type {
   EffectDrawer,
   CoreComponentRegistry,
   RenderContext
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import {
   getHitRunTheme,
   hasActiveHitRunPresentationSession,

@@ -1,4 +1,4 @@
-import type { Theme, World } from "@tiny-aster/core";
+import type { Theme, World } from "@arcadekernel/core";
 import type { OutrunComponentRegistry, OutrunEventRegistry } from "../types/OutrunTypes";
 import type { OutrunConfig } from "../types/OutrunConfigSchema";
 import type { OutrunVisualMod } from "./types";

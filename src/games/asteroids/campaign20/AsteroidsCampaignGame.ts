@@ -14,7 +14,7 @@ import {
   type BaseGameConfig,
   type CompactInputFrame,
   type Renderer,
-} from '@tiny-aster/core';
+} from '@arcadekernel/core';
 import { registerAsteroidsCampaignVisuals } from './rendering/AsteroidsCanvasVisuals';
 import type { SkCanvas } from '@shopify/react-native-skia';
 import rawConfig from './config/asteroids.json';
@@ -59,10 +59,10 @@ const INPUT_BITS = {
 } as const;
 
 /**
- * Portable 20-scenario combinatorial Asteroids implementation built on Tiny Aster ECS.
+ * Portable 20-scenario combinatorial Asteroids implementation built on ArcadeKernel ECS.
  *
  * Portability contract:
- * - Imports strictly from `@tiny-aster/core`, `@tiny-aster/gameplay-kit`, and `@tiny-aster/renderer-canvas`.
+ * - Imports strictly from `@arcadekernel/core`, `@arcadekernel/gameplay-kit`, and `@arcadekernel/renderer-canvas`.
  * - No DOM, React, `localStorage`, `AudioContext`, `Math.random`, or `Date.now` inside simulation code.
  * - Fixed logical arena (`800x540`) is published through `GameConfig`; `ScreenConfig` tracks the host render surface.
  *

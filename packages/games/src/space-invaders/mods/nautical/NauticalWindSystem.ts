@@ -1,4 +1,4 @@
-import { System, World } from "@tiny-aster/core";
+import { System, World } from "@arcadekernel/core";
 import { SpaceInvadersComponentRegistry } from "../../types/SpaceInvadersTypes";
 import {
   NAUTICAL_WIND_RESOURCE,

@@ -1,8 +1,8 @@
 import {
   World,
   CoreComponentRegistry
-} from "@tiny-aster/core";
-import type { EventBus } from "@tiny-aster/core";
+} from "@arcadekernel/core";
+import type { EventBus } from "@arcadekernel/core";
 import type {
   CombatExplosionPayload,
   ExplosivePayloadComponent

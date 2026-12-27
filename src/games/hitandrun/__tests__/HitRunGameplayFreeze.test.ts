@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, enterGameplayFreeze } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, enterGameplayFreeze } from "@arcadekernel/core";
 import { registerBeltSystems } from "../belt/registerBeltSystems";
 
 describe("Hit&Run GameplayFreeze", () => {

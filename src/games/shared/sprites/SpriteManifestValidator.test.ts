@@ -1,4 +1,4 @@
-import type { SpriteSheetDefinition } from "@tiny-aster/core";
+import type { SpriteSheetDefinition } from "@arcadekernel/core";
 import {
   readPngDimensions,
   validateSpriteCatalog,

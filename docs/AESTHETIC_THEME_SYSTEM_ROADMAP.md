@@ -14,7 +14,7 @@
 4. **Tres capas separadas:** tokens (colores/tipografía), renderer (procedimientos visuales) y assets (sprites, fuentes, audio). Un tema puede usar solo tokens; no está obligado a implementar todo.
 5. **Registro por juego.** Nada de un singleton global que mezcle temas de distintos juegos.
 6. **Aleatoriedad cosmética inyectada.** `Math.random()` prohibido en presentación. Usar `world.renderRandom` o un `CosmeticRandom` derivado de la semilla.
-7. **Audio existente.** No crear un `SoundSynth` nuevo: `@tiny-aster/arcade-sound-kit` ya cubre síntesis procedural.
+7. **Audio existente.** No crear un `SoundSynth` nuevo: `@arcadekernel/arcade-sound-kit` ya cubre síntesis procedural.
 8. **Los mods no son temas.** Un mod puede alterar gameplay (fractura de iceberg, viento náutico); un tema es solo presentación. Hay que separarlos, no fusionarlos.
 
 ---
@@ -62,7 +62,7 @@
 └──────────────────────────┬──────────────────────────────────┘
                            │ ThemeRenderer<GameSnapshot>
 ┌──────────────────────────▼──────────────────────────────────┐
-│  @tiny-aster/presentation-kit                               │
+│  @arcadekernel/presentation-kit                               │
 │  - ThemeRenderer contract + tokens + assets + registry      │
 │  - primitivas reutilizables (tinta, papel, sellos, kanji)   │
 │  - temas compartidos (sumi-e, template)                     │
@@ -521,7 +521,7 @@ Tareas:
 4. **Sellos Hanko:** componente reutilizable con rotación, borde, sombra interna y texto vertical.
 5. **Kanji flotante:** sistema de texto flotante con ascenso, fade y escala; pool para evitar allocations.
 6. **Tipografía:** cargar `Yuji Boku`/`Noto Serif JP` con `expo-font` o assets locales; fallback a serif del sistema. Declarar licencias en `SumiEAssets.ts`.
-7. **Audio:** mapear disparos, impactos y tambores a recetas de `@tiny-aster/arcade-sound-kit`; no añadir Web Audio ad hoc.
+7. **Audio:** mapear disparos, impactos y tambores a recetas de `@arcadekernel/arcade-sound-kit`; no añadir Web Audio ad hoc.
 8. **Accesibilidad:** alto contraste, `reduceMotion` (desactivar parallax y kanji flotante), contraste mínimo de texto.
 9. **Rendimiento:** presupuesto de 1 ms/frame para backdrop; limitar DPR de la textura de papel; cachear gradientes.
 
@@ -725,7 +725,7 @@ Cada juego mantiene su tema actual como default. El nuevo sistema se activa por 
 | `drawMountainRange` | `presentation-kit/src/primitives/mountains.ts` | Usar `quadraticCurveTo` del painter; wrapping con `ParallaxSystem` |
 | `FloatingKanji` | `presentation-kit/src/primitives/kanji.ts` + `FloatingTextSystem` | Pool de objetos; `reduceMotion`; fuente del tema |
 | `PseudoRandom` | No añadir | Usar `world.renderRandom` o `ThemeContext.random` |
-| `SoundSynth` | No añadir | Usar `@tiny-aster/arcade-sound-kit` |
+| `SoundSynth` | No añadir | Usar `@arcadekernel/arcade-sound-kit` |
 | CSS `.washi-bg` | `src/theme` / HUD React | Gradientes y textura en el tema; no CSS en canvas |
 | CSS `.hanko-stamp` | `src/components/` o HUD del tema | Componente React reutilizable + versión canvas |
 | Salpicaduras persistentes | `primitives/ink.ts` + estado del tema | El tema mantiene su propio buffer; nunca escribe en el `World` |

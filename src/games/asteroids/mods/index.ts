@@ -12,15 +12,15 @@ export {
   ICEBERG_SHADOW_OFFSET,
   iceToneColor,
   hullToneColor
-} from "@tiny-aster/games";
-export type { IcebergPaletteKey, IcebergFacetTone } from "@tiny-aster/games";
+} from "@arcadekernel/games";
+export type { IcebergPaletteKey, IcebergFacetTone } from "@arcadekernel/games";
 export {
   createIcebergVerts,
   scaleVerts,
   ICEBREAKER_HULL_VERTS,
   ICEBREAKER_DECK_VERTS
-} from "@tiny-aster/games";
-export type { IcebergSize, IcebergVertex } from "@tiny-aster/games";
+} from "@arcadekernel/games";
+export type { IcebergSize, IcebergVertex } from "@arcadekernel/games";
 export { buildFacets, buildFanFacets } from "./iceberg/IcebergFacets";
 export type { IcebergFacet } from "./iceberg/IcebergFacets";
 export {
@@ -44,14 +44,14 @@ export {
   SkiaPolarOceanBackgroundEffect,
   SkiaGeometricAuroraBackgroundEffect
 } from "./iceberg/IcebergBackground";
-export { spawnIceShardFracture } from "@tiny-aster/games";
-export { applyVisualMod } from "@tiny-aster/games";
-export type { VisualModGameOptions } from "@tiny-aster/games";
+export { spawnIceShardFracture } from "@arcadekernel/games";
+export { applyVisualMod } from "@arcadekernel/games";
+export type { VisualModGameOptions } from "@arcadekernel/games";
 
 export { classicTheme } from "./classic/ClassicTheme";
-export { classicGameplayMod } from "@tiny-aster/games";
+export { classicGameplayMod } from "@arcadekernel/games";
 export { icebergTheme } from "./iceberg/IcebergTheme";
-export { icebergGameplayMod } from "@tiny-aster/games";
+export { icebergGameplayMod } from "@arcadekernel/games";
 export {
   listAsteroidsThemes,
   registerAsteroidsTheme,
@@ -62,6 +62,6 @@ export {
   listAsteroidsGameplayMods,
   registerAsteroidsGameplayMod,
   resolveAsteroidsGameplayMod
-} from "@tiny-aster/games";
+} from "@arcadekernel/games";
 export { createAsteroidsVisualModFacade } from "./createVisualModFacade";
-export type { AsteroidsGameplayMod } from "@tiny-aster/games";
+export type { AsteroidsGameplayMod } from "@arcadekernel/games";

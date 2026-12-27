@@ -1,6 +1,6 @@
 import { ArkanoidGame } from "../ArkanoidGame";
-import { spawnBlueprintEntity } from "@tiny-aster/core";
-import type { Component, WorldSnapshot } from "@tiny-aster/core";
+import { spawnBlueprintEntity } from "@arcadekernel/core";
+import type { Component, WorldSnapshot } from "@arcadekernel/core";
 
 type AuditedComponentType = "Brick" | "Health";
 type FixtureProfile = "default-optionals" | "filled-optionals";

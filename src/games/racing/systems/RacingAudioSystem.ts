@@ -1,4 +1,4 @@
-import { System, World, IAudioPlayer } from "@tiny-aster/core";
+import { System, World, IAudioPlayer } from "@arcadekernel/core";
 import type { RacingComponentRegistry, RacingEventRegistry } from "../types/RacingRegistry";
 import type { RacingConfig } from "../types/RacingConfigSchema";
 import { createRaceAudioState, updateRaceAudioPhase, updateRaceEngineAudio } from "../../shared/audio/RaceAudio";

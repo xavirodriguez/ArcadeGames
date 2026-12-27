@@ -1,4 +1,4 @@
-import { resolveViewport, type ViewportSnapshot } from "@tiny-aster/core";
+import { resolveViewport, type ViewportSnapshot } from "@arcadekernel/core";
 import towerDefenseConfigRaw from "../config/tower-defense.json";
 import { TowerDefenseConfigSchema, type TowerDefenseConfig } from "../types/TowerDefenseConfigSchema";
 import { cellCenter } from "../MapUtils";

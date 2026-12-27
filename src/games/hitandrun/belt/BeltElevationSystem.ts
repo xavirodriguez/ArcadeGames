@@ -2,7 +2,7 @@ import {
   System,
   World,
   CoreComponentRegistry
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import {
   resolveBeltSystemConfig,
   type BeltMovementComponent

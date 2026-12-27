@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import {
   createAsteroidsHudDebugApi,
   createTowerDefenseHudDebugApi,
@@ -7,7 +7,7 @@ import {
 import type {
   AsteroidsComponentRegistry,
   AsteroidsEventRegistry,
-} from "@tiny-aster/games";
+} from "@arcadekernel/games";
 import type {
   TowerDefenseComponentRegistry,
   TowerDefenseEventRegistry,

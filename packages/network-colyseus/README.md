@@ -1,4 +1,4 @@
-Colyseus-based implementation of the `NetworkTransport` contract defined in `@tiny-aster/core`. This is the adapter that connects the engine's authoritative-multiplayer abstractions to a real Colyseus server (see `server/` at the repo root).
+Colyseus-based implementation of the `NetworkTransport` contract defined in `@arcadekernel/core`. This is the adapter that connects the engine's authoritative-multiplayer abstractions to a real Colyseus server (see `server/` at the repo root).
 
 ## What lives here
 
@@ -6,16 +6,16 @@ Colyseus-based implementation of the `NetworkTransport` contract defined in `@ti
 
 ## Dependencies
 
-- `@tiny-aster/core` (workspace) — for the `NetworkTransport` contract and network component types.
+- `@arcadekernel/core` (workspace) — for the `NetworkTransport` contract and network component types.
 - `@colyseus/sdk` — the Colyseus client SDK.
 
-Per the core boundary rules, `@colyseus/*` imports are only allowed here and in the app layer — never inside `@tiny-aster/core` itself.
+Per the core boundary rules, `@colyseus/*` imports are only allowed here and in the app layer — never inside `@arcadekernel/core` itself.
 
 ## Scripts
 
 \`\`\`bash
-pnpm --filter=@tiny-aster/network-colyseus build
-pnpm --filter=@tiny-aster/network-colyseus typecheck
+pnpm --filter=@arcadekernel/network-colyseus build
+pnpm --filter=@arcadekernel/network-colyseus typecheck
 \`\`\`
 
 ## Related

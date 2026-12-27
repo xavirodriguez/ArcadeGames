@@ -76,12 +76,12 @@ Total registered sheets: **76** in `SPRITE_SHEET_CATALOG` (`SpriteRegistry.ts`) 
 
 Run `pnpm run sprites:validate` before opening a game or submitting sprite work. The command validates the shared sprite catalogue and the bundled Hit&Run atlases. It checks that each referenced PNG exists, verifies the PNG signature/IHDR dimensions, confirms frame rectangles remain inside the image, detects duplicate ids, and validates animation timing, source mode and anchors. CI runs the same command before the build.
 
-All shared-pipeline sheet definitions use the canonical `SpriteSheetDefinition` contract exported by `@tiny-aster/core`. Keep the repository-relative `assetPath` alongside the runtime `imageSource`: the former is for tooling and validation; the latter is for Metro/platform loading. Add new shared-pipeline sheets to `SPRITE_SHEET_CATALOG` so runtime registration and CI inspect the same definitions.
+All shared-pipeline sheet definitions use the canonical `SpriteSheetDefinition` contract exported by `@arcadekernel/core`. Keep the repository-relative `assetPath` alongside the runtime `imageSource`: the former is for tooling and validation; the latter is for Metro/platform loading. Add new shared-pipeline sheets to `SPRITE_SHEET_CATALOG` so runtime registration and CI inspect the same definitions.
 
 
 ## ECS `SpriteAnimator` playback
 
-Hit&Run uses the core `SpriteAnimator` component with the canonical `SpriteAnimatorSystem` from `@tiny-aster/core`. The state-selection systems choose a clip from combat/movement state, `SpriteAnimatorSystem` advances all world animators using elapsed seconds and pure timing calculations, and the frame sync copies the canonical source rectangle into the existing ECS `Sprite` component. Canvas and Skia therefore keep their current renderer path, while animation timing and atlas metadata come from the shared contract.
+Hit&Run uses the core `SpriteAnimator` component with the canonical `SpriteAnimatorSystem` from `@arcadekernel/core`. The state-selection systems choose a clip from combat/movement state, `SpriteAnimatorSystem` advances all world animators using elapsed seconds and pure timing calculations, and the frame sync copies the canonical source rectangle into the existing ECS `Sprite` component. Canvas and Skia therefore keep their current renderer path, while animation timing and atlas metadata come from the shared contract.
 
 The `createSpriteAnimator` factory returns the shared runtime state with `type: "SpriteAnimator"` for ECS storage and an optional `finished` flag. The `SpriteAnimatorComponent` interface extends `Component` with `type: "SpriteAnimator"`, and is also usable as an in-memory animation state object. The core ECS registry declares the canonical tagged component shape.
 
@@ -98,7 +98,7 @@ The index-based `AnimatorComponent` and `AnimationSystem` are marked as `@deprec
 Animation clips can declare opt-in frame events in their `SpriteAnimationDefinition`:
 
 ```ts
-import type { SpriteAnimationDefinition } from "@tiny-aster/core";
+import type { SpriteAnimationDefinition } from "@arcadekernel/core";
 
 const attackAnimation: SpriteAnimationDefinition = {
   name: "attack",
@@ -119,7 +119,7 @@ Events are validated automatically via `pnpm run sprites:validate`. The validato
 
 ## Shared destination geometry
 
-The ECS Canvas drawer, ECS Skia drawer and shared sprite-sheet drawer use `calculateSpriteDestinationRect` from `@tiny-aster/core` for destination sizing and anchor offsets. This keeps center, feet and custom normalized anchors consistent across both render backends. Run the core test `packages/core/tests/SpriteSheetDefinition.test.ts` when changing this contract.
+The ECS Canvas drawer, ECS Skia drawer and shared sprite-sheet drawer use `calculateSpriteDestinationRect` from `@arcadekernel/core` for destination sizing and anchor offsets. This keeps center, feet and custom normalized anchors consistent across both render backends. Run the core test `packages/core/tests/SpriteSheetDefinition.test.ts` when changing this contract.
 
 ## Loading and retrying assets
 

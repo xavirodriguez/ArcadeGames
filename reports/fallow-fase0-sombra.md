@@ -15,14 +15,14 @@ Discovered 9 workspaces
 
 | Workspace | Paquete | Ruta |
 |-----------|---------|------|
-| @tiny-aster/arcade-sound-kit | packages/arcade-sound-kit | DSP/generación de audio |
-| @tiny-aster/core | packages/core | ECS engine |
-| @tiny-aster/gameplay-kit | packages/gameplay-kit | Sistemas arcade reutilizables |
-| @tiny-aster/network | packages/network | Netcode / predicción |
-| @tiny-aster/network-colyseus | packages/network-colyseus | Adaptador Colyseus |
-| @tiny-aster/react-native | packages/react-native | Hooks/puentes React |
-| @tiny-aster/renderer-canvas | packages/renderer-canvas | Renderer Web Canvas2D |
-| @tiny-aster/renderer-skia | packages/renderer-skia | Renderer nativo Skia |
+| @arcadekernel/arcade-sound-kit | packages/arcade-sound-kit | DSP/generación de audio |
+| @arcadekernel/core | packages/core | ECS engine |
+| @arcadekernel/gameplay-kit | packages/gameplay-kit | Sistemas arcade reutilizables |
+| @arcadekernel/network | packages/network | Netcode / predicción |
+| @arcadekernel/network-colyseus | packages/network-colyseus | Adaptador Colyseus |
+| @arcadekernel/react-native | packages/react-native | Hooks/puentes React |
+| @arcadekernel/renderer-canvas | packages/renderer-canvas | Renderer Web Canvas2D |
+| @arcadekernel/renderer-skia | packages/renderer-skia | Renderer nativo Skia |
 | asteroides-server | server | Headless Colyseus |
 
 **Observación clave:** 791 entry points es una superficie grande; los falsos positivos de "unused" vendrán de file-route de Expo Router, tests, e2e y sprites generados. Hay que configurar `ignorePatterns` y `publicPackages` antes de actuar sobre dead-code.
@@ -101,7 +101,7 @@ Ficheros que cambian juntos sin importarse entre sí — señal de lógica dupli
 
 ### Recomendación para pasar a Fase 1
 Crear `.fallowrc.jsonc` con:
-1. `publicPackages`: los 8 paquetes `@tiny-aster/*` para que sus exports públicos no marquen como unused.
+1. `publicPackages`: los 8 paquetes `@arcadekernel/*` para que sus exports públicos no marquen como unused.
 2. `ignorePatterns`: `dist`, `compiled-js`, `temp`, `etc`, sprites generados (`src/registry/*.generated`, `src/games/shared/sprites/generated/*`), tests/e2e si se desea.
 3. `boundaries.zones`/`rules`: `core` sin deps de RN/Expo/Colyseus/Skia; `gameplay-kit`/`network` solo → `core`; `server` sin UI/RN/Skia.
 

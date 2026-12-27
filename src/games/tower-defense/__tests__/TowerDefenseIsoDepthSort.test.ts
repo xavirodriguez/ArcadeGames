@@ -1,4 +1,4 @@
-import { buildRenderPlan, World } from "@tiny-aster/core";
+import { buildRenderPlan, World } from "@arcadekernel/core";
 import type { TowerDefenseComponentRegistry, TowerDefenseEventRegistry } from "../types/TowerDefenseTypes";
 import { TowerDefenseIsoDepthSortSystem } from "../systems/TowerDefenseIsoDepthSortSystem";
 

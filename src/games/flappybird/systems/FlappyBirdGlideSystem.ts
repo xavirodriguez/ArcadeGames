@@ -1,9 +1,9 @@
-import { System } from "@tiny-aster/core";
-import { World } from "@tiny-aster/core";
-import { RandomService } from "@tiny-aster/core";
+import { System } from "@arcadekernel/core";
+import { World } from "@arcadekernel/core";
+import { RandomService } from "@arcadekernel/core";
 import { BirdComponent, FLAPPY_CONFIG, FlappyBirdInputComponent } from "../types/FlappyBirdTypes";
-import { createEmitter } from "@tiny-aster/core";
-import { TransformComponent, VelocityComponent } from "@tiny-aster/core";
+import { createEmitter } from "@arcadekernel/core";
+import { TransformComponent, VelocityComponent } from "@arcadekernel/core";
 
 import { FlappyBirdComponentRegistry } from "../types/FlappyBirdTypes";
 

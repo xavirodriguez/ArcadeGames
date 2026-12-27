@@ -1,4 +1,4 @@
-import { System, clearAllTrails } from '@tiny-aster/core';
+import { System, clearAllTrails } from '@arcadekernel/core';
 import type { AsteroidsComponentRegistry } from '../types/components';
 import type { AsteroidsConfig } from '../types/config';
 import { getLevelConfig } from '../types/config';
@@ -14,7 +14,7 @@ import {
  * Evaluates combinatorial scenario objectives (destroy_all, sabotage, survival, boss_parts),
  * updates banners/timers, computes star ratings, and drives campaign (1->20) vs free mode flow.
  *
- * Promotion candidate for `ArcadeGames` (`@tiny-aster/gameplay-kit/src/objectives/`):
+ * Promotion candidate for `ArcadeGames` (`@arcadekernel/gameplay-kit/src/objectives/`):
  * - In `campaign` mode, clears auto-advance after `waveClearDelay` up to `victory`.
  * - In `free` mode, clears hold on `wave_clear` so the external host chooses replay/next/menu.
  */

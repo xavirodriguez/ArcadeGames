@@ -19,7 +19,7 @@ import {
   Camera2DComponent,
   TransformComponent,
   resolveViewportDimensions
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 const RIGHT_THRESHOLD = 0.65; // scroll when player crosses 65% of viewport
 const LEFT_THRESHOLD = 0.28; // allow modest scroll-back

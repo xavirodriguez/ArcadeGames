@@ -12,7 +12,7 @@
  * @packageDocumentation
  */
 
-import { World, HealthComponent, ComponentRegistry, ComboComponent } from "@tiny-aster/core";
+import { World, HealthComponent, ComponentRegistry, ComboComponent } from "@arcadekernel/core";
 
 /**
  * Component representation for EmpAbility in Mutator context.

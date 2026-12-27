@@ -1,4 +1,4 @@
-import { EntityBuilder, ShapeType, CircleShape, BoxShape, World, BlueprintRegistry, spawnBlueprintEntity, createVehicleSteering, createVehicleWaypoint } from "@tiny-aster/core";
+import { EntityBuilder, ShapeType, CircleShape, BoxShape, World, BlueprintRegistry, spawnBlueprintEntity, createVehicleSteering, createVehicleWaypoint } from "@arcadekernel/core";
 import type { RacingComponentRegistry, RacingEventRegistry, RacingBlueprintMap } from "./types/RacingRegistry";
 import type { RacingConfig } from "./types/RacingConfigSchema";
 import type { TrackSpec, VehicleSpec } from "./types/TrackSpecSchema";

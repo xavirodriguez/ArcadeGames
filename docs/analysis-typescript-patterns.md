@@ -1,4 +1,4 @@
-# Análisis de patrones TypeScript — Tiny Aster (ArcadeGames)
+# Análisis de patrones TypeScript — ArcadeKernel (ArcadeGames)
 
 > Skill aplicada: `typescript-patterns`. Verificación previa: `typecheck:app`, `typecheck:core` y `check:agent-guardrails` pasan.
 > Inventario cuantitativo: `docs/typecast-inventory.json` (`scripts/typecast-inventory.ts`).

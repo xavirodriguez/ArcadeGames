@@ -15,14 +15,14 @@
  */
 
 import { useEffect, useState, useRef, useCallback } from "react";
-import { ColyseusTransport } from "@tiny-aster/network-colyseus";
+import { ColyseusTransport } from "@arcadekernel/network-colyseus";
 import type { Room } from "@colyseus/sdk";
-import { BinaryCompression, type InputFrame, type ServerUpdatePayload, type WorldDeltaMessage, type SyncTickRequest, type SyncTickResponse } from "@tiny-aster/core";
+import { BinaryCompression, type InputFrame, type ServerUpdatePayload, type WorldDeltaMessage, type SyncTickRequest, type SyncTickResponse } from "@arcadekernel/core";
 
-// MP-03 / ADR-013: the replication wire contracts live in @tiny-aster/core so
+// MP-03 / ADR-013: the replication wire contracts live in @arcadekernel/core so
 // server and client share one definition. The `sequence` field (replication
 // ack) replaces the removed `lastAckedVersion` world-version alias.
-export type { WorldDeltaMessage, SyncTickRequest, SyncTickResponse } from "@tiny-aster/core";
+export type { WorldDeltaMessage, SyncTickRequest, SyncTickResponse } from "@arcadekernel/core";
 
 /**
  * Fields this hook reads from an unpacked `world_delta_bin` packet. The packet

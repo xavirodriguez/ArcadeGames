@@ -1,4 +1,4 @@
-import { World, RenderComponent, TransformComponent, ComboComponent, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, RenderComponent, TransformComponent, ComboComponent, CoreComponentRegistry } from "@arcadekernel/core";
 import { PongComponentRegistry, BallComponent, PaddleComponent } from "../types";
 import { PongConfig } from "../types/PongConfigSchema";
 import { getComboReaction } from "../../shared/rendering/CanvasNeonUtils";

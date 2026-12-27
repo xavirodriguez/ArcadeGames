@@ -962,7 +962,7 @@
     }
   },
   "meta": {
-    "app": "TinyAster Hit & Run (sumi-e player generator)",
+    "app": "ArcadeKernel Hit & Run (sumi-e player generator)",
     "version": "1.0",
     "image": "player.png",
     "format": "RGBA8888",

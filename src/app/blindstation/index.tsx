@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { StyleSheet, View, Text, ScrollView, TouchableOpacity } from "react-native";
 import { router } from "expo-router";
-import { World, StoryRuntime, CYOAScene, ArcadeKernel, ArcadeState, EventBus } from "@tiny-aster/core";
+import { World, StoryRuntime, CYOAScene, ArcadeKernel, ArcadeState, EventBus } from "@arcadekernel/core";
 import { createBlindStationStory, BlindStationGraph, bootstrapBlindStation } from "../../games/shared/story/BlindStation";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useStoryRuntime } from "../../hooks/useStoryRuntime";

@@ -7,7 +7,7 @@ import {
   type CoreComponentRegistry,
   type IPrefabPool,
   type ParticleParams
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { SharedParticlePool } from "../ParticlePool";
 
 describe("SharedParticlePool (IPrefabPool<ParticleParams> consolidation)", () => {

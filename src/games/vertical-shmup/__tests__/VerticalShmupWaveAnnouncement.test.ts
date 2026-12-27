@@ -1,4 +1,4 @@
-import { hashSoA, SoAWorldSnapshot } from "@tiny-aster/core";
+import { hashSoA, SoAWorldSnapshot } from "@arcadekernel/core";
 import { VerticalShmupGame } from "../VerticalShmupGame";
 import { ShmupWaveAnnouncementSystem } from "../systems/ShmupWaveAnnouncementSystem";
 import {

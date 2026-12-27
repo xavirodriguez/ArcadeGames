@@ -1,4 +1,4 @@
-import type { CoreComponentRegistry, EffectDrawer, RenderContext } from "@tiny-aster/core";
+import type { CoreComponentRegistry, EffectDrawer, RenderContext } from "@arcadekernel/core";
 import type { SkCanvas } from "@shopify/react-native-skia";
 import { Skia } from "../../shared/rendering/SkiaContext";
 import { resolveElapsed, resolveMainCameraX } from "./HitRunBackdropCanvas";

@@ -3,7 +3,7 @@ import {
   SnapshotSerializer,
   SnapshotRestore,
   hashWorldSnapshot
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { PlatformerGame } from "../../../games/platformer/PlatformerGame";
 import {
   OnboardingSegmentSystem,

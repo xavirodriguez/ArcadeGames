@@ -1,4 +1,4 @@
-import { MiniGameRunContext, GameDefinitionRegistry, MiniGameResult } from "@tiny-aster/core";
+import { MiniGameRunContext, GameDefinitionRegistry, MiniGameResult } from "@arcadekernel/core";
 import { ArkanoidArcadeAdapter, arkanoidEscapeEncounter } from "../ArkanoidArcadeAdapter";
 import { ArkanoidDefinition } from "../ArkanoidGame";
 

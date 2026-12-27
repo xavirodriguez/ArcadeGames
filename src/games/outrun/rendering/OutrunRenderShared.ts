@@ -1,5 +1,5 @@
-import type { World, RenderComponent } from "@tiny-aster/core";
-import { resolveThemeColorWithFallback } from "@tiny-aster/core";
+import type { World, RenderComponent } from "@arcadekernel/core";
+import { resolveThemeColorWithFallback } from "@arcadekernel/core";
 import type { OutrunComponentRegistry, RoadData, ProjectedSegment, RaceStateComponent, RacerComponent, RoadSegmentSprite } from "../types/OutrunTypes";
 import type { OutrunVisualMod, OutrunBitmapSpriteSpec } from "../mods/types";
 import type { OutrunConfig } from "../types/OutrunConfigSchema";
@@ -44,7 +44,7 @@ export function resolveOutrunBitmapSpriteAsset(
   sw: number,
   clipY: number
 ): OutrunBitmapSpriteAsset | null {
-  const assetLoader = world.getResource<import("@tiny-aster/core").AssetLoader>("AssetLoader");
+  const assetLoader = world.getResource<import("@arcadekernel/core").AssetLoader>("AssetLoader");
   if (!assetLoader) return null;
 
   const rawImg = assetLoader.get<unknown>(spec.assetKey);

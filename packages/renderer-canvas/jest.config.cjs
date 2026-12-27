@@ -4,9 +4,9 @@ module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
   moduleNameMapper: {
-    '^@tiny-aster/core$': '<rootDir>/../core/src/index.ts',
-    '^@tiny-aster/core/(.*)$': '<rootDir>/../core/src/$1',
-    '^@tiny-aster/renderer-canvas$': '<rootDir>/src/index.ts',
+    '^@arcadekernel/core$': '<rootDir>/../core/src/index.ts',
+    '^@arcadekernel/core/(.*)$': '<rootDir>/../core/src/$1',
+    '^@arcadekernel/renderer-canvas$': '<rootDir>/src/index.ts',
     '^@/(.*)$': '<rootDir>/../../$1',
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },

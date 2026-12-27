@@ -61,7 +61,7 @@ Los siguientes puntos proceden de la inspección de `master` descrita en la vers
 | Predicción | `NetworkController.predictLocalPlayer` aplica el input a la primera entidad `LocalPlayer`; su paso de simulación por defecto ejecuta `world.update(dt)`. La IA no debe recibir `LocalPlayer` ni un segundo camino de predicción. | `packages/core/src/network/NetworkController.ts:25-56` |
 | Helpers de red | `markLocalPlayerEntity` solo añade la etiqueta; `queryPlayerEntity` devuelve el primer `Player` o `LocalPlayer`, por lo que no representa un roster cooperativo. | `src/games/shared/networkUtils.ts:15-24` |
 | Topología | El blueprint de nave declara `Boundary.mode = "wrap"`. Toda distancia nueva de gameplay debe respetar el mínimo toroidal por eje. | `src/games/asteroids/EntityFactory.ts:147-152`; ledger U0b |
-| IA reusable | La guía de Gameplay Kit documenta `AISystem`, `BehaviorTreeComponent`, `MoveToTargetNode`, `AttackTargetNode` y `FleeNode`. También existen sistemas específicos como `GeometryWarsAISystem` y `VehicleAISystem`. No se ha verificado todavía que la implementación/export de `AISystem` sea utilizable por Asteroids. | `docs/engine-reference/tiny-aster-gameplay-kit.md`; `src/games/geometrywars/systems/GeometryWarsAISystem.ts`; `src/games/racing/systems/VehicleAISystem.ts` |
+| IA reusable | La guía de Gameplay Kit documenta `AISystem`, `BehaviorTreeComponent`, `MoveToTargetNode`, `AttackTargetNode` y `FleeNode`. También existen sistemas específicos como `GeometryWarsAISystem` y `VehicleAISystem`. No se ha verificado todavía que la implementación/export de `AISystem` sea utilizable por Asteroids. | `docs/engine-reference/arcadekernel-gameplay-kit.md`; `src/games/geometrywars/systems/GeometryWarsAISystem.ts`; `src/games/racing/systems/VehicleAISystem.ts` |
 
 ### Implicaciones
 
@@ -558,7 +558,7 @@ Verificado en `master` durante la inspección que originó la versión anterior 
 - `packages/core/src/systems/BaseGameStateSystem.ts:7-15,77-117`.
 - `packages/core/src/components/ComboComponent.ts:1-40`.
 - `server/src/AsteroidsRoom.ts:150-215,302-305,363-365`.
-- `docs/engine-reference/tiny-aster-gameplay-kit.md`: catálogo documentado de AI Behaviors.
+- `docs/engine-reference/arcadekernel-gameplay-kit.md`: catálogo documentado de AI Behaviors.
 
 **Pendiente de verificar durante las unidades correspondientes (no afirmado como inspección realizada en esta revisión documental):**
 

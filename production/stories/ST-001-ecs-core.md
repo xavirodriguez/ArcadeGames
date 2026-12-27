@@ -108,12 +108,12 @@ class Schedule {
 ## Definition of Done
 
 - [ ] Implementation complete in `packages/core/src/ecs/`
-- [ ] All 7 test files pass: `pnpm --filter=@tiny-aster/core test`
-- [ ] TypeScript strict: `pnpm --filter=@tiny-aster/core typecheck`
+- [ ] All 7 test files pass: `pnpm --filter=@arcadekernel/core test`
+- [ ] TypeScript strict: `pnpm --filter=@arcadekernel/core typecheck`
 - [ ] Boundary check: `pnpm run check:core-boundaries`
 - [ ] Type ratchet: `pnpm run check:ratchet` (core package)
 - [ ] Duplication ratchet: `pnpm run check:duplication` (core package)
-- [ ] Documentation: `docs/engine-reference/tiny-aster-core.md` updated
+- [ ] Documentation: `docs/engine-reference/arcadekernel-core.md` updated
 - [ ] Code review: `/code-review` PASS
 
 ---

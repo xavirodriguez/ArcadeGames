@@ -8,7 +8,7 @@
  * message-handler factories wired with a fake ack sender. Transport wiring in
  * `useMultiplayer` itself is a thin shell around these.
  */
-import { BinaryCompression, type ServerUpdatePayload } from "@tiny-aster/core";
+import { BinaryCompression, type ServerUpdatePayload } from "@arcadekernel/core";
 import {
   applyMultiplayerInput,
   buildSyncTickRequest,
@@ -30,7 +30,7 @@ import {
 
 // The hook module imports ColyseusTransport at load time; nothing here touches
 // the network, so replace it with a no-op class to isolate the unit tests.
-jest.mock("@tiny-aster/network-colyseus", () => ({
+jest.mock("@arcadekernel/network-colyseus", () => ({
   ColyseusTransport: class {
     connect = jest.fn();
     disconnect = jest.fn();

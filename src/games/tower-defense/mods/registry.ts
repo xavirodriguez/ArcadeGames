@@ -1,4 +1,4 @@
-import type { Theme } from "@tiny-aster/core";
+import type { Theme } from "@arcadekernel/core";
 import type { TowerDefenseThemeModule, TowerDefenseThemeId } from "./types";
 import { classicTheme } from "./classic/ClassicTheme";
 

@@ -1,8 +1,8 @@
-import { World } from "@tiny-aster/core";
-import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@tiny-aster/games";
+import { World } from "@arcadekernel/core";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@arcadekernel/games";
 import { drawIcebergParticle } from "../mods/iceberg/IcebergParticleVisuals";
-import { ICEBERG_PALETTE } from "@tiny-aster/games";
-import { spawnIceShardFracture } from "@tiny-aster/games";
+import { ICEBERG_PALETTE } from "@arcadekernel/games";
+import { spawnIceShardFracture } from "@arcadekernel/games";
 
 const createMockContext = () => {
   const drawCalls: string[] = [];

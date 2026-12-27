@@ -5,7 +5,7 @@ import {
   computeViewportFit,
   type AspectRatioPolicy,
   type ViewportSnapshot,
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 jest.mock("@shopify/react-native-skia", () => {
   const makePaint = () => ({
@@ -34,7 +34,7 @@ jest.mock("@shopify/react-native-skia", () => {
   };
 });
 
-import { SkiaRenderer } from "@tiny-aster/renderer-skia";
+import { SkiaRenderer } from "@arcadekernel/renderer-skia";
 
 function createMockSkCanvas() {
   return {

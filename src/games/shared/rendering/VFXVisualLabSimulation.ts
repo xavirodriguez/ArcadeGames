@@ -9,7 +9,7 @@ import {
   World,
   type CoreComponentRegistry,
   type Entity
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { colors } from "../../../theme/colors";
 import type { IDrawAdapter } from "./DrawAdapter";
 import {

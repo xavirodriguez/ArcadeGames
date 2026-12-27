@@ -1,4 +1,4 @@
-import type { Theme, ShapeDrawer, World, EffectDrawer } from "@tiny-aster/core";
+import type { Theme, ShapeDrawer, World, EffectDrawer } from "@arcadekernel/core";
 import type { OutrunComponentRegistry, OutrunEventRegistry, RoadSegmentSprite } from "../types/OutrunTypes";
 import type { OutrunConfig } from "../types/OutrunConfigSchema";
 import type { OutrunVisualPaletteResource } from "../types/OutrunVisualTypes";

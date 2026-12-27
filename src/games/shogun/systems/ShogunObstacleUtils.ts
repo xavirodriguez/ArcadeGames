@@ -1,4 +1,4 @@
-import type { World } from "@tiny-aster/core";
+import type { World } from "@arcadekernel/core";
 import type { ShogunConfig } from "../types/ShogunConfigSchema";
 import type {
   MetaStateComponent,

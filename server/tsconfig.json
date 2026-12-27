@@ -15,13 +15,13 @@
     "emitDecoratorMetadata": true,
     "baseUrl": ".",
     "paths": {
-      "@tiny-aster/core": ["../packages/core/src/index.ts"],
-      "@tiny-aster/core/*": ["../packages/core/src/*"],
-      "@tiny-aster/core/games/asteroids": ["../src/games/asteroids/index.ts"],
-      "@tiny-aster/react-native": ["../packages/react-native/src/index.ts"],
-      "@tiny-aster/network": ["../packages/network/src/index.ts"],
-      "@tiny-aster/gameplay-kit": ["../packages/gameplay-kit/src/index.ts"],
-      "@tiny-aster/gameplay-kit/*": ["../packages/gameplay-kit/src/*"]
+      "@arcadekernel/core": ["../packages/core/src/index.ts"],
+      "@arcadekernel/core/*": ["../packages/core/src/*"],
+      "@arcadekernel/core/games/asteroids": ["../src/games/asteroids/index.ts"],
+      "@arcadekernel/react-native": ["../packages/react-native/src/index.ts"],
+      "@arcadekernel/network": ["../packages/network/src/index.ts"],
+      "@arcadekernel/gameplay-kit": ["../packages/gameplay-kit/src/index.ts"],
+      "@arcadekernel/gameplay-kit/*": ["../packages/gameplay-kit/src/*"]
     }
   },
   "include": ["src/**/*.ts"]

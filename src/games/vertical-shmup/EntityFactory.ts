@@ -1,5 +1,5 @@
-import { World, Entity, EntityBuilder, ShapeType, CircleShape, BoundaryComponent, createDeferredEntity, createTransformComponent } from "@tiny-aster/core";
-import { CollisionLayers } from "@tiny-aster/gameplay-kit";
+import { World, Entity, EntityBuilder, ShapeType, CircleShape, BoundaryComponent, createDeferredEntity, createTransformComponent } from "@arcadekernel/core";
+import { CollisionLayers } from "@arcadekernel/gameplay-kit";
 import { BulletPatternComponent, ShmupComponentRegistry, ShmupEnemyArchetype, ShmupEnemyComponent } from "./types/ShmupTypes";
 import type { BossPhase } from "./boss/bossPhase";
 import { ShmupConfig } from "./types/ShmupConfigSchema";

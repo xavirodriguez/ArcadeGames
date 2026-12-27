@@ -1,4 +1,4 @@
-import { System, World, CoreComponentRegistry } from "@tiny-aster/core";
+import { System, World, CoreComponentRegistry } from "@arcadekernel/core";
 import { tickHitRunCombatDefense } from "./HitRunCombatDefense";
 
 /** Advances guard-break recovery and guard regeneration in simulation time. */

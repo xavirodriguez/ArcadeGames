@@ -1,4 +1,4 @@
-import { System, World, VelocityComponent } from "@tiny-aster/core";
+import { System, World, VelocityComponent } from "@arcadekernel/core";
 import { GeometryWarsComponentRegistry } from "../types/GeometryWarsRegistry";
 import { GeometryWarsConfig } from "../config/GeometryWarsConfig";
 

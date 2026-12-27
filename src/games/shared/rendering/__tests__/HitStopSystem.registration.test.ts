@@ -1,4 +1,4 @@
-import { Schedule, SystemPhase, World, type CoreComponentRegistry } from "@tiny-aster/core";
+import { Schedule, SystemPhase, World, type CoreComponentRegistry } from "@arcadekernel/core";
 import {
   HitStopSystem,
   HitStopPriority,

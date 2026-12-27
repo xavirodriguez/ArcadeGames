@@ -5,12 +5,15 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@tiny-aster/core>zod': 4.4.3
+  '@arcadekernel/core>zod': 4.4.3
 
 importers:
 
   .:
     dependencies:
+      '@arcadekernel/games':
+        specifier: workspace:*
+        version: link:packages/games
       '@colyseus/sdk':
         specifier: ^0.17.37
         version: 0.17.42(@colyseus/core@0.17.43)(typescript@5.9.3)(zod@4.4.3)
@@ -47,9 +50,6 @@ importers:
       '@tailwindcss/postcss':
         specifier: ^4.1.12
         version: 4.3.0
-      '@tiny-aster/games':
-        specifier: workspace:*
-        version: link:packages/games
       autoprefixer:
         specifier: ^10.4.21
         version: 10.5.0(postcss@8.5.15)
@@ -359,7 +359,7 @@ importers:
 
   packages/gameplay-kit:
     dependencies:
-      '@tiny-aster/core':
+      '@arcadekernel/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -381,10 +381,10 @@ importers:
 
   packages/games:
     dependencies:
-      '@tiny-aster/core':
+      '@arcadekernel/core':
         specifier: workspace:*
         version: link:../core
-      '@tiny-aster/gameplay-kit':
+      '@arcadekernel/gameplay-kit':
         specifier: workspace:*
         version: link:../gameplay-kit
     devDependencies:
@@ -418,12 +418,12 @@ importers:
 
   packages/network-colyseus:
     dependencies:
+      '@arcadekernel/core':
+        specifier: workspace:*
+        version: link:../core
       '@colyseus/sdk':
         specifier: ^0.17.37
         version: 0.17.42(@colyseus/core@0.17.43)(typescript@5.9.3)(zod@4.6.7)
-      '@tiny-aster/core':
-        specifier: workspace:*
-        version: link:../core
     devDependencies:
       '@types/node':
         specifier: ^25.9.3
@@ -437,7 +437,7 @@ importers:
 
   packages/react-native:
     dependencies:
-      '@tiny-aster/core':
+      '@arcadekernel/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -468,7 +468,7 @@ importers:
 
   packages/renderer-canvas:
     dependencies:
-      '@tiny-aster/core':
+      '@arcadekernel/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -481,12 +481,12 @@ importers:
 
   packages/renderer-skia:
     dependencies:
+      '@arcadekernel/core':
+        specifier: workspace:*
+        version: link:../core
       '@shopify/react-native-skia':
         specifier: 2.6.2
         version: 2.6.2(react-native-reanimated@4.5.1(react-native-worklets@0.10.4(@babel/core@7.29.7)(@react-native/metro-config@0.86.3(@babel/core@7.29.7))(react-native@0.86.3(@babel/core@7.29.7)(@react-native/jest-preset@0.86.3(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.86.3(@babel/core@7.29.7))(@types/react@19.2.17)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@babel/core@7.29.7)(@react-native/jest-preset@0.86.3(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.86.3(@babel/core@7.29.7))(@types/react@19.2.17)(react@19.2.3))(react@19.2.3))(react-native@0.86.3(@babel/core@7.29.7)(@react-native/jest-preset@0.86.3(@babel/core@7.29.7)(react@19.2.3))(@react-native/metro-config@0.86.3(@babel/core@7.29.7))(@types/react@19.2.17)(react@19.2.3))(react@19.2.3)
-      '@tiny-aster/core':
-        specifier: workspace:*
-        version: link:../core
     devDependencies:
       tsup:
         specifier: ^8.0.0
@@ -497,6 +497,15 @@ importers:
 
   server:
     dependencies:
+      '@arcadekernel/core':
+        specifier: 'workspace:'
+        version: link:../packages/core
+      '@arcadekernel/games':
+        specifier: 'workspace:'
+        version: link:../packages/games
+      '@arcadekernel/network':
+        specifier: 'workspace:'
+        version: link:../packages/network
       '@colyseus/core':
         specifier: ^0.18.30
         version: 0.18.30(@colyseus/better-call@1.3.3(zod@4.6.7))(@colyseus/schema@5.0.52(typescript@5.9.3))(@colyseus/ws-transport@0.18.5)(@pm2/io@6.1.0)(express@5.2.1)(zod@4.6.7)
@@ -506,15 +515,6 @@ importers:
       '@colyseus/ws-transport':
         specifier: ^0.18.5
         version: 0.18.5(@colyseus/core@0.18.30)(express@5.2.1)
-      '@tiny-aster/core':
-        specifier: 'workspace:'
-        version: link:../packages/core
-      '@tiny-aster/games':
-        specifier: 'workspace:'
-        version: link:../packages/games
-      '@tiny-aster/network':
-        specifier: 'workspace:'
-        version: link:../packages/network
       '@types/better-sqlite3':
         specifier: ^7.6.13
         version: 7.6.13
@@ -12199,9 +12199,7 @@ snapshots:
       metro-runtime: 0.84.5
     transitivePeerDependencies:
       - '@babel/core'
-      - bufferutil
       - supports-color
-      - utf-8-validate
 
   '@react-native/normalize-colors@0.74.89': {}
 

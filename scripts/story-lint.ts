@@ -21,7 +21,7 @@ import {
   escapeRoute01Encounter,
   keplerPhase2Encounter,
   keplerPhase3Encounter
-} from "@tiny-aster/games";
+} from "@arcadekernel/games";
 
 /**
  * Node filesystem provider for reading JSON packages during story-lint.

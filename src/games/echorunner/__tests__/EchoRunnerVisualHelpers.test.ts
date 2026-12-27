@@ -9,7 +9,7 @@ import {
   resolveEchoPlayerRunTrails,
 } from "../rendering/EchoRunnerVisualHelpers";
 import { resolveEchoRunnerPalette } from "../rendering/EchoRunnerVisualUtils";
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 
 describe("EchoRunnerVisualHelpers", () => {
   const world = new World();

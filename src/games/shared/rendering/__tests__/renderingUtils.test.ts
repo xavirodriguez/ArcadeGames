@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import {
   ensureSkiaAvailable,
   getRenderGuard,
@@ -39,7 +39,7 @@ describe("renderingUtils", () => {
     it("should return RenderComponent if visible is true", () => {
       const world = new World();
       const entity = world.createEntity();
-      const renderComp: import("@tiny-aster/core").RenderComponent = {
+      const renderComp: import("@arcadekernel/core").RenderComponent = {
         type: "Render",
         visible: true,
         opacity: 1,
@@ -65,7 +65,7 @@ describe("renderingUtils", () => {
     it("should return TransformComponent if present", () => {
       const world = new World();
       const entity = world.createEntity();
-      const transformComp: import("@tiny-aster/core").TransformComponent = {
+      const transformComp: import("@arcadekernel/core").TransformComponent = {
         type: "Transform",
         x: 10,
         y: 20,
@@ -88,7 +88,7 @@ describe("renderingUtils", () => {
     it("should return fallback size and color when not provided on RenderComponent", () => {
       const world = new World();
       const entity = world.createEntity();
-      const renderComp: import("@tiny-aster/core").RenderComponent = {
+      const renderComp: import("@arcadekernel/core").RenderComponent = {
         type: "Render",
         visible: true,
         opacity: 1,

@@ -1,5 +1,5 @@
 import { VerticalShmupGame } from "../VerticalShmupGame";
-import { resolveViewportDimensions } from "@tiny-aster/core";
+import { resolveViewportDimensions } from "@arcadekernel/core";
 import { createEnemy, createEnemyBullet } from "../EntityFactory";
 import type { EnemyBulletPool, PlayerBulletPool } from "../EntityPool";
 import type { ShmupConfig } from "../types/ShmupConfigSchema";

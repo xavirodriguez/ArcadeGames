@@ -16,7 +16,7 @@ import Animated, {
   withTiming,
   runOnJS,
 } from "react-native-reanimated";
-import { TouchInputState, applyDeadzone2D } from "@tiny-aster/core";
+import { TouchInputState, applyDeadzone2D } from "@arcadekernel/core";
 import { colors } from "@/theme/colors";
 import { HUD_SURFACE_TOKENS } from "@/theme/hudTokens";
 import { hapticImpactLight } from "@/utils/haptics";

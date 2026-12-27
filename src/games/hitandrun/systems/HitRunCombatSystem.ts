@@ -5,7 +5,7 @@ import {
   Entity,
   EventBus,
   CoreComponentRegistry
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { depthZOverlap, DEFAULT_HALF_DEPTH } from "../combat/HitVolume";
 import { isFriendly } from "../combat/faction";
 import { resolveHitRunDamage } from "../combat/HitRunCombatDefense";

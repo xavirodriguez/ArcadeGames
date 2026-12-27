@@ -5,7 +5,7 @@ import {
   SystemPhase,
   TTLSystem,
   type InputStateComponent,
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { FlappyBirdGame } from "../FlappyBirdGame";
 import { FlappyBirdInputSystem } from "../systems/FlappyBirdInputSystem";
 import {

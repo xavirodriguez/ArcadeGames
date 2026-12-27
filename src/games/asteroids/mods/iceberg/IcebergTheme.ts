@@ -1,6 +1,6 @@
-import type { Theme } from "@tiny-aster/core";
+import type { Theme } from "@arcadekernel/core";
 import type { ThemeModule } from "../../presentation/types";
-import { ICEBERG_PALETTE } from "@tiny-aster/games";
+import { ICEBERG_PALETTE } from "@arcadekernel/games";
 import {
   drawIcebergPlayerShip,
   drawIcebergAsteroid,

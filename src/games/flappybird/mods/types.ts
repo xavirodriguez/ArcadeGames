@@ -1,4 +1,4 @@
-import type { ShapeDrawer, EffectDrawer } from "@tiny-aster/core";
+import type { ShapeDrawer, EffectDrawer } from "@arcadekernel/core";
 import type { SkCanvas } from "@shopify/react-native-skia";
 import type { FlappyBirdComponentRegistry } from "../types/FlappyBirdTypes";
 import type { ThemeModuleDescriptor } from "../../shared/presentation/AestheticModules";

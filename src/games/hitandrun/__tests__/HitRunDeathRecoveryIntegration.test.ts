@@ -3,7 +3,7 @@ import {
   TimeScale,
   World,
   CoreComponentRegistry
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { createBeltInputComponent } from "../belt/BeltMovementTypes";
 import {
   DEATH_FLOW_RESOURCE,

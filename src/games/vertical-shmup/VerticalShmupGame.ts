@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
-import { BaseGame, ConfigService, NetworkManager, NetworkController, NullBaseGame, WebAudioPlayer, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, GameDefinition, BaseGameConfig, World, AssetLoader } from "@tiny-aster/core";
-import type { AssetSource } from "@tiny-aster/core";
+import { BaseGame, ConfigService, NetworkManager, NetworkController, NullBaseGame, WebAudioPlayer, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, GameDefinition, BaseGameConfig, World, AssetLoader } from "@arcadekernel/core";
+import type { AssetSource } from "@arcadekernel/core";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";
 import { loadAndMutateConfig } from "../shared/configHelper";
 import { registerMutatorHook } from "../../utils/MutatorRegistry";
@@ -12,7 +12,7 @@ import type { PowerLossResult, PowerPickupResult } from "./player/powerMath";
 import { ScoringSystem } from "./systems/ScoringSystem";
 import { initializeShmupRenderer } from "./rendering/ShmupRenderer";
 import { registerSharedVFX } from "../shared/rendering/SharedVFX";
-import { Renderer, RenderContext } from "@tiny-aster/core";
+import { Renderer, RenderContext } from "@arcadekernel/core";
 import { ShmupGameScene } from "./scenes/ShmupGameScene";
 import { SpriteRegistry, preloadAllSpriteSheets } from "../shared/sprites";
 import { SHMUP_SPRITE_ASSET_ENTRIES, SHMUP_SPRITE_IDS } from "./rendering/ShmupSpriteAssets";

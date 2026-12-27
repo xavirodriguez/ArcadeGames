@@ -23,7 +23,7 @@ import type {
   TowerDefenseComponentRegistry,
 } from "../../games/tower-defense/types/TowerDefenseTypes";
 import { paperDuskConceptPack } from "../../theme/conceptPacks/paperDuskConceptPack";
-import type { Theme, Renderer, ViewportSnapshot } from "@tiny-aster/core";
+import type { Theme, Renderer, ViewportSnapshot } from "@arcadekernel/core";
 
 import {
   GameScreen,

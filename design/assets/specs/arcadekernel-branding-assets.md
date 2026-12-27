@@ -1,6 +1,6 @@
-# Asset Specs — System: Tiny Aster Branding
+# Asset Specs — System: ArcadeKernel Branding
 
-> **Source**: Manual visual-needs description (no `design/gdd/tiny-aster-branding.md` exists; Option A approved 2026-12-12). Manifest contexts: Asteroids, Platformer, Racing in `design/assets/asset-manifest.md`.
+> **Source**: Manual visual-needs description (no `design/gdd/arcadekernel-branding.md` exists; Option A approved 2026-12-12). Manifest contexts: Asteroids, Platformer, Racing in `design/assets/asset-manifest.md`.
 > **Art Bible**: `design/art/art-bible.md` (APPROVED v1.0.0)
 > **Technical Preferences**: `docs/framework/technical-preferences.md`
 > **Generated**: 2026-12-12
@@ -1026,6 +1026,6 @@ Manifest: `src/games/shared/sprites/generated/racing_lap_counter.generated.ts`
 
 ### Art refresh — 2026-12-14 (ASSET-067–070)
 
-ASSET-067–070 have been redrawn as crisp 32×32 RGBA pixel sprites. Runtime IDs, full-image configs, centered anchors, and generated import paths remain unchanged. Palette roles follow the Tiny Aster Art Bible: player blue for the hero, threat red for the enemy, reward gold for the coin, and hanko vermillion for the life heart. Each source Aseprite file contains one editable RGBA layer and one compressed cel; runtime image.png and generated atlas files are byte-identical copies of the source PNG.
+ASSET-067–070 have been redrawn as crisp 32×32 RGBA pixel sprites. Runtime IDs, full-image configs, centered anchors, and generated import paths remain unchanged. Palette roles follow the ArcadeKernel Art Bible: player blue for the hero, threat red for the enemy, reward gold for the coin, and hanko vermillion for the life heart. Each source Aseprite file contains one editable RGBA layer and one compressed cel; runtime image.png and generated atlas files are byte-identical copies of the source PNG.
 
 Art refresh — 2026-12-15 (ASSET-071–078, ASSET-079–090): redrawn as programmatic 32×32 pixel maps (pixel grids following the Visual Descriptions above; Racing bands hard-stepped cyan→red→gold, pause/sound/restart value-inverted for the dark base), converted to editable `.aseprite` sources via the LibreSprite bridge. Runtime IDs, full-image configs, centered anchors, and generated import paths are unchanged.

@@ -1,4 +1,4 @@
-import { System, World, ShapeType, CircleShape } from "@tiny-aster/core";
+import { System, World, ShapeType, CircleShape } from "@arcadekernel/core";
 import { GalaxianComponentRegistry, GalaxianEnemyComponent, GalaxianStateComponent } from "../types/GalaxianTypes";
 import { GalaxianConfig } from "../types/GalaxianConfigSchema";
 import { BulletPool } from "../EntityPool";

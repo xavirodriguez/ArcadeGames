@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { StyleSheet, View, Text, ScrollView, TouchableOpacity } from "react-native";
 import { router } from "expo-router";
-import { World, EventBus, StoryRuntime, CYOAScene, ArcadeKernel, ArcadeState } from "@tiny-aster/core";
+import { World, EventBus, StoryRuntime, CYOAScene, ArcadeKernel, ArcadeState } from "@arcadekernel/core";
 import { caveAdventureGraph } from "../../games/shared/story/TheCaveAdventure";
 import { useTranslation } from "../../hooks/useTranslation";
 import { GameScreen } from "../../components/ui/GameScreen";

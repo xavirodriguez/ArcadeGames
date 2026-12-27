@@ -9,7 +9,7 @@ import {
   TTLComponent,
   ProjectileParams,
   ProjectileComponents
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 export interface BasePooledComponentOptions {
   shape: string;

@@ -2,7 +2,7 @@ import {
   System,
   World,
   type CoreComponentRegistry
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import type { BeltElevationComponent } from "../belt/BeltElevationComponent";
 
 const LAND_SQUASH_WINDOW_SECONDS = 0.15;

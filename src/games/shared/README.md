@@ -12,7 +12,7 @@ Código compartido entre múltiples juegos.
 ## Estructura actual
 
 Los módulos reutilizables de arcade/combat/spawn/types ya no viven en esta carpeta:
-se movieron a `@tiny-aster/gameplay-kit` (`packages/gameplay-kit/src/`). La lista
+se movieron a `@arcadekernel/gameplay-kit` (`packages/gameplay-kit/src/`). La lista
 anterior de carpetas `arcade/`, `combat/`, `spawn/` y `types/` quedó obsoleta y se
 registró en `docs/HISTORICAL_RECORD.md` §14.
 

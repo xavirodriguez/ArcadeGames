@@ -1,4 +1,4 @@
-import { System, World, ComponentRegistry, EventRegistry, EventBus, CoreEvents } from "@tiny-aster/core";
+import { System, World, ComponentRegistry, EventRegistry, EventBus, CoreEvents } from "@arcadekernel/core";
 import { DialogueBoxComponent } from "./DialogueBoxComponent";
 
 /**

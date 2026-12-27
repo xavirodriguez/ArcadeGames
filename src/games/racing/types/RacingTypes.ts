@@ -1,4 +1,4 @@
-import { Component, CoreComponentRegistry, CanonicalActionName } from "@tiny-aster/core";
+import { Component, CoreComponentRegistry, CanonicalActionName } from "@arcadekernel/core";
 
 export interface RacingGameState extends Component {
   type: "RacingState";

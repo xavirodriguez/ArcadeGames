@@ -1,4 +1,4 @@
-import type { AsteroidConfig } from "@tiny-aster/games";
+import type { AsteroidConfig } from "@arcadekernel/games";
 
 /** Input that the bot injects each tick via `game.setInputState`. */
 export interface BotInput {

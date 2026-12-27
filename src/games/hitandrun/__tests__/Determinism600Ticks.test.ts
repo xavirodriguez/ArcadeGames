@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, hashSoA, SoAWorldSnapshot } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, hashSoA, SoAWorldSnapshot } from "@arcadekernel/core";
 import { registerBeltSystems } from "../belt/registerBeltSystems";
 import { registerHitRunAI } from "../ai/registerHitRunAI";
 import { registerHitRunWeapons } from "../weapons/registerHitRunWeapons";

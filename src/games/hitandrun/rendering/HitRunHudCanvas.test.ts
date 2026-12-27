@@ -1,4 +1,4 @@
-import type { CoreComponentRegistry } from "@tiny-aster/core";
+import type { CoreComponentRegistry } from "@arcadekernel/core";
 import {
   createHitRunHudPresentationData,
   type HitRunHudWorld

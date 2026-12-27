@@ -6,7 +6,7 @@ import {
   SystemPhase,
   World,
   CoreComponentRegistry
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { BeltMovementSystem } from "./BeltMovementSystem";
 import { BeltElevationSystem } from "./BeltElevationSystem";
 import { BeltDepthScaleSystem } from "./BeltDepthScaleSystem";

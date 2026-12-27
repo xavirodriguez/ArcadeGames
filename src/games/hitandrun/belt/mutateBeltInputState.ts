@@ -2,7 +2,7 @@
  * Bridge from UI / setInputState partial actions → BeltInput on the player.
  */
 
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
 import type { BeltInputComponent, BeltInputPartial } from "./BeltMovementTypes";
 import { resolveHitRunAim } from "../input/resolveHitRunAim";
 

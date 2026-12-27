@@ -1,7 +1,7 @@
-# @tiny-aster/renderer-canvas — Canvas 2D Renderer
+# @arcadekernel/renderer-canvas — Canvas 2D Renderer
 
 > **Version:** Pinned in `package.json` (workspace:*)
-> **Implements:** `@tiny-aster/core` `IRenderer`
+> **Implements:** `@arcadekernel/core` `IRenderer`
 > **Platform:** Web (Expo Web, standard browsers)
 > **Source:** `packages/renderer-canvas/src/`
 
@@ -34,7 +34,7 @@
 ## Usage
 ```typescript
 // Automatic via React Native provider
-import { CanvasRenderer } from '@tiny-aster/renderer-canvas';
+import { CanvasRenderer } from '@arcadekernel/renderer-canvas';
 const renderer = new CanvasRenderer(canvasElement, { width, height });
 
 // In game system (Presentation phase)

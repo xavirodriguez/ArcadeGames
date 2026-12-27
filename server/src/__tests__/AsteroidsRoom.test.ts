@@ -1,8 +1,8 @@
 import { AsteroidsRoom } from "../AsteroidsRoom";
 import { type Client, CloseCode } from "@colyseus/core";
-import { World, TouchInputState, type NetworkBudgetManager, type ClientAckTracker, type ReplicationStateTracker } from "@tiny-aster/core";
-import { type InputRingBuffer } from "@tiny-aster/network";
-import { AsteroidsComponentRegistry, AsteroidsEventRegistry, findPlayerSlotByPlayerId, findShipByPlayerId } from "@tiny-aster/games";
+import { World, TouchInputState, type NetworkBudgetManager, type ClientAckTracker, type ReplicationStateTracker } from "@arcadekernel/core";
+import { type InputRingBuffer } from "@arcadekernel/network";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry, findPlayerSlotByPlayerId, findShipByPlayerId } from "@arcadekernel/games";
 import { InputFrame } from "../NetTypes";
 
 type AsteroidsRoomInternalAccess = AsteroidsRoom & { world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry>; playerEntities: Map<string, number>; despawnPlayer(client: Client, entity?: number): void; inputBuffers: Map<string, InputRingBuffer>; cleanupClient(client: Client): void; reconnectionGraceSeconds: number; budgetManager: NetworkBudgetManager; ackTracker: ClientAckTracker; replicationStateTracker: ReplicationStateTracker | null; replicate(): void };

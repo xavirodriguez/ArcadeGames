@@ -1,4 +1,4 @@
-import { Renderer, RenderContext } from "@tiny-aster/core";
+import { Renderer, RenderContext } from "@arcadekernel/core";
 import { CentipedeGame } from "../CentipedeGame";
 import { CentipedeEntityFactory } from "../EntityFactory";
 import { CentipedeComponentRegistry } from "../types/CentipedeTypes";

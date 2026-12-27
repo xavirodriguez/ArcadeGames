@@ -6,4 +6,4 @@ export type {
   SpriteImageSource,
   SpriteSheetDefinition as SpriteSheetDef,
   SpriteAnimatorComponent
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";

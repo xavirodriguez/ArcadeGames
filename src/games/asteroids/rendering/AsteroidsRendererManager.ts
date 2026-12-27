@@ -3,8 +3,8 @@ import {
   EffectDrawer,
   Renderer,
   RendererUtils
-} from "@tiny-aster/core";
-import { AsteroidsComponentRegistry } from "@tiny-aster/games";
+} from "@arcadekernel/core";
+import { AsteroidsComponentRegistry } from "@arcadekernel/games";
 import {
   drawAsteroidsPlayerShip as canvasDrawAsteroidsPlayerShip,
   drawAsteroidsAsteroid as canvasDrawAsteroidsAsteroid,

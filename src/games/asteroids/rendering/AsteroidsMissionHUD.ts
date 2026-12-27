@@ -1,5 +1,5 @@
-import { EffectDrawer } from "@tiny-aster/core";
-import { AsteroidsComponentRegistry } from "@tiny-aster/games";
+import { EffectDrawer } from "@arcadekernel/core";
+import { AsteroidsComponentRegistry } from "@arcadekernel/games";
 import { createCanvasMissionHUD } from "../../shared/rendering/SharedMissionHUD";
 
 /**

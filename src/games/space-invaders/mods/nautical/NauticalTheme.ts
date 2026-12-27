@@ -1,6 +1,6 @@
 import type { SpaceInvadersThemeModule } from "../types";
-import { SystemPhase } from "@tiny-aster/core";
-import type { EffectDrawer } from "@tiny-aster/core";
+import { SystemPhase } from "@arcadekernel/core";
+import type { EffectDrawer } from "@arcadekernel/core";
 import { preloadAllSpriteSheets } from "../../../shared/sprites";
 import { registerNauticalChartCanvasEffects, registerNauticalChartSkiaEffects } from "./rendering/registerNauticalChartEffects";
 import { drawSeaDragonSpriteCanvas, drawSkiaSeaDragonSprite, SEA_DRAGON_SHAPE } from "../../rendering/SeaDragonVisuals";

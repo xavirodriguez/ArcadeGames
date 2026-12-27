@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
 
 export function storePreviousTransforms(world: World<CoreComponentRegistry>): void {
   const entities = world.query("Transform");

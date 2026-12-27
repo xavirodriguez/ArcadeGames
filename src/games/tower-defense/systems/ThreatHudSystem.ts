@@ -1,4 +1,4 @@
-import { System, SystemPhase, World } from "@tiny-aster/core";
+import { System, SystemPhase, World } from "@arcadekernel/core";
 import type {
   TowerDefenseComponentRegistry,
   GameStateComponent,

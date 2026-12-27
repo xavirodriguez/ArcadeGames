@@ -1,4 +1,4 @@
-import type { ViewportResolveInput } from "@tiny-aster/core";
+import type { ViewportResolveInput } from "@arcadekernel/core";
 
 /** Shape of the `GameConfig` world resource read by the renderer. */
 export interface ViewportGameConfigLike {

@@ -1,4 +1,4 @@
-import type { CoreComponentRegistry, World } from "@tiny-aster/core";
+import type { CoreComponentRegistry, World } from "@arcadekernel/core";
 import type { IDrawAdapter } from "../DrawAdapter";
 import type { VFXFamily } from "../VFXEffectIR";
 import {

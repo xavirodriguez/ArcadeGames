@@ -1,4 +1,4 @@
-import { System, World, TouchInputState, hasInputAction } from "@tiny-aster/core";
+import { System, World, TouchInputState, hasInputAction } from "@arcadekernel/core";
 import { computeCarPhysics } from "../physics/CarPhysics";
 import type { RacingConfig } from "../types/RacingConfigSchema";
 import type { RacingComponentRegistry, RacingEventRegistry } from "../types/RacingRegistry";

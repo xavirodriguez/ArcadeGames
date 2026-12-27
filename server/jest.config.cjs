@@ -11,5 +11,8 @@ module.exports = {
   transformIgnorePatterns: [],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node', 'mjs'],
   testMatch: ['**/__tests__/**/*.test.ts', '**/*.test.ts'],
+  moduleNameMapper: {
+    '^@arcadekernel/gameplay-kit$': '<rootDir>/../packages/gameplay-kit/src/index.ts',
+  },
   modulePathIgnorePatterns: ['/dist/', '/node_modules/']
 };

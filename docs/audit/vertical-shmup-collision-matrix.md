@@ -2,7 +2,7 @@
 
 - **Date:** 2026-11-16
 - **Scope:** `src/games/vertical-shmup/` entity factories and pools
-- **Source of truth:** `CollisionLayers` in `@tiny-aster/gameplay-kit`
+- **Source of truth:** `CollisionLayers` in `@arcadekernel/gameplay-kit`
 
 ## Layer constants
 
@@ -52,4 +52,4 @@ Enemy bodies and enemy bullets share the `ENEMY` layer. The player mask includes
 - `EntityFactory.createPlayer` / `createEnemy`
 - `EntityPool` player/enemy bullet prefabs
 - `ShmupSingleHitGuardSystem`
-- `CombatSystem` (`@tiny-aster/gameplay-kit`)
+- `CombatSystem` (`@arcadekernel/gameplay-kit`)

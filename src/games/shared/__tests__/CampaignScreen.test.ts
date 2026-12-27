@@ -13,7 +13,7 @@ jest.mock("react-native-reanimated", () => ({
 }));
 
 import { CampaignScreen } from "../../../components/CampaignScreen";
-import { GameDefinitionRegistry, CampaignGameResolver, BaseGame } from "@tiny-aster/core";
+import { GameDefinitionRegistry, CampaignGameResolver, BaseGame } from "@arcadekernel/core";
 import { registerDefaultCampaignGames } from "../../../services/CampaignGameRegistryService";
 import { proofOfConceptStoryGraph } from "../story/ProofOfConceptStoryGraph";
 
@@ -89,7 +89,7 @@ describe("CampaignScreen Component & Resolver Tests", () => {
   });
 
   it("verifies MidGameNarrativeDirector updates performance variables on StoryRuntime upon game:over", () => {
-    const { StoryRuntime, EventBus, MidGameNarrativeDirector } = require("@tiny-aster/core");
+    const { StoryRuntime, EventBus, MidGameNarrativeDirector } = require("@arcadekernel/core");
     const runtime = new StoryRuntime(proofOfConceptStoryGraph);
     const bus = new EventBus();
     const director = new MidGameNarrativeDirector();
@@ -127,7 +127,7 @@ describe("CampaignScreen Component & Resolver Tests", () => {
   });
 
   it("generates deterministic session seeds based on campaign slotId using RandomService", () => {
-    const { RandomService } = require("@tiny-aster/core");
+    const { RandomService } = require("@arcadekernel/core");
 
     const deriveSeedFromSlot = (slotId: string): number => {
       let seedValue = 0;

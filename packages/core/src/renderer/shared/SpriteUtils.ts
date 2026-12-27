@@ -52,7 +52,7 @@ export function applySpriteTransform<TContext>(
     adapter.scale(ctx, transform.flipX, transform.flipY);
   }
   // Note: Anchor offset is typically handled by the destination rect calculation
-  // in calculateSpriteDestinationRect (from @tiny-aster/core)
+  // in calculateSpriteDestinationRect (from @arcadekernel/core)
 }
 
 /**
@@ -105,7 +105,7 @@ export function shouldWarnSpriteFailure(entity: Entity, isDev: boolean): boolean
 
 /** Gets the placeholder size based on render component or default. */
 export function getSpritePlaceholderSize<TRegistry extends CoreComponentRegistry>(
-  world: import("@tiny-aster/core").World<TRegistry>,
+  world: import("@arcadekernel/core").World<TRegistry>,
   entity: Entity
 ): number {
   const render = world.getComponent(entity, "Render" as Extract<keyof TRegistry, string>) as RenderComponent | undefined;

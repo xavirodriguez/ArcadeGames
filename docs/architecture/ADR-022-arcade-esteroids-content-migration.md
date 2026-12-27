@@ -1,4 +1,4 @@
-# ADR-022: Migración de contenido de arcade-esteroids (Tiny Aster Studio)
+# ADR-022: Migración de contenido de arcade-esteroids (ArcadeKernel Studio)
 
 ## Status
 Accepted
@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-El proyecto hijo `arcade-esteroids` ("Tiny Aster Studio",
+El proyecto hijo `arcade-esteroids` ("ArcadeKernel Studio",
 `github.com/xavirodriguez/arcade-esteroids`) nació el 2026-12-22 como un
 estudio web (React 19 + Vite + `@google/genai`, plantilla `google-gemini/
 aistudio-repository-template`) construido sobre una copia vendorizada del
@@ -24,7 +24,7 @@ GitHub ni de copias no verificadas contra ese SHA.
 Auditoría del contenido del estudio (inventario completo en memoria del
 proyecto, 2026-12-22):
 
-- `vendor/tiny-aster/` (core 272 + gameplay-kit 50 + renderer-canvas 5
+- `vendor/arcadekernel/` (core 272 + gameplay-kit 50 + renderer-canvas 5
   archivos) es una **copia snapshot de `master` sin tests**, creada el mismo
   día. No contiene mejoras al motor; fusionarla de vuelta sería reintroducir
   un fork no testeado.
@@ -79,7 +79,7 @@ Se migra **juegos + contenido**, en este orden estricto:
 
 ### 2. Exclusiones explícitas
 
-- **`vendor/tiny-aster/`**: nunca se fusiona de vuelta. Los paquetes
+- **`vendor/arcadekernel/`**: nunca se fusiona de vuelta. Los paquetes
   canónicos `packages/*` son la única fuente de verdad del motor.
 - **Los 16 juegos duplicados**: las versiones del monorepo son estrictamente
   superiores en integración; portar las del estudio sería una regresión.
@@ -97,7 +97,7 @@ el patrón ya establecido de los juegos single-player (outrun, hitandrun,
 platformer, …).
 
 **Criterio de topología (insumo para W7-A):** `packages/games`
-(`@tiny-aster/games`) aloja juegos **cuando existe multiplayer autoritativo**
+(`@arcadekernel/games`) aloja juegos **cuando existe multiplayer autoritativo**
 —sus tres actuales integrantes (asteroids, geometrywars, space-invaders) son
 exactamente los que tienen salas Colyseus en `server`—, no por género.
 shogun y streets no tienen requisito de servidor; ponerlos en el paquete
@@ -241,10 +241,10 @@ Cada PR: `pnpm run check:agent-guardrails`, suite Jest afectada,
 
 ## Closure Note (2026-12-24 — EP-010)
 
-- **Estado de migración:** 9/9 stories (`ST-030`–`ST-038`) completadas. `shogun` (Senda del Samurái) y `streets` (Furia Urbana) están registrados en `src/app/` y localizados (`es`/`en`), y el sistema de 10 sectores (`ST-037`) está integrado en `@tiny-aster/games` bajo `options.sectorId >= 1` sin alterar el modo clásico ni romper determinismo de rollback.
+- **Estado de migración:** 9/9 stories (`ST-030`–`ST-038`) completadas. `shogun` (Senda del Samurái) y `streets` (Furia Urbana) están registrados en `src/app/` y localizados (`es`/`en`), y el sistema de 10 sectores (`ST-037`) está integrado en `@arcadekernel/games` bajo `options.sectorId >= 1` sin alterar el modo clásico ni romper determinismo de rollback.
 - **Estado de ACs (EP-010):** `AC-01`–`AC-06` verificadas (`pnpm run check:agent-guardrails` exit 0); `AC-07` (perfilado Playwright `tmp-ep010-perf.spec.ts` a `1×` y `4×` CPU throttle) medido en `production/qa/evidence/EP-010/frame-budget-ac07.md` (0 errores consola/página; bajo `4×` throttle supera `16.67ms`/`33.33ms`: `shogun` p50 `66.7ms`, `streets` p50 `133.3ms` — pasada de optimización recomendada antes de builds de gama baja).
-- **Exclusiones respetadas (§2):** Confirmado cero migración de `vendor/tiny-aster/`, los 16 juegos duplicados, `vfxEngine.ts`/`juiceChannel.ts`, `soundSynth.ts`, `InspectorPanel`, `codeGenerator` ni parámetros URL generales.
-- **Desviaciones MVP canvas-only (§4) y plan Skia:** Ambos juegos utilizan exclusivamente `@tiny-aster/renderer-canvas` (`ShogunRenderer`, `StreetsRenderer`) sin backend Skia en este MVP. La paridad dual (ADR-002) queda diferida a una fase dedicada de renderizado nativo (`SkiaRenderer` + `SkiaShapeDrawers`, replicando los contratos `ShogunHudStrings` / `StreetsHudStrings` y manteniendo la separación simulación/presentación).
+- **Exclusiones respetadas (§2):** Confirmado cero migración de `vendor/arcadekernel/`, los 16 juegos duplicados, `vfxEngine.ts`/`juiceChannel.ts`, `soundSynth.ts`, `InspectorPanel`, `codeGenerator` ni parámetros URL generales.
+- **Desviaciones MVP canvas-only (§4) y plan Skia:** Ambos juegos utilizan exclusivamente `@arcadekernel/renderer-canvas` (`ShogunRenderer`, `StreetsRenderer`) sin backend Skia en este MVP. La paridad dual (ADR-002) queda diferida a una fase dedicada de renderizado nativo (`SkiaRenderer` + `SkiaShapeDrawers`, replicando los contratos `ShogunHudStrings` / `StreetsHudStrings` y manteniendo la separación simulación/presentación).
 - **Desviaciones menores registradas:** (1) `?seed=` se lee directamente de `window.location.search` en `src/app/shogun/index.tsx:27` y `src/app/streets/index.tsx:26` en lugar del patrón `__outrunDebug` (ST-038 AC-07); (2) ambos juegos no se añaden a builds por-target hasta resolver la poda de rutas W7-B/W7-C (ST-038 §Restricciones).
 - **Alcance posterior separado:** La campaña de 20 escenarios de asteroids (`src/games/asteroids/campaign20/`) se rige por [ADR-023](ADR-023-campaign20-simulation-port.md), fuera de EP-010.
 - **Trazabilidad y consumo del espejo:** Verificado cero imports de tiempo de compilación hacia `arcade-esteroids-archive` ni `vendor/`. El espejo local `/Users/javierrodriguez/React-Projects/arcade-esteroids-archive` @ `ab1164a3589797e63b1309e0edab942dfd4e47ba` queda marcado como **consumido** para el alcance de EP-010.

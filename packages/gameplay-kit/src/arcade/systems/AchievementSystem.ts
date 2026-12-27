@@ -1,4 +1,4 @@
-import { System, World, ComponentRegistry, EventBus } from "@tiny-aster/core";
+import { System, World, ComponentRegistry, EventBus } from "@arcadekernel/core";
 
 export interface StorageAdapter {
   getItem(key: string): Promise<string | null>;

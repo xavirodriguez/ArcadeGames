@@ -1,5 +1,5 @@
-import { World } from "@tiny-aster/core";
-import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@tiny-aster/games";
+import { World } from "@arcadekernel/core";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@arcadekernel/games";
 import { drawAsteroidsPlayerShip, drawAsteroidsAsteroid, drawAsteroidsBullet } from "../rendering/AsteroidsCanvasVisuals";
 
 // Mock CanvasRenderingContext2D

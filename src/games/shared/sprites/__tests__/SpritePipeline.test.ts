@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { deflateSync } from "node:zlib";
 import ts from "typescript";
-import type { SpriteSheetDefinition } from "@tiny-aster/core";
+import type { SpriteSheetDefinition } from "@arcadekernel/core";
 import {
   checkSpriteArtifacts,
   generateSpriteArtifacts,

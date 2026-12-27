@@ -1,5 +1,5 @@
-import { Component, CoreComponentRegistry, CoreEvents, ComboComponent, MultiplayerRegistry, CanonicalActionName } from "@tiny-aster/core";
-import { LootTableComponent, PowerUpComponent, CombatHitEvent, CombatDeathEvent, DamageComponent, FactionComponent, SpawnDirectorComponent, WaveMemberComponent } from "@tiny-aster/gameplay-kit";
+import { Component, CoreComponentRegistry, CoreEvents, ComboComponent, MultiplayerRegistry, CanonicalActionName } from "@arcadekernel/core";
+import { LootTableComponent, PowerUpComponent, CombatHitEvent, CombatDeathEvent, DamageComponent, FactionComponent, SpawnDirectorComponent, WaveMemberComponent } from "@arcadekernel/gameplay-kit";
 import { DialogueBoxComponent } from "../../shared/story/DialogueBoxComponent";
 import { EnemyTagComponent } from "../components/EnemyTagComponent";
 

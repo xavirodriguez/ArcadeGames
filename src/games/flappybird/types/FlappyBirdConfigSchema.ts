@@ -1,5 +1,5 @@
-import { BaseConfigSchema } from "@tiny-aster/core";
-import { ScreenDimensionsSchema } from "@tiny-aster/gameplay-kit";
+import { BaseConfigSchema } from "@arcadekernel/core";
+import { ScreenDimensionsSchema } from "@arcadekernel/gameplay-kit";
 import { z } from "zod";
 
 export const FlappyBirdConfigSchema = BaseConfigSchema.extend({

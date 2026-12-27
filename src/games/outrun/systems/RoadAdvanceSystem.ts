@@ -1,4 +1,4 @@
-import { System, World } from "@tiny-aster/core";
+import { System, World } from "@arcadekernel/core";
 import type {
   OutrunComponentRegistry,
   OutrunEventRegistry,

@@ -2,8 +2,8 @@ import {
   MiniGameEncounter,
   MiniGameRunContext,
   StoryRuntimeSnapshot
-} from "@tiny-aster/core";
-import { BaseMiniGameEncounter } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { BaseMiniGameEncounter } from "@arcadekernel/gameplay-kit";
 import { GeometryWarsGame } from "../GeometryWarsGame";
 
 export const GEOMETRY_WARS_OVERDRIVE_ENCOUNTER_ID = "geometry_wars_overdrive_01";

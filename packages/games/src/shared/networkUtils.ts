@@ -1,4 +1,4 @@
-import { World, Entity, EntitySyncDescriptor, InterpolationSnapshotEntry, NetworkManager, ComponentRegistry, EventRegistry, BlueprintRegistryMap, applyServerState } from "@tiny-aster/core";
+import { World, Entity, EntitySyncDescriptor, InterpolationSnapshotEntry, NetworkManager, ComponentRegistry, EventRegistry, BlueprintRegistryMap, applyServerState } from "@arcadekernel/core";
 
 /**
  * Ensures an entity carries a LocalPlayer component in network sync descriptors.

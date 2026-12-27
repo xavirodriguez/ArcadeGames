@@ -24,7 +24,7 @@ El resolver de viewport devuelve un resultado explícito (`success` | `unavailab
 
 | Field | Value |
 |-------|-------|
-| **Engine** | Tiny Aster (React Native / Expo / Web Canvas) |
+| **Engine** | ArcadeKernel (React Native / Expo / Web Canvas) |
 | **Domain** | Rendering / Core |
 | **Knowledge Risk** | LOW |
 | **References Consulted** | `packages/core/src/renderer/shared/Viewport.ts` |

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { GameLoop } from "@tiny-aster/core";
+import { GameLoop } from "@arcadekernel/core";
 
 /**
  * Hook to manage a game loop within a React component.

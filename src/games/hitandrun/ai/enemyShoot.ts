@@ -1,5 +1,5 @@
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
-import type { DamageComponent } from "@tiny-aster/gameplay-kit";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
+import type { DamageComponent } from "@arcadekernel/gameplay-kit";
 import type { HitRunEnemyBulletPool } from "../weapons/HitRunEnemyBulletPool";
 import { recordHitRunDebugAllocation } from "../debug/HitRunDebugMetrics";
 

@@ -1,4 +1,4 @@
-import type { Renderer, World } from "@tiny-aster/core";
+import type { Renderer, World } from "@arcadekernel/core";
 import type { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "./GeometryWarsRegistry";
 
 /** Registra systems de presentación (p. ej. KineticFlow) desde la app. */

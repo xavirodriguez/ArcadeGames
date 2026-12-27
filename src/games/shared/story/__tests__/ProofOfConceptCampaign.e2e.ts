@@ -1,5 +1,5 @@
 import { MultiGameStoryProofOfConcept } from "../MultiGameStoryProofOfConcept";
-import { MiniGameResult } from "@tiny-aster/core";
+import { MiniGameResult } from "@arcadekernel/core";
 
 describe("MultiGameStoryProofOfConcept E2E Campaign Suite", () => {
   it("Scenario 1: Executes Flawless Victory Run (Heroic Entry + Choice: Space Invaders + Reinforcements Received)", () => {

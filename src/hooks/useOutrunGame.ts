@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useGame } from "@tiny-aster/react-native";
+import { useGame } from "@arcadekernel/react-native";
 import { OutrunGame } from "../games/outrun";
 import type { RaceStateComponent, OutrunInput } from "../games/outrun";
 import { DEFAULT_OUTRUN_CONFIG } from "../games/outrun/types/OutrunConfigSchema";

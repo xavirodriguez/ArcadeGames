@@ -1,5 +1,5 @@
 import { VerticalShmupGame } from "../VerticalShmupGame";
-import { Renderer } from "@tiny-aster/core";
+import { Renderer } from "@arcadekernel/core";
 import { ShmupComponentRegistry } from "../types/ShmupTypes";
 
 /**

@@ -1,4 +1,4 @@
-import { Component, CoreComponentRegistry, CoreEvents, BlueprintDefinition, CanonicalActionName } from "@tiny-aster/core";
+import { Component, CoreComponentRegistry, CoreEvents, BlueprintDefinition, CanonicalActionName } from "@arcadekernel/core";
 
 export type EnemyType = "flagship" | "escort" | "emissary" | "drone";
 export type EnemyState = "in_slot" | "windup" | "diving" | "returning";

@@ -1,4 +1,4 @@
-import { World, getWorldSize } from "@tiny-aster/core";
+import { World, getWorldSize } from "@arcadekernel/core";
 import { createAsteroid } from "../EntityFactory";
 import type {
   AsteroidsBlueprintMap,

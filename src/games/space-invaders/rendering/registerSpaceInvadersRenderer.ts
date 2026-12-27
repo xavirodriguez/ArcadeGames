@@ -2,12 +2,12 @@
  * Registro de drawers/efectos de Space Invaders sobre un Renderer (presentación).
  *
  * Extraído de `SpaceInvadersGame.initializeRenderer` en el Paso 2.3: la clase
- * de simulación (paquete `@tiny-aster/games`) no importa rendering; este hook
+ * de simulación (paquete `@arcadekernel/games`) no importa rendering; este hook
  * lo registra la subclase cliente vía el recurso `SpaceInvadersRendererHook`.
  */
-import { RendererUtils, type World, type Renderer } from "@tiny-aster/core";
-import type { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "@tiny-aster/games";
-import type { SpaceInvadersThemeModuleLike } from "@tiny-aster/games";
+import { RendererUtils, type World, type Renderer } from "@arcadekernel/core";
+import type { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "@arcadekernel/games";
+import type { SpaceInvadersThemeModuleLike } from "@arcadekernel/games";
 import * as SharedVFX from "../../shared/rendering/SharedVFX";
 
 export async function registerSpaceInvadersRenderer(

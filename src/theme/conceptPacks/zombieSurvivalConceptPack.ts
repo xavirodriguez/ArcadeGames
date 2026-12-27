@@ -1,4 +1,4 @@
-import { Theme, EntityGeometryProfile } from "@tiny-aster/core";
+import { Theme, EntityGeometryProfile } from "@arcadekernel/core";
 import { createThemeFromGameAccents } from "../gameAccents";
 
 /** Top-down human survivor avatar geometry */

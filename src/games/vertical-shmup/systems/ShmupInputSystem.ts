@@ -1,4 +1,4 @@
-import { System, World, Juice, TouchInputState, hasInputAction, type CanonicalActionName, type CoreComponentRegistry } from "@tiny-aster/core";
+import { System, World, Juice, TouchInputState, hasInputAction, type CanonicalActionName, type CoreComponentRegistry } from "@arcadekernel/core";
 import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
 import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes";
 import { ShmupConfig } from "../types/ShmupConfigSchema";

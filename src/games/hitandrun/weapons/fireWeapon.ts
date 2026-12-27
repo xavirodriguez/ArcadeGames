@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
 import type { HitRunWeaponDefinition, HitRunBulletParams } from "./HitRunWeaponTypes";
 import type { HitRunBulletPool } from "./HitRunBulletPool";
 import { recordHitRunDebugAllocation } from "../debug/HitRunDebugMetrics";

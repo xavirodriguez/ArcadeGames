@@ -1,4 +1,4 @@
-import { SHARED_AUDIO_MANIFEST, type AudioAssetDefinition, type AudioAssetSource } from "@tiny-aster/core";
+import { SHARED_AUDIO_MANIFEST, type AudioAssetDefinition, type AudioAssetSource } from "@arcadekernel/core";
 
 /**
  * Safely executes a `require()` call for bundled Metro asset modules.

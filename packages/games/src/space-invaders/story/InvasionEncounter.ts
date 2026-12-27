@@ -2,8 +2,8 @@ import {
   MiniGameEncounter,
   MiniGameRunContext,
   StoryRuntimeSnapshot
-} from "@tiny-aster/core";
-import { BaseMiniGameEncounter } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { BaseMiniGameEncounter } from "@arcadekernel/gameplay-kit";
 import { SpaceInvadersGame } from "../SpaceInvadersGame";
 
 export const SPACE_INVADERS_INVASION_ENCOUNTER_ID = "space_invaders_invasion_01";

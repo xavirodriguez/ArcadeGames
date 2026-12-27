@@ -19,6 +19,6 @@
 
 **Análisis de la Estructura de la App:**
 1. La aplicación principal utiliza Expo Router (`app/` / `expo-router/`), donde residen todas las interfaces de los minijuegos y herramientas interactivas.
-2. Montar Sound Lab como ruta `/sound-lab` dentro de la aplicación principal permite la ejecución inmediata en el navegador mediante `http://localhost:8081/sound-lab`, compartiendo los componentes UI (`shadcn/ui`), el `AudioContext` de la app y el paquete `@tiny-aster/arcade-sound-kit` sin sobrecoste de compilación ni dependencias circulares.
+2. Montar Sound Lab como ruta `/sound-lab` dentro de la aplicación principal permite la ejecución inmediata en el navegador mediante `http://localhost:8081/sound-lab`, compartiendo los componentes UI (`shadcn/ui`), el `AudioContext` de la app y el paquete `@arcadekernel/arcade-sound-kit` sin sobrecoste de compilación ni dependencias circulares.
 
-**Decisión:** **Ruta `/sound-lab` en la App.** Se implementa la interfaz en la ruta de Expo Router `/sound-lab` aprovechando la infraestructura de renderizado en Web Worker exportada por `@tiny-aster/arcade-sound-kit`.
+**Decisión:** **Ruta `/sound-lab` en la App.** Se implementa la interfaz en la ruta de Expo Router `/sound-lab` aprovechando la infraestructura de renderizado en Web Worker exportada por `@arcadekernel/arcade-sound-kit`.

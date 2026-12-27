@@ -4,7 +4,7 @@ import {
   MiniGameRunContext,
   ArcadeGameAdapter,
   StoryRuntimeSnapshot
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { PongGame } from "../PongGame";
 
 export const PONG_CHAMPIONSHIP_ENCOUNTER_ID = "pong_championship_01";

@@ -1,4 +1,4 @@
-# ADR-015: Games Simulation Package (`@tiny-aster/games`)
+# ADR-015: Games Simulation Package (`@arcadekernel/games`)
 
 ## Status
 Accepted
@@ -24,7 +24,7 @@ Problemas que quedan:
   la app (sin montar Expo/RN).
 
 ## Decision
-Crear el paquete workspace **`@tiny-aster/games`** (privado) que contiene la
+Crear el paquete workspace **`@arcadekernel/games`** (privado) que contiene la
 capa de simulación pura de cada juego, y dejar la presentación en la app:
 
 ### Estructura objetivo
@@ -36,7 +36,7 @@ packages/games/
     geometrywars/
     space-invaders/
     shared/                  # missions, story, blueprints de simulación
-  package.json               # deps: @tiny-aster/core, @tiny-aster/gameplay-kit
+  package.json               # deps: @arcadekernel/core, @arcadekernel/gameplay-kit
   tsconfig.json / jest.config.cjs / tsup (mismo patrón que gameplay-kit)
 ```
 
@@ -45,9 +45,9 @@ packages/games/
   por las pantallas, como ya ocurre tras 2.2).
 - `src/games/shared/rendering/` (SharedVFX, JuiceOrchestrator) se queda en la
   app; el juice autoritativo (HitStopSystem) ya vive en gameplay-kit desde 2.2.
-- Dependencias del paquete: solo `@tiny-aster/core` + `@tiny-aster/gameplay-kit`
-  (+ `@tiny-aster/network` si un juego lo requiere, a justificar por juego).
-- `server` pasa a depender de `@tiny-aster/games` (`workspace:*`); desaparece
+- Dependencias del paquete: solo `@arcadekernel/core` + `@arcadekernel/gameplay-kit`
+  (+ `@arcadekernel/network` si un juego lo requiere, a justificar por juego).
+- `server` pasa a depender de `@arcadekernel/games` (`workspace:*`); desaparece
   todo import `server → src/games/**`.
 - Zona Fallow `games-sim` pasa a `packages/games/src/**`; la regla
   `server → games-sim` queda como frontera de paquete real.
@@ -64,7 +64,7 @@ packages/games/
 
 ## Alternatives Considered
 
-### Paquete por juego (`@tiny-aster/game-asteroids`, …)
+### Paquete por juego (`@arcadekernel/game-asteroids`, …)
 - **Pros:** aislamiento máximo por juego.
 - **Cons:** duplica infra común (`shared/missions`, `story`, blueprints) o la
   empuja a gameplay-kit a la fuerza; más paquetes que mantener.

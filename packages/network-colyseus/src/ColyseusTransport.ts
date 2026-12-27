@@ -1,4 +1,4 @@
-import { NetworkTransport } from "@tiny-aster/core";
+import { NetworkTransport } from "@arcadekernel/core";
 import { Client, Room } from "@colyseus/sdk";
 
 /**

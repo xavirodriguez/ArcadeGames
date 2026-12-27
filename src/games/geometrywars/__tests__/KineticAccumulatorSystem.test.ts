@@ -1,10 +1,10 @@
-import { World, SystemPhase, MovementSystem, ComboSystem, THEME_RESOURCE_KEY } from "@tiny-aster/core";
+import { World, SystemPhase, MovementSystem, ComboSystem, THEME_RESOURCE_KEY } from "@arcadekernel/core";
 import { createThemeFromGameAccents } from "../../../theme/gameAccents";
-import { KineticAccumulatorSystem } from "@tiny-aster/games";
-import { WeaponSystem } from "@tiny-aster/games";
-import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "@tiny-aster/games";
-import { DEFAULT_CONFIG, GeometryWarsConfig } from "@tiny-aster/games";
-import { registerGeometryWarsBlueprints, GeometryWarsEntityFactory } from "@tiny-aster/games";
+import { KineticAccumulatorSystem } from "@arcadekernel/games";
+import { WeaponSystem } from "@arcadekernel/games";
+import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "@arcadekernel/games";
+import { DEFAULT_CONFIG, GeometryWarsConfig } from "@arcadekernel/games";
+import { registerGeometryWarsBlueprints, GeometryWarsEntityFactory } from "@arcadekernel/games";
 import { registerSharedJuiceSystems } from "../../shared/rendering/registerSharedJuiceSystems";
 
 describe("KineticAccumulatorSystem Unit Tests", () => {

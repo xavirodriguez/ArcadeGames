@@ -2,7 +2,7 @@ import {
   ArcadeGameAdapter,
   MiniGameResult,
   MiniGameRunContext
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { applyStandardEncounterModifiers } from "../helpers/encounterHelpers";
 
 /**

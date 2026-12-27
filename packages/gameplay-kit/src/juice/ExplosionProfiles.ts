@@ -1,4 +1,4 @@
-import { Juice, type World, type CoreComponentRegistry, type EventRegistry, type BlueprintRegistryMap } from "@tiny-aster/core";
+import { Juice, type World, type CoreComponentRegistry, type EventRegistry, type BlueprintRegistryMap } from "@arcadekernel/core";
 import { colors } from "../theme/colors";
 import { getJuiceState } from "./JuiceSpawner";
 

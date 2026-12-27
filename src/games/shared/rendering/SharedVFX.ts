@@ -1,4 +1,4 @@
-import { World, EffectDrawer, ShapeDrawer, ComponentRegistry, CoreComponentRegistry, RenderComponent, Renderer, RendererUtils, RenderContext, EventRegistry, BlueprintRegistryMap, Entity, SeededRandom, Juice } from "@tiny-aster/core";
+import { World, EffectDrawer, ShapeDrawer, ComponentRegistry, CoreComponentRegistry, RenderComponent, Renderer, RendererUtils, RenderContext, EventRegistry, BlueprintRegistryMap, Entity, SeededRandom, Juice } from "@arcadekernel/core";
 import { Skia } from "./SkiaContext";
 import { COSMIC_ARCADE_PALETTE } from "./CosmicPalette";
 import { getGlowStyle, renderCanvasGlow, renderSkiaGlow } from "./GlowSystem";

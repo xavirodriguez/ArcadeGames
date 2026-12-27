@@ -1,4 +1,4 @@
-import { ShapeDrawer, EffectDrawer } from "@tiny-aster/core";
+import { ShapeDrawer, EffectDrawer } from "@arcadekernel/core";
 import { FroggerComponentRegistry } from "../types/FroggerTypes";
 import {
   resolveFroggerPlayerDrawContext,

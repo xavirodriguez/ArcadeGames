@@ -1,8 +1,8 @@
-import { World, SystemPhase, EventBus, BlueprintRegistry } from "@tiny-aster/core";
+import { World, SystemPhase, EventBus, BlueprintRegistry } from "@arcadekernel/core";
 import { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../types/SpaceInvadersTypes";
 import { WaveTransitionSystem } from "../systems/WaveTransitionSystem";
 import { MutatorRegistry } from "../../../../../src/utils/MutatorRegistry";
-import { SpawnDirectorSystem } from "@tiny-aster/gameplay-kit";
+import { SpawnDirectorSystem } from "@arcadekernel/gameplay-kit";
 import { SpaceInvadersGame, SpaceInvadersBlueprintMap } from "../SpaceInvadersGame";
 
 describe("Space Invaders GDD v2 Mutator Draft System", () => {

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useGame } from "@tiny-aster/react-native";
+import { useGame } from "@arcadekernel/react-native";
 import { VerticalShmupGame } from "../games/vertical-shmup";
 import type { ShmupGameStateComponent, ShmupInputState, ShmupVisualThemeOption } from "../games/vertical-shmup";
 

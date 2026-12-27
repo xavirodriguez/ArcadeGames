@@ -1,4 +1,4 @@
-import type { StoryGraph, Mutator } from "@tiny-aster/core";
+import type { StoryGraph, Mutator } from "@arcadekernel/core";
 import type { AsteroidsComponentRegistry } from "./AsteroidRegistry";
 
 /**

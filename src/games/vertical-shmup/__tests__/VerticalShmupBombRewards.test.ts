@@ -1,4 +1,4 @@
-import { hashAoS } from "@tiny-aster/core";
+import { hashAoS } from "@arcadekernel/core";
 import { VerticalShmupGame } from "../VerticalShmupGame";
 import { ShmupBombSystem } from "../systems/ShmupBombSystem";
 import { createEnemy, createEnemyBullet } from "../EntityFactory";

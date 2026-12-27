@@ -1,4 +1,4 @@
-import { SystemPhase, World, CoreComponentRegistry } from "@tiny-aster/core";
+import { SystemPhase, World, CoreComponentRegistry } from "@arcadekernel/core";
 import { registerPlayerBulletPool } from "./HitRunBulletPool";
 import { registerEnemyBulletPool } from "./HitRunEnemyBulletPool";
 import { HitRunWeaponSystem } from "./HitRunWeaponSystem";

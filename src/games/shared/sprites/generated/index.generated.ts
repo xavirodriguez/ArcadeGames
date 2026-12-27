@@ -1,6 +1,6 @@
 // GENERATED FILE - DO NOT EDIT DIRECTLY.
 // Regenerate with: pnpm run sprites:build
-import type { SpriteSheetDefinition } from "@tiny-aster/core";
+import type { SpriteSheetDefinition } from "@arcadekernel/core";
 import { ASSET_055_ASTEROIDS_UI_PLAYER_SHIP_SPRITE_SHEET } from "./asset_055_asteroids_ui_player_ship.generated";
 import { ASSET_56_ASTEROIDS_UI_ASTEROID_SPRITE_SHEET } from "./asset_56_asteroids_ui_asteroid.generated";
 import { ASSET_57_ASTEROIDS_UI_SHOT_BULLET_SPRITE_SHEET } from "./asset_57_asteroids_ui_shot_bullet.generated";

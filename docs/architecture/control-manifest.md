@@ -1,4 +1,4 @@
-# Tiny Aster — Control Manifest (hoja de reglas para programadores)
+# ArcadeKernel — Control Manifest (hoja de reglas para programadores)
 
 > **Qué es:** reglas planas y accionables (DEBE / NUNCA) por capa o sistema, extraídas **solo** de los ADR Accepted, `AGENTS.md`, `docs/agents/OPERATING_CONTRACT.md` y `docs/PROJECT_IDENTITY_AND_NAMING.md`. Cada grupo cita su fuente; nada aquí es decisión nueva.
 > **Artefacto compañero:** [architecture.md](./architecture.md) — blueprint integrador, inventario de ADR y discrepancias ADR↔código (§10). Si una regla de aquí parece contradecir el código, primero mira la discrepancia correspondiente en `architecture.md` §10.
@@ -11,7 +11,7 @@
 
 Fuente: `AGENTS.md:18-20`, [`docs/PROJECT_IDENTITY_AND_NAMING.md`](../PROJECT_IDENTITY_AND_NAMING.md), OPERATING_CONTRACT §8.
 
-- **DEBE** usar «Tiny Aster» en prosa visible y `TinyAster` en identificadores de código establecidos; `@tiny-aster/<pkg>` para paquetes workspace; `ArcadeGames` solo para el repo de GitHub.
+- **DEBE** usar «ArcadeKernel» en prosa visible y `ArcadeKernel` en identificadores de código establecidos; `@arcadekernel/<pkg>` para paquetes workspace; `ArcadeGames` solo para el repo de GitHub.
 - **DEBE** mantener los IDs existentes como estables (directorio de juego = ID de API): imports, rutas, manifiestos y tests dependen de ellos, incluidos los legacy compactos (`echorunner`, `flappybird`, `geometrywars`, `hitandrun`).
 - **NUNCA** renombrar el paquete raíz `asteroides`, el slug/scheme Expo (`asteroids`/`asteroides`), los IDs nativos (`com.ensable.asteroids`) ni el EAS project ID como «limpieza cosmética». Un rebrand exige plan de migración explícito (stores, EAS, deep links, datos persistidos, despliegues).
 - **NUNCA** inferir el display name de un juego dividiendo su directory ID; el nombre visible vive en el manifiesto del juego. `src/games/shared/` es infraestructura compartida, no un ID de juego.
@@ -21,7 +21,7 @@ Fuente: `AGENTS.md:18-20`, [`docs/PROJECT_IDENTITY_AND_NAMING.md`](../PROJECT_ID
 
 Fuente: ADR-007 Accepted; `AGENTS.md:28,181`; OPERATING_CONTRACT §3 (`docs/agents/OPERATING_CONTRACT.md:30-33`).
 
-- **DEBE** mantener `@tiny-aster/core` sin dependencias de plataforma: cero imports de React Native, Expo, Colyseus, Skia o código de juegos concretos.
+- **DEBE** mantener `@arcadekernel/core` sin dependencias de plataforma: cero imports de React Native, Expo, Colyseus, Skia o código de juegos concretos.
 - **DEBE** respetar el grafo de ADR-007: `core` ← `gameplay-kit` ← `network` ← `network-colyseus`; renderers implementan el contrato de `core`; `react-native` consume core/renderers; `arcade-sound-kit` standalone. Servidor solo core/network headless (ver §7).
 - **DEBE** importar solo por el barrel público de cada paquete; nunca rutas internas tipo `…/src/ecs/World` desde otro paquete (ADR-007).
 - **NUNCA** introducir en `core` tipos concretos de Canvas/Skia ni detalles de tema/render: la simulación cruza a presentación solo por datos tipados, eventos o contratos de presentación.
@@ -87,7 +87,7 @@ Fuente: ADR-002 Accepted; OPERATING_CONTRACT §3 y §7.
 Fuente: ADR-003 Accepted; `AGENTS.md:177-181`; OPERATING_CONTRACT §7 (fila de servidor).
 
 - **DEBE** tratar al cliente como no confiable: el servidor valida estado, colisiones, daño y puntuación en su propia simulación; el cliente envía inputs comprimidos, no posiciones.
-- **NUNCA** importar UI, React, Expo, Skia ni `@tiny-aster/react-native`/`renderer-skia` en `server/`. Dependencias del servidor: solo `@tiny-aster/core` y `@tiny-aster/network` (+ Colyseus) según su manifest — ver D-07 en [architecture.md](./architecture.md) sobre `gameplay-kit`.
+- **NUNCA** importar UI, React, Expo, Skia ni `@arcadekernel/react-native`/`renderer-skia` en `server/`. Dependencias del servidor: solo `@arcadekernel/core` y `@arcadekernel/network` (+ Colyseus) según su manifest — ver D-07 en [architecture.md](./architecture.md) sobre `gameplay-kit`.
 - **NUNCA** hacer que un juego importado por el servidor cargue en módulo temas de presentación o `SpriteRegistry` (un `.png` en Node rompe el arranque): la resolución de mods de gameplay debe vivir aislada de la presentación, y `server/jest.config.cjs` no lleva stub de `.png` para que cualquier fuga falle en CI de inmediato.
 
 ## 9. Audio y sprites

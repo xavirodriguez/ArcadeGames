@@ -36,5 +36,5 @@ See `docs/specs/pixelfx-export-spike.md`.
 ## Intact systems
 
 - Procedural pilots and SharedVFX fallbacks.
-- `@tiny-aster/core` boundary (no PixelFX import in core).
+- `@arcadekernel/core` boundary (no PixelFX import in core).
 - Existing Juice catalog entries for Asteroids/Platformer using procedural shapes.

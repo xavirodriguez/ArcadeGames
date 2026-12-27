@@ -19,8 +19,8 @@ import {
   PHYSICS_MATERIAL_PRESETS,
   createTransformComponent,
   resolveViewportDimensions
-} from "@tiny-aster/core";
-import { CollisionLayers, ArcadeEntityBuilder } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { CollisionLayers, ArcadeEntityBuilder } from "@arcadekernel/gameplay-kit";
 
 /**
  * Audit of Player Blueprints Across Games:

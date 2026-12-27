@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import { FLAPPY_CONFIG, FlappyBirdComponentRegistry, BirdComponent } from "../types/FlappyBirdTypes";
 import { VisualParticlePool } from "../../shared/rendering/VisualParticlePool";
 import { colors } from "../../../theme/colors";

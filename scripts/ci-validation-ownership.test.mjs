@@ -81,9 +81,9 @@ test("Sentinel delegates duplicate Core tests/build on PRs but retains both for 
   );
 
   assert.match(mutationTests, /if: github\.event_name != 'pull_request'/);
-  assert.match(mutationTests, /pnpm --filter @tiny-aster\/core test/);
+  assert.match(mutationTests, /pnpm --filter @arcadekernel\/core test/);
   assert.match(coreNetworkBuild, /if: github\.event_name != 'pull_request'/);
-  assert.match(coreNetworkBuild, /pnpm --filter @tiny-aster\/core --filter @tiny-aster\/network build/);
+  assert.match(coreNetworkBuild, /pnpm --filter @arcadekernel\/core --filter @arcadekernel\/network build/);
   assert.match(sentinelWorkflow, /schedule:/);
   assert.match(sentinelWorkflow, /workflow_dispatch:/);
   assert.match(sentinelWorkflow, /Delegado a CI \(suite Jest completa de Core\)/);

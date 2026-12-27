@@ -5,7 +5,7 @@ import {
   computeViewportFit,
   type ViewportResolveInput,
   type ViewportSnapshot,
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { CanvasRenderer } from "../CanvasRenderer";
 
 /**

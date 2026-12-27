@@ -1,12 +1,12 @@
 #!/bin/bash
 
 # check-gameplay-kit-boundaries.sh
-# Ensures that @tiny-aster/gameplay-kit does not import forbidden platform-specific or game-specific modules.
+# Ensures that @arcadekernel/gameplay-kit does not import forbidden platform-specific or game-specific modules.
 
 KIT_PATH="packages/gameplay-kit/src"
 EXIT_CODE=0
 
-echo "🔍 Checking @tiny-aster/gameplay-kit boundaries..."
+echo "🔍 Checking @arcadekernel/gameplay-kit boundaries..."
 
 # 1. Prohibit React Native / Expo / Colyseus imports
 FORBIDDEN_PLATFORM=("react-native" "expo-" "@shopify/react-native-skia" "@colyseus")
@@ -38,7 +38,7 @@ if grep -r "@/src" "$KIT_PATH" > /dev/null; then
 fi
 
 if [ $EXIT_CODE -eq 0 ]; then
-    echo "✅ Boundaries check passed! @tiny-aster/gameplay-kit is clean."
+    echo "✅ Boundaries check passed! @arcadekernel/gameplay-kit is clean."
 else
     echo "❌ Boundaries check failed."
 fi

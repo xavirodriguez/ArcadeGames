@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Circle, Group } from "@shopify/react-native-skia";
-import { World, CoreComponentRegistry, Entity, RenderComponent, TransformComponent, TTLComponent } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, Entity, RenderComponent, TransformComponent, TTLComponent } from "@arcadekernel/core";
 
 interface ExtendedRenderComponent extends RenderComponent {
   shape?: string;

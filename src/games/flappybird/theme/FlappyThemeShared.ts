@@ -1,5 +1,5 @@
-import { THEME_RESOURCE_KEY } from "@tiny-aster/core";
-import type { Theme, World } from "@tiny-aster/core";
+import { THEME_RESOURCE_KEY } from "@arcadekernel/core";
+import type { Theme, World } from "@arcadekernel/core";
 import type { ScenarioId, FlappySectorEvent } from "../types/FlappyBirdTypes";
 
 export const OFFICE_PAPER_THEME_ID = "office-paper";

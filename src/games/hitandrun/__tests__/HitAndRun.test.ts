@@ -1,5 +1,5 @@
-import { World, CoreComponentRegistry, EventBus, AssetLoader } from "@tiny-aster/core";
-import { CanvasRenderer } from "@tiny-aster/renderer-canvas";
+import { World, CoreComponentRegistry, EventBus, AssetLoader } from "@arcadekernel/core";
+import { CanvasRenderer } from "@arcadekernel/renderer-canvas";
 import { HitAndRunGame } from "../HitAndRunGame";
 import { subscribeRenderFrames } from "../../shared/rendering/subscribeRenderFrames";
 import { spawnBeltPlayer } from "../belt/registerBeltPlayerBlueprint";
@@ -170,7 +170,7 @@ describe("Hit & Run Game Systems", () => {
         registerWorldEffect: (name: string) => { worldEffectsRegistered.add(name); }
       };
 
-      game.initializeRenderer(mockRenderer as import("@tiny-aster/core").Renderer);
+      game.initializeRenderer(mockRenderer as import("@arcadekernel/core").Renderer);
 
       expect(shapesRegistered.has("player")).toBe(true);
       expect(shapesRegistered.has("popcorn")).toBe(true);

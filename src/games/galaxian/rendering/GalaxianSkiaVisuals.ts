@@ -1,4 +1,4 @@
-import { ShapeDrawer, World } from "@tiny-aster/core";
+import { ShapeDrawer, World } from "@arcadekernel/core";
 import { GalaxianComponentRegistry, VisualPoseComponent, UnfoldShardComponent } from "../types/GalaxianTypes";
 import { GalaxianConfig } from "../types/GalaxianConfigSchema";
 import { Skia, getPaint, SkCanvas } from "../../shared/rendering/SkiaContext";

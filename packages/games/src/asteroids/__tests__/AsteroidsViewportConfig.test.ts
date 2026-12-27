@@ -1,4 +1,4 @@
-import { resolveViewportDimensions } from "@tiny-aster/core";
+import { resolveViewportDimensions } from "@arcadekernel/core";
 import { AsteroidConfigSchema } from "../types/AsteroidConfigSchema";
 
 describe("Asteroids logical viewport configuration", () => {

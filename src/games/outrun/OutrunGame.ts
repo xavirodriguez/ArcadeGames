@@ -9,7 +9,7 @@ import {
   SHARED_AUDIO_MANIFEST,
   WebAudioPlayer,
   NullAudioPlayer
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";
 import { loadAndMutateConfig, runWithUnlockedRandomAndMutators } from "../shared/configHelper";
 
@@ -64,7 +64,7 @@ export class OutrunGame extends BaseGame<
     options: {
       seed?: number;
       gameOptions?: Record<string, unknown>;
-      audio?: import("@tiny-aster/core").IAudioPlayer;
+      audio?: import("@arcadekernel/core").IAudioPlayer;
       headless?: boolean;
     } = {}
   ) {

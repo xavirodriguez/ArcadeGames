@@ -1,6 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
 import { AsteroidConfigSchema } from "../../../../packages/games/src/asteroids/types/AsteroidConfigSchema";
 import { GeometryWarsConfigSchema } from "../../../../packages/games/src/geometrywars/config/GeometryWarsConfig";
 import { SpaceInvadersConfigSchema } from "../../../../packages/games/src/space-invaders/types/SpaceInvadersConfigSchema";

@@ -1,4 +1,4 @@
-import { World, ComponentRegistry } from "@tiny-aster/core";
+import { World, ComponentRegistry } from "@arcadekernel/core";
 
 /**
  * Type of mission condition logic.

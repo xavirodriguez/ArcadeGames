@@ -4,18 +4,18 @@ import { resolveAffectedTargets, type WorkspacePackage } from "./affected-target
 import { selectTests } from "./test-selection";
 
 const workspaces: WorkspacePackage[] = [
-  { directory: "packages/core", name: "@tiny-aster/core", dependencies: [] },
-  { directory: "packages/gameplay-kit", name: "@tiny-aster/gameplay-kit", dependencies: ["@tiny-aster/core"] },
-  { directory: "packages/network", name: "@tiny-aster/network", dependencies: [] },
-  { directory: "server", name: "asteroides-server", dependencies: ["@tiny-aster/core", "@tiny-aster/network"] },
+  { directory: "packages/core", name: "@arcadekernel/core", dependencies: [] },
+  { directory: "packages/gameplay-kit", name: "@arcadekernel/gameplay-kit", dependencies: ["@arcadekernel/core"] },
+  { directory: "packages/network", name: "@arcadekernel/network", dependencies: [] },
+  { directory: "server", name: "asteroides-server", dependencies: ["@arcadekernel/core", "@arcadekernel/network"] },
 ];
 const games = ["asteroids", "hitandrun", "platformer"];
 
 test("package changes include transitive reverse workspace dependants", () => {
   const targets = resolveAffectedTargets(["packages/core/src/World.ts"], workspaces, games);
   assert.deepEqual(targets.packages, [
-    "@tiny-aster/core",
-    "@tiny-aster/gameplay-kit",
+    "@arcadekernel/core",
+    "@arcadekernel/gameplay-kit",
     "asteroides-server",
   ]);
   assert.equal(targets.fullRegression, false);

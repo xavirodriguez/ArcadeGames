@@ -1,5 +1,5 @@
-import { World, Entity, RenderComponent } from "@tiny-aster/core";
-import type { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
+import { World, Entity, RenderComponent } from "@arcadekernel/core";
+import type { SpaceInvadersComponentRegistry } from "@arcadekernel/games";
 import { colors } from "../../../theme/colors";
 import { Skia } from "../../shared/rendering/SkiaContext";
 

@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
 import { PowerUpEffectRegistry, IPowerUpEffect } from "../powerups/PowerUpEffectRegistry";
 import { PowerUpSystem } from "../systems/PowerUpSystem";
 import { PowerUpComponent } from "../types/ArcadeTypes";

@@ -6,7 +6,7 @@ import {
   StoryRuntime,
   StoryState,
   World,
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 /**
  * LA ESTACIÓN CIEGA

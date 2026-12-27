@@ -1,9 +1,9 @@
-# Análisis Detallado — Cuatro Errores Bloqueantes (Launch Checklist Tiny Aster)
+# Análisis Detallado — Cuatro Errores Bloqueantes (Launch Checklist ArcadeKernel)
 
 > ⚠️ **SUPERSEDED** — Este análisis de 2026-12-10 refleja el estado previo al cierre de M0. Los cuatro bugs fueron declarados **CLOSED (2026-12-09)** en sus ficheros individuales. Actualización 2026-12-15: BUG-002/003/004 confirmados cerrados y archivados en `production/qa/bugs/closed/`; **BUG-001 formalmente reabierto** (su test de regresión del juego real falla en HEAD) y devuelto a `production/qa/bugs/BUG-001-determinism-divergence.md` con estado OPEN. La re-verificación de Fase 0 confirmó `docs:check` ✅ PASS y `check:ratchet` ✅ PASS. Ver `production/qa/bug-triage-2026-12-15.md`. Este documento se conserva solo como registro histórico; no debe usarse para decidir el estado actual de los bugs.
 
 **Fecha:** 2026-12-10  
-**Producto:** Tiny Aster (repo ArcadeGames) v1.0.0  
+**Producto:** ArcadeKernel (repo ArcadeGames) v1.0.0  
 **Contexto:** M0 Gate en estado **CONCERNS**; `pnpm run ci` y `pnpm run test:ci` en rojo en HEAD. Fecha límite para M1: 2026-12-09 (ya vencida).
 
 ---
@@ -92,7 +92,7 @@ El repositorio aplica un "ratchet" de deuda técnica: los type casts (`as any`, 
 - Status: CLOSED (2026-12-09) (per bug file). M0 afirma cerrado 2026-12-06, pero el archivo del bug sigue OPEN.
 - Reportado: 2026-12-04
 - Asignado: engine-programmer
-- Área: `@tiny-aster/core` renderer + test harness
+- Área: `@arcadekernel/core` renderer + test harness
 - Fecha límite: 2026-12-08 (vencida)
 
 ### Evidencia
@@ -125,7 +125,7 @@ No saltar `check:ratchet` ni actualizar línea base sin evidencia; eso viola el 
 - Status: CLOSED (2026-12-09)
 - Reportado: 2026-12-04
 - Asignado: engine-programmer + devops-engineer
-- Área: `@tiny-aster/renderer-canvas` + shared UI test config
+- Área: `@arcadekernel/renderer-canvas` + shared UI test config
 - Fecha límite: 2026-12-09 (fix o waiver del TD antes de 2026-12-10)
 
 ### Fallo 1 — CanvasRendererDrawerContract

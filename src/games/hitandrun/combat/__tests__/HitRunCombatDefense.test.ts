@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
 import { mutateBeltInputState } from "../../belt/mutateBeltInputState";
 import type { BeltInputComponent } from "../../belt/BeltMovementTypes";
 import {

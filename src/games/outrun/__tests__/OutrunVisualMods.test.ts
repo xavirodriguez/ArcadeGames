@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import { OutrunGame } from "../OutrunGame";
 import { registerVisualMod, resolveVisualMod, listVisualMods } from "../mods/registry";
 import { classicMod } from "../mods/classic/ClassicMod";

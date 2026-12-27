@@ -51,7 +51,7 @@
 
 | Criterio | Antes (F0) | Después (F1a) | Estado |
 | --- | --- | --- | --- |
-| Helper único `getWorldSize(world)` sin duplicar `?? 800` | Múltiples `worldWidth ?? 800` en Asteroids + lecturas de `ScreenConfig` | `getWorldSize(world)` único en `@tiny-aster/core` reutilizado en `AsteroidsGame`, `AsteroidCollisionSystem`, `GeometryWarsGameStateSystem`, `EntityFactory`, `EntityPool`, `AsteroidInputSystem` | **VERIFICADO** |
+| Helper único `getWorldSize(world)` sin duplicar `?? 800` | Múltiples `worldWidth ?? 800` en Asteroids + lecturas de `ScreenConfig` | `getWorldSize(world)` único en `@arcadekernel/core` reutilizado en `AsteroidsGame`, `AsteroidCollisionSystem`, `GeometryWarsGameStateSystem`, `EntityFactory`, `EntityPool`, `AsteroidInputSystem` | **VERIFICADO** |
 | Posición de nacimiento en Asteroids a `844×390` | `(422, 195)` | `(400, 300)` (`inBounds: true`, `task-860`) | **VERIFICADO** |
 | Posición de nacimiento en Asteroids a `1288×612@2x` | `(644, 219)` | `(400, 300)` (`inBounds: true`, `task-860`) | **VERIFICADO** |
 | Posición de nacimiento en Asteroids a `1440×900` | `(720, 450)` | `(400, 300)` (`inBounds: true`, `task-860`) | **VERIFICADO** |

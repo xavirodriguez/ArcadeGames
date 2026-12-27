@@ -1,5 +1,5 @@
-import { World } from "@tiny-aster/core";
-import { Entity } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
+import { Entity } from "@arcadekernel/core";
 
 export interface BulletPatternConfig {
   kind: "spread" | "ring" | "aimed" | "spiral";

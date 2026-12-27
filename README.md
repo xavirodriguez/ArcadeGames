@@ -1,4 +1,4 @@
-# 🕹️ Tiny Aster — A Deterministic ECS Arcade Engine
+# 🕹️ ArcadeKernel — A Deterministic ECS Arcade Engine
 
 > A cross-platform, deterministic Entity-Component-System engine for a modular retro arcade suite, with dual rendering (Canvas & Skia) and authoritative multiplayer netcode.
 
@@ -10,7 +10,7 @@
 
 ## Why this project exists
 
-Most React Native game demos hardcode gameplay logic directly into UI components. **Tiny Aster** takes the opposite approach: game logic lives in a **platform-agnostic ECS core** (`@tiny-aster/core`), completely decoupled from React Native, Expo, and the renderer. Presentation (Canvas/Skia) and multiplayer (Colyseus) are plugged in as swappable adapters, enforced by an automated boundary check (`scripts/check-core-boundaries.sh`) that forbids the core from importing React Native, Expo, Skia, Colyseus, or game-specific code.
+Most React Native game demos hardcode gameplay logic directly into UI components. **ArcadeKernel** takes the opposite approach: game logic lives in a **platform-agnostic ECS core** (`@arcadekernel/core`), completely decoupled from React Native, Expo, and the renderer. Presentation (Canvas/Skia) and multiplayer (Colyseus) are plugged in as swappable adapters, enforced by an automated boundary check (`scripts/check-core-boundaries.sh`) that forbids the core from importing React Native, Expo, Skia, Colyseus, or game-specific code.
 
 This makes the engine:
 
@@ -29,7 +29,7 @@ flowchart TD
     end
 
     subgraph "Engine Core (platform-agnostic)"
-        CORE["@tiny-aster/core (ECS, physics, snapshots, pooling)"]
+        CORE["@arcadekernel/core (ECS, physics, snapshots, pooling)"]
     end
 
     subgraph "Rendering"
@@ -44,7 +44,7 @@ flowchart TD
     end
 
     subgraph "Audio Tooling"
-        SOUND["@tiny-aster/arcade-sound-kit"]
+        SOUND["@arcadekernel/arcade-sound-kit"]
     end
 
     subgraph "App Shell"
@@ -81,7 +81,7 @@ The monorepo currently contains **9 workspace packages** under `packages/`, plus
 
 ### Project identity and naming
 
-The product and engine brand is **Tiny Aster**; `ArcadeGames` is the GitHub repository name. The root Expo application still uses the private legacy workspace name `asteroides` and the existing Expo/native identifiers. Those identifiers remain unchanged until a dedicated compatibility migration. See the [project identity and naming contract](docs/PROJECT_IDENTITY_AND_NAMING.md).
+The product and engine brand is **ArcadeKernel**; `ArcadeGames` is the GitHub repository name. The root Expo application still uses the private legacy workspace name `asteroides` and the existing Expo/native identifiers. Those identifiers remain unchanged until a dedicated compatibility migration. See the [project identity and naming contract](docs/PROJECT_IDENTITY_AND_NAMING.md).
 
 ---
 
@@ -111,7 +111,7 @@ The engine features a platform-agnostic audio system designed for a decouple-fir
    const game = new PongGame({ audio: new WebAudioPlayer() });
    ```
 
-**Runtime playback vs. sound authoring:** `@tiny-aster/core` owns the runtime playback contract (`IAudioPlayer`, `NullAudioPlayer`) and the browser implementation (`WebAudioPlayer`). The separate `@tiny-aster/arcade-sound-kit` package authors procedural sounds and exports WAV files/manifests; it complements the runtime player and does not replace it.
+**Runtime playback vs. sound authoring:** `@arcadekernel/core` owns the runtime playback contract (`IAudioPlayer`, `NullAudioPlayer`) and the browser implementation (`WebAudioPlayer`). The separate `@arcadekernel/arcade-sound-kit` package authors procedural sounds and exports WAV files/manifests; it complements the runtime player and does not replace it.
 
 ## 🎮 Games included
 
@@ -187,7 +187,7 @@ The repository utilizes **Turborepo** with **pnpm workspaces** for fast, determi
   - `lint`: Cached linting step scoped to workspace sources.
   - `test`: Executes tests across dependent packages.
 - **Measured Benchmark Impact**:
-  - **Cold Build**: ~33s (compiling `@tiny-aster/core`, renderers, network transports, and server).
+  - **Cold Build**: ~33s (compiling `@arcadekernel/core`, renderers, network transports, and server).
   - **Warm Build**: duration and cache-hit rate depend on the commit, runner, and cache state. Record benchmark figures from a reproducible run; this README does not claim a fixed duration or workspace count.
 
 ### Cache Maintenance & Full Clean
@@ -210,7 +210,7 @@ Game-specific code currently lives in `src/games/<game-id>/`; shared game infras
 
 ```bash
 pnpm run build:core
-pnpm --filter=@tiny-aster/gameplay-kit build
+pnpm --filter=@arcadekernel/gameplay-kit build
 pnpm run check:agent-guardrails
 pnpm run docs:check
 pnpm run typecheck:app

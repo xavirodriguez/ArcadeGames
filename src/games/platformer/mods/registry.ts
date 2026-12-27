@@ -1,4 +1,4 @@
-import type { Theme } from "@tiny-aster/core";
+import type { Theme } from "@arcadekernel/core";
 import type { PlatformerThemeModule, PlatformerThemeId } from "./types";
 import { classicTheme } from "./classic/ClassicTheme";
 import { sumiETheme } from "./sumi-e/SumiETheme";

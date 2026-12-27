@@ -1,6 +1,6 @@
 # Roadmap ECS — Migración hacia diseño orientado a datos
 
-> Estado: **propuesta**. Documento de planificación para endurecer la arquitectura ECS del monorepo (`@tiny-aster/core`) sin romper determinismo, rollback ni API pública.
+> Estado: **propuesta**. Documento de planificación para endurecer la arquitectura ECS del monorepo (`@arcadekernel/core`) sin romper determinismo, rollback ni API pública.
 > Alcance principal: `packages/core`. Impacto colateral en `packages/gameplay-kit`, `packages/network`, `server` y juegos en `src/games`.
 
 ---

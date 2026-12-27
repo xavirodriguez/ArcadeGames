@@ -5,7 +5,7 @@ import {
   hashWorldSnapshot,
   validateSegmentTemplates,
   SegmentTemplate
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { PlatformerGame } from "../PlatformerGame";
 import { PLATFORMER_ONBOARDING_LEVEL, resolvePlatformerLevelSequence } from "../levels/LevelCatalog";
 import {

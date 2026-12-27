@@ -1,4 +1,4 @@
-import { System, EventBus, ComponentRegistry, EventRegistry, CoreComponentRegistry } from "@tiny-aster/core";
+import { System, EventBus, ComponentRegistry, EventRegistry, CoreComponentRegistry } from "@arcadekernel/core";
 import type { CombatHitPayload } from "../systems/HitRunFeedbackTypes";
 
 export abstract class CombatHitListenerSystem<

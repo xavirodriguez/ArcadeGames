@@ -6,4 +6,4 @@ export * from "./classic/ClassicMod";
 export * from "./classic/ClassicTheme";
 export * from "./nautical/NauticalMod";
 export * from "./nautical/NauticalTheme";
-export * from "@tiny-aster/games";
+export * from "@arcadekernel/games";

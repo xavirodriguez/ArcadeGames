@@ -1,4 +1,4 @@
-import { Component, CanonicalActionName } from "@tiny-aster/core";
+import { Component, CanonicalActionName } from "@arcadekernel/core";
 
 /** @public */
 export interface GameStateComponent extends Component {

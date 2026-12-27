@@ -1,5 +1,5 @@
 import { TowerDefenseGame } from "../TowerDefenseGame";
-import { GridPathfinding, GridPassabilityMap } from "@tiny-aster/core";
+import { GridPathfinding, GridPassabilityMap } from "@arcadekernel/core";
 
 describe("Tower Defense Headless Simulation", () => {
   it("simulates economy, pathfinding, and entity pooling deterministically in headless mode", async () => {

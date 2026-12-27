@@ -1,5 +1,5 @@
-import { World, SystemPhase, EventBus } from "@tiny-aster/core";
-import { AchievementSystem, Achievement } from "@tiny-aster/gameplay-kit";
+import { World, SystemPhase, EventBus } from "@arcadekernel/core";
+import { AchievementSystem, Achievement } from "@arcadekernel/gameplay-kit";
 import { BossSystem } from "../systems/BossSystem";
 import { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../types/SpaceInvadersTypes";
 import { PersistenceService } from "../../../../../src/services/PersistenceService";

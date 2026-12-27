@@ -1,4 +1,4 @@
-import { System, World, ComponentRegistry } from "@tiny-aster/core";
+import { System, World, ComponentRegistry } from "@arcadekernel/core";
 
 /**
  * System that dynamically adjusts game difficulty parameters based on real-time player performance

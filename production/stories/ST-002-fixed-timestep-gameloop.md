@@ -126,7 +126,7 @@ if (world.freezeRemaining > 0) {
 - [ ] All 4 test files pass
 - [ ] TypeScript strict + ratchets pass
 - [ ] Determinism test: `pnpm run test:determinism-scope` (depends on ST-001)
-- [ ] Documentation: `docs/engine-reference/tiny-aster-core.md` updated
+- [ ] Documentation: `docs/engine-reference/arcadekernel-core.md` updated
 - [ ] Code review: `/code-review` PASS
 
 ---

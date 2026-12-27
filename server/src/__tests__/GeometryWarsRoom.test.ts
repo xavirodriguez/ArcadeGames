@@ -1,9 +1,9 @@
 import { GeometryWarsRoom } from "../GeometryWarsRoom";
 import { type Client, CloseCode } from "@colyseus/core";
 import { GeometryWarsState } from "../schema/GeometryWarsState";
-import { World } from "@tiny-aster/core";
-import { GeometryWarsComponentRegistry } from "@tiny-aster/games";
-import { HitStopSystem, requestHitStop, HitStopPriority } from "@tiny-aster/gameplay-kit";
+import { World } from "@arcadekernel/core";
+import { GeometryWarsComponentRegistry } from "@arcadekernel/games";
+import { HitStopSystem, requestHitStop, HitStopPriority } from "@arcadekernel/gameplay-kit";
 
 type GeometryWarsRoomInternalAccess = GeometryWarsRoom & {
   world: World<GeometryWarsComponentRegistry>;

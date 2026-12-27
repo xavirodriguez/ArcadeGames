@@ -1,10 +1,10 @@
 import { useEffect, useMemo } from "react";
-import { useGame } from "@tiny-aster/react-native";
+import { useGame } from "@arcadekernel/react-native";
 import { useHighScore } from "./useHighScore";
 import { TowerDefenseGame } from "../games/tower-defense/TowerDefenseGame";
 import type { GameStateComponent, InputState } from "../games/tower-defense/types/TowerDefenseTypes";
 import { ExpoAssetProvider } from "../providers/ExpoAssetProvider";
-import type { Theme } from "@tiny-aster/core";
+import type { Theme } from "@arcadekernel/core";
 
 const expoAssetProvider = new ExpoAssetProvider();
 

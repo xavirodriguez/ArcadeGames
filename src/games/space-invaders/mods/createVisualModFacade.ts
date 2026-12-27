@@ -1,5 +1,5 @@
 import type { SpaceInvadersMod, SpaceInvadersThemeModule } from "./types";
-import type { SpaceInvadersGameplayMod } from "@tiny-aster/games";
+import type { SpaceInvadersGameplayMod } from "@arcadekernel/games";
 
 /** Keep the historical flat SpaceInvadersMod shape while modules migrate independently. */
 export function createSpaceInvadersModFacade(

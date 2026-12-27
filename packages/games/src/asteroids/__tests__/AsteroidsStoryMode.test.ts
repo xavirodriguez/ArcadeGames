@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import { AsteroidsGame } from "../AsteroidsGame";
 import { getStoryEnding } from "../story/StoryBeats";
 import { keplersGhostStoryGraph } from "../story/KeplersGhostGraph";

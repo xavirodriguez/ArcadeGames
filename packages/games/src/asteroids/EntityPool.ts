@@ -24,9 +24,9 @@ import {
   TrailComponent,
   createTrailComponent,
   resetTrailComponent
-} from "@tiny-aster/core";
-import { colors } from "@tiny-aster/gameplay-kit";
-import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool, FactionComponent, LootTableComponent } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { colors } from "@arcadekernel/gameplay-kit";
+import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool, FactionComponent, LootTableComponent } from "@arcadekernel/gameplay-kit";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "./types/AsteroidRegistry";
 import type { GameStateComponent } from "./types/AsteroidTypes";
 import { AsteroidConfig } from "./types/AsteroidConfigSchema";
@@ -150,7 +150,7 @@ function createAsteroidsBulletPoolConfig(): PrefabConfig<PooledBulletComponents,
 
 /**
  * Standardized Bullet Pool for Asteroids.
- * Extends ProjectilePool from @tiny-aster/core.
+ * Extends ProjectilePool from @arcadekernel/core.
  * @public
  */
 export class BulletPool extends ProjectilePool<PooledBulletComponents, AsteroidsBulletParams> {
@@ -334,7 +334,7 @@ function createAsteroidsPoolConfig(): PrefabConfig<AsteroidComponents, AsteroidP
 
 /**
  * Standardized Asteroid Pool for Asteroids.
- * Extends PrefabPool from @tiny-aster/core.
+ * Extends PrefabPool from @arcadekernel/core.
  * @public
  */
 export class AsteroidPool extends PrefabPool<AsteroidComponents, AsteroidParams> {

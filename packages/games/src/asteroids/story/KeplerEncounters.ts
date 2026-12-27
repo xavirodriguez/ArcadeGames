@@ -11,7 +11,7 @@ export const KEPLER_PHASE3_ENCOUNTER_ID = "kepler_phase3_core";
 import {
   MiniGameEncounter,
   StoryRuntimeSnapshot
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { ESCAPE_ROUTE_01_ENCOUNTER_ID, escapeRoute01Encounter } from "./EscapeRouteEncounter";
 
 export { ESCAPE_ROUTE_01_ENCOUNTER_ID, escapeRoute01Encounter };

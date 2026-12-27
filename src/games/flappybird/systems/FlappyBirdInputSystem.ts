@@ -1,4 +1,4 @@
-import { System, World, InputStateComponent, TouchInputState, Juice } from "@tiny-aster/core";
+import { System, World, InputStateComponent, TouchInputState, Juice } from "@arcadekernel/core";
 import { FLAPPY_CONFIG, FlappyBirdComponentRegistry } from "../types/FlappyBirdTypes";
 import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
 

@@ -4,7 +4,7 @@ import {
   SegmentGenerator,
   validateSegmentTemplates,
   type SegmentTemplate
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { DEFAULT_PLATFORMER_TILE_DEFINITIONS } from "../../shared/PlatformerArcadeGame";
 
 const templates = campaignData.templates as SegmentTemplate[];

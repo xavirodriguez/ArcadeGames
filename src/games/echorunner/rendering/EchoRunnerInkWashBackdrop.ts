@@ -1,7 +1,7 @@
 /**
  * Ink-wash parallax backdrop for Echo Runner featuring procedural Japanese mountains, vegetation, and environment.
  */
-import { EffectDrawer, CoreComponentRegistry, resolveThemeColorWithFallback } from "@tiny-aster/core";
+import { EffectDrawer, CoreComponentRegistry, resolveThemeColorWithFallback } from "@arcadekernel/core";
 import {
   computeInkWashLayers,
   drawInkWashLayersCanvas

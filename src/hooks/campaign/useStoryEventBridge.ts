@@ -7,7 +7,7 @@ import {
   MiniGameResult,
   BaseGame,
   MiniGameRunContext
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 export interface UseStoryEventBridgeOptions {
   eventBus: EventBus;

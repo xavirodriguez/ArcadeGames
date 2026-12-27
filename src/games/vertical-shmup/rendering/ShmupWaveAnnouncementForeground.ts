@@ -1,4 +1,4 @@
-import type { EffectDrawer } from "@tiny-aster/core";
+import type { EffectDrawer } from "@arcadekernel/core";
 import { CanvasDrawAdapter, SkiaDrawAdapter } from "../../shared/rendering/DrawAdapter";
 import type { ShmupComponentRegistry } from "../types/ShmupTypes";
 import { drawWaveAnnouncement } from "../presentation/ShmupWaveAnnouncement";

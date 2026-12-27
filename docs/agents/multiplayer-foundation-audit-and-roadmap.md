@@ -11,7 +11,7 @@
 
 ## 1. Objetivo
 
-Convertir el multiplayer de Tiny Aster en una infraestructura reutilizable entre juegos, sin trasladar reglas específicas de un juego a `@tiny-aster/core` ni duplicar contratos que ya existen.
+Convertir el multiplayer de ArcadeKernel en una infraestructura reutilizable entre juegos, sin trasladar reglas específicas de un juego a `@arcadekernel/core` ni duplicar contratos que ya existen.
 
 La separación objetivo es:
 

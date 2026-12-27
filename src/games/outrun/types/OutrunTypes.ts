@@ -3,7 +3,7 @@ import {
   CoreComponentRegistry,
   EventRegistry,
   Entity
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 /**
  * Singleton race state for the player.

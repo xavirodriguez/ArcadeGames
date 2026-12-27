@@ -1,4 +1,4 @@
-import { System, SystemPhase, World } from "@tiny-aster/core";
+import { System, SystemPhase, World } from "@arcadekernel/core";
 import type { TowerDefenseComponentRegistry, TowerDefenseEventRegistry, TowerCatalog } from "../types/TowerDefenseTypes";
 import type { TowerDefenseConfig } from "../types/TowerDefenseConfigSchema";
 import type { TowerProjectilePool } from "../EntityPool";

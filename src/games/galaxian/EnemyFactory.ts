@@ -1,5 +1,5 @@
-import { World, Entity, ShapeType, EntityBuilder } from "@tiny-aster/core";
-import { CollisionLayers } from "@tiny-aster/gameplay-kit";
+import { World, Entity, ShapeType, EntityBuilder } from "@arcadekernel/core";
+import { CollisionLayers } from "@arcadekernel/gameplay-kit";
 import { GalaxianComponentRegistry, GalaxianEnemyComponent, EnemyType } from "./types/GalaxianTypes";
 import { GalaxianConfig } from "./types/GalaxianConfigSchema";
 

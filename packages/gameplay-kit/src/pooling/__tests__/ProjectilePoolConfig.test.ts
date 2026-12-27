@@ -5,7 +5,7 @@ import {
   ProjectileParams,
   ShapeType,
   BoundaryComponent
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { DamageComponent, FactionComponent } from "../../index";
 import { BasePooledComponents } from "../PoolComponentHelpers";
 import { createProjectilePoolConfig, ProjectileFactoryComponents } from "../ProjectilePoolConfig";

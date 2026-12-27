@@ -1,4 +1,4 @@
-import { World, SystemPhase, CollisionSystem2D } from "@tiny-aster/core";
+import { World, SystemPhase, CollisionSystem2D } from "@arcadekernel/core";
 import { FlappyBirdGame } from "../FlappyBirdGame";
 import { FLAPPY_CONFIG } from "../types/FlappyBirdTypes";
 

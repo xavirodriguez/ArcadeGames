@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { MiniGameEncounter } from "@tiny-aster/core";
+import type { MiniGameEncounter } from "@arcadekernel/core";
 
 export interface ModifierInspectorProps {
   activeModifiers: Record<string, any>;

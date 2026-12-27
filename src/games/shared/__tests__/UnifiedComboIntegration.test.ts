@@ -1,4 +1,4 @@
-import { World, ComboSystem, Entity } from "@tiny-aster/core";
+import { World, ComboSystem, Entity } from "@arcadekernel/core";
 import { BENEFICIAL_MUTATORS } from "../../../utils/MutatorRegistry";
 import { applyComboKill } from "../arcade/ComboUtils";
 import type { ComboRegistry } from "../arcade/ComboUtils";

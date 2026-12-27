@@ -1,7 +1,7 @@
-import { World, SystemPhase, EventBus, TransformComponent } from "@tiny-aster/core";
+import { World, SystemPhase, EventBus, TransformComponent } from "@arcadekernel/core";
 import { SpaceInvadersInputSystem } from "../systems/SpaceInvadersInputSystem";
-import { MovementSystem, CollisionSystem2D, HierarchySystem } from "@tiny-aster/core";
-import { CombatSystem } from "@tiny-aster/gameplay-kit";
+import { MovementSystem, CollisionSystem2D, HierarchySystem } from "@arcadekernel/core";
+import { CombatSystem } from "@arcadekernel/gameplay-kit";
 import { SpaceInvadersCollisionSystem } from "../systems/SpaceInvadersCollisionSystem";
 import { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../types/SpaceInvadersTypes";
 import { PlayerBulletPool, ParticlePool } from "../EntityPool";

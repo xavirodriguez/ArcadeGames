@@ -1,4 +1,4 @@
-import { Theme } from "@tiny-aster/core";
+import { Theme } from "@arcadekernel/core";
 import { ww2DogfightConceptPack } from "./ww2DogfightConceptPack";
 import { zombieSurvivalConceptPack } from "./zombieSurvivalConceptPack";
 import { siegeShieldWallConceptPack } from "./siegeShieldWallConceptPack";

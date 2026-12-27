@@ -1,7 +1,7 @@
-import { World, Juice, CoreComponentRegistry, createEmitter, WorldUtils } from "@tiny-aster/core";
-import { System } from "@tiny-aster/core";
-import { Entity } from "@tiny-aster/core";
-import { spawnScorePopup, CombatHitEvent, CombatDeathEvent, subscribeToCombatEvents } from "@tiny-aster/gameplay-kit";
+import { World, Juice, CoreComponentRegistry, createEmitter, WorldUtils } from "@arcadekernel/core";
+import { System } from "@arcadekernel/core";
+import { Entity } from "@arcadekernel/core";
+import { spawnScorePopup, CombatHitEvent, CombatDeathEvent, subscribeToCombatEvents } from "@arcadekernel/gameplay-kit";
 import {
   GameStateComponent,
   SpaceInvadersComponentRegistry,
@@ -10,10 +10,10 @@ import {
 } from "../types/SpaceInvadersTypes";
 import { SpaceInvadersConfig } from "../types/SpaceInvadersConfigSchema";
 import { ParticlePool } from "../EntityPool";
-import { EXPLOSION_PROFILES, spawnLayeredExplosion as spawnSharedLayeredExplosion } from "@tiny-aster/gameplay-kit";
-import { getJuiceSpawner, type JuiceSpawner } from "@tiny-aster/gameplay-kit";
-import { HitStopPriority, requestHitStop } from "@tiny-aster/gameplay-kit";
-import { colors } from "@tiny-aster/gameplay-kit";
+import { EXPLOSION_PROFILES, spawnLayeredExplosion as spawnSharedLayeredExplosion } from "@arcadekernel/gameplay-kit";
+import { getJuiceSpawner, type JuiceSpawner } from "@arcadekernel/gameplay-kit";
+import { HitStopPriority, requestHitStop } from "@arcadekernel/gameplay-kit";
+import { colors } from "@arcadekernel/gameplay-kit";
 import { applyComboKill } from "../../../../../src/games/shared/arcade/ComboUtils";
 
 /**

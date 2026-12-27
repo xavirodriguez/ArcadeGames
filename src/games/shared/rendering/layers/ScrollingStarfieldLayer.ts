@@ -1,4 +1,4 @@
-import { EffectDrawer, CoreComponentRegistry } from "@tiny-aster/core";
+import { EffectDrawer, CoreComponentRegistry } from "@arcadekernel/core";
 import { Skia } from "../SkiaContext";
 import { COSMIC_ARCADE_PALETTE } from "../CosmicPalette";
 import {

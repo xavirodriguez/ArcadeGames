@@ -4,7 +4,7 @@ import {
   resolveVehicleWaypointSteering,
   applyWaypointSteering,
   normalizeAngle
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import type { RacingComponentRegistry, RacingEventRegistry } from "../types/RacingRegistry";
 import type { AIPersonalityComponent } from "../types/RacingTypes";
 import { computeRaceProgress } from "../raceProgress";

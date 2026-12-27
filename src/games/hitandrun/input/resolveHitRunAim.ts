@@ -6,7 +6,7 @@
  * - No aim keys → last facing on X, Y=0
  */
 
-import { snapTo8WayAsymmetric } from "@tiny-aster/core";
+import { snapTo8WayAsymmetric } from "@arcadekernel/core";
 
 const DIAG = Math.SQRT1_2; // ≈ 0.707
 

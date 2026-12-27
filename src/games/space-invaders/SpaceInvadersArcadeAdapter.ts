@@ -1,1 +1,1 @@
-export { SpaceInvadersArcadeAdapter } from "@tiny-aster/games";
+export { SpaceInvadersArcadeAdapter } from "@arcadekernel/games";

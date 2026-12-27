@@ -1,4 +1,4 @@
-import { StoryGraph } from "@tiny-aster/core";
+import { StoryGraph } from "@arcadekernel/core";
 
 /**
  * PROOF OF CONCEPT STORY GRAPH

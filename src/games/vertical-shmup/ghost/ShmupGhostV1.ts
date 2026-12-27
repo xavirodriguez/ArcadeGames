@@ -12,7 +12,7 @@
  * mismatch ⇒ `INCOMPATIBLE`, never silent divergence.
  */
 
-import { WorldSnapshot } from "@tiny-aster/core";
+import { WorldSnapshot } from "@arcadekernel/core";
 import type { ShmupQuantizedInputFrame } from "./ShmupInputQuantize";
 
 /** Rejection result returned when a ghost/replay fails the version gate. */

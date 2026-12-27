@@ -1,4 +1,4 @@
-import { World, PhysicsUtils, CoreComponentRegistry, ComponentRegistry, EventRegistry, BlueprintRegistryMap, RunState, IAudioPlayer } from "@tiny-aster/core";
+import { World, PhysicsUtils, CoreComponentRegistry, ComponentRegistry, EventRegistry, BlueprintRegistryMap, RunState, IAudioPlayer } from "@arcadekernel/core";
 
 export interface ContactDamageConfig {
   contactDistance?: number;

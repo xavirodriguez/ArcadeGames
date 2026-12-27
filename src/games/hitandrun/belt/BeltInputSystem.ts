@@ -7,7 +7,7 @@ import {
   System,
   World,
   CoreComponentRegistry
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import type { BeltInputComponent } from "./BeltMovementTypes";
 
 const BIT_ATTACK = 1;

@@ -1,16 +1,16 @@
 #!/bin/bash
 
 # check-network-boundaries.sh
-# Ensures that @tiny-aster/network does not import @tiny-aster/core, relative core paths,
+# Ensures that @arcadekernel/network does not import @arcadekernel/core, relative core paths,
 # forbidden platform-specific, or game-specific modules.
 
 NETWORK_PATH="packages/network/src"
 EXIT_CODE=0
 
-echo "🔍 Checking @tiny-aster/network boundaries..."
+echo "🔍 Checking @arcadekernel/network boundaries..."
 
-# 1. Prohibit @tiny-aster/core and relative core imports (except NetTypes.ts which re-exports core types)
-FORBIDDEN_CORE=("@tiny-aster/core" "../core" "packages/core")
+# 1. Prohibit @arcadekernel/core and relative core imports (except NetTypes.ts which re-exports core types)
+FORBIDDEN_CORE=("@arcadekernel/core" "../core" "packages/core")
 
 for core_ref in "${FORBIDDEN_CORE[@]}"; do
     # Exclude NetTypes.ts which legitimately re-exports core types
@@ -51,7 +51,7 @@ if grep -r "@/src" "$NETWORK_PATH" > /dev/null; then
 fi
 
 if [ $EXIT_CODE -eq 0 ]; then
-    echo "✅ Boundaries check passed! @tiny-aster/network is clean."
+    echo "✅ Boundaries check passed! @arcadekernel/network is clean."
 else
     echo "❌ Boundaries check failed."
 fi

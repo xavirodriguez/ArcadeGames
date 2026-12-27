@@ -12,6 +12,9 @@ describe("IsoProjection", () => {
   const mockConfig: TowerDefenseConfig = {
     worldWidth: 800,
     worldHeight: 600,
+    viewportWidth: 800,
+    viewportHeight: 600,
+    aspectRatioPolicy: "contain",
     aspectRatio: 1.333,
     projection: "isometric",
     ISO_TILE_RATIO: 2,

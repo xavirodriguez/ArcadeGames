@@ -24,7 +24,7 @@ El `ViewportSnapshot` depende de pantalla, orientación, DPR y layout; no perten
 
 | Field | Value |
 |-------|-------|
-| **Engine** | Tiny Aster (React Native / Expo / Web Canvas) |
+| **Engine** | ArcadeKernel (React Native / Expo / Web Canvas) |
 | **Domain** | Core / Networking / Rendering |
 | **Knowledge Risk** | MEDIUM — near cutoff, verify rollback serialization |
 | **References Consulted** | `packages/core/src/ecs/World.ts`, `packages/core/src/snapshots/`, `AGENTS.md` (Determinism Principles) |

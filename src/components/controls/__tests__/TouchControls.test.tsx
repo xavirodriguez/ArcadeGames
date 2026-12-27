@@ -1,5 +1,5 @@
 import React from "react";
-import { TouchInputState } from "@tiny-aster/core";
+import { TouchInputState } from "@arcadekernel/core";
 import { TouchVirtualJoystick } from "../TouchVirtualJoystick";
 import { TouchActionButton } from "../TouchActionButton";
 import { TouchHoldButton } from "../TouchHoldButton";

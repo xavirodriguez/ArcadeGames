@@ -3,7 +3,7 @@
  * medieval Japanese sumi-e biome definitions, and pursuit physics
  * for Senda del Samurái.
  *
- * Provenance: faithful port from arcade-esteroids (Tiny Aster Studio)
+ * Provenance: faithful port from arcade-esteroids (ArcadeKernel Studio)
  * @ ab1164a3589797e63b1309e0edab942dfd4e47ba, file
  * `src/engine/shogunRules.ts`. Migration governed by ADR-022 / EP-010 /
  * ST-030. DO NOT "improve" balance or geometry here: the specification is

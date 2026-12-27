@@ -1,4 +1,4 @@
-import { GameDefinition, SHARED_AUDIO_MANIFEST } from "@tiny-aster/core";
+import { GameDefinition, SHARED_AUDIO_MANIFEST } from "@arcadekernel/core";
 import { AsteroidsGame } from "./AsteroidsGame";
 
 export const AsteroidsDefinition: GameDefinition = {

@@ -1,4 +1,4 @@
-import { World, BaseGameStateSystem, TransformComponent, VelocityComponent, ScreenShakeComponent, TTLComponent, ComboComponent, createEmitter } from "@tiny-aster/core";
+import { World, BaseGameStateSystem, TransformComponent, VelocityComponent, ScreenShakeComponent, TTLComponent, ComboComponent, createEmitter } from "@arcadekernel/core";
 import { type PongState, type PongComponentRegistry, type BallComponent } from "../types";
 import { PongConfig } from "../types/PongConfigSchema";
 

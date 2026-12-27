@@ -1,8 +1,8 @@
-import type { ShapeDrawer } from "@tiny-aster/core";
-import type { AsteroidsComponentRegistry } from "@tiny-aster/games";
+import type { ShapeDrawer } from "@arcadekernel/core";
+import type { AsteroidsComponentRegistry } from "@arcadekernel/games";
 import { Skia, getPaint, type SkCanvas } from "../../../shared/rendering/SkiaContext";
 import { getVisibleSkiaRender } from "../../../shared/rendering/renderingUtils";
-import { ICEBERG_PALETTE } from "@tiny-aster/games";
+import { ICEBERG_PALETTE } from "@arcadekernel/games";
 
 /**
  * Diamond / shard particle for Borealis fracture debris (Canvas).

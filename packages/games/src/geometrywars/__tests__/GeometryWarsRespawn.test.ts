@@ -1,4 +1,4 @@
-import { World, EventBus, createTransformComponent, type HealthComponent, type VelocityComponent } from "@tiny-aster/core";
+import { World, EventBus, createTransformComponent, type HealthComponent, type VelocityComponent } from "@arcadekernel/core";
 import { GeometryWarsGameStateSystem } from "../systems/GeometryWarsGameStateSystem";
 import type { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../types/GeometryWarsRegistry";
 

@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity, ScrollView, Switch } from 'react-native';
 import { PlayerProfile } from '../services/PlayerProfileService';
 import { LEVEL_THRESHOLDS } from '../config/PassportConfig';
-import { useGameServices } from "@tiny-aster/react-native";
+import { useGameServices } from "@arcadekernel/react-native";
 import { useTranslation } from '../hooks/useTranslation';
 import { hapticSelection } from '../utils/haptics';
 import { colors, spacing, typography } from '../theme';

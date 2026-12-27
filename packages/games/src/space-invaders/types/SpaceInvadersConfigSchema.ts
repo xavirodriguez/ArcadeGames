@@ -1,6 +1,6 @@
-import { BaseConfigSchema } from "@tiny-aster/core";
+import { BaseConfigSchema } from "@arcadekernel/core";
 import { z } from "zod";
-import { applyFixedViewportDefaults, ComboConfigSchema, ScreenDimensionsSchema } from "@tiny-aster/gameplay-kit";
+import { applyFixedViewportDefaults, ComboConfigSchema, ScreenDimensionsSchema } from "@arcadekernel/gameplay-kit";
 
 export const SpaceInvadersConfigSchema = BaseConfigSchema.extend({
   ...ScreenDimensionsSchema.shape,

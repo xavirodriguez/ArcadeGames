@@ -9,7 +9,7 @@ import {
 import { PlayerProfileService } from "../../services/PlayerProfileService";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { TouchVirtualJoystick, TouchActionButton } from "@/components/controls";
-import { TouchInputState } from "@tiny-aster/core";
+import { TouchInputState } from "@arcadekernel/core";
 import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
 import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { SpaceInvadersHud, extractSpaceInvadersHudData } from "../../games/space-invaders/presentation/SpaceInvadersHud";
@@ -29,7 +29,7 @@ import { useGameSession } from "@/hooks/useGameSession";
 import { useKeyboardControls } from "../../hooks/useKeyboardControls";
 import { RadialBackground } from "@/components/RadialBackground";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
-import { AttractModeController } from "@tiny-aster/gameplay-kit";
+import { AttractModeController } from "@arcadekernel/gameplay-kit";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useShowTouchControls } from "@/hooks/useShowTouchControls";
 import { hapticSelection } from "@/utils/haptics";

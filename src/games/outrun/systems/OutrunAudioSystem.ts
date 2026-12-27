@@ -1,5 +1,5 @@
-import { System, World } from "@tiny-aster/core";
-import type { IAudioPlayer } from "@tiny-aster/core";
+import { System, World } from "@arcadekernel/core";
+import type { IAudioPlayer } from "@arcadekernel/core";
 import type { OutrunComponentRegistry, OutrunEventRegistry, RaceStateComponent } from "../types/OutrunTypes";
 import { createRaceAudioState, updateRaceAudioPhase, updateRaceEngineAudio } from "../../shared/audio/RaceAudio";
 
@@ -38,7 +38,8 @@ export class OutrunAudioSystem extends System<OutrunComponentRegistry, OutrunEve
     world: World<OutrunComponentRegistry, OutrunEventRegistry>,
     deltaTime: number
   ): void {
-    if (!this.audio) return;
+    const audio = this.audio;
+    if (!audio) return;
 
     const state = world.getSingleton("RaceState") as RaceStateComponent | undefined;
     if (!state) return;
@@ -49,9 +50,9 @@ export class OutrunAudioSystem extends System<OutrunComponentRegistry, OutrunEve
     const action = updateRaceAudioPhase(
       this.audioState,
       phase,
-      this.audio,
+      audio,
       () => this.stopAllLoops(),
-      () => this.audio.playSFX?.("race_countdown")
+      () => audio.playSFX?.("race_countdown")
     );
 
     // Handle countdown phase - no engine

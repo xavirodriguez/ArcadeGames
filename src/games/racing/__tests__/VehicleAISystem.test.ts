@@ -1,4 +1,4 @@
-import { World, createVehicleSteering, createVehicleWaypoint, SystemPhase } from "@tiny-aster/core";
+import { World, createVehicleSteering, createVehicleWaypoint, SystemPhase } from "@arcadekernel/core";
 import { VehicleAISystem } from "../systems/VehicleAISystem";
 import { createAIPersonality } from "../aiPersonality";
 import type { RacingComponentRegistry, RacingEventRegistry } from "../types/RacingRegistry";

@@ -1,7 +1,7 @@
 import type {
   SpriteImageDimensions,
   SpriteSheetDefinition
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 export interface SpriteValidationIssue {
   code: string;

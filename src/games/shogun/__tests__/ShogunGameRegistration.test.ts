@@ -1,4 +1,4 @@
-import { BaseGame } from "@tiny-aster/core";
+import { BaseGame } from "@arcadekernel/core";
 import { ShogunGame } from "../ShogunGame";
 import { ShogunInputSystem } from "../systems/ShogunInputSystem";
 import { ShogunPhysicsSystem } from "../systems/ShogunPhysicsSystem";

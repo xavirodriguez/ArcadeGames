@@ -7,7 +7,7 @@ import {
   CanonicalInputState,
   RawInputState,
   createEmptyRawInputState,
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 /**
  * High-performance RAF polling hook that collects keyboard/gamepad raw inputs,

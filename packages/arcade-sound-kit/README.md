@@ -1,11 +1,11 @@
-# @tiny-aster/arcade-sound-kit
+# @arcadekernel/arcade-sound-kit
 
 Procedural sound-design toolkit for arcade games.
 Design SFX as **recipes** (layers of primitives) instead of hand-editing waveforms.
 
 **Current package features:**
 
-- Pure Node-free entry point (`@tiny-aster/arcade-sound-kit/core`) for browser and Web Workers
+- Pure Node-free entry point (`@arcadekernel/arcade-sound-kit/core`) for browser and Web Workers
 - Biquad filter sweeps with configurable `q` resonance factor (`q?: number`) and `notch`/`bandpass` types
 - LFO modulation (`pitch`, `amp`, `filter`, `pulseWidth`) with `sampleAndHold` and `rateHz` rate-jittering
 - Exponential envelope curves (`curve: 'exp'`) and multipoint envelopes (`points`)
@@ -29,7 +29,7 @@ Design SFX as **recipes** (layers of primitives) instead of hand-editing wavefor
 ## Quick start
 
 ```bash
-pnpm add @tiny-aster/arcade-sound-kit
+pnpm add @arcadekernel/arcade-sound-kit
 ```
 
 ```js
@@ -40,7 +40,7 @@ const {
   generateSet,
   arcadePack,
   examplesPack,
-} = require('@tiny-aster/arcade-sound-kit');
+} = require('@arcadekernel/arcade-sound-kit');
 
 // Render full pack (defaults: 22050 Hz, PCM16)
 await generateSet(arcadePack(), {
@@ -53,10 +53,10 @@ await generateSet(arcadePack(), {
 
 ### Pure Browser / Web Worker Import (`/core`)
 
-Import from `@tiny-aster/arcade-sound-kit/core` for 100% pure in-memory audio synthesis free of `fs`, `path`, or Node.js dependencies:
+Import from `@arcadekernel/arcade-sound-kit/core` for 100% pure in-memory audio synthesis free of `fs`, `path`, or Node.js dependencies:
 
 ```js
-import { renderFinal, encodeWav, defineSound, tone } from '@tiny-aster/arcade-sound-kit/core';
+import { renderFinal, encodeWav, defineSound, tone } from '@arcadekernel/arcade-sound-kit/core';
 
 const laserRecipe = defineSound('laser', {
   category: 'combat',
@@ -138,7 +138,7 @@ const spaceLaserRecipe = defineSound('space_laser', {
 ### 4. Musical Notation & `MusicRecipe`
 
 ```js
-import { renderMusic, seq, gridPattern, kickLayer, snareLayer } from '@tiny-aster/arcade-sound-kit/core';
+import { renderMusic, seq, gridPattern, kickLayer, snareLayer } from '@arcadekernel/arcade-sound-kit/core';
 
 const bgmRecipe = {
   name: 'level1_bgm',
@@ -171,7 +171,7 @@ const { samples, sampleRate } = await renderMusic(bgmRecipe);
 ### 5. Procedural Randomizer, Mutation & Morphing
 
 ```js
-import { randomRecipe, mutate, morph } from '@tiny-aster/arcade-sound-kit/core';
+import { randomRecipe, mutate, morph } from '@arcadekernel/arcade-sound-kit/core';
 
 // 1. Generate random sound from archetype
 const laser = randomRecipe({ archetype: 'laser' }, 42);

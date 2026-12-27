@@ -2,7 +2,7 @@ import type {
   AnimationDefinition,
   SpriteAnimationDefinition,
   SpriteSheetDefinition
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import {
   HIT_RUN_CHARACTER_ANCHOR,
   HIT_RUN_CHARACTER_ATLAS_COLUMNS,
@@ -46,7 +46,7 @@ const HIT_RUN_CHARACTER_ANIMATION_LAYOUT: readonly HitRunAnimationLayout[] = [
   { name: "death", startFrame: 32, frameCount: 8, frameDuration: 1 / 10, loop: false }
 ];
 
-function createFrameSequence(startFrame: number, frameCount: number): import("@tiny-aster/core").SpriteFrameRect[] {
+function createFrameSequence(startFrame: number, frameCount: number): import("@arcadekernel/core").SpriteFrameRect[] {
   return Array.from({ length: frameCount }, (_entry, index) =>
     getHitRunFrameRect(startFrame + index)
   );
@@ -64,7 +64,7 @@ for (const layout of HIT_RUN_CHARACTER_ANIMATION_LAYOUT) {
   };
 }
 
-function getAtlasFrameIndex(frame: import("@tiny-aster/core").SpriteFrameRect): number {
+function getAtlasFrameIndex(frame: import("@arcadekernel/core").SpriteFrameRect): number {
   const column = frame.x / HIT_RUN_CHARACTER_CELL_SIZE;
   const row = frame.y / HIT_RUN_CHARACTER_CELL_SIZE;
   const isGridAligned = Number.isInteger(column) && Number.isInteger(row);

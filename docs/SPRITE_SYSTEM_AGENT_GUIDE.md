@@ -12,7 +12,7 @@
 
 ### 0.1 What every game shares
 
-All games use the same ECS presentation surface from `@tiny-aster/core`:
+All games use the same ECS presentation surface from `@arcadekernel/core`:
 
 ```ts
 // packages/core/src/rendering/Renderer.ts
@@ -442,7 +442,7 @@ Use when regenerating outline atlases. Hand-painted multi-row characters are rep
 
 ## 8. Shared metadata contract and validation
 
-- The canonical platform-independent sheet metadata is `SpriteSheetDefinition` in `packages/core/src/assets/SpriteSheetDefinition.ts`, exported by `@tiny-aster/core`. The shared registry re-exports compatibility aliases from `SpriteTypes.ts`; do not create another local copy of the sheet/frame/clip interfaces.
+- The canonical platform-independent sheet metadata is `SpriteSheetDefinition` in `packages/core/src/assets/SpriteSheetDefinition.ts`, exported by `@arcadekernel/core`. The shared registry re-exports compatibility aliases from `SpriteTypes.ts`; do not create another local copy of the sheet/frame/clip interfaces.
 - Every entry in `SPRITE_SHEET_CATALOG` declares both `assetPath` (repository-relative path for build-time tooling) and `imageSource` (runtime platform handle). Keep both aligned when replacing an image.
 - Run `pnpm run sprites:validate` to check PNG files, image dimensions, frame bounds, duplicate ids, anchors, animation frame durations, and source-mode rules. The same command runs in CI. It validates the shared catalogue and the canonical metadata exported by Hit&Run. Hit&Run player and samurai now use the shared `SpriteAnimator` playback state against the canonical rectangle-based clips; the validation metadata and source rectangles derive from one animation declaration.
 - Hit&Run declares clips once in `HIT_RUN_CHARACTER_ANIMATION_DEFINITIONS` using source rectangles and seconds-per-frame. `HIT_RUN_CHARACTER_ANIMATIONS` remains a tested compatibility projection for any consumers still using index-based ECS `AnimationSystem`; the player and samurai have migrated to `SpriteAnimator`, which advances elapsed seconds and exposes the exact source rectangle. All three Hit&Run atlases derive their validation metadata from the same canonical clips.
@@ -451,7 +451,7 @@ Use when regenerating outline atlases. Hand-painted multi-row characters are rep
 
 ### Shared destination layout
 
-All three sprite draw paths — `packages/renderer-canvas/src/CanvasSpriteDrawer.ts`, `packages/renderer-skia/src/SkiaSpriteDrawer.ts` and `src/games/shared/sprites/SpriteDrawer.ts` — use `calculateSpriteDestinationRect` from `@tiny-aster/core`. Keep anchoring math in this pure helper rather than duplicating destination offsets per backend. Loading and image decoding remain backend-specific because Canvas and Skia consume different image objects.
+All three sprite draw paths — `packages/renderer-canvas/src/CanvasSpriteDrawer.ts`, `packages/renderer-skia/src/SkiaSpriteDrawer.ts` and `src/games/shared/sprites/SpriteDrawer.ts` — use `calculateSpriteDestinationRect` from `@arcadekernel/core`. Keep anchoring math in this pure helper rather than duplicating destination offsets per backend. Loading and image decoding remain backend-specific because Canvas and Skia consume different image objects.
 
 ### Runtime loading and retry policy
 

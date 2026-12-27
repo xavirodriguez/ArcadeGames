@@ -230,7 +230,7 @@ UI never mutates `OnboardingState` directly; it only reads `gameState.onboarding
 ### 6.1 Dual-backend rendering parity (BLOCKER)
 
 - `components/CanvasRenderer.tsx` returns `null` when `Platform.OS !== "web"` (line 123). The gameplay canvas renders **only on web** via Canvas2D. On iOS/Android native, `canvasSlot` renders nothing.
-- **Consequence:** Onboarding UI (RN components) renders on all platforms, but the underlying level canvas is absent on native. The onboarding screen cannot ship on mobile until a Skia renderer path (`@shopify/react-native-skia` via `@tiny-aster/renderer-skia`) is wired into `CanvasRenderer` or a native equivalent is provided.
+- **Consequence:** Onboarding UI (RN components) renders on all platforms, but the underlying level canvas is absent on native. The onboarding screen cannot ship on mobile until a Skia renderer path (`@shopify/react-native-skia` via `@arcadekernel/renderer-skia`) is wired into `CanvasRenderer` or a native equivalent is provided.
 - **Verification requirement:** Any rendering/layout change must be verified on both Canvas2D (web) and Skia (native). Currently impossible on native because there is no Skia canvas component.
 
 ### 6.2 Hint overlay is screen-fixed, NOT world-anchored

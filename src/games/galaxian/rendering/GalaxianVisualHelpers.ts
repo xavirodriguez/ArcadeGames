@@ -1,4 +1,4 @@
-import { World, Entity } from "@tiny-aster/core";
+import { World, Entity } from "@arcadekernel/core";
 import {
   GalaxianComponentRegistry,
   GalaxianEnemyComponent,

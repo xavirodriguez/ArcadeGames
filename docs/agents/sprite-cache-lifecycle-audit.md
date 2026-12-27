@@ -186,7 +186,7 @@ The next implementation should preserve these verified behaviors:
 - [ ] Run `pnpm exec jest --runInBand src/games/shared/sprites/SpriteDrawer.test.ts` after the assertion/setup correction.
 - [ ] Re-run the complete CI workflow after the correction.
 
-**Initial CI result (commit `8f255de6`):** the two newly added tests failed because the test compared promise wrapper identity and the second describe block did not install its fake `Image` constructor. Those test-harness defects are corrected in the follow-up commit; they do not establish a loader regression. The main CI job also reported an existing worker heap exhaustion in `@tiny-aster/games#build` (`ERR_WORKER_OUT_OF_MEMORY`), Jest workers terminated with `SIGTERM`, and an application typecheck process exhausted its 4 GiB heap. These are separate resource failures; no unrelated thresholds or test settings were changed.
+**Initial CI result (commit `8f255de6`):** the two newly added tests failed because the test compared promise wrapper identity and the second describe block did not install its fake `Image` constructor. Those test-harness defects are corrected in the follow-up commit; they do not establish a loader regression. The main CI job also reported an existing worker heap exhaustion in `@arcadekernel/games#build` (`ERR_WORKER_OUT_OF_MEMORY`), Jest workers terminated with `SIGTERM`, and an application typecheck process exhausted its 4 GiB heap. These are separate resource failures; no unrelated thresholds or test settings were changed.
 
 The GitHub file-editing connection can create commits and PRs but cannot execute repository shell commands. CI results must be used for executable verification; no local test/build result is claimed by this audit.
 

@@ -1,4 +1,4 @@
-import { System, World } from "@tiny-aster/core";
+import { System, World } from "@arcadekernel/core";
 import { ShmupComponentRegistry, ShmupEventRegistry, ShmupStageResult, ShmupStageSectionId } from "../types/ShmupTypes";
 import {
   SHMUP_BOSS_RESULT_RESOURCE,

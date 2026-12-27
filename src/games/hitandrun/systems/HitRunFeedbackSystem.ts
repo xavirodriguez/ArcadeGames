@@ -3,8 +3,8 @@ import {
   World,
   CoreComponentRegistry,
   isGameplayFrozen
-} from "@tiny-aster/core";
-import type { EventBus } from "@tiny-aster/core";
+} from "@arcadekernel/core";
+import type { EventBus } from "@arcadekernel/core";
 import {
   CombatHitPayload,
   CombatDeathPayload,

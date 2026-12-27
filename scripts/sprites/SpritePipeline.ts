@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { inflateSync } from "node:zlib";
 import { z } from "zod";
-import type { SpriteSheetDefinition } from "@tiny-aster/core";
+import type { SpriteSheetDefinition } from "@arcadekernel/core";
 import {
   parseAsepriteJson,
   type AsepriteJsonData
@@ -349,7 +349,7 @@ function createDefinitionCode(
   return [
     "// GENERATED FILE - DO NOT EDIT DIRECTLY.",
     "// Regenerate with: pnpm run sprites:build -- --sheet=" + definition.id,
-    "import type { SpriteImageSource, SpriteSheetDefinition } from \"@tiny-aster/core\";",
+    "import type { SpriteImageSource, SpriteSheetDefinition } from \"@arcadekernel/core\";",
     "",
     "function loadGeneratedImageSource(): SpriteImageSource {",
     "  try {",
@@ -376,7 +376,7 @@ function createGeneratedIndex(sheets: readonly SpriteBuildSheetSummary[]): strin
   const lines = [
     "// GENERATED FILE - DO NOT EDIT DIRECTLY.",
     "// Regenerate with: pnpm run sprites:build",
-    "import type { SpriteSheetDefinition } from \"@tiny-aster/core\";"
+    "import type { SpriteSheetDefinition } from \"@arcadekernel/core\";"
   ];
 
   for (const sheet of sorted) {

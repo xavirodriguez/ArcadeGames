@@ -1,4 +1,4 @@
-import { World, TransformComponent } from "@tiny-aster/core";
+import { World, TransformComponent } from "@arcadekernel/core";
 import { type PongInput } from "../types";
 
 export class AIPongController {

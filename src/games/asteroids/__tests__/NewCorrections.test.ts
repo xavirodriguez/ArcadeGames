@@ -1,7 +1,7 @@
-import { World, computeShipPhysics, TTLSystem, InvulnerabilitySystem } from "@tiny-aster/core";
-import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@tiny-aster/games";
-import { createAsteroid, fragmentAsteroid, createShip, registerAsteroidsBlueprints } from "@tiny-aster/games";
-import { AsteroidCollisionSystem } from "@tiny-aster/games";
+import { World, computeShipPhysics, TTLSystem, InvulnerabilitySystem } from "@arcadekernel/core";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@arcadekernel/games";
+import { createAsteroid, fragmentAsteroid, createShip, registerAsteroidsBlueprints } from "@arcadekernel/games";
+import { AsteroidCollisionSystem } from "@arcadekernel/games";
 import { registerSharedJuiceSystems } from "../../shared/rendering/registerSharedJuiceSystems";
 
 describe("Phase 1-3 New Corrections Unit Tests", () => {

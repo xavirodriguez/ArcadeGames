@@ -14,8 +14,8 @@ import {
   SnapshotSerializer,
   SnapshotRestore,
   hashWorldSnapshot
-} from "@tiny-aster/core";
-import { registerPlatformerEnemyBlueprints } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { registerPlatformerEnemyBlueprints } from "@arcadekernel/gameplay-kit";
 import { PlatformerGame } from "../PlatformerGame";
 import {
   PlatformerStompSystem,

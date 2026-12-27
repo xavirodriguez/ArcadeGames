@@ -3,7 +3,7 @@ import {
   ProjectileComponents,
   ProjectileParams,
   ShapeType
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import {
   BasePooledComponents,
   createBasePooledComponents,

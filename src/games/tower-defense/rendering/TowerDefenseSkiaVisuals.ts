@@ -1,4 +1,4 @@
-import { ShapeDrawer, EffectDrawer, World, resolveThemeColorWithFallback } from "@tiny-aster/core";
+import { ShapeDrawer, EffectDrawer, World, resolveThemeColorWithFallback } from "@arcadekernel/core";
 import type { TowerDefenseComponentRegistry, WaypointList, GameStateComponent, TileGrid, TowerDefenseVisualEffects } from "../types/TowerDefenseTypes";
 import { getTileTypeColor } from "../MapUtils";
 import type { GridLayout } from "../../shared/grid/GridTypes";

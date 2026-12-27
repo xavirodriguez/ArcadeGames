@@ -1,7 +1,7 @@
 import type { AsteroidsVisualMod, AsteroidsVisualModFacade, AsteroidsVisualModId } from "./types";
 import { createAsteroidsVisualModFacade } from "./createVisualModFacade";
 import { registerAsteroidsTheme } from "../presentation/themeRegistry";
-import { registerAsteroidsGameplayMod } from "@tiny-aster/games";
+import { registerAsteroidsGameplayMod } from "@arcadekernel/games";
 import { classicMod } from "./classic/ClassicMod";
 import { icebergMod } from "./iceberg/IcebergMod";
 

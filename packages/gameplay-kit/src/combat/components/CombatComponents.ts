@@ -1,4 +1,4 @@
-import { Component, FactionComponent as CoreFactionComponent } from "@tiny-aster/core";
+import { Component, FactionComponent as CoreFactionComponent } from "@arcadekernel/core";
 
 /**
  * Policy for how a DamageComponent is consumed after successfully dealing damage.

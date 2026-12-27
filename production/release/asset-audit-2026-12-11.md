@@ -132,7 +132,7 @@ Total: **12 icon files** (4 per product × 3 products). None exist today.
 | platformer | `assets/icons/platformer.png` | `assets/icons/platformer-adaptive.png` | `assets/icons/platformer-splash.png` | `assets/icons/platformer-favicon.png` |
 | racing | `assets/icons/racing.png` | `assets/icons/racing-adaptive.png` | `assets/icons/racing-splash.png` | `assets/icons/racing-favicon.png` |
 
-Recommended approach: design one shared "Tiny Aster" base mark, then per-product glyph
+Recommended approach: design one shared "ArcadeKernel" base mark, then per-product glyph
 variations (asteroid/ship, platformer character, racing car). Requires PO + art-director
 approval before production. Adaptive icons need foreground/background split per Android spec.
 

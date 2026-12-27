@@ -5,7 +5,7 @@ import type {
   RenderContext,
   TrailComponent,
   World
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { colors } from "../../../theme/colors";
 import { getCachedCanvasDrawAdapter, getCachedSkiaDrawAdapter, type IDrawAdapter } from "./DrawAdapter";
 import {

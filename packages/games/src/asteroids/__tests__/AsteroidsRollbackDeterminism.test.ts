@@ -1,4 +1,4 @@
-import { CompactInputFrame, RollbackSimulation, SnapshotBuffer } from "@tiny-aster/core";
+import { CompactInputFrame, RollbackSimulation, SnapshotBuffer } from "@arcadekernel/core";
 import { AsteroidsGame } from "../AsteroidsGame";
 
 const BIT_THRUST = 1;

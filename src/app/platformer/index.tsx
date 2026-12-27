@@ -16,7 +16,7 @@ import {
   extractCameraState,
   projectWorldToViewport,
   resolveViewportDimensions
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { PlayerProfileService } from "../../services/PlayerProfileService";

@@ -10,7 +10,7 @@ import type {
   ShapeDrawer,
   Renderer,
   ComponentRegistry
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { Skia, getPaint } from "../SkiaContext";
 import type { SkCanvas } from "../SkiaContext";
 import { SUMI_E_PALETTE } from "./SumiEPalette";

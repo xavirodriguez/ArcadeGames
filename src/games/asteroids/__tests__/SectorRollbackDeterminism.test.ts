@@ -1,5 +1,5 @@
-import { InMemoryStorageAdapter } from "@tiny-aster/gameplay-kit";
-import { AsteroidsGame } from "@tiny-aster/games";
+import { InMemoryStorageAdapter } from "@arcadekernel/gameplay-kit";
+import { AsteroidsGame } from "@arcadekernel/games";
 import { runWithUnlockedRandomAndMutators } from "../../../../packages/games/src/shared/configHelper";
 import { readSectorProgress } from "../../../../packages/games/src/asteroids/systems/SectorProgressSystem";
 

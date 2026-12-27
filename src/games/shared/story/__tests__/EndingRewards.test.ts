@@ -1,4 +1,4 @@
-import { MetaProgressionService } from "@tiny-aster/core";
+import { MetaProgressionService } from "@arcadekernel/core";
 import { applyEndingRewards, ENDING_REWARDS_MAP } from "../EndingRewards";
 
 describe("EndingRewards Declarative Mapping & Reward Application", () => {

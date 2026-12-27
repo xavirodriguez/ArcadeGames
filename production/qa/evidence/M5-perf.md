@@ -1,6 +1,6 @@
 # M5 Perf Evidence — AC-01 (512 enemy + 128 player bullets @ 60 fps, p95, 10-min soak)
 
-**Proyecto:** Tiny Aster / Vertical Shmup v1.0 slice  
+**Proyecto:** ArcadeKernel / Vertical Shmup v1.0 slice  
 **AC:** AC-01 — 512 balas enemigas + 128 balas de jugador a 60 fps (p95) en iPhone 12 / Pixel 5, soak de 10 min, sin fugas  
 **Métrica / Milestone:** M5 (Perf + soak)  
 **Fecha:** 2026-12-14  

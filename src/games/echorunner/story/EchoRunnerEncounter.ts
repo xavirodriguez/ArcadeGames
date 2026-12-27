@@ -4,7 +4,7 @@ import {
   MiniGameRunContext,
   ArcadeGameAdapter,
   StoryRuntimeSnapshot
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { EchoRunnerGame } from "../EchoRunnerGame";
 import { STANDARD_RUNNER_MODIFIER_RULES, createRunnerOutcomeRules } from "../../shared/story/helpers/encounterHelpers";
 import { BaseArcadeAdapter } from "../../shared/story/adapters/BaseArcadeAdapter";

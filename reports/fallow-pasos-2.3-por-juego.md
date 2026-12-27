@@ -1,4 +1,4 @@
-# Plan Paso 2.3 — Extracción de simulación de juegos (`@tiny-aster/games`)
+# Plan Paso 2.3 — Extracción de simulación de juegos (`@arcadekernel/games`)
 
 **Base:** ADR-015 aceptado (`docs/architecture/ADR-015-games-simulation-package.md`, Proposed).  
 **Alcance decidido por el usuario:** solo los 3 juegos del servidor (asteroids, geometrywars, space-invaders). Juice autoritativo → `gameplay-kit` (ya movido en 2.2). Otros juegos de `src/games/` quedan para una iteración posterior.
@@ -21,10 +21,10 @@
 
 **Gate de salida WP-A:** suites de los 3 juegos en verde con la costura activa, `fallow architecture` sin errores nuevos.
 
-### WP-B · Andamiaje del paquete `@tiny-aster/games`
+### WP-B · Andamiaje del paquete `@arcadekernel/games`
 
 - `packages/games/` clonando estructura de gameplay-kit (`package.json` privado, `main: ./src/index.ts`, `tsconfig`, `jest.config.cjs`, `tsup`).
-- Alias en `tsconfig.json` raíz (`@tiny-aster/games` → `./packages/games/src/index.ts`).
+- Alias en `tsconfig.json` raíz (`@arcadekernel/games` → `./packages/games/src/index.ts`).
 - Dep `workspace:*` en `server/package.json` y en el `package.json` de la app (alias `@/` para pantallas).
 - `src/games/shared/` (sim): `missions/`, `story/` (directores de simulación), `blueprints/`, `configHelper.ts`, `networkUtils.ts` → `packages/games/src/shared/`. `rendering/`, `presentation/`, `sprites/`, `pixelfx/` se quedan en la app.
 - Zona Fallow: `games-sim` apunta a `packages/games/src/**` al cerrar el último juego; durante la migración conviven `src/games/**` y `packages/games/src/**`.
@@ -41,9 +41,9 @@ El más desacoplado ya: usa `require()` perezoso en `initializeRenderer` y no im
 
 **Tareas concretas:**
 - `ComboHUDRenderSystem.ts` usa `VisualParticlePool` (presentación) pese a estar en `systems/`: reclasificarlo a presentación o inyectar el pool (recomendado: presentación).
-- `scenes/SpaceInvadersGameScene.ts` importa `MutatorRegistry` vía shim → pasa a `@tiny-aster/gameplay-kit` (queda en app, sin problema).
+- `scenes/SpaceInvadersGameScene.ts` importa `MutatorRegistry` vía shim → pasa a `@arcadekernel/gameplay-kit` (queda en app, sin problema).
 - `sim->shared/configHelper` (7 aristas) → WP-B shared.
-- `server/src/SpaceInvadersRoom.ts:4-5` y pantalla `src/app/space-invaders` importan desde `@tiny-aster/games`.
+- `server/src/SpaceInvadersRoom.ts:4-5` y pantalla `src/app/space-invaders` importan desde `@arcadekernel/games`.
 - Barrel `src/games/space-invaders/index.ts` (app) re-exporta para no tocar el resto de la app durante la transición.
 
 **Gate:** suites space-invaders (21) + `SpaceInvadersRoom` + replay/determinism en verde. Rollback: revert del PR (barrel de la app mantiene compatibilidad).
@@ -97,8 +97,8 @@ El más desacoplado ya: usa `require()` perezoso en `initializeRenderer` y no im
 
 - ✅ ADR-015 redactado, **aceptado y aplicado** (Status: Accepted; ADR-007 actualizado).
 - ✅ 2.2 ejecutado (juice autoritativo en gameplay-kit; Asteroids con renderer perezoso; 0 violations `server → app-ui`).
-- ✅ **2.3.0 ejecutado**: `JuiceSpawner` en gameplay-kit (+ `ExplosionProfiles`/`spawnLayeredExplosion` determinista), subclase cliente en la app, `registerHitStopSystem`; paquete `@tiny-aster/games` creado (build con externals RN/Skia/zod).
-- ✅ **SpaceInvaders extraído** (piloto): sim + tests SIM al paquete; pres en app; server importa `@tiny-aster/games`. Suites: paquete ✓, pres ✓, room 21/21 ✓.
+- ✅ **2.3.0 ejecutado**: `JuiceSpawner` en gameplay-kit (+ `ExplosionProfiles`/`spawnLayeredExplosion` determinista), subclase cliente en la app, `registerHitStopSystem`; paquete `@arcadekernel/games` creado (build con externals RN/Skia/zod).
+- ✅ **SpaceInvaders extraído** (piloto): sim + tests SIM al paquete; pres en app; server importa `@arcadekernel/games`. Suites: paquete ✓, pres ✓, room 21/21 ✓.
 - ✅ **GeometryWars extraído**: sim + tokens a `types/`; suite paridad en app vía subclase cliente. Suites ✓ (salvo rutas `fs` corregidas), rooms ✓.
 - ✅ **Asteroids extraído**: sim + mods de gameplay al paquete, con theme modules built-in (classic identidad / iceberg merge) para paridad headless y resolver por recurso en cliente. Suites: solo quedan las 4 preexistentes en rojo (familia hyperspace/input, probadas sin estos cambios vía stash).
 - ✅ `fallow architecture`: **0 boundary violations** (solo ciclo mitigado de arcade-sound-kit). `server/src` ya no importa `src/games/**` en producción (0).

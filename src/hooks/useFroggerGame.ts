@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useGame } from "@tiny-aster/react-native";
+import { useGame } from "@arcadekernel/react-native";
 import { useHighScore } from "./useHighScore";
 import { FroggerGame, FroggerState, FroggerInput } from "../games/frogger";
 import { MutatorService } from "../services/MutatorService";

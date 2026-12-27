@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
 import { BeltCameraSystem } from "../belt/BeltCameraSystem";
 import { BELT_CAMERA_STATE_RESOURCE, BeltCameraState } from "../belt/BeltCameraTypes";
 

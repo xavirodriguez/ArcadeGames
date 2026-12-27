@@ -1,6 +1,6 @@
 # M0 — Coordinación con Lead Programmer
 
-**Proyecto:** Tiny Aster / Vertical Shmup
+**Proyecto:** ArcadeKernel / Vertical Shmup
 **Fecha:** 2026-12-05
 **QA Lead:** (pendiente de firma)
 **Destinatario:** Lead Programmer

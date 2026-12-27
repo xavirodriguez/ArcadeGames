@@ -18,7 +18,7 @@ import { useVerticalShmupGame } from "@/hooks/useVerticalShmupGame";
 import type { ShmupVisualThemeOption } from "../../games/vertical-shmup";
 import { useKeyboardControls } from "@/hooks/useKeyboardControls";
 import { TouchVirtualJoystick, TouchActionButton } from "@/components/controls";
-import { TouchInputState } from "@tiny-aster/core";
+import { TouchInputState } from "@arcadekernel/core";
 import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
 import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
 import { GameLayoutShell, GameTitle, GameInstructions, BackButton, NeonButton } from "@/components/ui";

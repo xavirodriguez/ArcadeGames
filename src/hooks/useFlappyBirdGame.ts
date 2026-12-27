@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { useGame } from "@tiny-aster/react-native";
+import { useGame } from "@arcadekernel/react-native";
 import { useHighScore } from "./useHighScore";
 import { FlappyBirdGame, INITIAL_FLAPPY_STATE, FlappyBirdState, FlappyBirdInput } from "../games/flappybird";
 import { MutatorService } from "../services/MutatorService";
 import type { Mutator } from "../config/MutatorConfig";
-import type { Theme } from "@tiny-aster/core";
+import type { Theme } from "@arcadekernel/core";
 
 /**
  * Custom hook to manage the lifecycle of the Flappy Bird game engine.

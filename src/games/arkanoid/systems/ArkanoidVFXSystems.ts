@@ -2,7 +2,7 @@
  * Module C — Juice systems for Synthwave Arkanoid (Imp. 16, 17, 20).
  * Deterministic: uses world.tick / gameplayRandom; no Math.random in update.
  */
-import { System, World, SystemPhase } from "@tiny-aster/core";
+import { System, World, SystemPhase } from "@arcadekernel/core";
 import {
   ArkanoidComponentRegistry,
   ArkanoidEventRegistry,

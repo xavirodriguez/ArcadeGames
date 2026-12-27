@@ -1,4 +1,4 @@
-import { System, World, WorldUtils } from "@tiny-aster/core";
+import { System, World, WorldUtils } from "@arcadekernel/core";
 import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes";
 import { grantPlayerPower } from "../EntityFactory";
 

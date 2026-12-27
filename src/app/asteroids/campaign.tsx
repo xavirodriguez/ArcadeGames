@@ -611,7 +611,7 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
   playModeSegmentTextActive: {
-    color: colors.black,
+    color: colors.background,
   },
   filterRow: {
     flexDirection: "row",
@@ -639,7 +639,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   filterChipTextActive: {
-    color: colors.black,
+    color: colors.background,
   },
   scroll: {
     flex: 1,
@@ -770,7 +770,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   playCtaText: {
-    color: colors.black,
+    color: colors.background,
     fontFamily: typography.game,
     fontSize: 13,
     fontWeight: "900",

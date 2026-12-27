@@ -61,7 +61,7 @@ pnpm run jscpd
 1. **Extract Function** — common logic to shared utility
 2. **Parameterize** — single function with config object
 3. **Base Class / Mixin** — for renderer parity (Canvas/Skia drawers)
-4. **Generic System** — in `@tiny-aster/gameplay-kit` or `core`
+4. **Generic System** — in `@arcadekernel/gameplay-kit` or `core`
 5. **Module** — new shared package if cross-cutting
 
 ### Allowed Duplication

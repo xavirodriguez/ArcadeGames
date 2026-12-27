@@ -193,7 +193,7 @@ Archivos principales:
 - src/games/geometrywars/__tests__/InputFrameSync.test.ts
 - Adapters y tests de input relevantes.
 Restricción arquitectónica aprobada
-packages/network debe permanecer independiente de @tiny-aster/core porque scripts/check-network-boundaries.sh prohíbe esa importación. No modifiques ese guardrail para resolver la duplicación.
+packages/network debe permanecer independiente de @arcadekernel/core porque scripts/check-network-boundaries.sh prohíbe esa importación. No modifiques ese guardrail para resolver la duplicación.
 La alineación entre core y network debe ser estructural y verificada con tests. El servidor sí puede importar core.
 Trabajo
 1. Mantén InputFrameSchema de core como esquema estructural canónico.
@@ -269,7 +269,7 @@ Trabajo
 - Lectura por tick: get(currentTick).
 - Limpieza: delete(tick) para frames procesados/obsoletos.
 - No uses set para sobrescribir duplicados.
- 7. Añade @tiny-aster/network como workspace dependency del servidor. El alias de tsconfig ya existe.
+ 7. Añade @arcadekernel/network como workspace dependency del servidor. El alias de tsconfig ya existe.
  8. Adapta tests que acceden directamente a inputBuffers al nuevo contrato, sin debilitar aserciones.
  9. Añade tests para InputRingBuffer e InputSerializer; actualmente no tienen cobertura directa.
 10. Mide antes/después el coste del pipeline de input con un microbenchmark reproducible. No introduzcas una regresión de rendimiento.

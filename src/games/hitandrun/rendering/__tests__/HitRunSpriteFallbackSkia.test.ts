@@ -7,8 +7,8 @@
  * Lives in the hitandrun Jest project because renderer-skia has no standalone
  * headless project; this project already stubs @shopify/react-native-skia.
  */
-import { World, type CoreComponentRegistry } from "@tiny-aster/core";
-import { SkiaSpriteDrawer, resetSkiaSpriteDrawFailures } from "@tiny-aster/renderer-skia";
+import { World, type CoreComponentRegistry } from "@arcadekernel/core";
+import { SkiaSpriteDrawer, resetSkiaSpriteDrawFailures } from "@arcadekernel/renderer-skia";
 
 jest.mock("@shopify/react-native-skia", () => {
   const makePaint = () => ({

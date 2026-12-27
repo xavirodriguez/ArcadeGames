@@ -2,11 +2,11 @@
  * Registro de drawers/efectos de Geometry Wars sobre un Renderer (presentación).
  *
  * Extraído de `GeometryWarsGame.initializeRenderer` en el Paso 2.3: la clase
- * de simulación (paquete `@tiny-aster/games`) no importa rendering; este hook
+ * de simulación (paquete `@arcadekernel/games`) no importa rendering; este hook
  * lo registra la subclase cliente vía el recurso `GeometryWarsRendererHook`.
  */
-import type { Renderer, World } from "@tiny-aster/core";
-import type { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "@tiny-aster/games";
+import type { Renderer, World } from "@arcadekernel/core";
+import type { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "@arcadekernel/games";
 
 export function registerGeometryWarsRenderer(
   renderer: Renderer<GeometryWarsComponentRegistry>,

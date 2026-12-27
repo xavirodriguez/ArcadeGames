@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
 import type { HitReactionComponent } from "../hurt/HitReactionTypes";
 import { getEnemyArchetype } from "../waves/HitRunEnemyArchetypes";
 import { HitRunEnemyPool } from "../waves/HitRunEnemyPool";

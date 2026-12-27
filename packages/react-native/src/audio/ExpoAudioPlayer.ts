@@ -7,7 +7,7 @@ import {
   type AudioPlayOptions,
   type IAudioPlayer,
   type LoopPlayOptions
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { resolveNativeAudioSource } from "./nativeAudioManifest";
 
 interface AudioPlayerWithPan extends AudioPlayer {

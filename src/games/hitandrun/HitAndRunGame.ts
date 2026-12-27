@@ -1,5 +1,5 @@
 /**
- * Hit&Run — fantasy belt-scroll beat'em-up (melee + ranged) on @tiny-aster/core.
+ * Hit&Run — fantasy belt-scroll beat'em-up (melee + ranged) on @arcadekernel/core.
  */
 import {
   BaseGame,
@@ -21,10 +21,10 @@ import {
   Theme,
   World,
   resolveViewportDimensions
-} from "@tiny-aster/core";
-import { updateRunProgress } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { updateRunProgress } from "@arcadekernel/gameplay-kit";
 import { PlatformerArcadeGame, setupArcadeRunState } from "../shared/PlatformerArcadeGame";
-import type { IAssetProvider } from "@tiny-aster/core";
+import type { IAssetProvider } from "@arcadekernel/core";
 import type { Asset } from "expo-asset";
 import {
   createSamuraiAssetProvider,
@@ -183,12 +183,12 @@ export function registerHitRunRenderers(
   } else {
     renderer.registerBackgroundEffect(
       "hit_run_procedural_backdrop",
-      drawHitRunProceduralBackdrop as import("@tiny-aster/core").EffectDrawer<RenderContext, CoreComponentRegistry>
+      drawHitRunProceduralBackdrop as import("@arcadekernel/core").EffectDrawer<RenderContext, CoreComponentRegistry>
     );
     renderer.registerBackgroundEffect("hit_run_hud", drawHitRunHud);
     renderer.registerWorldEffect(
       "hit_run_walkable_floor",
-      drawHitRunWalkableFloor as import("@tiny-aster/core").EffectDrawer<RenderContext, CoreComponentRegistry>
+      drawHitRunWalkableFloor as import("@arcadekernel/core").EffectDrawer<RenderContext, CoreComponentRegistry>
     );
     renderer.registerWorldEffect(
       "hit_run_sprite_shadows",
@@ -198,7 +198,7 @@ export function registerHitRunRenderers(
   renderer.registerBackgroundEffect("hit_run_debug_overlay", drawHitRunDebugOverlay);
   renderer.registerWorldEffect(
     "hit_run_debug_world",
-    drawHitRunDebugWorldOverlay as import("@tiny-aster/core").EffectDrawer<RenderContext, CoreComponentRegistry>
+    drawHitRunDebugWorldOverlay as import("@arcadekernel/core").EffectDrawer<RenderContext, CoreComponentRegistry>
   );
 
   if (renderer.type === "skia") {

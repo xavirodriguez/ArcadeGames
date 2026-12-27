@@ -1,6 +1,6 @@
 # M0-CHECKLIST — Vertical Shmup v1.0 Vertical Slice
 
-**Proyecto:** Tiny Aster / Vertical Shmup
+**Proyecto:** ArcadeKernel / Vertical Shmup
 **Fecha de emisión:** 2026-12-05
 **QA Lead:** (pendiente de firma)
 **Estado M0:** CONCERNS

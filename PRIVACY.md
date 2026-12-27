@@ -1,4 +1,4 @@
-# Política de privacidad — Tiny Aster
+# Política de privacidad — ArcadeKernel
 
 > **DRAFT — pendiente de revisión y aprobación humana.** Este documento
 > describe únicamente hechos verificables en el código inspeccionado en la
@@ -8,7 +8,7 @@
 
 ## 1. Alcance
 
-Tiny Aster es una colección de juegos arcade. Los tres productos de release
+ArcadeKernel es una colección de juegos arcade. Los tres productos de release
 (Asteroids, Platformer y Micro Racers, véase
 `production/release/release-targets.json`) declaran `usesNetwork: false`:
 Asteroids en `src/manifests/asteroids.ts:20` y Platformer/Micro Racers por el

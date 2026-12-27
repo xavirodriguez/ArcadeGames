@@ -1,4 +1,4 @@
-import { System, World, Camera2DSystem } from "@tiny-aster/core";
+import { System, World, Camera2DSystem } from "@arcadekernel/core";
 import type { RacingComponentRegistry, RacingEventRegistry } from "../types/RacingRegistry";
 import type { TrackSpec } from "../types/TrackSpecSchema";
 import { isPointInZone } from "./RacingSystemHelpers";

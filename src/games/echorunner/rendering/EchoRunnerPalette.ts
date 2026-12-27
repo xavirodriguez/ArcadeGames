@@ -1,4 +1,4 @@
-import { Theme, createVisualTheme } from "@tiny-aster/core";
+import { Theme, createVisualTheme } from "@arcadekernel/core";
 import { DEFAULT_ECHO_PALETTE } from "../../shared/rendering/PlatformerSharedVisualUtils";
 import { colors } from "../../../theme/colors";
 

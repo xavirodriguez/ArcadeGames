@@ -1,4 +1,4 @@
-import type { StoryNode, BaseGame, IGame } from "@tiny-aster/core";
+import type { StoryNode, BaseGame, IGame } from "@arcadekernel/core";
 
 /**
  * Discriminated union representing the high-level UI phase of the CampaignScreen.

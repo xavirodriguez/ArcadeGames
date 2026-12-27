@@ -1,11 +1,11 @@
-import { BaseConfigSchema } from "@tiny-aster/core";
+import { BaseConfigSchema } from "@arcadekernel/core";
 import { z } from "zod";
 import {
   ScreenDimensionsSchema,
   TileGridSchema,
   PlayerMovementSchema,
   JumpPhysicsSchema
-} from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/gameplay-kit";
 
 export const HitAndRunConfigSchema = BaseConfigSchema
   .merge(ScreenDimensionsSchema)

@@ -126,7 +126,7 @@ async function inspectGraph(label, entry, sourceGraph) {
   if (!existsSync(entry)) {
     throw new Error(
       "[simulation-boundary] Missing " + label + " entry: " + entry +
-      '. Run "pnpm --filter=@tiny-aster/core build" first.'
+      '. Run "pnpm --filter=@arcadekernel/core build" first.'
     );
   }
 

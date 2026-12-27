@@ -46,7 +46,7 @@ pruning por juego del grafo de rutas).
 
 1. **`src/app/+html.tsx` (nuevo):** documento raíz Expo Router (`html/head/body` + `ScrollViewStyleReset`)
    con `<title>` derivado de `process.env.EXPO_PUBLIC_GAME_ID` (mapa asteroids/platformer/racing →
-   Asteroids/Platformer/Micro Racers; fallback `Tiny Aster`). Hallazgo en navegador real: Expo inyecta
+   Asteroids/Platformer/Micro Racers; fallback `ArcadeKernel`). Hallazgo en navegador real: Expo inyecta
    además un `<title data-rh="true">` **vacío y primero** en el HTML estático, y el navegador usa el
    primer `<title>` → título efectivo `""` pese al segundo `<title>` correcto. Por eso el mismo título
    se registra también vía `expo-router/head` (`<Head><title>…`) dentro de `<body>`, lo que rellena el

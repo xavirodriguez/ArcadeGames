@@ -1,4 +1,4 @@
-import { BaseConfigSchema } from "@tiny-aster/core";
+import { BaseConfigSchema } from "@arcadekernel/core";
 import { z } from "zod";
 import { DEFAULT_OUTRUN_VISUAL_CONFIG } from "../config/visualDefaults";
 
@@ -155,7 +155,7 @@ const landscapeRouteSchema = z.object({
   stages: z.array(z.object({
     landscapeId: landscapeIdSchema,
     hour: z.enum(["dawn", "noon", "afternoon", "twilight", "night"]),
-  })).min(1),
+  })).min(1).readonly(),
   transitionFraction: z.number().min(0).max(1),
 });
 

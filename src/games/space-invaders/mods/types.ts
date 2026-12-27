@@ -1,8 +1,8 @@
-import type { Theme, ShapeDrawer, EffectDrawer, World } from "@tiny-aster/core";
-import type { SpaceInvadersComponentRegistry, SpaceInvadersGameplayMod, SpaceInvadersModId } from "@tiny-aster/games";
+import type { Theme, ShapeDrawer, EffectDrawer, World } from "@arcadekernel/core";
+import type { SpaceInvadersComponentRegistry, SpaceInvadersGameplayMod, SpaceInvadersModId } from "@arcadekernel/games";
 import type { ThemeModuleDescriptor, AestheticBundle } from "../../shared/presentation/AestheticModules";
 
-export type { SpaceInvadersGameplayMod, SpaceInvadersModId } from "@tiny-aster/games";
+export type { SpaceInvadersGameplayMod, SpaceInvadersModId } from "@arcadekernel/games";
 
 /** Presentation contract: Theme, Canvas/Skia drawers and background effects only. */
 export interface SpaceInvadersThemeModule extends ThemeModuleDescriptor {

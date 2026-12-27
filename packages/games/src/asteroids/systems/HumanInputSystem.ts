@@ -4,7 +4,7 @@ import {
   TouchInputState,
   isCanonicalActionName,
   CanonicalActionName
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 
 /**

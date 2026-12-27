@@ -1,4 +1,4 @@
-import { SystemPhase, World, CoreComponentRegistry } from "@tiny-aster/core";
+import { SystemPhase, World, CoreComponentRegistry } from "@arcadekernel/core";
 import { BeltInputSystem } from "../../belt/BeltInputSystem";
 import { createBeltInputComponent, type BeltInputComponent } from "../../belt/BeltMovementTypes";
 import { ComboMeleeSystem } from "../ComboMeleeSystem";

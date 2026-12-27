@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { findDestroyOverrides } from "./check-basegame-lifecycle";
 
 const VALID_SUBCLASS = `
-import { BaseGame } from "@tiny-aster/core";
+import { BaseGame } from "@arcadekernel/core";
 export class MyGame extends BaseGame<unknown, Record<string, unknown>> {
   protected override onTeardown(): void {
     this.pool?.clear();
@@ -16,7 +16,7 @@ export class MyGame extends BaseGame<unknown, Record<string, unknown>> {
 `;
 
 const DESTROY_OVERRIDE = `
-import { BaseGame } from "@tiny-aster/core";
+import { BaseGame } from "@arcadekernel/core";
 export class MyGame extends BaseGame<unknown, Record<string, unknown>> {
   public override destroy(): void {
     super.destroy();
@@ -30,7 +30,7 @@ export class MyGame extends BaseGame<unknown, Record<string, unknown>> {
 `;
 
 const DESTROY_PROPERTY = `
-import { BaseGame } from "@tiny-aster/core";
+import { BaseGame } from "@arcadekernel/core";
 export class MyGame extends BaseGame<unknown, Record<string, unknown>> {
   public override destroy = (): void => {
     this.pool?.clear();
@@ -43,7 +43,7 @@ export class MyGame extends BaseGame<unknown, Record<string, unknown>> {
 `;
 
 const INTERMEDIATE_BASE = `
-import { BaseGame } from "@tiny-aster/core";
+import { BaseGame } from "@arcadekernel/core";
 export abstract class PlatformerArcadeGame extends BaseGame<unknown, Record<string, unknown>> {}
 `;
 

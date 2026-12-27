@@ -1,4 +1,4 @@
-import { System, World, getWorldSize } from "@tiny-aster/core";
+import { System, World, getWorldSize } from "@arcadekernel/core";
 import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 
 /**

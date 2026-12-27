@@ -1,4 +1,4 @@
-import { calculateSpriteDestinationRect, World, Entity, SpriteComponent, AssetLoader, ShapeDrawer, CoreComponentRegistry, SPRITE_FAILURE_PLACEHOLDER_COLOR, computeSpriteTransform, applySpriteTransform, recordSpriteFailure, clearSpriteFailure, shouldDrawSpritePlaceholder, shouldWarnSpriteFailure, getSpritePlaceholderSize } from "@tiny-aster/core";
+import { calculateSpriteDestinationRect, World, Entity, SpriteComponent, AssetLoader, ShapeDrawer, CoreComponentRegistry, SPRITE_FAILURE_PLACEHOLDER_COLOR, computeSpriteTransform, applySpriteTransform, recordSpriteFailure, clearSpriteFailure, shouldDrawSpritePlaceholder, shouldWarnSpriteFailure, getSpritePlaceholderSize } from "@arcadekernel/core";
 
 export type ImageLoadStatus = "loading" | "ready" | "error";
 
@@ -122,7 +122,7 @@ const isDev = typeof __DEV__ !== "undefined"
   : (typeof process !== "undefined" ? process.env.NODE_ENV !== "production" : true);
 
 /** Test hook: clears per-entity sprite failure counters (delegates to shared). */
-export { resetSpriteDrawFailures } from "@tiny-aster/core";
+export { resetSpriteDrawFailures } from "@arcadekernel/core";
 
 /**
  * Drawer for rendering SpriteComponent in HTML5 Canvas.

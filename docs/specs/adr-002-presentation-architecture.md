@@ -23,7 +23,7 @@ El problema no se resuelve unificando solamente las paletas. Se necesita una fro
 
 ### 2. Mantener separados los contratos de motor y presentación
 
-Theme en @tiny-aster/core seguirá siendo un contrato de compatibilidad. Sus mapas y perfiles se adaptarán a la nueva configuración; el recurso no absorberá composición de escenas, gestión de imágenes ni dependencias de UI.
+Theme en @arcadekernel/core seguirá siendo un contrato de compatibilidad. Sus mapas y perfiles se adaptarán a la nueva configuración; el recurso no absorberá composición de escenas, gestión de imágenes ni dependencias de UI.
 
 AestheticThemeConfig y las paletas históricas de Sumi-e se conservarán mientras haya consumidores que dependan de sus campos actuales. Los adaptadores normalizarán esos valores; la migración no debe cambiar colores visibles de forma accidental.
 

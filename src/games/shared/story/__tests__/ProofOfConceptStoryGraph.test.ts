@@ -1,4 +1,4 @@
-import { StoryGraphValidator, StoryRuntime } from "@tiny-aster/core";
+import { StoryGraphValidator, StoryRuntime } from "@arcadekernel/core";
 import { proofOfConceptStoryGraph } from "../ProofOfConceptStoryGraph";
 
 describe("ProofOfConceptStoryGraph Unit Tests", () => {

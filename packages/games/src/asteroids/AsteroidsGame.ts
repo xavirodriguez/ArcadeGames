@@ -46,24 +46,24 @@ import {
   hasInputAction,
   preloadSharedAudioManifest,
   isCanonicalActionName
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
-import { ComboSystem } from "@tiny-aster/core";
-import { LootSystem, PowerUpSystem, DifficultyDirectorSystem, AchievementSystem, PowerUpRegistry } from "@tiny-aster/gameplay-kit";
+import { ComboSystem } from "@arcadekernel/core";
+import { LootSystem, PowerUpSystem, DifficultyDirectorSystem, AchievementSystem, PowerUpRegistry } from "@arcadekernel/gameplay-kit";
 import { MissionSystem } from "../shared/missions/MissionSystem";
 import { ASTEROIDS_MINI_MISSIONS } from "./AsteroidsMissions";
 import { applyMissionReward } from "../shared/missions/MissionHelpers";
 import { StoryDirectorSystem } from "../shared/story/StoryDirectorSystem";
 import { DialogueSystem } from "../shared/story/DialogueSystem";
-import { StoryRuntime } from "@tiny-aster/core";
+import { StoryRuntime } from "@arcadekernel/core";
 import type { AsteroidsGameOptions } from "./types/AsteroidsGameOptions";
-import { registerHitStopSystem } from "@tiny-aster/gameplay-kit";
+import { registerHitStopSystem } from "@arcadekernel/gameplay-kit";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBlueprintMap } from "./types/AsteroidRegistry";
 import { AsteroidGameStateSystem } from "./systems/AsteroidGameStateSystem";
 import { AsteroidInputSystem } from "./systems/AsteroidInputSystem";
 import { AsteroidCollisionSystem } from "./systems/AsteroidCollisionSystem";
 import { HumanInputSystem, LOCAL_HUMAN_INPUT_LOCKED, LocalHumanInputResource } from "./systems/HumanInputSystem";
-import { CombatSystem } from "@tiny-aster/gameplay-kit";
+import { CombatSystem } from "@arcadekernel/gameplay-kit";
 import { MagneticCollectionSystem } from "./systems/MagneticCollectionSystem";
 import { ResourceCollectionSystem } from "./systems/ResourceCollectionSystem";
 import { AsteroidVariantSystem, handleAsteroidVariantDestroyed } from "./systems/AsteroidVariantSystem";
@@ -84,7 +84,7 @@ import { AsteroidConfigSchema, AsteroidConfig } from "./types/AsteroidConfigSche
 import { GameStateComponent, InputState } from "./types/AsteroidTypes";
 import { getStoryBeatForLevel } from "./story/StoryBeats";
 import { loadAndMutateConfig, runWithUnlockedRandomAndMutators } from "../shared/configHelper";
-import { createThemeFromGameAccents } from "@tiny-aster/gameplay-kit";
+import { createThemeFromGameAccents } from "@arcadekernel/gameplay-kit";
 import { markLocalPlayerEntity } from "../shared/networkUtils";
 import asteroidsConfigRaw from "./config/asteroids.json";
 

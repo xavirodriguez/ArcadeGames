@@ -1,4 +1,4 @@
-import type { EffectDrawer } from "@tiny-aster/core";
+import type { EffectDrawer } from "@arcadekernel/core";
 import type { ShmupComponentRegistry } from "../types/ShmupTypes";
 import { withSumiEAlpha } from "../../shared/rendering/sumi-e/SumiEColor";
 import { computeSumiEBackdrop } from "./ShmupVisualHelpers";

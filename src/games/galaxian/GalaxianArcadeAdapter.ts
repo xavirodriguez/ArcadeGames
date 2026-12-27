@@ -1,4 +1,4 @@
-import { MiniGameResult, MiniGameRunContext } from "@tiny-aster/core";
+import { MiniGameResult, MiniGameRunContext } from "@arcadekernel/core";
 import { BaseArcadeAdapter } from "../shared/story/adapters/BaseArcadeAdapter";
 import { GalaxianGame } from "./GalaxianGame";
 

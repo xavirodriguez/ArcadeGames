@@ -8,7 +8,7 @@
 > **Reporter:** producer (M0 baseline)
 > **Assignee:** engine-programmer + devops-engineer
 > **Due:** 2026-12-09 (fix or technical-director waiver)
-> **Area:** `@tiny-aster/renderer-canvas`, shared UI test config
+> **Area:** `@arcadekernel/renderer-canvas`, shared UI test config
 > **Related:** BUG-002, M0 gate
 
 ---

@@ -227,6 +227,33 @@ describe("Viewport config contracts across fixed and camera games", () => {
     }
   });
 
+  it("preserves the concrete game config type and custom fields during level dimension sync", () => {
+    const base = {
+      TILE_SIZE: 40,
+      worldWidth: 800,
+      worldHeight: 600,
+      viewportWidth: 640,
+      viewportHeight: 360,
+      aspectRatioPolicy: "cover" as const,
+      campaignMode: "challenge" as const,
+    };
+    const world = new World<CoreComponentRegistry>();
+    world.setResource("GameConfig", base);
+
+    syncLevelWorldDimensions(world, { totalWidth: 100, totalHeight: 20 }, base);
+
+    const updated = world.getResource<typeof base & { worldWidth: number; worldHeight: number }>("GameConfig");
+    expect(updated).toMatchObject({
+      TILE_SIZE: 40,
+      campaignMode: "challenge",
+      worldWidth: 4000,
+      worldHeight: 800,
+      viewportWidth: 640,
+      viewportHeight: 360,
+      aspectRatioPolicy: "cover",
+    });
+  });
+
   it("derives viewportWidth/Height and contain policy for Arkanoid, Frogger, Centipede, Galaxian, and Tower Defense", () => {
     expect(DEFAULT_ARKANOID_CONFIG.viewportWidth).toBe(800);
     expect(DEFAULT_ARKANOID_CONFIG.viewportHeight).toBe(600);

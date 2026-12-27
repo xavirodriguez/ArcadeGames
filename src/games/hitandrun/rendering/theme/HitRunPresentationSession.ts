@@ -19,6 +19,7 @@ import type {
 } from "./HitRunPresentationSnapshots";
 import { fonts, typography } from "../../../../theme/typography";
 import type { HitRunTheme, HitRunThemePaletteTokens } from "./HitRunTheme";
+import { HIT_RUN_PRESENTATION_COLORS } from "../HitAndRunPalette";
 import { FANTASY_PALETTE_TOKENS } from "./fantasy/FantasyTheme";
 import { SUMI_E_PALETTE } from "./sumi-e/SumiETheme";
 import { ThemeRegistry as LegacyThemeRegistry } from "./ThemeRegistry";
@@ -115,42 +116,42 @@ function renderFantasyEntity(
   switch (entity.visualId) {
     case "player": {
       const body = painter.createLinearGradient(-size * 0.3, -size * 0.85, size * 0.3, -size * 0.35);
-      body.addColorStop(0, "#3d4a5c");
-      body.addColorStop(0.5, "#5a6a80");
-      body.addColorStop(1, "#2a3340");
+      body.addColorStop(0, palette.primary);
+      body.addColorStop(0.5, palette.secondary);
+      body.addColorStop(1, HIT_RUN_PRESENTATION_COLORS.fantasyPlayer.armorDark);
       painter.beginPath();
       painter.moveTo(-size * 0.12, -size * 0.35);
       painter.lineTo(-size * 0.18, 0);
       painter.moveTo(size * 0.12, -size * 0.35);
       painter.lineTo(size * 0.18, 0);
-      painter.stroke({ color: "#1a1220", width: 3, lineCap: "round" });
-      painter.fillRect({ x: -size * 0.29, y: -size * 0.08, width: size * 0.2, height: size * 0.08 }, { color: "#151b23" });
-      painter.fillRect({ x: size * 0.09, y: -size * 0.08, width: size * 0.2, height: size * 0.08 }, { color: "#151b23" });
+      painter.stroke({ color: palette.inkOrOutline, width: 3, lineCap: "round" });
+      painter.fillRect({ x: -size * 0.29, y: -size * 0.08, width: size * 0.2, height: size * 0.08 }, { color: HIT_RUN_PRESENTATION_COLORS.fantasyPlayer.boots });
+      painter.fillRect({ x: size * 0.09, y: -size * 0.08, width: size * 0.2, height: size * 0.08 }, { color: HIT_RUN_PRESENTATION_COLORS.fantasyPlayer.boots });
       painter.fillRect({ x: -size * 0.28, y: -size * 0.85, width: size * 0.56, height: size * 0.5 }, { gradient: body });
       painter.strokeRect({ x: -size * 0.28, y: -size * 0.85, width: size * 0.56, height: size * 0.5 }, { color: palette.vermilionOrRed, width: 1.5 });
-      painter.fillCircle(0, -size * 0.98, size * 0.22, { color: "#1e2430" });
+      painter.fillCircle(0, -size * 0.98, size * 0.22, { color: HIT_RUN_PRESENTATION_COLORS.fantasyPlayer.hood });
       painter.fillEllipse(size * 0.08, -size, size * 0.12, size * 0.08, 0, { color: palette.goldOrYellow });
-      painter.fillRect({ x: size * 0.15, y: -size * 0.68, width: size * 0.55, height: size * 0.14 }, { color: "#1a1a22" });
-      painter.fillRect({ x: size * 0.65, y: -size * 0.64, width: size * 0.22, height: size * 0.06 }, { color: "#3a3a48" });
+      painter.fillRect({ x: size * 0.15, y: -size * 0.68, width: size * 0.55, height: size * 0.14 }, { color: HIT_RUN_PRESENTATION_COLORS.fantasyPlayer.weaponBody });
+      painter.fillRect({ x: size * 0.65, y: -size * 0.64, width: size * 0.22, height: size * 0.06 }, { color: HIT_RUN_PRESENTATION_COLORS.fantasyPlayer.weaponBarrel });
       return;
     }
     case "popcorn":
     case "goblin": {
-      const color = entity.tint ?? "#f97316";
+      const color = entity.tint ?? HIT_RUN_PRESENTATION_COLORS.fantasyEnemies.goblin;
       painter.fillCircle(0, -size * 0.45, size * 0.45, { color, alpha: 0.3 });
       painter.fillCircle(0, -size * 0.45, size * 0.38, { color });
-      painter.fillCircle(-size * 0.12, -size * 0.53, size * 0.115, { color: "#fff4db" });
-      painter.fillCircle(size * 0.14, -size * 0.53, size * 0.115, { color: "#fff4db" });
+      painter.fillCircle(-size * 0.12, -size * 0.53, size * 0.115, { color: HIT_RUN_PRESENTATION_COLORS.fantasyEnemies.goblinEye });
+      painter.fillCircle(size * 0.14, -size * 0.53, size * 0.115, { color: HIT_RUN_PRESENTATION_COLORS.fantasyEnemies.goblinEye });
       return;
     }
     case "wall_trooper":
     case "skeleton":
-      painter.fillRect({ x: -size * 0.4, y: -size, width: size * 0.8, height: size }, { color: entity.tint ?? "#78716c" });
-      painter.strokeRect({ x: -size * 0.4, y: -size, width: size * 0.8, height: size }, { color: "#a8a29e", width: 2 });
+      painter.fillRect({ x: -size * 0.4, y: -size, width: size * 0.8, height: size }, { color: entity.tint ?? HIT_RUN_PRESENTATION_COLORS.fantasyEnemies.skeletonFill });
+      painter.strokeRect({ x: -size * 0.4, y: -size, width: size * 0.8, height: size }, { color: HIT_RUN_PRESENTATION_COLORS.fantasyEnemies.skeletonStroke, width: 2 });
       return;
     case "hopper":
     case "cave_hopper":
-      painter.fillEllipse(0, -size * 0.55, size * 0.5, size * 0.35, 0, { color: entity.tint ?? "#a855f7" });
+      painter.fillEllipse(0, -size * 0.55, size * 0.5, size * 0.35, 0, { color: entity.tint ?? HIT_RUN_PRESENTATION_COLORS.fantasyEnemies.hopper });
       return;
     case "charger":
     case "orc_berserker":
@@ -160,13 +161,13 @@ function renderFantasyEntity(
       painter.lineTo(-size * 0.25, -size * 0.42);
       painter.lineTo(-size * 0.45, 0);
       painter.closePath();
-      painter.fill({ color: entity.tint ?? "#ef4444" });
+      painter.fill({ color: entity.tint ?? palette.redOniOrCharger });
       return;
     case "elite":
     case "dark_knight":
     case "warlord":
     default:
-      painter.fillCircle(0, -size * 0.5, size * 0.42, { color: entity.tint ?? "#eab308" });
+      painter.fillCircle(0, -size * 0.5, size * 0.42, { color: entity.tint ?? HIT_RUN_PRESENTATION_COLORS.fantasyEnemies.elite });
   }
 }
 
@@ -226,12 +227,12 @@ function renderSamurai(
     try {
       painter.translate(0, -size * 0.22);
       painter.rotate(-0.1);
-      painter.fillEllipse(0, -size * 0.12, size * 0.52, size * 0.2, 0, { color: "#171923" });
+      painter.fillEllipse(0, -size * 0.12, size * 0.52, size * 0.2, 0, { color: HIT_RUN_PRESENTATION_COLORS.samurai.inkDark });
       painter.fillRect({ x: -size * 0.3, y: -size * 0.25, width: size * 0.72, height: size * 0.25 }, { color: palette.redOniOrCharger });
       painter.beginPath();
       painter.moveTo(size * 0.22, -size * 0.18);
       painter.lineTo(size * 0.78, size * 0.02);
-      painter.stroke({ color: "#aeb8c8", width: Math.max(1.2, size * 0.045), lineCap: "round" });
+      painter.stroke({ color: HIT_RUN_PRESENTATION_COLORS.samurai.blade, width: Math.max(1.2, size * 0.045), lineCap: "round" });
     } finally {
       painter.restore();
     }
@@ -239,8 +240,8 @@ function renderSamurai(
   }
 
   const sway = Math.sin(frame.elapsedSeconds * 6) * size * 0.018;
-  painter.fillRect({ x: -size * 0.27, y: -size * 0.28, width: size * 0.19, height: size * 0.25 }, { color: "#303541" });
-  painter.fillRect({ x: size * 0.07, y: -size * 0.28, width: size * 0.19, height: size * 0.25 }, { color: "#303541" });
+  painter.fillRect({ x: -size * 0.27, y: -size * 0.28, width: size * 0.19, height: size * 0.25 }, { color: HIT_RUN_PRESENTATION_COLORS.samurai.greaves });
+  painter.fillRect({ x: size * 0.07, y: -size * 0.28, width: size * 0.19, height: size * 0.25 }, { color: HIT_RUN_PRESENTATION_COLORS.samurai.greaves });
   painter.beginPath();
   painter.moveTo(-size * 0.27, -size * 0.76);
   painter.lineTo(size * 0.25, -size * 0.76);
@@ -248,23 +249,23 @@ function renderSamurai(
   painter.lineTo(size * 0.11, -size * 0.28);
   painter.lineTo(-size * 0.35, -size * 0.37);
   painter.closePath();
-  painter.fill({ color: "#171923" });
+  painter.fill({ color: HIT_RUN_PRESENTATION_COLORS.samurai.inkDark });
   painter.fillRect({ x: -size * 0.24, y: -size * 1.18, width: size * 0.45, height: size * 0.42 }, { color: palette.vermilionOrRed });
-  painter.strokeRect({ x: -size * 0.29, y: -size * 1.22, width: size * 0.59, height: size * 0.53 }, { color: "#171923", width: Math.max(1, size * 0.045) });
-  painter.fillCircle(-size * 0.01 + sway, -size * 1.42, size * 0.23, { color: "#34303a" });
-  painter.fillEllipse(-size * 0.02 + sway, -size * 1.36, size * 0.11, size * 0.08, 0, { color: "#55505a" });
-  painter.fillRect({ x: -size * 0.14 + sway, y: -size * 1.45, width: size * 0.09, height: size * 0.035 }, { color: "#ff554c" });
-  painter.fillRect({ x: size * 0.02 + sway, y: -size * 1.45, width: size * 0.09, height: size * 0.035 }, { color: "#ff554c" });
+  painter.strokeRect({ x: -size * 0.29, y: -size * 1.22, width: size * 0.59, height: size * 0.53 }, { color: HIT_RUN_PRESENTATION_COLORS.samurai.inkDark, width: Math.max(1, size * 0.045) });
+  painter.fillCircle(-size * 0.01 + sway, -size * 1.42, size * 0.23, { color: HIT_RUN_PRESENTATION_COLORS.samurai.kabuto });
+  painter.fillEllipse(-size * 0.02 + sway, -size * 1.36, size * 0.11, size * 0.08, 0, { color: HIT_RUN_PRESENTATION_COLORS.samurai.maskHighlight });
+  painter.fillRect({ x: -size * 0.14 + sway, y: -size * 1.45, width: size * 0.09, height: size * 0.035 }, { color: HIT_RUN_PRESENTATION_COLORS.samurai.eyeGlow });
+  painter.fillRect({ x: size * 0.02 + sway, y: -size * 1.45, width: size * 0.09, height: size * 0.035 }, { color: HIT_RUN_PRESENTATION_COLORS.samurai.eyeGlow });
 
   // Layered shoulder guards and lacquered forearm keep the silhouette readable at small scales.
-  painter.fillEllipse(-size * 0.28, -size * 1.12, size * 0.16, size * 0.14, -0.25, { color: "#171923" });
-  painter.fillEllipse(size * 0.23, -size * 1.11, size * 0.16, size * 0.14, 0.25, { color: "#171923" });
+  painter.fillEllipse(-size * 0.28, -size * 1.12, size * 0.16, size * 0.14, -0.25, { color: HIT_RUN_PRESENTATION_COLORS.samurai.inkDark });
+  painter.fillEllipse(size * 0.23, -size * 1.11, size * 0.16, size * 0.14, 0.25, { color: HIT_RUN_PRESENTATION_COLORS.samurai.inkDark });
   painter.fillEllipse(-size * 0.28, -size * 1.13, size * 0.12, size * 0.09, -0.25, { color: palette.vermilionOrRed });
   painter.fillEllipse(size * 0.23, -size * 1.12, size * 0.12, size * 0.09, 0.25, { color: palette.vermilionOrRed });
   painter.beginPath();
   painter.moveTo(size * 0.2, -size * 1.02);
   painter.lineTo(size * 0.28, -size * 0.83);
-  painter.stroke({ color: "#171923", width: size * 0.11, lineCap: "round" });
+  painter.stroke({ color: HIT_RUN_PRESENTATION_COLORS.samurai.inkDark, width: size * 0.11, lineCap: "round" });
   painter.beginPath();
   painter.moveTo(size * 0.2, -size * 1.02);
   painter.lineTo(size * 0.28, -size * 0.83);
@@ -287,7 +288,7 @@ function renderSamurai(
     painter.beginPath();
     painter.moveTo(-size * 0.08, 0);
     painter.lineTo(size * 0.19, size * 0.01);
-    painter.stroke({ color: "#171923", width: size * 0.11, lineCap: "round" });
+    painter.stroke({ color: HIT_RUN_PRESENTATION_COLORS.samurai.inkDark, width: size * 0.11, lineCap: "round" });
     painter.beginPath();
     painter.moveTo(size * 0.04, -size * 0.075);
     painter.lineTo(size * 0.04, size * 0.08);
@@ -295,11 +296,11 @@ function renderSamurai(
     painter.beginPath();
     painter.moveTo(size * 0.16, 0);
     painter.lineTo(size * 0.98, -size * 0.08);
-    painter.stroke({ color: "#aeb8c8", width: size * 0.075, lineCap: "round" });
+    painter.stroke({ color: HIT_RUN_PRESENTATION_COLORS.samurai.blade, width: size * 0.075, lineCap: "round" });
     painter.beginPath();
     painter.moveTo(size * 0.18, -size * 0.018);
     painter.lineTo(size * 0.91, -size * 0.09);
-    painter.stroke({ color: "#f4f5f8", width: size * 0.022, lineCap: "round" });
+    painter.stroke({ color: HIT_RUN_PRESENTATION_COLORS.samurai.bladeEdge, width: size * 0.022, lineCap: "round" });
   } finally {
     painter.restore();
   }
@@ -308,7 +309,7 @@ function renderSamurai(
     painter.beginPath();
     painter.moveTo(-size * 0.48, -size * 0.78);
     painter.quadraticCurveTo(size * 0.1, -size * 1.72, size * 0.92, -size * 0.72);
-    painter.stroke({ color: "#f0f4ff", width: size * 0.035, alpha: 0.55, lineCap: "round" });
+    painter.stroke({ color: HIT_RUN_PRESENTATION_COLORS.samurai.slashArc, width: size * 0.035, alpha: 0.55, lineCap: "round" });
   }
 }
 
@@ -621,7 +622,7 @@ function createBridge(
         // again by absolute snapshot coordinates doubles the position.
         painter.translate(0, 0);
         painter.fillEllipse(0, 0, radiusX, radiusY, 0, {
-          color: isSumiE ? palette.inkOrOutline : "#000000",
+          color: isSumiE ? palette.inkOrOutline : HIT_RUN_PRESENTATION_COLORS.effects.shadow,
           alpha
         });
       } finally {
@@ -643,14 +644,14 @@ function createBridge(
           renderSamurai(painter, entity, frame, palette, size);
           if ((entity.hitFlash ?? 0) > 0) {
             painter.fillEllipse(0, -size * 0.94, size * 0.38, size * 0.72, 0, {
-              color: "#ffffff",
+              color: HIT_RUN_PRESENTATION_COLORS.effects.hitFlash,
               alpha: 0.35
             });
           }
           return;
         }
         if ((entity.hitFlash ?? 0) > 0) {
-          painter.fillCircle(0, -size * 0.5, size * 0.55, { color: "#ffffff" });
+          painter.fillCircle(0, -size * 0.5, size * 0.55, { color: HIT_RUN_PRESENTATION_COLORS.effects.hitFlash });
           return;
         }
         if (isSumiE) renderSumiEEntity(painter, entity, palette, size);

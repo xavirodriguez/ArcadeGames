@@ -4,6 +4,7 @@ import { HudLives, HudProgress } from "@/components/ui/hud";
 import { useGameTheme, useHudProfile } from "@/hooks";
 import { colors, typography } from "@/theme";
 import { useOptionalGameLayoutShell } from "@/components/ui/GameLayoutShell";
+import { TOWER_DEFENSE_VISUAL_TOKENS } from "./TowerDefenseVisualTokens";
 
 type TDPhase = "build" | "wave" | "intermission" | "victory" | "game_over";
 
@@ -221,7 +222,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.pink,
     borderRadius: 2,
     ...(Platform.OS === "web"
-      ? { boxShadow: "0 0 3px #ff5252" }
+      ? { boxShadow: `0 0 3px ${TOWER_DEFENSE_VISUAL_TOKENS.healthBar.low}` }
       : (() => {
           const s = "shad" + "ow";
           return {

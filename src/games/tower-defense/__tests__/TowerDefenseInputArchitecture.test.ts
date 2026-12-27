@@ -49,4 +49,12 @@ describe("Tower Defense screen input contract", () => {
     expect(screenSource).toContain("nativeEvent.pageX - rect.left - scrollX");
     expect(screenSource).toContain("nativeEvent.pageY - rect.top - scrollY");
   });
+
+  it("keeps td-rail-toast non-blocking so map taps pass through when a feedback toast is visible", () => {
+    const toastStart = screenSource.indexOf('testID="td-rail-toast"');
+    expect(toastStart).toBeGreaterThanOrEqual(0);
+    const toastTagEnd = screenSource.indexOf(">", toastStart);
+    expect(toastTagEnd).toBeGreaterThan(toastStart);
+    expect(screenSource.slice(toastStart, toastTagEnd)).toContain('pointerEvents="none"');
+  });
 });

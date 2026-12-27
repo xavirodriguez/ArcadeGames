@@ -19,6 +19,39 @@ export const HIT_PALETTE = {
   ironMoss: "#5c6b4a"
 } as const;
 
+/** Entity, samurai, and effect color tokens consumed by HitRunPresentationSession. */
+export const HIT_RUN_PRESENTATION_COLORS = {
+  fantasyPlayer: {
+    armorDark: "#2a3340",
+    boots: "#151b23",
+    hood: "#1e2430",
+    weaponBody: "#1a1a22",
+    weaponBarrel: "#3a3a48"
+  },
+  fantasyEnemies: {
+    goblin: "#f97316",
+    goblinEye: "#fff4db",
+    skeletonFill: "#78716c",
+    skeletonStroke: "#a8a29e",
+    hopper: "#a855f7",
+    elite: "#eab308"
+  },
+  samurai: {
+    inkDark: "#171923",
+    greaves: "#303541",
+    kabuto: "#34303a",
+    maskHighlight: "#55505a",
+    eyeGlow: "#ff554c",
+    blade: "#aeb8c8",
+    bladeEdge: "#f4f5f8",
+    slashArc: "#f0f4ff"
+  },
+  effects: {
+    shadow: "#000000",
+    hitFlash: "#ffffff"
+  }
+} as const;
+
 /** Theme for generateBackdrop — deep dusk forest → citadel. */
 export const HIT_RUN_BACKDROP_THEME: BackdropThemeTokens = {
   skyGradientTop: "#0a0612",

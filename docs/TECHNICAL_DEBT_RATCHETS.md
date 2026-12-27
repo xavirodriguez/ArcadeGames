@@ -32,10 +32,10 @@ These values are calculated from the committed baseline JSON files on `master`; 
 | Duplicate clones | 199 | `scripts/duplication-baseline.json` |
 | Duplication ratio | 0.92% | `scripts/duplication-baseline.json` |
 | Lines scanned by jscpd | 162,225 | `scripts/duplication-baseline.json` |
-| Color-literal occurrences | 458 | `scripts/color-literals-baseline.json`, re-synced 2026-12-24 |
-| Unique color-literal location keys | 457 | `scripts/color-literals-baseline.json` |
+| Color-literal occurrences | 419 | `scripts/color-literals-baseline.json`, re-synced 2026-12-27 |
+| Unique file-color keys | 358 | `scripts/color-literals-baseline.json` |
 
-The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount` and `neverCount`. The two-category value (536) is reported separately so it is not confused with the full three-category total (785). The color baseline's `count` is the number of scanner hits; `keys` is a set of path/line/value keys, so the counts can differ when repeated hits share the same key.
+The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount` and `neverCount`. The two-category value (536) is reported separately so it is not confused with the full three-category total (785). The color baseline's `count` is the number of scanner hits; `keys` is a set of normalized `file:value` keys (without line numbers), so the counts differ when a file repeats the same literal.
 
 ### Historical reduction baseline
 
@@ -73,13 +73,13 @@ Command: `pnpm run check:color-literals`
 
 - Scans TypeScript/JavaScript source under `src/`, root `components/` and each package's `src/`; tests, comments and generated folders are excluded.
 - Allows literals under `src/theme/`, package theme directories and the explicitly listed `COLOR_LITERAL_ALLOWLIST`.
-- Fails when a scanned path/line/value key does not exist in the committed baseline. The current implementation is location-sensitive: moving a literal to another line can produce a new key even when its value is unchanged.
-- Also enforces a per-file occurrence ceiling using `byFile`. This catches repeated identical literals on the same line, which share one location key in the set.
-- The check blocks new keys and per-file occurrence increases; it does not independently require the baseline count to decrease.
+- Fails when a scanned `file:value` key does not exist in the committed baseline (line-independent, so shifting lines above an existing literal does not produce false positives).
+- Also enforces a per-file occurrence ceiling using `byFile`. This catches adding duplicate occurrences of an already-baselined literal in a file.
+- The check blocks new `file:value` keys and per-file occurrence increases; it does not independently require the baseline count to decrease.
 
 ## No-regression policy
 
-1. Do not increase any debt metric above the behavior enforced by its existing ratchet. Type assertions are guarded independently by category; color literals are guarded by location and per-file occurrence count.
+1. Do not increase any debt metric above the behavior enforced by its existing ratchet. Type assertions are guarded independently by category; color literals are guarded by `file:value` key and per-file occurrence count.
 2. Do not update a baseline merely to make a failing check pass. The pull request must include the remediation, before/after counts, the exact affected scope and an explanation for any approved exception.
 3. Review baseline JSON diffs as code. A baseline increase requires explicit justification and must not be used to hide newly introduced debt.
 4. Keep tests in the type-assertion scan. Do not remove test files from the scan to improve the metric.

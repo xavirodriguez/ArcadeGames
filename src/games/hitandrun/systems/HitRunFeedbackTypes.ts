@@ -1,4 +1,4 @@
-import type { Entity } from "@tiny-aster/core";
+import type { Entity } from "@arcadekernel/core";
 
 /** Resolved impact event shared by gameplay reactions and presentation. */
 export interface CombatHitPayload {

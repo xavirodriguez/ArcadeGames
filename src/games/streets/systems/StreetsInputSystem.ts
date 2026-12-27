@@ -1,4 +1,4 @@
-import { System, World } from "@tiny-aster/core";
+import { System, World } from "@arcadekernel/core";
 import { readUnifiedInputSnapshot } from "../../shared/input/readUnifiedInput";
 import type { StreetsComponentRegistry, StreetsEventRegistry } from "../types/StreetsTypes";
 

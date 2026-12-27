@@ -1,4 +1,4 @@
-import type { Theme, World, Renderer } from "@tiny-aster/core";
+import type { Theme, World, Renderer } from "@arcadekernel/core";
 import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 import type { AsteroidsGameplayMod } from "./gameplayTypes";
 

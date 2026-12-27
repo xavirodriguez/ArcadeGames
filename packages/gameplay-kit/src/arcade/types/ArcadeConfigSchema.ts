@@ -1,4 +1,4 @@
-import type { AspectRatioPolicy } from "@tiny-aster/core";
+import type { AspectRatioPolicy } from "@arcadekernel/core";
 import { z } from "zod";
 
 /**

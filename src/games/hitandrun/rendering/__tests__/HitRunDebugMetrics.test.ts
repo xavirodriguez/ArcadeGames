@@ -1,4 +1,4 @@
-import { EventBus, World, CoreComponentRegistry } from "@tiny-aster/core";
+import { EventBus, World, CoreComponentRegistry } from "@arcadekernel/core";
 import {
   HIT_RUN_DEBUG_METRICS_RESOURCE,
   recordHitRunDebugAllocation,

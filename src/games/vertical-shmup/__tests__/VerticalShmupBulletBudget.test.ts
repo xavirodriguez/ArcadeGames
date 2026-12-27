@@ -1,4 +1,4 @@
-import { ProjectileParams, World, WorldUtils } from "@tiny-aster/core";
+import { ProjectileParams, World, WorldUtils } from "@arcadekernel/core";
 import { VerticalShmupGame } from "../VerticalShmupGame";
 import { EnemyBulletPool, PlayerBulletPool } from "../EntityPool";
 import { createEnemy } from "../EntityFactory";

@@ -6,7 +6,7 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
 } from "react-native-reanimated";
-import { TouchInputState } from "@tiny-aster/core";
+import { TouchInputState } from "@arcadekernel/core";
 import { colors } from "@/theme/colors";
 import {
   hapticSelection,

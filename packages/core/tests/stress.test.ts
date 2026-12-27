@@ -1,10 +1,10 @@
 import { World, MovementSystem, CollisionSystem2D, SystemPhase, TransformComponent, VelocityComponent, ColliderComponent, ShapeType } from "../src";
 
 /**
- * Basic Stress Test for TinyAster Core ECS.
+ * Basic Stress Test for ArcadeKernel Core ECS.
  * Simulates a heavy world to ensure performance stability.
  */
-describe("TinyAster Core Stress Test", () => {
+describe("ArcadeKernel Core Stress Test", () => {
   it("should handle 1000 entities with movement and collisions", () => {
     const world = new World();
 

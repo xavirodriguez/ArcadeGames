@@ -1,4 +1,4 @@
-import { GameLoop, type Renderer } from "@tiny-aster/core";
+import { GameLoop, type Renderer } from "@arcadekernel/core";
 import { subscribeRenderFrames } from "../../shared/rendering/subscribeRenderFrames";
 import { TowerDefenseGame } from "../TowerDefenseGame";
 import { createIsoConfig, worldToIso, isoToWorld } from "../rendering/IsoProjection";

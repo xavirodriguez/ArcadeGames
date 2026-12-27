@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { BaseConfigSchema } from "@tiny-aster/core";
-import { ComboConfigSchema, ScreenDimensionsSchema } from "@tiny-aster/gameplay-kit";
+import { BaseConfigSchema } from "@arcadekernel/core";
+import { ComboConfigSchema, ScreenDimensionsSchema } from "@arcadekernel/gameplay-kit";
 
 /** @public */
 export const AsteroidTierSchema = z.object({

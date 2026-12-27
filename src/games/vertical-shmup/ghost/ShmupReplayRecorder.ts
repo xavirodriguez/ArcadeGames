@@ -17,7 +17,7 @@ import {
   hashWorldSnapshot,
   type CompactInputFrame,
   TouchInputState
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import {
   RESOLVED_INPUT_FRAME_RESOURCE,
   type ResolvedInputFrame

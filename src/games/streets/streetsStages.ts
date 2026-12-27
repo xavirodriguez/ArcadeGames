@@ -1,5 +1,5 @@
 /**
- * Provenance: verbatim copy from arcade-esteroids (Tiny Aster Studio)
+ * Provenance: verbatim copy from arcade-esteroids (ArcadeKernel Studio)
  * @ ab1164a3589797e63b1309e0edab942dfd4e47ba, file
  * `src/engine/streetsStages.ts`. Migration governed by ADR-022 / EP-010 /
  * ST-031. Stage data is art/balance content: do not edit values here —

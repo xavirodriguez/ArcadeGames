@@ -1,4 +1,4 @@
-import { World, TouchInputState } from "@tiny-aster/core";
+import { World, TouchInputState } from "@arcadekernel/core";
 import { AsteroidsGame } from "../AsteroidsGame";
 import { createShip } from "../EntityFactory";
 import { LOCAL_HUMAN_PLAYER_ID } from "../types/AsteroidTypes";

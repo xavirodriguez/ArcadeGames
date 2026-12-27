@@ -20,7 +20,7 @@
  * detonates, and a press on the button that turns into a drag (> DEAD_ZONE_PX
  * of movement) is reclassified as movement, not a bomb.
  */
-import { TouchInputState } from "@tiny-aster/core";
+import { TouchInputState } from "@arcadekernel/core";
 
 /**
  * Resolved per-tick touch state consumed by `ShmupInputSystem`.

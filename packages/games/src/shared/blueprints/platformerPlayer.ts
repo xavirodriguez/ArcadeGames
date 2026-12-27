@@ -1,4 +1,4 @@
-import { World, EntityBuilder } from "@tiny-aster/core";
+import { World, EntityBuilder } from "@arcadekernel/core";
 
 export interface PlatformerPlayerConfig {
   x: number;

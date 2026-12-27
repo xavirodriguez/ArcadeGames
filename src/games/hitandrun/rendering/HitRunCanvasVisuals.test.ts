@@ -1,4 +1,4 @@
-import { World, type CoreComponentRegistry } from "@tiny-aster/core";
+import { World, type CoreComponentRegistry } from "@arcadekernel/core";
 import { buildHitRunEntitySnapshot } from "./HitRunCanvasVisuals";
 
 describe("HitRun shared entity snapshot projection", () => {

@@ -4,7 +4,7 @@
 import type { ScenePrimitive, ProceduralScene } from "../types/ProceduralTypes";
 import type { SkCanvas, SkPaint } from "@shopify/react-native-skia";
 import { Skia } from "@shopify/react-native-skia";
-import { TRANSPARENT_FILL_COLOR } from "@tiny-aster/core";
+import { TRANSPARENT_FILL_COLOR } from "@arcadekernel/core";
 
 function buildPointPath(points: { x: number; y: number }[], close: boolean) {
   const path = Skia.Path.Make();

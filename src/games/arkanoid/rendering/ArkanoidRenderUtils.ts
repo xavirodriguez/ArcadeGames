@@ -2,7 +2,7 @@
  * PHASE-2 ArkanoidRenderUtils — row palette + hitFlash / special kind precedence.
  * Precedence: hitFlash > special kind > row palette > theme default.
  */
-import { World, RenderComponent, TransformComponent } from "@tiny-aster/core";
+import { World, RenderComponent, TransformComponent } from "@arcadekernel/core";
 import { ArkanoidComponentRegistry, BrickComponent } from "../types/ArkanoidTypes";
 import { ArkanoidConfig } from "../types/ArkanoidConfigSchema";
 import { colors } from "../../../theme/colors";

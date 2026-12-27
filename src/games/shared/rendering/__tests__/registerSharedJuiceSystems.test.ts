@@ -3,7 +3,7 @@ import {
   SystemPhase,
   World,
   type CoreComponentRegistry
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { registerSharedJuiceSystems } from "../registerSharedJuiceSystems";
 import { HitStopPriority, requestHitStop } from "../HitStopSystem";
 import { getVFXState } from "../SharedVFXInternal";

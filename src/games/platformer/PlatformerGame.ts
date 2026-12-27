@@ -28,7 +28,7 @@ import {
   preloadSharedAudioManifest,
   SHARED_AUDIO_MANIFEST,
   LOCOMOTION_PROFILE_PRESETS
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { setupPlatformerMovementComponents, registerPlatformerTilemapBlueprint, createMainCamera2D, syncLevelWorldDimensions, registerCollectibleTriggerBlueprint, registerPowerUpTriggerBlueprint } from "../shared/componentBuilders";
 import { PlatformerInputSystem } from "./systems/PlatformerInputSystem";
 import { resolveAndApplyMutators } from "../../config/MutatorConfig";
@@ -44,7 +44,7 @@ import {
   buildOnboardingSegmentBounds
 } from "./systems/OnboardingSegmentSystem";
 import { OnboardingHintSystem, OnboardingActiveHint } from "./systems/OnboardingHintSystem";
-import { PowerUpSystem, PowerUpRegistry, PowerUpComponent, ArcadeEntityBuilder, registerPlatformerEnemyBlueprints, registerPlatformerEnvironmentBlueprints, mutatePlatformerInputState, registerCommonPlatformerSystems } from "@tiny-aster/gameplay-kit";
+import { PowerUpSystem, PowerUpRegistry, PowerUpComponent, ArcadeEntityBuilder, registerPlatformerEnemyBlueprints, registerPlatformerEnvironmentBlueprints, mutatePlatformerInputState, registerCommonPlatformerSystems } from "@arcadekernel/gameplay-kit";
 import { drawPlatformerPlayer, drawPlatformerGoal, drawPlatformerTilemap } from "./rendering/PlatformerCanvasVisuals";
 import { drawMemoryFragment, drawCheckpointNode, drawSentinel, drawHopper, drawCharger } from "../shared/rendering/PlatformerSharedVisuals";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";

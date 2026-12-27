@@ -28,7 +28,7 @@ import {
   WebAudioPlayer,
   hasInputAction,
   CanonicalActionName
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";
 import { loadAndMutateConfig } from "../shared/configHelper";
 import { RacingConfigSchema, RacingConfig } from "./types/RacingConfigSchema";
@@ -75,7 +75,7 @@ export class RacingGame extends BaseGame<
     isMultiplayer?: boolean;
     seed?: number;
     gameOptions?: Record<string, unknown>;
-    audio?: import("@tiny-aster/core").IAudioPlayer;
+    audio?: import("@arcadekernel/core").IAudioPlayer;
   } = {}) {
     super({
       pauseKey: "Escape",

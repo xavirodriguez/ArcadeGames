@@ -39,7 +39,7 @@ Se ajustó `renderMusic` en `src/music/renderMusic.ts` para renderizar pistas co
 
 ### Punto 17: Sound Lab: interfaz
 **Diseño / Explicación:**
-La interfaz interactiva de Sound Lab en la ruta `/sound-lab` (`src/app/sound-lab/index.tsx`) se desacopló por completo de librerías con dependencias Node (`node:fs`, `node:path`), importando estrictamente desde `@tiny-aster/arcade-sound-kit/core`. Se confirmó la compilación y exportación web limpia mediante `npx expo export --platform web` (23 rutas estáticas generadas sin errores). Utiliza un único `AudioContext` reutilizado en reproducción web, renderizado con debounce al modificar parámetros, controles de seed y variantes, visualización Canvas2D de osciloscopio/espectrograma, medidores LUFS/centroide/DC y descarga directa de archivos WAV.
+La interfaz interactiva de Sound Lab en la ruta `/sound-lab` (`src/app/sound-lab/index.tsx`) se desacopló por completo de librerías con dependencias Node (`node:fs`, `node:path`), importando estrictamente desde `@arcadekernel/arcade-sound-kit/core`. Se confirmó la compilación y exportación web limpia mediante `npx expo export --platform web` (23 rutas estáticas generadas sin errores). Utiliza un único `AudioContext` reutilizado en reproducción web, renderizado con debounce al modificar parámetros, controles de seed y variantes, visualización Canvas2D de osciloscopio/espectrograma, medidores LUFS/centroide/DC y descarga directa de archivos WAV.
 
 ### Punto 19: Auditoría de calidad
 **Diseño / Explicación:**
@@ -47,4 +47,4 @@ Se implementó en `packages/arcade-sound-kit/src/core/analysis.ts` el cálculo d
 
 ### Punto 20: Export
 **Diseño / Explicación:**
-Se unificó la especificación de `CueSpec` entre `@tiny-aster/core` y `@tiny-aster/arcade-sound-kit`, mapeando el valor `pitchJitter` en semitonos. Se añadieron los comandos de línea de comandos `ask-generate cues` y `ask-generate spritesheet`. El generador de sprite sheet (`generateSpriteSheet`) produce archivos audio con pico normalizado $\le 0.95$ y especificaciones JSON formateadas en las tuplas estándar de Howler.js (`[startMs, durationMs, loop]`). Se documentó en `docs/sound-kit-decisions.md` el descarte de la exportación nativa OGG para prevenir imprecisiones de padding de códecs con pérdida en bucles musicales y de efectos.
+Se unificó la especificación de `CueSpec` entre `@arcadekernel/core` y `@arcadekernel/arcade-sound-kit`, mapeando el valor `pitchJitter` en semitonos. Se añadieron los comandos de línea de comandos `ask-generate cues` y `ask-generate spritesheet`. El generador de sprite sheet (`generateSpriteSheet`) produce archivos audio con pico normalizado $\le 0.95$ y especificaciones JSON formateadas en las tuplas estándar de Howler.js (`[startMs, durationMs, loop]`). Se documentó en `docs/sound-kit-decisions.md` el descarte de la exportación nativa OGG para prevenir imprecisiones de padding de códecs con pérdida en bucles musicales y de efectos.

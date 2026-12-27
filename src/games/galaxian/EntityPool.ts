@@ -1,5 +1,5 @@
-import { World, Entity, ShapeType, createDeferredEntity, createTransformComponent, RenderComponent } from "@tiny-aster/core";
-import { CollisionLayers } from "@tiny-aster/gameplay-kit";
+import { World, Entity, ShapeType, createDeferredEntity, createTransformComponent, RenderComponent } from "@arcadekernel/core";
+import { CollisionLayers } from "@arcadekernel/gameplay-kit";
 import { GalaxianComponentRegistry } from "./types/GalaxianTypes";
 import { GalaxianConfig } from "./types/GalaxianConfigSchema";
 

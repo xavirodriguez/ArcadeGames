@@ -6,13 +6,13 @@
  * so hit-stop cooldown policy advances through freezes and kinetic charge is mirrored into VFX state.
  */
 
-import { SystemPhase, type World, type CoreComponentRegistry } from "@tiny-aster/core";
+import { SystemPhase, type World, type CoreComponentRegistry } from "@arcadekernel/core";
 import {
   HitStopSystem,
   isHitStopSystemRegistered,
   JUICE_PROFILE_RESOLVER_RESOURCE,
   JUICE_SPAWNER_RESOURCE,
-} from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/gameplay-kit";
 import { KineticFlowSystem } from "./KineticFlowSystem";
 import { JuiceOrchestrator } from "./JuiceOrchestrator";
 import { resolveActiveVFXProfileId } from "./VFXEffectIR";

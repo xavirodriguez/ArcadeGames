@@ -1,7 +1,7 @@
 # Campaña combinatoria de 20 escenarios (`campaign20`)
 
 Port de la **capa de simulación** del motor de 20 escenarios desarrollado en
-`arcade-esteroids` ("Tiny Aster Studio"), migrado bajo ADR-022 y ADR-023.
+`arcade-esteroids` ("ArcadeKernel Studio"), migrado bajo ADR-022 y ADR-023.
 
 ## Procedencia verificada
 
@@ -18,7 +18,7 @@ Port de la **capa de simulación** del motor de 20 escenarios desarrollado en
 
 ## Alcance
 
-Solo simulación determinista sobre `@tiny-aster/core`, `@tiny-aster/gameplay-kit`
+Solo simulación determinista sobre `@arcadekernel/core`, `@arcadekernel/gameplay-kit`
 y `zod`. Sin dependencias de render, React, Expo, Vite ni plataforma. No se
 registra aún en el shell de la app ni se porta `rendering/` o `hosts/`; esos
 pasos corresponden a la fase siguiente de ADR-022 y requieren coordinación con

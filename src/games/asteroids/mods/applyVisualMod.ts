@@ -1,10 +1,10 @@
-import type { Theme, World } from "@tiny-aster/core";
-import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@tiny-aster/games";
-import type { AsteroidConfig } from "@tiny-aster/games";
+import type { Theme, World } from "@arcadekernel/core";
+import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@arcadekernel/games";
+import type { AsteroidConfig } from "@arcadekernel/games";
 import type { AsteroidsVisualMod } from "./types";
 import { resolveVisualMod } from "./registry";
 import { resolveAsteroidsTheme } from "../presentation/themeRegistry";
-import { resolveAsteroidsGameplayMod } from "@tiny-aster/games";
+import { resolveAsteroidsGameplayMod } from "@arcadekernel/games";
 import { createThemeFromGameAccents } from "../../../theme/gameAccents";
 
 export type VisualModGameOptions = {

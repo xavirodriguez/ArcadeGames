@@ -1,4 +1,4 @@
-import { RunState } from "@tiny-aster/core";
+import { RunState } from "@arcadekernel/core";
 import { PlatformerGame } from "../PlatformerGame";
 import { PLATFORMER_CAMPAIGN_LEVELS, resolvePlatformerLevelSequence } from "../levels/LevelCatalog";
 

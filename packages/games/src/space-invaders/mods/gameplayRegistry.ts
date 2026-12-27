@@ -1,4 +1,4 @@
-import type { Theme } from "@tiny-aster/core";
+import type { Theme } from "@arcadekernel/core";
 import type { SpaceInvadersGameplayMod, SpaceInvadersModId } from "./types";
 import { NAUTICAL_CONCEPT_PACK_IDS } from "./constants";
 import { classicGameplayMod } from "./classic/ClassicGameplayMod";

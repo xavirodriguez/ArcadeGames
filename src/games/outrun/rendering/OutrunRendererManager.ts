@@ -3,7 +3,7 @@ import {
   Renderer,
   RendererUtils,
   EffectDrawer
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import type { OutrunComponentRegistry } from "../types/OutrunTypes";
 import type { OutrunThemeModule } from "../mods/types";
 import { classicTheme } from "../mods/classic/ClassicTheme";

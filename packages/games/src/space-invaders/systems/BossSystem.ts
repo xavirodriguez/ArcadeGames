@@ -1,10 +1,10 @@
-import { World, PhysicsUtils } from "@tiny-aster/core";
+import { World, PhysicsUtils } from "@arcadekernel/core";
 import { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, GAME_CONFIG } from "../types/SpaceInvadersTypes";
-import { spawnScorePopup } from "@tiny-aster/gameplay-kit";
+import { spawnScorePopup } from "@arcadekernel/gameplay-kit";
 import { GameSystem } from "./GameSystem";
-import { createEmitter } from "@tiny-aster/core";
-import { getJuiceSpawner } from "@tiny-aster/gameplay-kit";
-import { Juice } from "@tiny-aster/core";
+import { createEmitter } from "@arcadekernel/core";
+import { getJuiceSpawner } from "@arcadekernel/gameplay-kit";
+import { Juice } from "@arcadekernel/core";
 
 export class BossSystem extends GameSystem {
   public override onRegister(world: World<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry>): void {

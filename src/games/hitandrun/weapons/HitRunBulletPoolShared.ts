@@ -2,7 +2,7 @@ import {
   World,
   Entity,
   CoreComponentRegistry
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import type { HitRunBulletParams } from "./HitRunWeaponTypes";
 
 type BulletDamageLike = {

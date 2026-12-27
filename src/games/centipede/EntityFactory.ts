@@ -1,5 +1,5 @@
-import { World, ShapeType, CircleShape, BoxShape, VelocityComponent, RenderComponent, ColliderComponent, Component, createTransformComponent } from "@tiny-aster/core";
-import { CollisionLayers } from "@tiny-aster/gameplay-kit";
+import { World, ShapeType, CircleShape, BoxShape, VelocityComponent, RenderComponent, ColliderComponent, Component, createTransformComponent } from "@arcadekernel/core";
+import { CollisionLayers } from "@arcadekernel/gameplay-kit";
 import { CentipedeConfig, DEFAULT_CENTIPEDE_CONFIG } from "./types/CentipedeConfigSchema";
 import { CentipedeComponentRegistry, CentipedeEventRegistry, CentipedeStateComponent } from "./types/CentipedeTypes";
 import { gridToWorldCenter, hashCellSeed, cellKey } from "./utils/CentipedeHelpers";

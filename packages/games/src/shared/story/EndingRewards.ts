@@ -1,4 +1,4 @@
-import { MetaProgressionService } from "@tiny-aster/core";
+import { MetaProgressionService } from "@arcadekernel/core";
 
 /**
  * Declarative mapping from campaign ending node IDs to the list of meta modifiers to unlock.

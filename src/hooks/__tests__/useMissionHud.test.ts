@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import type { ActiveMissionState } from "@/games/shared/missions/MissionTypes";
 import {
   createMissionHudPoller,

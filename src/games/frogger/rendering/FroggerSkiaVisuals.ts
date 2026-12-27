@@ -1,4 +1,4 @@
-import { ShapeDrawer, EffectDrawer } from "@tiny-aster/core";
+import { ShapeDrawer, EffectDrawer } from "@arcadekernel/core";
 import type { SkShader } from "@shopify/react-native-skia";
 import { FroggerComponentRegistry } from "../types/FroggerTypes";
 import { Skia, type SkCanvas } from "../../shared/rendering/SkiaContext";

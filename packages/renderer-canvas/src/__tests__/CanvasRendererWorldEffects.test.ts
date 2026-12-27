@@ -8,7 +8,7 @@
  * viewport backgrounds remain clipped; foreground effects draw above entities
  * in camera space.
  */
-import { World, CoreComponentRegistry, EffectDrawer, ShapeDrawer } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, EffectDrawer, ShapeDrawer } from "@arcadekernel/core";
 import { CanvasRenderer } from "../CanvasRenderer";
 
 /** Minimal affine matrix [a, b, c, d, e, f] tracker for a mock 2D context. */

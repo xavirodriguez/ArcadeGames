@@ -16,7 +16,7 @@ import { useArkanoidGame } from "@/hooks/useArkanoidGame";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useShowTouchControls } from "@/hooks/useShowTouchControls";
 import { TouchDragZone, TouchActionButton } from "@/components/controls";
-import { TouchInputState } from "@tiny-aster/core";
+import { TouchInputState } from "@arcadekernel/core";
 import { useTouchInputStateResource } from "@/hooks/useTouchInputStateResource";
 import { useActiveWorldGetter } from "@/hooks/useActiveWorldGetter";
 import { GameErrorBoundary } from "@/components/GameErrorBoundary";

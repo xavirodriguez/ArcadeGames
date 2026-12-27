@@ -7,7 +7,7 @@
  * twice per tick and the second VisualOffset overwrote the first, altering the
  * perceived intensity/duration of camera shake.
  */
-import { World, CoreComponentRegistry, ScreenShakeSystem } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, ScreenShakeSystem } from "@arcadekernel/core";
 import { HitAndRunGame } from "../HitAndRunGame";
 import { registerPresentationSystems } from "../../shared/componentBuilders";
 

@@ -1,4 +1,4 @@
-import { Scene, World } from "@tiny-aster/core";
+import { Scene, World } from "@arcadekernel/core";
 import { GalaxianComponentRegistry } from "../types/GalaxianTypes";
 import { GalaxianConfig } from "../types/GalaxianConfigSchema";
 import { createGameState, createFormationController, createPlayer, spawnEnemyWave } from "../EntityFactory";

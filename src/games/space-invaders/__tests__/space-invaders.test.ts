@@ -1,13 +1,13 @@
-import { World, SystemPhase, CollisionEventsComponent, BlueprintRegistry, EventBus } from "@tiny-aster/core";
+import { World, SystemPhase, CollisionEventsComponent, BlueprintRegistry, EventBus } from "@arcadekernel/core";
 import { BENEFICIAL_MUTATORS, NEGATIVE_MUTATORS } from "../../../utils/MutatorRegistry";
-import { CombatSystem } from "@tiny-aster/gameplay-kit";
-import { SpaceInvadersCollisionSystem } from "@tiny-aster/games";
-import { SpaceInvadersGameStateSystem } from "@tiny-aster/games";
-import { ComboSystem } from "@tiny-aster/core";
-import { GameStateComponent, SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "@tiny-aster/games";
-import { createGameState } from "@tiny-aster/games";
-import { ParticlePool, EnemyBulletPool } from "@tiny-aster/games";
-import { SpaceInvadersFormationSystem } from "@tiny-aster/games";
+import { CombatSystem } from "@arcadekernel/gameplay-kit";
+import { SpaceInvadersCollisionSystem } from "@arcadekernel/games";
+import { SpaceInvadersGameStateSystem } from "@arcadekernel/games";
+import { ComboSystem } from "@arcadekernel/core";
+import { GameStateComponent, SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "@arcadekernel/games";
+import { createGameState } from "@arcadekernel/games";
+import { ParticlePool, EnemyBulletPool } from "@arcadekernel/games";
+import { SpaceInvadersFormationSystem } from "@arcadekernel/games";
 import { HitStopSystem } from "../../shared/rendering/HitStopSystem";
 
 const getGameState = (w: World<any>) => {
@@ -639,7 +639,7 @@ describe("Space Invaders Combo Logic & Performance", () => {
 
   describe("Unified World Single Source of Truth", () => {
     it("verifies BaseGame.snapshot(), BaseGame.hash(), and BaseGame.restore() operate on the same World used by active systems", async () => {
-      const { SpaceInvadersGame } = await import("@tiny-aster/games");
+      const { SpaceInvadersGame } = await import("@arcadekernel/games");
       const game = new SpaceInvadersGame({ headless: true, seed: 12345 });
       await game.init();
 

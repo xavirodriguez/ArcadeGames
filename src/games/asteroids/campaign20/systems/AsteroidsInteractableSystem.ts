@@ -1,4 +1,4 @@
-import { System } from '@tiny-aster/core';
+import { System } from '@arcadekernel/core';
 import type { AsteroidsComponentRegistry } from '../types/components';
 import type { AsteroidsConfig } from '../types/config';
 import type { AsteroidsEvents } from '../types/events';
@@ -9,7 +9,7 @@ import { spawnBullet, type AsteroidsWorld } from '../EntityFactory';
  * shield generators (keep orbital fortress cores shielded while alive),
  * and proximity mines (arm when the player draws near).
  *
- * Promotion candidate for `@tiny-aster/gameplay-kit`: generic `ShieldLink` and
+ * Promotion candidate for `@arcadekernel/gameplay-kit`: generic `ShieldLink` and
  * `TelegraphedTurret` patterns usable across Shmup, Tower Defense, and Boss arenas.
  */
 export class AsteroidsInteractableSystem extends System<AsteroidsComponentRegistry, AsteroidsEvents> {

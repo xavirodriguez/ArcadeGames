@@ -1,4 +1,4 @@
-import { Component } from "@tiny-aster/core";
+import { Component } from "@arcadekernel/core";
 
 /**
  * Component specifying a loot table identifier for an entity to spawn drops upon destruction.

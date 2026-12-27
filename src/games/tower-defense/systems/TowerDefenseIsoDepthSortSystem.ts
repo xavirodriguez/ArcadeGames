@@ -1,4 +1,4 @@
-import { System, World } from "@tiny-aster/core";
+import { System, World } from "@arcadekernel/core";
 import type { TowerDefenseComponentRegistry, TowerDefenseEventRegistry } from "../types/TowerDefenseTypes";
 import type { TowerDefenseConfig } from "../types/TowerDefenseConfigSchema";
 import { depthOf } from "../rendering/IsoProjection";

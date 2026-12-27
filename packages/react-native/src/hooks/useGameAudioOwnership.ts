@@ -1,4 +1,4 @@
-import type { IAudioPlayer } from "@tiny-aster/core";
+import type { IAudioPlayer } from "@arcadekernel/core";
 
 /**
  * Internal ownership bookkeeping for the audio player handed to a game

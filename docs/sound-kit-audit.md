@@ -1,6 +1,6 @@
 # Informe de Auditoría de Premisas (Punto 1)
 
-Documento de verificación de premisas para la mejora del sistema de sonido (`@tiny-aster/arcade-sound-kit` y `@tiny-aster/core/src/audio`).
+Documento de verificación de premisas para la mejora del sistema de sonido (`@arcadekernel/arcade-sound-kit` y `@arcadekernel/core/src/audio`).
 
 ## Respuestas a Premisas (a - l)
 
@@ -85,7 +85,7 @@ Documento de verificación de premisas para la mejora del sistema de sonido (`@t
 
 ### l. React Native y reproductor nativo
 - **Confirmado**:
-  - El proyecto incluye `@tiny-aster/react-native` en `packages/react-native/`.
+  - El proyecto incluye `@arcadekernel/react-native` en `packages/react-native/`.
   - Utiliza `ExpoAudioPlayer` (`packages/react-native/src/audio/ExpoAudioPlayer.ts`) respaldado por `expo-audio` (`createAudioPlayer`). Administra un pool de hasta 4 reproductores por SFX (`MAX_SFX_POOL_SIZE = 4`), atenuación espacial, volumen bus y reanudación ante cambios de `AppState`.
 
 ---

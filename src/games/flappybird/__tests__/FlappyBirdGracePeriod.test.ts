@@ -1,4 +1,4 @@
-import { TouchInputState } from "@tiny-aster/core";
+import { TouchInputState } from "@arcadekernel/core";
 import { FlappyBirdGame } from "../FlappyBirdGame";
 import { FLAPPY_CONFIG, createFlappyState } from "../types/FlappyBirdTypes";
 

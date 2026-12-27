@@ -3,7 +3,7 @@ import type {
   AssetLoader,
   SpriteImageSource,
   SpriteSheetDefinition
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { SpriteRegistry } from "./SpriteRegistry";
 
 /**

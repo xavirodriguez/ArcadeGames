@@ -1,6 +1,6 @@
 # M0 — Borrador de Waiver Técnico (No atribuible a Vertical Shmup)
 
-**Proyecto:** Tiny Aster / Vertical Shmup
+**Proyecto:** ArcadeKernel / Vertical Shmup
 **Fecha:** 2026-12-05
 **Estado:** BORRADOR — requiere firma del Technical Director
 **Relacionado con:** M0-APPROVAL.md, M0-CHECKLIST.md, CI-BASELINE-2026-12-05.md

@@ -1,5 +1,5 @@
-import { InMemoryStorageAdapter } from "@tiny-aster/gameplay-kit";
-import { AsteroidsGame } from "@tiny-aster/games";
+import { InMemoryStorageAdapter } from "@arcadekernel/gameplay-kit";
+import { AsteroidsGame } from "@arcadekernel/games";
 import { readSectorProgress } from "../../../../packages/games/src/asteroids/systems/SectorProgressSystem";
 
 describe("Asteroids SectorProgressSystem & snapshot round-trip (ST-037 AC-04, AC-06)", () => {

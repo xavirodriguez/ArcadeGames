@@ -1,14 +1,14 @@
 # Technical Preferences
 
-<!-- Populated for Tiny Aster / ArcadeGames. Referenced by /asset-spec, /art-generate, /code-review, and QA skills. -->
+<!-- Populated for ArcadeKernel / ArcadeGames. Referenced by /asset-spec, /art-generate, /code-review, and QA skills. -->
 
 ## Engine & Language
 
-- **Engine**: Tiny Aster ECS (`@tiny-aster/core`) + Expo / React Native (`0.86.3`)
+- **Engine**: ArcadeKernel ECS (`@arcadekernel/core`) + Expo / React Native (`0.86.3`)
 - **Language**: TypeScript (`strict: true`, `noImplicitAny: true`)
-- **Rendering**: Dual-backend parity — Web Canvas2D (`@tiny-aster/renderer-canvas`) and Native/WebGPU Skia (`@shopify/react-native-skia` via `@tiny-aster/renderer-skia`)
+- **Rendering**: Dual-backend parity — Web Canvas2D (`@arcadekernel/renderer-canvas`) and Native/WebGPU Skia (`@shopify/react-native-skia` via `@arcadekernel/renderer-skia`)
 - **Physics**: Deterministic fixed-timestep `1/60s` (`GameLoop`), BroadPhase Sweep & Prune + NarrowPhase SAT (`CollisionSystem2D`), seeded RNG (`world.gameplayRandom` vs `world.renderRandom`)
-- **Audio**: `@tiny-aster/arcade-sound-kit` procedural WAV recipes + `WebAudioPlayer` / `IAudioPlayer`
+- **Audio**: `@arcadekernel/arcade-sound-kit` procedural WAV recipes + `WebAudioPlayer` / `IAudioPlayer`
 
 ## Input & Platform
 
@@ -51,7 +51,7 @@
 
 ## Allowed Libraries / Addons
 
-- `@tiny-aster/*` monorepo packages, `@shopify/react-native-skia`, `react-native-reanimated`, `react-native-gesture-handler`, `zod`, `colyseus`, `LibreSprite 1.3` CLI (`pnpm run sprites:export`)
+- `@arcadekernel/*` monorepo packages, `@shopify/react-native-skia`, `react-native-reanimated`, `react-native-gesture-handler`, `zod`, `colyseus`, `LibreSprite 1.3` CLI (`pnpm run sprites:export`)
 
 ## Architecture Decisions Log
 
@@ -60,7 +60,7 @@
 
 ## Engine Specialists
 
-- **Primary**: `gameplay-programmer` (TypeScript + Tiny Aster ECS)
+- **Primary**: `gameplay-programmer` (TypeScript + ArcadeKernel ECS)
 - **Language/Code Specialist**: `gameplay-programmer`
 - **Shader Specialist**: `technical-artist` (Skia shaders + Canvas/Skia drawers)
 - **UI Specialist**: `ui-programmer` (React Native + Reanimated + Touch Controls)

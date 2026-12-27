@@ -1,4 +1,4 @@
-import { hasInputAction, type World, type RenderComponent, type HealthComponent } from "@tiny-aster/core";
+import { hasInputAction, type World, type RenderComponent, type HealthComponent } from "@arcadekernel/core";
 import type { ShmupComponentRegistry, ShmupEnemyArchetype, EnemyPathComponent, BulletPatternComponent } from "../types/ShmupTypes";
 import type { ShmupConfig } from "../types/ShmupConfigSchema";
 import { SHMUP_COLOR_TOKENS } from "./ShmupColorTokens";

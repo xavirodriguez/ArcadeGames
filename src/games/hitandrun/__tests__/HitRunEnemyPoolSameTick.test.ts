@@ -16,7 +16,7 @@ import {
   System,
   SystemPhase,
   type CoreComponentRegistry
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { HitRunEnemyPool } from "../waves/HitRunEnemyPool";
 import { SAMURAI_SPRITE_READY_RESOURCE } from "../presentation/ThemeAssetIds";
 

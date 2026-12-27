@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useGame } from "@tiny-aster/react-native";
+import { useGame } from "@arcadekernel/react-native";
 import { ShogunGame } from "../games/shogun/ShogunGame";
 import { SHOGUN_BIOMES } from "../games/shogun/shogunRules";
 import { DEFAULT_SHOGUN_CONFIG } from "../games/shogun/types/ShogunConfigSchema";

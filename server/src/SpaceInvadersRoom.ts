@@ -1,8 +1,8 @@
 import { type Client } from "@colyseus/core";
 import { SpaceInvadersState, SpaceInvadersPlayer, SpaceInvaderEntity, SpaceInvadersBulletEntity } from "./schema/SpaceInvadersState";
 import { z } from "zod";
-import { SpaceInvadersGame, type SpaceInvadersComponentRegistry, type SpaceInvadersEventRegistry } from "@tiny-aster/games";
-import { World } from "@tiny-aster/core";
+import { SpaceInvadersGame, type SpaceInvadersComponentRegistry, type SpaceInvadersEventRegistry } from "@arcadekernel/games";
+import { World } from "@arcadekernel/core";
 import { BaseRoom, type BaseJoinOptions } from "./BaseRoom";
 
 const RoomOptionsSchema = z.object({

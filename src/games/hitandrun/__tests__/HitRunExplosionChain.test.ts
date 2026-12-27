@@ -1,4 +1,4 @@
-import { EventBus, World, CoreComponentRegistry } from "@tiny-aster/core";
+import { EventBus, World, CoreComponentRegistry } from "@arcadekernel/core";
 import { HitRunExplosionSystem } from "../weapons/HitRunExplosionSystem";
 import { HitRunCombatSystem } from "../systems/HitRunCombatSystem";
 

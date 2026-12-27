@@ -1,4 +1,4 @@
-import { System, World, CoreComponentRegistry, Component, PhysicsUtils } from "@tiny-aster/core";
+import { System, World, CoreComponentRegistry, Component, PhysicsUtils } from "@arcadekernel/core";
 import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
 
 export interface DashUnlockedComponent extends Component {

@@ -1,5 +1,5 @@
 {
-  "name": "@tiny-aster/network-colyseus",
+  "name": "@arcadekernel/network-colyseus",
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@colyseus/sdk": "^0.17.37",
-    "@tiny-aster/core": "workspace:*"
+    "@arcadekernel/core": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^25.9.3",

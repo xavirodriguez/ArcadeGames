@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, TilemapComponent, Entity } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, TilemapComponent, Entity } from "@arcadekernel/core";
 
 /**
  * Event detail payload emitted when a destructible tile is destroyed.

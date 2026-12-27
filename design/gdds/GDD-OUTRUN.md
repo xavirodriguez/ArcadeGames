@@ -196,7 +196,7 @@ Each ending: Unique palette + scenery + music variation
 - **Scanlines:** Optional CRT shader (Skia only)
 
 ### 4.3 Audio (REQ-OUTRUN-04.3)
-- **Engine:** `@tiny-aster/arcade-sound-kit` + **FM synthesis** recipes
+- **Engine:** `@arcadekernel/arcade-sound-kit` + **FM synthesis** recipes
 - **Tracks:** 5 stage tracks + 15 ending variations (procedural)
 - **Adaptive:** Tempo matches speed, layers add at checkpoints
 - **SFX:** Engine (tone+noise), Tire squeal (noise sweep), Crash (composite)

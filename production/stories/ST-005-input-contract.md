@@ -154,7 +154,7 @@ class TouchInputState {
 - [ ] All 4 test files pass
 - [ ] `pnpm run check:input-contract` passes (validates game systems)
 - [ ] TypeScript strict + ratchets pass
-- [ ] Documentation: `docs/engine-reference/tiny-aster-core.md` updated
+- [ ] Documentation: `docs/engine-reference/arcadekernel-core.md` updated
 - [ ] Code review: `/code-review` PASS
 
 ---

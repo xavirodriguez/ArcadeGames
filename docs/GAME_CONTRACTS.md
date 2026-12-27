@@ -1,6 +1,6 @@
 # Shared game contracts
 
-Tiny Aster exposes a common lifecycle and simulation contract through `BaseGame`. The shared contract suite at `src/games/shared/testing/GameContractSuite.ts` verifies behavior that should remain consistent across game implementations.
+ArcadeKernel exposes a common lifecycle and simulation contract through `BaseGame`. The shared contract suite at `src/games/shared/testing/GameContractSuite.ts` verifies behavior that should remain consistent across game implementations.
 
 ## Covered guarantees
 

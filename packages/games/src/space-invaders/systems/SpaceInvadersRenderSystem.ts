@@ -1,4 +1,4 @@
-import { System, World, resolveThemeColorWithFallback } from "@tiny-aster/core";
+import { System, World, resolveThemeColorWithFallback } from "@arcadekernel/core";
 import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
 
 /**

@@ -10,8 +10,8 @@ import {
   HierarchySystem,
   CanonicalInputState,
   hasInputAction,
-} from "@tiny-aster/core";
-import type { System } from "@tiny-aster/core";
+} from "@arcadekernel/core";
+import type { System } from "@arcadekernel/core";
 import { GalaxianConfigSchema, GalaxianConfig } from "./types/GalaxianConfigSchema";
 import {
   GalaxianComponentRegistry,

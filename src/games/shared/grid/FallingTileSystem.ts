@@ -1,5 +1,5 @@
-import { System } from "@tiny-aster/core";
-import { World, CoreComponentRegistry, TilemapComponent } from "@tiny-aster/core";
+import { System } from "@arcadekernel/core";
+import { World, CoreComponentRegistry, TilemapComponent } from "@arcadekernel/core";
 
 /**
  * Event detail emitted when a tile falls due to gravity.

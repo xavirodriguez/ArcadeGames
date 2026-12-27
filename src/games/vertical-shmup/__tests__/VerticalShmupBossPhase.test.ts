@@ -1,4 +1,4 @@
-import { hashSoA, SoAWorldSnapshot, World } from "@tiny-aster/core";
+import { hashSoA, SoAWorldSnapshot, World } from "@arcadekernel/core";
 import { VerticalShmupGame } from "../VerticalShmupGame";
 import { createEnemy } from "../EntityFactory";
 import { ShmupBossPhaseSystem } from "../systems/ShmupBossPhaseSystem";

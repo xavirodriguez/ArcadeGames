@@ -1,4 +1,4 @@
-import { SystemPhase, World } from "@tiny-aster/core";
+import { SystemPhase, World } from "@arcadekernel/core";
 import type { TowerDefenseComponentRegistry, TowerDefenseEventRegistry } from "../types/TowerDefenseTypes";
 import { TowerDefenseEventBindingSystem } from "./TowerDefenseSystemUtils";
 

@@ -1,11 +1,11 @@
-import { World } from "@tiny-aster/core";
-import { CanvasRenderer } from "@tiny-aster/renderer-canvas";
-import { SkiaRenderer } from "@tiny-aster/renderer-skia";
+import { World } from "@arcadekernel/core";
+import { CanvasRenderer } from "@arcadekernel/renderer-canvas";
+import { SkiaRenderer } from "@arcadekernel/renderer-skia";
 import { FlappyBirdGame } from "../FlappyBirdGame";
 import { createBird, createPipe, createGround, createGameState } from "../EntityFactory";
 import { officePaperTheme } from "../../../theme/officePaperTheme";
 import { createThemeFromGameAccents } from "../../../theme/gameAccents";
-import type { Renderer, Theme } from "@tiny-aster/core";
+import type { Renderer, Theme } from "@arcadekernel/core";
 import type { FlappyBirdComponentRegistry } from "../types/FlappyBirdTypes";
 
 const VIEWPORT = { width: 800, height: 600 };

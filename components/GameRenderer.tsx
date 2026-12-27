@@ -1,8 +1,8 @@
 import React, { useRef, useEffect, useState, useMemo, useCallback } from "react";
 import { StyleSheet, Platform } from "react-native";
-import { GameLoop } from "@tiny-aster/core";
-import type { CoreComponentRegistry, World } from "@tiny-aster/core";
-import { SkiaRenderer } from "@tiny-aster/renderer-skia";
+import { GameLoop } from "@arcadekernel/core";
+import type { CoreComponentRegistry, World } from "@arcadekernel/core";
+import { SkiaRenderer } from "@arcadekernel/renderer-skia";
 import { useFrameCallback, runOnJS } from "react-native-reanimated";
 import {
   subscribeRenderFrames,

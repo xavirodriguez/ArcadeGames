@@ -1,10 +1,10 @@
-import { Component, CoreComponentRegistry, CoreEvents, MultiplayerRegistry, HealthComponent, CanonicalActionName } from "@tiny-aster/core";
+import { Component, CoreComponentRegistry, CoreEvents, MultiplayerRegistry, HealthComponent, CanonicalActionName } from "@arcadekernel/core";
 import {
   DamageComponent,
   FactionComponent,
   SpawnDirectorComponent,
   WaveMemberComponent,
-} from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/gameplay-kit";
 import type { TileType, TowerDefinition, CreepDefinition, WaveDefinition } from "./TowerDefenseConfigSchema";
 
 export type { SpawnDirectorComponent, WaveMemberComponent };

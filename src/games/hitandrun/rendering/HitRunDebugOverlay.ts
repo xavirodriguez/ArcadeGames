@@ -7,7 +7,7 @@
  *   before invoking it, so depth lines and entity gizmos align with the actual
  *   on-screen positions of entities during camera scroll and screen shake.
  */
-import type { EffectDrawer, CoreComponentRegistry } from "@tiny-aster/core";
+import type { EffectDrawer, CoreComponentRegistry } from "@arcadekernel/core";
 import {
   DEFAULT_BELT_MOVEMENT_CONFIG,
   type BeltMovementConfig,

@@ -12,9 +12,9 @@ module.exports = {
   },
   extensionsToTreatAsEsm: ['.ts'],
   moduleNameMapper: {
-    '^@tiny-aster/gameplay-kit$': path.resolve(__dirname, "../../../packages/gameplay-kit/src/index.ts"),
-    '^@tiny-aster/games$': path.resolve(__dirname, "../../../packages/games/src/index.ts"),
-    '^@tiny-aster/core$': path.resolve(__dirname, "../../../packages/core/src/index.ts"),
+    '^@arcadekernel/gameplay-kit$': path.resolve(__dirname, "../../../packages/gameplay-kit/src/index.ts"),
+    '^@arcadekernel/games$': path.resolve(__dirname, "../../../packages/games/src/index.ts"),
+    '^@arcadekernel/core$': path.resolve(__dirname, "../../../packages/core/src/index.ts"),
     '\\.(png)$': path.resolve(__dirname, "jest.pngStub.cjs"),
   }
 };

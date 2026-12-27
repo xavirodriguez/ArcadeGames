@@ -1,6 +1,6 @@
 /**
  * ParallaxSystem.ts
- * Manages 7 distinct depth layers for background elements in TinyAster retro arcade games.
+ * Manages 7 distinct depth layers for background elements in ArcadeKernel retro arcade games.
  * Provides deterministic parallax offset calculations across Canvas and Skia.
  * @public
  */

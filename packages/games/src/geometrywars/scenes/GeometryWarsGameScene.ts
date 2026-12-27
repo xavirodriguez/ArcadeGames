@@ -13,11 +13,11 @@ import {
   Camera2DSystem,
   ScreenShakeSystem,
   JuiceSystem
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../types/GeometryWarsRegistry";
 import { GeometryWarsConfig } from "../config/GeometryWarsConfig";
-import { CombatSystem } from "@tiny-aster/gameplay-kit";
-import { SpawnDirectorSystem } from "@tiny-aster/gameplay-kit";
+import { CombatSystem } from "@arcadekernel/gameplay-kit";
+import { SpawnDirectorSystem } from "@arcadekernel/gameplay-kit";
 import { generateGeometryWarsWaves } from "../config/GeometryWarsWaves";
 import { registerGeometryWarsBlueprints, GeometryWarsEntityFactory } from "../entities/GeometryWarsEntities";
 import { GeometryWarsInputSystem } from "../systems/GeometryWarsInputSystem";
@@ -25,8 +25,8 @@ import { KineticAccumulatorSystem } from "../systems/KineticAccumulatorSystem";
 import { WeaponSystem } from "../systems/WeaponSystem";
 import { GWBulletPool, GWParticlePool } from "../EntityPool";
 import { GeometryWarsAISystem } from "../systems/GeometryWarsAISystem";
-import { WaveDefinition, SpawnRequest } from "@tiny-aster/gameplay-kit";
-import { ComboSystem } from "@tiny-aster/core";
+import { WaveDefinition, SpawnRequest } from "@arcadekernel/gameplay-kit";
+import { ComboSystem } from "@arcadekernel/core";
 import { GeometryWarsGameStateSystem } from "../systems/GeometryWarsGameStateSystem";
 import type { GWRegisterPresentationSystems } from "../types/PresentationHooks";
 

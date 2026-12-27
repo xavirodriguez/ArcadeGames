@@ -1,8 +1,8 @@
-import { World, spawnBlueprintEntity } from "@tiny-aster/core";
+import { World, spawnBlueprintEntity } from "@arcadekernel/core";
 import { PongConfig, DEFAULT_PONG_CONFIG } from "./types/PongConfigSchema";
-import { TransformComponent, VelocityComponent, ColliderComponent } from "@tiny-aster/core";
+import { TransformComponent, VelocityComponent, ColliderComponent } from "@arcadekernel/core";
 
-import { CollisionLayers } from "@tiny-aster/gameplay-kit";
+import { CollisionLayers } from "@arcadekernel/gameplay-kit";
 
 /**
  * Entity factory for the Pong game domain.

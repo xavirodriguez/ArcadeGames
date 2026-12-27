@@ -1,4 +1,4 @@
-import { EffectDrawer, CoreComponentRegistry } from "@tiny-aster/core";
+import { EffectDrawer, CoreComponentRegistry } from "@arcadekernel/core";
 import { Skia } from "../SkiaContext";
 import { COSMIC_ARCADE_PALETTE, hexToRgba, getSkiaColor } from "../CosmicPalette";
 import { getPlanetTheme } from "../CelestialBodiesSystem";
@@ -33,7 +33,7 @@ export interface RingingPlanetSetup {
   posX: number;
 }
 
-export function resolveRingingPlanetSetup(world: import("@tiny-aster/core").World<CoreComponentRegistry, any>): RingingPlanetSetup | null {
+export function resolveRingingPlanetSetup(world: import("@arcadekernel/core").World<CoreComponentRegistry, any>): RingingPlanetSetup | null {
   const theme = getActiveVisualContext(world);
   const layerCtx = resolveLayerFrame(world, "ringing_planet", ringingPlanetLayer);
   if (!layerCtx || !layerCtx.layerState) return null;

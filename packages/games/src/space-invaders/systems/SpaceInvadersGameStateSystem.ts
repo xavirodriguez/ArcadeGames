@@ -1,8 +1,8 @@
-import { World, BaseGameStateSystem, PhysicsUtils, MetaProgressionService } from "@tiny-aster/core";
+import { World, BaseGameStateSystem, PhysicsUtils, MetaProgressionService } from "@arcadekernel/core";
 import { GameStateComponent, SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, GAME_CONFIG, WaveDefinition } from "../types/SpaceInvadersTypes";
 import { SpaceInvadersConfig } from "../types/SpaceInvadersConfigSchema";
 import { ISpaceInvadersGame } from "../types/GameInterfaces";
-import { BENEFICIAL_MUTATORS, NEGATIVE_MUTATORS } from "@tiny-aster/gameplay-kit";
+import { BENEFICIAL_MUTATORS, NEGATIVE_MUTATORS } from "@arcadekernel/gameplay-kit";
 
 /**
  * System that manages the overall game state, level progression, and game over.

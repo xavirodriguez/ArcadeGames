@@ -1,15 +1,15 @@
-// Fallow config para el monorepo Tiny Aster
+// Fallow config para el monorepo ArcadeKernel
 // Fase 1: publicPackages, ignorePatterns y boundaries de arquitectura
 {
   "publicPackages": [
-    "@tiny-aster/core",
-    "@tiny-aster/gameplay-kit",
-    "@tiny-aster/network",
-    "@tiny-aster/network-colyseus",
-    "@tiny-aster/react-native",
-    "@tiny-aster/renderer-canvas",
-    "@tiny-aster/renderer-skia",
-    "@tiny-aster/arcade-sound-kit"
+    "@arcadekernel/core",
+    "@arcadekernel/gameplay-kit",
+    "@arcadekernel/network",
+    "@arcadekernel/network-colyseus",
+    "@arcadekernel/react-native",
+    "@arcadekernel/renderer-canvas",
+    "@arcadekernel/renderer-skia",
+    "@arcadekernel/arcade-sound-kit"
   ],
 
   "ignorePatterns": [

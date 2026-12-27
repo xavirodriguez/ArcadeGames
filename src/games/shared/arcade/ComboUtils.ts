@@ -1,4 +1,4 @@
-import { World, Entity, ComponentRegistry, ComboComponent } from "@tiny-aster/core";
+import { World, Entity, ComponentRegistry, ComboComponent } from "@arcadekernel/core";
 
 /**
  * Registry shape required by {@link applyComboKill}: a component registry

@@ -1,4 +1,4 @@
-import type { EffectDrawer, Renderer, ShapeDrawer, World } from "@tiny-aster/core";
+import type { EffectDrawer, Renderer, ShapeDrawer, World } from "@arcadekernel/core";
 import { getStreetStage, type StreetStageSpec } from "../streetsStages";
 import type {
   MetaStateComponent,

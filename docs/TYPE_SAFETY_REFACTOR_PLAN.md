@@ -1,4 +1,4 @@
-# Plan de refactorización de seguridad de tipos — Tiny Aster (ArcadeGames)
+# Plan de refactorización de seguridad de tipos — ArcadeKernel (ArcadeGames)
 
 > Derivado de la auditoría contrastada con el código (revisión `c72f967`) y de `docs/analysis-typescript-patterns.md`.
 > Objetivo: que los contratos de tipos representen mejor la arquitectura que ejecuta el motor, **sin** comprometer determinismo, compatibilidad, rendimiento ni límites entre paquetes.

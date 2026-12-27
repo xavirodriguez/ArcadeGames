@@ -1,6 +1,6 @@
 import { AsteroidsGame } from "../AsteroidsGame";
 import { AsteroidsDefinition } from "../AsteroidsDefinition";
-import { GameSession, DeterministicReplayRecorder, DivergenceDetector, CompactInputFrame } from "@tiny-aster/core";
+import { GameSession, DeterministicReplayRecorder, DivergenceDetector, CompactInputFrame } from "@arcadekernel/core";
 
 describe("Asteroids Game Migration - Regression & Determinism Verification", () => {
   let standaloneGame: AsteroidsGame | null = null;

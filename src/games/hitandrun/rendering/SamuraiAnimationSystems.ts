@@ -5,7 +5,7 @@ import {
   SystemPhase,
   World,
   CoreComponentRegistry
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import {
   getCurrentFrameRect,
   playAnimation,
@@ -167,7 +167,7 @@ export class SumiEPlayerAnimationStateSystem extends System<CoreComponentRegistr
 /**
  * Advances the canonical, seconds-based animator for Hit&Run sprite entities.
  *
- * @deprecated Use canonical `SpriteAnimatorSystem` from `@tiny-aster/core` instead.
+ * @deprecated Use canonical `SpriteAnimatorSystem` from `@arcadekernel/core` instead.
  */
 export class HitRunSpriteAnimatorPlaybackSystem extends SpriteAnimatorSystem {
   public constructor() {

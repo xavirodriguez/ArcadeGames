@@ -20,7 +20,7 @@
  * HP-driven phase transitions are observed before tick bookkeeping).
  */
 
-import { System, World } from "@tiny-aster/core";
+import { System, World } from "@arcadekernel/core";
 import {
   ShmupComponentRegistry,
   ShmupEventRegistry,

@@ -25,7 +25,7 @@ Implement **client-side prediction + server reconciliation** using Colyseus as t
 └─────────────┘   WorldSnapshot (SoA)      └─────────────┘
 ```
 
-### Client Side (`@tiny-aster/network` + `@tiny-aster/network-colyseus`)
+### Client Side (`@arcadekernel/network` + `@arcadekernel/network-colyseus`)
 1. **Local Input** → `InputFrame` → compressed to `CompactInputFrame` (bitmask)
 2. **Prediction**: Apply input immediately to local `World` (same simulation as server)
 3. **InputRingBuffer**: Circular buffer storing last 120 ticks of inputs + snapshots
@@ -35,7 +35,7 @@ Implement **client-side prediction + server reconciliation** using Colyseus as t
    - Verify snapshot hash matches (FNV-1a)
    - Interpolate/extrapolate visual entities (`RemoteInputPredictor`)
 
-### Server Side (`/server` + `@tiny-aster/core` + `@tiny-aster/network`)
+### Server Side (`/server` + `@arcadekernel/core` + `@arcadekernel/network`)
 1. **Authoritative Simulation**: Single `World` per room, fixed timestep
 2. **Input Processing**: Receive `CompactInputFrame`, decompress, apply to simulation
 3. **Snapshot Broadcast**: Periodic `WorldSnapshot` (SoA binary) to all clients

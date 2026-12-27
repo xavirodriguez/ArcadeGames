@@ -1,4 +1,4 @@
-import { System, World, ShapeType, CircleShape } from "@tiny-aster/core";
+import { System, World, ShapeType, CircleShape } from "@arcadekernel/core";
 import type { RacingComponentRegistry, RacingEventRegistry } from "../types/RacingRegistry";
 
 function resolveCircleAgainstAabb(x: number, y: number, radius: number, wallX: number, wallY: number, width: number, height: number) {

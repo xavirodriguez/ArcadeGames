@@ -1,5 +1,5 @@
 import { FROGGER_BACKGROUND_ROWS } from "../rendering/FroggerVisualTokens";
-import type { GameViewport } from "@tiny-aster/core";
+import type { GameViewport } from "@arcadekernel/core";
 
 export type HudProfile = "compact" | "regular";
 

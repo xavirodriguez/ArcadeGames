@@ -1,5 +1,5 @@
 import type { ThemeModule, AsteroidsParticleStyle } from "../presentation/types";
-import type { AsteroidsGameplayMod } from "@tiny-aster/games";
+import type { AsteroidsGameplayMod } from "@arcadekernel/games";
 
 /** Supported visual mod identifiers for Asteroids. */
 export type AsteroidsVisualModId = string;

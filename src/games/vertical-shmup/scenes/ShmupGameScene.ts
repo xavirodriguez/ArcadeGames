@@ -1,5 +1,5 @@
-import { Scene, World, System, SystemPhase, PhysicsIntegrateSystem, BoundarySystem, TTLSystem, CollisionSystem2D, Camera2DSystem, RenderUpdateSystem, JuiceSystem, SpatialPartitioningSystem, HierarchySystem, ComboSystem } from "@tiny-aster/core";
-import { CombatSystem } from "@tiny-aster/gameplay-kit";
+import { Scene, World, System, SystemPhase, PhysicsIntegrateSystem, BoundarySystem, TTLSystem, CollisionSystem2D, Camera2DSystem, RenderUpdateSystem, JuiceSystem, SpatialPartitioningSystem, HierarchySystem, ComboSystem } from "@arcadekernel/core";
+import { CombatSystem } from "@arcadekernel/gameplay-kit";
 import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes";
 import { ShmupConfig } from "../types/ShmupConfigSchema";
 import {

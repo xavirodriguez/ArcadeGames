@@ -1,7 +1,7 @@
 import {
   MiniGameEncounter,
   StoryRuntimeSnapshot
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 export const ASTEROIDS_POC_ENCOUNTER_ID = "poc-asteroids-1";
 export const SPACE_INVADERS_POC_ENCOUNTER_ID = "poc-space-invaders-1";

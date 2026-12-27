@@ -24,7 +24,7 @@ No se reutiliza ni se modifica el `RenderContext` existente (`CanvasRenderingCon
 
 | Field | Value |
 |-------|-------|
-| **Engine** | Tiny Aster (React Native / Expo / Web Canvas) |
+| **Engine** | ArcadeKernel (React Native / Expo / Web Canvas) |
 | **Domain** | Rendering |
 | **Knowledge Risk** | LOW |
 | **References Consulted** | `packages/core/src/rendering/Renderer.ts` |

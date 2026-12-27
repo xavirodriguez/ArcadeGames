@@ -1,4 +1,4 @@
-import { System, World } from "@tiny-aster/core";
+import { System, World } from "@arcadekernel/core";
 import { GalaxianComponentRegistry, GalaxianStateComponent } from "../types/GalaxianTypes";
 import { spawnEnemyWave } from "../EntityFactory";
 import { GalaxianConfig } from "../types/GalaxianConfigSchema";

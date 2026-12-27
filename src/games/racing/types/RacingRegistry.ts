@@ -1,4 +1,4 @@
-import { CoreComponentRegistry, CoreEvents, BlueprintDefinition, MultiplayerRegistry } from "@tiny-aster/core";
+import { CoreComponentRegistry, CoreEvents, BlueprintDefinition, MultiplayerRegistry } from "@arcadekernel/core";
 import type {
   RacingComponentRegistry as LocalRacingComponentRegistry,
   RacingEventRegistry as LocalRacingEventRegistry,

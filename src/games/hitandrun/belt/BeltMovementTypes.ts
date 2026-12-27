@@ -3,7 +3,7 @@
  * Free movement on X (progress) + Y (depth/lanes). No gravity.
  */
 
-import type { Component } from "@tiny-aster/core";
+import type { Component } from "@arcadekernel/core";
 import {
   DEFAULT_BELT_MOVEMENT_CONFIG,
   type BeltMovementConfig

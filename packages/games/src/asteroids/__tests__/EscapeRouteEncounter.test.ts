@@ -4,7 +4,7 @@ import {
   StoryRuntimeSnapshot,
   MiniGameResult,
   MiniGameRunContext
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import {
   escapeRoute01Encounter,
   AsteroidsArcadeAdapter,

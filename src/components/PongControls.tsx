@@ -2,7 +2,7 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "../hooks/useTranslation";
 import { TouchHoldButton } from "./controls/TouchHoldButton";
-import { TouchInputState } from "@tiny-aster/core";
+import { TouchInputState } from "@arcadekernel/core";
 
 interface PongControlsProps {
   onP1Up?: (pressed: boolean) => void;

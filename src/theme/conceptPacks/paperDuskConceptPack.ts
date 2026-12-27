@@ -1,4 +1,4 @@
-import { Theme } from "@tiny-aster/core";
+import { Theme } from "@arcadekernel/core";
 import { createThemeFromGameAccents } from "../gameAccents";
 
 /**

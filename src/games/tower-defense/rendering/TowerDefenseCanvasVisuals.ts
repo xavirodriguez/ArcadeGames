@@ -1,4 +1,4 @@
-import { ShapeDrawer, EffectDrawer, World, resolveThemeColorWithFallback } from "@tiny-aster/core";
+import { ShapeDrawer, EffectDrawer, World, resolveThemeColorWithFallback } from "@arcadekernel/core";
 import type {
   TowerDefenseComponentRegistry,
   WaypointList,

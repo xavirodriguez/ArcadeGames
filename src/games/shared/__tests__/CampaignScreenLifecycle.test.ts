@@ -8,7 +8,7 @@ import {
   InputSchema,
   AssetManifest,
   RandomService
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 /**
  * TECHNICAL FINDING & ARCHITECTURAL LIMITATION:

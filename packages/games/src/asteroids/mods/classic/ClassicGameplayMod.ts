@@ -1,5 +1,5 @@
 import type { AsteroidsGameplayMod } from "../gameplayTypes";
-import { spawnLayeredExplosion } from "@tiny-aster/gameplay-kit";
+import { spawnLayeredExplosion } from "@arcadekernel/gameplay-kit";
 
 /** Classic keeps the existing explosion feedback and does not override asteroid geometry. */
 export const classicGameplayMod: AsteroidsGameplayMod = {

@@ -14,7 +14,7 @@
  * cancelación (onFinalize).
  */
 import { VirtualJoystick } from "../VirtualJoystick";
-import { TouchInputState } from "@tiny-aster/core";
+import { TouchInputState } from "@arcadekernel/core";
 
 jest.mock("../../../utils/haptics", () => ({
   hapticSelection: jest.fn(),

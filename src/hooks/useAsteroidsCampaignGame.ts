@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { Platform } from "react-native";
-import { useGame } from "@tiny-aster/react-native";
+import { useGame } from "@arcadekernel/react-native";
 import {
   AsteroidsCampaignGame,
   ASTEROIDS_CAMPAIGN_CONFIG,

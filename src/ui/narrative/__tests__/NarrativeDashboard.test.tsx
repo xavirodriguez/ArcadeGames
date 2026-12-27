@@ -1,5 +1,5 @@
 import React from "react";
-import { StoryRuntime, MiniGameResult, StoryEffect } from "@tiny-aster/core";
+import { StoryRuntime, MiniGameResult, StoryEffect } from "@arcadekernel/core";
 import { proofOfConceptStoryGraph } from "../../../games/shared/story/ProofOfConceptStoryGraph";
 import { NarrativeDashboard } from "../NarrativeDashboard";
 

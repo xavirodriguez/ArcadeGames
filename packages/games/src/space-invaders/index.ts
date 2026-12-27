@@ -1,4 +1,4 @@
-// Simulación Space Invaders (paquete @tiny-aster/games, ADR-015 / Paso 2.3).
+// Simulación Space Invaders (paquete @arcadekernel/games, ADR-015 / Paso 2.3).
 export { SpaceInvadersGame, SpaceInvadersDefinition } from "./SpaceInvadersGame";
 export * from "./types/SpaceInvadersTypes";
 export * from "./types/SpaceInvadersConfigSchema";

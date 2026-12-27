@@ -1,5 +1,5 @@
 import { GeometryWarsGame } from "../GeometryWarsGame";
-import { GameLifecycleState, InputFrame } from "@tiny-aster/core";
+import { GameLifecycleState, InputFrame } from "@arcadekernel/core";
 
 describe("Geometry Wars Client Authoritative Multiplayer", () => {
   it("should simulate independent movements and aim/firing for multiple player entities on the server", async () => {

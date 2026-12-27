@@ -1,4 +1,4 @@
-import type { World } from "@tiny-aster/core";
+import type { World } from "@arcadekernel/core";
 import type { IDrawAdapter } from "../../shared/rendering/DrawAdapter";
 import type { ShmupComponentRegistry } from "../types/ShmupTypes";
 import { SHMUP_COLOR_TOKENS } from "../rendering/ShmupColorTokens";

@@ -1,5 +1,5 @@
-import { System, World } from "@tiny-aster/core";
-import type { StorageAdapter } from "@tiny-aster/gameplay-kit";
+import { System, World } from "@arcadekernel/core";
+import type { StorageAdapter } from "@arcadekernel/gameplay-kit";
 import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 import {
   SECTOR_UNLOCKS_STORAGE_KEY,

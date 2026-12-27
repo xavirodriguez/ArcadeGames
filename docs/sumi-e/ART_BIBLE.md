@@ -224,7 +224,7 @@ export interface GameTheme {
 
 ---
 
-## 8. Conciliación con la Suite del Monorepo (TinyAster / Hit & Run)
+## 8. Conciliación con la Suite del Monorepo (ArcadeKernel / Hit & Run)
 
 Esta Biblia es el **documento maestro cross-game**. Los briefs por juego son el **contrato de
 ejecución** para cada título y tienen precedencia en sus ámbitos. Resolución de conflictos:
@@ -276,7 +276,7 @@ Ambos son válidos; no modular un paisaje ya aprobado.
 ### 8.3 Procedimientos VFX (sección 5) en el contexto del monorepo
 
 - `createInkSplatter` y `drawMountainRange` son **helpers de presentación** que viven en la
-  capa de renderer (web = `@tiny-aster/renderer-canvas`); no deben mutar estado de gameplay ni
+  capa de renderer (web = `@arcadekernel/renderer-canvas`); no deben mutar estado de gameplay ni
   almacenar estado en sistemas (ver `AGENTS.md` § Registering Systems).
 - `FloatingKanji` debe instanciarse como entidades/efectos del mundo o del renderer por tema,
   no como estado de un `System`.

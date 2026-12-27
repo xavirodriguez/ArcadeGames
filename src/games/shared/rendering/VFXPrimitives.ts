@@ -1,6 +1,6 @@
 /**
  * Shim de compatibilidad (Fase 2.3 WP-A). Los tipos puros viven en
- * `@tiny-aster/gameplay-kit` (`packages/gameplay-kit/src/juice/VFXPrimitives.ts`).
+ * `@arcadekernel/gameplay-kit` (`packages/gameplay-kit/src/juice/VFXPrimitives.ts`).
  */
 export type {
   SharedVFXPrimitiveName,
@@ -8,4 +8,4 @@ export type {
   PixelFxPalette,
   MutablePixelFxPalette,
   PixelFxLayer,
-} from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/gameplay-kit";

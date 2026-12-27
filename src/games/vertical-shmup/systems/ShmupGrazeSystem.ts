@@ -1,4 +1,4 @@
-import { System, World, Juice } from "@tiny-aster/core";
+import { System, World, Juice } from "@arcadekernel/core";
 import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes";
 import { ShmupConfig } from "../types/ShmupConfigSchema";
 import { DEFAULT_GRAZE_MARGIN, DEFAULT_GRAZE_SCORE, evaluateGraze } from "../graze/grazeMath";

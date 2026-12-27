@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { useGame } from "@tiny-aster/react-native";
+import { useGame } from "@arcadekernel/react-native";
 import { useHighScore } from "./useHighScore";
 import { ArkanoidGame } from "../games/arkanoid/ArkanoidGame";
 import type { ArkanoidStateComponent, ArkanoidInput } from "../games/arkanoid/types/ArkanoidTypes";

@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import { ShmupBulletBudget, ShmupBulletRejectedEvent } from "../types/ShmupTypes";
 
 /** ADR-011 §1: hard cap on simultaneously active enemy bullets (GDD render/collision budget). */

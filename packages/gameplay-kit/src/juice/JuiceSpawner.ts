@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, Juice, type RenderComponent } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, Juice, type RenderComponent } from "@arcadekernel/core";
 import { colors } from "../theme/colors";
 import { requestHitStop, HitStopPriority } from "./HitStopSystem";
 import type { SharedVFXPrimitiveName } from "./VFXPrimitives";

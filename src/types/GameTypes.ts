@@ -1,4 +1,4 @@
-import { Entity, WorldSnapshot, IEntityPool } from "@tiny-aster/core";
+import { Entity, WorldSnapshot, IEntityPool } from "@arcadekernel/core";
 
 export type { Entity, WorldSnapshot, IEntityPool };
 
@@ -8,5 +8,5 @@ export type { Entity, WorldSnapshot, IEntityPool };
  */
 
 // Re-export Asteroids types for backward compatibility from local games directory
-export { ASTEROIDS_INITIAL_GAME_STATE as INITIAL_GAME_STATE } from "@tiny-aster/games";
-export type { AsteroidsGameStateComponent as GameStateComponent, AsteroidsInputState as InputState, ShipComponent, BulletComponent, UfoComponent, AsteroidsInputComponent as InputComponent } from "@tiny-aster/games";
+export { ASTEROIDS_INITIAL_GAME_STATE as INITIAL_GAME_STATE } from "@arcadekernel/games";
+export type { AsteroidsGameStateComponent as GameStateComponent, AsteroidsInputState as InputState, ShipComponent, BulletComponent, UfoComponent, AsteroidsInputComponent as InputComponent } from "@arcadekernel/games";

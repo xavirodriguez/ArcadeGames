@@ -1,7 +1,7 @@
-# @tiny-aster/network — Networking Reference
+# @arcadekernel/network — Networking Reference
 
 > **Version:** Pinned in `package.json` (workspace:*)
-> **Depends on:** `@tiny-aster/core`
+> **Depends on:** `@arcadekernel/core`
 > **Source:** `packages/network/src/`
 
 ---

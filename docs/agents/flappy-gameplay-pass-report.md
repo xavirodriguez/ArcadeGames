@@ -65,7 +65,7 @@ Supersedes the *Validation status* note above regarding automated checks (origin
 - **Flappy Bird Jest suite (`pnpm exec jest --config src/games/flappybird/jest.config.cjs --runInBand`):** **PASS** — 21 suites / 149 tests passing (including `FlappyRestartWorld.test.ts` added in `ST-023`).
 - **`pnpm run check:agent-guardrails`:** **PASS** — all boundary, contract, ratchet, duplication, color-literal, game-pattern, core-barrel, and `story:lint` checks green.
 - **`pnpm run docs:check`:** **PASS** — 10/10 unit tests + documentation consistency check (18 game modules, 9 workspace packages).
-- **`pnpm run ci`:** **PARTIAL / FAILED at `typecheck:app`** — `build:core`, `@tiny-aster/gameplay-kit build`, `check:agent-guardrails`, and `docs:check` all passed; `pnpm exec tsc -p tsconfig.json --noEmit` aborted with Node heap OOM (`~2045 MB`) before `bench:asteroids:smoke` could run.
+- **`pnpm run ci`:** **PARTIAL / FAILED at `typecheck:app`** — `build:core`, `@arcadekernel/gameplay-kit build`, `check:agent-guardrails`, and `docs:check` all passed; `pnpm exec tsc -p tsconfig.json --noEmit` aborted with Node heap OOM (`~2045 MB`) before `bench:asteroids:smoke` could run.
 - **Evidence:** `production/qa/evidence/ST-024/evidence.md`.
 
 ### Still unverified (manual / on-device)

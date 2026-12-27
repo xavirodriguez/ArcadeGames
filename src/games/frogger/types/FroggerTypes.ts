@@ -1,5 +1,5 @@
-import { Component, CoreComponentRegistry, CoreEvents } from "@tiny-aster/core";
-import { PowerUpComponent, LootTableComponent } from "@tiny-aster/gameplay-kit";
+import { Component, CoreComponentRegistry, CoreEvents } from "@arcadekernel/core";
+import { PowerUpComponent, LootTableComponent } from "@arcadekernel/gameplay-kit";
 
 export type FrogFacing = "up" | "down" | "left" | "right";
 

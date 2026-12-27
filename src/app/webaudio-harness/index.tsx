@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { BaseGame, WebAudioPlayer } from "@tiny-aster/core";
+import { BaseGame, WebAudioPlayer } from "@arcadekernel/core";
 import { colors } from "../../theme";
 
 /**

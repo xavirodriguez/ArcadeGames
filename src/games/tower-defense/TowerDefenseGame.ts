@@ -23,8 +23,8 @@ import {
   RenderUpdateSystem,
   hasInputAction,
   CanonicalActionName,
-} from "@tiny-aster/core";
-import { CombatSystem } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { CombatSystem } from "@arcadekernel/gameplay-kit";
 import { colors } from "../../theme/colors";
 import { SpriteRegistry, preloadAllSpriteSheets } from "../shared/sprites";
 import {

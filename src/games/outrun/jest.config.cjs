@@ -6,8 +6,8 @@ module.exports = {
   roots: ["<rootDir>"],
   testMatch: ["**/__tests__/**/*.test.ts"],
   moduleNameMapper: {
-    "^@tiny-aster/core$": "<rootDir>/../../../packages/core/src/index.ts",
-    "^@tiny-aster/gameplay-kit$": "<rootDir>/../../../packages/gameplay-kit/src/index.ts"
+    "^@arcadekernel/core$": "<rootDir>/../../../packages/core/src/index.ts",
+    "^@arcadekernel/gameplay-kit$": "<rootDir>/../../../packages/gameplay-kit/src/index.ts"
   },
   transform: {
     "^.+\\.tsx?$": [

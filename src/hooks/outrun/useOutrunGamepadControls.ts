@@ -1,6 +1,6 @@
 import { useEffect, useRef, useCallback } from "react";
 import { Platform } from "react-native";
-import { IGame } from "@tiny-aster/core";
+import { IGame } from "@arcadekernel/core";
 
 /**
  * OutRun-specific gamepad adapter.

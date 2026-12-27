@@ -1,4 +1,4 @@
-import { StoryState, StoryRuntime } from "@tiny-aster/core";
+import { StoryState, StoryRuntime } from "@arcadekernel/core";
 import { PlayerProfileService } from "./PlayerProfileService";
 
 /**

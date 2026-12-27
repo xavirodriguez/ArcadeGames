@@ -131,7 +131,7 @@ export type SnapshotDelta = Partial<BaseWorldSnapshot> & {
  * simulation to any target frame.
  *
  * ### Snapshot Layouts: AoS vs. SoA
- * TinyAster supports two snapshot layout formats, each introducing specific architectural trade-offs:
+ * ArcadeKernel supports two snapshot layout formats, each introducing specific architectural trade-offs:
  *
  * | Attribute | AoS (Array of Structures) | SoA (Structure of Arrays) |
  * | :--- | :--- | :--- |

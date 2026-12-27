@@ -1,12 +1,12 @@
 #!/bin/bash
 
 # check-core-boundaries.sh
-# Ensures that @tiny-aster/core does not import forbidden platform-specific or game-specific modules.
+# Ensures that @arcadekernel/core does not import forbidden platform-specific or game-specific modules.
 
 CORE_PATH="packages/core/src"
 EXIT_CODE=0
 
-echo "🔍 Checking @tiny-aster/core boundaries..."
+echo "🔍 Checking @arcadekernel/core boundaries..."
 
 # 1. Prohibit React Native / Expo imports in core
 FORBIDDEN_PLATFORM=("react-native" "react-native-gesture-handler" "react-native-reanimated" "expo-" "@shopify/react-native-skia" "@colyseus")
@@ -39,7 +39,7 @@ if grep -r "@/src" "$CORE_PATH" > /dev/null; then
 fi
 
 if [ $EXIT_CODE -eq 0 ]; then
-    echo "✅ Boundaries check passed! @tiny-aster/core is clean."
+    echo "✅ Boundaries check passed! @arcadekernel/core is clean."
 else
     echo "❌ Boundaries check failed."
 fi

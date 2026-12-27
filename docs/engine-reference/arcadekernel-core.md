@@ -1,4 +1,4 @@
-# @tiny-aster/core — Engine Reference
+# @arcadekernel/core — Engine Reference
 
 > **Version:** Pinned in `package.json` (workspace:*)
 > **API Docs:** `docs/api-reference/` (auto-generated)
@@ -57,7 +57,7 @@
 | Symbol | Type | Description |
 |--------|------|-------------|
 | `IAudioPlayer` | interface | Platform audio: `play(id)`, `stop(id)`, `setVolume(id, v)` |
-| `SoundBank` | class | Procedural sound registry (from `@tiny-aster/arcade-sound-kit`) |
+| `SoundBank` | class | Procedural sound registry (from `@arcadekernel/arcade-sound-kit`) |
 
 ### Renderer Abstraction
 | Symbol | Type | Description |

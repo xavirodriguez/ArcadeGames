@@ -1,10 +1,10 @@
-import { World } from "@tiny-aster/core";
-import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@tiny-aster/games";
-import type { AsteroidConfig } from "@tiny-aster/games";
-import type { ShipComponent } from "@tiny-aster/games";
-import type { PlayerInventoryComponent } from "@tiny-aster/games";
-import type { UfoComponent } from "@tiny-aster/games";
-import type { CollectibleResourceComponent } from "@tiny-aster/games";
+import { World } from "@arcadekernel/core";
+import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@arcadekernel/games";
+import type { AsteroidConfig } from "@arcadekernel/games";
+import type { ShipComponent } from "@arcadekernel/games";
+import type { PlayerInventoryComponent } from "@arcadekernel/games";
+import type { UfoComponent } from "@arcadekernel/games";
+import type { CollectibleResourceComponent } from "@arcadekernel/games";
 import type { ActiveMissionState } from "../../src/games/shared/missions/MissionTypes";
 import type { Observation, ShipObservation, AsteroidObservation, UfoObservation, DropObservation, InventoryObservation, MissionObservation } from "./types";
 

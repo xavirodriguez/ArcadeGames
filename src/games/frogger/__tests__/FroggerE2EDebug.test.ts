@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import { createFroggerE2EDebugApi, type FroggerE2EDebugGame } from "../debug/FroggerE2EDebug";
 import type { FroggerComponentRegistry } from "../types/FroggerTypes";
 

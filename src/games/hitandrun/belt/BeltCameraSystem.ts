@@ -7,7 +7,7 @@ import {
   World,
   CoreComponentRegistry,
   Camera2DComponent
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import {
   BELT_CAMERA_CONFIG_RESOURCE,
   BELT_CAMERA_STATE_RESOURCE,

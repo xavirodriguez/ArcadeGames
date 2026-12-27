@@ -1,4 +1,4 @@
-import { getForwardVector } from "@tiny-aster/core";
+import { getForwardVector } from "@arcadekernel/core";
 import type { RacingConfig } from "../types/RacingConfigSchema";
 import type { RacingInputState } from "../types/RacingTypes";
 

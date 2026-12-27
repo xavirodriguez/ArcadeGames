@@ -1,4 +1,4 @@
-import type { Renderer } from "@tiny-aster/core";
+import type { Renderer } from "@arcadekernel/core";
 import type { ThemeModuleDescriptor } from "../../shared/presentation/AestheticModules";
 import { FROGGER_VISUAL_TOKENS } from "../rendering/FroggerVisualTokens";
 

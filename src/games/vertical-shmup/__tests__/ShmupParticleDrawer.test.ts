@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import { ShmupComponentRegistry } from "../types/ShmupTypes";
 import { CanvasShmupParticleDrawer } from "../rendering/ShmupParticleVisuals";
 

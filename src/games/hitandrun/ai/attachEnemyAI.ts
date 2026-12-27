@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, Entity } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, Entity } from "@arcadekernel/core";
 import { resolveAIFromTags } from "./behaviorTagResolver";
 import type { HitRunEnemyArchetypeId } from "../waves/HitRunWaveTypes";
 import { getEnemyArchetype } from "../waves/HitRunEnemyArchetypes";

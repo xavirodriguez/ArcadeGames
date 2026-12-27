@@ -3,7 +3,7 @@ import {
   MiniGameResult,
   MiniGameRunContext,
   StoryRuntimeSnapshot
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { BaseArcadeAdapter } from "../../shared/story/adapters/BaseArcadeAdapter";
 import { ArkanoidGame } from "../ArkanoidGame";
 

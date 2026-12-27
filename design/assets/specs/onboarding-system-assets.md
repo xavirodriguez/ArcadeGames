@@ -674,7 +674,7 @@ no tilted or rotated artwork, no trimmed frames.
 |---|---|
 | Category | Audio (procedural WAV) |
 | Dimensions | 0.15 s total, 16-bit PCM mono |
-| Format | `.wav` rendered from an `@tiny-aster/arcade-sound-kit` recipe |
+| Format | `.wav` rendered from an `@arcadekernel/arcade-sound-kit` recipe |
 | Naming | `public/assets/audio/ui/onboarding_hint_pop.wav` — recipe `onboarding_hint_pop`, category `ui`, tags `['onboarding','hint','ui']` |
 | Polycount | N/A (audio) |
 | Texture Res | N/A |
@@ -707,7 +707,7 @@ no tilted or rotated artwork, no trimmed frames.
 |---|---|
 | Category | Audio (procedural WAV) |
 | Dimensions | 0.50 s total, 16-bit PCM mono |
-| Format | `.wav` rendered from an `@tiny-aster/arcade-sound-kit` recipe |
+| Format | `.wav` rendered from an `@arcadekernel/arcade-sound-kit` recipe |
 | Naming | `public/assets/audio/progression/onboarding_segment_complete.wav` — recipe `onboarding_segment_complete`, category `progression`, tags `['onboarding','reward','chime']` |
 | Polycount | N/A (audio) |
 | Texture Res | N/A |
@@ -743,7 +743,7 @@ no tilted or rotated artwork, no trimmed frames.
 |---|---|
 | Category | Audio (procedural WAV) |
 | Dimensions | 2.00 s total, 16-bit PCM mono |
-| Format | `.wav` rendered from an `@tiny-aster/arcade-sound-kit` recipe |
+| Format | `.wav` rendered from an `@arcadekernel/arcade-sound-kit` recipe |
 | Naming | `public/assets/audio/progression/onboarding_complete_fanfare.wav` — recipe `onboarding_complete_fanfare`, category `progression`, tags `['onboarding','reward','fanfare']` |
 | Polycount | N/A (audio) |
 | Texture Res | N/A |
@@ -800,4 +800,4 @@ no tilted or rotated artwork, no trimmed frames.
 
 ---
 
-📌 **Next**: update `design/assets/asset-manifest.md` with `ASSET-040`..`ASSET-054`, run `/ux-design` for the onboarding HUD screens/overlays, and run `/art-generate` for the `platformer` category (`ASSET-034`..`ASSET-051`) alongside `@tiny-aster/arcade-sound-kit` generation for `ASSET-039` and `ASSET-052`..`ASSET-054`.
+📌 **Next**: update `design/assets/asset-manifest.md` with `ASSET-040`..`ASSET-054`, run `/ux-design` for the onboarding HUD screens/overlays, and run `/art-generate` for the `platformer` category (`ASSET-034`..`ASSET-051`) alongside `@arcadekernel/arcade-sound-kit` generation for `ASSET-039` and `ASSET-052`..`ASSET-054`.

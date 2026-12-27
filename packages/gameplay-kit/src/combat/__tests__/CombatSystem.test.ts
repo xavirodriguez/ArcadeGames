@@ -1,4 +1,4 @@
-import { World, SystemPhase, EventBus, CoreComponentRegistry, CoreEvents, EventRegistry, TransformComponent, HealthComponent, CollisionEventsComponent } from "@tiny-aster/core";
+import { World, SystemPhase, EventBus, CoreComponentRegistry, CoreEvents, EventRegistry, TransformComponent, HealthComponent, CollisionEventsComponent } from "@arcadekernel/core";
 import { CombatSystem } from "../systems/CombatSystem";
 import { CombatHitEvent, CombatDeathEvent } from "../types/CombatTypes";
 import { DamageComponent, FactionComponent } from "../../index";

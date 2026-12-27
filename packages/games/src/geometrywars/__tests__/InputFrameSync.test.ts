@@ -35,13 +35,13 @@ describe("InputFrame Sync Quality Gate", () => {
     expect(coreBlock).toBe(serverBlock);
   });
 
-  it("should ensure packages/network/src/NetTypes.ts re-exports InputFrame from @tiny-aster/core", () => {
+  it("should ensure packages/network/src/NetTypes.ts re-exports InputFrame from @arcadekernel/core", () => {
     expect(fs.existsSync(networkPath)).toBe(true);
 
     const networkContent = fs.readFileSync(networkPath, "utf-8");
 
     // network must re-export the canonical InputFrame type from core, not define its own
-    expect(networkContent).toContain('from "@tiny-aster/core"');
+    expect(networkContent).toContain('from "@arcadekernel/core"');
     expect(networkContent).toContain("InputFrame");
     // It must NOT define a duplicate interface (that would diverge from core)
     expect(networkContent).not.toMatch(/export\s+interface\s+InputFrame/);

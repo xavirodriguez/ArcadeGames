@@ -1,6 +1,6 @@
 # DDR-001 — Arcade loop before roguelite depth
 
-> **Game:** `ASTEROIDS` (Tiny Aster)
+> **Game:** `ASTEROIDS` (ArcadeKernel)
 > **Status:** ACCEPTED
 > **Date:** 2026-12-04
 > **Owner:** creative-director

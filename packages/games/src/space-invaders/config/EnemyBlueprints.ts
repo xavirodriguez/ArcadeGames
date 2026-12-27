@@ -1,5 +1,5 @@
 import { EntityBlueprint, InvaderBlueprint, AsteroidBlueprint, ProjectileBlueprint, AsteroidSize } from '../types/BlueprintTypes';
-import { CollisionLayers } from "@tiny-aster/gameplay-kit";
+import { CollisionLayers } from "@arcadekernel/gameplay-kit";
 
 interface InvaderBlueprintConfig {
   id: string;

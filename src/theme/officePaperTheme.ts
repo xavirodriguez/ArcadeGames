@@ -1,5 +1,5 @@
 import { createThemeFromGameAccents } from "./gameAccents";
-import type { Theme } from "@tiny-aster/core";
+import type { Theme } from "@arcadekernel/core";
 
 /**
  * Theme "Avión de Papel de Oficina" (Oficina 8:47) para Flappy Bird.

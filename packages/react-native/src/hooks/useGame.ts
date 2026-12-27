@@ -3,8 +3,8 @@ import { AppState, Platform } from "react-native";
 import { useKeepAwake } from "./useKeepAwake";
 import { useGameServices } from "../providers/GameServicesProvider";
 import { ExpoAudioPlayer } from "../audio/ExpoAudioPlayer";
-import { WebAudioPlayer } from "@tiny-aster/core";
-import type { BaseGame, BaseGameConfig, IAssetProvider, IAudioPlayer, Theme } from "@tiny-aster/core";
+import { WebAudioPlayer } from "@arcadekernel/core";
+import type { BaseGame, BaseGameConfig, IAssetProvider, IAudioPlayer, Theme } from "@arcadekernel/core";
 import {
   createAudioAttempt,
   releaseAudioAfterFailedConstruction,

@@ -1,4 +1,4 @@
-import { Component, CoreEvents } from "@tiny-aster/core";
+import { Component, CoreEvents } from "@arcadekernel/core";
 import type { CollectibleKind } from "../../shared/componentBuilders";
 
 export interface EchoRunnerEventRegistry extends CoreEvents, Record<string, unknown> {}

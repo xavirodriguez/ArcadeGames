@@ -1,4 +1,4 @@
-import type { Theme } from "@tiny-aster/core";
+import type { Theme } from "@arcadekernel/core";
 import type { OutrunThemeModule } from "../types";
 import { resolveOutrunTrafficVehicleKind } from "../../rendering/OutrunVehicleArtwork";
 import {

@@ -2,14 +2,14 @@
  * Skia-side parchment chart backdrop for Aquí hay dragones.
  * Mirrors NauticalChartBackground.ts without depending on Canvas types at call sites.
  */
-import { Theme, THEME_RESOURCE_KEY, World } from "@tiny-aster/core";
+import { Theme, THEME_RESOURCE_KEY, World } from "@arcadekernel/core";
 import type { SkCanvas, SkPaint } from "@shopify/react-native-skia";
-import { SpaceInvadersComponentRegistry, GAME_CONFIG } from "@tiny-aster/games";
+import { SpaceInvadersComponentRegistry, GAME_CONFIG } from "@arcadekernel/games";
 import {
   AQUI_HAY_DRAGONES_ALPHAS,
   AQUI_HAY_DRAGONES_PALETTE,
 } from "../../../../../theme/conceptPacks/aquiHayDragonesConceptPack";
-import { isNauticalChartTheme } from "@tiny-aster/games";
+import { isNauticalChartTheme } from "@arcadekernel/games";
 
 /** Minimal Skia paint factory injected by the Skia visuals module to avoid tight coupling. */
 export type SkiaPaintFactory = {

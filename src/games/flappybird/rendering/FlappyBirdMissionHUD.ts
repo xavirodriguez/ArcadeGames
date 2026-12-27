@@ -1,4 +1,4 @@
-import { EffectDrawer } from "@tiny-aster/core";
+import { EffectDrawer } from "@arcadekernel/core";
 import { FlappyBirdComponentRegistry } from "../types/FlappyBirdTypes";
 import { createCanvasMissionHUD } from "../../shared/rendering/SharedMissionHUD";
 

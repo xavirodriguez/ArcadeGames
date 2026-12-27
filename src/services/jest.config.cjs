@@ -12,7 +12,8 @@ module.exports = {
   },
   extensionsToTreatAsEsm: ['.ts'],
   moduleNameMapper: {
-    '^@tiny-aster/core$': path.resolve(__dirname, "../../packages/core/src/index.ts"),
+    '^@arcadekernel/core$': path.resolve(__dirname, "../../packages/core/src/index.ts"),
+    '^@arcadekernel/network-colyseus$': path.resolve(__dirname, "../../packages/network-colyseus/src/index.ts"),
     '^@/(.*)$': path.resolve(__dirname, "../../src/$1"),
   }
 };

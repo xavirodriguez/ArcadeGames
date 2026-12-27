@@ -42,7 +42,7 @@ import { ArcadeProvider } from "@/context/ArcadeProvider";
 import { GameThemeProvider } from "@/context/GameThemeProvider";
 import { useArcadeTransition } from "@/hooks/useArcadeTransition";
 import { TransitionOverlay } from "@/components/TransitionOverlay";
-import { TouchInputState } from "@tiny-aster/core";
+import { TouchInputState } from "@arcadekernel/core";
 import { ScorePulse } from "@/components/ScorePulse";
 import { createAsteroidsHudDebugApi } from "@/debug/HudE2EDebug";
 import {
@@ -727,7 +727,7 @@ const StartScreen: FC<{
             accessibilityState={{ selected: selectedMode === "deathmatch" }}
             accessibilityHint={t.asteroids.modes.deathmatch_hint}
           >
-            <Text style={[sharedScreenStyles.startButtonText, { color: selectedMode === "deathmatch" ? colors.black : colors.cyan, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            <Text style={[sharedScreenStyles.startButtonText, { color: selectedMode === "deathmatch" ? colors.background : colors.cyan, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               {t.asteroids.modes.deathmatch}
             </Text>
           </TouchableOpacity>
@@ -748,7 +748,7 @@ const StartScreen: FC<{
             accessibilityState={{ selected: selectedMode === "story" }}
             accessibilityHint={t.asteroids.modes.story_hint}
           >
-            <Text style={[sharedScreenStyles.startButtonText, { color: selectedMode === "story" ? colors.black : colors.cyan, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            <Text style={[sharedScreenStyles.startButtonText, { color: selectedMode === "story" ? colors.background : colors.cyan, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               {t.asteroids.modes.story}
             </Text>
           </TouchableOpacity>
@@ -772,7 +772,7 @@ const StartScreen: FC<{
             accessibilityState={{ selected: selectedMode === "sectors" }}
             accessibilityHint={t.asteroids.modes.sectors_hint}
           >
-            <Text style={[sharedScreenStyles.startButtonText, { color: selectedMode === "sectors" ? colors.black : colors.cyan, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            <Text style={[sharedScreenStyles.startButtonText, { color: selectedMode === "sectors" ? colors.background : colors.cyan, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               {t.asteroids.modes.sectors}
             </Text>
           </TouchableOpacity>
@@ -824,7 +824,7 @@ const StartScreen: FC<{
           accessibilityState={{ selected: selectedVisualMod === "classic" }}
           accessibilityHint={t.asteroids.visualMods.classic_hint}
         >
-          <Text style={[sharedScreenStyles.startButtonText, { color: selectedVisualMod === "classic" ? colors.black : colors.cyan, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+          <Text style={[sharedScreenStyles.startButtonText, { color: selectedVisualMod === "classic" ? colors.background : colors.cyan, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
             {t.asteroids.visualMods.classic}
           </Text>
         </TouchableOpacity>
@@ -845,7 +845,7 @@ const StartScreen: FC<{
           accessibilityState={{ selected: selectedVisualMod === "iceberg" }}
           accessibilityHint={t.asteroids.visualMods.iceberg_hint}
         >
-          <Text style={[sharedScreenStyles.startButtonText, { color: selectedVisualMod === "iceberg" ? colors.black : colors.cyan, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+          <Text style={[sharedScreenStyles.startButtonText, { color: selectedVisualMod === "iceberg" ? colors.background : colors.cyan, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
             {t.asteroids.visualMods.iceberg}
           </Text>
         </TouchableOpacity>

@@ -19,7 +19,7 @@ import {
   MiniGameEncounterRegistry,
   MiniGameRunContext,
   MidGameNarrativeDirector
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import {
   asteroidsPOCEncounter,
   spaceInvadersPOCEncounter,
@@ -31,7 +31,7 @@ import {
   escapeRoute01Encounter,
   keplerPhase2Encounter,
   keplerPhase3Encounter
-} from "@tiny-aster/games";
+} from "@arcadekernel/games";
 import { registerDefaultCampaignGames } from "../src/services/CampaignGameRegistryService";
 import { useStoryRuntime } from "../src/hooks/useStoryRuntime";
 import { useTranslation } from "../src/hooks/useTranslation";

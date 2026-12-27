@@ -1,4 +1,4 @@
-import { World, SystemPhase, BlueprintRegistry } from "@tiny-aster/core";
+import { World, SystemPhase, BlueprintRegistry } from "@arcadekernel/core";
 import { RacingSurfaceSystem } from "../systems/RacingSurfaceSystem";
 import { RacingConfigSchema } from "../types/RacingConfigSchema";
 import { registerRacingBlueprints, spawnBlueprint } from "../EntityFactory";

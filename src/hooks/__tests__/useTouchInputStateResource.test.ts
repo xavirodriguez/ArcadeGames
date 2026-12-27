@@ -1,4 +1,4 @@
-import { TouchInputState, World } from "@tiny-aster/core";
+import { TouchInputState, World } from "@arcadekernel/core";
 import { syncTouchInputStateResource } from "../useTouchInputStateResource";
 
 /**

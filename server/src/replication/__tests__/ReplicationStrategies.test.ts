@@ -1,4 +1,4 @@
-import { World, ClientAckTracker, ReplicationStateTracker, NetworkDeltaSystem, NetworkBudgetManager, InterestManagerSystem, TransformComponent } from "@tiny-aster/core";
+import { World, ClientAckTracker, ReplicationStateTracker, NetworkDeltaSystem, NetworkBudgetManager, InterestManagerSystem, TransformComponent } from "@arcadekernel/core";
 import { DeltaReplicationStrategy } from "../DeltaReplicationStrategy";
 import { BudgetReplicationStrategy } from "../BudgetReplicationStrategy";
 

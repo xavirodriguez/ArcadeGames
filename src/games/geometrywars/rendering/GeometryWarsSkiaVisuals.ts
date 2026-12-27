@@ -1,5 +1,5 @@
-import { ShapeDrawer, EffectDrawer, RenderContext, World, resolveThemeColorWithFallback } from "@tiny-aster/core";
-import { GeometryWarsComponentRegistry } from "@tiny-aster/games";
+import { ShapeDrawer, EffectDrawer, RenderContext, World, resolveThemeColorWithFallback } from "@arcadekernel/core";
+import { GeometryWarsComponentRegistry } from "@arcadekernel/games";
 import { colors } from "../../../theme/colors";
 import { GEOMETRY_WARS_VISUAL_TOKENS } from "../presentation/GeometryWarsVisualTokens";
 import { getDisplacedPoint, BULLET_COORDS } from "../../shared/rendering/ProceduralShapeUtils";

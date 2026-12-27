@@ -13,8 +13,8 @@ import {
   TagComponent,
   SystemPhase,
   PhysicsIntegrateSystem
-} from "@tiny-aster/core";
-import { ArcadeEntityBuilder } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { ArcadeEntityBuilder } from "@arcadekernel/gameplay-kit";
 import {
   createBeltInputComponent,
   createBeltMovementComponent
@@ -24,7 +24,7 @@ import { createHitRunCombatDefense } from "../combat/HitRunCombatDefense";
 import { FANTASY_PALETTE } from "../fantasy/FantasyPalette";
 import type { HitRunWeaponState } from "../weapons/HitRunWeaponTypes";
 import type { ComboMeleeComponent } from "../melee/ComboMeleeTypes";
-import type { SpriteComponent } from "@tiny-aster/core";
+import type { SpriteComponent } from "@arcadekernel/core";
 import { createSpriteAnimator } from "../../shared/sprites/SpriteAnimator";
 import {
   SUMI_E_PLAYER_ANCHOR,
@@ -182,7 +182,7 @@ export function registerBeltPlayerBlueprint(blueprints: {
   blueprints.register("player", createBeltPlayerBlueprint());
 }
 
-import { HierarchySystem } from "@tiny-aster/core";
+import { HierarchySystem } from "@arcadekernel/core";
 
 export function ensurePhysicsIntegration(
   world: World<CoreComponentRegistry>

@@ -4,7 +4,7 @@ import type {
   CampaignSaveManager,
   ArcadeOrchestrator,
   CampaignSaveEnvelopeV1
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 export interface SaveCampaignOptions {
   slotId: string;

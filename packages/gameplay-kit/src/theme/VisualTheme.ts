@@ -4,7 +4,7 @@ import {
   VisualThemeContrastHierarchy,
   VisualThemeShapeTokens,
   VisualTheme,
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 export { SOLAR_GARDEN_PALETTE };
 export type { VisualThemeContrastHierarchy, VisualThemeShapeTokens, VisualTheme };

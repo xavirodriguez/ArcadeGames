@@ -1,5 +1,5 @@
 {
-  "name": "@tiny-aster/react-native",
+  "name": "@arcadekernel/react-native",
   "version": "1.0.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -22,7 +22,7 @@
     "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@tiny-aster/core": "workspace:*"
+    "@arcadekernel/core": "workspace:*"
   },
   "peerDependencies": {
     "expo-asset": "~57.0.20",

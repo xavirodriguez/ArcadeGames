@@ -962,7 +962,7 @@
     }
   },
   "meta": {
-    "app": "TinyAster Hit & Run",
+    "app": "ArcadeKernel Hit & Run",
     "version": "1.0",
     "image": "samurai-enemy.png",
     "format": "RGBA8888",

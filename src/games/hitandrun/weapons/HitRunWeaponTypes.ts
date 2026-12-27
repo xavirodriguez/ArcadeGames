@@ -1,5 +1,5 @@
-import type { Entity } from "@tiny-aster/core";
-import type { DamageConsumptionPolicy } from "@tiny-aster/gameplay-kit";
+import type { Entity } from "@arcadekernel/core";
+import type { DamageConsumptionPolicy } from "@arcadekernel/gameplay-kit";
 
 /** Identificadores de arma de Hit&Run. */
 export type HitRunWeaponId = "hmg" | "shotgun" | "rocket" | "longbow" | "rune_scatter" | "fire_staff" | "crossbow" | string;

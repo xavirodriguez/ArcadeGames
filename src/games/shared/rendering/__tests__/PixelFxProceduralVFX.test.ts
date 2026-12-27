@@ -1,4 +1,4 @@
-import { World, type CoreComponentRegistry, type Renderer, type RenderContext } from "@tiny-aster/core";
+import { World, type CoreComponentRegistry, type Renderer, type RenderContext } from "@arcadekernel/core";
 import { CanvasDrawAdapter, SkiaDrawAdapter, type IDrawAdapter } from "../DrawAdapter";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";

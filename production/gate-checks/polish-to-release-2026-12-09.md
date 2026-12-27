@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-09  
 **Checked by:** `gate-check` skill (`review-mode: lean`)  
-**Product:** Tiny Aster (repo: `ArcadeGames`, root app: `asteroides`) v1.0.0  
+**Product:** ArcadeKernel (repo: `ArcadeGames`, root app: `asteroides`) v1.0.0  
 
 ---
 

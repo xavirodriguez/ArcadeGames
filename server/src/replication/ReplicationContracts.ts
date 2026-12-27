@@ -5,14 +5,14 @@ import type {
   ClientAckTracker,
   NetworkDeltaSystem,
   NetworkBudgetManager,
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import type { NetworkMetricsCollector } from "../metrics/NetworkMetrics";
 
 /**
  * Canonical world surface replicated to clients.
  *
  * @remarks
- * This is intentionally the canonical `World` type from `@tiny-aster/core`
+ * This is intentionally the canonical `World` type from `@arcadekernel/core`
  * rather than a hand-rolled structural subset: `SnapshotSerializer.snapshot`
  * and `NetworkDeltaSystem.generateDelta` both take the concrete `World` class
  * as a parameter, so a minimal subset would force casts at those boundaries.
@@ -39,7 +39,7 @@ export interface ReplicationClient {
  * Structural subset of a `DetailedInterestMap` interest entry.
  *
  * @remarks
- * The producer (`InterestManagerSystem` in `@tiny-aster/core`) writes
+ * The producer (`InterestManagerSystem` in `@arcadekernel/core`) writes
  * `Map<string, Array<{ entityId: string; distance?: number }>>`; entity ids
  * are consumed via `parseInt(e.entityId)`, so `entityId` behaves like a
  * numeric string. `distance` is intentionally omitted: no strategy reads it.

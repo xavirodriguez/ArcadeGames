@@ -1,4 +1,4 @@
-import { GameDefinitionRegistry, BaseGame } from "@tiny-aster/core";
+import { GameDefinitionRegistry, BaseGame } from "@arcadekernel/core";
 import { registerDefaultCampaignGames } from "../../../services/CampaignGameRegistryService";
 
 describe("Campaign Minigames Input Propagation & Lifecycle Integration", () => {

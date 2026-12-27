@@ -1,4 +1,4 @@
-import { Component } from "@tiny-aster/core";
+import { Component } from "@arcadekernel/core";
 
 /**
  * Fundamental resource categories in the Asteroids roguelite economy.

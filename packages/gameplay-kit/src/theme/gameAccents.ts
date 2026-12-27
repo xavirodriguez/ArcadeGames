@@ -1,5 +1,5 @@
 import { colors, semanticColors } from './colors';
-import type { Theme, GameVisualProfile, ThemeEffects } from '@tiny-aster/core';
+import type { Theme, GameVisualProfile, ThemeEffects } from '@arcadekernel/core';
 import { createVisualTheme, VisualTheme } from './VisualTheme';
 
 /** hex (#RRGGBB) + alpha -> rgba() string. Pure helper (sin deps de rendering). */

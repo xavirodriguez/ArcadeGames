@@ -1,4 +1,4 @@
-import { System, World } from "@tiny-aster/core";
+import { System, World } from "@arcadekernel/core";
 import { GalaxianComponentRegistry, GalaxianEnemyComponent, DiveTrailComponent } from "../types/GalaxianTypes";
 
 export class DiveTrailVisualSystem extends System<GalaxianComponentRegistry> {

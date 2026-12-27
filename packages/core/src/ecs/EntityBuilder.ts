@@ -216,7 +216,7 @@ export class EntityBuilder<
  * Generic helper function to instantiate an EntityBuilder or subclass instance.
  *
  * @remarks
- * Internal helper exposed only through the `@tiny-aster/core/internal` subpath for
+ * Internal helper exposed only through the `@arcadekernel/core/internal` subpath for
  * sibling monorepo packages. It is not part of the public API and must not be
  * re-exported from the public barrel; see `scripts/check-core-barrel.ts`.
  *

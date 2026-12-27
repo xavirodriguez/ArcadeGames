@@ -1,4 +1,4 @@
-import { System, SystemPhase, WorldUtils } from "@tiny-aster/core";
+import { System, SystemPhase, WorldUtils } from "@arcadekernel/core";
 import { VerticalShmupGame } from "../VerticalShmupGame";
 import { createEnemyBullet, createPlayerBullet } from "../EntityFactory";
 import type { EnemyBulletPool, PlayerBulletPool } from "../EntityPool";

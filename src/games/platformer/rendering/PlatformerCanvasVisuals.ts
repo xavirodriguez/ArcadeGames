@@ -1,4 +1,4 @@
-import { ShapeDrawer, CoreComponentRegistry, resolveThemeColorWithFallback } from "@tiny-aster/core";
+import { ShapeDrawer, CoreComponentRegistry, resolveThemeColorWithFallback } from "@arcadekernel/core";
 import { resolveInvulnerabilityPulse } from "../../shared/rendering/RenderUtils";
 export { drawPlatformerTilemap } from "../../shared/rendering/PlatformerSharedTilemap";
 

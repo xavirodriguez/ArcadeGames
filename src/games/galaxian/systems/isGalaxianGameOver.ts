@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import { GalaxianComponentRegistry } from "../types/GalaxianTypes";
 
 export function isGalaxianGameOver(world: World<GalaxianComponentRegistry>): boolean {

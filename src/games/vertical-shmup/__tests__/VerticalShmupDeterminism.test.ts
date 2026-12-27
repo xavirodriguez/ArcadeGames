@@ -15,7 +15,7 @@
 
 import { writeFileSync, mkdirSync, existsSync } from "fs";
 import { join } from "path";
-import { TouchInputState } from "@tiny-aster/core";
+import { TouchInputState } from "@arcadekernel/core";
 import { VerticalShmupGame } from "../VerticalShmupGame";
 
 const ROOT = join(__dirname, "../../../..");

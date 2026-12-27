@@ -1,6 +1,6 @@
-# Tiny Aster — Execution contracts
+# ArcadeKernel — Execution contracts
 
-This document defines the supported execution and component-access contracts for @tiny-aster/core.
+This document defines the supported execution and component-access contracts for @arcadekernel/core.
 
 ## 1. Two execution modes
 

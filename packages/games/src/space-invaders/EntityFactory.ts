@@ -1,4 +1,4 @@
-import { World, Entity, spawnBlueprintEntity, resolveThemeColorWithFallback } from "@tiny-aster/core";
+import { World, Entity, spawnBlueprintEntity, resolveThemeColorWithFallback } from "@arcadekernel/core";
 import { SpaceInvadersConfig } from "./types/SpaceInvadersConfigSchema";
 import { GAME_CONFIG, SpaceInvadersComponentRegistry } from "./types/SpaceInvadersTypes";
 import { PlayerBulletPool, EnemyBulletPool } from "./EntityPool";
@@ -6,7 +6,7 @@ import {
   InputComponent,
 } from "./types/SpaceInvadersTypes";
 import { EnemyFactory } from "./EnemyFactory";
-import { getGameplayColor } from "@tiny-aster/gameplay-kit";
+import { getGameplayColor } from "@arcadekernel/gameplay-kit";
 
 /**
  * Creates a default, strongly-typed InputComponent.

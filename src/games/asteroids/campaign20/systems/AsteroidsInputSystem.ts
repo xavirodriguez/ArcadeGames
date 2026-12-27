@@ -1,4 +1,4 @@
-import { System, type TouchInputState } from '@tiny-aster/core';
+import { System, type TouchInputState } from '@arcadekernel/core';
 import type { AsteroidsComponentRegistry } from '../types/components';
 import type { AsteroidsEvents } from '../types/events';
 import type { AsteroidsWorld } from '../EntityFactory';

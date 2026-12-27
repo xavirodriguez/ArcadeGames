@@ -1,4 +1,4 @@
-import { World, computeShipPhysics, getForwardVector } from "@tiny-aster/core";
+import { World, computeShipPhysics, getForwardVector } from "@arcadekernel/core";
 import { AsteroidsGame } from "../AsteroidsGame";
 import { createBullet } from "../EntityFactory";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";

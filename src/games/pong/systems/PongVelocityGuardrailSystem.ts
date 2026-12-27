@@ -1,4 +1,4 @@
-import { World, System, VelocityComponent } from "@tiny-aster/core";
+import { World, System, VelocityComponent } from "@arcadekernel/core";
 import { PongConfig } from "../types/PongConfigSchema";
 import { type PongComponentRegistry } from "../types";
 

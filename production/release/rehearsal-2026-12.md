@@ -1,4 +1,4 @@
-# Release Rehearsal — Tiny Aster (Fase 5, AGENT 7)
+# Release Rehearsal — ArcadeKernel (Fase 5, AGENT 7)
 
 **Fecha:** 2026-12-13
 **Agente:** AGENT 7 (Release QA & Rehearsal, Fase 5)
@@ -87,7 +87,7 @@ Varianza ×6 en la escala de 5.000 entre runs en la misma máquina (probable con
 
 **Paquete verificado:** `server/package.json` → nombre `asteroides-server`, script `test`: `pnpm exec jest --passWithNoTests`.
 
-**Nota de ejecución (evidencia, no suposición):** el primer intento en el worktree limpio falló 9/10 suites con `Cannot find module '@tiny-aster/core'` porque los `dist/` de workspace no existen en un checkout limpio. Tras `pnpm --filter @tiny-aster/core --filter @tiny-aster/network --filter @tiny-aster/gameplay-kit build` (exit 0), la suite pasó completa — es decir, `pnpm --filter asteroides-server test` **requiere builds previos de core/network/gameplay-kit** en un entorno limpio (CI los provee vía turbo).
+**Nota de ejecución (evidencia, no suposición):** el primer intento en el worktree limpio falló 9/10 suites con `Cannot find module '@arcadekernel/core'` porque los `dist/` de workspace no existen en un checkout limpio. Tras `pnpm --filter @arcadekernel/core --filter @arcadekernel/network --filter @arcadekernel/gameplay-kit build` (exit 0), la suite pasó completa — es decir, `pnpm --filter asteroides-server test` **requiere builds previos de core/network/gameplay-kit** en un entorno limpio (CI los provee vía turbo).
 
 **Resultado:** `pnpm --filter asteroides-server test` → **PASS 10/10 suites, 47/47 tests, 59.3 s, exit 0** (antes del build previo: FAIL 9/10 por módulo ausente, no por lógica). Suites: AsteroidsRoom, FlappyBirdRoom, GeometryWarsMultiplayer, GeometryWarsRoom, PongRoom, ReplicationSurfaceAudit, ServerHeadlessBoundary, SpaceInvadersRoom, NetworkMetrics, ReplicationStrategies. Aviso del runner: worker forzado por teardown (open handles) en el run fallido inicial.
 
@@ -237,8 +237,8 @@ Nota: hoy no hay salas Colyseus para Platformer/Racing en `server/src/index.ts:1
 | `pnpm exec tsx packages/core/src/__benchmarks__/inputPathBenchmark.ts` | exit 0 (cifras §2.3b) |
 | `pnpm exec jest --config packages/core/jest.config.cjs --runInBand tests/TickBenchmark.test.ts tests/BroadphaseScaleBenchmark.test.ts` | exit 1 (Tick PASS; Broadphase FAIL 497.20 ms > 200 ms a 5.000 ent.) |
 | rerun Broadphase aislado (mismo comando, solo ese fichero) | PASS (78.57 ms) → benchmark inestable, NOT VERIFIED |
-| `pnpm --filter asteroides-server test` (1er intento, sin dist) | FAIL 9/10 suites: `Cannot find module '@tiny-aster/core'` |
-| `pnpm --filter @tiny-aster/core --filter @tiny-aster/network --filter @tiny-aster/gameplay-kit build` | exit 0 |
+| `pnpm --filter asteroides-server test` (1er intento, sin dist) | FAIL 9/10 suites: `Cannot find module '@arcadekernel/core'` |
+| `pnpm --filter @arcadekernel/core --filter @arcadekernel/network --filter @arcadekernel/gameplay-kit build` | exit 0 |
 | `pnpm --filter asteroides-server test` (tras build) | PASS 10/10 suites, 47/47 tests, exit 0 |
 | `pnpm exec jest --runInBand src/components/platformer/__tests__/OnboardingSoakStress.test.ts` | FAIL 1/7 (degradación hint >2×, §5), exit 1 |
 | Greps de seguridad §4 (Zod/onMessage, imports server, secretos sin valores, scripts de install) | Resultados y líneas en §4 |

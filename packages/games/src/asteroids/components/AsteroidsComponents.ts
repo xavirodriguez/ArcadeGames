@@ -1,4 +1,4 @@
-import { Component } from "@tiny-aster/core";
+import { Component } from "@arcadekernel/core";
 
 /** @public */
 export interface LootTableComponent extends Component {

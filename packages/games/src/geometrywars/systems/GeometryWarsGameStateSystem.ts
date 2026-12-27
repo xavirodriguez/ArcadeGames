@@ -1,7 +1,7 @@
-import { System, World, Juice, getWorldSize, getAudioPlayer } from "@tiny-aster/core";
+import { System, World, Juice, getWorldSize, getAudioPlayer } from "@arcadekernel/core";
 import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../types/GeometryWarsRegistry";
-import { CombatDeathEvent } from "@tiny-aster/gameplay-kit";
-import { getJuiceSpawner } from "@tiny-aster/gameplay-kit";
+import { CombatDeathEvent } from "@arcadekernel/gameplay-kit";
+import { getJuiceSpawner } from "@arcadekernel/gameplay-kit";
 import { GWParticlePool } from "../EntityPool";
 
 /**

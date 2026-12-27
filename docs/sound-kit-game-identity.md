@@ -2,7 +2,7 @@
 
 **Estado de la propuesta:** Pendiente de aprobación (Regla 11)
 
-Este documento establece la auditoría de inventario de audio existente en TinyAsterEngine, la asignación de paletas retro por juego y la propuesta de refinamiento de *juice* auditivo empleando el nuevo paquete `@tiny-aster/arcade-sound-kit`.
+Este documento establece la auditoría de inventario de audio existente en ArcadeKernelEngine, la asignación de paletas retro por juego y la propuesta de refinamiento de *juice* auditivo empleando el nuevo paquete `@arcadekernel/arcade-sound-kit`.
 
 ---
 

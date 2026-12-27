@@ -16,7 +16,7 @@
 | --- | --- |
 | **Player fantasy** | Un rōnin fugitivo atraviesa un Japón feudal pintado a tinta, dejando un rastro de combate sobre el papel. |
 | **Core verbs** | Correr, saltar, disparar, esquivar, golpear con katana, sobrevivir a oleadas. |
-| **Engine / renderer** | TinyAster ECS. Canvas2D en web; Skia en nativo. El tema Sumi-e actual es Canvas-only. |
+| **Engine / renderer** | ArcadeKernel ECS. Canvas2D en web; Skia en nativo. El tema Sumi-e actual es Canvas-only. |
 | **Target platforms** | Web, Android, iOS. Orientación landscape. |
 | **Camera / view / facing** | Side-scroller con profundidad de carril (3/4). El jugador mira a la derecha; el renderer invierte X al girar. |
 | **Native viewport** | Mundo lógico `800 × 600` (4:3). El canvas se escala al viewport; DPR hasta 3. |
@@ -228,7 +228,7 @@ src/games/hitandrun/assets/themes/sumi-e/
 ### 3.6 Audio
 
 - No crear archivos nuevos ni un `SoundSynth` ad hoc.
-- Usar recetas de `@tiny-aster/arcade-sound-kit`: `shoot`, `hit`, `hit_critical`, `explosion`, `pickup`, y una variante de tambor taiko si existe.
+- Usar recetas de `@arcadekernel/arcade-sound-kit`: `shoot`, `hit`, `hit_critical`, `explosion`, `pickup`, y una variante de tambor taiko si existe.
 - El audio es opcional para el tema; si no hay receta, mantener el audio actual.
 
 ---

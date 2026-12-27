@@ -78,7 +78,7 @@ Todos los comandos se ejecutan en `chore/hitrun-1-1-validation` con base `0e3360
 | 2.2 | `pnpm run typecheck:core` | **PASS** (sin salida de error) | 33.5 s |
 | 2.2 | `pnpm run typecheck:app` | **FAIL** antes del commit `6be99be08` (4 errores TS, los mismos que la CI) → **PASS** después (`exit 0`, sin salida de error; re-verificado sobre la rama final) | 591 s / 103 s |
 | 2.3 | `pnpm run test:games:ci` | **PASS** — `Test Suites: 303 passed, 303 total` / `Tests: 1624 passed, 1624 total` | 373.3 s |
-| 2.4 | `pnpm run check:core-boundaries` | **PASS** — `✅ Boundaries check passed! @tiny-aster/core is clean.` | — |
+| 2.4 | `pnpm run check:core-boundaries` | **PASS** — `✅ Boundaries check passed! @arcadekernel/core is clean.` | — |
 | 2.4 | `pnpm run check:input-contract` | **PASS** — 4 `PASS` (`CanonicalInputState.actions…`) | — |
 | 2.4 | `pnpm run check:game-patterns` | **PASS** — `🎉 All automated pattern checks passed successfully!` | — |
 
@@ -114,7 +114,7 @@ necesita secretos.
 | Verify generated sprite artifacts | `pnpm run sprites:build -- --check` | 0 | 11 s |
 | Validate sprite atlases and metadata | `pnpm run sprites:validate` | 0 | 9 s |
 | Test sprite metadata validator and animator | `pnpm exec jest --config src/games/shared/jest.config.cjs --runInBand --runTestsByPath …` | 0 | 60 s |
-| Test shared sprite destination geometry | `pnpm --filter=@tiny-aster/core exec jest --runInBand --runTestsByPath tests/SpriteSheetDefinition.test.ts` | 0 | 52 s |
+| Test shared sprite destination geometry | `pnpm --filter=@arcadekernel/core exec jest --runInBand --runTestsByPath tests/SpriteSheetDefinition.test.ts` | 0 | 52 s |
 | Lint sprite metadata and animation files | `pnpm exec eslint <los 28 ficheros de ci.yml>` | 0 | 38 s |
 | Build through Turborepo | `pnpm exec turbo run build` | 0 | 1349 s |
 | Lint through Turborepo | `pnpm exec turbo run lint` | 0 | 332 s |
@@ -130,7 +130,7 @@ necesita secretos.
 Los exits en rojo y su causa:
 
 1. **`pnpm exec turbo run test` (exit 1)** — dos fallos, **ninguno de Hit & Run**:
-   - `@tiny-aster/core:test: FAIL src/tests/BoltPerformance.test.ts` → `expect(duration).toBeLessThan(250)`
+   - `@arcadekernel/core:test: FAIL src/tests/BoltPerformance.test.ts` → `expect(duration).toBeLessThan(250)`
      recibió `420.77197999999044` (`packages/core/src/tests/BoltPerformance.test.ts:529`). Es una
      aserción de **rendimiento en tiempo de pared**; en este host (8 GB, con swap) el bucle de
      comprobación de impactos tarda 420 ms. En CI el mismo paso es verde.
@@ -641,7 +641,7 @@ rebase eran `d653454a3` y `d2357618e`).
    medido en la sección 1. Para cerrarlo hay que publicar la rama y leer los tres checks.
 2. **`asteroides-server#test` (`AsteroidsRoom.test.ts:65`)** falla en `master` y también en local
    (mismo fallo). Está en `server/`, fuera del alcance de esta misión.
-3. **`@tiny-aster/core` `BoltPerformance.test.ts:529`** es una aserción de tiempo de pared
+3. **`@arcadekernel/core` `BoltPerformance.test.ts:529`** es una aserción de tiempo de pared
    (`< 250 ms`); en este host mide 420 ms. En CI es verde. No se toca (no se suben presupuestos ni
    timeouts).
 4. **`check:ratchet` (`pnpm run ci`)**: falla en el HEAD de `master` por

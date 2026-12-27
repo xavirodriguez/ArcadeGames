@@ -1,6 +1,6 @@
 # QA Hardening Report — Platformer Onboarding Screen (Phase 5: Hardening)
 
-**Project:** Tiny Aster (ArcadeGames monorepo)  
+**Project:** ArcadeKernel (ArcadeGames monorepo)  
 **Screen:** Platformer Onboarding (`src/app/platformer/index.tsx`, `src/components/platformer/`)  
 **Phase:** Phase 5 — Hardening (/team-polish pipeline)  
 **Date:** Fri Dec 11 2026  

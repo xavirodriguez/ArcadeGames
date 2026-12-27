@@ -14,7 +14,7 @@ Arcade games need:
 - Zero runtime dependencies (no Web Audio API, no Tone.js)
 
 ## Decision
-**Pure DSP procedural sound generator** in `@tiny-aster/arcade-sound-kit`:
+**Pure DSP procedural sound generator** in `@arcadekernel/arcade-sound-kit`:
 
 ### Core Concept
 - **Recipes** (TypeScript objects) define sounds declaratively
@@ -35,7 +35,7 @@ type SoundRecipe =
 ### Build-Time Generation (CLI)
 ```bash
 # Generate all sounds to public/sounds/
-pnpm --filter=@tiny-aster/arcade-sound-kit ask-generate
+pnpm --filter=@arcadekernel/arcade-sound-kit ask-generate
 ```
 - Outputs `.wav` files + `sound-manifest.json`
 - Manifest maps recipe IDs → file paths + metadata

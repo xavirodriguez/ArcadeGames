@@ -31,7 +31,7 @@
 - Core tests: 7 failing (`ComponentRoundTripAudit` Reclaimable, `ComponentSetPool`, `TTLSystemPool`, `CombatRollbackResimulation` Case 2&4). Linked to in-progress reclaim/pool refactor in `World.ts`, `WorldCommandBuffer.ts`, `TTLSystem.ts`, `ComponentSetPool.ts`.
 - Guardrails: `check:ratchet` fails (3 files), `check:duplication` fails, `check:color-literals` fails. ST-008/ST-009 not satisfied until baselines restored.
 - ST-003 spec drift: implementation uses `RandomService` (LCG) instead of spec `SeededRandom` (Xoshiro) with `gameplayRandom`/`renderRandom`.
-- ST-005: `InputSerializer` lives in `@tiny-aster/network`, not core; spec/AC need alignment.
+- ST-005: `InputSerializer` lives in `@arcadekernel/network`, not core; spec/AC need alignment.
 
 ## Definition of Done
 - [ ] All stories `DONE` (code + tests + docs)

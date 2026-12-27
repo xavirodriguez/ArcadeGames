@@ -3,7 +3,7 @@ import {
   CoreComponentRegistry,
   BlueprintRegistry,
   World
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { ArcadeEntityBuilder } from "../builders/ArcadeEntityBuilder";
 
 /**

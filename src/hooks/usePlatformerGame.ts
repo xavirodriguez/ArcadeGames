@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { useGame } from "@tiny-aster/react-native";
+import { useGame } from "@arcadekernel/react-native";
 import { useHighScore } from "./useHighScore";
 import { PersistenceService } from "../services/PersistenceService";
 import { PlatformerGame, PlatformerGameState, PlatformerInput, PlatformerLevelSet } from "../games/platformer";

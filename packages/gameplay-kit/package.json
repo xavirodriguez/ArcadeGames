@@ -1,5 +1,5 @@
 {
-  "name": "@tiny-aster/gameplay-kit",
+  "name": "@arcadekernel/gameplay-kit",
   "version": "1.0.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -23,7 +23,7 @@
     "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@tiny-aster/core": "workspace:*"
+    "@arcadekernel/core": "workspace:*"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",

@@ -1,4 +1,4 @@
-import type { ShapeDrawer } from "@tiny-aster/core";
+import type { ShapeDrawer } from "@arcadekernel/core";
 import type { ShmupComponentRegistry } from "../types/ShmupTypes";
 import type { SkCanvas } from "../../shared/rendering/SkiaContext";
 import { drawShmupPlayerBullet, drawShmupEnemyBullet } from "./ShmupCanvasVisuals";

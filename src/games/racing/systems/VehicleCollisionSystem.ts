@@ -1,4 +1,4 @@
-import { System, World, ShapeType, CircleShape } from "@tiny-aster/core";
+import { System, World, ShapeType, CircleShape } from "@arcadekernel/core";
 import type { RacingComponentRegistry, RacingEventRegistry } from "../types/RacingRegistry";
 
 export class VehicleCollisionSystem extends System<RacingComponentRegistry, RacingEventRegistry> {

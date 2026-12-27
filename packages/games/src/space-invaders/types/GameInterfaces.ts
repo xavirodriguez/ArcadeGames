@@ -1,6 +1,6 @@
-import { IGame } from "@tiny-aster/core";
+import { IGame } from "@arcadekernel/core";
 import { GameStateComponent, InputState } from "./SpaceInvadersTypes";
-import { Renderer } from "@tiny-aster/core";
+import { Renderer } from "@arcadekernel/core";
 
 /**
  * Public interface for the Space Invaders game controller.

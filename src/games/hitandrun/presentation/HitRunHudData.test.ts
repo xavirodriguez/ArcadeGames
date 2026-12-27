@@ -14,8 +14,8 @@
  * pause) stays covered by rendering/HitRunHudCanvas.test.ts; this suite pins
  * the React HUD's narrower fallback semantics.
  */
-import { World } from "@tiny-aster/core";
-import type { CoreComponentRegistry, RunState } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
+import type { CoreComponentRegistry, RunState } from "@arcadekernel/core";
 import { extractHitRunHudData } from "./HitRunHud";
 import type { BeltCameraConfig, BeltCameraState, BeltSection } from "../belt/BeltCameraTypes";
 import {

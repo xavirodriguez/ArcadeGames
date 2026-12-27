@@ -1,4 +1,4 @@
-import { System, World, CoreComponentRegistry, Entity, LapTrackerComponent } from "@tiny-aster/core";
+import { System, World, CoreComponentRegistry, Entity, LapTrackerComponent } from "@arcadekernel/core";
 
 export type { LapTrackerComponent };
 

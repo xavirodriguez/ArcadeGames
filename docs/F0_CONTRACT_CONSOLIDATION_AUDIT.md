@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary
 
-This audit establishes the baseline facts and specifications for consolidating the **GameplayFreeze**, **Temporal**, **ECS generic**, and **InputFrame** contracts across `@tiny-aster/core`, `@tiny-aster/network`, `@tiny-aster/gameplay-kit`, the Expo application (`src/`), and the Colyseus authoritative server (`server/`).
+This audit establishes the baseline facts and specifications for consolidating the **GameplayFreeze**, **Temporal**, **ECS generic**, and **InputFrame** contracts across `@arcadekernel/core`, `@arcadekernel/network`, `@arcadekernel/gameplay-kit`, the Expo application (`src/`), and the Colyseus authoritative server (`server/`).
 
 ### Core Discoveries
 1. **GameplayFreeze Authority Fragmentation:** Multiple systems bypass the priority/cooldown matrix of `HitStopSystem` by directly writing `world.setResource("GameplayFreeze", ...)` (`SpaceInvadersCollisionSystem:125, 151`) or invoking `enterGameplayFreeze` (`HitRunFeedbackSystem:89`, `ShmupJuiceHelpers:32`). `exitGameplayFreeze` has zero production callers. Furthermore, `SpaceInvadersGame` and `GeometryWarsGame` fail to register `HitStopSystem` in headless server rooms (it was registered only in client scene scenes).
@@ -263,7 +263,7 @@ graph TD
 | **PR2** | Temporal Contract | Gate `World._tick++` so it does not advance simulation frames when frozen or paused. Reconcile `BaseGame.pause()` with `Schedule.update`. |
 | **PR3** | GameplayFreeze Authority | Replace direct `setResource("GameplayFreeze")` in `SpaceInvadersCollisionSystem.ts:125, 151` with canonical catalog events / `requestHitStop`. Remove shadowed helper in `ShmupJuiceHelpers.ts:19` and route to canonical `requestHitStop`. Deprecate uncalled `exitGameplayFreeze`. |
 | **PR4** | Headless Bootstrap Parity | Move `HitStopSystem` registration from `SpaceInvadersGameScene.ts` and `GeometryWarsGameScene.ts` into `SpaceInvadersGame.onRegisterSystems()` and `GeometryWarsGame.onRegisterSystems()`. Verify server rooms run hit-stop identically. |
-| **PR5** | InputFrame Schema Consolidation | Consolidate `BaseInputFrameSchema` into `InputFrameSchema` in `@tiny-aster/core`. Align `packages/network` `InputFrame` interface to match optional protocol/timestamp fields. |
+| **PR5** | InputFrame Schema Consolidation | Consolidate `BaseInputFrameSchema` into `InputFrameSchema` in `@arcadekernel/core`. Align `packages/network` `InputFrame` interface to match optional protocol/timestamp fields. |
 | **PR6** | Network Buffer & Validator Integration | Wire `InputValidator` into `server/src/BaseRoom.ts:handleInputMessage`. Replace linear `inputBuffers` array with `InputRingBuffer`. |
 
 ---

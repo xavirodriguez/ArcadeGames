@@ -1,4 +1,4 @@
-# Arquitectura Data-Driven y Declarativa de TinyAster
+# Arquitectura Data-Driven y Declarativa de ArcadeKernel
 
 Este documento explica cómo funciona el sistema data-driven y declarativo del motor de juegos Arcade. La arquitectura está dividida en tres pilares fundamentales: **Config Schemas con Zod**, **Blueprints Declarativos de Entidades** y **Carga de Contenido Externo Validado**.
 
@@ -39,7 +39,7 @@ La lógica del juego (`EntityFactory.ts`, `AsteroidCollisionSystem.ts`) no conti
 
 ## 2. Blueprints Declarativos de Entidades (`EntityBlueprintDef`)
 
-En `@tiny-aster/gameplay-kit`, las entidades se pueden definir como estructuras de datos serializables con el tipo y esquema `EntityBlueprintDef`.
+En `@arcadekernel/gameplay-kit`, las entidades se pueden definir como estructuras de datos serializables con el tipo y esquema `EntityBlueprintDef`.
 
 ### Estructura de un Blueprint
 ```ts
@@ -64,7 +64,7 @@ Los valores de los componentes soportan expresiones dinámicas que se evalúan e
 5. **Eventos `onSpawn`**: Emite eventos declarativos a través del `EventBus` (`eventBus.emitDeferred(...)`).
 
 ### Compatibilidad y Escape Hatch
-El `BlueprintRegistry` en `@tiny-aster/core` admite tanto definiciones de datos serializables como callbacks `spawn` imperativos tradicionales, permitiendo una migración gradual sin romper entidades existentes.
+El `BlueprintRegistry` en `@arcadekernel/core` admite tanto definiciones de datos serializables como callbacks `spawn` imperativos tradicionales, permitiendo una migración gradual sin romper entidades existentes.
 
 ---
 

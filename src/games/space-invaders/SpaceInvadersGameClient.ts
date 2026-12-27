@@ -1,20 +1,20 @@
 /**
  * SpaceInvadersGameClient — subclase cliente de `SpaceInvadersGame`
- * (simulación en `@tiny-aster/games`, Fase 2.3).
+ * (simulación en `@arcadekernel/games`, Fase 2.3).
  *
  * Añade lo que la simulación no debe importar: el resolver de theme module
  * (registry de la app), el hook de registro de drawers y los systems de
  * presentación (KineticFlow + recursos de juice). El servidor usa la clase
  * base del paquete directamente.
  */
-import { SystemPhase, type World } from "@tiny-aster/core";
+import { SystemPhase, type World } from "@arcadekernel/core";
 import {
   SpaceInvadersGame,
   SPACE_INVADERS_THEME_MODULE_RESOLVER_RESOURCE,
   SPACE_INVADERS_RENDERER_HOOK_RESOURCE,
   type SpaceInvadersComponentRegistry,
   type SpaceInvadersEventRegistry,
-} from "@tiny-aster/games";
+} from "@arcadekernel/games";
 import { KineticFlowSystem } from "../shared/rendering/KineticFlowSystem";
 import { registerSharedJuiceSystems } from "../shared/rendering/registerSharedJuiceSystems";
 import { resolveSpaceInvadersTheme } from "./mods/registry";

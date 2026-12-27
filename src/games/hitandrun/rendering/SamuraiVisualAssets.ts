@@ -1,5 +1,5 @@
 import type { Asset } from "expo-asset";
-import type { AssetSource, IAssetProvider } from "@tiny-aster/core";
+import type { AssetSource, IAssetProvider } from "@arcadekernel/core";
 import { resolveSpriteAssetOnce } from "./resolveSpriteAssetOnce";
 import {
   HIT_RUN_CHARACTER_ANIMATIONS,

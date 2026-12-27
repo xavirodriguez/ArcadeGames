@@ -2,7 +2,7 @@ import {
   System,
   World,
   CoreComponentRegistry
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { isSimulationFrozen } from "../systems/HitRunFeedbackSystem";
 import { computeFormationSlots } from "./waveFormations";
 import type {

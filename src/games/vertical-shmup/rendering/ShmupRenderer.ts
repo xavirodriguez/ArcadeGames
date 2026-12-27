@@ -1,4 +1,4 @@
-import { Renderer, RendererUtils } from "@tiny-aster/core";
+import { Renderer, RendererUtils } from "@arcadekernel/core";
 import { ShmupComponentRegistry } from "../types/ShmupTypes";
 import {
   drawShmupPlayer,

@@ -1,5 +1,5 @@
-import type { World } from "@tiny-aster/core";
-import { resolveThemeColorWithFallback } from "@tiny-aster/core";
+import type { World } from "@arcadekernel/core";
+import { resolveThemeColorWithFallback } from "@arcadekernel/core";
 import type { RacingComponentRegistry, RacingEventRegistry } from "../types/RacingRegistry";
 import type { TrackSpec } from "../types/TrackSpecSchema";
 

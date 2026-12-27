@@ -1,8 +1,8 @@
-import { World, Entity, createDeferredEntity } from "@tiny-aster/core";
+import { World, Entity, createDeferredEntity } from "@arcadekernel/core";
 import { EnemyBlueprints } from "./config/EnemyBlueprints";
 import { EnemyTagComponent } from "./components/EnemyTagComponent";
-import { TransformComponent, VelocityComponent, RenderComponent, ColliderComponent, CircleShape, BoxShape, ShapeType, CollisionEventsComponent, HealthComponent, BoundaryComponent, SpatialNodeComponent, TagComponent, TTLComponent, FrictionComponent, FactionComponent, resolveThemeColorWithFallback } from "@tiny-aster/core";
-import { getGameplayColor } from "@tiny-aster/gameplay-kit";
+import { TransformComponent, VelocityComponent, RenderComponent, ColliderComponent, CircleShape, BoxShape, ShapeType, CollisionEventsComponent, HealthComponent, BoundaryComponent, SpatialNodeComponent, TagComponent, TTLComponent, FrictionComponent, FactionComponent, resolveThemeColorWithFallback } from "@arcadekernel/core";
+import { getGameplayColor } from "@arcadekernel/gameplay-kit";
 
 /**
  * Interface for runtime overrides when creating an enemy.

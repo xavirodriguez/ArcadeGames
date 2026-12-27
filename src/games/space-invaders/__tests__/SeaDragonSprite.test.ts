@@ -1,7 +1,7 @@
 import * as fs from "fs";
 import * as path from "path";
-import type { RenderComponent } from "@tiny-aster/core";
-import { World } from "@tiny-aster/core";
+import type { RenderComponent } from "@arcadekernel/core";
+import { World } from "@arcadekernel/core";
 import type { SkCanvas } from "../../shared/rendering/SkiaContext";
 import { SpriteRegistry, SpriteAnimatorComponent, playAnimation, updateSpriteAnimator } from "../../shared/sprites";
 import {
@@ -15,7 +15,7 @@ import {
   preloadSeaDragonSkiaImage,
 } from "../rendering/SeaDragonVisuals";
 import { nauticalMod } from "../mods/registry";
-import { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
+import { SpaceInvadersComponentRegistry } from "@arcadekernel/games";
 
 SpriteRegistry.init();
 

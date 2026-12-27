@@ -1,5 +1,5 @@
-import { World, computeShipPhysics, InvulnerableComponent, MovementSystem, SpatialCullingSystem } from "@tiny-aster/core";
-import { CollisionLayers, BENEFICIAL_MUTATORS } from "@tiny-aster/gameplay-kit";
+import { World, computeShipPhysics, InvulnerableComponent, MovementSystem, SpatialCullingSystem } from "@arcadekernel/core";
+import { CollisionLayers, BENEFICIAL_MUTATORS } from "@arcadekernel/gameplay-kit";
 import { AsteroidsGame } from "../AsteroidsGame";
 import { createShip, createAsteroid, createBullet, fragmentAsteroid, spawnAsteroidWave } from "../EntityFactory";
 import { BulletPool } from "../EntityPool";

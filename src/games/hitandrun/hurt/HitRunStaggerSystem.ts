@@ -1,4 +1,4 @@
-import { System, World, CoreComponentRegistry } from "@tiny-aster/core";
+import { System, World, CoreComponentRegistry } from "@arcadekernel/core";
 
 /**
  * HitRun enemy FSMs already suspend their state updates while HitReaction is

@@ -1,8 +1,8 @@
 import { type Client } from "@colyseus/core";
 import { GeometryWarsState, GeometryWarsPlayer, GeometryWarsEnemy, GeometryWarsBullet } from "./schema/GeometryWarsState";
 import { z } from "zod";
-import { GeometryWarsGame, type GeometryWarsComponentRegistry, type GeometryWarsEventRegistry } from "@tiny-aster/games";
-import { World } from "@tiny-aster/core";
+import { GeometryWarsGame, type GeometryWarsComponentRegistry, type GeometryWarsEventRegistry } from "@arcadekernel/games";
+import { World } from "@arcadekernel/core";
 import { BaseRoom, type BaseJoinOptions } from "./BaseRoom";
 
 const RoomOptionsSchema = z.object({
@@ -80,7 +80,7 @@ export class GeometryWarsRoom extends BaseRoom<GeometryWarsState> {
 
     const entity = this.world.createEntity();
 
-    const blueprints = this.world.getResource<import("@tiny-aster/core").BlueprintRegistry<any, any, any>>("BlueprintRegistry");
+    const blueprints = this.world.getResource<import("@arcadekernel/core").BlueprintRegistry<any, any, any>>("BlueprintRegistry");
     const playerBlueprint = blueprints?.get("player");
     if (playerBlueprint) {
       playerBlueprint.spawn(this.world, entity, { x: player.x, y: player.y });

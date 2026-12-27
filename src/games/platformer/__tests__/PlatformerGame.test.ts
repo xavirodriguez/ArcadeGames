@@ -1,5 +1,5 @@
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
-import { CanvasRenderer } from "@tiny-aster/renderer-canvas";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
+import { CanvasRenderer } from "@arcadekernel/renderer-canvas";
 import { PlatformerGame } from "../PlatformerGame";
 
 describe("Platformer Game Simulation Tests", () => {

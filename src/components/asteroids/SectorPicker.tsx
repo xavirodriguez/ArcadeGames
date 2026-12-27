@@ -1,6 +1,6 @@
 import { FC } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { ASTEROIDS_SECTOR_SPECS, type SectorSpec } from "@tiny-aster/games";
+import { ASTEROIDS_SECTOR_SPECS, type SectorSpec } from "@arcadekernel/games";
 import { useTranslation } from "@/hooks/useTranslation";
 import { hapticSelection } from "@/utils/haptics";
 import { colors, spacing, typography, HUD_ACCENT_TOKENS, HUD_SURFACE_TOKENS } from "@/theme";
@@ -144,14 +144,14 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   chipNumSelected: {
-    color: colors.black,
+    color: colors.background,
   },
   bossDot: {
     color: colors.gold,
     fontSize: 10,
   },
   bossDotSelected: {
-    color: colors.black,
+    color: colors.background,
   },
   detailCard: {
     borderRadius: 8,

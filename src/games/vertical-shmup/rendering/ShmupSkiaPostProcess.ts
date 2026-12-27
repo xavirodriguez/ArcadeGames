@@ -1,4 +1,4 @@
-import type { World, CoreComponentRegistry, EffectDrawer } from "@tiny-aster/core";
+import type { World, CoreComponentRegistry, EffectDrawer } from "@arcadekernel/core";
 import { Skia, BlendMode, type SkPaint } from "../../shared/rendering/SkiaContext";
 import { SHMUP_COLOR_TOKENS, colorWithAlpha } from "./ShmupColorTokens";
 import { resolveShmupBloomParams, type ShmupBloomConfig } from "./ShmupBloomPostProcess";

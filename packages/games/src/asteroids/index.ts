@@ -1,4 +1,4 @@
-// Simulación Asteroids (paquete @tiny-aster/games, ADR-015 / Paso 2.3).
+// Simulación Asteroids (paquete @arcadekernel/games, ADR-015 / Paso 2.3).
 export { AsteroidsGame } from "./AsteroidsGame";
 export { AsteroidsDefinition } from "./AsteroidsDefinition";
 export * from "./AsteroidsNullGame";

@@ -1,4 +1,4 @@
-import { resolveThemeColorWithFallback, World, Entity } from "@tiny-aster/core";
+import { resolveThemeColorWithFallback, World, Entity } from "@arcadekernel/core";
 import { CentipedeComponentRegistry, CentipedeEventRegistry } from "../types/CentipedeTypes";
 import { CentipedeConfig } from "../types/CentipedeConfigSchema";
 import { CENTIPEDE_VISUAL_TOKENS } from "./CentipedeVisualTokens";

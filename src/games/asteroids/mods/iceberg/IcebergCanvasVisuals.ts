@@ -1,21 +1,21 @@
-import type { ShapeDrawer } from "@tiny-aster/core";
+import type { ShapeDrawer } from "@arcadekernel/core";
 import { resolveHitFlash, resolveInvulnerabilityPulse, resolveAsteroidHitFlash } from "../../../shared/rendering/RenderUtils";
 import {
   resolveAsteroidDrawSetup,
   resolvePlayerShipSetup
 } from "../../rendering/AsteroidsVisualHelpers";
-import type { AsteroidsComponentRegistry } from "@tiny-aster/games";
+import type { AsteroidsComponentRegistry } from "@arcadekernel/games";
 import {
   ICEBERG_PALETTE,
   ICEBERG_SHADOW_OFFSET,
   iceToneColor,
   hullToneColor
-} from "@tiny-aster/games";
+} from "@arcadekernel/games";
 import {
   ICEBREAKER_HULL_VERTS,
   ICEBREAKER_DECK_VERTS,
   scaleVerts
-} from "@tiny-aster/games";
+} from "@arcadekernel/games";
 import { buildFanFacets } from "./IcebergFacets";
 import { vertsForAsteroidEntity } from "./IcebergDrawUtils";
 

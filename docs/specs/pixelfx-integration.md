@@ -41,4 +41,4 @@ Build-time palette via PixelFX `--opts '{"palette":[...]}'`.
 - Runtime PixelFX `createFx` / `composite` in RN/Skia.
 - Parallel instance manager.
 - Runtime tint as the only Sumi-e solution.
-- Importing `pixelfx` npm package into `@tiny-aster/core`.
+- Importing `pixelfx` npm package into `@arcadekernel/core`.

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useSharedValue, withTiming, withSequence, withDelay, Easing } from 'react-native-reanimated';
-import type { ArcadeKernel, EventBus } from '@tiny-aster/core';
-import { ArcadeState } from '@tiny-aster/core';
+import type { ArcadeKernel, EventBus } from '@arcadekernel/core';
+import { ArcadeState } from '@arcadekernel/core';
 
 /**
  * Hook que maneja transiciones de UI basadas en cambios de estado del ArcadeKernel.

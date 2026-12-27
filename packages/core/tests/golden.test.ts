@@ -61,7 +61,7 @@ class DeterministicTestGame extends BaseGame<TestState, any> {
   }
 }
 
-describe("Golden determinism tests for TinyAster ECS", () => {
+describe("Golden determinism tests for ArcadeKernel ECS", () => {
   it("should yield identical hashes for identical simulations", async () => {
     // Run A
     const gameA = new DeterministicTestGame(12345);

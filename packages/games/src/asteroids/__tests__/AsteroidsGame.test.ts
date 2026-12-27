@@ -1,5 +1,5 @@
 import { AsteroidsGame } from "../AsteroidsGame";
-import { ServerUpdatePayload } from "@tiny-aster/core";
+import { ServerUpdatePayload } from "@arcadekernel/core";
 import { createPowerUp } from "../EntityFactory";
 import { colors } from "../../../../../src/theme/colors";
 

@@ -138,7 +138,7 @@ seguirán siendo neón.
 
 - No hay assets de UI Sumi-e: sellos, tinteros, paneles y botones se dibujan en canvas o React.
 - El audio actual usa MP3 genéricos (`shoot.mp3`, `hit.mp3`, `explosion.mp3`), no recetas Sumi-e.
-- `@tiny-aster/arcade-sound-kit` ya existe y puede generar los efectos; no hay que añadir un
+- `@arcadekernel/arcade-sound-kit` ya existe y puede generar los efectos; no hay que añadir un
   `SoundSynth` nuevo.
 
 ### 2.9 Piloto generativo del samurai

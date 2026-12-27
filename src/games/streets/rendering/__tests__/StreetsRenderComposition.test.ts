@@ -1,4 +1,4 @@
-import { CanvasRenderer } from "@tiny-aster/renderer-canvas";
+import { CanvasRenderer } from "@arcadekernel/renderer-canvas";
 import { createMockCanvasContext } from "../../../shared/testing/mockCanvasContext";
 import { StreetsGame } from "../../StreetsGame";
 import { STREETS_INPUT_BITS, type StreetsComponentRegistry } from "../../types/StreetsTypes";

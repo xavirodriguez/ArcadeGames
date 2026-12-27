@@ -1,6 +1,6 @@
-# Tiny Aster — Arquitectura maestra (blueprint integrador)
+# ArcadeKernel — Arquitectura maestra (blueprint integrador)
 
-> **Propósito:** consolidar en un solo mapa las decisiones de arquitectura vigentes de Tiny Aster para el gate Preproducción → Producción (`production/gate-checks/gate-check-2026-12-11.md`, bloqueadores 1 y 2).
+> **Propósito:** consolidar en un solo mapa las decisiones de arquitectura vigentes de ArcadeKernel para el gate Preproducción → Producción (`production/gate-checks/gate-check-2026-12-11.md`, bloqueadores 1 y 2).
 > **Naturaleza:** documento de consolidación, no de diseño nuevo. Ninguna decisión nueva se introduce aquí; toda afirmación sustantiva cita un ADR o código real (ruta).
 > **Artefacto compañero:** [control-manifest.md](./control-manifest.md) — hoja plana de reglas accionables extraída de estas mismas fuentes.
 > **Fecha de consolidación:** 2026-12-12 · **Rama verificada:** `fix/3games` (HEAD `cbf21a0a0` al consolidar).
@@ -63,7 +63,7 @@ Existen **7 archivos `adr-*.md` adicionales** en `docs/specs/` que **reutilizan 
 - [`AGENTS.md`](../../AGENTS.md) — identidad, paquetes, determinismo, input táctil sin `setState` (§6), seguridad (§5).
 - [`docs/agents/OPERATING_CONTRACT.md`](../agents/OPERATING_CONTRACT.md) — contrato operativo: verificación de contratos canónicos (§1), causas raíz (§2), fronteras (§3), cambios de contrato compartido (§4), ownership CI (§5), patrones de regresión (§7).
 - [`docs/ecs-baseline.md`](../ecs-baseline.md) — métricas MapStorage vs SparseSetStorage y decisión NO-GO para IDs numéricos internos de componentes a la escala actual.
-- [`docs/PROJECT_IDENTITY_AND_NAMING.md`](../PROJECT_IDENTITY_AND_NAMING.md) — Tiny Aster / `TinyAster` / `ArcadeGames` / `asteroides` legacy, reglas de nombres de paquetes, juegos y scripts.
+- [`docs/PROJECT_IDENTITY_AND_NAMING.md`](../PROJECT_IDENTITY_AND_NAMING.md) — ArcadeKernel / `ArcadeKernel` / `ArcadeGames` / `asteroides` legacy, reglas de nombres de paquetes, juegos y scripts.
 - Paquetes reales en disco: `packages/{core, gameplay-kit, network, network-colyseus, renderer-canvas, renderer-skia, react-native, arcade-sound-kit}` (8), servidor en `server/`, juegos en `src/games/` (16 directorios + `shared/`).
 - `docs/architecture/` contiene además documentos no-ADR (`GAME_FEEL_ARCHITECTURE.md`, `ANIMATION_COMPOSITION.md`, `SHARED_PROCEDURAL_MOTION.md`, `locomotion-*.md`, `duplication-consolidation-ledger.md`). No forman parte de la serie ADR-001…013 y no se consolidan aquí como decisiones.
 
@@ -73,16 +73,16 @@ Monorepo `pnpm`/Turborepo: app Expo/React Native raíz (workspace privado `aster
 
 | Paquete / workspace | Nombre npm (verificado en su `package.json`) | Responsabilidad | Dependencias declaradas en manifest |
 |---|---|---|---|
-| `packages/core` | `@tiny-aster/core` | ECS (`World`, `Schedule`), loop de timestep fijo, física, snapshots/rollback, sistemas compartidos (TTL, Juice, Particles), contratos de audio (`IAudioPlayer`), assets | Ninguna (`dependencies: {}`) |
-| `packages/gameplay-kit` | `@tiny-aster/gameplay-kit` | Sistemas reutilizables: combate/daño, loot, power-ups, oleadas (`SpawnDirectorSystem`), blueprints de enemigos, mutadores, IA | `@tiny-aster/core` |
-| `packages/network` | `@tiny-aster/network` | Predicción (`RemoteInputPredictor`, `PredictionBuffer`), interpolación remota, `InputRingBuffer`, `InputSerializer` | **Ninguna declarada** — ver D-08 (§10) |
-| `packages/network-colyseus` | `@tiny-aster/network-colyseus` | Adaptador de transporte Colyseus cliente | `@tiny-aster/core`, `@colyseus/sdk` |
-| `packages/renderer-canvas` | `@tiny-aster/renderer-canvas` | Backend web `CanvasRenderingContext2D` | `@tiny-aster/core` |
-| `packages/renderer-skia` | `@tiny-aster/renderer-skia` | Backend nativo `@shopify/react-native-skia` | `@tiny-aster/core`, `@shopify/react-native-skia` |
-| `packages/react-native` | `@tiny-aster/react-native` | Hooks/providers React ↔ `World` ECS, audio Expo | `@tiny-aster/core`, `@tiny-aster/network-colyseus` |
-| `packages/arcade-sound-kit` | `@tiny-aster/arcade-sound-kit` | DSP procedural determinista (recetas → WAV/PCM), CLI `ask-generate` | `wavefile` |
+| `packages/core` | `@arcadekernel/core` | ECS (`World`, `Schedule`), loop de timestep fijo, física, snapshots/rollback, sistemas compartidos (TTL, Juice, Particles), contratos de audio (`IAudioPlayer`), assets | Ninguna (`dependencies: {}`) |
+| `packages/gameplay-kit` | `@arcadekernel/gameplay-kit` | Sistemas reutilizables: combate/daño, loot, power-ups, oleadas (`SpawnDirectorSystem`), blueprints de enemigos, mutadores, IA | `@arcadekernel/core` |
+| `packages/network` | `@arcadekernel/network` | Predicción (`RemoteInputPredictor`, `PredictionBuffer`), interpolación remota, `InputRingBuffer`, `InputSerializer` | **Ninguna declarada** — ver D-08 (§10) |
+| `packages/network-colyseus` | `@arcadekernel/network-colyseus` | Adaptador de transporte Colyseus cliente | `@arcadekernel/core`, `@colyseus/sdk` |
+| `packages/renderer-canvas` | `@arcadekernel/renderer-canvas` | Backend web `CanvasRenderingContext2D` | `@arcadekernel/core` |
+| `packages/renderer-skia` | `@arcadekernel/renderer-skia` | Backend nativo `@shopify/react-native-skia` | `@arcadekernel/core`, `@shopify/react-native-skia` |
+| `packages/react-native` | `@arcadekernel/react-native` | Hooks/providers React ↔ `World` ECS, audio Expo | `@arcadekernel/core`, `@arcadekernel/network-colyseus` |
+| `packages/arcade-sound-kit` | `@arcadekernel/arcade-sound-kit` | DSP procedural determinista (recetas → WAV/PCM), CLI `ask-generate` | `wavefile` |
 | Raíz (`asteroides`) | — (privado) | App Expo que ensambla todos los paquetes | — |
-| `server/` | `asteroides-server` | Simulación autoritativa Colyseus headless | `@tiny-aster/core`, `@tiny-aster/network`, `@colyseus/*` — **sin** `gameplay-kit` (D-07) |
+| `server/` | `asteroides-server` | Simulación autoritativa Colyseus headless | `@arcadekernel/core`, `@arcadekernel/network`, `@colyseus/*` — **sin** `gameplay-kit` (D-07) |
 
 Grafo de dependencia permitido y su enforcement: ADR-007 (linters de frontera por paquete: `check:core-boundaries`, `check:gameplay-kit-boundaries`, `check:network-boundaries`, `check:input-contract`, verificados como scripts en el `package.json` raíz). `core` no importa React Native, Expo, Colyseus ni Skia ([`AGENTS.md:28`](../../AGENTS.md), ADR-007). El servidor no importa UI/React ([`AGENTS.md:181`](../../AGENTS.md), ADR-003) y existe guarda ejecutable: `server/src/__tests__/ServerHeadlessBoundary.test.ts` (citado en `docs/agents/OPERATING_CONTRACT.md:110`).
 
@@ -138,9 +138,9 @@ Estado real, distinto de la ruta que cita ADR-002 (D-06):
 
 Decisión: **ADR-003 Accepted** (predicción cliente + reconciliación servidor vía Colyseus).
 
-- **Cliente** (`@tiny-aster/network` + `@tiny-aster/network-colyseus`, ADR-003): input local → `CompactInputFrame`; predicción inmediata sobre el mismo `World`; al llegar la actualización del servidor, rewind + re-simulación con `InputRingBuffer`/`PredictionBuffer`; verificación por hash; `RemoteInputPredictor` para remotos. Archivos reales: `packages/network/src/{InputRingBuffer,PredictionBuffer,InputSerializer,RemoteInputPredictor,InterpolationSystem}.ts`. El adaptador Colyseus real es `ColyseusTransport` (`packages/network-colyseus/src/ColyseusTransport.ts:6`), no `ColyseusClient.ts`/`ColyseusRoom.ts` como cita ADR-003 (D-06). Capacidad por defecto del anillo: **256** frames (`packages/network/src/InputRingBuffer.ts:29`), no los 120 que afirma ADR-003.
+- **Cliente** (`@arcadekernel/network` + `@arcadekernel/network-colyseus`, ADR-003): input local → `CompactInputFrame`; predicción inmediata sobre el mismo `World`; al llegar la actualización del servidor, rewind + re-simulación con `InputRingBuffer`/`PredictionBuffer`; verificación por hash; `RemoteInputPredictor` para remotos. Archivos reales: `packages/network/src/{InputRingBuffer,PredictionBuffer,InputSerializer,RemoteInputPredictor,InterpolationSystem}.ts`. El adaptador Colyseus real es `ColyseusTransport` (`packages/network-colyseus/src/ColyseusTransport.ts:6`), no `ColyseusClient.ts`/`ColyseusRoom.ts` como cita ADR-003 (D-06). Capacidad por defecto del anillo: **256** frames (`packages/network/src/InputRingBuffer.ts:29`), no los 120 que afirma ADR-003.
 - **Servidor** (`server/`, ADR-003): una `World` por sala, timestep fijo, recibe `CompactInputFrame` (el cliente nunca envía posiciones autoritativas, [`AGENTS.md:180`](../../AGENTS.md)), broadcast de snapshot SoA. No hay `server/src/rooms/GameRoom.ts`: la base real es `BaseRoom` (`server/src/BaseRoom.ts:59`) con salas por juego (`AsteroidsRoom`, `FlappyBirdRoom`, `PongRoom`, `GeometryWarsRoom`, `SpaceInvadersRoom` en `server/src/`), más capa de replicación propia ausente de ADR-003 (`server/src/replication/`: legacy/interest/delta/budget/binary). Se registra el hecho; su decisión ADR es pendiente (§11).
-- **Aislamiento:** el servidor importa solo `@tiny-aster/core` y `@tiny-aster/network` en su manifest (`server/package.json`) y no debe importar UI/React/presentation — incluye no importar temas ni `SpriteRegistry` en carga de módulo de juegos headless, con guarda `ServerHeadlessBoundary.test.ts` (OPERATING_CONTRACT §7, `:110`).
+- **Aislamiento:** el servidor importa solo `@arcadekernel/core` y `@arcadekernel/network` en su manifest (`server/package.json`) y no debe importar UI/React/presentation — incluye no importar temas ni `SpriteRegistry` en carga de módulo de juegos headless, con guarda `ServerHeadlessBoundary.test.ts` (OPERATING_CONTRACT §7, `:110`).
 
 ## 7. Input: contrato canónico + touch sin `setState`
 
@@ -177,7 +177,7 @@ Cada ítem contrapone la afirmación ADR con la evidencia en disco. **Ningún ba
 | D-05 | ADR-003: `SnapshotHash` = FNV-1a **64-bit** | `SnapshotHash.ts:53,60` declara FNV-1a de **32 bits** sobre `Float64Array`/`Int32Array` |
 | D-06 | Rutas/firmas: `core/src/renderer/IRenderer.ts` con `beginFrame/drawShape` (ADR-002); `ColyseusClient.ts`/`ColyseusRoom.ts` y `server/src/rooms/GameRoom.ts` (ADR-003); `arcade-sound-kit/src/{generator,recipes,cli/ask-generate}` (ADR-005); `scripts/sprites/{AtlasPacker,ManifestGenerator}` (ADR-006); `InputRingBuffer` de 120 ticks (ADR-003) | Contrato real `Renderer` en `packages/core/src/rendering/Renderer.ts:17`; `ColyseusTransport.ts`; `BaseRoom.ts` + salas por juego; `src/cli.ts` + `src/core/`; `SpritePipeline.ts`; anillo por defecto 256 (`InputRingBuffer.ts:29`). Los conceptos existen; las rutas/firmas literales del ADR no |
 | D-07 | ADR-007 y `AGENTS.md:37`: server consume `core, network, gameplay-kit` | `server/package.json` declara solo `core` + `network`; cero imports de `gameplay-kit` en `server/src/` (verificado por grep). O sobra la afirmación o falta la dependencia |
-| D-08 | `AGENTS.md:30`: `@tiny-aster/network` «depends exclusively on `@tiny-aster/core`» | `packages/network/package.json` declara `dependencies: {}` pese a importar tipos de core (`packages/network/src/NetTypes.ts:21` re-exporta desde `@tiny-aster/core`). Dependencia de código sin declarar en manifest — pendiente de verificación de build (tsup/paths) |
+| D-08 | `AGENTS.md:30`: `@arcadekernel/network` «depends exclusively on `@arcadekernel/core`» | `packages/network/package.json` declara `dependencies: {}` pese a importar tipos de core (`packages/network/src/NetTypes.ts:21` re-exporta desde `@arcadekernel/core`). Dependencia de código sin declarar en manifest — pendiente de verificación de build (tsup/paths) |
 | D-09 | ADR-010 dibuja `InputFrame` con `taps/flings/laneShifts` como contrato normalizado único | El contrato canónico real es `CanonicalInputState.actions: readonly …[]` (`CanonicalInput.ts:86`, OPERATING_CONTRACT §1) y `CompactInputFrame {t,b,a?}` (`InputFrame.ts`); los `taps` viven en `TouchInputState`. ADR-010 es una simplificación que no debe tomarse como firma |
 | D-10 | ADR-008/ADR-009: baselines en `etc/typecast-baseline.json` / `etc/duplication-baseline.json`; jscpd `threshold: 0` | Baselines reales en `scripts/*.json` (`typecast-ratchet.ts:17`, `duplication-ratchet.ts:14`); `.jscpd.json` real con `threshold: 1.0` y exclusiones de generados. `etc/` solo contiene `asteroides.api.md` y `tsdoc-metadata.json` |
 | D-11 | Serie specs: adr-002-presentation «migración en curso», adr-002-freeze «CI validation pending», adr-004/005 locomotion «pending CI verification», adr-003-gateway «Propuesto» con EventBus bloqueante (§2.2) | Estados de las cuatro piezas técnicas de presentación/locomoción/freeze dependen de verificación CI o de una extensión de EventBus aún no validada, según sus propios encabezados. No deben citarse como cerradas sin re-verificar |

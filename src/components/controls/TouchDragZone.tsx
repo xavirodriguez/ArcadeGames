@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import { TouchInputState, mapFingerToPaddle } from "@tiny-aster/core";
+import { TouchInputState, mapFingerToPaddle } from "@arcadekernel/core";
 import Animated, { useSharedValue, runOnJS } from "react-native-reanimated";
 import { useGestureHandlerRootViewCheck } from "./useGestureHandlerRootViewCheck";
 

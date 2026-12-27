@@ -5,7 +5,7 @@ import {
   Entity,
   BlueprintDefinition,
   SystemPhase
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { getWeaponDefinition } from "./HitRunWeaponCatalog";
 import type { HitRunWeaponId, HitRunWeaponState } from "./HitRunWeaponTypes";
 import {
@@ -31,7 +31,7 @@ export interface WeaponPickupSpawnArgs {
 
 export function createWeaponPickupBlueprint(): BlueprintDefinition<
   CoreComponentRegistry,
-  import("@tiny-aster/core").EventRegistry,
+  import("@arcadekernel/core").EventRegistry,
   WeaponPickupSpawnArgs
 > {
   return {

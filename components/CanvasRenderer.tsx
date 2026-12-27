@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View, StyleSheet, Platform } from "react-native";
 import { useFrameCallback, useSharedValue, runOnJS } from "react-native-reanimated";
-import { World, GameLoop, CoreComponentRegistry, resolveViewport } from "@tiny-aster/core";
-import { CanvasRenderer as EngineCanvasRenderer } from "@tiny-aster/renderer-canvas";
+import { World, GameLoop, CoreComponentRegistry, resolveViewport } from "@arcadekernel/core";
+import { CanvasRenderer as EngineCanvasRenderer } from "@arcadekernel/renderer-canvas";
 import { useGameWheel } from "@/src/hooks/useGameWheel";
 import { subscribeRenderFrames } from "@/src/games/shared/rendering/subscribeRenderFrames";
 import { useFieldRect, useGameLayoutInsets } from "@/components/ui/GameLayoutShell";
@@ -15,7 +15,7 @@ let SkiaPictureComponent: any = null;
 let SkiaApi: any = null;
 if (Platform.OS !== "web") {
   try {
-    const SkiaModule = require("@tiny-aster/renderer-skia");
+    const SkiaModule = require("@arcadekernel/renderer-skia");
     SkiaRendererClass = SkiaModule.SkiaRenderer;
   } catch (_err) {
     // Skia renderer optional; native canvas absent until wired

@@ -1,5 +1,5 @@
 import { MutatorRegistry, BENEFICIAL_MUTATORS } from "../../../utils/MutatorRegistry";
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 
 describe("Meta-progression Store & Draft - supportedGames Filtering", () => {
   it("should include hyper_drift for asteroids but exclude hyper_drift for pong", () => {

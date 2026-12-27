@@ -1,4 +1,4 @@
-import { System, resetTrailComponent } from '@tiny-aster/core';
+import { System, resetTrailComponent } from '@arcadekernel/core';
 import type { AsteroidsComponentRegistry, AsteroidsFieldComponent } from '../types/components';
 import type { AsteroidsConfig } from '../types/config';
 import { getLevelConfig } from '../types/config';
@@ -26,7 +26,7 @@ import {
  * - Local `dtScale` zones apply displacement compensation (`t += v * (scale - 1) * deltaTime`)
  *   instead of mutating the global `deltaTime`, keeping `PhysicsIntegrateSystem` deterministic.
  * - Gravity/magnet/current fields and linked portals are direct candidates to promote into
- *   `@tiny-aster/gameplay-kit` as reusable `ForceFieldSystem` and `PortalSystem`.
+ *   `@arcadekernel/gameplay-kit` as reusable `ForceFieldSystem` and `PortalSystem`.
  */
 export class AsteroidsEnvironmentSystem extends System<AsteroidsComponentRegistry, AsteroidsEvents> {
   public update(world: AsteroidsWorld, deltaTime: number): void {

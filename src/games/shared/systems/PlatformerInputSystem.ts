@@ -1,4 +1,4 @@
-import { World, System, CoreComponentRegistry, TouchInputState } from "@tiny-aster/core";
+import { World, System, CoreComponentRegistry, TouchInputState } from "@arcadekernel/core";
 
 /**
  * System that maps game actions to platformer horizontal movement,

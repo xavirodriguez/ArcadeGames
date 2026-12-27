@@ -1,4 +1,4 @@
-import { System, World, WorldUtils } from "@tiny-aster/core";
+import { System, World, WorldUtils } from "@arcadekernel/core";
 import { ArkanoidComponentRegistry, ArkanoidEventRegistry } from "../types/ArkanoidTypes";
 import { ArkanoidConfig, DEFAULT_ARKANOID_CONFIG } from "../types/ArkanoidConfigSchema";
 import { ArkanoidEnemyFactory } from "../enemies/ArkanoidEnemyFactory";

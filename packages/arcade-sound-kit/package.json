@@ -1,5 +1,5 @@
 {
-  "name": "@tiny-aster/arcade-sound-kit",
+  "name": "@arcadekernel/arcade-sound-kit",
   "version": "0.2.1",
   "description": "Procedural sound-design toolkit for arcade games. Recipe-based SFX with layered primitives, variation, loops and offline WAV + manifest export.",
   "type": "commonjs",

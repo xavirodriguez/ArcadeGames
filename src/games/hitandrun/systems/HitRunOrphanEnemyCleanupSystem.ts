@@ -4,7 +4,7 @@
  * A completed spawn script is not evidence that remaining enemies are orphans:
  * valid enemies must remain alive until defeated through the combat pipeline.
  */
-import { System, World, CoreComponentRegistry } from "@tiny-aster/core";
+import { System, World, CoreComponentRegistry } from "@arcadekernel/core";
 
 function isPlayer(world: World<CoreComponentRegistry>, entity: number): boolean {
   return world.hasComponent(entity, "BeltInput") ||

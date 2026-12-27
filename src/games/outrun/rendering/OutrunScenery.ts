@@ -1,4 +1,4 @@
-import type { World } from "@tiny-aster/core";
+import type { World } from "@arcadekernel/core";
 import { scenarioHash } from "./OutrunPalettes";
 import { computeOutrunCurvatureParallaxPx } from "./OutrunVisualHelpers";
 import { createVisualPaletteResource, groundColorAtDepth, lerpColor } from "../utils/palette";
@@ -13,6 +13,8 @@ import type {
   OutrunVisualPoint, OutrunVisualPaletteResource, OutrunParallaxState
 } from "../types/OutrunVisualTypes";
 import type { OutrunComponentRegistry, RaceStateComponent, RoadData } from "../types/OutrunTypes";
+
+export const OUTRUN_SCENERY_CACHE_MAX_ENTRIES = 48;
 
 export interface SkyBandLayout { y: number; height: number; color: string; }
 export interface CloudLayout { x: number; y: number; width: number; height: number; }

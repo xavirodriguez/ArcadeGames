@@ -1,6 +1,6 @@
-import { System, World } from "@tiny-aster/core";
+import { System, World } from "@arcadekernel/core";
 import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
-import { MutatorRegistry } from "@tiny-aster/gameplay-kit";
+import { MutatorRegistry } from "@arcadekernel/gameplay-kit";
 
 /**
  * WaveTransitionSystem manages the breve (e.g. 800ms) intermission in WAVE_TRANSITION phase

@@ -1,4 +1,4 @@
-import type { Theme } from "@tiny-aster/core";
+import type { Theme } from "@arcadekernel/core";
 import type { FlappyThemeModule, FlappyThemeId } from "./types";
 import { OFFICE_PAPER_THEME_ID } from "../theme/FlappyThemeShared";
 import { neonThemeModule } from "./neon/NeonTheme";

@@ -12,7 +12,7 @@ jest.mock("react-native-reanimated", () => ({
   },
 }));
 
-import { TransitionRegistry } from "@tiny-aster/core";
+import { TransitionRegistry } from "@arcadekernel/core";
 import { CutsceneTransitionOverlay } from "../CutsceneTransitionOverlay";
 import {
   CUTSCENE_TRANSITION_MAP,

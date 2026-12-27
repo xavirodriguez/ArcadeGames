@@ -1,6 +1,6 @@
-import { BaseConfigSchema } from "@tiny-aster/core";
+import { BaseConfigSchema } from "@arcadekernel/core";
 import { z } from "zod";
-import { applyFixedViewportDefaults, ScreenDimensionsSchema } from "@tiny-aster/gameplay-kit";
+import { applyFixedViewportDefaults, ScreenDimensionsSchema } from "@arcadekernel/gameplay-kit";
 
 export const TileTypeSchema = z.enum(["path", "buildable", "blocked", "spawn", "base"]);
 

@@ -1,4 +1,4 @@
-import { resolveViewport } from "@tiny-aster/core";
+import { resolveViewport } from "@arcadekernel/core";
 import {
   buildViewportInput,
   buildViewportInputKey,

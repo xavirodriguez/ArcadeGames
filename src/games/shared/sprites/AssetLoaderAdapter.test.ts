@@ -1,4 +1,4 @@
-import { AssetLoader, type AssetDescriptor, type AssetSource, type SpriteSheetDefinition } from "@tiny-aster/core";
+import { AssetLoader, type AssetDescriptor, type AssetSource, type SpriteSheetDefinition } from "@arcadekernel/core";
 import { SpriteRegistry } from "./SpriteRegistry";
 import { loadSpriteSheetWithAssetLoader } from "./AssetLoaderAdapter";
 

@@ -1,4 +1,4 @@
-import { System, World } from "@tiny-aster/core";
+import { System, World } from "@arcadekernel/core";
 import { STREET_WORLD_WIDTH, computeCameraTarget } from "../streetsRules";
 import { getStreetStage } from "../streetsStages";
 import type { StreetsComponentRegistry, StreetsEventRegistry } from "../types/StreetsTypes";

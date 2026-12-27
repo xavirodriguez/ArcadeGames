@@ -1,4 +1,4 @@
-import { CanvasRenderer } from "@tiny-aster/renderer-canvas";
+import { CanvasRenderer } from "@arcadekernel/renderer-canvas";
 import { createMockCanvasContext } from "../../../shared/testing/mockCanvasContext";
 import { ShogunGame } from "../../ShogunGame";
 import { SHOGUN_INPUT_BITS, type ShogunComponentRegistry } from "../../types/ShogunTypes";

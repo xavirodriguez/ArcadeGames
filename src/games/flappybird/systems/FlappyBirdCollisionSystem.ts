@@ -1,11 +1,11 @@
-import { World, ComponentType, WorldUtils } from "@tiny-aster/core";
-import { System } from "@tiny-aster/core";
-import { Entity, TransformComponent, CollisionEventsComponent, ColliderComponent, ShapeType, RenderComponent } from "@tiny-aster/core";
+import { World, ComponentType, WorldUtils } from "@arcadekernel/core";
+import { System } from "@arcadekernel/core";
+import { Entity, TransformComponent, CollisionEventsComponent, ColliderComponent, ShapeType, RenderComponent } from "@arcadekernel/core";
 import { IFlappyBirdGame } from "../types/GameInterfaces";
 import { FlappyBirdState, BirdComponent, PipeComponent, GroundComponent, FlappyBirdComponentRegistry } from "../types/FlappyBirdTypes";
-import { Juice } from "@tiny-aster/core";
-import { createEmitter } from "@tiny-aster/core";
-import { EventBus } from "@tiny-aster/core";
+import { Juice } from "@arcadekernel/core";
+import { createEmitter } from "@arcadekernel/core";
+import { EventBus } from "@arcadekernel/core";
 
 /**
  * System that reacts to collision events between the bird and pipes or ground.

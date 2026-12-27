@@ -16,7 +16,7 @@
 
 | Field | Value |
 |-------|-------|
-| **TR-ID** | PT-001 §Critical: "Audio missing — `@tiny-aster/arcade-sound-kit` not integrated"; action item ST-016 (owner audio-director) |
+| **TR-ID** | PT-001 §Critical: "Audio missing — `@arcadekernel/arcade-sound-kit` not integrated"; action item ST-016 (owner audio-director) |
 | **ADR Refs** | ADR-001 (ECS/determinism — audio is presentation-only, never in snapshot); `IAudioPlayer` contract (`packages/core`), `WebAudioPlayer` lifecycle per ST-013 |
 | **GDD Coverage** | Asteroids (EP-005), audio feedback |
 | **Epic** | EP-005 |
@@ -40,7 +40,7 @@
 
 | AC | Criterion | Verification / evidence file |
 |----|-----------|------------------------------|
-| AC-01 | Inventory complete: every `PlaySFX` name emitted by Asteroids systems is listed and resolves to a recipe in `@tiny-aster/arcade-sound-kit` (or a recipe is added) | Inventory table + automated coverage test in evidence |
+| AC-01 | Inventory complete: every `PlaySFX` name emitted by Asteroids systems is listed and resolves to a recipe in `@arcadekernel/arcade-sound-kit` (or a recipe is added) | Inventory table + automated coverage test in evidence |
 | AC-02 | App layer subscribes to `PlaySFX` and plays through `IAudioPlayer` (WebAudio on web, native player on mobile), honoring `volume`/`pitchRange`/`cooldownMs`; player created/resumed after user gesture (autoplay policy) and disposed on unmount per ST-013 lifecycle contract | Wiring code + Chromium E2E audible-playback evidence (context `running` + effective playback signals, per ST-013 three-signal method) |
 | AC-03 | No audio side effects in authoritative paths: silent in headless/server; no double-play on rollback resimulation (presentation events suppressed or deduped during `isReSimulating` replay as applicable) | Determinism suites green; event-count assertion during rollback scenario |
 | AC-04 | Master mute/volume behavior follows existing app audio settings (no new settings surface invented by this story) | Manual/settings evidence recorded |

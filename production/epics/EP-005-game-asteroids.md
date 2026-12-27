@@ -35,7 +35,7 @@ Implement **complete Asteroids game** per GDD-ASTEROIDS:
 | **ADR-002** | Works on Canvas + Skia, visual parity |
 | **ADR-003** | Multiplayer via rollback netcode |
 | **ADR-004** | Fixed 1/60s timestep |
-| **ADR-005** | Procedural sounds via `@tiny-aster/arcade-sound-kit` |
+| **ADR-005** | Procedural sounds via `@arcadekernel/arcade-sound-kit` |
 | **ADR-006** | All assets via Aseprite → manifest pipeline |
 | **ADR-007** | Game code in `src/games/asteroids/`, no engine deps |
 | **ADR-010** | Touch + keyboard + gamepad unified |

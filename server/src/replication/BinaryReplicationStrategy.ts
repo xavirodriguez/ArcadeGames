@@ -1,5 +1,5 @@
 import { ReplicationStrategy, ReplicationResult } from "./ReplicationStrategy";
-import { filterSoASnapshot, BinaryCompression, SnapshotSerializer } from "@tiny-aster/core";
+import { filterSoASnapshot, BinaryCompression, SnapshotSerializer } from "@arcadekernel/core";
 import type { ReplicationBinaryRoom, ReplicationClient, ReplicationInterestEntity, ReplicationState } from "./ReplicationContracts";
 import { requireReplicationWorld } from "./ReplicationContracts";
 

@@ -7,7 +7,7 @@ Accepted
 2026-12-03
 
 ## Context
-Tiny Aster targets:
+ArcadeKernel targets:
 - **Web**: Expo Web → `CanvasRenderingContext2D`
 - **Native iOS/Android**: Expo + React Native → `@shopify/react-native-skia` (GPU)
 
@@ -28,13 +28,13 @@ interface IRenderer {
 }
 ```
 
-### 2. Canvas Renderer (`@tiny-aster/renderer-canvas`)
+### 2. Canvas Renderer (`@arcadekernel/renderer-canvas`)
 - `CanvasRenderer` implements `IRenderer`
 - Uses `CanvasRenderingContext2D`
 - `CanvasShapeDrawers`, `CanvasSpriteDrawer`
 - Runs in browser main thread
 
-### 3. Skia Renderer (`@tiny-aster/renderer-skia`)
+### 3. Skia Renderer (`@arcadekernel/renderer-skia`)
 - `SkiaRenderer` implements `IRenderer`
 - Uses `@shopify/react-native-skia` (Skia GPU)
 - `SkiaShapeDrawers`, `SkiaSpriteDrawer`

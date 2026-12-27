@@ -2,7 +2,7 @@ import {
   SystemPhase,
   World,
   CoreComponentRegistry
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { HitRunFeedbackSystem } from "./HitRunFeedbackSystem";
 import { HitRunCombatDefenseSystem } from "../combat/HitRunCombatDefenseSystem";
 import {

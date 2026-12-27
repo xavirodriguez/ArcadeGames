@@ -1,4 +1,4 @@
-import { World, THEME_RESOURCE_KEY, resolveThemeColor } from "@tiny-aster/core";
+import { World, THEME_RESOURCE_KEY, resolveThemeColor } from "@arcadekernel/core";
 import {
   aquiHayDragonesConceptPack,
   AQUI_HAY_DRAGONES_PALETTE,
@@ -6,7 +6,7 @@ import {
 } from "../../../theme/conceptPacks/aquiHayDragonesConceptPack";
 import { availableConceptPacks } from "../../../theme/conceptPacks";
 import { resolveInvaderColor, resolveInvaderRenderSetup } from "../rendering/SpaceInvadersVisualUtils";
-import { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
+import { SpaceInvadersComponentRegistry } from "@arcadekernel/games";
 
 describe("Aquí hay dragones Concept Pack (nautical-chart)", () => {
   it("registers under both aqui_hay_dragones and nautical-chart ids", () => {

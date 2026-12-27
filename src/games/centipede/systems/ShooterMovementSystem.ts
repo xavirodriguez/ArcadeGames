@@ -1,4 +1,4 @@
-import { System, World, TouchInputState, IInputSystem } from "@tiny-aster/core";
+import { System, World, TouchInputState, IInputSystem } from "@arcadekernel/core";
 import { CentipedeComponentRegistry, CentipedeEventRegistry, CentipedeInput } from "../types/CentipedeTypes";
 import { CentipedeConfig, DEFAULT_CENTIPEDE_CONFIG } from "../types/CentipedeConfigSchema";
 import { cellColOf, cellKey, cellRowOf } from "../utils/CentipedeHelpers";

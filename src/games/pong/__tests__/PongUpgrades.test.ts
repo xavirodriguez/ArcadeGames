@@ -1,4 +1,4 @@
-import { World, SystemPhase, TransformComponent, VelocityComponent } from "@tiny-aster/core";
+import { World, SystemPhase, TransformComponent, VelocityComponent } from "@arcadekernel/core";
 import { PongGame } from "../PongGame";
 import { AIPongController } from "../input/AIPongController";
 import { BENEFICIAL_MUTATORS } from "../../../utils/MutatorRegistry";

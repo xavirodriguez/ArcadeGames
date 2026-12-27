@@ -1,4 +1,4 @@
-import { World, SystemPhase, CollisionSystem2D } from "@tiny-aster/core";
+import { World, SystemPhase, CollisionSystem2D } from "@arcadekernel/core";
 import { FlappyBirdGame } from "../FlappyBirdGame";
 import { FLAPPY_CONFIG } from "../types/FlappyBirdTypes";
 
@@ -7,7 +7,7 @@ describe("Flappy Bird Gameplay, Input and Collision Mechanics", () => {
   let world: any;
 
   beforeEach(async () => {
-    game = new FlappyBirdGame({ isMultiplayer: false });
+    game = new FlappyBirdGame();
     await game.init();
     world = game.getWorld();
   });

@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
 import { storePreviousTransforms, getInterpolatedPosition } from "../rendering/HitRunRenderInterpolation";
 
 describe("M10: Render interpolation with alpha and previous transforms", () => {

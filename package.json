@@ -33,14 +33,14 @@
     "deploy:prod": "pnpm exec eas update --branch production --message 'Production deploy'",
     "deploy:dev": "pnpm exec eas update --branch development --message 'Dev deploy'",
     "docs:generate": "pnpm exec api-documenter markdown -i temp -o docs/api-reference",
-    "docs:extract": "pnpm --filter=@tiny-aster/core exec tsup src/index.ts src/games/asteroids/index.ts --format esm --dts-only --clean && node scripts/prepare-docs-directories.js && pnpm exec api-extractor run --local",
+    "docs:extract": "pnpm --filter=@arcadekernel/core exec tsup src/index.ts src/games/asteroids/index.ts --format esm --dts-only --clean && node scripts/prepare-docs-directories.js && pnpm exec api-extractor run --local",
     "docs:check": "node --test scripts/docs-check.test.mjs && node scripts/docs-check.mjs",
     "release:validate": "node --import tsx scripts/validate-release-targets.ts",
     "release:gate": "node --import tsx scripts/release-gate.ts",
     "test:release-gate": "node --import tsx --test scripts/release-gate.test.ts",
     "docs:build": "pnpm docs:extract && pnpm docs:generate",
-    "build:core": "pnpm --filter=@tiny-aster/core build",
-    "typecheck:core": "pnpm --filter=@tiny-aster/core typecheck",
+    "build:core": "pnpm --filter=@arcadekernel/core build",
+    "typecheck:core": "pnpm --filter=@arcadekernel/core typecheck",
     "typecheck:app": "pnpm exec tsc -p tsconfig.json --noEmit",
     "check:core-boundaries": "bash ./scripts/check-core-boundaries.sh",
     "check:gameplay-kit-boundaries": "bash ./scripts/check-gameplay-kit-boundaries.sh",
@@ -50,7 +50,7 @@
     "check:ratchet": "NODE_OPTIONS=\"--max-old-space-size=8192\" pnpm exec tsx scripts/typecast-ratchet.ts",
     "type-debt:inventory": "NODE_OPTIONS=\"--max-old-space-size=8192\" pnpm exec tsx scripts/typecast-inventory.ts",
     "ratchet:update": "NODE_OPTIONS=\"--max-old-space-size=8192\" pnpm exec tsx scripts/typecast-ratchet.ts --update",
-    "sound:golden:update": "pnpm --filter=@tiny-aster/arcade-sound-kit golden:update",
+    "sound:golden:update": "pnpm --filter=@arcadekernel/arcade-sound-kit golden:update",
     "check:duplication": "pnpm exec tsx scripts/duplication-ratchet.ts",
     "jscpd": "pnpm exec jscpd --min-lines 10 --min-tokens 70 --reporters json,html --output reports/jscpd packages server",
     "jscpd:ci": "pnpm exec jscpd --min-lines 10 --min-tokens 70 --reporters json --output reports/jscpd packages server",
@@ -63,7 +63,7 @@
     "detect:duplicates": "pnpm exec tsx scripts/detect-duplicates.ts",
     "check:game-patterns": "pnpm exec tsx scripts/check-game-patterns.ts",
     "story:lint": "pnpm exec tsx scripts/story-lint.ts",
-    "ci": "pnpm run build:core && pnpm --filter=@tiny-aster/gameplay-kit build && pnpm run check:agent-guardrails && pnpm run docs:check && pnpm run typecheck:app && pnpm run bench:asteroids:smoke",
+    "ci": "pnpm run build:core && pnpm --filter=@arcadekernel/gameplay-kit build && pnpm run check:agent-guardrails && pnpm run docs:check && pnpm run typecheck:app && pnpm run bench:asteroids:smoke",
     "check:ci-ownership": "node --test scripts/ci-validation-ownership.test.mjs",
     "test:ci": "NODE_OPTIONS=\"--max-old-space-size=4096\" pnpm exec jest --runInBand",
     "sprites:build": "pnpm exec tsx scripts/sprites/cli.ts",
@@ -76,12 +76,12 @@
     "check:viewport-ownership": "node --import tsx --test scripts/check-viewport-ownership.test.ts && pnpm exec tsx scripts/check-viewport-ownership.ts",
     "architecture:check": "pnpm exec fallow architecture --cycles",
     "sprites:ci": "pnpm run sprites:build -- --check && pnpm run sprites:validate && pnpm exec eslint scripts/validate-sprites.ts scripts/sprites/cli.ts scripts/sprites/libresprite.ts scripts/sprites/libresprite-cli.ts scripts/sprites/SpritePipeline.ts scripts/sprites/SpriteSourceSchemas.ts scripts/sprites/parsers/AsepriteJsonParser.ts src/games/shared/sprites/SpriteManifestValidator.ts src/games/shared/sprites/SpriteManifestValidator.test.ts src/games/shared/sprites/SpriteTypes.ts src/games/shared/sprites/SpriteAnimator.ts src/games/shared/sprites/SpriteAnimator.test.ts src/games/shared/sprites/SpriteDrawer.test.ts src/games/shared/sprites/SpriteDrawer.ts src/games/shared/sprites/__tests__/SpriteRegistry.test.ts src/games/shared/sprites/SpriteRegistry.ts src/games/shared/sprites/SpriteAssetLoader.test.ts src/games/shared/sprites/SpriteDrawerSkiaLoader.test.ts src/games/shared/sprites/SpriteAssetLoader.ts src/games/shared/sprites/AssetLoaderAdapter.ts src/games/shared/sprites/AssetLoaderAdapter.test.ts src/games/shared/sprites/__tests__/AsepriteJsonParser.test.ts src/games/shared/sprites/__tests__/SpritePipeline.test.ts src/games/shared/sprites/__tests__/libresprite.test.ts src/games/hitandrun/rendering/HitRunSpriteAtlas.ts src/games/hitandrun/__tests__/HitRunSpriteAtlas.test.ts src/games/hitandrun/__tests__/HitRunSpritePreload.test.ts src/games/hitandrun/__tests__/HitRunSamuraiEnemy.test.ts src/games/hitandrun/__tests__/HitAndRun.test.ts src/games/hitandrun/rendering/SamuraiAnimationSystems.ts src/games/hitandrun/waves/HitRunEnemyPool.ts src/games/hitandrun/belt/registerBeltPlayerBlueprint.ts playwright.config.ts e2e/games.spec.ts e2e/hitandrun.spec.ts",
-    "check:core-simulation-boundary": "pnpm --filter=@tiny-aster/core check:simulation-boundary",
-    "check:core-simulation-consumer": "pnpm --filter=@tiny-aster/core check:simulation-consumer"
+    "check:core-simulation-boundary": "pnpm --filter=@arcadekernel/core check:simulation-boundary",
+    "check:core-simulation-consumer": "pnpm --filter=@arcadekernel/core check:simulation-consumer"
   },
   "dependencies": {
     "@colyseus/sdk": "^0.17.37",
-    "@tiny-aster/games": "workspace:*",
+    "@arcadekernel/games": "workspace:*",
     "@expo/dom-webview": "^57.0.1",
     "@expo/metro-runtime": "~57.0.17",
     "@expo/ngrok": "4.1.0",
@@ -194,10 +194,10 @@
   "engines": {
     "node": ">=20.19.0"
   },
-  "description": "Private Expo application workspace for the Tiny Aster arcade engine monorepo.",
+  "description": "Private Expo application workspace for the ArcadeKernel arcade engine monorepo.",
   "pnpm": {
     "overrides": {
-      "@tiny-aster/core>zod": "4.4.3"
+      "@arcadekernel/core>zod": "4.4.3"
     }
   }
 }

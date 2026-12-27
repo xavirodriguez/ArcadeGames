@@ -3,7 +3,7 @@
  * Frame grid is provisional (see SpriteRegistry LANCERO). Use as the pattern
  * for kapa / kichisake / qiongqi / enemy3 after measuring their sheets.
  */
-import type { ShapeDrawer, RenderContext, World, CoreComponentRegistry, RenderComponent } from "@tiny-aster/core";
+import type { ShapeDrawer, RenderContext, World, CoreComponentRegistry, RenderComponent } from "@arcadekernel/core";
 import type { SkCanvas } from "../rendering/SkiaContext";
 import { Skia, getPaint } from "../rendering/SkiaContext";
 import {

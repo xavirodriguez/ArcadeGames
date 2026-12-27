@@ -1,6 +1,6 @@
 /**
  * @packageDocumentation
- * Dependency-light entrypoint for Tiny Aster's deterministic simulation core.
+ * Dependency-light entrypoint for ArcadeKernel's deterministic simulation core.
  *
  * Keep this surface limited to ECS, snapshots, deterministic randomness,
  * events and the platform-agnostic game loop. Optional integrations such as

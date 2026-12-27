@@ -2,11 +2,11 @@ import {
   World,
   computeViewportFit,
   resolveViewportDimensions,
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import type {
   AsteroidsComponentRegistry,
   AsteroidsEventRegistry,
-} from "@tiny-aster/games";
+} from "@arcadekernel/games";
 import type {
   TowerDefenseComponentRegistry,
   TowerDefenseEventRegistry,

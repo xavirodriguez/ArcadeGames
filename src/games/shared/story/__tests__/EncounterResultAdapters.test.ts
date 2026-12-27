@@ -1,9 +1,9 @@
-import { MiniGameRunContext, MiniGameResult } from "@tiny-aster/core";
+import { MiniGameRunContext, MiniGameResult } from "@arcadekernel/core";
 import { FlappyBirdArcadeAdapter } from "../../../flappybird/story/FlappyBirdEncounter";
 import { PlatformerArcadeAdapter } from "../../../platformer/story/PlatformerEncounter";
-import { AsteroidsArcadeAdapter } from "@tiny-aster/games";
-import { SpaceInvadersArcadeAdapter } from "@tiny-aster/games";
-import { GeometryWarsArcadeAdapter } from "@tiny-aster/games";
+import { AsteroidsArcadeAdapter } from "@arcadekernel/games";
+import { SpaceInvadersArcadeAdapter } from "@arcadekernel/games";
+import { GeometryWarsArcadeAdapter } from "@arcadekernel/games";
 
 describe("Encounter Result Adapters Characterization Tests", () => {
   const dummyContext: MiniGameRunContext = {

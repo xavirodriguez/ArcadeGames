@@ -1,4 +1,4 @@
-import { System } from '@tiny-aster/core';
+import { System } from '@arcadekernel/core';
 import type { AsteroidsComponentRegistry } from '../types/components';
 import type { AsteroidsConfig } from '../types/config';
 import type { AsteroidsEvents } from '../types/events';
@@ -12,7 +12,7 @@ import { spawnBullet, type AsteroidsWorld } from '../EntityFactory';
  *
  * Engine note (see `/ENGINE_FEEDBACK.md` §2):
  * Core `EnemyBehaviorRegistry` targets side-scrolling platformers (`GroundDetector`/`Patrol`).
- * These 360° inertial archetypes are candidates for a top-down AI registry in `@tiny-aster/core`.
+ * These 360° inertial archetypes are candidates for a top-down AI registry in `@arcadekernel/core`.
  */
 export class AsteroidsEnemySystem extends System<AsteroidsComponentRegistry, AsteroidsEvents> {
   public update(world: AsteroidsWorld, deltaTime: number): void {

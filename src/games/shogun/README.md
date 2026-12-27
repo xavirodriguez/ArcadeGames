@@ -1,6 +1,6 @@
 # Shogun (Senda del Samurái)
 
-Variant of OutRun pseudo-3D horseback pursuit, migrated from `arcade-esteroids` (Tiny Aster Studio) under **ADR-022 / EP-010**.
+Variant of OutRun pseudo-3D horseback pursuit, migrated from `arcade-esteroids` (ArcadeKernel Studio) under **ADR-022 / EP-010**.
 
 ## Controls
 
@@ -15,4 +15,4 @@ Variant of OutRun pseudo-3D horseback pursuit, migrated from `arcade-esteroids` 
 ## Architecture & Rendering Scope
 
 - **Topology:** `src/games/shogun/` (single-player, no authoritative server room; ADR-022 §3).
-- **Canvas-Only MVP (ADR-022 §4):** Uses `@tiny-aster/renderer-canvas` (`ShogunRenderer` + `shogunArtCache`) only. Skia backend parity (`SkiaRenderer` + `SkiaShapeDrawers` replicating `ShogunHudStrings`) is deferred to a dedicated native-rendering phase.
+- **Canvas-Only MVP (ADR-022 §4):** Uses `@arcadekernel/renderer-canvas` (`ShogunRenderer` + `shogunArtCache`) only. Skia backend parity (`SkiaRenderer` + `SkiaShapeDrawers` replicating `ShogunHudStrings`) is deferred to a dedicated native-rendering phase.

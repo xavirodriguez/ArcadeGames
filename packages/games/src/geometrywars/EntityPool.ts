@@ -6,8 +6,8 @@ import {
   ProjectileParams,
   ProjectileComponents,
   PrefabConfig
-} from "@tiny-aster/core";
-import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool } from "@arcadekernel/gameplay-kit";
 import { GEOMETRY_WARS_VISUAL_TOKENS } from "./types/GeometryWarsVisualTokens";
 
 /**

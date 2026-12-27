@@ -2,7 +2,7 @@
  * Pure, deterministic 2.5D belt-scrolling beat 'em up rules
  * for Furia Urbana (Streets of Rage 2 inspired).
  *
- * Provenance: verbatim copy from arcade-esteroids (Tiny Aster Studio)
+ * Provenance: verbatim copy from arcade-esteroids (ArcadeKernel Studio)
  * @ ab1164a3589797e63b1309e0edab942dfd4e47ba, file
  * `src/engine/streetsRules.ts`. Migration governed by ADR-022 / EP-010 /
  * ST-031. DO NOT "improve" balance or geometry here: the specification is

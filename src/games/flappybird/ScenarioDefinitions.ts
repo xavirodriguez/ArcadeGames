@@ -1,4 +1,4 @@
-import { SeededRandom } from "@tiny-aster/core";
+import { SeededRandom } from "@arcadekernel/core";
 import { ScenarioConfig, PipeRecipe, PipeVariantOption, PipeMovementOption } from "./types/ScenarioConfig";
 import { ScenarioId } from "./types/FlappyBirdTypes";
 import { FlappyBirdConfig } from "./types/FlappyBirdConfigSchema";

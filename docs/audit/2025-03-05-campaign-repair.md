@@ -1,7 +1,7 @@
 # Informe de Reparación del Sistema de Campaña
 
 **Fecha:** 2025-03-05
-**Proyecto:** xavirodriguez/ArcadeGames (TinyAsterEngine)
+**Proyecto:** xavirodriguez/ArcadeGames (ArcadeKernelEngine)
 **Autor:** Jules (Senior Game Engine & QA Engineer)
 
 ---

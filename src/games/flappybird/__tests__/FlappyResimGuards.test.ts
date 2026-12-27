@@ -1,7 +1,7 @@
-import { World, TouchInputState, CoreComponentRegistry, ScreenShakeSystem, enterGameplayFreeze, exitGameplayFreeze, SystemPhase, NullAudioPlayer } from "@tiny-aster/core";
-import type { AudioPlayOptions } from "@tiny-aster/core/audio/AudioTypes";
+import { World, TouchInputState, CoreComponentRegistry, ScreenShakeSystem, enterGameplayFreeze, exitGameplayFreeze, SystemPhase, NullAudioPlayer } from "@arcadekernel/core";
+import type { AudioPlayOptions } from "@arcadekernel/core/audio/AudioTypes";
 import { FlappyBirdGame } from "../FlappyBirdGame";
-import { updatePlayerInvulnerabilityAndContactDamage, ContactDamageConfig } from "@tiny-aster/gameplay-kit";
+import { updatePlayerInvulnerabilityAndContactDamage, ContactDamageConfig } from "@arcadekernel/gameplay-kit";
 
 describe("FlappyResimGuards (ST-021 / SO-002)", () => {
   it("AC-02 PlaySFX suppressed while isReSimulating (emit + emitDeferred)", async () => {

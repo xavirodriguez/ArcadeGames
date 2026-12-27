@@ -1,7 +1,7 @@
-import type { EffectDrawer } from "@tiny-aster/core";
-import type { CoreComponentRegistry } from "@tiny-aster/core";
+import type { EffectDrawer } from "@arcadekernel/core";
+import type { CoreComponentRegistry } from "@arcadekernel/core";
 import { Skia, getPaint, type SkCanvas } from "../../../shared/rendering/SkiaContext";
-import { ICEBERG_PALETTE } from "@tiny-aster/games";
+import { ICEBERG_PALETTE } from "@arcadekernel/games";
 
 function isIcebergTheme(world: { getResource: (k: string) => unknown }): boolean {
   const theme = world.getResource("Theme") as

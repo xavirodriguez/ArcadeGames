@@ -8,7 +8,7 @@ import {
   World,
   CoreComponentRegistry,
   Entity
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { isSimulationFrozen } from "../systems/HitRunFeedbackSystem";
 import { isPlayerControlLocked } from "../hurt/HitRunHurtSystem";
 import { depthZOverlap } from "../combat/HitVolume";

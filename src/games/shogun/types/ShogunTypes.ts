@@ -1,4 +1,4 @@
-import type { CoreComponentRegistry, EventRegistry } from "@tiny-aster/core";
+import type { CoreComponentRegistry, EventRegistry } from "@arcadekernel/core";
 import { SHOGUN_SEG_LENGTH, SHOGUN_TOTAL_SEGMENTS } from "../shogunRules";
 
 export const SHOGUN_FINISH_Z = (SHOGUN_TOTAL_SEGMENTS - 25) * SHOGUN_SEG_LENGTH;

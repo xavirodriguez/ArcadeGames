@@ -6,7 +6,7 @@ import {
   BoundaryComponent,
   World,
   Entity
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { DamageComponent, FactionComponent } from "../combat";
 import {
   createBasePooledComponents,

@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import type { ArcadeKernel } from '@tiny-aster/core';
+import type { ArcadeKernel } from '@arcadekernel/core';
 import { ArcadeContext } from '../context/ArcadeContext';
 
 /**

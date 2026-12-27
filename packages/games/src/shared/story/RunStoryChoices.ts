@@ -1,4 +1,4 @@
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 
 /**
  * Interface representing a narrative branch/choice option.

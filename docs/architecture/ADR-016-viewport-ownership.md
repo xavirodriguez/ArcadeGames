@@ -18,13 +18,13 @@ UX/Architecture (proposed), pending review by game-designer and ui-programmer.
 
 ## Summary
 
-El viewport se resuelve mediante una función pura `resolveViewport(...)` en `@tiny-aster/core` que devuelve un `ViewportSnapshot` inmutable con revisión. `GamePresentationShell` sigue siendo el dueño del ciclo de vida (resize listener, lectura de contenedor/safe-area/DPR) y delega la resolución a esa función. No se introduce una clase `ViewportManager`.
+El viewport se resuelve mediante una función pura `resolveViewport(...)` en `@arcadekernel/core` que devuelve un `ViewportSnapshot` inmutable con revisión. `GamePresentationShell` sigue siendo el dueño del ciclo de vida (resize listener, lectura de contenedor/safe-area/DPR) y delega la resolución a esa función. No se introduce una clase `ViewportManager`.
 
 ## Engine Compatibility
 
 | Field | Value |
 |-------|-------|
-| **Engine** | Tiny Aster (React Native / Expo / Web Canvas) |
+| **Engine** | ArcadeKernel (React Native / Expo / Web Canvas) |
 | **Domain** | Rendering / Core |
 | **Knowledge Risk** | LOW — in training data |
 | **References Consulted** | `packages/core/src/runtime/GamePresentationShell.ts`, `packages/core/src/renderer/shared/Viewport.ts`, `AGENTS.md` |

@@ -1,4 +1,4 @@
-import { System, World, ComponentRegistry, EventBus, WorldCommandBuffer } from "@tiny-aster/core";
+import { System, World, ComponentRegistry, EventBus, WorldCommandBuffer } from "@arcadekernel/core";
 import { SpawnDirectorComponent, WaveDefinition, SpawnRequest } from "../components/SpawnComponents";
 
 /**
@@ -7,7 +7,7 @@ import { SpawnDirectorComponent, WaveDefinition, SpawnRequest } from "../compone
  * Runs deterministically in the Simulation phase.
  * @public
  */
-import { EventRegistry } from "@tiny-aster/core";
+import { EventRegistry } from "@arcadekernel/core";
 
 export class SpawnDirectorSystem<
   TComponents extends ComponentRegistry = ComponentRegistry,

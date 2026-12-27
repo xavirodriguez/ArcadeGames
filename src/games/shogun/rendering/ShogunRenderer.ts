@@ -1,4 +1,4 @@
-import type { Renderer, ShapeDrawer, World } from "@tiny-aster/core";
+import type { Renderer, ShapeDrawer, World } from "@arcadekernel/core";
 import { SHOGUN_SEG_LENGTH, getBiomeForSegment, type ShogunSegment } from "../shogunRules";
 import type { ShogunConfig } from "../types/ShogunConfigSchema";
 import type {

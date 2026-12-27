@@ -1,4 +1,4 @@
-import { NullAudioPlayer } from "@tiny-aster/core";
+import { NullAudioPlayer } from "@arcadekernel/core";
 import {
   createRaceAudioState,
   updateRaceAudioPhase,

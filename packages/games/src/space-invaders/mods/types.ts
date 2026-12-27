@@ -1,4 +1,4 @@
-import type { World, Renderer, ShapeDrawer, EffectDrawer } from "@tiny-aster/core";
+import type { World, Renderer, ShapeDrawer, EffectDrawer } from "@arcadekernel/core";
 import type { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
 
 /** Stable IDs kept for config and concept-pack compatibility. */

@@ -4,8 +4,8 @@ import {
   getForwardVector,
   type Entity,
   type World,
-} from '@tiny-aster/core';
-import { CollisionLayers } from '@tiny-aster/gameplay-kit';
+} from '@arcadekernel/core';
+import { CollisionLayers } from '@arcadekernel/gameplay-kit';
 import type {
   AsteroidSize,
   AsteroidsComponentRegistry,
@@ -31,7 +31,7 @@ export type AsteroidsWorld = World<AsteroidsComponentRegistry, AsteroidsEvents>;
 /**
  * Collision bitmasks shared across player, asteroids, bullets, structures, and interactables.
  *
- * Important Tiny Aster engine note (see `/ENGINE_FEEDBACK.md` §1.7):
+ * Important ArcadeKernel engine note (see `/ENGINE_FEEDBACK.md` §1.7):
  * `CollisionSystem2D` only populates collision events on entities that carry a `CollisionEvents`
  * component. Both `createPlayerEntity` and `spawnBullet` attach `CollisionEvents` explicitly.
  */

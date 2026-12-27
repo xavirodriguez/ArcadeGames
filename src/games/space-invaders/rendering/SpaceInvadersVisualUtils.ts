@@ -1,6 +1,6 @@
-import { HealthComponent, RenderComponent, World, THEME_RESOURCE_KEY, Theme, resolveThemeColorWithFallback, EntityGeometryProfile, SpaceInvadersRoleKey } from "@tiny-aster/core";
-import { InvaderComponent, SpaceInvadersComponentRegistry, GAME_CONFIG } from "@tiny-aster/games";
-import { EnemyTagComponent } from "@tiny-aster/games";
+import { HealthComponent, RenderComponent, World, THEME_RESOURCE_KEY, Theme, resolveThemeColorWithFallback, EntityGeometryProfile, SpaceInvadersRoleKey } from "@arcadekernel/core";
+import { InvaderComponent, SpaceInvadersComponentRegistry, GAME_CONFIG } from "@arcadekernel/games";
+import { EnemyTagComponent } from "@arcadekernel/games";
 import { resolveHitFlash, HitFlashState } from "../../shared/rendering/RenderUtils";
 import { colors } from "../../../theme/colors";
 import { computeSinePulse } from "./shared/SpaceInvadersPulseUtils";

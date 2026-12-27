@@ -1,4 +1,4 @@
-import { ShapeDrawer, EffectDrawer } from "@tiny-aster/core";
+import { ShapeDrawer, EffectDrawer } from "@arcadekernel/core";
 import { PongComponentRegistry } from "../types";
 import { PongConfig } from "../types/PongConfigSchema";
 import { CanvasMotionTrail, drawNeonShape, drawProceduralGrid, canvasRoundRectPath, drawCenteredScaledRoundRectPath } from "../../shared/rendering/CanvasNeonUtils";

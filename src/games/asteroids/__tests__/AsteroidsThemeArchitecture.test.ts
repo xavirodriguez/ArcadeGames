@@ -5,8 +5,8 @@ import { icebergTheme } from "../mods/iceberg/IcebergTheme";
 import { classicTheme } from "../mods/classic/ClassicTheme";
 import { drawAsteroidsUfo as canvasDrawAsteroidsUfo } from "../rendering/AsteroidsCanvasVisuals";
 import { drawSkiaAsteroidsUfo as skiaDrawAsteroidsUfo } from "../rendering/AsteroidsSkiaVisuals";
-import { icebergGameplayMod } from "@tiny-aster/games";
-import { resolveAsteroidsGameplayMod } from "@tiny-aster/games";
+import { icebergGameplayMod } from "@arcadekernel/games";
+import { resolveAsteroidsGameplayMod } from "@arcadekernel/games";
 import { icebergMod, classicMod } from "../mods";
 
 function listTypeScriptFiles(directory: string): string[] {

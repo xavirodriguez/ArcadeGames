@@ -1,4 +1,4 @@
-import type { ShapeDrawer } from "@tiny-aster/core";
+import type { ShapeDrawer } from "@arcadekernel/core";
 import type { SkCanvas } from "@shopify/react-native-skia";
 import { Skia } from "../../../shared/rendering/SkiaContext";
 import type { OutrunComponentRegistry } from "../../types/OutrunTypes";

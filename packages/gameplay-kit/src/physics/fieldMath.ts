@@ -9,7 +9,7 @@
  *
  * @example
  * ```ts
- * import { computeGravityForce, reflectVelocity } from "@tiny-aster/gameplay-kit";
+ * import { computeGravityForce, reflectVelocity } from "@arcadekernel/gameplay-kit";
  *
  * const pull = computeGravityForce(100, 0, 200, 240);
  * const bounce = reflectVelocity(10, -5, 1, 0); // { x: -10, y: -5 }

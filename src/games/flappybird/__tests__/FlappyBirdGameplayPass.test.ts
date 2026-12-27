@@ -1,4 +1,4 @@
-import { ShapeType } from "@tiny-aster/core";
+import { ShapeType } from "@arcadekernel/core";
 import { FlappyBirdGame } from "../FlappyBirdGame";
 import { createPipe } from "../EntityFactory";
 import { FlappyBirdCollisionSystem } from "../systems/FlappyBirdCollisionSystem";

@@ -97,7 +97,7 @@ export default tseslint.config(
                 "**/engine/**",
               ],
               message:
-                "Please import from '@tiny-aster/core' instead of legacy 'src/engine'.",
+                "Please import from '@arcadekernel/core' instead of legacy 'src/engine'.",
             },
           ],
         },

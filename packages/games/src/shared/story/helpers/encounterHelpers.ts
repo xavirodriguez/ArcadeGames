@@ -1,4 +1,4 @@
-import { MiniGameRunContext } from "@tiny-aster/core";
+import { MiniGameRunContext } from "@arcadekernel/core";
 
 /**
  * Applies standard narrative encounter modifiers (`shieldMultiplier`, `navigationAssist`)
@@ -6,7 +6,7 @@ import { MiniGameRunContext } from "@tiny-aster/core";
  *
  * @public
  */
-import { StoryRuntimeSnapshot, ModifierRule, MiniGameOutcomeRule } from "@tiny-aster/core";
+import { StoryRuntimeSnapshot, ModifierRule, MiniGameOutcomeRule } from "@arcadekernel/core";
 
 export function applyStandardEncounterModifiers(
   game: unknown,

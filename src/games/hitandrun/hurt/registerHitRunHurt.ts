@@ -1,4 +1,4 @@
-import { SystemPhase, World, CoreComponentRegistry } from "@tiny-aster/core";
+import { SystemPhase, World, CoreComponentRegistry } from "@arcadekernel/core";
 import { HitRunHurtSystem } from "./HitRunHurtSystem";
 import { HitRunStaggerSystem } from "./HitRunStaggerSystem";
 import {

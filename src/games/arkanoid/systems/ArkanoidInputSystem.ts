@@ -1,4 +1,4 @@
-import { System, World, WorldUtils, EntityBuilder, ShapeType, BoxShape, TouchInputState } from "@tiny-aster/core";
+import { System, World, WorldUtils, EntityBuilder, ShapeType, BoxShape, TouchInputState } from "@arcadekernel/core";
 import { ArkanoidComponentRegistry, ArkanoidEventRegistry } from "../types/ArkanoidTypes";
 import { resolveArkanoidSystemConfig } from "./ArkanoidSystemUtils";
 

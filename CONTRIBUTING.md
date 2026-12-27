@@ -1,6 +1,6 @@
-# Contributing Guidelines & Golden Path for Tiny Aster
+# Contributing Guidelines & Golden Path for ArcadeKernel
 
-Welcome to the Tiny Aster project repository (GitHub: `ArcadeGames`). For product, workspace-package, game-ID and script naming rules, follow [the project identity and naming contract](docs/PROJECT_IDENTITY_AND_NAMING.md). When adding new games or extending existing ones, please follow this **Golden Path** architecture to maintain zero-allocation performance, deterministic simulations, and low code duplication.
+Welcome to the ArcadeKernel project repository (GitHub: `ArcadeGames`). For product, workspace-package, game-ID and script naming rules, follow [the project identity and naming contract](docs/PROJECT_IDENTITY_AND_NAMING.md). When adding new games or extending existing ones, please follow this **Golden Path** architecture to maintain zero-allocation performance, deterministic simulations, and low code duplication.
 
 ---
 
@@ -40,7 +40,7 @@ EntityBuilder.fromEntity(world, paddleEntity)
 Register both Canvas2D and Skia shape/effect drawers declaratively using `RendererUtils.registerAssets`:
 
 ```typescript
-import { RendererUtils } from "@tiny-aster/core";
+import { RendererUtils } from "@arcadekernel/core";
 
 public initializeRenderer(renderer: Renderer<MyComponentRegistry>): void {
   RendererUtils.registerAssets(renderer, {
@@ -55,10 +55,10 @@ public initializeRenderer(renderer: Renderer<MyComponentRegistry>): void {
 ```
 
 ### 4. Zero-Allocation Entity Pooling
-For high-frequency projectiles, particles, or hazards, use `SharedEntityPool` from `@tiny-aster/core` rather than custom arrays or inline `createEntity` calls in hot simulation paths:
+For high-frequency projectiles, particles, or hazards, use `SharedEntityPool` from `@arcadekernel/core` rather than custom arrays or inline `createEntity` calls in hot simulation paths:
 
 ```typescript
-import { SharedEntityPool } from "@tiny-aster/core";
+import { SharedEntityPool } from "@arcadekernel/core";
 
 export class MyProjectilePool extends SharedEntityPool<MyComponents, MyParams> {
   constructor() {

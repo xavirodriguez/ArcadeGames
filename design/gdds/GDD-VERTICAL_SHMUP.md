@@ -248,7 +248,7 @@ Wave 19:   BOSS
 - **Optimization:** Bullet type bitmask → skip irrelevant checks
 
 ### 4.4 Audio (REQ-VSHMUP-04.4)
-- **Engine:** `@tiny-aster/arcade-sound-kit` + **FM synth** (YM2612 style)
+- **Engine:** `@arcadekernel/arcade-sound-kit` + **FM synth** (YM2612 style)
 - **Shot:** Sharp FM tone (varies by power level)
 - **Enemy death:** Noise burst + pitch drop
 - **Graze:** High-pitch chime (pentatonic, pitch = streak)

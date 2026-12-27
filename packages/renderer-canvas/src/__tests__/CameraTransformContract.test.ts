@@ -2,7 +2,7 @@ import {
   applyCameraTransform,
   extractCameraState,
   unwindCameraTransform
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { canvasCameraAdapter } from "../CanvasAdapter";
 
 interface TransformRecorder {

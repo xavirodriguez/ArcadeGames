@@ -9,7 +9,7 @@ import {
   EventBus,
   MiniGameResult,
   MiniGameEncounterRegistry
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { keplersGhostStoryGraph } from "../story/KeplersGhostGraph";
 import {
   escapeRoute01Encounter,

@@ -1,4 +1,4 @@
-import { ShapeDrawer, EffectDrawer, World, THEME_RESOURCE_KEY, Theme } from "@tiny-aster/core";
+import { ShapeDrawer, EffectDrawer, World, THEME_RESOURCE_KEY, Theme } from "@arcadekernel/core";
 import { FlappyBirdComponentRegistry } from "../../types/FlappyBirdTypes";
 import {
   FLAPPY_PARTICLE_POOL,

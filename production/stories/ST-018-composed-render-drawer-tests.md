@@ -18,7 +18,7 @@
 |-------|-------|
 | **Debt ID** | `TD-010-slice` (`docs/tech-debt-register.md`) — scoped slice, not full TD-010 |
 | **Contract refs** | `docs/agents/OPERATING_CONTRACT.md` §7 (drawer draw-space / double-translation guards); `docs/architecture/control-manifest.md` |
-| **Architecture refs** | Dual renderer (Canvas2D `@tiny-aster/renderer-canvas` / Skia `@tiny-aster/renderer-skia`); real drawers resolved by `resolveFlappyTheme(packId)` (`src/games/flappybird/mods/registry.ts`) |
+| **Architecture refs** | Dual renderer (Canvas2D `@arcadekernel/renderer-canvas` / Skia `@arcadekernel/renderer-skia`); real drawers resolved by `resolveFlappyTheme(packId)` (`src/games/flappybird/mods/registry.ts`) |
 | **Precedent** | `src/games/hitandrun/rendering/__tests__/HitRunRenderComposition.test.ts` (renderer+real drawer composition + matrix tracker mock) |
 | **QA plan** | `production/qa/qa-plan-sprint-002-flappy-tech-debt-2026-12-16.md` § TD-010-slice |
 | **Sprint** | `production/sprints/sprint-002-flappy-tech-debt.md` |

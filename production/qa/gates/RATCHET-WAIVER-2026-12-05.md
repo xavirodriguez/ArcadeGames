@@ -1,6 +1,6 @@
 # Ratchet Waiver — 2026-12-05
 
-**Proyecto:** Tiny Aster / Vertical Shmup  
+**Proyecto:** ArcadeKernel / Vertical Shmup  
 **QA Lead:** (pendiente de firma)  
 **Technical Director:** (pendiente de firma)  
 **Estado:** Borrador (pendiente de aprobación TD)

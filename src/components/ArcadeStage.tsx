@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, ActivityIndicator, StyleSheet, TouchableOpacity } from "react-native";
-import { ArcadeGameAdapter, MiniGameResult, MiniGameRunContext } from "@tiny-aster/core";
+import { ArcadeGameAdapter, MiniGameResult, MiniGameRunContext } from "@arcadekernel/core";
 import { colors } from "../theme/colors";
 
 export interface ArcadeStageProps {

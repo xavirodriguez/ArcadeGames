@@ -1,6 +1,6 @@
 # CI Baseline Evidence — 2026-12-05
 
-**Proyecto:** Tiny Aster / Vertical Shmup
+**Proyecto:** ArcadeKernel / Vertical Shmup
 **Fecha:** 2026-12-05
 **QA Lead:** (pendiente de firma)
 **Propósito:** Evidencia verificable del estado de CI para el informe de cierre M0.

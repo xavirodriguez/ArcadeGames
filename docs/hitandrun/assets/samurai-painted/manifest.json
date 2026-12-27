@@ -17,7 +17,7 @@
     "Attack VFX is fused to the body and violates the 2px safe area on cells 18-21."
   ],
   "technical_contract": {
-    "engine": "TinyAster ECS",
+    "engine": "ArcadeKernel ECS",
     "renderers": [
       "Canvas2D (web)",
       "Skia (native)"

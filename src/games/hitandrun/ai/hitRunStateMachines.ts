@@ -1,4 +1,4 @@
-import { getOrCreateStateMachineRegistry, type World, type CoreComponentRegistry } from "@tiny-aster/core";
+import { getOrCreateStateMachineRegistry, type World, type CoreComponentRegistry } from "@arcadekernel/core";
 import { spawnHitRunChargeCue } from "./telegraphedAttackHelpers";
 import { tryEnemyShoot } from "./enemyShoot";
 import {

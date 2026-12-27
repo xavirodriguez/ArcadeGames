@@ -1,7 +1,7 @@
 import { semanticColors, colors } from "./colors";
 
 /**
- * Unified semantic role categories across TinyAster games.
+ * Unified semantic role categories across ArcadeKernel games.
  * @public
  */
 export type SystemSemanticRole = "system" | "warning" | "success" | "danger";

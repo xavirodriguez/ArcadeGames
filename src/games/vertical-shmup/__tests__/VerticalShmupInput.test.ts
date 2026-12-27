@@ -1,4 +1,4 @@
-import { TouchInputState, hasInputAction } from "@tiny-aster/core";
+import { TouchInputState, hasInputAction } from "@arcadekernel/core";
 import { VerticalShmupGame } from "../VerticalShmupGame";
 import type { PlayerBulletPool } from "../EntityPool";
 import {

@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import type { EventBus } from '@tiny-aster/core';
+import type { EventBus } from '@arcadekernel/core';
 import { ArcadeContext } from '../context/ArcadeContext';
 
 /**

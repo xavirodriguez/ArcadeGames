@@ -1,4 +1,4 @@
-import { ShapeDrawer, EffectDrawer, CoreComponentRegistry } from "@tiny-aster/core";
+import { ShapeDrawer, EffectDrawer, CoreComponentRegistry } from "@arcadekernel/core";
 import { resolveHitFlash, resolveInvulnerabilityPulse } from "../../shared/rendering/RenderUtils";
 import { Skia, getPaint } from "../../shared/rendering/SkiaContext";
 import type { SkCanvas } from "../../shared/rendering/SkiaContext";

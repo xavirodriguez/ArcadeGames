@@ -1,4 +1,4 @@
-import type { BeltElevationComponent as CoreBeltElevationComponent, World, CoreComponentRegistry, Entity } from "@tiny-aster/core";
+import type { BeltElevationComponent as CoreBeltElevationComponent, World, CoreComponentRegistry, Entity } from "@arcadekernel/core";
 
 export interface BeltElevationComponent extends CoreBeltElevationComponent {
   type: "BeltElevation";

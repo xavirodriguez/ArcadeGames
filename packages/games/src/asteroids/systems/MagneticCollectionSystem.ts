@@ -1,4 +1,4 @@
-import { System, World, TransformComponent, VelocityComponent } from "@tiny-aster/core";
+import { System, World, TransformComponent, VelocityComponent } from "@arcadekernel/core";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 import { MagneticCollectorComponent, CollectibleResourceComponent } from "../types/EconomyTypes";
 

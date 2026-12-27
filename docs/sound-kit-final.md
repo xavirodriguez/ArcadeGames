@@ -1,7 +1,7 @@
 # Informe Final de la Misión: Sistema de Sonido Arcade
 
 **Repositorio:** xavirodriguez/ArcadeGames
-**Paquetes:** `@tiny-aster/arcade-sound-kit` (`packages/arcade-sound-kit`) y `@tiny-aster/core` (`packages/core/src/audio`)
+**Paquetes:** `@arcadekernel/arcade-sound-kit` (`packages/arcade-sound-kit`) y `@arcadekernel/core` (`packages/core/src/audio`)
 **Versión:** 0.3.1
 **Estado:** Misión completada al 100% (22 puntos ejecutados y verificados en verde).
 
@@ -9,7 +9,7 @@
 
 ## 1. Resumen Ejecutivo
 
-Se ha implementado el plan integral de mejora del sistema de sonido para TinyAsterEngine, proporcionando un motor de síntesis de audio procedural determinista, liviano y apto para ejecuciones tanto en navegador/web workers como en motor y CLI.
+Se ha implementado el plan integral de mejora del sistema de sonido para ArcadeKernelEngine, proporcionando un motor de síntesis de audio procedural determinista, liviano y apto para ejecuciones tanto en navegador/web workers como en motor y CLI.
 
 ### Principales Logros:
 1. **Entrada Pura sin Node.js (`./core`):** Subpata de exportación 100% desacoplada de `fs`, `path` o `crypto`, apta para navegadores, React Native y Web Workers.
@@ -31,7 +31,7 @@ Se ha implementado el plan integral de mejora del sistema de sonido para TinyAst
    - Exportación: Generador de bancos `cues.json` y hojas de sprites de audio `generateSpriteSheet` en formato Howler.js (`[startMs, durationMs, loop]`).
    - Sound Lab: Aplicación web interactiva Expo Router `/sound-lab` compilable para web (`npx expo export --platform web`), con osciloscopio y espectrograma en Canvas2D, medidores LUFS/centroide, descarga WAV y reuso de `AudioContext`.
 6. **Runtime en Motor (`SoundBank`):**
-   - Clase `SoundBank` en `@tiny-aster/core` para despachar cues, evitar repeticiones consecutivas de variantes, aplicar jitter de pitch y volumen, y gestionar límites de voces y desahucio por antigüedad y prioridad.
+   - Clase `SoundBank` en `@arcadekernel/core` para despachar cues, evitar repeticiones consecutivas de variantes, aplicar jitter de pitch y volumen, y gestionar límites de voces y desahucio por antigüedad y prioridad.
    - Propuesta de identidad sonora y refinamiento de *juice* documentada en `docs/sound-kit-game-identity.md`.
 
 ---
@@ -43,7 +43,7 @@ Se ha implementado el plan integral de mejora del sistema de sonido para TinyAst
 | **Renderizado 5x `arcadePack()` (36 sonidos con filtros)** | 180 muestras de audio | **506.08 ms** | Node.js v22 (Macbook / CI) |
 | **Bloqueo de Hilo Principal (Música 30s @ 120 BPM)** | 661.500 muestras Float32 (22.050 Hz) | **284.49 ms** | Hilo Principal |
 | **Compilación Expo Web (`npx expo export --platform web`)** | 23 rutas estáticas (incluyendo `/sound-lab`) | **8096 ms** | Metro Bundler |
-| **Bucle de Pruebas Unitarias Completo (85 tests)** | `@tiny-aster/arcade-sound-kit` | **3250.04 ms** | Node.js test runner |
+| **Bucle de Pruebas Unitarias Completo (85 tests)** | `@arcadekernel/arcade-sound-kit` | **3250.04 ms** | Node.js test runner |
 
 ---
 

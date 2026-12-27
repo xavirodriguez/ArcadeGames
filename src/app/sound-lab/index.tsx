@@ -195,7 +195,7 @@ export default function SoundLabScreen() {
   };
 
   const recipeToCode = (r: SoundRecipe): string => {
-    return `import type { SoundRecipe } from '@tiny-aster/arcade-sound-kit';\n\nexport const ${r.name.replace(/[^a-zA-Z0-9_]/g, "_")}: SoundRecipe = ${JSON.stringify(r, null, 2)};`;
+    return `import type { SoundRecipe } from '@arcadekernel/arcade-sound-kit';\n\nexport const ${r.name.replace(/[^a-zA-Z0-9_]/g, "_")}: SoundRecipe = ${JSON.stringify(r, null, 2)};`;
   };
 
   const filteredRecipes = recipes.filter(

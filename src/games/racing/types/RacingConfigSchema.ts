@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BaseConfigSchema } from "@tiny-aster/core";
+import { BaseConfigSchema } from "@arcadekernel/core";
 
 export const RacingConfigSchema = BaseConfigSchema.extend({
   WORLD_WIDTH: z.number().positive().default(1600),

@@ -5,7 +5,7 @@ import {
   SegmentGenerator,
   validateSegmentTemplates,
   type SegmentTemplate
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 type AuthoredLevel = { name: string; grammar: string[]; templates: SegmentTemplate[] };
 const fixtures: Array<{ id: string; data: AuthoredLevel; signatureTiles: number[] }> = [

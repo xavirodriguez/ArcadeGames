@@ -1,4 +1,4 @@
-import { BoundarySystem } from "@tiny-aster/core";
+import { BoundarySystem } from "@arcadekernel/core";
 import { VerticalShmupGame } from "../VerticalShmupGame";
 import { createEnemy } from "../EntityFactory";
 import { EnemyPathSystem } from "../systems/EnemyPathSystem";

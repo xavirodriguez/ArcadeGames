@@ -490,8 +490,8 @@ Read file /Users/javierrodriguez/React-Projects/asteroides/packages/core/src/loo
 ```
 
 Read file /Users/javierrodriguez/React-Projects/asteroides/src/games/shared/rendering/HitStopSystem.ts, lines 1-147
-1: import { System } from "@tiny-aster/core";
-2: import type { CoreComponentRegistry, World } from "@tiny-aster/core";
+1: import { System } from "@arcadekernel/core";
+2: import type { CoreComponentRegistry, World } from "@arcadekernel/core";
 3:
 4: export const HitStopPriority = {
 5: LOW: 5,
@@ -649,7 +649,7 @@ Read file /Users/javierrodriguez/React-Projects/asteroides/src/games/shared/rend
 ```
 
 Read file /Users/javierrodriguez/React-Projects/asteroides/src/games/shared/rendering/JuiceOrchestrator.ts, lines 1-444
-1: import { World, CoreComponentRegistry, Entity, Juice } from "@tiny-aster/core";
+1: import { World, CoreComponentRegistry, Entity, Juice } from "@arcadekernel/core";
 2: import { colors } from "../../../theme/colors";
 3: import { getVFXState, VFXWorldState } from "./SharedVFXInternal";
 4: import { requestHitStop, HitStopPriority } from "./HitStopSystem";
@@ -1130,7 +1130,7 @@ Let me look at Schedule.ts, World snapshot resource registration, GameplayFreeze
 
 Found 80 matches
 /Users/javierrodriguez/React-Projects/asteroides/src/games/hitandrun/systems/**tests**/HitRunFeedbackSystem.test.ts:
-Line 1: import { World, CoreComponentRegistry, getGameplayFreezeRemaining, EventBus } from "@tiny-aster/core";
+Line 1: import { World, CoreComponentRegistry, getGameplayFreezeRemaining, EventBus } from "@arcadekernel/core";
 
 Line 42: const afterHit = getGameplayFreezeRemaining(world) ?? 0;
 
@@ -1161,7 +1161,7 @@ Line 168: // Verify authoritative GameplayFreeze was still requested and active
 Line 169: const freeze = world.getResource<{ remaining?: number }>("GameplayFreeze");
 
 /Users/javierrodriguez/React-Projects/asteroides/src/games/hitandrun/**tests**/HitRunGameplayFreeze.test.ts:
-Line 1: import { World, CoreComponentRegistry, enterGameplayFreeze } from "@tiny-aster/core";
+Line 1: import { World, CoreComponentRegistry, enterGameplayFreeze } from "@arcadekernel/core";
 
 Line 4: describe("Hit&Run GameplayFreeze", () => {
 
@@ -1826,7 +1826,7 @@ Read file /Users/javierrodriguez/React-Projects/asteroides/src/games/shared/rend
 6: _ so hit-stop cooldown policy advances through freezes and kinetic charge is mirrored into VFX state.
 7: _/
 8:
-9: import { SystemPhase, type World, type CoreComponentRegistry } from "@tiny-aster/core";
+9: import { SystemPhase, type World, type CoreComponentRegistry } from "@arcadekernel/core";
 10: import { HitStopSystem } from "./HitStopSystem";
 11: import { KineticFlowSystem } from "./KineticFlowSystem";
 12:
@@ -3413,7 +3413,7 @@ Let me look at World.tick and BaseGame step/tickCount, and useGame/useGameLoop i
 
 V5: GameLoop.pause() callers vs IsPaused resource writers. Search.
 
-V8: imports of HitStopSystem.ts (already seen: @tiny-aster/core only) and JuiceOrchestrator.ts (core, ../../../theme/colors, ./SharedVFXInternal, ./HitStopSystem, ./VFXEffectIR) — relative paths crossing out of src/games/shared into src/theme (app path). Need app.json/eas.json/scripts for per-game entrypoints.
+V8: imports of HitStopSystem.ts (already seen: @arcadekernel/core only) and JuiceOrchestrator.ts (core, ../../../theme/colors, ./SharedVFXInternal, ./HitStopSystem, ./VFXEffectIR) — relative paths crossing out of src/games/shared into src/theme (app path). Need app.json/eas.json/scripts for per-game entrypoints.
 
 Let me run parallel greps/reads.
 
@@ -3795,11 +3795,11 @@ eas.json
 "deploy:prod": "pnpm exec eas update --branch production --message 'Production deploy'",
 "deploy:dev": "pnpm exec eas update --branch development --message 'Dev deploy'",
 "docs:generate": "pnpm exec api-documenter markdown -i temp -o docs/api-reference",
-"docs:extract": "pnpm --filter=@tiny-aster/core exec tsup src/index.ts src/games/asteroids/index.ts --format esm --dts-only --clean && node scripts/prepare-docs-directories.js && pnpm exec api-extractor run --local",
+"docs:extract": "pnpm --filter=@arcadekernel/core exec tsup src/index.ts src/games/asteroids/index.ts --format esm --dts-only --clean && node scripts/prepare-docs-directories.js && pnpm exec api-extractor run --local",
 "docs:check": "node scripts/docs-check.mjs",
 "docs:build": "pnpm docs:extract && pnpm docs:generate",
-"build:core": "pnpm --filter=@tiny-aster/core build",
-"typecheck:core": "pnpm --filter=@tiny-aster/core typecheck",
+"build:core": "pnpm --filter=@arcadekernel/core build",
+"typecheck:core": "pnpm --filter=@arcadekernel/core typecheck",
 "typecheck:app": "pnpm exec tsc -p tsconfig.json --noEmit",
 "check:core-boundaries": "bash ./scripts/check-core-boundaries.sh",
 "check:gameplay-kit-boundaries": "bash ./scripts/check-gameplay-kit-boundaries.sh",
@@ -3807,7 +3807,7 @@ eas.json
 "check:input-contract": "pnpm exec tsx scripts/check-input-contract.ts",
 "check:ratchet": "NODE_OPTIONS=\"--max-old-space-size=8192\" pnpm exec tsx scripts/typecast-ratchet.ts",
 "ratchet:update": "NODE_OPTIONS=\"--max-old-space-size=8192\" pnpm exec tsx scripts/typecast-ratchet.ts --update",
-"sound:golden:update": "pnpm --filter=@tiny-aster/arcade-sound-kit golden:update",
+"sound:golden:update": "pnpm --filter=@arcadekernel/arcade-sound-kit golden:update",
 "check:duplication": "pnpm exec tsx scripts/duplication-ratchet.ts",
 "test:determinism-scope": "node --import tsx --test scripts/determinism-scope.test.ts",
 "duplication:update-baseline": "pnpm exec tsx scripts/duplication-ratchet.ts --update",
@@ -3816,7 +3816,7 @@ eas.json
 "detect:duplicates": "pnpm exec tsx scripts/detect-duplicates.ts",
 "check:game-patterns": "pnpm exec tsx scripts/check-game-patterns.ts",
 "story:lint": "pnpm exec tsx scripts/story-lint.ts",
-"ci": "pnpm run build:core && pnpm --filter=@tiny-aster/gameplay-kit build && pnpm run check:agent-guardrails && pnpm run docs:check && pnpm run typecheck:app",
+"ci": "pnpm run build:core && pnpm --filter=@arcadekernel/gameplay-kit build && pnpm run check:agent-guardrails && pnpm run docs:check && pnpm run typecheck:app",
 "test:ci": "NODE_OPTIONS=\"--max-old-space-size=4096\" pnpm exec jest --runInBand",
 "sprites:build": "pnpm exec tsx scripts/sprites/cli.ts",
 "check:agent-guardrails": "pnpm run check:core-boundaries && pnpm run check:gameplay-kit-boundaries && pnpm run check:network-boundaries && pnpm run check:input-contract && pnpm run check:ratchet && pnpm run check:duplication && pnpm run check:color-literals && pnpm run check:game-patterns && pnpm run story:lint",
@@ -4718,9 +4718,9 @@ Let me read GameRenderer.tsx and useGame.ts around loop, and InputSystem.
 Read file /Users/javierrodriguez/React-Projects/asteroides/components/GameRenderer.tsx, lines 1-115
 1: import React, { useRef, useEffect, useState, useMemo, useCallback } from "react";
 2: import { StyleSheet, Platform } from "react-native";
-3: import { GameLoop } from "@tiny-aster/core";
-4: import type { CoreComponentRegistry, World } from "@tiny-aster/core";
-5: import { SkiaRenderer } from "@tiny-aster/renderer-skia";
+3: import { GameLoop } from "@arcadekernel/core";
+4: import type { CoreComponentRegistry, World } from "@arcadekernel/core";
+5: import { SkiaRenderer } from "@arcadekernel/renderer-skia";
 6: import { useFrameCallback, runOnJS } from "react-native-reanimated";
 7: import { subscribeRenderFrames } from "@/src/games/shared/rendering/subscribeRenderFrames";
 8:
@@ -6286,7 +6286,7 @@ vfx-lab
 ```
 
 Read file /Users/javierrodriguez/React-Projects/asteroides/src/games/shared/rendering/SharedVFXInternal.ts, lines 1-40
-1: import { World, ComponentRegistry, CoreComponentRegistry, RenderComponent, RandomService, Theme, THEME_RESOURCE_KEY } from "@tiny-aster/core";
+1: import { World, ComponentRegistry, CoreComponentRegistry, RenderComponent, RandomService, Theme, THEME_RESOURCE_KEY } from "@arcadekernel/core";
 2: import type { SkColor, SkPath, SkShader } from "@shopify/react-native-skia";
 3: import { Skia } from "./SkiaContext";
 4: import { computeAsteroidSilhouette } from "./ProceduralShapeUtils";
@@ -6378,7 +6378,7 @@ Read file /Users/javierrodriguez/React-Projects/asteroides/src/games/shared/rend
 
 _Thinking:_
 
-V8: JuiceOrchestrator imports `../../../theme/colors` → src/theme/colors (app-level). VFXEffectIR imports `../../../theme/colors` and `../../../theme/sumi-e`. SharedVFXInternal imports Skia (renderer package) and relative shared modules. HitStopSystem only @tiny-aster/core.
+V8: JuiceOrchestrator imports `../../../theme/colors` → src/theme/colors (app-level). VFXEffectIR imports `../../../theme/colors` and `../../../theme/sumi-e`. SharedVFXInternal imports Skia (renderer package) and relative shared modules. HitStopSystem only @arcadekernel/core.
 
 Need cross-game imports. Let me use ripgrep with PCRE2 via shell or simple grep for `from "../../` in games and inspect. Use rg with -P.
 
@@ -6517,7 +6517,7 @@ src/games/shared/rendering/asteroidsMath.ts:1:import { colors } from "../../../t
 src/components/controls/VirtualJoystick.tsx:78:export function VirtualJoystick({
 src/components/controls/TouchVirtualJoystick.tsx:52:export function TouchVirtualJoystick({
 ===render frames===
-import type { GameLoop } from "@tiny-aster/core";
+import type { GameLoop } from "@arcadekernel/core";
 
 /\*_ Shared contract for adapters that turn ECS render ticks into backend frames. _/
 export function subscribeRenderFrames<TWorld>(
@@ -6777,8 +6777,8 @@ src/games/shared/rendering/sumi-e/SumiEJuice.ts:309: "enemy:stomp": {
 }
 ```
 
-import { System, World, CoreComponentRegistry } from "@tiny-aster/core";
-import { updatePlayerInvulnerabilityAndContactDamage } from "@tiny-aster/gameplay-kit";
+import { System, World, CoreComponentRegistry } from "@arcadekernel/core";
+import { updatePlayerInvulnerabilityAndContactDamage } from "@arcadekernel/gameplay-kit";
 import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
 
 export class PlatformerDamageSystem extends System<CoreComponentRegistry> {
@@ -7073,13 +7073,13 @@ Let me search setInputState and touch.
 }
 ```
 
-src/app/asteroids/index.tsx:39:import { TouchInputState } from "@tiny-aster/core";
+src/app/asteroids/index.tsx:39:import { TouchInputState } from "@arcadekernel/core";
 src/app/asteroids/index.tsx:97: const touchStateRef = useRef<TouchInputState | null>(null);
 src/app/asteroids/index.tsx:99: touchStateRef.current = new TouchInputState();
 src/app/asteroids/index.tsx:104: game.getWorld().setResource("TouchInputState", touchStateRef.current);
 src/app/asteroids/index.tsx:172: game?.setInputState(input);
 src/app/asteroids/index.tsx:290: touchState: TouchInputState | null;
-src/app/platformer/index.tsx:4:import { TouchInputState } from "@tiny-aster/core";
+src/app/platformer/index.tsx:4:import { TouchInputState } from "@arcadekernel/core";
 src/app/platformer/index.tsx:52: const touchStateRef = useRef<TouchInputState | null>(null);
 src/app/platformer/index.tsx:54: touchStateRef.current = new TouchInputState();
 src/app/platformer/index.tsx:59: game.getWorld().setResource("TouchInputState", touchStateRef.current);
@@ -7090,7 +7090,7 @@ src/app/platformer/index.tsx:126: game?.setInputState({ jump: pressed });
 src/app/platformer/index.tsx:130: game?.setInputState({ slide: pressed });
 src/app/platformer/index.tsx:134: game?.setInputState({ dash: true });
 src/app/platformer/index.tsx:135: setTimeout(() => game?.setInputState({ dash: false }), 50);
-src/app/arkanoid/index.tsx:18:import { TouchInputState } from "@tiny-aster/core";
+src/app/arkanoid/index.tsx:18:import { TouchInputState } from "@arcadekernel/core";
 src/app/arkanoid/index.tsx:69: const touchStateRef = useRef<TouchInputState | null>(null);
 src/app/arkanoid/index.tsx:71: touchStateRef.current = new TouchInputState();
 src/app/arkanoid/index.tsx:76: game.getWorld().setResource("TouchInputState", touchStateRef.current);
@@ -7102,12 +7102,12 @@ src/app/hitandrun/index.tsx:497: game?.setInputState({ pulse: true });
 src/app/hitandrun/index.tsx:498: setTimeout(() => game?.setInputState({ pulse: false }), 50);
 src/app/hitandrun/index.tsx:503: game?.setInputState({ special: true });
 src/app/hitandrun/index.tsx:504: setTimeout(() => game?.setInputState({ special: false }), 50);
-src/app/racing/index.tsx:10:import { TouchInputState, hasInputAction } from "@tiny-aster/core";
+src/app/racing/index.tsx:10:import { TouchInputState, hasInputAction } from "@arcadekernel/core";
 src/app/racing/index.tsx:38: const touchStateRef = useRef<TouchInputState | null>(null);
 src/app/racing/index.tsx:40: touchStateRef.current = new TouchInputState();
 src/app/racing/index.tsx:45: game.getWorld().setResource("TouchInputState", touchStateRef.current);
 src/app/racing/index.tsx:111: game?.setInputState(patch);
-src/app/vertical-shmup/index.tsx:10:import { TouchInputState } from "@tiny-aster/core";
+src/app/vertical-shmup/index.tsx:10:import { TouchInputState } from "@arcadekernel/core";
 src/app/vertical-shmup/index.tsx:20: const touchStateRef = useRef<TouchInputState | null>(null);
 src/app/vertical-shmup/index.tsx:22: touchStateRef.current = new TouchInputState();
 src/app/vertical-shmup/index.tsx:27: game.getWorld().setResource("TouchInputState", touchStateRef.current);
@@ -7209,7 +7209,7 @@ await this.init();
 }
 ```
 
-import { World, System, InputSystem, TouchInputState } from "@tiny-aster/core";
+import { World, System, InputSystem, TouchInputState } from "@arcadekernel/core";
 import { type PongComponentRegistry } from "../types";
 import { PongConfig, DEFAULT_PONG_CONFIG } from "../types/PongConfigSchema";
 import { AIPongController } from "../input/AIPongController";
@@ -7293,7 +7293,7 @@ const touchState = world.getResource<TouchInputState>("TouchInputState");
 }
 }
 ===asteroids input===
-import { World, System, computeShipPhysics, getForwardVector, PhysicsUtils, Juice, TouchInputState, hasInputAction } from "@tiny-aster/core";
+import { World, System, computeShipPhysics, getForwardVector, PhysicsUtils, Juice, TouchInputState, hasInputAction } from "@arcadekernel/core";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 import { AsteroidConfig } from "../types/AsteroidConfigSchema";
 import { createBullet } from "../EntityFactory";
@@ -7388,8 +7388,8 @@ Could also mention that if a frame runs 0 ticks, inputs are not sampled that fra
 V5: who calls GameLoop.pause? Only test. BaseGame.pause does not. So "dos autoridades" exist as APIs but only IsPaused is wired. List per game/platform: all games use BaseGame.pause → IsPaused; web/RN both. App UIs call game.pause (vertical-shmup lines 54,121; useGame togglePause 212-220; space-invaders state system 73; debug). GameLoop.pause no production caller. Network: LocalPredictionSystem reads IsPaused; no network code writes it (grep empty). GameLoop pause does not stop scheduling (only sets flag; tick returns early). This is an important nuance: GameLoop.pause sets isPaused and tick resets lastTime each frame, so loop keeps running but no updates. Both are not used together. If someone calls GameLoop.pause alone, Schedule won't see IsPaused but no ticks happen. If BaseGame.pause alone, loop keeps ticking but Schedule freezes due to IsPaused. So two authorities.
 
 V8: imports:
-HitStopSystem.ts: `@tiny-aster/core` only (line 1-2).
-JuiceOrchestrator.ts: `@tiny-aster/core`; `../../../theme/colors` (app-level); `./SharedVFXInternal`; `./HitStopSystem`; `./VFXEffectIR`.
+HitStopSystem.ts: `@arcadekernel/core` only (line 1-2).
+JuiceOrchestrator.ts: `@arcadekernel/core`; `../../../theme/colors` (app-level); `./SharedVFXInternal`; `./HitStopSystem`; `./VFXEffectIR`.
 JuiceOrchestrator does not import other games. But it imports app theme (outside src/games/shared), and SharedVFXInternal imports `@shopify/react-native-skia` + SkiaContext, making a pure engine/game extraction need Skia. HitStopSystem is clean except core.
 
 Entrypoints: app.json single Expo app (slug asteroids, no per-game); eas.json profiles dev/preview/production (not per game); package.json scripts build/export/start (no per-game). Routes exist in src/app/<game>/index.tsx, but no per-game app.json/eas config. So no per-game build entrypoints.
@@ -7422,7 +7422,7 @@ import { CanvasRenderer } from "@/components/CanvasRenderer";
 import { PongControls } from "@/components/PongControls";
 import { DebugOverlay } from "@/components/debug/DebugOverlay";
 import { usePongGame } from "@/hooks/usePongGame";
-import { useMultiplayer } from "@tiny-aster/react-native";
+import { useMultiplayer } from "@arcadekernel/react-native";
 import { SeedWidget } from "@/components/SeedWidget";
 import { DailyChallengeBanner } from "@/components/DailyChallengeBanner";
 import { DailyResultsOverlay } from "@/components/DailyResultsOverlay";
@@ -7434,7 +7434,7 @@ import { MULTIPLAYER_CONFIG } from "@/config/MultiplayerConfig";
 import { useGameSession } from "@/hooks/useGameSession";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useKeyboardControls } from "@/hooks/useKeyboardControls";
-import { TouchInputState } from "@tiny-aster/core";
+import { TouchInputState } from "@arcadekernel/core";
 import { hapticSelection } from "../../utils/haptics";
 import { sharedScreenStyles } from "@/styles/SharedGameScreenStyles";
 import { colors } from "../../theme";
@@ -8641,7 +8641,7 @@ Need check useKeyboardControls to cite. Let's read quickly.
 
 import { useEffect } from "react";
 import { Platform } from "react-native";
-import { IGame } from "@tiny-aster/core";
+import { IGame } from "@arcadekernel/core";
 
 /\*\*
 
@@ -9115,7 +9115,7 @@ V4: `HitStopSystem.ts:84` `freeze.remaining = durationSeconds;`.
 V5: `BaseGame.ts:598` `setResource("IsPaused", true)`; `GameLoop.ts:185-188` pause sets flag. Quote.
 V6: `GameLoop.ts:280` `sub(this.step)`; `World.ts:772` `_tick++`.
 V7: `RollbackSimulation.ts:71` `simulation.step(input)`; `GameLoop.ts:121-122` defaults.
-V8: `JuiceOrchestrator.ts:2` `../../../theme/colors`; `HitStopSystem.ts:1` `@tiny-aster/core`.
+V8: `JuiceOrchestrator.ts:2` `../../../theme/colors`; `HitStopSystem.ts:1` `@arcadekernel/core`.
 
 Table cells can be long; keep one line each.
 
@@ -9173,8 +9173,8 @@ packages/core/src/runtime/BaseGame.ts:230: return hashSoA(snap as SoAWorldSnapsh
 packages/core/src/runtime/BaseGame.ts:234: return hashAoS({
 packages/core/src/replay/**tests**/GoldenDeterminism.test.ts:53: hashes.push(hashSoA(snap));
 src/games/hitandrun/**tests**/Determinism600Ticks.test.ts:99: return hashSoA(world.snapshot() as SoAWorldSnapshot);
-src/games/shared/rendering/**tests**/JuiceOrchestrator.test.ts:168: expect(hashAoS(world.snapshot() as import("@tiny-aster/core").AoSWorldSnapshot))
-src/games/shared/rendering/**tests**/JuiceOrchestrator.test.ts:169: .toBe(hashAoS(expected as import("@tiny-aster/core").AoSWorldSnapshot));
+src/games/shared/rendering/**tests**/JuiceOrchestrator.test.ts:168: expect(hashAoS(world.snapshot() as import("@arcadekernel/core").AoSWorldSnapshot))
+src/games/shared/rendering/**tests**/JuiceOrchestrator.test.ts:169: .toBe(hashAoS(expected as import("@arcadekernel/core").AoSWorldSnapshot));
 src/games/vertical-shmup/**tests**/VerticalShmupBombRewards.test.ts:120: return hashAoS({
 src/games/vertical-shmup/**tests**/VerticalShmupBossPhase.test.ts:191: return hashSoA(game.world.snapshot() as SoAWorldSnapshot);
 src/games/vertical-shmup/**tests**/VerticalShmupWaveAnnouncement.test.ts:106: const before = hashSoA(game.world.snapshot() as SoAWorldSnapshot);
@@ -9900,7 +9900,7 @@ Let's write.
 | **V5** | **CONFIRMADO** (`GameLoop.pause` sin uso)     | `BaseGame.ts:598` `setResource("IsPaused", true)`; `:617` delete; `GameLoop.ts:185-188`; `LocalPredictionSystem.ts:115` lee `IsPaused`                       | No ejecuté web/RN ni busqué llamadas dinámicas                      | Parcial: `packages/core/tests/loop.test.ts:83-110`; `GameplayFreeze.test.ts:158`               | `game.pause()` deja el loop tickeando pero `IsPaused=true`; `gameLoop.pause()` no crea `IsPaused`                                                                                |
 | **V6** | **CONFIRMADO**                                | `GameLoop.ts:280` `sub(this.step)`; `World.ts:772` `_tick++`; `LocalPredictionSystem.ts:140-148` encola por tick                                             | No medí frames 0/N en dispositivo; red no E2E                       | Parcial: `packages/core/tests/loop.test.ts:31-66`                                              | Scheduler falso: delta 0 → 0 updates y `world.tick` sin cambio; delta `3*step` → 3 updates y `tick+3`                                                                            |
 | **V7** | **CONFIRMADO**; ADR-002 v2 **NO CONCLUYENTE** | `RollbackSimulation.ts:71` `simulation.step(input)`; `GameLoop.ts:121-122` 1/60 y 0.25; `:270-272` clamp                                                     | No existe `docs/specs/adr-002-v2*` en este SHA; no ejecuté rollback | Parcial: `packages/core/tests/RollbackSimulation.test.ts`; `loop.test.ts`                      | `tick` con delta 0.5 → 15 updates; `resimulateFromTick` no toca el acumulador                                                                                                    |
-| **V8** | **CONFIRMADO**                                | `HitStopSystem.ts:1-2` solo `@tiny-aster/core`; `JuiceOrchestrator.ts:2` `../../../theme/colors`; `StoryGraphs.ts:2` importa `../../asteroids/...`           | No compilé una app aislada; no enumeré todos los assets             | Ninguno                                                                                        | `tsc` de `src/games/pong` + core sin `src/theme`, `assets/` ni `src/app`: falla por imports de app                                                                               |
+| **V8** | **CONFIRMADO**                                | `HitStopSystem.ts:1-2` solo `@arcadekernel/core`; `JuiceOrchestrator.ts:2` `../../../theme/colors`; `StoryGraphs.ts:2` importa `../../asteroids/...`           | No compilé una app aislada; no enumeré todos los assets             | Ninguno                                                                                        | `tsc` de `src/games/pong` + core sin `src/theme`, `assets/` ni `src/app`: falla por imports de app                                                                               |
 
 **Juegos de V1** (`(a)` = perfil de `JUICE_CATALOG` con `hitStopMs>0` realmente disparado; `(b)` = `HitStopSystem`):
 

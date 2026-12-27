@@ -1,4 +1,4 @@
-# PRD — Tiny Aster: Arcade Games Suite & ECS Engine
+# PRD — ArcadeKernel: Arcade Games Suite & ECS Engine
 
 > Los marcadores `⚠ COMPLETAR` son datos que el autor del PRD debe rellenar o verificar
 > contra el repo. Un agente no debe rellenarlos por su cuenta: debe preguntar o
@@ -15,10 +15,10 @@
 
 ## 1. Resumen y prioridades
 
-Tiny Aster es un motor de juegos Entity-Component-System determinista, distribuido como
+ArcadeKernel es un motor de juegos Entity-Component-System determinista, distribuido como
 monorepo (`pnpm` + `Turborepo`). Sirve a tres usos que a veces chocan:
 
-- **Motor**: `@tiny-aster/core` y los paquetes de render y red.
+- **Motor**: `@arcadekernel/core` y los paquetes de render y red.
 - **Suite jugable**: arcades clásicos para web y mobile.
 - **Recurso educativo**: el código y el libro que lo acompaña enseñan arquitectura de
   videojuegos.
@@ -43,7 +43,7 @@ Una funcionalidad reutilizable va al core, no a un juego concreto.
 
 | Objetivo                       | Criterio                                                                           | Verificación                                                                                                                                                                                                  | Estado                                                                               |
 | :----------------------------- | :--------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------------- |
-| Core desacoplado               | `@tiny-aster/core` no importa React, React Native, Skia, DOM ni Colyseus           | `pnpm run check:core-boundaries` (también en CI: `.github/workflows/ecs-sentinel.yml` y `ci.yml`)                                                                                                             | Check existe                                                                         |
+| Core desacoplado               | `@arcadekernel/core` no importa React, React Native, Skia, DOM ni Colyseus           | `pnpm run check:core-boundaries` (también en CI: `.github/workflows/ecs-sentinel.yml` y `ci.yml`)                                                                                                             | Check existe                                                                         |
 | Determinismo en una plataforma | Misma seed + misma secuencia de `InputFrame` → mismo hash de snapshot tras N ticks | `packages/core/tests/determinism.test.ts`, `DeterministicReplay.test.ts`, `golden.test.ts`; hash FNV-1a vía `BaseGame.hash()`/`SnapshotHash`; `pnpm test:replays`/`test:rollback`/`test:snapshots` en el core | Tests existen; ⚠ falta fijar seed/N/hash literal si se quiere un valor de referencia |
 | Determinismo entre plataformas | Igual que el anterior, en Node, navegador y Hermes                                 | Fuera del compromiso firme: ver D-1 (cerrada, opción b). El hash actúa como detector de divergencia                                                                                                           | Detector, no garantía                                                                |
 | Multiplataforma                | Mismo core en web (Canvas) y mobile (Skia/Expo)                                    | Build web y arranque en Expo, sin cambios en core                                                                                                                                                             | ⚠ verificar ejecutando                                                               |
@@ -82,7 +82,7 @@ convenciones se pueden romper sin querer.
 
 | ID    | Invariante                                                                                                              | Check                                                                                                                                                                                                                                                                                     |
 | :---- | :---------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| INV-1 | `@tiny-aster/core` no depende de UI ni de plataforma                                                                    | `pnpm run check:core-boundaries` (`scripts/check-core-boundaries.sh`); análogos `check:gameplay-kit-boundaries` y `check:network-boundaries`; también regla de imports en el AST linter                                                                                                   |
+| INV-1 | `@arcadekernel/core` no depende de UI ni de plataforma                                                                    | `pnpm run check:core-boundaries` (`scripts/check-core-boundaries.sh`); análogos `check:gameplay-kit-boundaries` y `check:network-boundaries`; también regla de imports en el AST linter                                                                                                   |
 | INV-2 | Toda aleatoriedad de gameplay y presentación pasa por RNG sembrado (`world.gameplayRandom` / `world.renderRandom`) | `pnpm exec tsx scripts/ast-determinism-linter.ts` — prohíbe `Math.random()` en todo el código de producción de `src/games/`; comprueba además `Date.now()`/`performance.now()` e iteración determinista en `systems/`, `simulation/`, factories, blueprints, entidades y `packages/gameplay-kit/src`. Excluye tests y mocks. Las mutaciones estructurales siguen restringidas a sistemas/simulación. |
 | INV-3 | El loop usa fixed timestep; el input entra como `InputFrame`; el render sale a `RenderCommandBuffer`                    | Tests de `GameLoop` en `packages/core/tests`                                                                                                                                                                                                                                              |
 | INV-4 | El estado del `World` es serializable: sin funciones, clases con estado oculto ni referencias circulares en componentes | Test de roundtrip de snapshot (serializar, restaurar, comparar hash) — `determinism.test.ts` + `test:snapshots`                                                                                                                                                                           |
@@ -174,7 +174,7 @@ React 19.2, Skia 2.4.18, TypeScript 5.9). SO de referencia: ⚠ COMPLETAR.
 
 **Nunca**
 
-- Importar React, React Native, Skia, DOM o Colyseus desde `@tiny-aster/core`.
+- Importar React, React Native, Skia, DOM o Colyseus desde `@arcadekernel/core`.
 - Usar `Math.random()` en código de producción de `src/games/`: la lógica de gameplay
   debe usar `world.gameplayRandom` y los efectos visuales `world.renderRandom`.
 - Usar `Date.now()` o `performance.now()` para controlar simulación o gameplay;
@@ -189,7 +189,7 @@ React 19.2, Skia 2.4.18, TypeScript 5.9). SO de referencia: ⚠ COMPLETAR.
 
 **Pregunta antes de**
 
-- Cambiar la API pública de `@tiny-aster/core`.
+- Cambiar la API pública de `@arcadekernel/core`.
 - Añadir una dependencia.
 - Tocar un archivo relacionado con las decisiones de la sección 12.
 - Borrar o reescribir un juego entero.

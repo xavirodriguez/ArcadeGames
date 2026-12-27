@@ -1,4 +1,4 @@
-import type { Entity, EventRegistry } from '@tiny-aster/core';
+import type { Entity, EventRegistry } from '@arcadekernel/core';
 import type { AsteroidSize, AsteroidsPlayMode, EnemyKind, InteractableKind } from './components';
 import type { AsteroidsBiomeId } from './config';
 

@@ -1,4 +1,4 @@
-import { System, World, CoreComponentRegistry, EventRegistry } from "@tiny-aster/core";
+import { System, World, CoreComponentRegistry, EventRegistry } from "@arcadekernel/core";
 import { getVFXState } from "./SharedVFXInternal";
 
 export class KineticFlowSystem<

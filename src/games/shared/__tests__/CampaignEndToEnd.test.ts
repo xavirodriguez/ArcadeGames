@@ -7,7 +7,7 @@ import {
   MiniGameResult,
   OutcomeRuleEngine,
   StoryEffectApplier
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { proofOfConceptStoryGraph } from "../story/ProofOfConceptStoryGraph";
 import {
   asteroidsPOCEncounter,

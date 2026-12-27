@@ -21,7 +21,7 @@ import {
   HierarchySystem,
   Camera2DSystem,
   TilemapRenderSystem
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 export interface RegisterPlatformerSystemsOptions {
   /**

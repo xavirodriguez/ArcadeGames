@@ -6,8 +6,8 @@ import {
   ShapeType,
   TransformComponent,
   World,
-} from "@tiny-aster/core";
-import { CombatSystem, DamageComponent } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { CombatSystem, DamageComponent } from "@arcadekernel/gameplay-kit";
 import type { Entity } from "../../../../core/src/ecs/Entity";
 import { BroadPhase } from "../../../../core/src/physics/collision/BroadPhase";
 import { CollisionSystem2D } from "../../../../core/src/physics/collision/CollisionSystems";

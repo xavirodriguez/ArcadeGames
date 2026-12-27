@@ -49,7 +49,7 @@
 
 - `src/app/flappybird/index.tsx` is an Expo Router route file — splitting must keep the route export intact and avoid changing deep links/identifiers (see naming contract).
 - Do not fold TD-003 (Canvas/Skia dedup) into the plan beyond noting the shared files; coordinate with ST-026 output if available.
-- Keep RN/Skia code out of `@tiny-aster/core`-only layers (boundary linters).
+- Keep RN/Skia code out of `@arcadekernel/core`-only layers (boundary linters).
 
 ## Test Evidence Path
 

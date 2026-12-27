@@ -1,6 +1,6 @@
-import { System, World } from "@tiny-aster/core";
+import { System, World } from "@arcadekernel/core";
 import { CentipedeComponentRegistry, CentipedeEventRegistry } from "../types/CentipedeTypes";
-import { SharedParticlePool } from "@tiny-aster/gameplay-kit";
+import { SharedParticlePool } from "@arcadekernel/gameplay-kit";
 
 export class SegmentDeathFxSystem extends System<CentipedeComponentRegistry, CentipedeEventRegistry> {
   public update(world: World<CentipedeComponentRegistry, CentipedeEventRegistry>, dt: number): void {

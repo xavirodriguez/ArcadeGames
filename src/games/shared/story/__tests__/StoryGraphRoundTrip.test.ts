@@ -1,4 +1,4 @@
-import { StoryGraphValidator, StoryGraph } from "@tiny-aster/core";
+import { StoryGraphValidator, StoryGraph } from "@arcadekernel/core";
 import { caveAdventureGraph } from "../TheCaveAdventure";
 import { BlindStationGraph } from "../BlindStation";
 

@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
-import { World } from "@tiny-aster/core";
-import { GameLoop } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
+import { GameLoop } from "@arcadekernel/core";
 
 interface GameEngineProps {
   world: World;

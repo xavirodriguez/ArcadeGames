@@ -13,17 +13,17 @@ import {
   SpriteComponent,
   spawnBlueprintEntity,
   createTrailComponent
-} from "@tiny-aster/core";
-import { CollisionLayers } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { CollisionLayers } from "@arcadekernel/gameplay-kit";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBlueprintMap } from "./types/AsteroidRegistry";
 import { AsteroidConfig } from "./types/AsteroidConfigSchema";
 import { LOCAL_HUMAN_PLAYER_ID } from "./types/AsteroidTypes";
-import { DamageComponent, FactionComponent } from "@tiny-aster/gameplay-kit";
+import { DamageComponent, FactionComponent } from "@arcadekernel/gameplay-kit";
 import { attachEnemyDefaults } from "../../../../src/games/shared/enemyHelpers";
-import { PowerUpComponent } from "@tiny-aster/gameplay-kit";
+import { PowerUpComponent } from "@arcadekernel/gameplay-kit";
 import { BulletPool, AsteroidPool } from "./EntityPool";
-import { colors } from "@tiny-aster/gameplay-kit";
-import { getGameplayColor } from "@tiny-aster/gameplay-kit";
+import { colors } from "@arcadekernel/gameplay-kit";
+import { getGameplayColor } from "@arcadekernel/gameplay-kit";
 import { ResourceType, CollectibleResourceComponent, PlayerInventoryComponent, MagneticCollectorComponent } from "./types/EconomyTypes";
 
 /**

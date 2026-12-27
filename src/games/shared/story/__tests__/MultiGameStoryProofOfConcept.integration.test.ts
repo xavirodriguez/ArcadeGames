@@ -3,7 +3,7 @@ import {
   StoryRuntime,
   MiniGameResult,
   MiniGameRunContext
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { MultiGameStoryProofOfConcept } from "../MultiGameStoryProofOfConcept";
 import {
   asteroidsPOCEncounter,

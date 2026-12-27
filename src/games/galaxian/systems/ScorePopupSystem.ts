@@ -1,4 +1,4 @@
-import { System, World, createDeferredEntity, createTransformComponent } from "@tiny-aster/core";
+import { System, World, createDeferredEntity, createTransformComponent } from "@arcadekernel/core";
 import { GalaxianComponentRegistry, GalaxianEventRegistry, ScorePopupComponent } from "../types/GalaxianTypes";
 
 export class ScorePopupSystem extends System<GalaxianComponentRegistry, GalaxianEventRegistry> {

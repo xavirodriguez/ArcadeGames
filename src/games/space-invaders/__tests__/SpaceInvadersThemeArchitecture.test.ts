@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import type { RenderContext, Renderer } from "@tiny-aster/core";
+import type { RenderContext, Renderer } from "@arcadekernel/core";
 import { aquiHayDragonesConceptPack } from "../../../theme/conceptPacks/aquiHayDragonesConceptPack";
 import {
   resolveSpaceInvadersGameplayMod,
@@ -8,12 +8,12 @@ import {
   resolveSpaceInvadersTheme
 } from "../mods";
 import { classicTheme } from "../mods/classic/ClassicTheme";
-import { classicGameplayMod } from "@tiny-aster/games";
+import { classicGameplayMod } from "@arcadekernel/games";
 import { nauticalTheme } from "../mods/nautical/NauticalTheme";
-import { nauticalGameplayMod } from "@tiny-aster/games";
-import { SpaceInvadersGame } from "@tiny-aster/games";
+import { nauticalGameplayMod } from "@arcadekernel/games";
+import { SpaceInvadersGame } from "@arcadekernel/games";
 import { SpaceInvadersGameClient } from "../SpaceInvadersGameClient";
-import type { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
+import type { SpaceInvadersComponentRegistry } from "@arcadekernel/games";
 
 describe("Space Invaders theme/gameplay separation", () => {
   it("keeps classic and nautical modules independently resolvable", () => {

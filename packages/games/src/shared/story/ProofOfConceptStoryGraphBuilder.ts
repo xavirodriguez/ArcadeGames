@@ -3,7 +3,7 @@ import {
   StoryGraphBuilder,
   StoryNodeBuilder,
   cond
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 export const builtProofOfConceptStoryGraph: StoryGraph = StoryGraphBuilder.graph(
   "poc_multi_game_campaign",

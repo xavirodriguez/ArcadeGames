@@ -1,5 +1,5 @@
-import { World, ProjectilePool, ProjectileParams, ProjectileComponents, Entity, BoundaryComponent, PrefabConfig } from "@tiny-aster/core";
-import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool } from "@tiny-aster/gameplay-kit";
+import { World, ProjectilePool, ProjectileParams, ProjectileComponents, Entity, BoundaryComponent, PrefabConfig } from "@arcadekernel/core";
+import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool } from "@arcadekernel/gameplay-kit";
 import { ShmupBulletBudget, ShmupPlayerBulletComponent, ShmupEnemyBulletComponent } from "./types/ShmupTypes";
 import {
   ENEMY_BULLET_CAP,

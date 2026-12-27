@@ -8,7 +8,7 @@
         "noEmit": true,
         "baseUrl": ".",
         "paths": {
-            "@tiny-aster/core": ["../core/src/index.ts"]
+            "@arcadekernel/core": ["../core/src/index.ts"]
         }
     },
     "include": [

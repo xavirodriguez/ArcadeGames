@@ -1,5 +1,5 @@
 import { AsteroidsGame } from "../AsteroidsGame";
-import { GameLifecycleState, InputFrame, WorldSnapshot } from "@tiny-aster/core";
+import { GameLifecycleState, InputFrame, WorldSnapshot } from "@arcadekernel/core";
 
 describe("Asteroids Authoritative Multiplayer", () => {
   it("should simulate ship movements and rotation upon applying inputs and running prediction step", async () => {

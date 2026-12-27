@@ -1,4 +1,4 @@
-import { System, World, CoreComponentRegistry, LevelGoalComponent } from "@tiny-aster/core";
+import { System, World, CoreComponentRegistry, LevelGoalComponent } from "@arcadekernel/core";
 
 export type { LevelGoalComponent };
 

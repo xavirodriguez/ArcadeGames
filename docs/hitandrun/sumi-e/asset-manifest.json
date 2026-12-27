@@ -20,7 +20,7 @@
     "The React HUD still uses neon tokens and does not share Sumi-e tokens."
   ],
   "technical_contract": {
-    "engine": "TinyAster ECS",
+    "engine": "ArcadeKernel ECS",
     "renderers": ["Canvas2D (web)", "Skia (native)"],
     "logical_viewport": { "width": 800, "height": 600, "aspect": "4:3" },
     "orientation": "landscape",
@@ -1013,12 +1013,12 @@
       "technical": {
         "dimensions": "n/a (recipes)",
         "format": "arcade-sound-kit recipe",
-        "notes": "Do not add a new Web Audio synth; use @tiny-aster/arcade-sound-kit."
+        "notes": "Do not add a new Web Audio synth; use @arcadekernel/arcade-sound-kit."
       },
       "visual_locks": [],
       "source": {
         "kind": "recipe",
-        "url_or_tool": "@tiny-aster/arcade-sound-kit",
+        "url_or_tool": "@arcadekernel/arcade-sound-kit",
         "creator": "project",
         "created_at": "",
         "license": "MIT (repository)",

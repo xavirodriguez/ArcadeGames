@@ -1,4 +1,4 @@
-import { World, ClientAckTracker, ReplicationStateTracker, NetworkDeltaSystem, NetworkBudgetManager, InterestManagerSystem, TransformComponent } from "@tiny-aster/core";
+import { World, ClientAckTracker, ReplicationStateTracker, NetworkDeltaSystem, NetworkBudgetManager, InterestManagerSystem, TransformComponent } from "@arcadekernel/core";
 import { Schema } from "@colyseus/schema";
 import { type Client } from "@colyseus/core";
 import { BaseRoom } from "../../BaseRoom";

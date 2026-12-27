@@ -1,4 +1,4 @@
-import { AsteroidsGame } from "@tiny-aster/games";
+import { AsteroidsGame } from "@arcadekernel/games";
 import { getSectorSpec } from "../../../../packages/games/src/asteroids/levels/sectorCatalog";
 
 describe("Asteroids SectorDirectorSystem & deterministic spawns (ST-037 AC-01, AC-03, AC-05)", () => {

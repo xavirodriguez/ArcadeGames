@@ -1,11 +1,11 @@
 import { Room as ColyseusRoom, type Client, CloseCode } from "@colyseus/core";
 import { Schema } from "@colyseus/schema";
 import { z } from "zod";
-import { InputFrame } from "@tiny-aster/network";
-import { InputValidator } from "@tiny-aster/core";
-import { InputRingBuffer } from "@tiny-aster/network";
-import { MAX_INPUT_ACTIONS, MAX_ACTION_KEY_LENGTH, MAX_AXIS_KEY_LENGTH, InputFrameSchema } from "@tiny-aster/core";
-import { ClientAckTracker, ReplicationStateTracker, World, ComponentRegistry, EventRegistry } from "@tiny-aster/core";
+import { InputFrame } from "@arcadekernel/network";
+import { InputValidator } from "@arcadekernel/core";
+import { InputRingBuffer } from "@arcadekernel/network";
+import { MAX_INPUT_ACTIONS, MAX_ACTION_KEY_LENGTH, MAX_AXIS_KEY_LENGTH, InputFrameSchema } from "@arcadekernel/core";
+import { ClientAckTracker, ReplicationStateTracker, World, ComponentRegistry, EventRegistry } from "@arcadekernel/core";
 import { ReplicationStrategy } from "./replication/ReplicationStrategy";
 
 const GenericRoom = ColyseusRoom as unknown as { new <T extends Schema = Schema>(): ColyseusRoom<{ state: T }> };
@@ -215,7 +215,7 @@ export abstract class BaseRoom<
   }
 
   protected handleInputMessage(client: Client, frame: unknown): void {
-    // 1. Structural validation via the canonical InputFrameSchema from @tiny-aster/core
+    // 1. Structural validation via the canonical InputFrameSchema from @arcadekernel/core
     const parsedFrame = InputFrameSchema.safeParse(frame);
     if (!parsedFrame.success) {
       console.warn(`[${this.constructor.name}] Malformed input frame from ${client.sessionId}`);

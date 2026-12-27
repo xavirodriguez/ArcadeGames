@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, RENDER_FRAME_STATS_RESOURCE } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, RENDER_FRAME_STATS_RESOURCE } from "@arcadekernel/core";
 
 jest.mock("@shopify/react-native-skia", () => {
   const makePaint = () => ({
@@ -30,7 +30,7 @@ jest.mock("@shopify/react-native-skia", () => {
   };
 });
 
-import { SkiaRenderer } from "@tiny-aster/renderer-skia";
+import { SkiaRenderer } from "@arcadekernel/renderer-skia";
 
 function invokeRender(
   renderer: SkiaRenderer<CoreComponentRegistry>,

@@ -1,4 +1,4 @@
-import { Component } from "@tiny-aster/core";
+import { Component } from "@arcadekernel/core";
 
 /**
  * DialogueBoxComponent stores active dialogue queues and typewriter animation properties.

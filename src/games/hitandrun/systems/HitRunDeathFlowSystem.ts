@@ -9,9 +9,9 @@ import {
   Entity,
   RunState,
   TimeScaleState
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { getWeaponDefinition } from "../weapons/HitRunWeaponCatalog";
-import type { EventBus } from "@tiny-aster/core";
+import type { EventBus } from "@arcadekernel/core";
 
 export interface HitRunDeathFlowState {
   active: boolean;

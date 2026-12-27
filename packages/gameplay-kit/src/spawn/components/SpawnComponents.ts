@@ -1,4 +1,4 @@
-import { Component } from "@tiny-aster/core";
+import { Component } from "@arcadekernel/core";
 
 /**
  * A serializable request to spawn an entity after a specific delay.

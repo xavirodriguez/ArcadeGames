@@ -1,4 +1,4 @@
-import { THEME_RESOURCE_KEY, resolveThemeColor, Theme } from "@tiny-aster/core";
+import { THEME_RESOURCE_KEY, resolveThemeColor, Theme } from "@arcadekernel/core";
 import { FlappyBirdGame } from "../FlappyBirdGame";
 import { officePaperTheme } from "../../../theme/officePaperTheme";
 import { createThemeFromGameAccents } from "../../../theme/gameAccents";

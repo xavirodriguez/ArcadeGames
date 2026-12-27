@@ -14,7 +14,7 @@ import {
   hashAoS
 } from "../src/simulation";
 
-describe("@tiny-aster/core/simulation", () => {
+describe("@arcadekernel/core/simulation", () => {
   it("creates a World and captures an AoS snapshot without optional integrations", () => {
     const world = new World();
     const entity = world.createEntity();

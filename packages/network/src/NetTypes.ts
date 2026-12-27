@@ -1,7 +1,7 @@
 /**
  * Network protocol and synchronization data structures.
  *
- * This module re-exports the canonical network types from @tiny-aster/core.
+ * This module re-exports the canonical network types from @arcadekernel/core.
  * @packageDocumentation
  */
 
@@ -19,4 +19,4 @@ export type {
   MAX_INPUT_ACTIONS,
   MAX_ACTION_KEY_LENGTH,
   MAX_AXIS_KEY_LENGTH,
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";

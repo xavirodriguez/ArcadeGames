@@ -1,5 +1,5 @@
-import type { EffectDrawer, ShapeDrawer, Theme } from "@tiny-aster/core";
-import type { AsteroidsComponentRegistry } from "@tiny-aster/games";
+import type { EffectDrawer, ShapeDrawer, Theme } from "@arcadekernel/core";
+import type { AsteroidsComponentRegistry } from "@arcadekernel/games";
 import type { ThemeModuleDescriptor } from "../../shared/presentation/AestheticModules";
 
 /** Particle rendering hint: presentation-only, never a gameplay rule. */

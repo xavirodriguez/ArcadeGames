@@ -1,4 +1,4 @@
-import { World, TouchInputState } from "@tiny-aster/core";
+import { World, TouchInputState } from "@arcadekernel/core";
 import { FlappyBirdGame } from "../FlappyBirdGame";
 
 describe("FlappyBirdInputSystem TouchInputState Integration", () => {

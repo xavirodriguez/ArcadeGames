@@ -1,4 +1,4 @@
-import { MiniGameEncounter, MiniGameResult, MiniGameRunContext } from "@tiny-aster/core";
+import { MiniGameEncounter, MiniGameResult, MiniGameRunContext } from "@arcadekernel/core";
 import { BaseArcadeAdapter } from "../shared/story/adapters/BaseArcadeAdapter";
 import { CentipedeGame } from "./CentipedeGame";
 

@@ -3,7 +3,7 @@ import {
   computeShipPhysics,
   getForwardVector,
   resetTrailComponent,
-} from '@tiny-aster/core';
+} from '@arcadekernel/core';
 import type { AsteroidsComponentRegistry } from '../types/components';
 import type { AsteroidsConfig } from '../types/config';
 import type { AsteroidsEvents } from '../types/events';

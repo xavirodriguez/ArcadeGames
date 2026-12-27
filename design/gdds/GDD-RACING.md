@@ -314,10 +314,10 @@ Pistas definidas en JSON en `src/games/racing/config/tracks/`. Cada pista contie
 
 | Paquete | Uso |
 |---------|-----|
-| `@tiny-aster/core` | BaseGame, ECS, physics, vehicle steering, camera2D, collision, particles, juice, theme |
-| `@tiny-aster/gameplay-kit` | (No usado directamente en racing actual) |
-| `@tiny-aster/network` | Rollback netcode, prediction buffer, input serialization. Usado solo por multiplayer (fuera de scope v1). |
-| `@tiny-aster/react-native` | GameServicesProvider, audio |
+| `@arcadekernel/core` | BaseGame, ECS, physics, vehicle steering, camera2D, collision, particles, juice, theme |
+| `@arcadekernel/gameplay-kit` | (No usado directamente en racing actual) |
+| `@arcadekernel/network` | Rollback netcode, prediction buffer, input serialization. Usado solo por multiplayer (fuera de scope v1). |
+| `@arcadekernel/react-native` | GameServicesProvider, audio |
 
 ### 6.2 Sistemas registrados (onRegisterSystems)
 

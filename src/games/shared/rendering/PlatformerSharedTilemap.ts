@@ -1,4 +1,4 @@
-import { ShapeDrawer, CoreComponentRegistry, TilemapComponent, resolveThemeColorWithFallback } from "@tiny-aster/core";
+import { ShapeDrawer, CoreComponentRegistry, TilemapComponent, resolveThemeColorWithFallback } from "@arcadekernel/core";
 import { colors } from "../../../theme/colors";
 import { hexToRgba } from "./CosmicPalette";
 

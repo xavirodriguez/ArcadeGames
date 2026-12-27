@@ -1,6 +1,6 @@
-import { BaseConfigSchema } from "@tiny-aster/core";
+import { BaseConfigSchema } from "@arcadekernel/core";
 import { z } from "zod";
-import { applyFixedViewportDefaults, ScreenDimensionsSchema, StandardControlKeysSchema } from "@tiny-aster/gameplay-kit";
+import { applyFixedViewportDefaults, ScreenDimensionsSchema, StandardControlKeysSchema } from "@arcadekernel/gameplay-kit";
 
 export const DEFAULT_PALETTE = {
   soil: "#0A0F1C",

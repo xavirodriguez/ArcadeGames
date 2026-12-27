@@ -1,5 +1,5 @@
-import { World } from "@tiny-aster/core";
-import { RenderUpdateSystem } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
+import { RenderUpdateSystem } from "@arcadekernel/core";
 import { FlappyBirdComponentRegistry } from "../types/FlappyBirdTypes";
 
 /**

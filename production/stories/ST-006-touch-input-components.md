@@ -52,7 +52,7 @@ index.ts
 
 ### Shared: TouchInputState Context
 ```typescript
-// Provided by TouchInputProvider (in @tiny-aster/react-native)
+// Provided by TouchInputProvider (in @arcadekernel/react-native)
 const TouchInputContext = createContext<TouchInputState | null>(null);
 
 export function useTouchInput(): TouchInputState {
@@ -166,7 +166,7 @@ interface TouchTapZoneProps {
 - [ ] Lint: no `setState` in any component (grep check)
 - [ ] TypeScript strict + ratchets pass
 - [ ] Playtest: 4/5 feel rating on mobile (iOS/Android)
-- [ ] Documentation: `docs/engine-reference/tiny-aster-react-native.md` updated
+- [ ] Documentation: `docs/engine-reference/arcadekernel-react-native.md` updated
 - [ ] Code review: `/code-review` PASS
 
 ---
@@ -176,7 +176,7 @@ interface TouchTapZoneProps {
 | Requires | Story |
 |----------|-------|
 | `TouchInputState`, `InputFrame` | ST-005 (Input Contract) |
-| `@tiny-aster/react-native` provider | EP-004 (React Bridge) |
+| `@arcadekernel/react-native` provider | EP-004 (React Bridge) |
 
 ---
 

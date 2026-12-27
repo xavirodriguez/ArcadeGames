@@ -1,5 +1,5 @@
 import { colors } from "../../../theme/colors";
-import type { Theme } from "@tiny-aster/core";
+import type { Theme } from "@arcadekernel/core";
 import { hexToRgba } from "./CosmicPalette";
 
 /**

@@ -7,7 +7,7 @@ import {
 } from "../graze/grazeMath";
 import { VerticalShmupGame } from "../VerticalShmupGame";
 import { ShmupGrazeSystem } from "../systems/ShmupGrazeSystem";
-import { SystemPhase } from "@tiny-aster/core";
+import { SystemPhase } from "@arcadekernel/core";
 
 describe("Vertical Shmup graze contract (AUD-P2-01)", () => {
   const hitRadius = 10;

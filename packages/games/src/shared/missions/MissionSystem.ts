@@ -1,4 +1,4 @@
-import { System, World, ComponentRegistry, isRecord } from "@tiny-aster/core";
+import { System, World, ComponentRegistry, isRecord } from "@arcadekernel/core";
 import { MissionDefinition, ActiveMissionState } from "./MissionTypes";
 
 /**

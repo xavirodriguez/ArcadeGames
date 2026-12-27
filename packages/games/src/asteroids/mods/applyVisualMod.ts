@@ -1,5 +1,5 @@
-import { createThemeFromGameAccents } from "@tiny-aster/gameplay-kit";
-import type { Theme, World } from "@tiny-aster/core";
+import { createThemeFromGameAccents } from "@arcadekernel/gameplay-kit";
+import type { Theme, World } from "@arcadekernel/core";
 import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 import type { AsteroidConfig } from "../types/AsteroidConfigSchema";
 import { resolveAsteroidsGameplayMod } from "./gameplayRegistry";

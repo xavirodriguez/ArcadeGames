@@ -1,4 +1,4 @@
-import type { CoreComponentRegistry, World } from "@tiny-aster/core";
+import type { CoreComponentRegistry, World } from "@arcadekernel/core";
 import type { DrawBlendMode, IDrawAdapter } from "../DrawAdapter";
 import { colors } from "../../../../theme/colors";
 import { deriveSeed } from "../vfx-core";

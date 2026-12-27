@@ -1,11 +1,11 @@
-import { World } from "@tiny-aster/core";
-import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@tiny-aster/games";
+import { World } from "@arcadekernel/core";
+import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@arcadekernel/games";
 import {
   drawIcebergPlayerShip,
   drawIcebergAsteroid,
   drawIcebergBullet
 } from "../mods/iceberg/IcebergCanvasVisuals";
-import { ICEBERG_PALETTE } from "@tiny-aster/games";
+import { ICEBERG_PALETTE } from "@arcadekernel/games";
 import { vertsForAsteroidEntity, entitySeededRandom } from "../mods/iceberg/IcebergDrawUtils";
 
 const createMockContext = () => {

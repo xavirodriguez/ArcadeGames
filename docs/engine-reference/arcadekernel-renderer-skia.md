@@ -1,7 +1,7 @@
-# @tiny-aster/renderer-skia — Skia GPU Renderer
+# @arcadekernel/renderer-skia — Skia GPU Renderer
 
 > **Version:** Pinned in `package.json` (workspace:*)
-> **Implements:** `@tiny-aster/core` `IRenderer`
+> **Implements:** `@arcadekernel/core` `IRenderer`
 > **Platform:** Native iOS/Android (Expo + React Native Skia)
 > **Dependency:** `@shopify/react-native-skia` 2.6.2
 > **Source:** `packages/renderer-skia/src/`
@@ -35,7 +35,7 @@
 ## Usage
 ```typescript
 // Automatic via React Native provider (SkiaCanvas)
-import { SkiaRenderer } from '@tiny-aster/renderer-skia';
+import { SkiaRenderer } from '@arcadekernel/renderer-skia';
 const renderer = new SkiaRenderer({ width, height });
 
 // Game systems use same DrawCommand components

@@ -1,6 +1,6 @@
 import { VerticalShmupGame } from "../VerticalShmupGame";
 import { createEnemy } from "../EntityFactory";
-import { BoundarySystem } from "@tiny-aster/core";
+import { BoundarySystem } from "@arcadekernel/core";
 import type { ShmupConfig } from "../types/ShmupConfigSchema";
 
 describe("VerticalShmup Gameplay Systems & Mechanics", () => {

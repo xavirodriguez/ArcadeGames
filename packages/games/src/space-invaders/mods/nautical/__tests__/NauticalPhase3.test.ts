@@ -1,4 +1,4 @@
-import { World, THEME_RESOURCE_KEY } from "@tiny-aster/core";
+import { World, THEME_RESOURCE_KEY } from "@arcadekernel/core";
 import { aquiHayDragonesConceptPack } from "../../../../../../../src/theme/conceptPacks/aquiHayDragonesConceptPack";
 import {
   NauticalWindSystem,

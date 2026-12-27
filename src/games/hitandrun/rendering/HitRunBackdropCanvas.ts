@@ -7,7 +7,7 @@ import type {
   CoreComponentRegistry,
   Camera2DComponent,
   RunState
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import {
   getHitRunTheme,
   hasActiveHitRunPresentationSession,

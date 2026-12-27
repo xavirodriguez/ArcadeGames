@@ -1,4 +1,4 @@
-import { EntityGeometryProfile, GeometrySubPath } from "@tiny-aster/core";
+import { EntityGeometryProfile, GeometrySubPath } from "@arcadekernel/core";
 import { IDrawAdapter } from "./DrawAdapter";
 import { colors } from "../../../theme/colors";
 

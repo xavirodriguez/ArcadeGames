@@ -5,7 +5,7 @@ import {
   type RenderContext,
   TrailSystem,
   createTrailComponent
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { colors } from "../../../../theme/colors";
 import type { IDrawAdapter } from "../DrawAdapter";
 import { drawWorldTrails } from "../TrailDrawer";

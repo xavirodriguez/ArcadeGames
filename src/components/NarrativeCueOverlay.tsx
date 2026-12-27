@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, AccessibilityInfo } from "react-native";
-import { NarrativeCue } from "@tiny-aster/core";
+import { NarrativeCue } from "@arcadekernel/core";
 import { colors } from "../theme/colors";
 
 export interface NarrativeCueOverlayProps {

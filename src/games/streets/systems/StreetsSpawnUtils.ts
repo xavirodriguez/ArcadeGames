@@ -4,7 +4,7 @@ import {
   type Entity,
   type RenderComponent,
   type World,
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { clampLaneZ } from "../streetsRules";
 import type { EnemyArchetype, StreetStageSpec } from "../streetsStages";
 import type {

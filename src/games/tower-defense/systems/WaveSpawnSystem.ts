@@ -1,5 +1,5 @@
-import { System, SystemPhase, World } from "@tiny-aster/core";
-import type { SpawnRequest } from "@tiny-aster/gameplay-kit";
+import { System, SystemPhase, World } from "@arcadekernel/core";
+import type { SpawnRequest } from "@arcadekernel/gameplay-kit";
 import type {
   TowerDefenseComponentRegistry,
   TowerDefenseEventRegistry,

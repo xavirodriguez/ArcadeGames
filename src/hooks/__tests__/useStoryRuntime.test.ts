@@ -1,4 +1,4 @@
-import { StoryRuntime } from "@tiny-aster/core";
+import { StoryRuntime } from "@arcadekernel/core";
 
 describe("useStoryRuntime hook unit test", () => {
   it("should return referentially identical snapshot objects when runtime state is unchanged", () => {

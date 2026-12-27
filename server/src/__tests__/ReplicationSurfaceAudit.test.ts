@@ -1,4 +1,4 @@
-import { InputRingBuffer } from "@tiny-aster/network";
+import { InputRingBuffer } from "@arcadekernel/network";
 import {
   World,
   SnapshotSerializer,
@@ -13,7 +13,7 @@ import {
   ReplicationStateTracker,
   NetworkDeltaSystem,
   Component
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { AsteroidsRoom } from "../AsteroidsRoom";
 import { LegacyReplicationStrategy } from "../replication/LegacyReplicationStrategy";
 import { InterestReplicationStrategy } from "../replication/InterestReplicationStrategy";

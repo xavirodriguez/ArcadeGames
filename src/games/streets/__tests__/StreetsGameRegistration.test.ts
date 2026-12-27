@@ -1,4 +1,4 @@
-import { BaseGame } from "@tiny-aster/core";
+import { BaseGame } from "@arcadekernel/core";
 import { StreetsGame } from "../StreetsGame";
 import { StreetsCombatRulesSystem } from "../systems/StreetsCombatRulesSystem";
 import { StreetsEnemyAISystem } from "../systems/StreetsEnemyAISystem";

@@ -1,4 +1,4 @@
-import type { Entity, World } from '@tiny-aster/core';
+import type { Entity, World } from '@arcadekernel/core';
 import {
   LANE_MIN_Z,
   STREET_VIEW_HEIGHT,

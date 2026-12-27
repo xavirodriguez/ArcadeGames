@@ -1,5 +1,5 @@
-import { System, THEME_RESOURCE_KEY } from "@tiny-aster/core";
-import type { World, Theme, TransformComponent, TTLComponent } from "@tiny-aster/core";
+import { System, THEME_RESOURCE_KEY } from "@arcadekernel/core";
+import type { World, Theme, TransformComponent, TTLComponent } from "@arcadekernel/core";
 import { createAnnouncementEntity } from "../EntityFactory";
 import { colors } from "../../../theme/colors";
 import type {

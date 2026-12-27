@@ -17,7 +17,7 @@ module.exports = {
   },
   extensionsToTreatAsEsm: [".ts"],
   moduleNameMapper: {
-    "^@tiny-aster/gameplay-kit$": "<rootDir>/packages/gameplay-kit/src/index.ts",
-    "^@tiny-aster/core$": "<rootDir>/packages/core/src/index.ts",
+    "^@arcadekernel/gameplay-kit$": "<rootDir>/packages/gameplay-kit/src/index.ts",
+    "^@arcadekernel/core$": "<rootDir>/packages/core/src/index.ts",
   },
 };

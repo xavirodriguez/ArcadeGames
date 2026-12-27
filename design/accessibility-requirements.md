@@ -1,4 +1,4 @@
-# Requisitos de accesibilidad — Tiny Aster (Asteroids, Platformer, Micro Racers)
+# Requisitos de accesibilidad — ArcadeKernel (Asteroids, Platformer, Micro Racers)
 
 > Documento de requisitos con estado honesto por criterio: **verificado**
 > (mecanismo real en código, con ruta), **parcial** (existe el mecanismo pero

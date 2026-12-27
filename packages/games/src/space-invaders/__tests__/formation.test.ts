@@ -1,5 +1,5 @@
-import { World, SystemPhase, EventBus, BlueprintRegistry, TransformComponent } from "@tiny-aster/core";
-import { SpawnDirectorComponent } from "@tiny-aster/gameplay-kit";
+import { World, SystemPhase, EventBus, BlueprintRegistry, TransformComponent } from "@arcadekernel/core";
+import { SpawnDirectorComponent } from "@arcadekernel/gameplay-kit";
 import { DEFAULT_SPACE_INVADERS_CONFIG } from "../types/SpaceInvadersConfigSchema";
 import { getFormationSize } from "../utils/SpaceInvadersFormationUtils";
 import { SpaceInvadersGameScene } from "../scenes/SpaceInvadersGameScene";

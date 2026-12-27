@@ -1,4 +1,4 @@
-import { World, ComponentRegistry, CoreComponentRegistry, EventRegistry } from "@tiny-aster/core";
+import { World, ComponentRegistry, CoreComponentRegistry, EventRegistry } from "@arcadekernel/core";
 import { CombatHitEvent, CombatDeathEvent } from "../types/CombatTypes";
 
 /**

@@ -40,7 +40,7 @@ Both rewards mutate `ShmupGameState` during resimulation; only presentation/SFX 
 | Player hit | `hit` |
 | Player death | `explosion_large` + `game_over` |
 
-Assets: `SHARED_AUDIO_MANIFEST` in `@tiny-aster/core`.
+Assets: `SHARED_AUDIO_MANIFEST` in `@arcadekernel/core`.
 
 ## Negative cases
 

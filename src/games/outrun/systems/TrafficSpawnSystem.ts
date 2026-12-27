@@ -1,4 +1,4 @@
-import { System, World, createDeferredEntity } from "@tiny-aster/core";
+import { System, World, createDeferredEntity } from "@arcadekernel/core";
 import type {
   OutrunComponentRegistry,
   OutrunEventRegistry,

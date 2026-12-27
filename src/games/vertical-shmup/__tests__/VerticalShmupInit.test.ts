@@ -1,5 +1,5 @@
 import { VerticalShmupGame } from "../VerticalShmupGame";
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 
 describe("VerticalShmup Initialization & RandomService", () => {
   it("initializes game successfully using runWithUnlockedRandomAndMutators without RandomService lock errors", async () => {

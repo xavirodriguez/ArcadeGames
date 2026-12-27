@@ -6,7 +6,7 @@ jest.mock('../../utils/haptics', () => ({
   hapticSelection: jest.fn(),
 }));
 
-jest.mock('@tiny-aster/react-native', () => ({
+jest.mock('@arcadekernel/react-native', () => ({
   useGameServices: () => ({
     isMuted: false,
     setMuted: jest.fn(),

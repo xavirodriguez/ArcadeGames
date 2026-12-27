@@ -30,7 +30,7 @@ import { hapticSelection } from "../../utils/haptics";
 import { useTranslation } from "../../hooks/useTranslation";
 import { useShowTouchControls } from "../../hooks/useShowTouchControls";
 import { officePaperTheme, createThemeFromGameAccents } from "../../theme";
-import { Theme, TouchInputState } from "@tiny-aster/core";
+import { Theme, TouchInputState } from "@arcadekernel/core";
 
 export interface FlappyThemeOption {
   key: string;
@@ -213,7 +213,6 @@ export default function FlappyBirdScreen() {
           if (initialSeed !== undefined) {
             restartWithSeed(initialSeed);
           }
-          setIsMulti(false);
           if (!sessionBootedRef.current) {
             setIsBooting(true);
             setTimeout(() => {

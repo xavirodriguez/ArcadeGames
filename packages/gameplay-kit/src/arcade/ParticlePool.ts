@@ -5,7 +5,7 @@ import {
   IPrefabPool,
   World,
   Entity
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import {
   BasePooledComponents,
   createBasePooledComponents,
@@ -36,7 +36,7 @@ export interface SharedParticleAcquireParams {
 }
 
 /**
- * Reusable, high-performance particle pool across TinyAster games.
+ * Reusable, high-performance particle pool across ArcadeKernel games.
  * Implements {@link IPrefabPool} for {@link ParticleParams} while preserving
  * compatibility with legacy `dx`/`dy` callers.
  * @public

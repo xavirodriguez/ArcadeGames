@@ -1,4 +1,4 @@
-import type { StoryGraph } from "@tiny-aster/core";
+import type { StoryGraph } from "@arcadekernel/core";
 
 /**
  * StoryGraph definition for "The Cave Adventure" text CYOA minigame.

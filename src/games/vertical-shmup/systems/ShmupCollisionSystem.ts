@@ -1,4 +1,4 @@
-import { System, World, WorldUtils, Juice } from "@tiny-aster/core";
+import { System, World, WorldUtils, Juice } from "@arcadekernel/core";
 import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes";
 import { spawnLayeredExplosion } from "../../shared/rendering/SharedVFX";
 import {

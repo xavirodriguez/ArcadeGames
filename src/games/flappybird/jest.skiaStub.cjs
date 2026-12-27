@@ -7,7 +7,7 @@
  * per-file `jest.mock` factories cannot do that because module instances are
  * shared across files in this ESM setup.
  *
- * The surface mirrors what `@tiny-aster/renderer-skia` and the Flappy Bird Skia
+ * The surface mirrors what `@arcadekernel/renderer-skia` and the Flappy Bird Skia
  * visuals read from the Skia namespace. Actual drawing is observed through the
  * canvas doubles used by the composition tests.
  */

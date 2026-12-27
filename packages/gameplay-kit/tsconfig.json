@@ -17,10 +17,10 @@
         "skipLibCheck": true,
         "baseUrl": ".",
         "paths": {
-            "@tiny-aster/gameplay-kit": ["./src/index.ts"],
-            "@tiny-aster/gameplay-kit/*": ["./src/*"],
-            "@tiny-aster/core": ["../core/src/index.ts"],
-            "@tiny-aster/core/*": ["../core/src/*"]
+            "@arcadekernel/gameplay-kit": ["./src/index.ts"],
+            "@arcadekernel/gameplay-kit/*": ["./src/*"],
+            "@arcadekernel/core": ["../core/src/index.ts"],
+            "@arcadekernel/core/*": ["../core/src/*"]
         }
     },
     "include": [

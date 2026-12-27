@@ -1,6 +1,6 @@
 import type {
   SpriteFrameRect
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 /** Shared 8x5 character atlas contract used by samurai and Sumi-e player. Presentation-neutral. */
 export const HIT_RUN_CHARACTER_CELL_SIZE = 64;

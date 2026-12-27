@@ -7,13 +7,13 @@ import {
   CoreComponentRegistry,
   BlueprintRegistryMap,
   EventRegistry
-} from "@tiny-aster/core";
-import { createBuilderInstance } from "@tiny-aster/core/internal";
+} from "@arcadekernel/core";
+import { createBuilderInstance } from "@arcadekernel/core/internal";
 import { PowerUpComponent } from "../types/ArcadeTypes";
 
 /**
  * Arcade-level EntityBuilder extension adding arcade-specific helpers
- * such as PowerUp and Collider2D without polluting @tiny-aster/core boundaries.
+ * such as PowerUp and Collider2D without polluting @arcadekernel/core boundaries.
  * @public
  */
 export class ArcadeEntityBuilder<

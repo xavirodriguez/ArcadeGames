@@ -1,5 +1,5 @@
-import { System, World } from "@tiny-aster/core";
-import { HitStopPriority, isHitStopSystemRegistered, requestHitStop, semanticColors } from "@tiny-aster/gameplay-kit";
+import { System, World } from "@arcadekernel/core";
+import { HitStopPriority, isHitStopSystemRegistered, requestHitStop, semanticColors } from "@arcadekernel/gameplay-kit";
 import { checkBeatEmUpHit, getComboAttackSpec, type AttackKind } from "../streetsRules";
 import type { StreetsConfig } from "../types/StreetsConfigSchema";
 import type { StreetsComponentRegistry, StreetsEventRegistry } from "../types/StreetsTypes";

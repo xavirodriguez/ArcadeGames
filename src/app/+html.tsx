@@ -15,7 +15,7 @@ const GAME_TITLES: Readonly<Record<string, string>> = {
  */
 export default function RootLayout({ children }: PropsWithChildren) {
   const gameId = process.env.EXPO_PUBLIC_GAME_ID?.trim();
-  const title = (gameId ? GAME_TITLES[gameId] : undefined) ?? "Tiny Aster";
+  const title = (gameId ? GAME_TITLES[gameId] : undefined) ?? "ArcadeKernel";
 
   return (
     <html lang="en">

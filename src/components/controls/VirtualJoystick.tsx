@@ -7,7 +7,7 @@ import Animated, {
   withTiming,
   runOnJS,
 } from "react-native-reanimated";
-import { World, Component } from "@tiny-aster/core";
+import { World, Component } from "@arcadekernel/core";
 import { useTranslation } from "../../hooks/useTranslation";
 
 export type JoystickType = "movement" | "rotation";

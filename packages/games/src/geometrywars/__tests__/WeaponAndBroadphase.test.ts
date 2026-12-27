@@ -1,4 +1,4 @@
-import { World, BroadPhase, ShapeType, CircleShape } from "@tiny-aster/core";
+import { World, BroadPhase, ShapeType, CircleShape } from "@arcadekernel/core";
 import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../types/GeometryWarsRegistry";
 
 describe("Weapon and Broadphase Scale & Correctness Tests", () => {

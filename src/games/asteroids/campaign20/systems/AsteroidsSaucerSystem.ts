@@ -1,4 +1,4 @@
-import { System } from '@tiny-aster/core';
+import { System } from '@arcadekernel/core';
 import type { AsteroidsComponentRegistry } from '../types/components';
 import type { AsteroidsConfig } from '../types/config';
 import { getLevelConfig } from '../types/config';

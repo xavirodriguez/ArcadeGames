@@ -1,6 +1,6 @@
-import { System, World, WorldUtils, Juice, CoreComponentRegistry, Entity } from "@tiny-aster/core";
+import { System, World, WorldUtils, Juice, CoreComponentRegistry, Entity } from "@arcadekernel/core";
 import { ArkanoidComponentRegistry, ArkanoidEventRegistry } from "../types/ArkanoidTypes";
-import { CombatHitEvent } from "@tiny-aster/gameplay-kit";
+import { CombatHitEvent } from "@arcadekernel/gameplay-kit";
 import { DohFactory, DOH_REQUIRED_HITS } from "../boss/DohFactory";
 
 export class DohAttackSystem extends System<ArkanoidComponentRegistry, ArkanoidEventRegistry> {

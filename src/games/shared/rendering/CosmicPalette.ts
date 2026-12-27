@@ -5,7 +5,7 @@ import { SemanticRole, IntensityVariant, DEFAULT_SEMANTIC_ROLE_MAP } from "../..
 export type { SemanticRole, IntensityVariant } from "../../../theme/semanticRoles";
 
 /**
- * Global Cosmic Arcade Palette for TinyAster games mapped to central design tokens.
+ * Global Cosmic Arcade Palette for ArcadeKernel games mapped to central design tokens.
  * Establishes the "Neon Deep Space Arcade" visual direction.
  * @public
  */

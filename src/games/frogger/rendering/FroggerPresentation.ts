@@ -1,4 +1,4 @@
-import { Renderer } from "@tiny-aster/core";
+import { Renderer } from "@arcadekernel/core";
 import {
   drawFroggerCanvas,
   drawCarCanvas,

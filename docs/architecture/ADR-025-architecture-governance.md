@@ -92,8 +92,8 @@ Games must not depend on the application. Renderers must not import games.
 ### 5. Public API via explicit exports (no universal barrel)
 Use subpath exports in `package.json` `exports`:
 ```ts
-import { World } from '@tiny-aster/core/ecs';
-import { SnapshotManager } from '@tiny-aster/core/snapshots';
+import { World } from '@arcadekernel/core/ecs';
+import { SnapshotManager } from '@arcadekernel/core/snapshots';
 ```
 Avoid a single mega-barrel that re-exports everything.
 

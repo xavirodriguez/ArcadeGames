@@ -1,5 +1,5 @@
-import { World, HealthComponent, Component } from "@tiny-aster/core";
-import { FactionComponent, LootTableComponent } from "@tiny-aster/gameplay-kit";
+import { World, HealthComponent, Component } from "@arcadekernel/core";
+import { FactionComponent, LootTableComponent } from "@arcadekernel/gameplay-kit";
 
 /**
  * Options for attaching standard enemy default components.

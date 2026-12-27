@@ -1,4 +1,4 @@
-import { InputFrame } from "@tiny-aster/core";
+import { InputFrame } from "@arcadekernel/core";
 import { PongInput, PongInputFrame } from "../types";
 
 export class NetworkController {

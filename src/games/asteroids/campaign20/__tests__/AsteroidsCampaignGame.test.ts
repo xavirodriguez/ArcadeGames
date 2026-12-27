@@ -2,7 +2,7 @@ import {
   SnapshotSerializer,
   hashWorldSnapshot,
   type TouchInputState,
-} from '@tiny-aster/core';
+} from '@arcadekernel/core';
 import { AsteroidsCampaignGame, ASTEROIDS_INPUT_BITS } from '../AsteroidsCampaignGame';
 import rawConfig from '../config/asteroids.json';
 import { AsteroidsConfigSchema } from '../types/config';
@@ -108,7 +108,7 @@ describe('scenarioMath (pure deterministic helpers)', () => {
   });
 });
 
-describe('AsteroidsCampaignGame (20-scenario combinatorial Tiny Aster ECS)', () => {
+describe('AsteroidsCampaignGame (20-scenario combinatorial ArcadeKernel ECS)', () => {
   it('validates asteroids.json with zod schema and defines 20 scenarios across 4 families', () => {
     const parsed = AsteroidsConfigSchema.parse(rawConfig);
     expect(parsed.waves.maxLevels).toBe(20);

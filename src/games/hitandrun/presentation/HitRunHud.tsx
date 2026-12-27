@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { HudLives, HudScore, HudProgress, HudCombo, HudNotification } from "@/components/ui/hud";
 import { useGameTheme, useHudProfile } from "@/hooks";
 import { useMissionHud } from "@/hooks/useMissionHud";
-import type { RunState } from "@tiny-aster/core";
+import type { RunState } from "@arcadekernel/core";
 import type { HitRunHudWorld } from "../rendering/HitRunHudCanvas";
 import type { BeltCameraConfig, BeltCameraState } from "../belt/BeltCameraTypes";
 import {

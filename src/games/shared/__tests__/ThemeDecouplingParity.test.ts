@@ -1,4 +1,4 @@
-import { World, THEME_RESOURCE_KEY, resolveThemeColor, resolveThemeColorWithFallback, Theme } from "@tiny-aster/core";
+import { World, THEME_RESOURCE_KEY, resolveThemeColor, resolveThemeColorWithFallback, Theme } from "@arcadekernel/core";
 import { createThemeFromGameAccents, GameKey } from "../../../theme/gameAccents";
 
 describe("Phase 5 — Theme Decoupling & Color Resolution Parity Tests", () => {

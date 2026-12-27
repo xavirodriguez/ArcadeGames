@@ -1,6 +1,6 @@
-import { System, World, ShapeDrawer } from "@tiny-aster/core";
-import { ComboComponent } from "@tiny-aster/core";
-import { SpaceInvadersComponentRegistry, GAME_CONFIG } from "@tiny-aster/games";
+import { System, World, ShapeDrawer } from "@arcadekernel/core";
+import { ComboComponent } from "@arcadekernel/core";
+import { SpaceInvadersComponentRegistry, GAME_CONFIG } from "@arcadekernel/games";
 import { createParticlePool, VisualParticlePool } from "../../shared/rendering/VisualParticlePool";
 
 export interface MutatorVisualMeta {

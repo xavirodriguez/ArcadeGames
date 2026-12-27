@@ -9,9 +9,9 @@
 
 - **Typecheck App (`pnpm run typecheck:app`)**: Evaluated.
 - **Typecheck Core (`pnpm run typecheck:core`)**: PASSED.
-- **Build Core & Gameplay Kit (`pnpm run build:core && pnpm --filter=@tiny-aster/gameplay-kit build`)**: PASSED.
+- **Build Core & Gameplay Kit (`pnpm run build:core && pnpm --filter=@arcadekernel/gameplay-kit build`)**: PASSED.
 - **Web Export (`pnpm run build`)**: PASSED (successfully generated `dist` export with iOS/Android/Web bundles and static HTML pages for all routes).
-- **Unit Tests (`pnpm run test`)**: 13/13 tasks succeeded (97 test suites in `@tiny-aster/core`, 8 in `asteroides-server`).
+- **Unit Tests (`pnpm run test`)**: 13/13 tasks succeeded (97 test suites in `@arcadekernel/core`, 8 in `asteroides-server`).
 
 ---
 

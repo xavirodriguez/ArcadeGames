@@ -1,4 +1,4 @@
-import { System, SystemPhase, World } from "@tiny-aster/core";
+import { System, SystemPhase, World } from "@arcadekernel/core";
 import {
   SpriteAnimatorComponent,
   createSpriteAnimator,
@@ -15,7 +15,7 @@ import {
   GHOST_GALLEON_SPRITE_ID,
   GHOST_GALLEON_SHAPE
 } from "../../rendering/GhostGalleonVisuals";
-import type { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
+import type { SpaceInvadersComponentRegistry } from "@arcadekernel/games";
 
 /**
  * Presentation system that steps and selects clips for Nautical sprite animators

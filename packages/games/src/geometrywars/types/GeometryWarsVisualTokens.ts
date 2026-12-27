@@ -1,4 +1,4 @@
-import { colors } from "@tiny-aster/gameplay-kit";
+import { colors } from "@arcadekernel/gameplay-kit";
 
 /**
  * Canonical visual roles used by Geometry Wars entity creation and both renderers.

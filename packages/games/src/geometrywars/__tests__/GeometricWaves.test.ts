@@ -1,5 +1,5 @@
-import { World, SystemPhase, EventBus } from "@tiny-aster/core";
-import { SpawnDirectorSystem } from "@tiny-aster/gameplay-kit";
+import { World, SystemPhase, EventBus } from "@arcadekernel/core";
+import { SpawnDirectorSystem } from "@arcadekernel/gameplay-kit";
 import { generateGeometryWarsWaves } from "../config/GeometryWarsWaves";
 import { registerGeometryWarsBlueprints } from "../entities/GeometryWarsEntities";
 import { GeometryWarsComponentRegistry, GeometryWarsEventRegistry } from "../types/GeometryWarsRegistry";

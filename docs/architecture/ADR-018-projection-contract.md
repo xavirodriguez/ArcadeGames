@@ -24,7 +24,7 @@ La proyección se divide en dos capacidades independientes: `WorldToScreenProjec
 
 | Field | Value |
 |-------|-------|
-| **Engine** | Tiny Aster (React Native / Expo / Web Canvas) |
+| **Engine** | ArcadeKernel (React Native / Expo / Web Canvas) |
 | **Domain** | Rendering |
 | **Knowledge Risk** | LOW |
 | **References Consulted** | `src/games/outrun/rendering/RoadProjection.ts`, `src/games/tower-defense/MapUtils.ts` |

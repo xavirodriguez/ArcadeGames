@@ -1,4 +1,4 @@
-import { Component } from "@tiny-aster/core";
+import { Component } from "@arcadekernel/core";
 
 /**
  * StoryBeatComponent defines a narrative checkpoint/beat condition.

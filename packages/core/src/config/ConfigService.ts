@@ -2,7 +2,7 @@
  * Structural contract for configuration schemas consumed by {@link ConfigService}.
  * Any schema implementation exposing a `parse` method that returns the validated
  * configuration (for example a Zod schema) satisfies this contract. Keeping the
- * contract structural avoids coupling `@tiny-aster/core` to a specific schema
+ * contract structural avoids coupling `@arcadekernel/core` to a specific schema
  * library while still rejecting non-parseable schemas at compile time.
  *
  * @typeParam T - Validated configuration type produced by {@link ConfigSchema.parse}.

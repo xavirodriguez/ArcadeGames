@@ -1,4 +1,4 @@
-import { ShapeDrawer, EffectDrawer, World } from "@tiny-aster/core";
+import { ShapeDrawer, EffectDrawer, World } from "@arcadekernel/core";
 import { GalaxianComponentRegistry, VisualPoseComponent, UnfoldShardComponent, ScorePopupComponent } from "../types/GalaxianTypes";
 import { GalaxianConfig } from "../types/GalaxianConfigSchema";
 import {

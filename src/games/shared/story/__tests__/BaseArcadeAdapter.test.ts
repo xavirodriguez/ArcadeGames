@@ -1,6 +1,6 @@
-import { MiniGameResult, MiniGameRunContext } from "@tiny-aster/core";
+import { MiniGameResult, MiniGameRunContext } from "@arcadekernel/core";
 import { BaseArcadeAdapter } from "../adapters/BaseArcadeAdapter";
-import { AsteroidsGame } from "@tiny-aster/games";
+import { AsteroidsGame } from "@arcadekernel/games";
 
 class TestAsteroidsAdapter extends BaseArcadeAdapter<AsteroidsGame> {
   public getGame(): AsteroidsGame | null {

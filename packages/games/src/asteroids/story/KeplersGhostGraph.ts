@@ -1,4 +1,4 @@
-import { StoryGraph } from "@tiny-aster/core";
+import { StoryGraph } from "@arcadekernel/core";
 import { ESCAPE_ROUTE_01_ENCOUNTER_ID } from "./EscapeRouteEncounter";
 import { KEPLER_PHASE2_ENCOUNTER_ID, KEPLER_PHASE3_ENCOUNTER_ID } from "./KeplerEncounters";
 

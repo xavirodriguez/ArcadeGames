@@ -4,7 +4,7 @@ import {
   CampaignSaveManager,
   ArcadeOrchestrator,
   StoryGraph
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { executeCampaignSave, executeCampaignLoad } from "../useCampaignPersistence";
 
 describe("useCampaignPersistence isolated unit test", () => {

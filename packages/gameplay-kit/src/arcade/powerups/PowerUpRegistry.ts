@@ -1,4 +1,4 @@
-import type { World, VelocityComponent, InvulnerableComponent, CoreComponentRegistry, Component } from "@tiny-aster/core";
+import type { World, VelocityComponent, InvulnerableComponent, CoreComponentRegistry, Component } from "@arcadekernel/core";
 
 /**
  * Interface representing an actionable power-up effect.

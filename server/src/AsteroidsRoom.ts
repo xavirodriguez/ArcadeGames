@@ -1,8 +1,8 @@
 import { type Client } from "@colyseus/core";
 import { AsteroidsState, Player, Asteroid, Bullet } from "./schema/GameState";
 import { ReplayFrame, InputFrame } from "./NetTypes";
-import { World, InterestManagerSystem, ReplicationStateTracker, NetworkDeltaSystem, NetworkBudgetManager, WorldSnapshot, Schedule, SystemPhase } from "@tiny-aster/core";
-import { AsteroidsGame, createShip, createAsteroid, createPlayerSlot, findPlayerSlotByPlayerId, AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@tiny-aster/games";
+import { World, InterestManagerSystem, ReplicationStateTracker, NetworkDeltaSystem, NetworkBudgetManager, WorldSnapshot, Schedule, SystemPhase } from "@arcadekernel/core";
+import { AsteroidsGame, createShip, createAsteroid, createPlayerSlot, findPlayerSlotByPlayerId, AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@arcadekernel/games";
 import { z } from "zod";
 import { BaseRoom } from "./BaseRoom";
 import { LegacyReplicationStrategy } from "./replication/LegacyReplicationStrategy";

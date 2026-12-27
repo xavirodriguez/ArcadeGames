@@ -1,4 +1,4 @@
-import { World, resolveViewport, type ViewportSnapshot } from "@tiny-aster/core";
+import { World, resolveViewport, type ViewportSnapshot } from "@arcadekernel/core";
 import { CanvasRenderer, FrameTimeMeter } from "../CanvasRenderer";
 
 interface MockCanvasCtx {

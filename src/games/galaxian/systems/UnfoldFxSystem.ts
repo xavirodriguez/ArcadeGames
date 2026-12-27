@@ -1,4 +1,4 @@
-import { System, World, createDeferredEntity } from "@tiny-aster/core";
+import { System, World, createDeferredEntity } from "@arcadekernel/core";
 import { GalaxianComponentRegistry, GalaxianEventRegistry, UnfoldShardComponent } from "../types/GalaxianTypes";
 import { GalaxianConfig } from "../types/GalaxianConfigSchema";
 

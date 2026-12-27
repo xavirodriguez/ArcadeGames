@@ -5,7 +5,7 @@ import {
   resetSpriteDrawFailures,
   CanvasSpriteDrawer
 } from "../CanvasSpriteDrawer";
-import { World, AssetLoader, SpriteComponent } from "@tiny-aster/core";
+import { World, AssetLoader, SpriteComponent } from "@arcadekernel/core";
 
 describe("CanvasSpriteDrawer Preloading and Caching", () => {
   const originalImage = global.Image;

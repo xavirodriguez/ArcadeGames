@@ -1,5 +1,5 @@
 /**
- * Core interfaces and types for the Data-Driven Story Runtime in TinyAster core engine.
+ * Core interfaces and types for the Data-Driven Story Runtime in ArcadeKernel core engine.
  *
  * @remarks
  * The Data-Driven Story Engine models narrative structures as directed graphs (`StoryGraph`),

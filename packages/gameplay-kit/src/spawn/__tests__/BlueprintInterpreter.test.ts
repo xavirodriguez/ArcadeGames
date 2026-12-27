@@ -1,4 +1,4 @@
-import { World, BaseConfigSchema } from "@tiny-aster/core";
+import { World, BaseConfigSchema } from "@arcadekernel/core";
 import { EntityBlueprintDefSchema, spawnFromBlueprint, evaluateExpression, evaluateCondition } from "../../index";
 
 describe("BlueprintInterpreter", () => {

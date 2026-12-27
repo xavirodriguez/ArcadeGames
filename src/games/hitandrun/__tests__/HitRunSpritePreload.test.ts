@@ -1,5 +1,5 @@
 import type { Asset } from "expo-asset";
-import type { AssetLoader } from "@tiny-aster/core";
+import type { AssetLoader } from "@arcadekernel/core";
 import { SpriteRegistry } from "../../shared/sprites";
 import { HitAndRunGame } from "../HitAndRunGame";
 import * as SumiEVisualAssets from "../rendering/SumiEVisualAssets";

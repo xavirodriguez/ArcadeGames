@@ -1,4 +1,4 @@
-# @tiny-aster/arcade-sound-kit — Procedural Sound Reference
+# @arcadekernel/arcade-sound-kit — Procedural Sound Reference
 
 > **Version:** Pinned in `package.json` (workspace:*)
 > **Dependencies:** Zero runtime deps (pure TypeScript DSP)
@@ -38,7 +38,7 @@
 ## CLI Usage
 ```bash
 # Generate all sounds from manifest
-pnpm --filter=@tiny-aster/arcade-sound-kit ask-generate
+pnpm --filter=@arcadekernel/arcade-sound-kit ask-generate
 
 # Output: public/sounds/ + sound-manifest.json
 ```

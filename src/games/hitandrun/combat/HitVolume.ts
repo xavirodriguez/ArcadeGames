@@ -1,4 +1,4 @@
-import type { World, CoreComponentRegistry, Entity } from "@tiny-aster/core";
+import type { World, CoreComponentRegistry, Entity } from "@arcadekernel/core";
 import type { BeltElevationComponent } from "../belt/BeltElevationComponent";
 
 export interface DepthZOverlapOptions {

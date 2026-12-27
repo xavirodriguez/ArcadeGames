@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { TouchInputState, World } from "@tiny-aster/core";
+import type { TouchInputState, World } from "@arcadekernel/core";
 
 /**
  * ST-012 — registers the screen-owned `TouchInputState` on the game's current

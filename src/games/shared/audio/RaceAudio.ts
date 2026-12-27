@@ -1,4 +1,4 @@
-import type { IAudioPlayer } from "@tiny-aster/core";
+import type { IAudioPlayer } from "@arcadekernel/core";
 
 export interface RaceAudioState {
   engineRunning: boolean;

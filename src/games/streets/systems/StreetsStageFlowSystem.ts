@@ -1,5 +1,5 @@
-import { System, World } from "@tiny-aster/core";
-import { semanticColors } from "@tiny-aster/gameplay-kit";
+import { System, World } from "@arcadekernel/core";
+import { semanticColors } from "@arcadekernel/gameplay-kit";
 import { STREET_STAGES, getStreetStage } from "../streetsStages";
 import type { StreetsConfig } from "../types/StreetsConfigSchema";
 import type { StreetsComponentRegistry, StreetsEventRegistry } from "../types/StreetsTypes";

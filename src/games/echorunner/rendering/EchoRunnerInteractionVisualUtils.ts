@@ -1,5 +1,5 @@
-import type { Entity, World } from "@tiny-aster/core";
-import type { CoreComponentRegistry } from "@tiny-aster/core";
+import type { Entity, World } from "@arcadekernel/core";
+import type { CoreComponentRegistry } from "@arcadekernel/core";
 import { resolveEchoRunnerPalette, type EchoRunnerResolvedPalette } from "./EchoRunnerVisualUtils";
 
 export interface EchoRunnerStateSwitchDrawData {

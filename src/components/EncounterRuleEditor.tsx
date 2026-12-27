@@ -16,7 +16,7 @@ import {
   StoryEffect,
   MiniGameOutcomeRule,
   ModifierRule
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { colors } from "../theme/colors";
 
 export interface EncounterRuleEditorProps {

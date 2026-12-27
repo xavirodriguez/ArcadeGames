@@ -1,4 +1,4 @@
-import { BaseConfigSchema } from "@tiny-aster/core";
+import { BaseConfigSchema } from "@arcadekernel/core";
 import { z } from "zod";
 import { SHOGUN_BIOMES } from "../shogunRules";
 

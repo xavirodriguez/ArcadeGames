@@ -191,7 +191,7 @@ if (grounded) velocity.y = 0;
 - **Validation:** Automated playthrough bot verifies completion
 
 ### 4.4 Audio (REQ-ECHORUNNER-04.4)
-- **Engine:** `@tiny-aster/arcade-sound-kit` + **Shakuhachi/Guqin** (procedural)
+- **Engine:** `@arcadekernel/arcade-sound-kit` + **Shakuhachi/Guqin** (procedural)
 - **Adaptive:** Tempo = player momentum, layers = flow level
 - **Echo chimes:** Pentatonic, triggered by resonate
 - **Ambience:** Wind through bamboo, distant water, paper rustle

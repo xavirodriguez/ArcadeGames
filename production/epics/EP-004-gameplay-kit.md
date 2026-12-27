@@ -11,7 +11,7 @@
 
 ## Scope
 
-Build **reusable arcade systems** in `@tiny-aster/gameplay-kit` — zero game-specific code, pure composition:
+Build **reusable arcade systems** in `@arcadekernel/gameplay-kit` — zero game-specific code, pure composition:
 
 | System | Purpose | Games Using |
 |--------|---------|-------------|
@@ -29,7 +29,7 @@ Build **reusable arcade systems** in `@tiny-aster/gameplay-kit` — zero game-sp
 ### System Registration Pattern
 ```typescript
 // In each game's onRegisterSystems()
-import { CombatSystem, LootSystem, PowerUpSystem, SpawnDirectorSystem, AISystem, MutatorSystem } from '@tiny-aster/gameplay-kit';
+import { CombatSystem, LootSystem, PowerUpSystem, SpawnDirectorSystem, AISystem, MutatorSystem } from '@arcadekernel/gameplay-kit';
 
 this.world.addSystem(new CombatSystem(combatConfig), { phase: SystemPhase.GameRules });
 this.world.addSystem(new LootSystem(lootTables), { phase: SystemPhase.GameRules });
@@ -112,9 +112,9 @@ this.world.addSystem(new JuiceSystem(juiceConfig), { phase: SystemPhase.Presenta
 - [ ] **Asteroids** integrates Combat + SpawnDirector + PowerUp + Juice → works
 - [ ] **Hit & Run** integrates Combat + Loot + AI + Mutator + Juice → works
 - [ ] **Vertical Shmup** integrates Combat + SpawnDirector + PowerUp + AI + Combo + Juice → works
-- [ ] No game-specific code in `@tiny-aster/gameplay-kit` (lint check)
+- [ ] No game-specific code in `@arcadekernel/gameplay-kit` (lint check)
 - [ ] Determinism: all systems pass `test:determinism-scope`
-- [ ] Documentation: `docs/engine-reference/tiny-aster-gameplay-kit.md` complete
+- [ ] Documentation: `docs/engine-reference/arcadekernel-gameplay-kit.md` complete
 - [ ] Architecture review: `/architecture-review` PASS
 
 ---

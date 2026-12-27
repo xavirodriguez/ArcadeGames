@@ -1,5 +1,5 @@
 import { deriveCampaignScreenPhase } from "../useCampaignScreenPhase";
-import { NullBaseGame, type StoryNode } from "@tiny-aster/core";
+import { NullBaseGame, type StoryNode } from "@arcadekernel/core";
 
 class MockTestGame extends NullBaseGame {
   public override getGameState(): Record<string, unknown> {

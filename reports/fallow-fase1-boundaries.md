@@ -12,7 +12,7 @@ Secciones configuradas:
 
 | Sección | Contenido |
 |---------|-----------|
-| `publicPackages` | 8 paquetes `@tiny-aster/*` para que sus exports públicos no marquen como unused |
+| `publicPackages` | 8 paquetes `@arcadekernel/*` para que sus exports públicos no marquen como unused |
 | `ignorePatterns` | `node_modules`, `dist`, `compiled-js`, `temp`, `etc`, sprites generados, `*.generated.*`, tests (`*.test.*`), `__mocks__`, `e2e` |
 | `boundaries.zones` | 11 zonas: core, gameplay-kit, network, network-colyseus, renderer-canvas, renderer-skia, react-native, arcade-sound-kit, server, games-sim, app-ui |
 | `boundaries.rules` | 12 reglas de dependencia entre zonas |
@@ -50,16 +50,16 @@ Tras el Paso 2.1 (crear zona `games-sim` y permitir `server → games-sim`), las
 | `src/hooks/useMultiplayer.ts` | **Creado** — copia del hook desde `packages/react-native/src/hooks/useMultiplayer.ts`, ahora en zona `app`. Añadido `localTickRef` al return (consumido por `pong/index.tsx`). |
 | `packages/react-native/src/hooks/useMultiplayer.ts` | **Eliminado** — ya no vive en el paquete puente. |
 | `packages/react-native/src/index.ts` | Quitado `export * from "./hooks/useMultiplayer"`. |
-| `packages/react-native/package.json` | Quitada dependencia `@tiny-aster/network-colyseus` (ya no se usa en el paquete). |
-| `src/hooks/useMultiplayerGame.ts` | Import cambiado de `@tiny-aster/react-native` → `./useMultiplayer`. |
-| `src/app/pong/index.tsx` | Import cambiado de `@tiny-aster/react-native` → `@/hooks/useMultiplayer`. |
-| `src/app/flappybird/index.tsx` | Import cambiado de `@tiny-aster/react-native` → `@/hooks/useMultiplayer`. |
+| `packages/react-native/package.json` | Quitada dependencia `@arcadekernel/network-colyseus` (ya no se usa en el paquete). |
+| `src/hooks/useMultiplayerGame.ts` | Import cambiado de `@arcadekernel/react-native` → `./useMultiplayer`. |
+| `src/app/pong/index.tsx` | Import cambiado de `@arcadekernel/react-native` → `@/hooks/useMultiplayer`. |
+| `src/app/flappybird/index.tsx` | Import cambiado de `@arcadekernel/react-native` → `@/hooks/useMultiplayer`. |
 | `.fallowrc.jsonc` | Añadido `network-colyseus` al `allow` de la zona `app` (ahora `app-ui`, severidad `warn`). |
 
 ### Verificación
 
 - `fallow architecture`: la violación `react-native → network-colyseus` desapareció.
-- `pnpm --filter=@tiny-aster/react-native typecheck`: ✅ PASS
+- `pnpm --filter=@arcadekernel/react-native typecheck`: ✅ PASS
 - `pnpm run typecheck:app`: ✅ PASS
 - `pnpm exec jest --runInBand src/games/geometrywars`: ✅ 11 suites / 31 tests pass
 - `pnpm run check:core-boundaries`: ✅ PASS
@@ -98,7 +98,7 @@ Tras el Paso 2.1 (crear zona `games-sim` y permitir `server → games-sim`), las
 
 Decisiones del usuario: alcance = solo asteroids/geometrywars/space-invaders; juice autoritativo → `gameplay-kit`; 2.3 con ADR previo (ADR-015, Proposed).
 
-### WP-2.2.0 Infra → `@tiny-aster/gameplay-kit` (con `git mv` + shims en rutas antiguas)
+### WP-2.2.0 Infra → `@arcadekernel/gameplay-kit` (con `git mv` + shims en rutas antiguas)
 | Módulo | Nuevo hogar | Shim |
 |--------|-------------|------|
 | `HitStopSystem` | `packages/gameplay-kit/src/juice/HitStopSystem.ts` | `src/games/shared/rendering/HitStopSystem.ts` re-exporta |
@@ -106,7 +106,7 @@ Decisiones del usuario: alcance = solo asteroids/geometrywars/space-invaders; ju
 | `colors`, `GameplayColorMap`, `VisualTheme` | `packages/gameplay-kit/src/theme/` | shims en `src/theme/` |
 | `gameAccents` | `packages/gameplay-kit/src/theme/gameAccents.ts` (adaptado: `DEFAULT_ECHO_PALETTE` inlineado como datos puros + `hexToRgba` local, sin arrastrar Skia) | shim en `src/theme/gameAccents.ts` |
 
-Exports añadidos al barrel de gameplay-kit. Actualizados a `@tiny-aster/gameplay-kit` los imports de sim en los 3 juegos + `JuiceOrchestrator`/`registerSharedJuiceSystems`. `JuiceOrchestrator` completo **no** se movió (arrastra VFX/Skia; es presentación) y `KineticFlowSystem` tampoco (`SharedVFXInternal → SkiaContext`): quedan en la app, intra-zona.
+Exports añadidos al barrel de gameplay-kit. Actualizados a `@arcadekernel/gameplay-kit` los imports de sim en los 3 juegos + `JuiceOrchestrator`/`registerSharedJuiceSystems`. `JuiceOrchestrator` completo **no** se movió (arrastra VFX/Skia; es presentación) y `KineticFlowSystem` tampoco (`SharedVFXInternal → SkiaContext`): quedan en la app, intra-zona.
 
 Checker actualizado a la nueva ruta canónica: `scripts/check-gameplayfreeze-ownership.ts` (allowlist → `packages/gameplay-kit/src/juice/HitStopSystem.ts`). Baseline de literales de color actualizado (412, misma clave reubicada `src/utils/MutatorRegistry.ts:333` → `packages/gameplay-kit/src/mutators/MutatorRegistry.ts:333`).
 
@@ -120,13 +120,13 @@ Nuevo `src/games/asteroids/rendering/registerAsteroidsRendererEffects.ts` (prese
 - `fallow architecture`: **0 boundary violations** (solo el ciclo mitigado de arcade-sound-kit).
 
 ### Verificación ejecutada
-- `pnpm --filter=@tiny-aster/gameplay-kit build` ✅ · `pnpm run typecheck:app` ✅
+- `pnpm --filter=@arcadekernel/gameplay-kit build` ✅ · `pnpm run typecheck:app` ✅
 - Suites HitStop/Juice: 54/54 ✅ · Server: 10 suites / 52 tests ✅ · Bench asteroids smoke: 6/6 ✅
 - Asteroids+GeometryWars+SpaceInvaders: 68 suites OK, 354 tests OK. **4 suites de asteroids en rojo (12 tests) PREEXISTENTES**: probado con stash quirúrgico (fallan igual sin estos cambios; el árbol ya traía WIP en `SharedVFX.ts`, temas/renderers de asteroids).
 - `check:agent-guardrails`: todo verde excepto `check:duplication` (+14 líneas, **preexistente**: idéntico +14 con mis cambios stasheados fuera).
 
 ### Paso 2.3 (alto riesgo, epic aparte): Extraer capa de simulación
-Ver **ADR-015** (`docs/architecture/ADR-015-games-simulation-package.md`, estado Proposed): paquete `@tiny-aster/games`, un juego por PR, piloto space-invaders. Requiere aceptación del ADR antes de iniciar.
+Ver **ADR-015** (`docs/architecture/ADR-015-games-simulation-package.md`, estado Proposed): paquete `@arcadekernel/games`, un juego por PR, piloto space-invaders. Requiere aceptación del ADR antes de iniciar.
 
 ---
 

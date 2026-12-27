@@ -551,7 +551,7 @@ Un `OutrunVisualMod` encapsula:
 ### 19.2 Soporte de Sprites Bitmap (`CanvasSpriteDrawer` / `SkiaSpriteDrawer`)
 
 La arquitectura permite que un mod utilice imágenes bitmap (PNG/WebP/SVG) en vez de geometría vectorial procedural:
-- El mod puede registrar `CanvasSpriteDrawer` (de `@tiny-aster/renderer-canvas`) o `SkiaSpriteDrawer` (de `@tiny-aster/renderer-skia`) en `registerDrawers`.
+- El mod puede registrar `CanvasSpriteDrawer` (de `@arcadekernel/renderer-canvas`) o `SkiaSpriteDrawer` (de `@arcadekernel/renderer-skia`) en `registerDrawers`.
 - Alternativamente, el mod puede rellenar `spriteCatalog` asociando un `kind` de decorado o vehículo con un `OutrunBitmapSpriteSpec` (`{ assetKey, srcRect, anchor, aspectRatio }`).
 - El renderer de carretera y tráfico invoca automáticamente la renderización de sprites bitmap si el mod declara entradas en `spriteCatalog`.
 

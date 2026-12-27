@@ -1,8 +1,8 @@
-import { GeometryWarsGame } from "@tiny-aster/games";
-import { SpaceInvadersGame } from "@tiny-aster/games";
-import { AsteroidsGame } from "@tiny-aster/games";
+import { GeometryWarsGame } from "@arcadekernel/games";
+import { SpaceInvadersGame } from "@arcadekernel/games";
+import { AsteroidsGame } from "@arcadekernel/games";
 import { FlappyBirdGame } from "../../flappybird/FlappyBirdGame";
-import { createEmptyCanonicalInputState } from "@tiny-aster/core";
+import { createEmptyCanonicalInputState } from "@arcadekernel/core";
 
 describe("Input Unification Retrofit Non-Regression Tests", () => {
   describe("GeometryWarsGame", () => {

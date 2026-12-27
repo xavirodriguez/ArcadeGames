@@ -1,4 +1,4 @@
-import { THEME_RESOURCE_KEY, World, resolveThemeColorWithFallback, type Theme } from "@tiny-aster/core";
+import { THEME_RESOURCE_KEY, World, resolveThemeColorWithFallback, type Theme } from "@arcadekernel/core";
 import type {
   TowerDefenseComponentRegistry,
   TowerDefenseVisualEffects,

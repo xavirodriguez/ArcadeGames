@@ -10,7 +10,7 @@
  *
  * @example
  * ```ts
- * import { computeChainDetonations } from "@tiny-aster/gameplay-kit";
+ * import { computeChainDetonations } from "@arcadekernel/gameplay-kit";
  *
  * const blasts = computeChainDetonations(
  *   { x: 400, y: 270, radius: 60 },

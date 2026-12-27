@@ -1,5 +1,5 @@
 {
-  "name": "@tiny-aster/renderer-skia",
+  "name": "@arcadekernel/renderer-skia",
   "version": "1.0.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -22,7 +22,7 @@
     "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@tiny-aster/core": "workspace:*",
+    "@arcadekernel/core": "workspace:*",
     "@shopify/react-native-skia": "2.6.2"
   },
   "devDependencies": {

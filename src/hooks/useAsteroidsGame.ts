@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
-import { useGame } from "@tiny-aster/react-native";
+import { useGame } from "@arcadekernel/react-native";
 import { useHighScore } from "./useHighScore";
 import { AsteroidsGame } from "../games/asteroids";
 import { INITIAL_GAME_STATE } from "../types/GameTypes";
@@ -7,7 +7,7 @@ import type { GameStateComponent, InputState } from "../types/GameTypes";
 import { MutatorService } from "../services/MutatorService";
 import { ExpoAssetProvider } from "../providers/ExpoAssetProvider";
 import { Mutator } from "../config/MutatorConfig";
-import type { StoryGraph } from "@tiny-aster/core";
+import type { StoryGraph } from "@arcadekernel/core";
 
 const expoAssetProvider = new ExpoAssetProvider();
 

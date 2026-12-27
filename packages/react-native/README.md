@@ -1,5 +1,5 @@
 
-React Native bindings that glue `@tiny-aster/core` and `@tiny-aster/network-colyseus` into idiomatic React hooks and providers. This is the only package meant to be consumed directly by React Native screens/components.
+React Native bindings that glue `@arcadekernel/core` and `@arcadekernel/network-colyseus` into idiomatic React hooks and providers. This is the only package meant to be consumed directly by React Native screens/components.
 
 ## What lives here
 
@@ -20,6 +20,6 @@ Requires `react >= 18` and `react-native` to be provided by the consuming app (t
 ## Scripts
 
 \`\`\`bash
-pnpm --filter=@tiny-aster/react-native build
-pnpm --filter=@tiny-aster/react-native typecheck
+pnpm --filter=@arcadekernel/react-native build
+pnpm --filter=@arcadekernel/react-native typecheck
 \`\`\`

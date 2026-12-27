@@ -18,12 +18,12 @@ import {
   System,
   preloadSharedAudioManifest,
   SHARED_AUDIO_MANIFEST
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { PongCollisionSystem } from "./systems/PongCollisionSystem";
 import { HitStopSystem } from "../shared/rendering/HitStopSystem";
 import { PongGameStateSystem } from "./systems/PongGameStateSystem";
-import { ComboSystem } from "@tiny-aster/core";
-import { AchievementSystem } from "@tiny-aster/gameplay-kit";
+import { ComboSystem } from "@arcadekernel/core";
+import { AchievementSystem } from "@arcadekernel/gameplay-kit";
 import { BENEFICIAL_MUTATORS, registerMutatorHook } from "../../utils/MutatorRegistry";
 import { loadAndMutateConfig, runWithUnlockedRandomAndMutators } from "../shared/configHelper";
 import { PongVelocityGuardrailSystem } from "./systems/PongVelocityGuardrailSystem";
@@ -45,7 +45,7 @@ import { PongEntityFactory } from "./EntityFactory";
 import { NetworkController } from "./input/NetworkController";
 import { type PongState, type PongInput, type PongComponentRegistry, type PongEventRegistry } from "./types";
 import { PongConfigSchema, PongConfig, DEFAULT_PONG_CONFIG } from "./types/PongConfigSchema";
-import { CollisionLayers } from "@tiny-aster/gameplay-kit";
+import { CollisionLayers } from "@arcadekernel/gameplay-kit";
 import * as SharedVFX from "../shared/rendering/SharedVFX";
 import { registerPixelFxProceduralVFX } from "../shared/rendering/PixelFxProceduralVFX";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";
@@ -61,7 +61,7 @@ export type PongMode = "local" | "ai" | "online";
  * Implementa una física de rebotes basada en el ángulo de incidencia y el movimiento
  * relativo de las paletas (spin). Gestiona modos de juego contra IA o multijugador local.
  */
-import { TransformComponent, VelocityComponent, ColliderComponent, BoundaryComponent, CircleShape, BoxShape, ShapeType, BlueprintDefinition, Theme, resolveThemeColorStrict, EntityBuilder, RenderComponent, RenderContext, Mutator, IAssetProvider, IAudioPlayer } from "@tiny-aster/core";
+import { TransformComponent, VelocityComponent, ColliderComponent, BoundaryComponent, CircleShape, BoxShape, ShapeType, BlueprintDefinition, Theme, resolveThemeColorStrict, EntityBuilder, RenderComponent, RenderContext, Mutator, IAssetProvider, IAudioPlayer } from "@arcadekernel/core";
 
 export interface PongBlueprintMap extends Record<string, BlueprintDefinition<PongComponentRegistry, PongEventRegistry, unknown>> {
   ball: BlueprintDefinition<PongComponentRegistry, PongEventRegistry, {}>;

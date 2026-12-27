@@ -11,7 +11,7 @@ import type {
   RenderContext,
   ShapeDrawer,
   World
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import {
   getCachedCanvasDrawAdapter,
   getCachedSkiaDrawAdapter,

@@ -1,6 +1,6 @@
-import { CoreComponentRegistry, CoreEvents, ComboComponent } from "@tiny-aster/core";
-import { LootTableComponent, PowerUpComponent, CombatHitEvent, CombatDeathEvent } from "@tiny-aster/gameplay-kit";
-import { DamageComponent, FactionComponent } from "@tiny-aster/gameplay-kit";
+import { CoreComponentRegistry, CoreEvents, ComboComponent } from "@arcadekernel/core";
+import { LootTableComponent, PowerUpComponent, CombatHitEvent, CombatDeathEvent } from "@arcadekernel/gameplay-kit";
+import { DamageComponent, FactionComponent } from "@arcadekernel/gameplay-kit";
 import { DialogueBoxComponent } from "../../shared/story/DialogueBoxComponent";
 import {
   GameStateComponent,
@@ -81,11 +81,11 @@ export interface AsteroidsEventRegistry extends CoreEvents, Record<string, unkno
 }
 
 /** @public */
-export interface AsteroidsBlueprintMap extends Record<string, import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, unknown>> {
-  ship: import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; playerId?: string; sessionId?: string }>;
-  bullet: import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; vx: number; vy: number; ownerId?: string; ttl?: number }>;
-  asteroid: import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; size: string; vx?: number; vy?: number; angularVelocity?: number }>;
-  powerup: import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; lootType: string }>;
-  ufo: import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; size?: "large" | "small"; vx?: number; vy?: number }>;
-  resource: import("@tiny-aster/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; resourceType: import("./EconomyTypes").ResourceType; amount: number; vx?: number; vy?: number; lifetimeTicks?: number }>;
+export interface AsteroidsBlueprintMap extends Record<string, import("@arcadekernel/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, unknown>> {
+  ship: import("@arcadekernel/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; playerId?: string; sessionId?: string }>;
+  bullet: import("@arcadekernel/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; vx: number; vy: number; ownerId?: string; ttl?: number }>;
+  asteroid: import("@arcadekernel/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; size: string; vx?: number; vy?: number; angularVelocity?: number }>;
+  powerup: import("@arcadekernel/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; lootType: string }>;
+  ufo: import("@arcadekernel/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; size?: "large" | "small"; vx?: number; vy?: number }>;
+  resource: import("@arcadekernel/core").BlueprintDefinition<AsteroidsComponentRegistry, AsteroidsEventRegistry, { x: number; y: number; resourceType: import("./EconomyTypes").ResourceType; amount: number; vx?: number; vy?: number; lifetimeTicks?: number }>;
 }

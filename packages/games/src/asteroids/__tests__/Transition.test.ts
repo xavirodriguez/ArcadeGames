@@ -1,4 +1,4 @@
-import { EventBus, ArcadeKernel, ArcadeState } from '@tiny-aster/core';
+import { EventBus, ArcadeKernel, ArcadeState } from '@arcadekernel/core';
 import { getGameAccentColors } from "../../../../../src/theme/gameAccents";
 
 describe('Arcade Transitions & Game Accents Integration', () => {

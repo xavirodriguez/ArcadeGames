@@ -1,7 +1,7 @@
-import { World, BaseGame, ConfigService, Renderer, NetworkManager, LocalPredictionSystem, RemoteInterpolationSystem, SystemPhase, createEmitter, NetworkController, InputFrame, WebAudioPlayer, ReplayRecorder, ReplayPlayer, NullBaseGame, EntitySyncDescriptor, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, BaseGameConfig, CanonicalInputState, hasInputAction, CanonicalActionName } from "@tiny-aster/core";
-import { PowerUpEffectRegistry, registerHitStopSystem } from "@tiny-aster/gameplay-kit";
+import { World, BaseGame, ConfigService, Renderer, NetworkManager, LocalPredictionSystem, RemoteInterpolationSystem, SystemPhase, createEmitter, NetworkController, InputFrame, WebAudioPlayer, ReplayRecorder, ReplayPlayer, NullBaseGame, EntitySyncDescriptor, preloadSharedAudioManifest, SHARED_AUDIO_MANIFEST, BaseGameConfig, CanonicalInputState, hasInputAction, CanonicalActionName } from "@arcadekernel/core";
+import { PowerUpEffectRegistry, registerHitStopSystem } from "@arcadekernel/gameplay-kit";
 import { EnemyFactory } from "./EnemyFactory";
-import { BENEFICIAL_MUTATORS, NEGATIVE_MUTATORS, MutatorRegistry, registerMutatorHook } from "@tiny-aster/gameplay-kit";
+import { BENEFICIAL_MUTATORS, NEGATIVE_MUTATORS, MutatorRegistry, registerMutatorHook } from "@arcadekernel/gameplay-kit";
 import { loadAndMutateConfig } from "../shared/configHelper";
  
 import { GameStateComponent, InputState, INITIAL_GAME_STATE, SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, GAME_CONFIG, BossComponent, WaveDefinition, InputComponent, PlayerComponent, InvaderComponent, EnemyBulletComponent, PlayerBulletComponent, FormationComponent, SpawnDirectorComponent } from "./types/SpaceInvadersTypes";
@@ -12,8 +12,8 @@ function ensureInputComponent(world: World<SpaceInvadersComponentRegistry>, enti
     world.addComponent(entity, createInputComponent());
   }
 }
-import { createThemeFromGameAccents } from "@tiny-aster/gameplay-kit";
-import { getGameplayColor } from "@tiny-aster/gameplay-kit";
+import { createThemeFromGameAccents } from "@arcadekernel/gameplay-kit";
+import { getGameplayColor } from "@arcadekernel/gameplay-kit";
 import { SpaceInvadersConfigSchema, SpaceInvadersConfig } from "./types/SpaceInvadersConfigSchema";
 import { ISpaceInvadersGame } from "./types/GameInterfaces";
 import { PlayerBulletPool, EnemyBulletPool, ParticlePool } from "./EntityPool";
@@ -34,9 +34,9 @@ const __DEV__ = process.env.NODE_ENV !== "production";
  * Unlike Asteroids, it uses a rigid formation system where the movement
  * of one entity affects the whole group (Swarm movement).
  */
-import { CircleShape, BoxShape, ShapeType, HealthComponent, BoundaryComponent, BlueprintDefinition, Theme, resolveThemeColorWithFallback, EntityBuilder, THEME_RESOURCE_KEY } from "@tiny-aster/core";
-import { CollisionLayers } from "@tiny-aster/gameplay-kit";
-import { FactionComponent, DamageComponent } from "@tiny-aster/gameplay-kit";
+import { CircleShape, BoxShape, ShapeType, HealthComponent, BoundaryComponent, BlueprintDefinition, Theme, resolveThemeColorWithFallback, EntityBuilder, THEME_RESOURCE_KEY } from "@arcadekernel/core";
+import { CollisionLayers } from "@arcadekernel/gameplay-kit";
+import { FactionComponent, DamageComponent } from "@arcadekernel/gameplay-kit";
 
 export interface SpaceInvadersBlueprintMap extends Record<string, BlueprintDefinition<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, unknown>> {
   player: BlueprintDefinition<SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry, { x: number, y: number }>;

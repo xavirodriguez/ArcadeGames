@@ -2,7 +2,7 @@
  * Hit&Run Color Palette + procedural backdrop theme tokens.
  * Phase 3: dark fantasy dusk battlefield.
  */
-import type { BackdropThemeTokens } from "@tiny-aster/core";
+import type { BackdropThemeTokens } from "@arcadekernel/core";
 import { DEFAULT_ECHO_PALETTE } from "../../shared/rendering/PlatformerSharedVisualUtils";
 import { colors, semanticColors } from "../../../theme/colors";
 

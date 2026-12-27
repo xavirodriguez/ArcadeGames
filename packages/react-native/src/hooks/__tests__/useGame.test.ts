@@ -1,10 +1,10 @@
-import { WebAudioPlayer, NullAudioPlayer } from "@tiny-aster/core";
+import { WebAudioPlayer, NullAudioPlayer } from "@arcadekernel/core";
 import type {
   AudioAssetSource,
   AudioPlayOptions,
   IAudioPlayer,
   LoopPlayOptions
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { ExpoAudioPlayer } from "../../audio/ExpoAudioPlayer";
 import {
   createAudioAttempt,

@@ -21,7 +21,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { World } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
 import { colors, neonTextGlow } from "@/theme";
 import {
   ShmupComponentRegistry,

@@ -1,4 +1,4 @@
-import { ShapeDrawer, EffectDrawer, Entity } from "@tiny-aster/core";
+import { ShapeDrawer, EffectDrawer, Entity } from "@arcadekernel/core";
 import { CentipedeComponentRegistry } from "../types/CentipedeTypes";
 import { CentipedeConfig } from "../types/CentipedeConfigSchema";
 import { Skia, getPaint, SkCanvas } from "../../shared/rendering/SkiaContext";

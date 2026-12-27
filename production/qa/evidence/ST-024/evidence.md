@@ -12,7 +12,7 @@
 3. `pnpm run docs:check`:
    - **PASS** — 10/10 tests, `18 game modules, 9 workspace packages, and CI quality-gate references verified`.
 4. `pnpm run ci`:
-   - **FAILED at `typecheck:app`** — `build:core`, `@tiny-aster/gameplay-kit build`, `check:agent-guardrails`, and `docs:check` passed; `tsc -p tsconfig.json --noEmit` aborted with V8 heap OOM (`Ineffective mark-compacts near heap limit`), so `bench:asteroids:smoke` did not execute.
+   - **FAILED at `typecheck:app`** — `build:core`, `@arcadekernel/gameplay-kit build`, `check:agent-guardrails`, and `docs:check` passed; `tsc -p tsconfig.json --noEmit` aborted with V8 heap OOM (`Ineffective mark-compacts near heap limit`), so `bench:asteroids:smoke` did not execute.
 5. `git diff --stat`:
    - Not executable in macOS sandbox (`xcode-select: error: unable to read data link at '/var/db/xcode_select_link'`).
 

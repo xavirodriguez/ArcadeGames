@@ -1,4 +1,4 @@
-import { World, ShapeType, System, SystemPhase } from "@tiny-aster/core";
+import { World, ShapeType, System, SystemPhase } from "@arcadekernel/core";
 import { EntityBuilder } from "../EntityBuilder";
 
 describe("EntityBuilder", () => {

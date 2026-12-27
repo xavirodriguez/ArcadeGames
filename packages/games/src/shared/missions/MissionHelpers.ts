@@ -1,6 +1,6 @@
-import { World, ComponentRegistry, asCoreWorld } from "@tiny-aster/core";
+import { World, ComponentRegistry, asCoreWorld } from "@arcadekernel/core";
 import { ActiveMissionState } from "./MissionTypes";
-import { MutatorRegistry } from "@tiny-aster/gameplay-kit";
+import { MutatorRegistry } from "@arcadekernel/gameplay-kit";
 
 /**
  * Creates an `onUpdate` mission handler that tracks the Combo multiplier state.

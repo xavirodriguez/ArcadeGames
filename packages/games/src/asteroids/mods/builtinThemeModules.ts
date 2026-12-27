@@ -1,4 +1,4 @@
-import type { Theme } from "@tiny-aster/core";
+import type { Theme } from "@arcadekernel/core";
 import { ICEBERG_PALETTE } from "./iceberg/IcebergPalette";
 
 /**

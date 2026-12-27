@@ -1,4 +1,4 @@
-import { ShapeDrawer, EffectDrawer } from "@tiny-aster/core";
+import { ShapeDrawer, EffectDrawer } from "@arcadekernel/core";
 import { ArkanoidComponentRegistry } from "../types/ArkanoidTypes";
 import { ArkanoidConfig } from "../types/ArkanoidConfigSchema";
 import { drawGlowOrbCanvas, drawNeonShape, drawProceduralGrid, canvasRoundRectPath, drawCenteredScaledRoundRectPath } from "../../shared/rendering/CanvasNeonUtils";

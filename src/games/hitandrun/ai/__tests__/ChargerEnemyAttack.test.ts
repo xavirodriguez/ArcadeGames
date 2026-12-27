@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
 import { canTakeDamage } from "../../hurt/HitRunHurtSystem";
 import { DEFAULT_CHARGER_ATTACK_CONFIG } from "../EnemyAttackConfig";
 import { createTestWorld, spawnTestPlayer, updateStateMachineHelper } from "../testHelpers";

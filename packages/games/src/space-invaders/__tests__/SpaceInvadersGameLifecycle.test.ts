@@ -1,5 +1,5 @@
 import { SpaceInvadersGame } from "../SpaceInvadersGame";
-import { GameLifecycleState } from "@tiny-aster/core";
+import { GameLifecycleState } from "@arcadekernel/core";
 
 describe("SpaceInvadersGame Lifecycle Tests", () => {
   it("initializes and transitions lifecycle state properly on start, pause, resume, and stop", async () => {

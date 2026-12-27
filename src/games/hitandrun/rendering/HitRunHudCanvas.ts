@@ -10,7 +10,7 @@ import type {
   RunState,
   Camera2DComponent,
   World
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import type { SkCanvas } from "@shopify/react-native-skia";
 import { CanvasPresentationPainter } from "../../shared/presentation/backends/CanvasPresentationPainter";
 import { SkiaPresentationPainter } from "../../shared/presentation/backends/SkiaPresentationPainter";

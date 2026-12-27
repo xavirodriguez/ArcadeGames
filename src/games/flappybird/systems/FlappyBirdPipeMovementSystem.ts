@@ -1,4 +1,4 @@
-import { System, World, ShapeType, BoxShape } from "@tiny-aster/core";
+import { System, World, ShapeType, BoxShape } from "@arcadekernel/core";
 import { FlappyBirdComponentRegistry, PipeComponent } from "../types/FlappyBirdTypes";
 import { calculateFlappyPipeGeometry } from "../../shared/rendering/geometry";
 

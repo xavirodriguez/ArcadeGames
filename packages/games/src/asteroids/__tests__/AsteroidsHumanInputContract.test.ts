@@ -13,7 +13,7 @@
  * - Reconciliación y resimulation de inputs pendientes sin duplicar física.
  */
 import { AsteroidsGame } from "../AsteroidsGame";
-import { GameLifecycleState, InputFrame, World, WorldSnapshot, TouchInputState } from "@tiny-aster/core";
+import { GameLifecycleState, InputFrame, World, WorldSnapshot, TouchInputState } from "@arcadekernel/core";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "../types/AsteroidRegistry";
 
 const DT = 1 / 60;

@@ -1,4 +1,4 @@
-import { screenToGame, type ViewportSnapshot } from "@tiny-aster/core";
+import { screenToGame, type ViewportSnapshot } from "@arcadekernel/core";
 import type { GridCoordinates, GridLayout, WorldPosition } from "../../shared/grid/GridTypes";
 import { cellCenter, touchToCellCoords } from "../MapUtils";
 import type { TowerDefenseConfig } from "../types/TowerDefenseConfigSchema";

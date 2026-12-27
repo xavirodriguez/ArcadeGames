@@ -1,4 +1,4 @@
-import { System, World, hasInputAction, type TouchInputState } from "@tiny-aster/core";
+import { System, World, hasInputAction, type TouchInputState } from "@arcadekernel/core";
 import { ShmupComponentRegistry, ShmupEventRegistry } from "../types/ShmupTypes";
 import { ShmupConfig } from "../types/ShmupConfigSchema";
 import { tryCreatePlayerBullet } from "../EntityFactory";

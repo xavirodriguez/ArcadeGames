@@ -1,4 +1,4 @@
-import type { Entity } from "@tiny-aster/core";
+import type { Entity } from "@arcadekernel/core";
 import type { InputFrame, ReplayData, ReplayFrame } from "../NetTypes";
 import { IReplayableGame, ReplayManager } from "../ReplayManager";
 

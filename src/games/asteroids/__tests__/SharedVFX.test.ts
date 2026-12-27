@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, TTLComponent } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, TTLComponent } from "@arcadekernel/core";
 import * as SharedVFX from "../../shared/rendering/SharedVFX";
 import { advanceTwinkle } from "../../shared/rendering/SharedVFXInternal";
 import { advanceStarPosition, resolveActiveStarCount } from "../../shared/rendering/layers/ScrollingStarfieldLayer";

@@ -1,5 +1,5 @@
-import { GameLifecycleState } from "@tiny-aster/core";
-import type { CompactInputFrame } from "@tiny-aster/core";
+import { GameLifecycleState } from "@arcadekernel/core";
+import type { CompactInputFrame } from "@arcadekernel/core";
 
 /**
  * Minimal public contract required from a game under the shared lifecycle tests.

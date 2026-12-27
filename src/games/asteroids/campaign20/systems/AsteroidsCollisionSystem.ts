@@ -1,5 +1,5 @@
-import { System, type Entity } from '@tiny-aster/core';
-import { computeChainDetonations } from '@tiny-aster/gameplay-kit';
+import { System, type Entity } from '@arcadekernel/core';
+import { computeChainDetonations } from '@arcadekernel/gameplay-kit';
 import type {
   AsteroidSize,
   AsteroidsComponentRegistry,
@@ -29,7 +29,7 @@ import {
  * - Requires `CollisionEvents` on querying entities (`player` and `bullet`).
  * - Maintains a per-tick `destroyed` Set and defers removals via `world.getCommandBuffer()`
  *   so simultaneous impacts or chain blasts never double-score or double-remove an entity.
- * - BFS detonation ordering is delegated to `computeChainDetonations` from `@tiny-aster/gameplay-kit` (ADR-024).
+ * - BFS detonation ordering is delegated to `computeChainDetonations` from `@arcadekernel/gameplay-kit` (ADR-024).
  */
 export class AsteroidsCollisionSystem extends System<AsteroidsComponentRegistry, AsteroidsEvents> {
   public update(world: AsteroidsWorld, _deltaTime: number): void {

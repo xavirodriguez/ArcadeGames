@@ -4,7 +4,7 @@ import { DOH_REQUIRED_HITS } from "../boss/DohFactory";
 import { ArkanoidGameStateSystem } from "../systems/ArkanoidGameStateSystem";
 import { ArkanoidActivePowerUpSystem } from "../systems/ArkanoidPowerUpSystems";
 import { DohRulesSystem } from "../systems/ArkanoidDohSystems";
-import { Entity } from "@tiny-aster/core";
+import { Entity } from "@arcadekernel/core";
 
 describe("Arkanoid Arcade Gameplay & Requirements", () => {
   let game: ArkanoidGame;

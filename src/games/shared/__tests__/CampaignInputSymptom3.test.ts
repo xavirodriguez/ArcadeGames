@@ -1,4 +1,4 @@
-import { GameDefinitionRegistry, BaseGame, TransformComponent } from "@tiny-aster/core";
+import { GameDefinitionRegistry, BaseGame, TransformComponent } from "@arcadekernel/core";
 import { registerDefaultCampaignGames } from "../../../services/CampaignGameRegistryService";
 
 describe("Symptom 3 Fix Verification Test (Hypothesis B)", () => {

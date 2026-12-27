@@ -1,4 +1,4 @@
-import { System, World, CoreComponentRegistry, Component } from "@tiny-aster/core";
+import { System, World, CoreComponentRegistry, Component } from "@arcadekernel/core";
 
 /**
  * Pattern type classification.

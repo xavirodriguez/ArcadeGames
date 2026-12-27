@@ -18,18 +18,18 @@ Monorepo with 8 packages + root app + server needs:
 
 ### Dependency Graph (Allowed Directions)
 ```
-@tiny-aster/core
+@arcadekernel/core
     ↑
-@tiny-aster/gameplay-kit
+@arcadekernel/gameplay-kit
     ↑
-@tiny-aster/network
+@arcadekernel/network
     ↑
-@tiny-aster/network-colyseus
+@arcadekernel/network-colyseus
 
-@tiny-aster/renderer-canvas  ← implements core/IRenderer
-@tiny-aster/renderer-skia    ← implements core/IRenderer
-@tiny-aster/react-native     ← consumes core, renderers
-@tiny-aster/arcade-sound-kit ← standalone (core/audio only)
+@arcadekernel/renderer-canvas  ← implements core/IRenderer
+@arcadekernel/renderer-skia    ← implements core/IRenderer
+@arcadekernel/react-native     ← consumes core, renderers
+@arcadekernel/arcade-sound-kit ← standalone (core/audio only)
 
 Root (asteroides) → consumes ALL
 Server → consumes core, network, gameplay-kit, games ONLY (ver ADR-015)
@@ -48,12 +48,12 @@ pnpm run check:input-contract
 Each checker uses `ts-morph` to analyze:
 1. **Import graph** — only allowed package imports
 2. **Export surface** — only declared public APIs exported
-3. **Forbidden patterns** — e.g., `import * from '@tiny-aster/core/src/ecs/World'` (must use barrel)
+3. **Forbidden patterns** — e.g., `import * from '@arcadekernel/core/src/ecs/World'` (must use barrel)
 
 ### Example: Core Boundaries (`scripts/check-core-boundaries.sh`)
 ```bash
 #!/bin/bash
-# Core must not import from ANY other @tiny-aster package
+# Core must not import from ANY other @arcadekernel package
 # Core must not import: react, react-native, expo, colyseus, skia
 ```
 

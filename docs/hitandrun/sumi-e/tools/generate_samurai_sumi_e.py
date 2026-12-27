@@ -794,7 +794,7 @@ def main() -> None:
             for i, name in enumerate(FRAME_ORDER)
         },
         "meta": {
-            "app": "TinyAster Hit & Run (sumi-e generator)",
+            "app": "ArcadeKernel Hit & Run (sumi-e generator)",
             "version": "1.0",
             "image": args.atlas.name,
             "format": "RGBA8888",

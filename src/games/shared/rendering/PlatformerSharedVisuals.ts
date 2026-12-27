@@ -1,4 +1,4 @@
-import { ShapeDrawer, CoreComponentRegistry } from "@tiny-aster/core";
+import { ShapeDrawer, CoreComponentRegistry } from "@arcadekernel/core";
 import { Skia, getPaint, SkCanvas, SkPaint } from "./SkiaContext";
 import {
   resolveEchoDrawContext,

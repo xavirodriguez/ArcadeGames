@@ -8,7 +8,7 @@
 > **Reporter:** producer (M0 baseline)
 > **Assignee:** engine-programmer
 > **Due:** 2026-12-08 (fix or technical-director waiver)
-> **Area:** `@tiny-aster/core` renderer + test harness
+> **Area:** `@arcadekernel/core` renderer + test harness
 > **Related:** BUG-001 (determinism), M0 gate
 
 ---

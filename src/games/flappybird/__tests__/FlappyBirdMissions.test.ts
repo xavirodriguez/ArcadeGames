@@ -1,4 +1,4 @@
-import { World, ComboComponent } from "@tiny-aster/core";
+import { World, ComboComponent } from "@arcadekernel/core";
 import { FlappyBirdGame } from "../FlappyBirdGame";
 import { FLAPPY_BIRD_MINI_MISSIONS } from "../FlappyBirdMissions";
 import { ActiveMissionState } from "../../shared/missions/MissionTypes";

@@ -1,4 +1,4 @@
-import { ArcadeGameAdapter, MiniGameResult, MiniGameRunContext } from "@tiny-aster/core";
+import { ArcadeGameAdapter, MiniGameResult, MiniGameRunContext } from "@arcadekernel/core";
 
 /**
  * Base abstract class for ArcadeGameAdapter mini-game encounters.

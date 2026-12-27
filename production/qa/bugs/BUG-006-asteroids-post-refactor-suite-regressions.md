@@ -36,12 +36,12 @@ Failing: shooting ×2 (`AsteroidsGameplay`), redesigned hyperspace ×5 (`Asteroi
 
 Failing: `hyper_drift`, `bouncing_bullets` (boundary), bouncing pooled bullets (`AsteroidsGameplay` meta mutators).
 
-**Root cause (verified):** tests `require("../../../utils/MutatorRegistry")`, which no longer resolves after the move. Canonical location is `@tiny-aster/gameplay-kit` (`BENEFICIAL_MUTATORS` incl. `hyper_drift`/`bouncing_bullets` at `packages/gameplay-kit/src/mutators/MutatorRegistry.ts:134,340,364`; precedent import in `SpaceInvadersGame.ts:4`).
+**Root cause (verified):** tests `require("../../../utils/MutatorRegistry")`, which no longer resolves after the move. Canonical location is `@arcadekernel/gameplay-kit` (`BENEFICIAL_MUTATORS` incl. `hyper_drift`/`bouncing_bullets` at `packages/gameplay-kit/src/mutators/MutatorRegistry.ts:134,340,364`; precedent import in `SpaceInvadersGame.ts:4`).
 
 ## Fix Plan
 
 1. Cluster A: replace direct component driving with `game.setInputState(...)` in the 10 tests (hold/release semantics preserved).
-2. Cluster B: point the three `require(...)` calls at `@tiny-aster/gameplay-kit`.
+2. Cluster B: point the three `require(...)` calls at `@arcadekernel/gameplay-kit`.
 3. Re-run the 3 suites + BUG-001 suites (`AsteroidsRollbackDeterminism`, `determinism-rollback`, `AsteroidsHumanInputContract`) to confirm no cross-regression.
 4. No production changes expected; if a failure persists after canonical driving, stop and re-diagnose (possible production regression) rather than weakening assertions.
 
@@ -50,7 +50,7 @@ Failing: `hyper_drift`, `bouncing_bullets` (boundary), bouncing pooled bullets (
 Test-side only, no production diff, no assertions weakened:
 
 - **Cluster A:** the 10 tests now drive input through `game.setInputState({ shoot/hyperspace: true })` (and `{ hyperspace: false }` for releases) — the C2 canonical device path — instead of direct `Input` component writes.
-- **Cluster B:** the 3 mutator `require(...)` calls now load `@tiny-aster/gameplay-kit` (canonical location post-move).
+- **Cluster B:** the 3 mutator `require(...)` calls now load `@arcadekernel/gameplay-kit` (canonical location post-move).
 
 **Verified at HEAD `c0820c076`:** the 3 suites pass **42/42** (previously 13 failed / 29 passed).
 

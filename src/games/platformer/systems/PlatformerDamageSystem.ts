@@ -1,5 +1,5 @@
-import { System, World, CoreComponentRegistry } from "@tiny-aster/core";
-import { updatePlayerInvulnerabilityAndContactDamage } from "@tiny-aster/gameplay-kit";
+import { System, World, CoreComponentRegistry } from "@arcadekernel/core";
+import { updatePlayerInvulnerabilityAndContactDamage } from "@arcadekernel/gameplay-kit";
 import { JuiceOrchestrator } from "../../shared/rendering/JuiceOrchestrator";
 
 export class PlatformerDamageSystem extends System<CoreComponentRegistry> {

@@ -1,5 +1,5 @@
 import { useSyncExternalStore, useCallback, useRef } from "react";
-import { StoryRuntime, StoryState, StoryNode, EventBus } from "@tiny-aster/core";
+import { StoryRuntime, StoryState, StoryNode, EventBus } from "@arcadekernel/core";
 
 export interface UseStoryRuntimeResult {
   state: StoryState | null;

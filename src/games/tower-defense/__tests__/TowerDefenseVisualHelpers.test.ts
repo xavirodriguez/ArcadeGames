@@ -1,4 +1,4 @@
-import { THEME_RESOURCE_KEY, World } from "@tiny-aster/core";
+import { THEME_RESOURCE_KEY, World } from "@arcadekernel/core";
 import {
   createPathDirectionMarkers,
   resolveEntityIsometricOffset,

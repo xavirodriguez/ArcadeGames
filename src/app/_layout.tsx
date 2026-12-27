@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Stack } from "expo-router";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { ReducedMotionConfig, ReduceMotion } from "react-native-reanimated";
-import { GameServicesProvider, configureNativeAudioMode } from "@tiny-aster/react-native";
+import { GameServicesProvider, configureNativeAudioMode } from "@arcadekernel/react-native";
 import { AudioSettingsService } from "../services/AudioSettingsService";
 import { Platform, View, ActivityIndicator, Text } from "react-native";
 import { loadSumiThemeFonts } from "../games/shared/presentation/loadThemeFonts";

@@ -1,4 +1,4 @@
-import { World, Entity } from "@tiny-aster/core";
+import { World, Entity } from "@arcadekernel/core";
 import type { TowerDefenseComponentRegistry } from "./types/TowerDefenseTypes";
 import type { TowerDefenseConfig } from "./types/TowerDefenseConfigSchema";
 import { spawnTowerProjectile } from "./EntityFactory";

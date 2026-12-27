@@ -1,8 +1,8 @@
-import { NullAudioPlayer } from "@tiny-aster/core";
-import { GeometryWarsGame } from "@tiny-aster/games";
-import { SpaceInvadersGame } from "@tiny-aster/games";
-import { GeometryWarsComponentRegistry } from "@tiny-aster/games";
-import { SpaceInvadersComponentRegistry } from "@tiny-aster/games";
+import { NullAudioPlayer } from "@arcadekernel/core";
+import { GeometryWarsGame } from "@arcadekernel/games";
+import { SpaceInvadersGame } from "@arcadekernel/games";
+import { GeometryWarsComponentRegistry } from "@arcadekernel/games";
+import { SpaceInvadersComponentRegistry } from "@arcadekernel/games";
 
 describe("UpdateFromServer Golden Master Tests", () => {
   describe("GeometryWarsGame.updateFromServer", () => {

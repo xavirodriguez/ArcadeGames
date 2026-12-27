@@ -1,5 +1,5 @@
-import { System, SystemPhase } from "@tiny-aster/core";
-import type { CoreComponentRegistry, EventRegistry, World } from "@tiny-aster/core";
+import { System, SystemPhase } from "@arcadekernel/core";
+import type { CoreComponentRegistry, EventRegistry, World } from "@arcadekernel/core";
 
 export const HitStopPriority = {
   LOW: 5,

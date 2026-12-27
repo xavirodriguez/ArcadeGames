@@ -23,7 +23,7 @@ loop broken end to end:
 
 ## Decision
 
-1. **Shared wire types in `@tiny-aster/core` (`NetTypes.ts`):**
+1. **Shared wire types in `@arcadekernel/core` (`NetTypes.ts`):**
    - `WorldDeltaMessage { protocolVersion?, tick, sequence, delta }` — `sequence`
      is required: the monotonic per-session replication sequence of the update.
    - `SyncTickRequest { protocolVersion?, timestamp?, sequence? }` — client→server;

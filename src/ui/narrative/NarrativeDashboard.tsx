@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useState, useEffect } from "react";
-import type { StoryRuntime, MiniGameEncounter, MiniGameResult, StoryEffect } from "@tiny-aster/core";
+import type { StoryRuntime, MiniGameEncounter, MiniGameResult, StoryEffect } from "@arcadekernel/core";
 import { ModifierInspector } from "./ModifierInspector";
 
 export interface NarrativeDashboardProps {

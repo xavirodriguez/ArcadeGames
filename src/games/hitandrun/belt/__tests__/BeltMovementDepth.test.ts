@@ -3,7 +3,7 @@ import {
   CoreComponentRegistry,
   PhysicsIntegrateSystem,
   HierarchySystem
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { BeltMovementSystem } from "../BeltMovementSystem";
 import {
   createBeltInputComponent,

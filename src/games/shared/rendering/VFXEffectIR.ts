@@ -1,5 +1,5 @@
-import type { CoreComponentRegistry, Theme, World } from "@tiny-aster/core";
-import { THEME_RESOURCE_KEY } from "@tiny-aster/core";
+import type { CoreComponentRegistry, Theme, World } from "@arcadekernel/core";
+import { THEME_RESOURCE_KEY } from "@arcadekernel/core";
 import { colors } from "../../../theme/colors";
 import { SUMI_E_SEMANTIC_TOKENS } from "../../../theme/sumi-e";
 import type { DrawBlendMode } from "./DrawAdapter";

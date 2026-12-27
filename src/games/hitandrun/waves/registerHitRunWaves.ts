@@ -1,4 +1,4 @@
-import { SystemPhase, World, CoreComponentRegistry } from "@tiny-aster/core";
+import { SystemPhase, World, CoreComponentRegistry } from "@arcadekernel/core";
 import { HitRunWaveSystem, startWaveScript } from "./HitRunWaveSystem";
 import { HitRunSectionWaveSystem } from "./HitRunSectionWaveSystem";
 import { HitRunSectionPresentationSystem } from "../systems/HitRunSectionPresentationSystem";

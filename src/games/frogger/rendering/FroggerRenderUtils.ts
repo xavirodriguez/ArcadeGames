@@ -1,4 +1,4 @@
-import { World, RenderComponent } from "@tiny-aster/core";
+import { World, RenderComponent } from "@arcadekernel/core";
 import { FrogFacing, FroggerComponentRegistry, GoalLilyPadComponent, TurtleDivePhase } from "../types/FroggerTypes";
 import { DEFAULT_FROGGER_CONFIG } from "../types/FroggerConfigSchema";
 import { FROGGER_VISUAL_TOKENS } from "./FroggerVisualTokens";

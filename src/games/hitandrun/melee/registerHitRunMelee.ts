@@ -1,4 +1,4 @@
-import { SystemPhase, World, CoreComponentRegistry } from "@tiny-aster/core";
+import { SystemPhase, World, CoreComponentRegistry } from "@arcadekernel/core";
 import { HitRunMeleeSystem } from "./HitRunMeleeSystem";
 import { ComboMeleeSystem } from "./ComboMeleeSystem";
 import {

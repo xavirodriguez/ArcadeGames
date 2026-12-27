@@ -1,12 +1,12 @@
 import fs from "fs";
 import path from "path";
-import { World, Renderer } from "@tiny-aster/core";
-import { AsteroidCollisionSystem } from "@tiny-aster/games";
+import { World, Renderer } from "@arcadekernel/core";
+import { AsteroidCollisionSystem } from "@arcadekernel/games";
 import { registerVisualMod } from "../mods/registry";
 import { icebergMod } from "../mods/iceberg/IcebergMod";
 import { initializeAsteroidsRenderer } from "../rendering/AsteroidsRendererManager";
 import type { AsteroidsVisualMod } from "../mods/types";
-import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@tiny-aster/games";
+import type { AsteroidsComponentRegistry, AsteroidsEventRegistry } from "@arcadekernel/games";
 
 describe("Decoupled Asteroids Visual Mods Architecture", () => {
   it("verifies AsteroidCollisionSystem source file has zero references to IcebergFracture", () => {

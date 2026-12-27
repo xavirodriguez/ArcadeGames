@@ -2,7 +2,7 @@ import type {
   SpriteAnimationDefinition,
   SpriteAnimationEventDefinition,
   SpriteFrameRect
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 
 export interface AsepriteRect {
   x: number;

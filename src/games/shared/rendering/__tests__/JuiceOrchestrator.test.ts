@@ -1,5 +1,5 @@
-import { World, SystemPhase, hashAoS } from "@tiny-aster/core";
-import type { CoreComponentRegistry } from "@tiny-aster/core";
+import { World, SystemPhase, hashAoS } from "@arcadekernel/core";
+import type { CoreComponentRegistry } from "@arcadekernel/core";
 import { JuiceOrchestrator, JUICE_CATALOG } from "../JuiceOrchestrator";
 import {
   resolveVFXHotBlendMode,
@@ -10,9 +10,9 @@ import {
 import { HitStopSystem, HitStopPriority, requestHitStop, isHitStopActive } from "../HitStopSystem";
 import { KineticFlowSystem } from "../KineticFlowSystem";
 import { getVFXState } from "../SharedVFXInternal";
-import { AsteroidsGame } from "@tiny-aster/games";
-import { GeometryWarsGame } from "@tiny-aster/games";
-import { SpaceInvadersGame } from "@tiny-aster/games";
+import { AsteroidsGame } from "@arcadekernel/games";
+import { GeometryWarsGame } from "@arcadekernel/games";
+import { SpaceInvadersGame } from "@arcadekernel/games";
 import { colors } from "../../../../theme/colors";
 
 describe("JuiceOrchestrator Unit Tests & Golden Replays", () => {
@@ -170,8 +170,8 @@ describe("JuiceOrchestrator Unit Tests & Golden Replays", () => {
       world.isReSimulating = false;
 
       expect(replayedEntity).not.toBeNull();
-      expect(hashAoS(world.snapshot() as import("@tiny-aster/core").AoSWorldSnapshot))
-        .toBe(hashAoS(expected as import("@tiny-aster/core").AoSWorldSnapshot));
+      expect(hashAoS(world.snapshot() as import("@arcadekernel/core").AoSWorldSnapshot))
+        .toBe(hashAoS(expected as import("@arcadekernel/core").AoSWorldSnapshot));
       expect(world.query("Render", "TTL")).toHaveLength(1);
     });
   });
@@ -330,7 +330,7 @@ describe("JuiceOrchestrator Unit Tests & Golden Replays", () => {
         isBurstReady: false,
         isBurstActive: false,
         overdriveRemaining: 0
-      } as unknown as import("@tiny-aster/core").Component);
+      } as unknown as import("@arcadekernel/core").Component);
 
       flowSys.update(world, 0.016);
       expect(getVFXState(world).kineticCharge).toBe(0.75);

@@ -182,7 +182,7 @@ WAKE AT SHRINE → EXPLORE VILLAGE → ENGAGE ENCOUNTER → PARRY/STRIKE
 - **Streaming:** Chunk-based load/unload (8 chunks max in memory)
 
 ### 4.4 Audio (REQ-HITANDRUN-04.4)
-- **Engine:** `@tiny-aster/arcade-sound-kit` + **Shakuhachi/Koto samples** (procedural)
+- **Engine:** `@arcadekernel/arcade-sound-kit` + **Shakuhachi/Koto samples** (procedural)
 - **Combat:** Sword swing (whoosh), Impact (tone+noise), Parry (bell), Kill (silence 2f)
 - **Ambience:** Wind, distant temple bell, cicadas (layered, procedural)
 - **Music:** Adaptive — adds layers per chapter, silence in combat

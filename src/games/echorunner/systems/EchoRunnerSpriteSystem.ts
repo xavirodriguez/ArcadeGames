@@ -1,6 +1,6 @@
 // src/games/echorunner/systems/EchoRunnerSpriteSystem.ts
 
-import { System, World, CoreComponentRegistry, SystemPhase } from "@tiny-aster/core";
+import { System, World, CoreComponentRegistry, SystemPhase } from "@arcadekernel/core";
 import {
   createSpriteAnimator,
   playAnimation,

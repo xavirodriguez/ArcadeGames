@@ -1,6 +1,6 @@
 import { FC } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import type { TouchInputState } from "@tiny-aster/core";
+import type { TouchInputState } from "@arcadekernel/core";
 import {
   TouchActionButton,
   TouchHoldButton,

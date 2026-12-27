@@ -4,8 +4,10 @@ module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
   moduleNameMapper: {
-    '^@tiny-aster/network$': '<rootDir>/src/index.ts',
-    '^@tiny-aster/network/(.*)$': '<rootDir>/src/$1',
+    '^@arcadekernel/core$': '<rootDir>/../core/src/index.ts',
+    '^@arcadekernel/core/(.*)$': '<rootDir>/../core/src/$1',
+    '^@arcadekernel/network$': '<rootDir>/src/index.ts',
+    '^@arcadekernel/network/(.*)$': '<rootDir>/src/$1',
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
   transform: {

@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry } from "@tiny-aster/core";
+import { World, CoreComponentRegistry } from "@arcadekernel/core";
 import { HitAndRunGame } from "../HitAndRunGame";
 
 describe("M11: Platformer substrate cleanliness in Hit&Run", () => {

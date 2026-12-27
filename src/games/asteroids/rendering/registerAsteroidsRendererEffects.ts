@@ -7,8 +7,8 @@
  * Canvas/Skia al servidor headless (Fase 2.2). Mismo patrón que
  * GeometryWarsGame / SpaceInvadersGame.
  */
-import { Renderer, RendererUtils, type RenderContext } from "@tiny-aster/core";
-import type { AsteroidsComponentRegistry } from "@tiny-aster/games";
+import { Renderer, RendererUtils, type RenderContext } from "@arcadekernel/core";
+import type { AsteroidsComponentRegistry } from "@arcadekernel/games";
 import type { ThemeModule } from "../presentation/types";
 import { initializeAsteroidsRenderer } from "./AsteroidsRendererManager";
 import * as SharedVFX from "../../shared/rendering/SharedVFX";

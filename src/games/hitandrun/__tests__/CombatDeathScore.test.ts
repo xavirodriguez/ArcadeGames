@@ -1,4 +1,4 @@
-import { World, CoreComponentRegistry, EventBus } from "@tiny-aster/core";
+import { World, CoreComponentRegistry, EventBus } from "@arcadekernel/core";
 import { registerHitRunScoreSystem, HIT_RUN_SCORE_RESOURCE, HitRunScoreState } from "../systems/HitRunScoreSystem";
 
 describe("M9: Score bound to combat:death events", () => {

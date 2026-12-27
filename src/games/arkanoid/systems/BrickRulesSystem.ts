@@ -1,4 +1,4 @@
-import { System, World, WorldUtils } from "@tiny-aster/core";
+import { System, World, WorldUtils } from "@arcadekernel/core";
 import { ArkanoidComponentRegistry, ArkanoidEventRegistry } from "../types/ArkanoidTypes";
 
 export class BrickRulesSystem extends System<ArkanoidComponentRegistry, ArkanoidEventRegistry> {

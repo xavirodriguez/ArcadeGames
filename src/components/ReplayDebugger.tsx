@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
-import { ArcadeDebugRun } from "@tiny-aster/core";
+import { ArcadeDebugRun } from "@arcadekernel/core";
 import { colors } from "../theme/colors";
 
 export interface ReplayDebuggerProps {

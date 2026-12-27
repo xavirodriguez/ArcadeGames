@@ -1,5 +1,5 @@
-import { World, Juice, CoreComponentRegistry, createEmitter, PhysicsUtils, TouchInputState, hasInputAction } from "@tiny-aster/core";
-import { WorldUtils } from "@tiny-aster/core";
+import { World, Juice, CoreComponentRegistry, createEmitter, PhysicsUtils, TouchInputState, hasInputAction } from "@arcadekernel/core";
+import { WorldUtils } from "@arcadekernel/core";
 import { SpaceInvadersComponentRegistry } from "../types/SpaceInvadersTypes";
 import { PlayerBulletPool } from "../EntityPool";
 import { createPlayerBullet } from "../EntityFactory";

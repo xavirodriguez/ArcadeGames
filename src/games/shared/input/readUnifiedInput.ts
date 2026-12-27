@@ -1,4 +1,4 @@
-import type { ComponentRegistry, EventRegistry, TouchInputState, World } from "@tiny-aster/core";
+import type { ComponentRegistry, EventRegistry, TouchInputState, World } from "@arcadekernel/core";
 
 export interface UnifiedInputSnapshot {
   isActionHeld: (name: string) => boolean;

@@ -1,4 +1,4 @@
-import { World, SystemPhase } from "@tiny-aster/core";
+import { World, SystemPhase } from "@arcadekernel/core";
 import { DifficultyDirectorSystem } from "../systems/DifficultyDirectorSystem";
 
 describe("DifficultyDirectorSystem", () => {

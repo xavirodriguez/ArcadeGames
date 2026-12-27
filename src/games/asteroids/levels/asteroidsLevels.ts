@@ -1,5 +1,5 @@
 /**
- * Provenance: faithful port from arcade-esteroids (Tiny Aster Studio)
+ * Provenance: faithful port from arcade-esteroids (ArcadeKernel Studio)
  * @ ab1164a3589797e63b1309e0edab942dfd4e47ba, file
  * `src/engine/asteroidsLevels.ts`. Migration governed by ADR-022 / EP-010 /
  * ST-032. Level data is content: do not edit values here — changes require

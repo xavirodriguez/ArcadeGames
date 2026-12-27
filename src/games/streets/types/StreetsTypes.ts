@@ -1,4 +1,4 @@
-import type { CoreComponentRegistry, EventRegistry } from "@tiny-aster/core";
+import type { CoreComponentRegistry, EventRegistry } from "@arcadekernel/core";
 import type { AttackKind } from "../streetsRules";
 import type { EnemyArchetype } from "../streetsStages";
 

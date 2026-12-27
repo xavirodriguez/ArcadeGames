@@ -4,7 +4,7 @@
  * (classic arcade belt-scroll feel).
  */
 
-import type { Component } from "@tiny-aster/core";
+import type { Component } from "@arcadekernel/core";
 
 export interface BeltSection {
   id: string;

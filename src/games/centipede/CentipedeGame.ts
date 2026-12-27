@@ -13,9 +13,9 @@ import {
   SHARED_AUDIO_MANIFEST,
   IAssetProvider,
   IAudioPlayer
-} from "@tiny-aster/core";
-import { ParticleSystem } from "@tiny-aster/core";
-import { SharedParticlePool } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { ParticleSystem } from "@arcadekernel/core";
+import { SharedParticlePool } from "@arcadekernel/gameplay-kit";
 import { createThemeFromGameAccents } from "../../theme/gameAccents";
 import { runWithUnlockedRandomAndMutators, loadAndMutateConfig } from "../shared/configHelper";
 

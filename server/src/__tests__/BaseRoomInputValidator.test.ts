@@ -1,6 +1,6 @@
 import { Schema } from "@colyseus/schema";
 import { type Client } from "@colyseus/core";
-import { InputValidator } from "@tiny-aster/core";
+import { InputValidator } from "@arcadekernel/core";
 import { BaseRoom } from "../BaseRoom";
 import { type InputFrame } from "../NetTypes";
 

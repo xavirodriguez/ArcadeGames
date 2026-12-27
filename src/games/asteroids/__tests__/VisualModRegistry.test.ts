@@ -2,7 +2,7 @@ import { resolveVisualMod, listVisualMods, registerVisualMod, MODS } from "../mo
 import type { AsteroidsVisualMod } from "../mods/types";
 import { classicMod } from "../mods/classic/ClassicMod";
 import { icebergMod } from "../mods/iceberg/IcebergMod";
-import { ICEBERG_PALETTE } from "@tiny-aster/games";
+import { ICEBERG_PALETTE } from "@arcadekernel/games";
 import { createThemeFromGameAccents } from "../../../theme/gameAccents";
 
 describe("Asteroids visual mod registry", () => {

@@ -1,4 +1,4 @@
-import type { World, CoreComponentRegistry } from "@tiny-aster/core";
+import type { World, CoreComponentRegistry } from "@arcadekernel/core";
 import type { EnemyAttackTypeConfig } from "./EnemyAttackConfig";
 import { canTakeDamage } from "../hurt/HitRunHurtSystem";
 import type { MeleeAttackComponent } from "../melee/MeleeAttackTypes";

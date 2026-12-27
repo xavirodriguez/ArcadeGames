@@ -1,5 +1,5 @@
 import { useEffect, useCallback } from "react";
-import { InputFrame, ServerUpdatePayload } from "@tiny-aster/core";
+import { InputFrame, ServerUpdatePayload } from "@arcadekernel/core";
 import type { Room } from "@colyseus/sdk";
 import { useMultiplayer, type MultiplayerInput, type MultiplayerServerUpdate } from "./useMultiplayer";
 

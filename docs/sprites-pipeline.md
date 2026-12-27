@@ -9,7 +9,7 @@
 El pipeline convierte fuentes artísticas en artefactos de sprites reproducibles y compatibles con el contrato canónico de core:
 
 - PNG listo para cargar mediante el sistema de assets de la plataforma.
-- Definición tipada que implementa SpriteSheetDefinition de @tiny-aster/core.
+- Definición tipada que implementa SpriteSheetDefinition de @arcadekernel/core.
 - Índice generado para registrar las definiciones sin mantener una segunda lista manual.
 
 El pipeline es tooling de build. El runtime no importa parsers, dependencias de Aseprite ni código de empaquetado.
@@ -194,7 +194,7 @@ El índice exporta las definiciones y GENERATED_SPRITE_SHEETS. SpriteRegistry co
 
 ### 5.2 Mapeo al contrato canónico
 
-La definición emitida implementa directamente SpriteSheetDefinition de @tiny-aster/core:
+La definición emitida implementa directamente SpriteSheetDefinition de @arcadekernel/core:
 
 | Campo de salida | Fuente |
 |---|---|
@@ -214,7 +214,7 @@ imageSource nunca se deja en null en un artefacto generado obligatorio. El parse
 Ejemplo esquemático:
 
 ~~~ts
-import type { SpriteSheetDefinition } from "@tiny-aster/core";
+import type { SpriteSheetDefinition } from "@arcadekernel/core";
 
 export const ONI_RED_SPRITE_SHEET: SpriteSheetDefinition = {
   id: "oni_red",

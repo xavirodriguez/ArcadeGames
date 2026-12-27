@@ -15,7 +15,7 @@
 
 - **Player fantasy:** pilota una nave ligera de fantasía tecnológico-mágica (fuselaje nacarado, alas pluma/cristal, núcleo cian) ascendiendo por un cielo de islas flotantes, templos y tormentas de cristal.
 - **Core verbs:** esquivar patrones balísticos, disparar, recoger mejoras/pickups, sobrevivir oleadas y jefes.
-- **Engine and renderer:** TinyAster ECS. Canvas2D en web (`@tiny-aster/renderer-canvas`), Skia en nativo (`@tiny-aster/renderer-skia`). Ambos renderers registran drawers `shmup_starfield`, `player`, `enemy` y `bullet`. Track procedural: `ShmupColorTokens.ts` + `BIOMES` en `ShmupVisualHelpers.ts` como única fuente de verdad.
+- **Engine and renderer:** ArcadeKernel ECS. Canvas2D en web (`@arcadekernel/renderer-canvas`), Skia en nativo (`@arcadekernel/renderer-skia`). Ambos renderers registran drawers `shmup_starfield`, `player`, `enemy` y `bullet`. Track procedural: `ShmupColorTokens.ts` + `BIOMES` en `ShmupVisualHelpers.ts` como única fuente de verdad.
 - **Target platforms:** web, Android, iOS. Orientación portrait.
 - **Camera/view/facing:** cenital ligeramente estilizada, scroll vertical ascendente, morro de la nave apuntando arriba (0°). Sin perspectiva lateral/no frontal.
 - **Native viewport and common display scale:** mundo lógico `720 × 1280` (9:16), `config/vertical-shmup.json`. Diseñar todo en esa referencia y expresar proporciones también en % del área jugable.

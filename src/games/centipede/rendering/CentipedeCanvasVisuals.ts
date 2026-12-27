@@ -1,4 +1,4 @@
-import { RenderContext, World, Entity, ShapeDrawer, EffectDrawer } from "@tiny-aster/core";
+import { RenderContext, World, Entity, ShapeDrawer, EffectDrawer } from "@arcadekernel/core";
 import { CentipedeComponentRegistry, CentipedeEventRegistry } from "../types/CentipedeTypes";
 import { CentipedeConfig } from "../types/CentipedeConfigSchema";
 import {

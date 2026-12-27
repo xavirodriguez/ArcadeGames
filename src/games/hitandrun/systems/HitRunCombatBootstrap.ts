@@ -9,7 +9,7 @@ import {
   CollisionSystem2D,
   HierarchySystem,
   CCDSystem
-} from "@tiny-aster/core";
+} from "@arcadekernel/core";
 import { HitRunCombatSystem } from "./HitRunCombatSystem";
 import { HitRunOrphanEnemyCleanupSystem } from "./HitRunOrphanEnemyCleanupSystem";
 

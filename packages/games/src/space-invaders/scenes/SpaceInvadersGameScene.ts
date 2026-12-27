@@ -13,10 +13,10 @@ import {
   SystemPhase,
   HierarchySystem,
   BlueprintRegistryMap
-} from "@tiny-aster/core";
-import { BENEFICIAL_MUTATORS } from "@tiny-aster/gameplay-kit";
-import { ComboSystem } from "@tiny-aster/core";
-import { LootSystem, PowerUpSystem, DifficultyDirectorSystem, AchievementSystem } from "@tiny-aster/gameplay-kit";
+} from "@arcadekernel/core";
+import { BENEFICIAL_MUTATORS } from "@arcadekernel/gameplay-kit";
+import { ComboSystem } from "@arcadekernel/core";
+import { LootSystem, PowerUpSystem, DifficultyDirectorSystem, AchievementSystem } from "@arcadekernel/gameplay-kit";
 import { SpaceInvadersComponentRegistry, SpaceInvadersEventRegistry } from "../types/SpaceInvadersTypes";
 import { SpaceInvadersInputSystem } from "../systems/SpaceInvadersInputSystem";
 import { SpaceInvadersFormationSystem } from "../systems/SpaceInvadersFormationSystem";
@@ -25,9 +25,9 @@ import { SpaceInvadersGameStateSystem } from "../systems/SpaceInvadersGameStateS
 import { SpaceInvadersRenderSystem } from "../systems/SpaceInvadersRenderSystem";
 import type { SpaceInvadersGameplayMod, SpaceInvadersThemeModuleLike, RegisterPresentationSystems } from "../mods/types";
 import { InvulnerabilitySystem } from "../systems/InvulnerabilitySystem";
-import { CombatSystem } from "@tiny-aster/gameplay-kit";
+import { CombatSystem } from "@arcadekernel/gameplay-kit";
 import { WaveTransitionSystem } from "../systems/WaveTransitionSystem";
-import { SpawnDirectorSystem } from "@tiny-aster/gameplay-kit";
+import { SpawnDirectorSystem } from "@arcadekernel/gameplay-kit";
 import { KamikazeSystem } from "../systems/KamikazeSystem";
 import { BossSystem } from "../systems/BossSystem";
 import { PlayerBulletPool, EnemyBulletPool, ParticlePool } from "../EntityPool";

@@ -1,8 +1,8 @@
-import { World } from "@tiny-aster/core";
-import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool } from "@tiny-aster/gameplay-kit";
-import { Entity, BoundaryComponent } from "@tiny-aster/core";
+import { World } from "@arcadekernel/core";
+import { CollisionLayers, createProjectilePoolConfig, SharedParticlePool } from "@arcadekernel/gameplay-kit";
+import { Entity, BoundaryComponent } from "@arcadekernel/core";
 import { GAME_CONFIG } from "./types/SpaceInvadersTypes";
-import { ProjectilePool, ProjectileParams, ProjectileComponents } from "@tiny-aster/core";
+import { ProjectilePool, ProjectileParams, ProjectileComponents } from "@arcadekernel/core";
 
 /**
  * Component set stored for each pooled Space Invaders bullet: the base projectile

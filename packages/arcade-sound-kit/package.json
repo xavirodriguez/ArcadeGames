@@ -3,7 +3,7 @@
   "version": "0.2.1",
   "description": "Procedural sound-design toolkit for arcade games. Recipe-based SFX with layered primitives, variation, loops and offline WAV + manifest export.",
   "type": "commonjs",
-  "main": "dist/index.js",
+  "main": "./dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
@@ -24,7 +24,8 @@
     "generate:example": "node dist/cli.js generate examples/arcade.js",
     "golden:update": "node tests/scripts/update_golden.mjs",
     "test": "node --test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepack": "pnpm run build"
   },
   "keywords": [
     "game-audio",
@@ -49,5 +50,13 @@
     "dist",
     "scripts",
     "README.md"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xavirodriguez/ArcadeGames.git",
+    "directory": "packages/arcade-sound-kit"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

@@ -544,18 +544,21 @@ export function generateAndInstantiatePlatformerLevel(
  * @param defaultConfig - Fallback config object.
  * @public
  */
-export function syncLevelWorldDimensions(
+interface LevelWorldConfig {
+  TILE_SIZE: number;
+  worldWidth?: number;
+  worldHeight?: number;
+  viewportWidth?: number;
+  viewportHeight?: number;
+  aspectRatioPolicy?: "contain" | "cover" | "stretch";
+}
+
+export function syncLevelWorldDimensions<TConfig extends LevelWorldConfig>(
   world: World<CoreComponentRegistry>,
   levelPlan: { totalWidth: number; totalHeight: number },
-  defaultConfig: Record<string, unknown> & { TILE_SIZE: number; worldWidth?: number; worldHeight?: number }
+  defaultConfig: TConfig
 ): void {
-  const config = world.getResource<
-    typeof defaultConfig & {
-      viewportWidth?: number;
-      viewportHeight?: number;
-      aspectRatioPolicy?: "contain" | "cover" | "stretch";
-    }
-  >("GameConfig") || defaultConfig;
+  const config = world.getResource<TConfig>("GameConfig") ?? defaultConfig;
   const worldWidth = levelPlan.totalWidth * config.TILE_SIZE;
   const worldHeight = levelPlan.totalHeight * config.TILE_SIZE;
   const { viewportWidth, viewportHeight } = resolveViewportDimensions(

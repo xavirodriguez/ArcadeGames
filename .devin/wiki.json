@@ -26,6 +26,12 @@
     },
     {
       "content": "Keep the wiki internally consistent: use exact current page titles for parent relationships; avoid duplicate pages that merely rename an existing topic; ensure each page has a clear scope and non-overlapping responsibility. Update cross-links when titles change and validate JSON syntax and structural invariants before committing."
+    },
+    {
+      "content": "Domain pages are navigational and investigative boundaries, not declarations that every listed capability exists. Describe absent, partial, experimental or game-specific capabilities only when source inspection establishes that status; do not fill gaps with plausible architecture."
+    },
+    {
+      "content": "Prefer reparenting a genuinely existing topic over creating a near-duplicate. Keep cross-domain ownership explicit: animation owns reusable motion semantics while VFX documents consumption; network owns transport/prediction while game pages document composition-specific adoption."
     }
   ],
   "pages": [
@@ -101,7 +107,7 @@
     {
       "title": "ECS Fundamentals",
       "purpose": "Deep dive into the Entity Component System: Entity IDs, Component data contracts, the World container (createEntity, addComponent, query, mutateComponent), the WorldCommandBuffer for deferred mutations, BlueprintRegistry for prefab spawning, and the ComponentCloner.",
-      "parent": "TinyAster Core Engine (packages/core)",
+      "parent": "ECS & Simulation Runtime",
       "page_notes": [
         {
           "content": "Treat this page as both reference documentation and an ECS tutorial. Begin by explaining the problem ECS is intended to solve and compare it with a traditional object-oriented hierarchy such as GameObject -> Ship/Enemy/Bullet. Explain composition over inheritance, separation of data and behavior, data-oriented implications, and the trade-offs introduced by ECS. Trace at least one concrete TinyAster entity through Entity -> Components -> Query -> System."
@@ -114,7 +120,7 @@
     {
       "title": "Schedule, Systems & Game Loop",
       "purpose": "Explains how Systems are registered and executed in ordered phases (Input → Simulation → Transform → Collision → GameRules → Presentation) via the Schedule class, and how the fixed-timestep GameLoop drives the simulation tick. Covers FrameScheduler and the spiral-of-death mitigation strategy.",
-      "parent": "TinyAster Core Engine (packages/core)",
+      "parent": "ECS & Simulation Runtime",
       "page_notes": [
         {
           "content": "Teach this page from first principles. Explain what a game loop is before documenting TinyAster's implementation. Compare variable timestep and fixed timestep and explain determinism, stability and the spiral-of-death problem."
@@ -175,7 +181,7 @@
     {
       "title": "Snapshots & Rollback",
       "purpose": "Explains the WorldSnapshot format (AoS and SoA variants), SnapshotSerializer/SnapshotSerializerSoA, SnapshotRestore, and how snapshots are used for network reconciliation, rollback netcode, and replay recording.",
-      "parent": "TinyAster Core Engine (packages/core)",
+      "parent": "ECS & Simulation Runtime",
       "page_notes": [
         {
           "content": "Explain snapshots first as a general game-engine technique before discussing networking. Relate WorldSnapshot to the Memento/Snapshot concept and explain why deterministic simulation makes snapshots substantially more useful."
@@ -224,7 +230,7 @@
     },
     {
       "title": "Network Layer",
-      "purpose": "Overview of the multiplayer networking architecture: the transport abstraction, NetworkManager, client-side prediction, remote interpolation, and the Colyseus integration. Links to child pages for the client-side and server-side network packages.",
+      "purpose": "Parent index for multiplayer architecture across input capture, authority, transport, prediction, reconciliation, rollback, interpolation, replication and recovery. Trace each capability through network packages, adapters, server rooms and actual game compositions.",
       "page_notes": [
         {
           "content": "Teach the multiplayer architecture from the player's problem rather than from the classes. Begin with the fundamental issue: the server is authoritative but network latency makes waiting for the server feel unresponsive. Introduce prediction, reconciliation and interpolation as different solutions to different latency problems."
@@ -234,6 +240,12 @@
         },
         {
           "content": "Clarify the split between packages/network (low-level data structures: InputRingBuffer, PredictionBuffer, InputSerializer, RemoteInputPredictor, ReplayManager) and packages/core/src/network (the ECS Systems that consume them: LocalPredictionSystem, RemoteInterpolationSystem, NetworkManager). Explain why this separation exists (framework-agnostic data structures vs ECS-integrated behavior)."
+        },
+        {
+          "content": "Separate transport guarantees from simulation policy. A room, package export or helper does not prove a complete multiplayer path is wired into a game."
+        },
+        {
+          "content": "Document tick alignment, clock assumptions, buffering policy and deterministic inputs; identify the authoritative owner for each replicated or predicted state."
         }
       ]
     },
@@ -290,7 +302,7 @@
     },
     {
       "title": "Space Invaders, Flappy Bird & Pong",
-      "purpose": "Documents the three additional classic-arcade implementations: SpaceInvadersGame (EnemyFactory, scene-based wave management), FlappyBirdGame (gravity/pipe systems), and PongGame (paddle input, ball physics). Highlights how each game reuses core ECS systems and follows the same BaseGame lifecycle.",
+      "purpose": "Comparative index for three game implementations. Explain shared engine reuse and meaningful architectural differences, then link to dedicated game pages. Do not substitute for each game's own composition trace.",
       "parent": "Game Implementations",
       "page_notes": [
         {
@@ -399,7 +411,7 @@
     },
     {
       "title": "CI/CD Pipelines",
-      "purpose": "Current GitHub Actions and package-script validation architecture. At the time of this revision .github/workflows contains ci.yml, docs.yml, e2e.yml, ecs-sentinel.yml, preview-update.yml, restore-shared-vfx.yml and restore-space-invaders.yml. Document triggers, job dependencies, ownership, commands, artifacts, permissions and failure semantics from the live workflow files.",
+      "purpose": "Parent index for CI workflow architecture, validation ownership, required checks and delivery automation. Explain triggers, dependencies, caches, artifacts, concurrency and failure semantics from current workflow files.",
       "parent": "Infrastructure & Tooling",
       "page_notes": [
         {
@@ -410,12 +422,15 @@
         },
         {
           "content": "Cross-reference each workflow command with the current root/package scripts. Never claim a check passed unless a specific run result was inspected. Explain restore workflows as operational automation, not as ordinary CI validation."
+        },
+        {
+          "content": "For each validation, identify one owning workflow/job and intentional scheduled/manual duplication. Verify triggers and path filters before claiming PR coverage."
         }
       ]
     },
     {
       "title": "Testing Strategy",
-      "purpose": "Current testing and executable-guard architecture across root, packages, games, server and E2E. Cover unit, integration, determinism, lifecycle, renderer parity, network/replay, performance, static architecture guards, regression and Playwright coverage. Map each risk to the check that actually detects it.",
+      "purpose": "Parent index for test pyramid and validation strategy: unit, integration, end-to-end, visual, determinism, performance and long-running reliability tests. Map commands and CI workflows to tests actually executed.",
       "parent": "Infrastructure & Tooling",
       "page_notes": [
         {
@@ -426,6 +441,9 @@
         },
         {
           "content": "For each architectural invariant state whether it has unit, integration, E2E, static or runtime coverage. Identify gaps and flaky/blocked tests explicitly; do not treat test names or fixtures as proof of production wiring."
+        },
+        {
+          "content": "Do not equate test count with behavioral coverage. Connect critical tests to production paths and specify the failure each would detect."
         }
       ]
     },
@@ -530,7 +548,7 @@
     },
     {
       "title": "Runtime Lifecycle & Game Composition",
-      "purpose": "Trace how a game runtime is created, initialized, started, updated, paused, failed, reset and disposed across ArcadeKernel/BaseGame, scenes, game modules, application providers and server/headless compositions.",
+      "purpose": "Parent index for runtime lifecycle and game composition: creation, wiring, initialization, start/pause/resume/reset, transitions, failure and disposal. Separate generic engine contracts from game-specific composition.",
       "parent": "Anatomy of a TinyAster Game",
       "page_notes": [
         {
@@ -544,12 +562,18 @@
         },
         {
           "content": "Distinguish lifecycle states implemented in code from proposed state models. Verify all consumers and tests before recommending a shared abstraction."
+        },
+        {
+          "content": "Model lifecycle as an explicit state machine only where implementation supports it. Distinguish observed states/transitions from proposals; investigate duplicate initialization, async races, partial failure, re-entry and idempotent disposal."
+        },
+        {
+          "content": "Trace each game's real bootstrap path. Do not assume every game uses the same BaseGame, scene manager, renderer, scheduler or service container."
         }
       ]
     },
     {
       "title": "Rendering Contracts & Viewport Architecture",
-      "purpose": "Explain the complete rendering contract from simulation state and render snapshots through render-plan construction, viewport/camera transforms, culling, render commands and Canvas/Skia presentation.",
+      "purpose": "Parent index for rendering from logical dimensions through render-plan construction, coordinate projection, visibility and Canvas/Skia presentation. Explain ownership and units, deterministic ordering, renderer lifecycle, parity and measured performance.",
       "parent": "Rendering Pipeline",
       "page_notes": [
         {
@@ -566,6 +590,12 @@
         },
         {
           "content": "Treat profiling and viewport culling as hypotheses until measured. Report benchmark setup, workload, hardware/runtime and results when available."
+        },
+        {
+          "content": "Trace a representative entity from game layout and logical viewport through render snapshot/plan to Canvas and Skia draw calls."
+        },
+        {
+          "content": "Treat culling, profiling and optimizations as measured or proposed unless production code and tests prove otherwise. State coordinate spaces and conversion points explicitly."
         }
       ]
     },
@@ -590,7 +620,7 @@
     },
     {
       "title": "Audio Engine & Procedural Sound",
-      "purpose": "Document the audio subsystem across core, arcade-sound-kit, application adapters and game consumers, including asset loading, procedural generation, playback ownership, lifecycle and test strategy.",
+      "purpose": "Parent index for audio and procedural sound: event ownership, synthesis/assets, loading, playback and voice management, platform adapters, lifecycle and gameplay-feedback integration.",
       "parent": "TinyAster Core Engine (packages/core)",
       "page_notes": [
         {
@@ -604,6 +634,12 @@
         },
         {
           "content": "Map which games and UI surfaces consume each audio capability; mark exported-only, test-only, registered-only and production-used paths separately."
+        },
+        {
+          "content": "Trace an audio event from gameplay producer through event/policy handling, generation or asset lookup, playback backend and disposal."
+        },
+        {
+          "content": "Spatial audio, mixing, attenuation and platform support must be claimed only when implementation and production consumers exist."
         }
       ]
     },
@@ -644,7 +680,7 @@
     },
     {
       "title": "Diagnostics, Profiling & Runtime Reliability",
-      "purpose": "Map observability and reliability mechanisms that detect failures in game loop, ECS, rendering, networking, resource lifecycle and performance.",
+      "purpose": "Parent index for runtime observability and fault containment across game loop, ECS, rendering, networking and resource lifecycle. Prioritize stalled-progress and silent-freeze detection, reproducible evidence and recovery boundaries.",
       "parent": "Infrastructure & Tooling",
       "page_notes": [
         {
@@ -658,6 +694,12 @@
         },
         {
           "content": "Map known symptoms to observable signals, logs, tests and smallest safe diagnostic improvement. Avoid asserting root causes from symptoms alone."
+        },
+        {
+          "content": "A frame-rate drop, stalled simulation tick and dead render loop are distinct failure modes; define monitored progress and ownership before proposing a watchdog."
+        },
+        {
+          "content": "Do not claim a detector, recovery mechanism or metric exists until production registration, cadence, thresholds, reporting and tests are verified."
         }
       ]
     },
@@ -774,7 +816,7 @@
     },
     {
       "title": "Animation & Procedural Motion",
-      "purpose": "Source-verified deep dive into Animation systems, procedural motion helpers, clip/composition behavior, transform ownership and presentation timing. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
+      "purpose": "Parent index for reusable animation and procedural motion: runtime ownership, clip/procedural evaluation, shared primitives, transform composition/priority, timing, determinism, renderer integration and debugging. Keep this general domain distinct from VFX pages describing animation as a consumer.",
       "parent": "Shared Utility Systems",
       "page_notes": [
         {
@@ -788,6 +830,12 @@
         },
         {
           "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        },
+        {
+          "content": "Promote helpers only when multiple production consumers and common semantics are verified; visually similar call sites may have different contracts."
+        },
+        {
+          "content": "State which system writes each transform channel, how priority/blending resolves and what happens when gameplay, animation and effects compete."
         }
       ]
     },
@@ -1788,6 +1836,1878 @@
         },
         {
           "content": "Explain the user/game-development problem before describing the chosen pattern. Compare simpler alternatives and discuss trade-offs in state ownership, accessibility, platform complexity, rendering parity, performance and maintainability. Keep recommendations small, reversible and evidence-led."
+        }
+      ]
+    },
+    {
+      "title": "Runtime Architecture & Ownership",
+      "parent": "Runtime Lifecycle & Game Composition",
+      "purpose": "Runtime Architecture & Ownership: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Ownership across app bootstrap, game instance, World, Schedule, renderer, input, services and platform adapters."
+        }
+      ]
+    },
+    {
+      "title": "Game Creation & Initialization",
+      "parent": "Runtime Lifecycle & Game Composition",
+      "purpose": "Game Creation & Initialization: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Factories, constructors, configuration, world/entity creation, async initialization, ordering constraints and partial failure."
+        }
+      ]
+    },
+    {
+      "title": "Lifecycle State Machine",
+      "parent": "Runtime Lifecycle & Game Composition",
+      "purpose": "Lifecycle State Machine: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Actual lifecycle states, transition guards and legal transitions; if no explicit state machine exists, describe distributed mechanisms."
+        }
+      ]
+    },
+    {
+      "title": "Game Composition & Dependency Wiring",
+      "parent": "Runtime Lifecycle & Game Composition",
+      "purpose": "Game Composition & Dependency Wiring: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Assembly of systems, services, renderers, input providers, event buses and optional network adapters; registration versus activation."
+        }
+      ]
+    },
+    {
+      "title": "System Registration & Schedule Construction",
+      "parent": "Runtime Lifecycle & Game Composition",
+      "purpose": "System Registration & Schedule Construction: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Instantiation, registration, ordering, conditional enablement and repeated registration risks."
+        }
+      ]
+    },
+    {
+      "title": "Start, Pause, Resume & Reset",
+      "parent": "Runtime Lifecycle & Game Composition",
+      "purpose": "Start, Pause, Resume & Reset: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Semantics for simulation, presentation, audio and input state across start/pause/resume/reset."
+        }
+      ]
+    },
+    {
+      "title": "Scene Transitions & Ownership",
+      "parent": "Runtime Lifecycle & Game Composition",
+      "purpose": "Scene Transitions & Ownership: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Scene creation, activation, replacement, teardown and ownership across transitions."
+        }
+      ]
+    },
+    {
+      "title": "Async Initialization & Race Conditions",
+      "parent": "Runtime Lifecycle & Game Composition",
+      "purpose": "Async Initialization & Race Conditions: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Async asset loading, navigation and renderer readiness; cancellation, stale completions and duplicate callbacks."
+        }
+      ]
+    },
+    {
+      "title": "Error States & Recovery",
+      "parent": "Runtime Lifecycle & Game Composition",
+      "purpose": "Error States & Recovery: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Initialization/runtime error propagation, fallback behavior, restart and disposal paths."
+        }
+      ]
+    },
+    {
+      "title": "Dispose, Teardown & Resource Ownership",
+      "parent": "Runtime Lifecycle & Game Composition",
+      "purpose": "Dispose, Teardown & Resource Ownership: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Cleanup of systems, subscriptions, timers, renderers, audio, assets and native resources, including partial initialization."
+        }
+      ]
+    },
+    {
+      "title": "Headless & Server Runtime",
+      "parent": "Runtime Lifecycle & Game Composition",
+      "purpose": "Headless & Server Runtime: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Runtime layers executable without UI/native renderer and actual server-side game/system compositions."
+        }
+      ]
+    },
+    {
+      "title": "Lifecycle Testing & Invariants",
+      "parent": "Runtime Lifecycle & Game Composition",
+      "purpose": "Lifecycle Testing & Invariants: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Tests for transitions, repeated mount/unmount, async races, partial failures, cleanup and deterministic restart."
+        }
+      ]
+    },
+    {
+      "title": "Rendering Architecture & Ownership",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "Rendering Architecture & Ownership: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Ownership across game layout, viewport, camera, render snapshot, render plan, command generation and backend renderers."
+        }
+      ]
+    },
+    {
+      "title": "Render Snapshot & Render Plan",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "Render Snapshot & Render Plan: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Data contract between simulation and presentation, snapshot timing, immutable/copied data and fields consumed by render planning."
+        }
+      ]
+    },
+    {
+      "title": "Render Plan Construction & Ordering",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "Render Plan Construction & Ordering: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Filtering, command generation, stable ordering, comparator behavior, tie-breakers and deterministic output."
+        }
+      ]
+    },
+    {
+      "title": "Coordinate Systems & Unit Contracts",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "Coordinate Systems & Unit Contracts: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: World, logical viewport, local, camera, screen and physical-surface spaces; units and origin conventions."
+        }
+      ]
+    },
+    {
+      "title": "Logical Viewport & Physical Surface",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "Logical Viewport & Physical Surface: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Logical dimensions, device scale, measured layout and drawing-surface synchronization."
+        }
+      ]
+    },
+    {
+      "title": "GameLayoutShell & Viewport Contract",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "GameLayoutShell & Viewport Contract: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Shell local/global layout contract, viewport propagation, resize behavior and dependent consumers."
+        }
+      ]
+    },
+    {
+      "title": "Camera Transform & Visual Offset",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "Camera Transform & Visual Offset: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Camera projection versus entity visual offsets; transform order, units and gameplay/presentation ownership."
+        }
+      ]
+    },
+    {
+      "title": "World-to-Screen & Screen-to-World Projection",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "World-to-Screen & Screen-to-World Projection: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Forward/inverse projection functions, camera/viewport inputs, rounding and edge behavior."
+        }
+      ]
+    },
+    {
+      "title": "Depth Sorting & Deterministic Ordering",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "Depth Sorting & Deterministic Ordering: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: DepthSort combinations, comparator transitivity, deterministic tie-breaking and stable output."
+        }
+      ]
+    },
+    {
+      "title": "Visibility, Opacity & Render Eligibility",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "Visibility, Opacity & Render Eligibility: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Visibility flags, opacity thresholds and eligibility; whether excluded entities are filtered before allocation."
+        }
+      ]
+    },
+    {
+      "title": "Viewport Culling & Spatial Rejection",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "Viewport Culling & Spatial Rejection: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Existing culling and spatial inputs; separate implemented rejection from optional proposals and assess camera-edge correctness."
+        }
+      ]
+    },
+    {
+      "title": "Canvas Renderer Architecture",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "Canvas Renderer Architecture: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Canvas command execution, drawing state, transforms, clipping, resource ownership and lifecycle."
+        }
+      ]
+    },
+    {
+      "title": "Skia Renderer Architecture",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "Skia Renderer Architecture: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Skia node/canvas construction, drawing state, transforms, resource ownership and lifecycle."
+        }
+      ]
+    },
+    {
+      "title": "Canvas/Skia Renderer Integration & Parity",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "Canvas/Skia Renderer Integration & Parity: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Primitive, transform, alpha, blending, clipping and ordering parity; paired tests and known divergences."
+        }
+      ]
+    },
+    {
+      "title": "Renderer Lifecycle & Resource Management",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "Renderer Lifecycle & Resource Management: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Initialization, surface changes, frame scheduling, retained resources, disposal and recreation."
+        }
+      ]
+    },
+    {
+      "title": "Render Plan Profiling & Performance",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "Render Plan Profiling & Performance: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Reproducible measurements, workload shape, allocation and CPU costs; separate hypotheses from evidence."
+        }
+      ]
+    },
+    {
+      "title": "Rendering Tests & Visual Regression",
+      "parent": "Rendering Contracts & Viewport Architecture",
+      "purpose": "Rendering Tests & Visual Regression: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Contract/unit tests, backend parity, viewport integration and visual regression coverage."
+        }
+      ]
+    },
+    {
+      "title": "Runtime Observability Architecture",
+      "parent": "Diagnostics, Profiling & Runtime Reliability",
+      "purpose": "Runtime Observability Architecture: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Diagnostic event sources, metrics, logs, traces and sinks; ownership, overhead, sampling and production enablement."
+        }
+      ]
+    },
+    {
+      "title": "Game Loop & Tick Liveness",
+      "parent": "Diagnostics, Profiling & Runtime Reliability",
+      "purpose": "Game Loop & Tick Liveness: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Frame/fixed-tick progress, accumulator, scheduler entry/exit and evidence available when simulation stops."
+        }
+      ]
+    },
+    {
+      "title": "Silent Freeze Detection",
+      "parent": "Diagnostics, Profiling & Runtime Reliability",
+      "purpose": "Silent Freeze Detection: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Mechanisms detecting a live process with no meaningful game progress; false positives, thresholds, suspension and per-game applicability."
+        }
+      ]
+    },
+    {
+      "title": "Watchdogs & Progress Monitoring",
+      "parent": "Diagnostics, Profiling & Runtime Reliability",
+      "purpose": "Watchdogs & Progress Monitoring: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Watchdog registration, heartbeat sources, timeout policy, cancellation and reporting; process versus simulation/render liveness."
+        }
+      ]
+    },
+    {
+      "title": "System-Level Diagnostics",
+      "parent": "Diagnostics, Profiling & Runtime Reliability",
+      "purpose": "System-Level Diagnostics: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: System timing, exceptions, skipped systems, phase transitions and diagnostic hooks."
+        }
+      ]
+    },
+    {
+      "title": "ECS Query & Schedule Diagnostics",
+      "parent": "Diagnostics, Profiling & Runtime Reliability",
+      "purpose": "ECS Query & Schedule Diagnostics: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Query cardinality/cost, system ordering, schedule mutation, command processing and stalled-phase identification."
+        }
+      ]
+    },
+    {
+      "title": "Render Pipeline Diagnostics",
+      "parent": "Diagnostics, Profiling & Runtime Reliability",
+      "purpose": "Render Pipeline Diagnostics: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Frame submission, render-plan size, backend execution, surface readiness and render starvation."
+        }
+      ]
+    },
+    {
+      "title": "Network Health & Diagnostics",
+      "parent": "Diagnostics, Profiling & Runtime Reliability",
+      "purpose": "Network Health & Diagnostics: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Connection state, RTT/latency, message flow, reconciliation and interpolation health."
+        }
+      ]
+    },
+    {
+      "title": "Resource Leaks & Lifecycle Monitoring",
+      "parent": "Diagnostics, Profiling & Runtime Reliability",
+      "purpose": "Resource Leaks & Lifecycle Monitoring: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Measurable resource counts and cleanup signals for subscriptions, entities, timers, assets, audio and native renderer objects."
+        }
+      ]
+    },
+    {
+      "title": "Performance Metrics & Frame Budgets",
+      "parent": "Diagnostics, Profiling & Runtime Reliability",
+      "purpose": "Performance Metrics & Frame Budgets: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Frame/tick budgets, percentile methodology, allocation measurements and benchmark reproducibility."
+        }
+      ]
+    },
+    {
+      "title": "Error Propagation & Failure Isolation",
+      "parent": "Diagnostics, Profiling & Runtime Reliability",
+      "purpose": "Error Propagation & Failure Isolation: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Error propagation across systems, game, renderer, app and network boundaries; isolation and failure amplification."
+        }
+      ]
+    },
+    {
+      "title": "Recovery & Fault Containment",
+      "parent": "Diagnostics, Profiling & Runtime Reliability",
+      "purpose": "Recovery & Fault Containment: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Implemented restart/reset/fallback/degradation paths; label proposed recovery explicitly and preserve state ownership."
+        }
+      ]
+    },
+    {
+      "title": "Reproducible Failure Capture",
+      "parent": "Diagnostics, Profiling & Runtime Reliability",
+      "purpose": "Reproducible Failure Capture: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Seeds, initial state, input streams, tick/frame indices, snapshots and diagnostic artifacts for reproduction."
+        }
+      ]
+    },
+    {
+      "title": "Reliability Testing & Regression Guards",
+      "parent": "Diagnostics, Profiling & Runtime Reliability",
+      "purpose": "Reliability Testing & Regression Guards: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Liveness, watchdog, fault-injection, long-running, resource-leak and freeze-regression tests."
+        }
+      ]
+    },
+    {
+      "title": "Network Architecture & Authority",
+      "parent": "Network Layer",
+      "purpose": "Network Architecture & Authority: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Client/server responsibilities, authoritative state ownership, trust boundaries and deployment topologies."
+        }
+      ]
+    },
+    {
+      "title": "Input Capture & Input Serialization",
+      "parent": "Network Layer",
+      "purpose": "Input Capture & Input Serialization: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Device input normalization, command representation, serialization and transport; ordering and validation."
+        }
+      ]
+    },
+    {
+      "title": "Input Buffers & Tick Alignment",
+      "parent": "Network Layer",
+      "purpose": "Input Buffers & Tick Alignment: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Input buffering, sequence/tick identifiers, clock alignment, missing-input and stale-input policy."
+        }
+      ]
+    },
+    {
+      "title": "Client-Side Prediction",
+      "parent": "Network Layer",
+      "purpose": "Client-Side Prediction: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Predicted local simulation, prediction eligibility, input replay and divergence handling in real consumers."
+        }
+      ]
+    },
+    {
+      "title": "Server Reconciliation",
+      "parent": "Network Layer",
+      "purpose": "Server Reconciliation: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Authoritative corrections, state comparison, correction application and divergence handling."
+        }
+      ]
+    },
+    {
+      "title": "Rollback & Replay",
+      "parent": "Network Layer",
+      "purpose": "Rollback & Replay: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Snapshot selection, restore, input replay, side-effect suppression and deterministic equivalence."
+        }
+      ]
+    },
+    {
+      "title": "Remote Interpolation",
+      "parent": "Network Layer",
+      "purpose": "Remote Interpolation: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Interpolation delay, timestamp/tick mapping, extrapolation limits and remote-entity presentation."
+        }
+      ]
+    },
+    {
+      "title": "Interpolation Buffers & Smoothing",
+      "parent": "Network Layer",
+      "purpose": "Interpolation Buffers & Smoothing: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Buffer insertion, ordering, pruning, sampling and smoothing under jitter/out-of-order data."
+        }
+      ]
+    },
+    {
+      "title": "Lag Compensation",
+      "parent": "Network Layer",
+      "purpose": "Lag Compensation: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Server historical state, rewind/restore semantics and hit-validation consumers; mark absent or game-specific support."
+        }
+      ]
+    },
+    {
+      "title": "Colyseus Transport & Room Lifecycle",
+      "parent": "Network Layer",
+      "purpose": "Colyseus Transport & Room Lifecycle: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Room creation/join, schema/state messages, callbacks, reconnect, leave and disposal."
+        }
+      ]
+    },
+    {
+      "title": "State Replication Strategies",
+      "parent": "Network Layer",
+      "purpose": "State Replication Strategies: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Replicated entities/components, serialization formats, delta/full-state behavior and authority."
+        }
+      ]
+    },
+    {
+      "title": "Interest Management & Network Budgets",
+      "parent": "Network Layer",
+      "purpose": "Interest Management & Network Budgets: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Filtering, relevance regions, update rates and bandwidth budgets; verify before claiming implementation."
+        }
+      ]
+    },
+    {
+      "title": "Multiplayer Game Composition",
+      "parent": "Network Layer",
+      "purpose": "Multiplayer Game Composition: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Games/server compositions actually wiring network systems and transport; distinguish demos and fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Determinism & Network Consistency",
+      "parent": "Network Layer",
+      "purpose": "Determinism & Network Consistency: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Deterministic inputs, seed/state initialization, fixed timestep and sources of client/server divergence."
+        }
+      ]
+    },
+    {
+      "title": "Disconnect, Reconnect & Recovery",
+      "parent": "Network Layer",
+      "purpose": "Disconnect, Reconnect & Recovery: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Connection loss, room rejoin, state resynchronization, timeout and user-visible recovery."
+        }
+      ]
+    },
+    {
+      "title": "Network Diagnostics & Metrics",
+      "parent": "Network Layer",
+      "purpose": "Network Diagnostics & Metrics: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: RTT, jitter, message rates, buffer depth, correction frequency and connection diagnostics."
+        }
+      ]
+    },
+    {
+      "title": "Latency Simulation & Testing",
+      "parent": "Network Layer",
+      "purpose": "Latency Simulation & Testing: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Artificial latency/loss/jitter tools and tests for ordering, reconnect, prediction, reconciliation and interpolation."
+        }
+      ]
+    },
+    {
+      "title": "ECS & Simulation Runtime",
+      "parent": "TinyAster Core Engine (packages/core)",
+      "purpose": "ECS & Simulation Runtime: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Parent index for ECS data model and deterministic simulation: entity identity, component storage, World/query semantics, structural mutation, systems, scheduling, fixed timestep, time authority, snapshots and replay. Trace data from creation through query/system/deferred mutation; ground determinism in actual state, fixedDeltaTime, random streams, snapshots and replay."
+        }
+      ]
+    },
+    {
+      "title": "Entity Identity & Lifecycle",
+      "parent": "ECS & Simulation Runtime",
+      "purpose": "Entity Identity & Lifecycle: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Entity ID allocation, validity, reuse, destruction and stale-reference protection."
+        }
+      ]
+    },
+    {
+      "title": "Component Data Contracts",
+      "parent": "ECS & Simulation Runtime",
+      "purpose": "Component Data Contracts: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Component schemas, ownership, mutability, serialization and constraints; distinguish data from behavior."
+        }
+      ]
+    },
+    {
+      "title": "World Storage & Query Architecture",
+      "parent": "ECS & Simulation Runtime",
+      "purpose": "World Storage & Query Architecture: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: World storage, component indexes and query execution; current layout and trade-offs."
+        }
+      ]
+    },
+    {
+      "title": "Query Semantics & Performance",
+      "parent": "ECS & Simulation Runtime",
+      "purpose": "Query Semantics & Performance: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Query matching, iteration stability, caching and costs; separate measured hot paths from theoretical complexity."
+        }
+      ]
+    },
+    {
+      "title": "Structural Mutation & CommandBuffer",
+      "parent": "ECS & Simulation Runtime",
+      "purpose": "Structural Mutation & CommandBuffer: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Deferred create/add/remove/destroy, flush boundaries and behavior when commands queue during iteration."
+        }
+      ]
+    },
+    {
+      "title": "Entity Creation, Destruction & Reuse",
+      "parent": "ECS & Simulation Runtime",
+      "purpose": "Entity Creation, Destruction & Reuse: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Factories, blueprints, pools, destruction, ID/slot reuse and stale-handle prevention."
+        }
+      ]
+    },
+    {
+      "title": "System Contracts & Responsibilities",
+      "parent": "ECS & Simulation Runtime",
+      "purpose": "System Contracts & Responsibilities: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: System inputs/outputs, owned state, permitted mutations, phase responsibilities and coupling."
+        }
+      ]
+    },
+    {
+      "title": "Schedule Construction & Registration",
+      "parent": "ECS & Simulation Runtime",
+      "purpose": "Schedule Construction & Registration: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Schedule creation, system registration, phase assignment, dependency ordering and per-game composition."
+        }
+      ]
+    },
+    {
+      "title": "Execution Phases & Ordering",
+      "parent": "ECS & Simulation Runtime",
+      "purpose": "Execution Phases & Ordering: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Actual phase definitions and ordering constraints for transforms, collision, game rules and presentation."
+        }
+      ]
+    },
+    {
+      "title": "Fixed Timestep & Frame Accumulation",
+      "parent": "ECS & Simulation Runtime",
+      "purpose": "Fixed Timestep & Frame Accumulation: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Frame delta, accumulator, fixedDeltaTime, catch-up limits and spiral-of-death policy."
+        }
+      ]
+    },
+    {
+      "title": "Time Authority & Gameplay Freeze",
+      "parent": "ECS & Simulation Runtime",
+      "purpose": "Time Authority & Gameplay Freeze: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: TimeScale, GameplayFreeze, hit-stop policy, tick-start latch and pause; authoritative freeze versus presentation timing."
+        }
+      ]
+    },
+    {
+      "title": "Deterministic Simulation",
+      "parent": "ECS & Simulation Runtime",
+      "purpose": "Deterministic Simulation: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Nondeterministic APIs/state sources, random stream ownership, ordering guarantees and reproducibility tests."
+        }
+      ]
+    },
+    {
+      "title": "Snapshot Capture & Restore",
+      "parent": "ECS & Simulation Runtime",
+      "purpose": "Snapshot Capture & Restore: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Snapshot contents, registration, capture cadence, restore ordering and compatibility."
+        }
+      ]
+    },
+    {
+      "title": "Serialization & State Compatibility",
+      "parent": "ECS & Simulation Runtime",
+      "purpose": "Serialization & State Compatibility: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: State encodings, schema/version assumptions and compatibility boundaries where implemented."
+        }
+      ]
+    },
+    {
+      "title": "Replay & Resimulation",
+      "parent": "ECS & Simulation Runtime",
+      "purpose": "Replay & Resimulation: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Input recording, restoration, replay, side-effect suppression and equivalence/hash validation."
+        }
+      ]
+    },
+    {
+      "title": "ECS Testing & Architectural Invariants",
+      "parent": "ECS & Simulation Runtime",
+      "purpose": "ECS Testing & Architectural Invariants: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Tests/static guards for identity, queries, deferred mutation, schedule order, determinism and snapshots."
+        }
+      ]
+    },
+    {
+      "title": "Animation Architecture & Ownership",
+      "parent": "Animation & Procedural Motion",
+      "purpose": "Animation Architecture & Ownership: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Animation data, evaluators, systems, runtime resources and consumers; animation versus authoritative gameplay state."
+        }
+      ]
+    },
+    {
+      "title": "Animation Runtime & Lifecycle",
+      "parent": "Animation & Procedural Motion",
+      "purpose": "Animation Runtime & Lifecycle: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Creation, activation, ticking, cancellation, completion and disposal, including entity/scene teardown."
+        }
+      ]
+    },
+    {
+      "title": "Clip-Based Animation",
+      "parent": "Animation & Procedural Motion",
+      "purpose": "Clip-Based Animation: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Clip formats, keyframes, interpolation curves, playback modes and production consumers."
+        }
+      ]
+    },
+    {
+      "title": "Procedural Motion Helpers",
+      "parent": "Animation & Procedural Motion",
+      "purpose": "Procedural Motion Helpers: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Reusable motion helpers and real consumers; proven shared behavior versus semantically different duplication."
+        }
+      ]
+    },
+    {
+      "title": "Shared Motion Primitives",
+      "parent": "Animation & Procedural Motion",
+      "purpose": "Shared Motion Primitives: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Common easing, oscillation, spring-like motion or interpolation primitives only where present and reused."
+        }
+      ]
+    },
+    {
+      "title": "Transform Ownership & Composition",
+      "parent": "Animation & Procedural Motion",
+      "purpose": "Transform Ownership & Composition: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Transform writers and composition order across gameplay, animation, camera and effects."
+        }
+      ]
+    },
+    {
+      "title": "Transform Priority & Conflict Resolution",
+      "parent": "Animation & Procedural Motion",
+      "purpose": "Transform Priority & Conflict Resolution: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Priority, blending and conflict policies; ambiguous multi-writer cases and deterministic resolution tests."
+        }
+      ]
+    },
+    {
+      "title": "Animation Scheduling & Timing",
+      "parent": "Animation & Procedural Motion",
+      "purpose": "Animation Scheduling & Timing: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Update phase, delta source, fixed/variable timing and pause/time-scale behavior."
+        }
+      ]
+    },
+    {
+      "title": "Simulation vs Presentation Animation",
+      "parent": "Animation & Procedural Motion",
+      "purpose": "Simulation vs Presentation Animation: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Gameplay-affecting motion versus render-only animation and consequences for determinism/rollback."
+        }
+      ]
+    },
+    {
+      "title": "Deterministic Animation",
+      "parent": "Animation & Procedural Motion",
+      "purpose": "Deterministic Animation: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Random inputs, time sources, iteration order and snapshot behavior."
+        }
+      ]
+    },
+    {
+      "title": "Animation Backend Integration & Parity",
+      "parent": "Animation & Procedural Motion",
+      "purpose": "Animation Backend Integration & Parity: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Animation output to Canvas/Skia and parity in transforms, timing and visual semantics."
+        }
+      ]
+    },
+    {
+      "title": "Visual Lab & Animation Debugging",
+      "parent": "Animation & Procedural Motion",
+      "purpose": "Visual Lab & Animation Debugging: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Visual Lab data flow, clip inspection, playback controls and debugging capabilities."
+        }
+      ]
+    },
+    {
+      "title": "Animation Regression Testing",
+      "parent": "Animation & Procedural Motion",
+      "purpose": "Animation Regression Testing: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Helper, composition/priority, deterministic and visual regression coverage."
+        }
+      ]
+    },
+    {
+      "title": "Audio Architecture & Ownership",
+      "parent": "Audio Engine & Procedural Sound",
+      "purpose": "Audio Architecture & Ownership: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Gameplay event producers, audio policy, synthesis/assets, playback backend and lifecycle ownership."
+        }
+      ]
+    },
+    {
+      "title": "Audio Events & Gameplay Integration",
+      "parent": "Audio Engine & Procedural Sound",
+      "purpose": "Audio Events & Gameplay Integration: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Gameplay-to-audio call paths, event contracts, deduplication and replay/resimulation suppression."
+        }
+      ]
+    },
+    {
+      "title": "Procedural Sound Generation",
+      "parent": "Audio Engine & Procedural Sound",
+      "purpose": "Procedural Sound Generation: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Waveform/noise/envelope synthesis and parameter ownership; deterministic requirements for seeded randomness."
+        }
+      ]
+    },
+    {
+      "title": "Audio Assets & Loading",
+      "parent": "Audio Engine & Procedural Sound",
+      "purpose": "Audio Assets & Loading: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Asset declarations, loading, caching, decoding, readiness and failure behavior."
+        }
+      ]
+    },
+    {
+      "title": "Playback, Voice Management & Mixing",
+      "parent": "Audio Engine & Procedural Sound",
+      "purpose": "Playback, Voice Management & Mixing: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Playback handles, voice allocation, concurrency, volume, mixing and priority policies."
+        }
+      ]
+    },
+    {
+      "title": "Audio Lifecycle & Disposal",
+      "parent": "Audio Engine & Procedural Sound",
+      "purpose": "Audio Lifecycle & Disposal: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Stop, cancellation, voice cleanup, listener removal and disposal across reset/teardown."
+        }
+      ]
+    },
+    {
+      "title": "Spatial Audio & Attenuation",
+      "parent": "Audio Engine & Procedural Sound",
+      "purpose": "Spatial Audio & Attenuation: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Positional inputs, panning, distance attenuation and listener ownership; absent/partial support."
+        }
+      ]
+    },
+    {
+      "title": "Synchronization with Juice & VFX",
+      "parent": "Audio Engine & Procedural Sound",
+      "purpose": "Synchronization with Juice & VFX: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Shared event timing and ownership across audio, hit-stop, shake and VFX without duplicating gameplay decisions."
+        }
+      ]
+    },
+    {
+      "title": "Audio Platform Adapters",
+      "parent": "Audio Engine & Procedural Sound",
+      "purpose": "Audio Platform Adapters: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Platform-specific implementations, capability differences, fallbacks and app wiring."
+        }
+      ]
+    },
+    {
+      "title": "Audio Testing & Diagnostics",
+      "parent": "Audio Engine & Procedural Sound",
+      "purpose": "Audio Testing & Diagnostics: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Synthesis/unit, playback lifecycle, mocks, diagnostics and platform validation."
+        }
+      ]
+    },
+    {
+      "title": "TypeScript & Static Analysis",
+      "parent": "Infrastructure & Tooling",
+      "purpose": "TypeScript & Static Analysis: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Compiler configs, project references, strictness, generated types and static-analysis commands across app/packages/tests."
+        }
+      ]
+    },
+    {
+      "title": "Linting & Code Quality",
+      "parent": "Infrastructure & Tooling",
+      "purpose": "Linting & Code Quality: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: ESLint and lint rules mapped to scripts/workflows, ownership, scope and blocking versus warning behavior."
+        }
+      ]
+    },
+    {
+      "title": "Architecture Guardrails",
+      "parent": "Infrastructure & Tooling",
+      "purpose": "Architecture Guardrails: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: AST sentinels, import boundaries, color-literal checks and enforceable contracts, including escape-hatch policy."
+        }
+      ]
+    },
+    {
+      "title": "Determinism & ECS Sentinels",
+      "parent": "Infrastructure & Tooling",
+      "purpose": "Determinism & ECS Sentinels: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Static checks/tests for nondeterministic APIs, unsafe structural mutation, entity reference storage and simulation invariants."
+        }
+      ]
+    },
+    {
+      "title": "Performance Benchmarks",
+      "parent": "Infrastructure & Tooling",
+      "purpose": "Performance Benchmarks: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Benchmark harnesses, representative workloads, baselines, percentile reporting and regression thresholds."
+        }
+      ]
+    },
+    {
+      "title": "Dependency & Package Governance",
+      "parent": "Infrastructure & Tooling",
+      "purpose": "Dependency & Package Governance: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Workspace dependency direction, exports, version policy, lockfile governance and dependency-drift checks."
+        }
+      ]
+    },
+    {
+      "title": "Agent Guardrails & Automated Engineering Workflows",
+      "parent": "Infrastructure & Tooling",
+      "purpose": "Agent Guardrails & Automated Engineering Workflows: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Agent instructions, automated PR/task workflows, collision checks and safeguards against unverified changes."
+        }
+      ]
+    },
+    {
+      "title": "Unit & Integration Testing",
+      "parent": "Testing Strategy",
+      "purpose": "Unit & Integration Testing: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Unit/integration suites, fixtures, environments and cross-package contracts; smallest meaningful behavioral tests."
+        }
+      ]
+    },
+    {
+      "title": "E2E & Visual Testing",
+      "parent": "Testing Strategy",
+      "purpose": "E2E & Visual Testing: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Browser/device E2E, route coverage, visual snapshots, artifact capture and environmental dependencies."
+        }
+      ]
+    },
+    {
+      "title": "Long-Running & Reliability Testing",
+      "parent": "Testing Strategy",
+      "purpose": "Long-Running & Reliability Testing: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Soak, liveness, freeze, resource-leak and fault-injection tests; verify duration and progress assertions."
+        }
+      ]
+    },
+    {
+      "title": "CI Workflow Architecture",
+      "parent": "CI/CD Pipelines",
+      "purpose": "CI Workflow Architecture: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Active workflows, triggers, reusable workflows, job dependencies, permissions, concurrency and artifact flow."
+        }
+      ]
+    },
+    {
+      "title": "Fast CI & Full Regression",
+      "parent": "CI/CD Pipelines",
+      "purpose": "Fast CI & Full Regression: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Affected-selection policy, conservative fallbacks, scheduled full regression and coverage preservation."
+        }
+      ]
+    },
+    {
+      "title": "Workflow Ownership & Required Checks",
+      "parent": "CI/CD Pipelines",
+      "purpose": "Workflow Ownership & Required Checks: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Required check names where accessible, validation ownership and duplicate execution risks."
+        }
+      ]
+    },
+    {
+      "title": "Space Invaders",
+      "parent": "Game Implementations",
+      "purpose": "Space Invaders: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Current composition, configuration, entities, systems, input, physics/collision, rendering, HUD, lifecycle and tests; verify hit-stop producers and registration."
+        }
+      ]
+    },
+    {
+      "title": "Flappy Bird",
+      "parent": "Game Implementations",
+      "purpose": "Flappy Bird: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Configuration, input, movement/physics, scoring, state transitions, rendering, UI, lifecycle, tests and reused packages."
+        }
+      ]
+    },
+    {
+      "title": "Pong",
+      "parent": "Game Implementations",
+      "purpose": "Pong: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Composition, paddle/ball state, input, collision/physics, scoring, rendering, UI, lifecycle and tests."
+        }
+      ]
+    },
+    {
+      "title": "Outrun",
+      "parent": "Game Implementations",
+      "purpose": "Outrun: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
+      "page_notes": [
+        {
+          "content": "Treat this page as a source-verification brief, not as a statement that every listed capability exists. Discover current files and symbols dynamically; classify findings as implemented, partial, experimental, legacy, absent, blocked or unresolved."
+        },
+        {
+          "content": "For every important claim, trace implementation -> export boundary -> construction/registration -> schedule/orchestrator -> production consumers and game compositions -> teardown -> behavioral tests. Cite exact source paths and symbols. Names, exports, comments and isolated fixtures do not prove production use."
+        },
+        {
+          "content": "Scope: Driving model, input adapters, route/checkpoints, vehicle motion, camera, rendering, HUD, progression, lifecycle and tests; distinguish GDD plans from implementation."
         }
       ]
     }

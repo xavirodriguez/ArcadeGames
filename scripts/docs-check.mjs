@@ -243,7 +243,7 @@ const baselineChecks = [
   ["| Duplication ratio | " + duplicationBaseline.percentage + "% |", "duplication ratio baseline"],
   ["| Lines scanned by jscpd | " + duplicationBaseline.totalLines.toLocaleString("en-US") + " |", "duplication line-count baseline"],
   ["| Color-literal occurrences | " + colorBaseline.count + " |", "color literal baseline"],
-  ["| Unique color-literal location keys | " + colorBaseline.keys.length + " |", "color literal key baseline"],
+  ["| Unique file-color keys | " + colorBaseline.keys.length + " |", "color literal key baseline"],
 ];
 for (const [expected, label] of baselineChecks) {
   if (!ratchetPolicy.includes(expected)) failures.push(`Technical-debt policy is stale: ${label}.`);

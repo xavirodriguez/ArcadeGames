@@ -22,10 +22,13 @@
     "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@arcadekernel/core": "workspace:*",
-    "@shopify/react-native-skia": "2.6.2"
+    "@arcadekernel/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "@shopify/react-native-skia": "^2.6.0"
   },
   "devDependencies": {
+    "@shopify/react-native-skia": "2.6.2",
     "tsup": "^8.0.0",
     "typescript": "^5.0.0"
   },

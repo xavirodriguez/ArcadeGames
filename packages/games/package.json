@@ -1,6 +1,7 @@
 {
   "name": "@arcadekernel/games",
   "version": "1.0.0",
+  "private": true,
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -39,12 +40,5 @@
     "type": "git",
     "url": "git+https://github.com/xavirodriguez/ArcadeGames.git",
     "directory": "packages/games"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
-  "files": [
-    "dist",
-    "README.md"
-  ]
+  }
 }

@@ -40,7 +40,7 @@
   "pages": [
     {
       "title": "Project Overview",
-      "purpose": "Current, source-verified introduction to ArcadeGames / ArcadeKernel: a pnpm monorepo containing the Expo application, reusable engine and gameplay packages, renderer backends, networking, game modules, server-side code, tooling and tests. At the time of this revision, src/games contains 18 game directories plus the shared infrastructure directory; treat counts as a dated snapshot and rediscover the tree before documenting it. Explain architecture, runtime boundaries, and links to the subsystem pages.",
+      "purpose": "Current, source-verified introduction to ArcadeGames / ArcadeKernel: a pnpm monorepo containing the Expo application, reusable engine and gameplay packages, renderer backends, networking, game modules, server-side code, tooling and tests. At the time of this revision, src/games contains 18 game-module directories plus the shared infrastructure directory; treat counts as a dated snapshot and rediscover the tree before documenting it. Explain architecture, runtime boundaries, and links to the subsystem pages.",
       "page_notes": [
         {
           "content": "Start from the current repository tree and package manifests. Distinguish the ArcadeGames product/application from ArcadeKernel engine packages and game-specific modules. Explain the problem each layer solves before listing its contents."
@@ -283,7 +283,7 @@
     },
     {
       "title": "Game Implementations",
-      "purpose": "Current inventory of game modules under src/games, with shared infrastructure treated separately. At the time of this revision the tree contains 18 game directories plus src/games/shared; game modules vary in maturity, structure, runtime composition, renderer support and networking. Re-discover the tree before asserting counts or coverage.",
+      "purpose": "Current inventory of game modules under src/games, with shared infrastructure treated separately. At the time of this revision the tree contains 18 game-module directories plus src/games/shared; game modules vary in maturity, structure, runtime composition, renderer support and networking. Re-discover the tree before asserting counts or coverage.",
       "page_notes": [
         {
           "content": "Enumerate actual game directories dynamically and exclude shared infrastructure from the game count. Verify each game's entry point, configuration, systems, entities/scenes, renderer registration, application route/manifest and tests. Do not infer playability, release readiness or production usage from directory presence."

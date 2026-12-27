@@ -25,9 +25,8 @@
     "@arcadekernel/core": "workspace:*"
   },
   "peerDependencies": {
-    "expo-asset": "~57.0.20",
-    "expo-audio": "~57.0.5",
-    "expo-keep-awake": "~57.0.2",
+    "expo-audio": "^57.0.0",
+    "expo-keep-awake": "^57.0.0",
     "react": ">=18",
     "react-native": "*"
   },

@@ -22,10 +22,13 @@
     "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@colyseus/sdk": "^0.17.37",
     "@arcadekernel/core": "workspace:*"
   },
+  "peerDependencies": {
+    "@colyseus/sdk": "^0.17.0"
+  },
   "devDependencies": {
+    "@colyseus/sdk": "^0.17.37",
     "@types/node": "^25.9.3",
     "tsup": "^8.0.0",
     "typescript": "^5.0.0"

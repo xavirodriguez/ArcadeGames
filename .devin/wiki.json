@@ -1,6 +1,9 @@
 {
   "repo_notes": [
     {
+      "content": "Historical naming: TinyAster was the project's former name; it was renamed to ArcadeKernel. Use ArcadeKernel as the current engine name."
+    },
+    {
       "content": "This repository is both a working game project and a learning project for studying video game architecture and software design. Documentation should not only describe what classes, packages, and systems exist, but also teach why the architecture uses them. When relevant, explain the software engineering or game development pattern being used, the problem it solves, alternatives that could have been used, trade-offs, and when the pattern would or would not be appropriate. Prefer explanations that start with the problem before introducing the solution. Use concrete examples from Asteroids, Pong, Flappy Bird, and Space Invaders. Important recurring concepts include Entity Component System, composition over inheritance, fixed timestep game loops, scheduling, command buffers, factories, object pools, state machines, observers/event buses, adapters, strategies, snapshots, client-side prediction, interpolation, rollback and server reconciliation."
     },
     {
@@ -37,10 +40,10 @@
   "pages": [
     {
       "title": "Project Overview",
-      "purpose": "Current, source-verified introduction to ArcadeGames / TinyAster: a pnpm monorepo containing the Expo application, reusable engine and gameplay packages, renderer backends, networking, game modules, server-side code, tooling and tests. At the time of this revision, src/games contains 18 game directories plus the shared infrastructure directory; treat counts as a dated snapshot and rediscover the tree before documenting it. Explain architecture, runtime boundaries, and links to the subsystem pages.",
+      "purpose": "Current, source-verified introduction to ArcadeGames / ArcadeKernel: a pnpm monorepo containing the Expo application, reusable engine and gameplay packages, renderer backends, networking, game modules, server-side code, tooling and tests. At the time of this revision, src/games contains 18 game directories plus the shared infrastructure directory; treat counts as a dated snapshot and rediscover the tree before documenting it. Explain architecture, runtime boundaries, and links to the subsystem pages.",
       "page_notes": [
         {
-          "content": "Start from the current repository tree and package manifests. Distinguish the ArcadeGames product/application from TinyAster engine packages and game-specific modules. Explain the problem each layer solves before listing its contents."
+          "content": "Start from the current repository tree and package manifests. Distinguish the ArcadeGames product/application from ArcadeKernel engine packages and game-specific modules. Explain the problem each layer solves before listing its contents."
         },
         {
           "content": "Inventory is time-sensitive: do not hardcode game/package/workflow counts as permanent facts. Recheck directories, package.json workspaces, exports and runtime composition before each substantial update."
@@ -77,8 +80,8 @@
       ]
     },
     {
-      "title": "Anatomy of a TinyAster Game",
-      "purpose": "Explains how a game module on Tiny Aster is composed: configuration, entity creation, systems, scenes, rendering, input, game state and optional network integration. Uses concrete repository examples without implying that every game module has an identical folder layout or feature set.",
+      "title": "Anatomy of a ArcadeKernel Game",
+      "purpose": "Explains how a game module on ArcadeKernel is composed: configuration, entity creation, systems, scenes, rendering, input, game state and optional network integration. Uses concrete repository examples without implying that every game module has an identical folder layout or feature set.",
       "parent": "Project Overview",
       "page_notes": [
         {
@@ -93,7 +96,7 @@
       ]
     },
     {
-      "title": "TinyAster Core Engine (packages/core)",
+      "title": "ArcadeKernel Core Engine (packages/core)",
       "purpose": "Architecture map of the current @tiny-aster/core package, based on its source tree, public exports, internal exports and actual consumers. Cover ECS/runtime, scheduling and loop, simulation, physics, input, events, deterministic random, assets/audio, rendering contracts, snapshots/replay, diagnostics, story and supporting utilities only where present and verified.",
       "page_notes": [
         {
@@ -110,7 +113,7 @@
       "parent": "ECS & Simulation Runtime",
       "page_notes": [
         {
-          "content": "Treat this page as both reference documentation and an ECS tutorial. Begin by explaining the problem ECS is intended to solve and compare it with a traditional object-oriented hierarchy such as GameObject -> Ship/Enemy/Bullet. Explain composition over inheritance, separation of data and behavior, data-oriented implications, and the trade-offs introduced by ECS. Trace at least one concrete TinyAster entity through Entity -> Components -> Query -> System."
+          "content": "Treat this page as both reference documentation and an ECS tutorial. Begin by explaining the problem ECS is intended to solve and compare it with a traditional object-oriented hierarchy such as GameObject -> Ship/Enemy/Bullet. Explain composition over inheritance, separation of data and behavior, data-oriented implications, and the trade-offs introduced by ECS. Trace at least one concrete ArcadeKernel entity through Entity -> Components -> Query -> System."
         },
         {
           "content": "Explain why WorldCommandBuffer exists instead of allowing every System to immediately mutate entity structure during iteration. Relate this to the Command/deferred mutation pattern and show what could go wrong without it."
@@ -123,7 +126,7 @@
       "parent": "ECS & Simulation Runtime",
       "page_notes": [
         {
-          "content": "Teach this page from first principles. Explain what a game loop is before documenting TinyAster's implementation. Compare variable timestep and fixed timestep and explain determinism, stability and the spiral-of-death problem."
+          "content": "Teach this page from first principles. Explain what a game loop is before documenting ArcadeKernel's implementation. Compare variable timestep and fixed timestep and explain determinism, stability and the spiral-of-death problem."
         },
         {
           "content": "Explain why System execution order matters. Use a concrete example showing a bug that could happen if Collision runs before Transform or GameRules runs in the wrong phase. Explain Schedule as a dependency/order-management mechanism rather than only listing its API."
@@ -133,7 +136,7 @@
     {
       "title": "From Input to Frame",
       "purpose": "Traces one full simulation-and-render cycle end to end: Input -> Input Systems -> Simulation -> Physics -> Game Rules -> Transform -> Snapshot -> Render Snapshot -> Render Commands -> Canvas/Skia. Grounds the generic pipeline with a concrete, code-verified example (e.g. pressing SHOOT in Asteroids through to a drawn bullet).",
-      "parent": "TinyAster Core Engine (packages/core)",
+      "parent": "ArcadeKernel Core Engine (packages/core)",
       "page_notes": [
         {
           "content": "First show the generic phase pipeline (as already defined by 'Schedule, Systems & Game Loop'), then walk through one concrete input-to-pixels example step by step, naming the actual classes involved at each step (e.g. AsteroidInputSystem, BulletPool.acquire, PhysicsIntegrateSystem, the relevant collision system, AsteroidGameStateSystem, RenderCommandBuffer, CanvasRenderer/SkiaRenderer). Verify every class name against the source before publishing; do not invent intermediate steps."
@@ -149,10 +152,10 @@
     {
       "title": "Physics Subsystem",
       "purpose": "Parent index for a source-verified deep dive into the physics implementation under packages/core/src/physics and its actual consumers. Organize the investigation into focused child subsections covering architecture/contracts, bodies/colliders/shapes, broad and narrow phase, contacts/manifolds, resolution/solver, integration/forces/velocity, movement/friction/constraints, queries/raycasting, sensors/triggers, filtering/layers, spatial acceleration, determinism/stability, and debugging/validation. This inventory is a discovery map, not a claim that every capability exists.",
-      "parent": "TinyAster Core Engine (packages/core)",
+      "parent": "ArcadeKernel Core Engine (packages/core)",
       "page_notes": [
         {
-          "content": "Teach the collision pipeline from first principles. Begin with the naive O(n²) approach of testing every collider against every other collider, then explain why TinyAster separates collision detection into Broad Phase and Narrow Phase. Explain Sweep & Prune and SAT conceptually before documenting their implementation."
+          "content": "Teach the collision pipeline from first principles. Begin with the naive O(n²) approach of testing every collider against every other collider, then explain why ArcadeKernel separates collision detection into Broad Phase and Narrow Phase. Explain Sweep & Prune and SAT conceptually before documenting their implementation."
         },
         {
           "content": "Trace one concrete collision from movement through PhysicsIntegrateSystem, broad-phase candidate generation, narrow-phase collision detection and PhysicsSolveSystem. Explain why detection and resolution are separate concerns."
@@ -168,7 +171,7 @@
     {
       "title": "Rendering Pipeline",
       "purpose": "Covers the abstract Renderer/ShapeDrawer/EffectDrawer interfaces, RenderTypes, RenderCommandBuffer, RenderSnapshot, and Camera2D. Explains how the engine decouples game logic from the concrete Canvas and Skia backends.",
-      "parent": "TinyAster Core Engine (packages/core)",
+      "parent": "ArcadeKernel Core Engine (packages/core)",
       "page_notes": [
         {
           "content": "Explain the architectural motivation for separating game simulation from rendering. Relate Renderer abstractions to Adapter/Strategy-style patterns and RenderCommandBuffer to the Command pattern. Compare this architecture with directly issuing Canvas or Skia calls from game Systems."
@@ -194,7 +197,7 @@
     {
       "title": "Shared Utility Systems",
       "purpose": "Deep, source-verified architectural analysis of reusable runtime systems and cross-cutting services across packages/core, packages/gameplay-kit, src/games/shared, and application-level shared infrastructure. Cover lifecycle and cleanup (TTL, invulnerability, death, respawn, checkpoints, collectibles), presentation/game feel (juice, hit-stop policies, screen shake, particles, trails, animation), spatial queries and optimization (culling, partitioning, sensors, hit detection), behavior and composition (state machines, hierarchy, enemy behavior), pooling and spawning, and foundational services (EventBus, deterministic random services, configuration, asset loading, mutators). The inventory is a discovery map, not a claim that every named concept exists in every package or is currently used.",
-      "parent": "TinyAster Core Engine (packages/core)",
+      "parent": "ArcadeKernel Core Engine (packages/core)",
       "page_notes": [
         {
           "content": "Do not write a superficial class catalog. Start from the live repository tree and discover every relevant implementation across packages/core/src/systems, packages/core/src, packages/gameplay-kit/src, src/games/shared, src/services, and game-specific consumers. Include systems, helpers, policies, registries, pools, services, and orchestration layers when they implement shared runtime behavior. The names below are search leads, not a closed inventory: AnimationSystem, BaseGameStateSystem, CheckpointSystem, CollectibleSystem, DeathSystem, EnemySensorSystem, FeedbackSystem, HierarchySystem/AbstractHierarchySystem, HitDetectionSystem, InvulnerabilitySystem, JuiceSystem, MutatorSystem/ModifierSystem, ParticleSystem, PlatformerCoyoteSystem, PlatformerJumpSystem, RespawnSystem, ScreenShakeSystem, SpatialCullingSystem, SpatialPartitioningSystem, StateMachineSystem, TTLSystem, TrailSystem, plus gameplay-kit combat/spawn/arcade/power-up/juice/hit-stop/VFX and pooling modules. Verify each path and current symbol name in source; discover additional systems instead of limiting analysis to this list."
@@ -336,7 +339,7 @@
       "parent": "Game Implementations",
       "page_notes": [
         {
-          "content": "Use Platformer as a teaching example of the minimum viable structure needed to build a game on TinyAster, in contrast with Asteroids' fuller structure. Explicitly verify in code what it reuses from src/games/shared/ before describing it as 'incomplete' versus 'intentionally minimal'."
+          "content": "Use Platformer as a teaching example of the minimum viable structure needed to build a game on ArcadeKernel, in contrast with Asteroids' fuller structure. Explicitly verify in code what it reuses from src/games/shared/ before describing it as 'incomplete' versus 'intentionally minimal'."
         }
       ]
     },
@@ -477,7 +480,7 @@
     },
     {
       "title": "Game Architecture Learning Guide",
-      "purpose": "Progressive, source-grounded learning path through the current ArcadeGames/TinyAster architecture. Connect concrete repository code to general game-engine concepts, starting with the runtime/game lifecycle and ECS before advancing through simulation, physics, rendering, presentation, audio, networking, persistence and reliability.",
+      "purpose": "Progressive, source-grounded learning path through the current ArcadeGames/ArcadeKernel architecture. Connect concrete repository code to general game-engine concepts, starting with the runtime/game lifecycle and ECS before advancing through simulation, physics, rendering, presentation, audio, networking, persistence and reliability.",
       "page_notes": [
         {
           "content": "Use current, runnable examples and verify paths before linking them. Provide progressive prerequisites and small exercises; avoid presenting one game's architecture as universal."
@@ -488,7 +491,7 @@
       ]
     },
     {
-      "title": "Design Patterns in TinyAster",
+      "title": "Design Patterns in ArcadeKernel",
       "purpose": "Catalog of design patterns that are demonstrably present in current source, with concrete implementations, consumers, trade-offs and cases where simpler alternatives are preferable. Include patterns across engine, gameplay-kit, application, renderers, audio and networking where justified.",
       "parent": "Game Architecture Learning Guide",
       "page_notes": [
@@ -502,11 +505,11 @@
     },
     {
       "title": "Game Programming Patterns: Before and After",
-      "purpose": "Compare simple or naive implementations of common game-development problems with the architecture used by TinyAster. Examples should include inheritance vs ECS composition, immediate mutation vs command buffers, direct object creation vs factories and pools, variable timestep vs fixed timestep, direct subsystem calls vs events, and immediate rendering vs render commands.",
+      "purpose": "Compare simple or naive implementations of common game-development problems with the architecture used by ArcadeKernel. Examples should include inheritance vs ECS composition, immediate mutation vs command buffers, direct object creation vs factories and pools, variable timestep vs fixed timestep, direct subsystem calls vs events, and immediate rendering vs render commands.",
       "parent": "Game Architecture Learning Guide",
       "page_notes": [
         {
-          "content": "Use small conceptual pseudocode examples where useful. The purpose is to show what complexity motivates each abstraction. Explicitly discuss what additional complexity the TinyAster solution introduces and when the simpler approach would actually be preferable."
+          "content": "Use small conceptual pseudocode examples where useful. The purpose is to show what complexity motivates each abstraction. Explicitly discuss what additional complexity the ArcadeKernel solution introduces and when the simpler approach would actually be preferable."
         }
       ]
     },
@@ -535,7 +538,7 @@
     },
     {
       "title": "Architecture Exercises & Experiments",
-      "purpose": "Provide practical learning exercises that require modifying or inspecting TinyAster to understand game architecture. Exercises should cover ECS, systems and scheduling, fixed timestep, object pooling, state machines, physics, rendering abstraction, snapshots, prediction, interpolation and rollback.",
+      "purpose": "Provide practical learning exercises that require modifying or inspecting ArcadeKernel to understand game architecture. Exercises should cover ECS, systems and scheduling, fixed timestep, object pooling, state machines, physics, rendering abstraction, snapshots, prediction, interpolation and rollback.",
       "parent": "Game Architecture Learning Guide",
       "page_notes": [
         {
@@ -549,7 +552,7 @@
     {
       "title": "Runtime Lifecycle & Game Composition",
       "purpose": "Parent index for runtime lifecycle and game composition: creation, wiring, initialization, start/pause/resume/reset, transitions, failure and disposal. Separate generic engine contracts from game-specific composition.",
-      "parent": "Anatomy of a TinyAster Game",
+      "parent": "Anatomy of a ArcadeKernel Game",
       "page_notes": [
         {
           "content": "Discover lifecycle owners and current symbols from source. Trace construction -> initialization -> readiness -> active update -> pause/resume -> error -> reset -> disposal, including asynchronous initialization and cancellation races."
@@ -621,7 +624,7 @@
     {
       "title": "Audio Engine & Procedural Sound",
       "purpose": "Parent index for audio and procedural sound: event ownership, synthesis/assets, loading, playback and voice management, platform adapters, lifecycle and gameplay-feedback integration.",
-      "parent": "TinyAster Core Engine (packages/core)",
+      "parent": "ArcadeKernel Core Engine (packages/core)",
       "page_notes": [
         {
           "content": "Discover current audio APIs, sound recipe/generation modules, adapters, settings, buses and consumers from source. Trace event/command -> adapter -> backend playback and disposal."
@@ -665,7 +668,7 @@
     {
       "title": "Story Runtime & Narrative Systems",
       "purpose": "Document narrative/story graph runtime, validation, conditions, progression, persistence and UI integration where implemented in current source.",
-      "parent": "TinyAster Core Engine (packages/core)",
+      "parent": "ArcadeKernel Core Engine (packages/core)",
       "page_notes": [
         {
           "content": "Discover current story modules across core, gameplay-kit, application UI and game consumers. Verify runtime ownership and distinguish schema/editor tooling from executable story behavior."
@@ -1298,7 +1301,7 @@
     {
       "title": "Procedural VFX & the Juice Orchestrator",
       "purpose": "Parent index for an independent, source-verified architectural audit of temporal game-feel coordination and procedural visual effects. Covers ownership boundaries, orchestration, hit-stop/freeze, camera feedback, particles, trails, combat effects, effect lifecycle, determinism, transform composition, renderer parity, rollback/resimulation, accessibility, performance and validation. The page inventory is a discovery map, not a claim that every capability exists or is integrated.",
-      "parent": "TinyAster Core Engine (packages/core)",
+      "parent": "ArcadeKernel Core Engine (packages/core)",
       "page_notes": [
         {
           "content": "Treat this page as the canonical parent/index for procedural visual effects and temporal game-feel coordination. Explain why orchestration timing and visual representation are separate responsibilities. Map the responsibilities and dependency boundaries among JuiceOrchestrator, VFX, EventBus, PresentationGateway, audio and Canvas/Skia. Link to all 15 focused child pages; do not duplicate their detailed audits."
@@ -2801,7 +2804,7 @@
     },
     {
       "title": "ECS & Simulation Runtime",
-      "parent": "TinyAster Core Engine (packages/core)",
+      "parent": "ArcadeKernel Core Engine (packages/core)",
       "purpose": "ECS & Simulation Runtime: focused source-verified analysis of this domain in the current repository. Explain ownership, contracts, implementation, integration, lifecycle, limitations and behavioral coverage without assuming the capability is present.",
       "page_notes": [
         {

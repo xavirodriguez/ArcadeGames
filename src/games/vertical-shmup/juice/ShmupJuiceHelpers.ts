@@ -1,7 +1,7 @@
 import {
   World,
   Juice,
-  TransformComponent,
+  createTransformComponent,
   RenderComponent,
   TTLComponent
 } from "@arcadekernel/core";
@@ -57,20 +57,7 @@ export function spawnFloatingText(
     else core.addComponent(id, comp);
   };
 
-  const transform: TransformComponent = {
-    type: "Transform",
-    x,
-    y,
-    rotation: 0,
-    scaleX: 1,
-    scaleY: 1,
-    worldX: x,
-    worldY: y,
-    worldRotation: 0,
-    worldScaleX: 1,
-    worldScaleY: 1,
-    dirty: true
-  };
+  const transform = createTransformComponent(x, y);
   add(transform);
   // FloatingTextScoreEffect reads `text` off the Render component at draw time.
   const render: RenderComponent & { text: string } = {

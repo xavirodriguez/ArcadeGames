@@ -16,6 +16,19 @@ import {
 } from "../rendering/OutrunVisualHelpers";
 import { resolveOutrunPlayerRimLight } from "../rendering/OutrunVehicleArtwork";
 
+import type { RaceStateComponent } from "../types/OutrunTypes";
+
+const sampleRaceState: RaceStateComponent = {
+  type: "RaceState",
+  playerZ: 0,
+  playerX: 0,
+  speed: 0,
+  lapTime: 0,
+  isGameOver: false,
+  position: 1,
+  currentSegment: 0,
+};
+
 const sampleRoad = {
   trackLength: 1000,
   segments: [{ index: 0, length: 1000, curve: 0, hill: 0 }],
@@ -24,7 +37,7 @@ const sampleRoad = {
 describe("OutRun Shogun-inspired presentation upgrades (Canvas + Skia shared)", () => {
   it("generates zero-GC regional atmosphere features and respects quality=low", () => {
     const visualHigh = createVisualPaletteResource(
-      { playerZ: 0 } as never,
+      sampleRaceState,
       sampleRoad,
       DEFAULT_OUTRUN_CONFIG
     );
@@ -73,7 +86,7 @@ describe("OutRun Shogun-inspired presentation upgrades (Canvas + Skia shared)", 
 
   it("resolves regional road flank highlights, terrace lines, wet shimmer, and night light pools", () => {
     const visual = createVisualPaletteResource(
-      { playerZ: 0 } as never,
+      sampleRaceState,
       sampleRoad,
       DEFAULT_OUTRUN_CONFIG
     );
@@ -93,7 +106,7 @@ describe("OutRun Shogun-inspired presentation upgrades (Canvas + Skia shared)", 
     expect(resolveLandscapeRoadsideKind("urban.default", 0.5)).toBe("city_lamp");
 
     const visual = createVisualPaletteResource(
-      { playerZ: 0 } as never,
+      sampleRaceState,
       sampleRoad,
       DEFAULT_OUTRUN_CONFIG
     );
@@ -113,7 +126,7 @@ describe("OutRun Shogun-inspired presentation upgrades (Canvas + Skia shared)", 
 
   it("computes player car rim light without altering body palette tokens", () => {
     const visual = createVisualPaletteResource(
-      { playerZ: 0 } as never,
+      sampleRaceState,
       sampleRoad,
       DEFAULT_OUTRUN_CONFIG
     );

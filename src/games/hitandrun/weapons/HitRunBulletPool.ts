@@ -1,14 +1,13 @@
 import {
   World,
-  Entity,
-  ProjectilePool,
   CoreComponentRegistry
 } from "@arcadekernel/core";
 import { createProjectilePoolConfig } from "@arcadekernel/gameplay-kit";
 import type { HitRunBulletParams, ExplosivePayloadComponent } from "./HitRunWeaponTypes";
 import {
+  HitRunBeltBulletPool,
   applyCommonHitRunBulletParams,
-  attachBulletBeltElevation
+  registerBulletPoolResource
 } from "./HitRunBulletPoolShared";
 
 /** Layers de colisión sugeridos (ajustar a tu máscara de Hit&Run). */
@@ -47,18 +46,9 @@ const poolHooks = createProjectilePoolConfig<HitRunBulletParams>({
  * Pool de balas del jugador para Hit&Run.
  * Resource key recomendado: "PlayerBulletPool".
  */
-export class HitRunBulletPool extends ProjectilePool<any, HitRunBulletParams> {
-  constructor(initialSize = 64) {
+export class HitRunBulletPool extends HitRunBeltBulletPool {
+  constructor(_initialSize = 64) {
     super(poolHooks);
-  }
-
-  /**
-   * Adquiere un proyectil con parámetros de arma completos.
-   */
-  public acquireBullet(world: World<CoreComponentRegistry>, params: HitRunBulletParams): Entity {
-    const entity = this.acquire(world, params);
-    attachBulletBeltElevation(world, entity, params.z);
-    return entity;
   }
 }
 
@@ -69,10 +59,5 @@ export function registerPlayerBulletPool(
   world: World,
   initialSize = 64
 ): HitRunBulletPool {
-  const existing = world.getResource<HitRunBulletPool>("PlayerBulletPool");
-  if (existing) return existing;
-
-  const pool = new HitRunBulletPool(initialSize);
-  world.setResource("PlayerBulletPool", pool);
-  return pool;
+  return registerBulletPoolResource(world, "PlayerBulletPool", () => new HitRunBulletPool(initialSize));
 }

@@ -12,13 +12,12 @@ import type {
   PresentationThemeTokens
 } from "../../../shared/presentation/PresentationContracts";
 import { PresentationThemeRegistry } from "../../../shared/presentation/PresentationThemeRegistry";
+import { SHARED_PRESENTATION_LAYOUT } from "../../../shared/presentation/adapters/AestheticThemeTokens";
 import type {
   HitRunPresentationEntitySnapshot,
   HitRunPresentationHudSnapshot
 } from "./HitRunPresentationSnapshots";
 import { fonts, typography } from "../../../../theme/typography";
-import { spacing } from "../../../../theme/spacing";
-import { radius } from "../../../../theme/radius";
 import type { HitRunTheme, HitRunThemePaletteTokens } from "./HitRunTheme";
 import { FANTASY_PALETTE_TOKENS } from "./fantasy/FantasyTheme";
 import { SUMI_E_PALETTE } from "./sumi-e/SumiETheme";
@@ -82,21 +81,7 @@ function createTokens(palette: HitRunThemePaletteTokens): PresentationThemeToken
       body: fonts.ui ?? "sans-serif",
       monospace: fonts.data ?? typography.game ?? "monospace"
     },
-    layout: {
-      spacing: {
-        xs: spacing.xs,
-        sm: spacing.sm,
-        md: spacing.md,
-        lg: spacing.lg,
-        xl: spacing.xl
-      },
-      radius: {
-        sm: radius.sm,
-        md: radius.md,
-        lg: radius.lg,
-        pill: radius.round
-      }
-    },
+    layout: SHARED_PRESENTATION_LAYOUT,
     custom: palette
   };
 }

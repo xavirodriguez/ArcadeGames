@@ -38,6 +38,10 @@ The repository is structured as a `pnpm`/`Turborepo` monorepo containing a root 
 
 ---
 
+### Shared Utility Systems — mandatory audit entry point
+
+Before creating, changing, migrating, profiling, or reviewing a reusable system/service, read [the Shared Utility Systems audit contract](docs/agents/SHARED_UTILITY_SYSTEMS_AUDIT.md). It requires a source-grounded inventory across Core, Gameplay Kit, shared game infrastructure, and cross-cutting services; tracing of ownership, state writers, registration/composition, consumers, lifecycle, determinism/rollback, ECS mutation safety, pooling, hot-path performance, tests, and executable guards. Treat DeepWiki and generated diagrams as discovery aids, never as proof. Do not assume every class in a systems directory is generic or production-active. Deliver an evidence-backed inventory, ownership/registration matrices, duplication and coverage-gap analysis, explicit unknowns, and small prioritized recommendations before proposing broad refactors.
+
 ## 2. Determinism Principles & Technical Glossary
 
 ### Understanding Determinism

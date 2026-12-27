@@ -213,7 +213,6 @@ export default function FlappyBirdScreen() {
           if (initialSeed !== undefined) {
             restartWithSeed(initialSeed);
           }
-          setIsMulti(false);
           if (!sessionBootedRef.current) {
             setIsBooting(true);
             setTimeout(() => {

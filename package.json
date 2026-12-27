@@ -58,7 +58,7 @@
     "bench:asteroids:smoke": "node --import tsx --test scripts/asteroids-harness/__tests__/smoke.test.ts",
     "bench:asteroids:test": "node --import tsx --test scripts/asteroids-harness/__tests__/",
     "duplication:update-baseline": "pnpm exec tsx scripts/duplication-ratchet.ts --update",
-    "check:color-literals": "node scripts/color-literals-ratchet.mjs",
+    "check:color-literals": "node --test scripts/color-literals-ratchet.test.mjs && node scripts/color-literals-ratchet.mjs",
     "colors:update-baseline": "node scripts/color-literals-ratchet.mjs --update",
     "detect:duplicates": "pnpm exec tsx scripts/detect-duplicates.ts",
     "check:game-patterns": "pnpm exec tsx scripts/check-game-patterns.ts",

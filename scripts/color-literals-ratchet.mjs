@@ -118,44 +118,74 @@ function findFiles(dir, results = []) {
   }
   return results;
 }
+/** Returns the line-independent ratchet key for a scanned color literal. */
+export function keyOf(h) {
+  return `${h.file}:${h.raw.toLowerCase()}`;
+}
+
+/** Scans source text lines for non-comment hex and rgb/rgba literals. */
+export function scanContent(relPath, content) {
+  const hits = [];
+  const lines = content.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const t = line.trim();
+    if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*")) continue;
+    HEX_RE.lastIndex = 0;
+    let m;
+    while ((m = HEX_RE.exec(line))) hits.push({ file: relPath, line: i + 1, raw: m[0] });
+    RGB_RE.lastIndex = 0;
+    while ((m = RGB_RE.exec(line))) hits.push({ file: relPath, line: i + 1, raw: m[0] });
+  }
+  return hits;
+}
+
 function scan() {
-  const roots = [path.join(ROOT,"src"), path.join(ROOT,"components")];
-  const packagesDir = path.join(ROOT,"packages");
-  if (fs.existsSync(packagesDir)) for (const pkg of fs.readdirSync(packagesDir)) {
-    const src = path.join(packagesDir, pkg, "src");
-    if (fs.existsSync(src)) roots.push(src);
+  const roots = [path.join(ROOT, "src"), path.join(ROOT, "components")];
+  const packagesDir = path.join(ROOT, "packages");
+  if (fs.existsSync(packagesDir)) {
+    for (const pkg of fs.readdirSync(packagesDir)) {
+      const src = path.join(packagesDir, pkg, "src");
+      if (fs.existsSync(src)) roots.push(src);
+    }
   }
   const hits = [];
   for (const file of roots.flatMap((d) => findFiles(d))) {
     const rel = path.relative(ROOT, file).replace(/\\/g, "/");
     if (isAllowed(rel)) continue;
-    let content; try { content = fs.readFileSync(file,"utf8"); } catch { continue; }
-    const lines = content.split("\n");
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i], t = line.trim();
-      if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*")) continue;
-      HEX_RE.lastIndex = 0; let m;
-      while ((m = HEX_RE.exec(line))) hits.push({ file: rel, line: i+1, raw: m[0] });
-      RGB_RE.lastIndex = 0;
-      while ((m = RGB_RE.exec(line))) hits.push({ file: rel, line: i+1, raw: m[0] });
+    let content;
+    try {
+      content = fs.readFileSync(file, "utf8");
+    } catch {
+      continue;
     }
+    hits.push(...scanContent(rel, content));
   }
   return hits;
 }
-function keyOf(h) { return `${h.file}:${h.line}:${h.raw.toLowerCase()}`; }
-function main() {
-  const hits = scan();
+
+/** Builds a sorted, line-independent baseline snapshot from scanned hits. */
+export function buildBaseline(hits, generatedAt = new Date().toISOString()) {
   const currentKeys = new Set(hits.map(keyOf));
-  if (isUpdate) {
-    const baseline = { generatedAt: new Date().toISOString(), count: hits.length, keys: [...currentKeys].sort(), byFile: {} };
-    for (const h of hits) baseline.byFile[h.file] = (baseline.byFile[h.file]||0)+1;
-    fs.writeFileSync(BASELINE_FILE, JSON.stringify(baseline, null, 2)+"\n");
-    console.log(`Updated baseline: ${hits.length}`);
-    process.exit(0);
+  const byFile = {};
+  for (const h of hits) {
+    byFile[h.file] = (byFile[h.file] || 0) + 1;
   }
-  if (!fs.existsSync(BASELINE_FILE)) { console.error("No baseline. Run colors:update-baseline"); process.exit(1); }
-  const baseline = JSON.parse(fs.readFileSync(BASELINE_FILE,"utf8"));
-  const baselineKeys = new Set(baseline.keys||[]);
+  const sortedByFile = {};
+  for (const file of Object.keys(byFile).sort()) {
+    sortedByFile[file] = byFile[file];
+  }
+  return {
+    generatedAt,
+    count: hits.length,
+    keys: [...currentKeys].sort(),
+    byFile: sortedByFile,
+  };
+}
+
+/** Evaluates scanned hits against a committed baseline without line-number coupling. */
+export function evaluateRatchet(hits, baseline) {
+  const baselineKeys = new Set(baseline.keys || []);
   const baselineByFile = baseline.byFile || {};
   const currentByFile = {};
   for (const hit of hits) {
@@ -163,32 +193,61 @@ function main() {
   }
 
   const newHits = hits.filter((hit) => !baselineKeys.has(keyOf(hit)));
-  // The location key is a Set, so identical literals on one line share a key.
-  // Per-file occurrence ceilings catch an increase that the Set cannot represent.
+  // Per-file occurrence ceilings catch added duplicates of an already-baselined color literal.
   const fileRegressions = Object.entries(currentByFile)
     .filter(([file, count]) => count > (baselineByFile[file] || 0))
     .sort(([left], [right]) => left.localeCompare(right));
 
-  console.log(`Color literals: ${hits.length} (baseline ${baseline.count})`);
-  console.log(`Files above baseline occurrence count: ${fileRegressions.length}`);
+  return {
+    totalHits: hits.length,
+    baselineCount: baseline.count,
+    newHits,
+    fileRegressions,
+    ok: newHits.length === 0 && fileRegressions.length === 0,
+  };
+}
 
-  if (newHits.length) {
+function main() {
+  const hits = scan();
+  if (isUpdate) {
+    const baseline = buildBaseline(hits);
+    fs.writeFileSync(BASELINE_FILE, JSON.stringify(baseline, null, 2) + "\n");
+    console.log(`Updated baseline: ${hits.length}`);
+    process.exit(0);
+  }
+  if (!fs.existsSync(BASELINE_FILE)) {
+    console.error("No baseline. Run colors:update-baseline");
+    process.exit(1);
+  }
+  const baseline = JSON.parse(fs.readFileSync(BASELINE_FILE, "utf8"));
+  const result = evaluateRatchet(hits, baseline);
+
+  console.log(`Color literals: ${result.totalHits} (baseline ${result.baselineCount})`);
+  console.log(`Files above baseline occurrence count: ${result.fileRegressions.length}`);
+
+  if (result.newHits.length) {
     console.error("New color-literal locations:");
-    for (const hit of newHits.slice(0,40)) {
+    for (const hit of result.newHits.slice(0, 40)) {
       console.error(`  ${hit.file}:${hit.line} ${hit.raw}`);
     }
   }
 
-  if (fileRegressions.length) {
+  if (result.fileRegressions.length) {
     console.error("Color-literal occurrence count increased in existing files:");
-    for (const [file, count] of fileRegressions) {
-      const baselineCount = baselineByFile[file] || 0;
+    for (const [file, count] of result.fileRegressions) {
+      const baselineCount = baseline.byFile?.[file] || 0;
       console.error(`  ${file}: ${count} (baseline ${baselineCount}, +${count - baselineCount})`);
     }
   }
 
-  if (newHits.length || fileRegressions.length) process.exit(1);
+  if (!result.ok) process.exit(1);
   console.log("OK");
   process.exit(0);
 }
-main();
+
+const isEntrypoint =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isEntrypoint) {
+  main();
+}

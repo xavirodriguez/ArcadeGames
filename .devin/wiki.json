@@ -571,23 +571,20 @@
     },
     {
       "title": "Presentation, Juice, VFX & Audio Architecture",
-      "purpose": "Map the boundaries between gameplay events, temporal coordination, visual representation, animation and audio. Explain ownership, admission policies, determinism, renderer parity and accessibility.",
+      "purpose": "Cross-cutting overview of presentation architecture across gameplay events, temporal game-feel coordination, procedural VFX and audio. Explain how these concerns relate to Shared Utility Systems and link to the dedicated Procedural VFX & the Juice Orchestrator domain for detailed analysis. This page must remain a concise architectural orientation rather than duplicate the domain audit.",
       "parent": "Shared Utility Systems",
       "page_notes": [
         {
-          "content": "Trace JuiceOrchestrator and any hit-stop policy, GameplayFreeze writers, PresentationGateway, VFX registries/drawers, particles, trails, animation and audio producers/consumers from current source."
+          "content": "Present the high-level separation between gameplay event production, temporal coordination, VFX representation, audio playback and backend rendering. Verify current implementation and label intended boundaries as architectural intent where not enforced."
         },
         {
-          "content": "Separate gameplay state mutation, temporal coordination, visual representation and sound playback. Identify direct bypasses, duplicate side effects, resimulation behavior and ownership conflicts."
+          "content": "The canonical deep dive for JuiceOrchestrator and procedural VFX is the 'Procedural VFX & the Juice Orchestrator' page. Do not duplicate its 15 child audits here; retain only cross-domain context and links."
         },
         {
-          "content": "Verify every GameplayFreeze writer and requestHitStop consumer; inspect HitStopSystem registration and update order in each game composition. Do not infer registration from exports or tests."
+          "content": "Explain how presentation services fit into the broader Shared Utility Systems map, including actual consumers and composition differences."
         },
         {
-          "content": "Trace VFX/audio lifecycle, TTL, pool release/reset, renderer-specific resources and teardown. Check accessibility controls for shake/intensity/density where implemented."
-        },
-        {
-          "content": "Document audio package and app adapter boundaries, including arcade-sound-kit only after confirming its current public API and consumers. Distinguish audio events from actual playback."
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
         }
       ]
     },
@@ -741,40 +738,37 @@
       ]
     },
     {
-      "title": "Juice Orchestration & Game Feel",
-      "purpose": "Source-verified deep dive into Temporal coordination of hit-stop, screen shake, impact timing, feedback priorities and presentation admission policies. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
-      "parent": "Shared Utility Systems",
+      "title": "Juice Orchestration",
+      "purpose": "Focused source-verified audit of temporal coordination for game feel: event intake, severity, priority, timing, arbitration, sequencing and concurrent feedback. Keep detailed hit-stop/freeze and screen-shake implementation audits in their dedicated child pages.",
+      "parent": "Procedural VFX & the Juice Orchestrator",
       "page_notes": [
         {
-          "content": "Map gameplay event -> temporal coordinator/policy -> effect request -> runtime update -> expiry. Identify ownership of freeze state, priority arbitration, cooldowns, resimulation suppression and direct writers that bypass policy."
+          "content": "Trace each orchestration decision from event producer through JuiceOrchestrator and its consumers. Explain what is coordinated temporally and what remains owned by VFX/audio. Do not assume the orchestrator owns visual effect creation."
         },
         {
-          "content": "Keep orchestration separate from visual/audio representation. Verify every GameplayFreeze writer, requestHitStop consumer, HitStopSystem registration and update order in each game composition; distinguish intended policy from actual call paths."
+          "content": "Verify priority, cooldown, owner, cancellation and concurrency semantics against source and tests. Include concrete production compositions and identify registered-only or unused paths."
         },
         {
-          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
         },
         {
-          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+          "content": "Explain the underlying game-engine/software-design problem before describing the implementation. Compare simpler alternatives where useful, state correctness and performance trade-offs, and identify the tests or executable guardrails that prove the documented contract."
         }
       ]
     },
     {
-      "title": "VFX & Visual Effects",
-      "purpose": "Source-verified deep dive into Visual effect representation including particles, trails, impact effects, effect registries/drawers, TTL and renderer integration. This page is a discovery and audit map, not an assertion that every named capability exists or is used in every game.",
-      "parent": "Shared Utility Systems",
+      "title": "Procedural VFX Overview",
+      "purpose": "Concise entry point to the procedural VFX implementation and its production integration. Summarize effect families, data flow and renderer boundaries, then direct detailed investigation to the dedicated particles, trails, combat effects, lifecycle, determinism, renderer and testing child pages.",
+      "parent": "Procedural VFX & the Juice Orchestrator",
       "page_notes": [
         {
-          "content": "Trace effect request/event -> admission/registry -> entity or render representation -> Canvas/Skia drawing -> expiry/release. Identify deterministic seed derivation and render-only versus gameplay-affecting state."
+          "content": "Discover actual VFX families and trace representative effects from producer/admission through data storage/update to Canvas and Skia output. Do not infer implementation from names or visual-lab registration."
         },
         {
-          "content": "Audit allocation and hot-path costs, pooling/reset correctness, rollback/resimulation behavior, renderer parity and accessibility intensity/density controls where implemented. Do not treat a registered effect as a production-used effect."
+          "content": "Keep this page an overview. Move detailed audits of particles, trails, impact/combat effects, lifecycle, determinism, renderer integration, performance and regression tests to their dedicated child pages."
         },
         {
-          "content": "For every significant claim, cite exact source paths and symbols and record the evidence chain: implementation -> export/API boundary -> construction or registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement."
-        },
-        {
-          "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
         }
       ]
     },
@@ -1250,6 +1244,252 @@
         },
         {
           "content": "Explain the underlying game-engine/software-design problem before describing the chosen implementation. Compare a simpler alternative where useful, state performance and correctness trade-offs, and identify which tests or executable guardrails prove the documented contract. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Procedural VFX & the Juice Orchestrator",
+      "purpose": "Parent index for an independent, source-verified architectural audit of temporal game-feel coordination and procedural visual effects. Covers ownership boundaries, orchestration, hit-stop/freeze, camera feedback, particles, trails, combat effects, effect lifecycle, determinism, transform composition, renderer parity, rollback/resimulation, accessibility, performance and validation. The page inventory is a discovery map, not a claim that every capability exists or is integrated.",
+      "parent": "TinyAster Core Engine (packages/core)",
+      "page_notes": [
+        {
+          "content": "Treat this page as the canonical parent/index for procedural visual effects and temporal game-feel coordination. Explain why orchestration timing and visual representation are separate responsibilities. Map the responsibilities and dependency boundaries among JuiceOrchestrator, VFX, EventBus, PresentationGateway, audio and Canvas/Skia. Link to all 15 focused child pages; do not duplicate their detailed audits."
+        },
+        {
+          "content": "Start with a responsibility diagram: gameplay events (impact, damage, collision, interaction) -> temporal coordination (JuiceOrchestrator: priorities, hit-stop policy, shake timing) -> independent presentation consumers (VFX and audio) -> concrete renderer/audio backend. Verify every arrow against current source and actual compositions; the diagram is an audit hypothesis until evidenced."
+        },
+        {
+          "content": "Explicitly investigate ownership violations: visual effects writing GameplayFreeze, multiple systems producing duplicate feedback, renderers making gameplay decisions, audio/VFX bypassing admission policies, and presentation work leaking into deterministic simulation. Document current behavior separately from desired architecture."
+        },
+        {
+          "content": "Discover source directories, exports, registrations, game compositions, consumers and tests dynamically. Include cross-package consumers under packages/core, packages/gameplay-kit, src/games/shared and application infrastructure where actually present. Keep the parent as an architectural map, not a catalog of presumed capabilities."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
+        }
+      ]
+    },
+    {
+      "title": "Architecture & Ownership",
+      "purpose": "Audit responsibility boundaries among JuiceOrchestrator, VFX, EventBus, PresentationGateway, audio and Canvas/Skia. Trace real production call paths and identify duplicate ownership, bypasses and dependency direction.",
+      "parent": "Procedural VFX & the Juice Orchestrator",
+      "page_notes": [
+        {
+          "content": "Treat the topic as an evidence-driven audit, not a feature checklist. Discover current implementation, public/internal exports, constructors, registration, production consumers, game compositions and teardown before drawing conclusions."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the implementation. Compare simpler alternatives where useful, state correctness and performance trade-offs, and identify the tests or executable guardrails that prove the documented contract."
+        }
+      ]
+    },
+    {
+      "title": "Hit-Stop & Gameplay Freeze",
+      "purpose": "Audit GameplayFreeze, requestHitStop, policy snapshots, priority/owner semantics, cooldowns, freeze tick-start latching, TimeScale interaction, every writer and every HitStopSystem registration across game compositions.",
+      "parent": "Procedural VFX & the Juice Orchestrator",
+      "page_notes": [
+        {
+          "content": "Treat the topic as an evidence-driven audit, not a feature checklist. Discover current implementation, public/internal exports, constructors, registration, production consumers, game compositions and teardown before drawing conclusions."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the implementation. Compare simpler alternatives where useful, state correctness and performance trade-offs, and identify the tests or executable guardrails that prove the documented contract."
+        }
+      ]
+    },
+    {
+      "title": "Screen Shake & Camera Feedback",
+      "purpose": "Trace shake producers, intensity/duration/frequency, accumulation and composition, camera ownership, coordinate spaces, accessibility modifiers and behavior under pause, resimulation and multiple simultaneous impacts.",
+      "parent": "Procedural VFX & the Juice Orchestrator",
+      "page_notes": [
+        {
+          "content": "Treat the topic as an evidence-driven audit, not a feature checklist. Discover current implementation, public/internal exports, constructors, registration, production consumers, game compositions and teardown before drawing conclusions."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the implementation. Compare simpler alternatives where useful, state correctness and performance trade-offs, and identify the tests or executable guardrails that prove the documented contract."
+        }
+      ]
+    },
+    {
+      "title": "Procedural Particles",
+      "purpose": "Audit procedural particle generation, data contracts, parameter defaults, spawn/update order, motion, TTL/progress, deterministic seeds, storage, allocation behavior and expiry/destruction.",
+      "parent": "Procedural VFX & the Juice Orchestrator",
+      "page_notes": [
+        {
+          "content": "Treat the topic as an evidence-driven audit, not a feature checklist. Discover current implementation, public/internal exports, constructors, registration, production consumers, game compositions and teardown before drawing conclusions."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the implementation. Compare simpler alternatives where useful, state correctness and performance trade-offs, and identify the tests or executable guardrails that prove the documented contract."
+        }
+      ]
+    },
+    {
+      "title": "Trails & Motion Effects",
+      "purpose": "Audit trails, afterimages and motion effects: history representation, sampling cadence, entity following, interpolation, persistence, TTL, pooling, cleanup and Canvas/Skia parity.",
+      "parent": "Procedural VFX & the Juice Orchestrator",
+      "page_notes": [
+        {
+          "content": "Treat the topic as an evidence-driven audit, not a feature checklist. Discover current implementation, public/internal exports, constructors, registration, production consumers, game compositions and teardown before drawing conclusions."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the implementation. Compare simpler alternatives where useful, state correctness and performance trade-offs, and identify the tests or executable guardrails that prove the documented contract."
+        }
+      ]
+    },
+    {
+      "title": "Impact & Combat Effects",
+      "purpose": "Trace hit, damage, collision, explosion, anticipation and follow-through feedback from gameplay event to visual/audio output. Detect duplicate producers and ensure presentation does not become gameplay authority.",
+      "parent": "Procedural VFX & the Juice Orchestrator",
+      "page_notes": [
+        {
+          "content": "Treat the topic as an evidence-driven audit, not a feature checklist. Discover current implementation, public/internal exports, constructors, registration, production consumers, game compositions and teardown before drawing conclusions."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the implementation. Compare simpler alternatives where useful, state correctness and performance trade-offs, and identify the tests or executable guardrails that prove the documented contract."
+        }
+      ]
+    },
+    {
+      "title": "Effect Registry & Lifecycle",
+      "purpose": "Trace effect admission, registry/factory/creation, registration, activation, update, expiry, cancellation, destruction and teardown. Distinguish registered-only effects from those instantiated by production compositions.",
+      "parent": "Procedural VFX & the Juice Orchestrator",
+      "page_notes": [
+        {
+          "content": "Treat the topic as an evidence-driven audit, not a feature checklist. Discover current implementation, public/internal exports, constructors, registration, production consumers, game compositions and teardown before drawing conclusions."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the implementation. Compare simpler alternatives where useful, state correctness and performance trade-offs, and identify the tests or executable guardrails that prove the documented contract."
+        }
+      ]
+    },
+    {
+      "title": "Determinism & Randomness",
+      "purpose": "Audit seed derivation, deriveSeed, gameplay RNG versus render RNG, stable iteration/order, replay reproducibility and hidden time/random inputs. Separate simulation determinism from render-only variation.",
+      "parent": "Procedural VFX & the Juice Orchestrator",
+      "page_notes": [
+        {
+          "content": "Treat the topic as an evidence-driven audit, not a feature checklist. Discover current implementation, public/internal exports, constructors, registration, production consumers, game compositions and teardown before drawing conclusions."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the implementation. Compare simpler alternatives where useful, state correctness and performance trade-offs, and identify the tests or executable guardrails that prove the documented contract."
+        }
+      ]
+    },
+    {
+      "title": "Animation & Transform Composition",
+      "purpose": "Trace transform writers and composition priorities across animation, procedural motion, gameplay movement, camera and visual offsets. Identify conflicts, ordering assumptions, override/blend rules and deterministic behavior.",
+      "parent": "Procedural VFX & the Juice Orchestrator",
+      "page_notes": [
+        {
+          "content": "Treat the topic as an evidence-driven audit, not a feature checklist. Discover current implementation, public/internal exports, constructors, registration, production consumers, game compositions and teardown before drawing conclusions."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the implementation. Compare simpler alternatives where useful, state correctness and performance trade-offs, and identify the tests or executable guardrails that prove the documented contract."
+        }
+      ]
+    },
+    {
+      "title": "Renderer Integration & Parity",
+      "purpose": "Trace effect data through render plans/commands into Canvas and Skia. Compare geometry, blending, opacity, ordering, clipping, resource ownership, cleanup and parity tests without assigning gameplay or temporal policy to renderers.",
+      "parent": "Procedural VFX & the Juice Orchestrator",
+      "page_notes": [
+        {
+          "content": "Treat the topic as an evidence-driven audit, not a feature checklist. Discover current implementation, public/internal exports, constructors, registration, production consumers, game compositions and teardown before drawing conclusions."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the implementation. Compare simpler alternatives where useful, state correctness and performance trade-offs, and identify the tests or executable guardrails that prove the documented contract."
+        }
+      ]
+    },
+    {
+      "title": "Resimulation & Rollback",
+      "purpose": "Audit effect suppression/replay during resimulation, event deduplication, rollback boundaries, one-shot presentation side effects and consistency across restored ticks. Verify the single authoritative resimulation-detection path.",
+      "parent": "Procedural VFX & the Juice Orchestrator",
+      "page_notes": [
+        {
+          "content": "Treat the topic as an evidence-driven audit, not a feature checklist. Discover current implementation, public/internal exports, constructors, registration, production consumers, game compositions and teardown before drawing conclusions."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the implementation. Compare simpler alternatives where useful, state correctness and performance trade-offs, and identify the tests or executable guardrails that prove the documented contract."
+        }
+      ]
+    },
+    {
+      "title": "Accessibility & Presentation Policies",
+      "purpose": "Trace intensity/density settings, reduced-motion and shake modifiers, user preferences, PresentationGateway admission rules and propagation to VFX/audio. Verify defaults and behavior across every composition.",
+      "parent": "Procedural VFX & the Juice Orchestrator",
+      "page_notes": [
+        {
+          "content": "Treat the topic as an evidence-driven audit, not a feature checklist. Discover current implementation, public/internal exports, constructors, registration, production consumers, game compositions and teardown before drawing conclusions."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the implementation. Compare simpler alternatives where useful, state correctness and performance trade-offs, and identify the tests or executable guardrails that prove the documented contract."
+        }
+      ]
+    },
+    {
+      "title": "Performance & Profiling",
+      "purpose": "Measure actual update/render cost, allocations, hot paths, pooling effectiveness, entity/effect scaling and profiling methodology. Separate measured bottlenecks from hypotheses; avoid speculative optimization.",
+      "parent": "Procedural VFX & the Juice Orchestrator",
+      "page_notes": [
+        {
+          "content": "Treat the topic as an evidence-driven audit, not a feature checklist. Discover current implementation, public/internal exports, constructors, registration, production consumers, game compositions and teardown before drawing conclusions."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the implementation. Compare simpler alternatives where useful, state correctness and performance trade-offs, and identify the tests or executable guardrails that prove the documented contract."
+        }
+      ]
+    },
+    {
+      "title": "Testing & Visual Regression",
+      "purpose": "Map unit/integration tests, deterministic fixtures, lifecycle tests, freeze-policy coverage, resimulation tests, Canvas/Skia parity and visual regression evidence to production call paths. Identify missing contract tests.",
+      "parent": "Procedural VFX & the Juice Orchestrator",
+      "page_notes": [
+        {
+          "content": "Treat the topic as an evidence-driven audit, not a feature checklist. Discover current implementation, public/internal exports, constructors, registration, production consumers, game compositions and teardown before drawing conclusions."
+        },
+        {
+          "content": "For every significant claim, cite exact source paths and symbols and trace implementation -> export/API boundary -> construction/registration -> schedule/orchestrator -> production consumer/composition -> teardown. Classify findings as integrated, registered-only, partial, duplicate, legacy, blocked or unknown. Distinguish current behavior, architectural intent, limitation, observed defect, hypothesis and proposed improvement. Do not infer production use from names, exports, comments or test fixtures."
+        },
+        {
+          "content": "Explain the underlying game-engine/software-design problem before describing the implementation. Compare simpler alternatives where useful, state correctness and performance trade-offs, and identify the tests or executable guardrails that prove the documented contract."
         }
       ]
     }

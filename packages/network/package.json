@@ -22,7 +22,7 @@
     "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@tiny-aster/core": "workspace:*"
+    "@arcadekernel/core": "workspace:*"
   },
   "devDependencies": {
     "tsup": "^8.0.0",

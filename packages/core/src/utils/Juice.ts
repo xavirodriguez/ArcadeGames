@@ -4,7 +4,7 @@ import { Entity } from "../ecs/Entity";
 import { RenderComponent, JuiceComponent, CoreComponentRegistry, ScreenShakeComponent } from "../ecs/CoreComponents";
 
 /**
- * Configuration options for {@link Juice.shoot}.
+ * Configuration options for {@link Juice.playShootJuice}.
  * @public
  */
 export interface ShootJuiceConfig {
@@ -15,7 +15,7 @@ export interface ShootJuiceConfig {
 }
 
 /**
- * Configuration options for {@link Juice.hit}.
+ * Configuration options for {@link Juice.playHitJuice}.
  * @public
  */
 export interface HitJuiceConfig {
@@ -26,7 +26,7 @@ export interface HitJuiceConfig {
 }
 
 /**
- * Configuration options for {@link Juice.death}.
+ * Configuration options for {@link Juice.playDeathJuice}.
  * @public
  */
 export interface DeathJuiceConfig {
@@ -36,7 +36,7 @@ export interface DeathJuiceConfig {
 }
 
 /**
- * Configuration options for {@link Juice.pickup}.
+ * Configuration options for {@link Juice.playPickupJuice}.
  * @public
  */
 export interface PickupJuiceConfig {

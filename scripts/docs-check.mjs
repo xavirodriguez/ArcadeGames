@@ -6,6 +6,7 @@ import {
   summarizeTypecastBaseline,
   validateAssetManifestConsistency,
   validateJscpdConfig,
+  validateWorkspaceDependencies,
 } from "./docs-check-metrics.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -147,9 +148,14 @@ if (!manifest.private || manifest.name !== "asteroides") {
 if (!manifest.description?.includes("ArcadeKernel")) {
   failures.push("The private root workspace description must identify the ArcadeKernel project.");
 }
+const workspaceManifests = [
+  { path: "package.json", manifest },
+  { path: "server/package.json", manifest: serverManifest },
+];
 for (const packageName of packages) {
   try {
     const packageManifest = await readJson(`packages/${packageName}/package.json`);
+    workspaceManifests.push({ path: `packages/${packageName}/package.json`, manifest: packageManifest });
     if (packageManifest.name !== `@arcadekernel/${packageName}`) {
       failures.push(`packages/${packageName}/package.json must use @arcadekernel/${packageName}.`);
     }
@@ -157,6 +163,7 @@ for (const packageName of packages) {
     // The missing manifest is reported by the package inventory check above.
   }
 }
+failures.push(...validateWorkspaceDependencies(workspaceManifests));
 
 if (
   !identityDoc.includes(`\`${manifest.name}\``) ||

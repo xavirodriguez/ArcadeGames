@@ -6,6 +6,7 @@ import {
   summarizeTypecastBaseline,
   validateAssetManifestConsistency,
   validateJscpdConfig,
+  validateWorkspaceDependencies,
 } from "./docs-check-metrics.mjs";
 
 test("summarizes the three independent typecast categories without merging them", () => {
@@ -89,4 +90,32 @@ test("rejects malformed .jscpd.json configs without an ignore array", () => {
   assert.equal(validateJscpdConfig(null).length, 1);
   assert.equal(validateJscpdConfig({}).length, 1);
   assert.equal(validateJscpdConfig({ ignore: "**/generated/**" }).length, 1);
+});
+
+test("accepts workspace dependencies that match declared workspace package names", () => {
+  const issues = validateWorkspaceDependencies([
+    { path: "package.json", manifest: { name: "asteroides", dependencies: { "@arcadekernel/games": "workspace:*" } } },
+    { path: "packages/core/package.json", manifest: { name: "@arcadekernel/core" } },
+    { path: "packages/games/package.json", manifest: { name: "@arcadekernel/games", dependencies: { "@arcadekernel/core": "workspace:*" } } },
+    { path: "packages/network/package.json", manifest: { name: "@arcadekernel/network", dependencies: { "@arcadekernel/core": "workspace:*" } } },
+    { path: "server/package.json", manifest: { name: "asteroides-server", dependencies: { "@arcadekernel/network": "workspace:" } } },
+  ]);
+  assert.deepEqual(issues, []);
+});
+
+test("reports workspace dependencies referencing renamed or missing workspace packages", () => {
+  const issues = validateWorkspaceDependencies([
+    { path: "packages/core/package.json", manifest: { name: "@arcadekernel/core" } },
+    {
+      path: "packages/network/package.json",
+      manifest: {
+        name: "@arcadekernel/network",
+        dependencies: { "@tiny-aster/core": "workspace:*" },
+        devDependencies: { "@arcadekernel/missing": "workspace:^" },
+      },
+    },
+  ]);
+  assert.equal(issues.length, 2);
+  assert.match(issues[0], /packages\/network\/package\.json.*@tiny-aster\/core/);
+  assert.match(issues[1], /packages\/network\/package\.json.*@arcadekernel\/missing/);
 });

@@ -2,7 +2,7 @@
   "name": "@tiny-aster/core",
   "version": "1.0.0",
   "type": "module",
-  "main": "./src/index.ts",
+  "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -10,19 +10,19 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs",
-      "default": "./src/index.ts"
+      "default": "./dist/index.js"
     },
     "./internal": {
       "types": "./dist/internal.d.ts",
       "import": "./dist/internal.js",
       "require": "./dist/internal.cjs",
-      "default": "./src/internal.ts"
+      "default": "./dist/internal.js"
     },
     "./simulation": {
       "types": "./dist/simulation.d.ts",
       "import": "./dist/simulation.js",
       "require": "./dist/simulation.cjs",
-      "default": "./src/simulation.ts"
+      "default": "./dist/simulation.js"
     }
   },
   "scripts": {
@@ -36,7 +36,8 @@
     "test:rollback": "jest tests/rollback.test.ts",
     "clean:artifacts": "[ -d src ] && find src -type f \\( -name \"*.js\" -o -name \"*.js.map\" \\) -delete || true",
     "check:simulation-boundary": "node scripts/check-simulation-entrypoint.mjs",
-    "check:simulation-consumer": "node scripts/verify-simulation-consumer.mjs"
+    "check:simulation-consumer": "node scripts/verify-simulation-consumer.mjs",
+    "prepack": "pnpm run build"
   },
   "dependencies": {},
   "devDependencies": {
@@ -58,5 +59,18 @@
     "zod": {
       "optional": true
     }
-  }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xavirodriguez/ArcadeGames.git",
+    "directory": "packages/core"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ]
 }

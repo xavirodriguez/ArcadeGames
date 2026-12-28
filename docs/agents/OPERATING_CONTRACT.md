@@ -33,6 +33,21 @@ A recurring failure class must produce an executable guard: a type check, unit/i
 - Keep asset declaration, path validation, resource resolution, and resource loading as distinct lifecycle stages. Explain null asset references rather than muting them.
 - Preserve deterministic simulation: seeded gameplay randomness, fixed timestep, and no mutable gameplay state hidden in system instance fields.
 
+### Localization ownership (ADR-026)
+
+Localization is an application/presentation concern, never a simulation dependency.
+
+- I18nService, useTranslation, and src/locales/{en,es}.ts belong to the Expo application layer.
+- Do not import localization services, hooks, locale dictionaries, or i18n libraries from packages/*/src or src/games/** simulation/domain modules.
+- The route/composition root src/app/<game>/index.tsx obtains translations with useTranslation() and passes strings to presentational components through typed props or a presentation-only World resource.
+- New game-specific presentation components receive translated strings through props or presentation resources; they should not resolve the locale themselves. Existing shared app widgets under src/components may use useTranslation for their own generic copy. Treat game-specific hook usage in shared component folders as legacy debt: do not copy it into new game code, and prefer props when changing those components.
+- Simulation emits stable IDs/enums/data, never translated labels. Localized text must not affect gameplay state, determinism, input, event identity, snapshots, hashes, replay, rollback, or network payloads.
+- Every player-facing key belongs in a game-specific namespace in both locale dictionaries. Keep nested key paths and interpolation placeholders aligned between en.ts and es.ts.
+- A game exposed in the menu must have a matching menu.<key> entry in both dictionaries and a valid GameDefinitionRegistry registration.
+- The current locale schema has a documented legacy exception list under ADR-026. Do not add exceptions to silence new drift; remove existing exceptions when their translations are repaired.
+
+The executable boundary/parity ratchet is pnpm run check:i18n-contract, included in check:agent-guardrails. The release gate's entrypoint check is only a minimum integration check; it does not prove that every visible string is localized.
+
 ## 4. Change shared contracts deliberately
 
 When changing an exported type, input shape, event, component, asset schema, theme role, renderer contract, or lifecycle API:
@@ -49,6 +64,7 @@ Run targeted tests while iterating, then run the relevant full checks before dec
 | Command | Purpose |
 | --- | --- |
 | `pnpm run check:agent-guardrails` | Shared contract, boundary, ratchet, pattern, and story guards |
+| `pnpm run check:i18n-contract` | App-owned localization boundary and locale-key drift ratchet |
 | `pnpm run ci` | Build, repository guardrails, API docs check, and application typecheck |
 | `pnpm run test:ci` | Complete Jest project suite |
 | `pnpm run test:games:ci` | Game unit and regression suites |
@@ -82,6 +98,7 @@ A change is complete only when:
 - Existing callers and relevant platforms/backends have been checked.
 - Required checks have actually run, with pass/fail status reported.
 - Relevant ledgers and agent-facing instructions are updated.
+- Player-facing text follows ADR-026, both locales contain the same keys for new/changed namespaces, and the i18n contract guard passes.
 - The pull request explains the cause, prevention mechanism, and remaining limitations.
 
 ## 7. Regression patterns to remember

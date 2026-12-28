@@ -1,6 +1,6 @@
 # Mandatory agent workflow
 
-This repository uses `AGENTS.md` as its canonical architecture and agent-instructions entry point. Before editing code, every coding agent must read [the operating contract](docs/agents/OPERATING_CONTRACT.md), inspect the actual implementation and tests, and consult relevant [agent ledgers](docs/agents/).
+This repository uses `AGENTS.md` as its canonical architecture and agent-instructions entry point. Before editing code, every coding agent must read [the operating contract](docs/agents/OPERATING_CONTRACT.md), inspect the actual implementation and tests, and consult relevant [agent ledgers](docs/agents/). When adding or changing player-facing game text, localization, or presentation boundaries, agents must also follow [ADR-026: App-owned localization](docs/architecture/ADR-026-app-owned-localization.md).
 
 **Non-negotiable rules:**
 - Verify the canonical type/API before changing consumers. A runtime exception is evidence of a value mismatch, not proof that the declared contract should change.
@@ -8,6 +8,7 @@ This repository uses `AGENTS.md` as its canonical architecture and agent-instruc
 - Fix root causes and add regression tests or executable guards. Do not hide failures with casts, silent fallbacks, skipped tests, broad mocks, or indiscriminate Jest transforms.
 - Run `pnpm run check:agent-guardrails`, `pnpm run ci`, and the relevant Jest suite before declaring work complete. Report commands that could not run; never claim unexecuted checks passed.
 - Every recurring failure must leave behind a regression test, static rule, validator, or required CI check.
+- Keep localization app-owned: simulation packages and game-domain modules must not import locale dictionaries, I18nService, or useTranslation; follow ADR-026 and run `pnpm run check:i18n-contract`.
 
 Tool-specific instruction files are pointers only. Keep this file and `docs/agents/OPERATING_CONTRACT.md` as the single source of truth.
 

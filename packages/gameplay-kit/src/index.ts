@@ -19,6 +19,32 @@ export {
   computeScenarioStars,
 } from "./physics/fieldMath";
 export type { Vec2, FieldZone, ShelterObstacle } from "./physics/fieldMath";
+export {
+  intersectSegmentRectT,
+  raycastObstacles,
+  hasLineOfSight,
+  pointToSegmentDistSq,
+  pointToSegmentDist,
+  resolveCircleRect,
+  isWithinDirectionalArc,
+  computeBallisticHeight,
+} from "./physics/geometry2d";
+export type {
+  Rect2D,
+  Circle2D,
+  RayRectHit2D,
+  CircleRectResolution,
+} from "./physics/geometry2d";
+export {
+  computeVoronoiCells,
+  createVoronoiCrater,
+  createVoronoiShards,
+} from "./juice/voronoi2d";
+export type {
+  VoronoiRandomSource,
+  VoronoiCell,
+  VoronoiShard,
+} from "./juice/voronoi2d";
 export * from "./story/BaseMiniGameEncounter";
 export * from "./juice/HitStopSystem";
 export * from "./juice/VFXPrimitives";

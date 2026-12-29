@@ -3,6 +3,7 @@ import { World } from "../../ecs/World";
 import { CoreComponentRegistry } from "../../ecs/CoreComponents";
 import { VehicleSteeringComponent } from "./VehicleSteeringComponent";
 import { Entity } from "../../ecs/Entity";
+import { stepArcadeVehicle } from "./arcadeVehicle";
 
 /**
  * System processing vehicle traction, steering rotation, throttle acceleration, and lateral drift damping.
@@ -50,53 +51,44 @@ export class VehicleSteeringSystem extends System<CoreComponentRegistry> {
       const vel = world.getMutableComponent(entity, "Velocity");
       if (!trans || !vel) continue;
 
-      // 1. Steering rotation
-      if (vehicle.steering !== 0 && vehicle.steeringRate > 0) {
-        const rotChange = vehicle.steering * vehicle.steeringRate * deltaTime;
-        trans.rotation = (trans.rotation ?? 0) + rotChange;
+      const next = stepArcadeVehicle(
+        {
+          rotation: trans.worldRotation ?? trans.rotation ?? 0,
+          vx: vel.vx,
+          vy: vel.vy,
+        },
+        {
+          throttle: vehicle.throttle,
+          steering: vehicle.steering,
+          brake: vehicle.brake,
+          drift: vehicle.drift,
+        },
+        {
+          acceleration: vehicle.acceleration,
+          maxSpeed: vehicle.maxSpeed,
+          steeringRate: vehicle.steeringRate,
+          traction: vehicle.traction,
+          driftFactor: vehicle.driftFactor,
+          allowPivotAtRest: vehicle.allowPivotAtRest,
+          longitudinalDrag: vehicle.longitudinalDrag,
+          brakeDeceleration: vehicle.brakeDeceleration,
+          maxReverseSpeed: vehicle.maxReverseSpeed,
+        },
+        deltaTime
+      );
+
+      if (next.rotation !== (trans.worldRotation ?? trans.rotation ?? 0)) {
+        trans.rotation = next.rotation;
         trans.dirty = true;
       }
+      vel.vx = next.vx;
+      vel.vy = next.vy;
 
-      const rot = trans.worldRotation ?? trans.rotation ?? 0;
-      const forwardX = Math.cos(rot);
-      const forwardY = Math.sin(rot);
-      const rightX = -forwardY;
-      const rightY = forwardX;
-
-      // 2. Throttle acceleration
-      if (vehicle.throttle !== 0 && vehicle.acceleration > 0) {
-        const accel = vehicle.throttle * vehicle.acceleration * deltaTime;
-        vel.vx += forwardX * accel;
-        vel.vy += forwardY * accel;
+      const mutVehicle = world.getMutableComponent(entity, "VehicleSteering") as VehicleSteeringComponent | undefined;
+      if (mutVehicle) {
+        mutVehicle.slipAngle = next.slipAngle;
+        mutVehicle.isDrifting = next.isDrifting;
       }
-
-      // 3. Decompose velocity into longitudinal and lateral components
-      const currentVx = vel.vx;
-      const currentVy = vel.vy;
-
-      const vLong = currentVx * forwardX + currentVy * forwardY;
-      const vLat = currentVx * rightX + currentVy * rightY;
-
-      // 4. Damp lateral velocity based on traction and drift factor
-      // High traction and low driftFactor reduce lateral sliding rapidly
-      const gripDamping = Math.exp(-vehicle.traction * (1.0 - vehicle.driftFactor) * 10.0 * deltaTime);
-      const vLatNew = vLat * gripDamping;
-
-      // 5. Reconstruct total velocity
-      let newVx = vLong * forwardX + vLatNew * rightX;
-      let newVy = vLong * forwardY + vLatNew * rightY;
-
-      // 6. Max speed cap
-      const speedSq = newVx * newVx + newVy * newVy;
-      if (vehicle.maxSpeed > 0 && speedSq > vehicle.maxSpeed * vehicle.maxSpeed) {
-        const speed = Math.sqrt(speedSq);
-        const scale = vehicle.maxSpeed / speed;
-        newVx *= scale;
-        newVy *= scale;
-      }
-
-      vel.vx = newVx;
-      vel.vy = newVy;
     }
   }
 }

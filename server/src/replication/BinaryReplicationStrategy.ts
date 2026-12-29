@@ -1,5 +1,6 @@
 import { ReplicationStrategy, ReplicationResult } from "./ReplicationStrategy";
-import { filterSoASnapshot, BinaryCompression, SnapshotSerializer } from "@arcadekernel/core";
+import { filterSoASnapshot, SnapshotSerializer } from "@arcadekernel/core";
+import { BinaryCompression } from "@arcadekernel/core/multiplayer";
 import type { ReplicationBinaryRoom, ReplicationClient, ReplicationInterestEntity, ReplicationState } from "./ReplicationContracts";
 import { requireReplicationWorld } from "./ReplicationContracts";
 

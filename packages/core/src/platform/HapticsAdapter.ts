@@ -6,10 +6,15 @@ import type { IHapticDevice } from "../audio/IHapticDevice";
  */
 export type SemanticHapticCue =
   | "tap"
+  | "ui_select"
+  | "pickup"
   | "fire_light"
   | "fire_heavy"
   | "graze"
   | "boost"
+  | "turbo"
+  | "impact_light"
+  | "impact_medium"
   | "impact_heavy"
   | "victory"
   | "warning";
@@ -33,10 +38,15 @@ export interface HapticsAdapter {
  */
 export const DEFAULT_HAPTIC_DEVICE_PATTERNS: Readonly<Record<SemanticHapticCue, string>> = {
   tap: "light",
+  ui_select: "light",
+  pickup: "light",
   fire_light: "light",
   fire_heavy: "medium",
   graze: "light",
   boost: "medium",
+  turbo: "medium",
+  impact_light: "light",
+  impact_medium: "medium",
   impact_heavy: "heavy",
   victory: "success",
   warning: "warning",

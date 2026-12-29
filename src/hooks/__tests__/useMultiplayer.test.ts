@@ -8,7 +8,8 @@
  * message-handler factories wired with a fake ack sender. Transport wiring in
  * `useMultiplayer` itself is a thin shell around these.
  */
-import { BinaryCompression, type ServerUpdatePayload } from "@arcadekernel/core";
+import { type ServerUpdatePayload } from "@arcadekernel/core";
+import { BinaryCompression } from "@arcadekernel/core/multiplayer";
 import {
   applyMultiplayerInput,
   buildSyncTickRequest,

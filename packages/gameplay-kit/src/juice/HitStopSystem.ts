@@ -201,15 +201,25 @@ export class HitStopSystem<
 }
 
 /**
+ * Minimal structural view of a `World` allowing {@link registerHitStopSystem} to
+ * register `HitStopSystem` without forcing casts on generic `World<ComponentRegistry>` callers.
+ */
+export interface HitStopRegistrableWorldView extends HitStopWorldView {
+  addSystem(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    system: HitStopSystem<any, any>,
+    options: { phase: SystemPhase; priority: number }
+  ): void;
+}
+
+/**
  * Registra `HitStopSystem` en el mundo (Simulation, prioridad 100) si aún no
  * está. Idempotente. Es el camino headless: la simulación no necesita la
  * capa de presentación para registrar la política autoritativa de hit-stop.
  */
-export function registerHitStopSystem<TComponents extends CoreComponentRegistry = CoreComponentRegistry>(
-  world: World<TComponents>,
-): void {
+export function registerHitStopSystem(world: HitStopRegistrableWorldView): void {
   if (isHitStopSystemRegistered(world)) return;
-  world.addSystem(new HitStopSystem<TComponents>(), {
+  world.addSystem(new HitStopSystem(), {
     phase: SystemPhase.Simulation,
     priority: 100,
   });

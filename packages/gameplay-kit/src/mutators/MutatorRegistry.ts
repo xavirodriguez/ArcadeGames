@@ -99,9 +99,17 @@ export interface MutatorTargetContext {
 }
 
 /**
- * Interface for a beneficial mutator definition.
+ * Risk/reward polarity of a mutator definition.
+ * @public
  */
-export interface BeneficialMutator {
+export type MutatorPolarity = "beneficial" | "risk" | "neutral";
+
+/**
+ * Generic mutator definition usable by both ECS worlds (`World<ComponentRegistry>`)
+ * and non-ECS/hybrid simulation state objects.
+ * @public
+ */
+export interface MutatorDefinition<TState = World<ComponentRegistry>> {
   /** Unique identifier for the mutator. */
   id: string;
   /** Human-readable name. */
@@ -110,6 +118,12 @@ export interface BeneficialMutator {
   description: string;
   /** Mutator rarity. */
   rarity: Rarity;
+  /** Optional polarity distinguishing beneficial upgrades from risk/challenge pacts. */
+  polarity?: MutatorPolarity;
+  /** Optional additive or fractional score multiplier delta (e.g. `0.25` for +25% score). */
+  scoreMultiplierDelta?: number;
+  /** Optional additive or fractional XP multiplier delta (e.g. `0.25` for +25% XP). */
+  xpMultiplierDelta?: number;
   /** List of semantic tags. */
   tags: string[];
   /** Supported arcade game IDs or "ALL". */
@@ -119,14 +133,19 @@ export interface BeneficialMutator {
   /**
    * Conditions under which this mutator can be drafted by a player.
    */
-  canDraft: (world: World<ComponentRegistry>, context: MutatorTargetContext) => boolean;
+  canDraft: (state: TState, context: MutatorTargetContext) => boolean;
   /**
-   * Transformation function that applies the mutator effect to a World.
-   * @param world - The ECS world where the effect should be applied.
+   * Transformation function that applies the mutator effect to the simulation state.
+   * @param state - Target ECS world or domain state object.
    * @param context - Optional player targeting context.
    */
-  apply: (world: World<ComponentRegistry>, context?: MutatorTargetContext) => void;
+  apply: (state: TState, context?: MutatorTargetContext) => void;
 }
+
+/**
+ * Backward-compatible alias for ECS-bound mutator definitions.
+ */
+export type BeneficialMutator = MutatorDefinition<World<ComponentRegistry>>;
 
 /**
  * Collection of mutators that provide advantages to the player.
@@ -439,6 +458,8 @@ export const NEGATIVE_MUTATORS: Record<string, BeneficialMutator> = {
     name: "Enemigos Rápidos",
     description: "Enemigos 15% más rápidos, pero +25% XP",
     rarity: "COMMON",
+    polarity: "risk",
+    xpMultiplierDelta: 0.25,
     tags: ["challenge"],
     supportedGames: ["space-invaders"],
     xpCost: 0,
@@ -463,6 +484,8 @@ export const NEGATIVE_MUTATORS: Record<string, BeneficialMutator> = {
     name: "Menos Vidas",
     description: "Empezar con 1 vida menos, pero +50% XP",
     rarity: "RARE",
+    polarity: "risk",
+    xpMultiplierDelta: 0.5,
     tags: ["challenge"],
     supportedGames: ["space-invaders", "asteroids"],
     xpCost: 0,
@@ -508,6 +531,8 @@ export const NEGATIVE_MUTATORS: Record<string, BeneficialMutator> = {
     name: "Balas Lentas",
     description: "Tus balas son 15% más lentas, pero +30% XP",
     rarity: "COMMON",
+    polarity: "risk",
+    xpMultiplierDelta: 0.3,
     tags: ["challenge"],
     supportedGames: ["space-invaders", "asteroids"],
     xpCost: 0,

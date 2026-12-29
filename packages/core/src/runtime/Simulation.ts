@@ -6,10 +6,15 @@ import { CompactInputFrame } from "../input/InputFrame";
  *
  * @remarks
  * A simulation's state evolution is a pure function of its initial state, seed, and sequence of input frames.
+ * Generic parameters default to `WorldSnapshot` and `CompactInputFrame` so existing ECS games remain unchanged
+ * while non-ECS or hybrid simulations can supply domain snapshot and input types without casts.
  *
  * @public
  */
-export interface Simulation {
+export interface Simulation<
+  TSnapshot = WorldSnapshot,
+  TFrame = CompactInputFrame
+> {
   /**
    * The current fixed simulation tick counter.
    */
@@ -25,21 +30,21 @@ export interface Simulation {
    *
    * @param input - Compact input frame containing action bitmasks and inputs for this tick.
    */
-  step(input: CompactInputFrame): void;
+  step(input: TFrame): void;
 
   /**
    * Captures the current full state of the simulation as a serializable snapshot.
    *
-   * @returns A serializable `WorldSnapshot`.
+   * @returns A serializable snapshot value.
    */
-  snapshot(): WorldSnapshot;
+  snapshot(): TSnapshot;
 
   /**
    * Restores the simulation state from a previously captured snapshot.
    *
-   * @param snapshot - The snapshot object to restore into the simulation world.
+   * @param snapshot - The snapshot object to restore into the simulation.
    */
-  restore(snapshot: WorldSnapshot): void;
+  restore(snapshot: TSnapshot): void;
 
   /**
    * Generates a deterministic hash string representing the exact state of the simulation.
@@ -53,5 +58,5 @@ export interface Simulation {
    *
    * @param update - Server state payload containing entities or resources.
    */
-  applyServerStateUpdate?(update: WorldSnapshot | { resources?: Record<string, unknown> }): void;
+  applyServerStateUpdate?(update: TSnapshot | { resources?: Record<string, unknown> }): void;
 }

@@ -54,6 +54,22 @@ export interface VehicleSteeringComponent extends Component {
   throttle: number;
   /** Normalized steering input (-1.0 left, 0.0 straight, 1.0 right). */
   steering: number;
+  /** Optional override controlling whether steering pivots when stationary (defaults to `true`). */
+  allowPivotAtRest?: boolean;
+  /** Optional passive longitudinal drag rate (1/s). */
+  longitudinalDrag?: number;
+  /** Optional active braking deceleration (units/s²). */
+  brakeDeceleration?: number;
+  /** Optional separate reverse top speed limit. */
+  maxReverseSpeed?: number;
+  /** Optional handbrake/drift input flag. */
+  drift?: boolean;
+  /** Optional brake input flag. */
+  brake?: boolean;
+  /** Computed slip angle in radians updated by `VehicleSteeringSystem`. */
+  slipAngle?: number;
+  /** Computed drift flag updated by `VehicleSteeringSystem`. */
+  isDrifting?: boolean;
 }
 
 /**

@@ -3,8 +3,23 @@ import { colors } from "../theme/colors";
 import { requestHitStop, HitStopPriority } from "./HitStopSystem";
 import type { SharedVFXPrimitiveName } from "./VFXPrimitives";
 
-/** Ids de perfil visual VFX (alineados con la capa de presentación de la app). */
-export type VFXVisualProfileId = "arcade-neon" | "sumi-e";
+/** Built-in visual VFX profile identifiers. */
+export type KnownVFXVisualProfileId = "arcade-neon" | "sumi-e";
+/** Extensible visual VFX profile identifier accepting built-in and custom profiles. */
+export type VFXVisualProfileId = KnownVFXVisualProfileId | (string & {});
+
+const registeredVFXProfiles = new Set<string>(["arcade-neon", "sumi-e"]);
+
+/** Registers a custom VFX visual profile ID at runtime. */
+export function registerVFXVisualProfile(id: string): void {
+  if (id.trim().length === 0) return;
+  registeredVFXProfiles.add(id);
+}
+
+/** Reports whether a VFX visual profile ID is built-in or registered. */
+export function isVFXVisualProfileRegistered(id: string): boolean {
+  return registeredVFXProfiles.has(id);
+}
 /** Familia semántica de un efecto VFX. */
 export type VFXFamily = "combat" | "traversal" | "interaction" | "temporal";
 

@@ -8,9 +8,9 @@ HTML5 `<canvas>` implementation of the `Renderer` contract defined in `@arcadeke
 - `CanvasShapeDrawers` — default and per-game shape drawers keyed by collider/render shape type (e.g. `"Circle"`, `"Box"`, `"player_ship"`, `"invader"`), registered via `registerShape`.
 - `CanvasSpriteDrawer` — sprite/image-based rendering support.
 
-## ⚠️ Known integration risk
+## Integration note
 
-Historically, an empty default shape-drawer map and a missing `registerShape`/`registerBackgroundEffect` bridge caused every game to render as a black screen or crash outright on web.
+Shape and world-effect drawers must be registered explicitly (`registerShape`, `registerBackgroundEffect`, `registerWorldEffect`) and draw in **local coordinates** (the renderer applies entity/camera transforms before calling `draw`). Historical black-screen failures came from empty drawer registries or missing registration bridges — guarded now by `CanvasRendererDrawerContract.test.ts` and `CanvasRendererWorldEffects.test.ts`.
 
 ## Scripts
 

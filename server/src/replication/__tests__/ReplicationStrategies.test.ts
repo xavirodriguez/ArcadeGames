@@ -1,4 +1,5 @@
-import { World, ClientAckTracker, ReplicationStateTracker, NetworkDeltaSystem, NetworkBudgetManager, InterestManagerSystem, TransformComponent } from "@arcadekernel/core";
+import { World, TransformComponent } from "@arcadekernel/core";
+import { ClientAckTracker, ReplicationStateTracker, NetworkDeltaSystem, NetworkBudgetManager, InterestManagerSystem } from "@arcadekernel/core/multiplayer";
 import { DeltaReplicationStrategy } from "../DeltaReplicationStrategy";
 import { BudgetReplicationStrategy } from "../BudgetReplicationStrategy";
 

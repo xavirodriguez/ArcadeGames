@@ -23,12 +23,24 @@
       "import": "./dist/simulation.js",
       "require": "./dist/simulation.cjs",
       "default": "./dist/simulation.js"
+    },
+    "./platform": {
+      "types": "./dist/platform.d.ts",
+      "import": "./dist/platform.js",
+      "require": "./dist/platform.cjs",
+      "default": "./dist/platform.js"
+    },
+    "./multiplayer": {
+      "types": "./dist/multiplayer.d.ts",
+      "import": "./dist/multiplayer.js",
+      "require": "./dist/multiplayer.cjs",
+      "default": "./dist/multiplayer.js"
     }
   },
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "build": "pnpm exec tsup src/index.ts src/internal.ts src/simulation.ts --format esm,cjs --dts --sourcemap --clean",
+    "build": "pnpm exec tsup src/index.ts src/internal.ts src/simulation.ts src/platform.ts src/multiplayer.ts --format esm,cjs --dts --sourcemap --clean",
     "typecheck": "pnpm exec tsc -p tsconfig.json --noEmit",
     "test": "pnpm exec jest",
     "test:replays": "jest tests/Replay.test.ts tests/ReplaySystem.test.ts",
@@ -36,6 +48,7 @@
     "test:rollback": "jest tests/rollback.test.ts",
     "clean:artifacts": "[ -d src ] && find src -type f \\( -name \"*.js\" -o -name \"*.js.map\" \\) -delete || true",
     "check:simulation-boundary": "node scripts/check-simulation-entrypoint.mjs",
+    "check:platform-boundary": "node scripts/check-simulation-entrypoint.mjs --entry src/platform.ts --dist dist/platform.js --label platform-boundary",
     "check:simulation-consumer": "node scripts/verify-simulation-consumer.mjs",
     "prepack": "pnpm run build"
   },

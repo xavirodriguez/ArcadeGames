@@ -18,12 +18,19 @@ export interface GameLoopErrorContext {
 }
 
 /**
+ * Execution stage emitted by {@link GameLoop} stage error isolation.
+ * @public
+ */
+export type GameLoopStage = "update" | "render" | "hud";
+
+/**
  * Callback function signature executed on render frame updates.
  *
  * @param alpha - Fractional leftover accumulator ratio between 0.0 and 1.0 for sub-frame visual interpolation.
+ * @param rawDeltaSeconds - Clamped real frame delta in seconds for visual-only FX/audio modulation.
  * @public
  */
-export type RenderCallback = (alpha: number) => void;
+export type RenderCallback = (alpha: number, rawDeltaSeconds: number) => void;
 
 /**
  * Callback function signature executed on fixed simulation update steps.
@@ -67,6 +74,13 @@ export interface GameLoopConfig {
    * Optional error reporter for recording critical loop exceptions.
    */
   errorReporter?: GameErrorReporter;
+  /**
+   * When true, exceptions thrown in `render` or `hud` subscribers are reported
+   * via `onStageError` without stopping the simulation loop.
+   */
+  isolateStageErrors?: boolean;
+  /** Optional callback invoked when a loop stage throws under `isolateStageErrors`. */
+  onStageError?: (stage: GameLoopStage, error: Error) => void;
   gameId?: string;
   sessionId?: string;
   gitCommit?: string;
@@ -92,8 +106,12 @@ export interface GameLoopConfig {
  */
 export class GameLoop {
   private renderSubscribers: Set<RenderCallback> = new Set();
+  private attachedRenderer: RenderCallback | null = null;
   private updateSubscribers: Set<UpdateCallback> = new Set();
+  private hudSubscribers: Set<{ intervalMs: number; elapsedMs: number; callback: () => void }> = new Set();
   private errorSubscribers: Set<(err: Error) => void> = new Set();
+  private readonly isolateStageErrors: boolean;
+  private readonly onStageError?: (stage: GameLoopStage, error: Error) => void;
   private lastError: Error | null = null;
   private lastTime = 0;
   private accumulator = 0;
@@ -130,6 +148,8 @@ export class GameLoop {
     this.watchdogTimeout = config.watchdogTimeout ?? defaultTimeout;
     this.onWatchdogTimeout = config.onWatchdogTimeout;
     this.errorReporter = config.errorReporter;
+    this.isolateStageErrors = config.isolateStageErrors ?? false;
+    this.onStageError = config.onStageError;
     this.gameId = config.gameId;
     this.sessionId = config.sessionId;
     this.gitCommit = config.gitCommit;
@@ -288,7 +308,47 @@ export class GameLoop {
 
       currentPhase = "render";
       const alpha = this.accumulator / this.step;
-      this.renderSubscribers.forEach(sub => sub(alpha));
+      const runRender = (sub: RenderCallback) => {
+        if (!this.isolateStageErrors) {
+          sub(alpha, deltaTime);
+          return;
+        }
+        try {
+          sub(alpha, deltaTime);
+        } catch (renderErr) {
+          const normalized = normalizeError(renderErr);
+          this.lastError = normalized;
+          this.onStageError?.("render", normalized);
+          this.errorSubscribers.forEach(s => s(normalized));
+        }
+      };
+
+      this.renderSubscribers.forEach(runRender);
+      if (this.attachedRenderer) {
+        runRender(this.attachedRenderer);
+      }
+
+      if (this.hudSubscribers.size > 0) {
+        const deltaMs = deltaTime * 1000;
+        this.hudSubscribers.forEach((entry) => {
+          entry.elapsedMs += deltaMs;
+          if (entry.elapsedMs >= entry.intervalMs) {
+            entry.elapsedMs = 0;
+            if (!this.isolateStageErrors) {
+              entry.callback();
+            } else {
+              try {
+                entry.callback();
+              } catch (hudErr) {
+                const normalized = normalizeError(hudErr);
+                this.lastError = normalized;
+                this.onStageError?.("hud", normalized);
+                this.errorSubscribers.forEach(s => s(normalized));
+              }
+            }
+          }
+        });
+      }
     } catch (error: unknown) {
       this.stop();
       this.lastError = normalizeError(error);
@@ -336,12 +396,35 @@ export class GameLoop {
 
   /**
    * Subscribes a callback to be called every frame for rendering.
-   * @param callback - The callback receiving the interpolation alpha.
+   * @param callback - The callback receiving the interpolation alpha and clamped raw frame delta in seconds.
    * @returns A function to unsubscribe.
    */
   public subscribeRender(callback: RenderCallback): () => void {
     this.renderSubscribers.add(callback);
     return () => this.renderSubscribers.delete(callback);
+  }
+
+  /**
+   * Attaches a single active view renderer callback (replacing any previous attachment).
+   * Allows headless simulation/replay ticking when views are unmounted via {@link detachRenderer}.
+   */
+  public attachRenderer(callback: RenderCallback): void {
+    this.attachedRenderer = callback;
+  }
+
+  /** Detaches the active view renderer without stopping the simulation loop. */
+  public detachRenderer(): void {
+    this.attachedRenderer = null;
+  }
+
+  /**
+   * Subscribes a throttled UI/HUD callback executed at most once every `intervalMs` milliseconds.
+   * @returns A function to unsubscribe.
+   */
+  public subscribeHud(intervalMs: number, callback: () => void): () => void {
+    const entry = { intervalMs: Math.max(0, intervalMs), elapsedMs: 0, callback };
+    this.hudSubscribers.add(entry);
+    return () => this.hudSubscribers.delete(entry);
   }
 
   /**

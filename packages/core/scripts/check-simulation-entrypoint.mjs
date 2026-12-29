@@ -5,9 +5,16 @@ import { dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
+const args = process.argv.slice(2);
+function getArg(flag, fallback) {
+  const index = args.indexOf(flag);
+  return index !== -1 && args[index + 1] ? args[index + 1] : fallback;
+}
+
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const sourceEntry = resolve(packageRoot, "src/simulation.ts");
-const esmEntry = resolve(packageRoot, "dist/simulation.js");
+const entryLabel = getArg("--label", "simulation-boundary");
+const sourceEntry = resolve(packageRoot, getArg("--entry", "src/simulation.ts"));
+const esmEntry = resolve(packageRoot, getArg("--dist", "dist/simulation.js"));
 
 const forbiddenPackages = [
   "zod",
@@ -184,11 +191,11 @@ async function main() {
   const violations = [...sourceResult.violations, ...bundleResult.violations];
 
   process.stdout.write(
-    "[simulation-boundary] Source graph: " + sourceResult.visitedFiles +
+    `[${entryLabel}] Source graph: ` + sourceResult.visitedFiles +
     " files; ESM graph: " + bundleResult.visitedFiles + " files.\n"
   );
   process.stdout.write(
-    "[simulation-boundary] External ESM imports: " +
+    `[${entryLabel}] External ESM imports: ` +
     (bundleResult.externalModules.length > 0
       ? bundleResult.externalModules.join(", ")
       : "none") + "\n"
@@ -196,7 +203,7 @@ async function main() {
 
   if (violations.length > 0) {
     process.stderr.write(
-      "[simulation-boundary] " + violations.length + " violation(s):\n" +
+      `[${entryLabel}] ` + violations.length + " violation(s):\n" +
       violations.map((violation) => " - " + violation).join("\n") +
       "\n"
     );
@@ -205,7 +212,7 @@ async function main() {
   }
 
   process.stdout.write(
-    "[simulation-boundary] PASS: simulation entrypoint excludes Zod, msgpackr, " +
+    `[${entryLabel}] PASS: entrypoint excludes Zod, msgpackr, ` +
     "Node built-ins, Expo, React Native, Skia and Colyseus.\n"
   );
 }

@@ -2,11 +2,11 @@ import {
   CoreComponentRegistry,
   EffectDrawer,
   TrailComponent,
-  World
+  World,
+  buildTrailRibbonGeometry,
+  type TrailRibbonSegment
 } from "@arcadekernel/core";
 
-const DEFAULT_MAX_DISCONTINUITY_SQ = 40000;
-const DEFAULT_RIBBON_WIDTH = 3;
 const DEFAULT_RIBBON_COLOR = "white";
 
 /**
@@ -30,69 +30,34 @@ export interface TrailRibbonOptions {
   headY?: number;
 }
 
-function drawPassSegments(
-  ctx: CanvasRenderingContext2D,
-  trail: TrailComponent,
-  capacity: number,
-  startIndex: number,
-  headX: number | undefined,
-  headY: number | undefined,
-  hasHeadBridge: boolean,
-  maxDiscSq: number,
-  strokeColor: string,
-  baseWidth: number,
-  widthScale: number,
-  baseAlpha: number
-): void {
-  const segmentCount = trail.count - 1;
-  const totalSteps = segmentCount + (hasHeadBridge ? 1 : 0);
-  if (totalSteps <= 0) return;
+const reusableSegments: TrailRibbonSegment[] = [];
 
+function drawRibbonSegments(
+  ctx: CanvasRenderingContext2D,
+  segments: readonly TrailRibbonSegment[],
+  count: number,
+  isCore: boolean,
+  strokeColor: string
+): void {
   ctx.strokeStyle = strokeColor;
   ctx.lineCap = "round";
 
-  for (let k = 0; k < segmentCount; k++) {
-    const i0 = (startIndex + k) % capacity;
-    const i1 = (i0 + 1) % capacity;
-    const p0 = trail.points[i0];
-    const p1 = trail.points[i1];
-    if (!p0 || !p1) continue;
-
-    const dx = p1.x - p0.x;
-    const dy = p1.y - p0.y;
-    if (dx * dx + dy * dy > maxDiscSq) continue;
-
-    const t = (k + 1) / totalSteps;
-    ctx.lineWidth = Math.max(0.6, baseWidth * t * widthScale);
-    ctx.globalAlpha = baseAlpha * t;
+  for (let i = 0; i < count; i++) {
+    const seg = segments[i];
+    if (seg.isCore !== isCore) continue;
+    ctx.lineWidth = seg.width;
+    ctx.globalAlpha = seg.alpha;
     ctx.beginPath();
-    ctx.moveTo(p0.x, p0.y);
-    ctx.lineTo(p1.x, p1.y);
+    ctx.moveTo(seg.x0, seg.y0);
+    ctx.lineTo(seg.x1, seg.y1);
     ctx.stroke();
-  }
-
-  if (hasHeadBridge && headX !== undefined && headY !== undefined) {
-    const last = trail.points[trail.currentIndex];
-    if (last) {
-      const dx = headX - last.x;
-      const dy = headY - last.y;
-      const distSq = dx * dx + dy * dy;
-      if (distSq > 0.25 && distSq <= maxDiscSq) {
-        ctx.lineWidth = Math.max(0.6, baseWidth * widthScale);
-        ctx.globalAlpha = baseAlpha;
-        ctx.beginPath();
-        ctx.moveTo(last.x, last.y);
-        ctx.lineTo(headX, headY);
-        ctx.stroke();
-      }
-    }
   }
 }
 
 /**
  * Pure Canvas2D ribbon renderer for {@link TrailComponent} ring buffers.
- * Iterates the ring buffer chronologically without per-frame array allocations,
- * skips wrap/teleport discontinuities, and restores canvas state cleanly.
+ * Delegates geometry calculation to shared {@link buildTrailRibbonGeometry},
+ * avoiding per-frame array allocations and restoring canvas state cleanly.
  * @public
  */
 export function drawTrailRibbon(
@@ -100,73 +65,38 @@ export function drawTrailRibbon(
   trail: TrailComponent,
   options: TrailRibbonOptions = {}
 ): void {
-  if (trail.count < 2 || trail.maxLength <= 0 || trail.points.length === 0) {
-    return;
-  }
-
-  const capacity = Math.min(trail.maxLength, trail.points.length);
-  if (trail.currentIndex < 0 || trail.currentIndex >= capacity) {
-    return;
-  }
-
-  const opacity = options.opacity ?? 1;
-  if (opacity <= 0.01) {
-    return;
-  }
-
-  const startIndex = (trail.currentIndex - trail.count + 1 + capacity * 2) % capacity;
-  const maxDiscSq = trail.maxDiscontinuitySq ?? DEFAULT_MAX_DISCONTINUITY_SQ;
-  const baseWidth = options.width ?? trail.width ?? DEFAULT_RIBBON_WIDTH;
   const outerColor = options.color ?? trail.color ?? DEFAULT_RIBBON_COLOR;
   const innerColor = options.innerColor ?? trail.innerColor;
   const allowHotBlend = options.allowHotBlend ?? true;
+  const drawHotCore = Boolean(innerColor) || trail.hotBlend === true;
 
-  let hasHeadBridge = false;
-  if (options.headX !== undefined && options.headY !== undefined) {
-    const last = trail.points[trail.currentIndex];
-    if (last) {
-      const dx = options.headX - last.x;
-      const dy = options.headY - last.y;
-      const distSq = dx * dx + dy * dy;
-      hasHeadBridge = distSq > 0.25 && distSq <= maxDiscSq;
-    }
-  }
+  const count = buildTrailRibbonGeometry(
+    trail,
+    {
+      width: options.width,
+      opacity: options.opacity,
+      headX: options.headX,
+      headY: options.headY,
+      includeCorePass: drawHotCore,
+    },
+    reusableSegments
+  );
+  if (count === 0) return;
 
   ctx.save();
   try {
-    drawPassSegments(
-      ctx,
-      trail,
-      capacity,
-      startIndex,
-      options.headX,
-      options.headY,
-      hasHeadBridge,
-      maxDiscSq,
-      outerColor,
-      baseWidth,
-      1,
-      opacity * 0.52
-    );
+    drawRibbonSegments(ctx, reusableSegments, count, false, outerColor);
 
-    const drawHotCore = Boolean(innerColor) || trail.hotBlend === true;
     if (drawHotCore) {
       if (trail.hotBlend === true && allowHotBlend) {
         ctx.globalCompositeOperation = "lighter";
       }
-      drawPassSegments(
+      drawRibbonSegments(
         ctx,
-        trail,
-        capacity,
-        startIndex,
-        options.headX,
-        options.headY,
-        hasHeadBridge,
-        maxDiscSq,
-        innerColor ?? DEFAULT_RIBBON_COLOR,
-        baseWidth,
-        0.45,
-        opacity * 0.72
+        reusableSegments,
+        count,
+        true,
+        innerColor ?? DEFAULT_RIBBON_COLOR
       );
     }
   } finally {

@@ -1,10 +1,10 @@
 import { Simulation } from "./Simulation";
 
 /**
- * Canonical game identifier union for registered minigames.
+ * Built-in game identifier union for registered minigames.
  * @public
  */
-export type GameId =
+export type KnownGameId =
   | "asteroids"
   | "echorunner"
   | "space-invaders"
@@ -15,6 +15,12 @@ export type GameId =
   | "frogger"
   | "racing"
   | "vertical-shmup";
+
+/**
+ * Extensible game identifier accepting built-in {@link KnownGameId} values and custom game IDs.
+ * @public
+ */
+export type GameId = KnownGameId | (string & {});
 
 /**
  * Declares the asset requirements for a game definition prior to simulation startup.

@@ -1,4 +1,5 @@
-import { World, CoreComponentRegistry, TransformComponent, BinaryCompression, AoSWorldSnapshot, SoAWorldSnapshot, hashSoA, ReplicationStateTracker, NetworkDeltaSystem, NetworkReplicationUtils } from "../src";
+import { World, CoreComponentRegistry, TransformComponent, AoSWorldSnapshot, SoAWorldSnapshot, hashSoA, NetworkReplicationUtils } from "../src";
+import { BinaryCompression, ReplicationStateTracker, NetworkDeltaSystem } from "../src/multiplayer";
 
 describe("World Snapshots", () => {
   it("should capture and restore world state", () => {

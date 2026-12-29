@@ -2,10 +2,10 @@ import {
   World,
   CoreComponentRegistry,
   PhysicsIntegrateSystem,
-  BinaryCompression,
   SoAWorldSnapshot,
   AoSWorldSnapshot
 } from "../src";
+import { BinaryCompression } from "../src/multiplayer";
 
 // Helper to reliably convert various serialized representations of arrays to standard JS number arrays
 function getArray(entities: any): number[] {

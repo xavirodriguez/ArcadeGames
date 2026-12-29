@@ -5,7 +5,8 @@ import { InputFrame } from "@arcadekernel/network";
 import { InputValidator } from "@arcadekernel/core";
 import { InputRingBuffer } from "@arcadekernel/network";
 import { MAX_INPUT_ACTIONS, MAX_ACTION_KEY_LENGTH, MAX_AXIS_KEY_LENGTH, InputFrameSchema } from "@arcadekernel/core";
-import { ClientAckTracker, ReplicationStateTracker, World, ComponentRegistry, EventRegistry } from "@arcadekernel/core";
+import { World, ComponentRegistry, EventRegistry } from "@arcadekernel/core";
+import { ClientAckTracker, ReplicationStateTracker } from "@arcadekernel/core/multiplayer";
 import { ReplicationStrategy } from "./replication/ReplicationStrategy";
 
 const GenericRoom = ColyseusRoom as unknown as { new <T extends Schema = Schema>(): ColyseusRoom<{ state: T }> };

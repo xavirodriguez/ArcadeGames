@@ -58,12 +58,31 @@ export { SnapshotSerializerSoA } from "./snapshots/SnapshotSerializerSoA";
 export { SnapshotRestoreSoA } from "./snapshots/SnapshotRestoreSoA";
 export { SoADeserializer } from "./snapshots/SoADeserializer";
 export { hashAoS, hashSoA, hashWorldSnapshot } from "./snapshots/SnapshotHash";
+export {
+  canonicalSerialize,
+  hashCanonicalString64,
+  hashCanonicalValue64
+} from "./snapshots/CanonicalHash64";
 export { SnapshotBuffer } from "./snapshots/SnapshotBuffer";
+
+// Portable UTF-8 and Base64URL encoding
+export {
+  decodeBase64Url,
+  decodeUtf8,
+  encodeBase64Url,
+  encodeUtf8
+} from "./utils/encoding";
 
 // Determinism
 export { SeededRandom } from "./random/SeededRandom";
+export { DeterministicSimulationBase } from "./runtime/DeterministicSimulation";
+export type { SimulationClocks } from "./runtime/DeterministicSimulation";
 
 // Input and simulation contracts
+export {
+  dequantizeAxisInt16,
+  quantizeAxisInt16
+} from "./input/InputFrame";
 export type { CompactInputFrame, InputSource } from "./input/InputFrame";
 export type { Simulation } from "./runtime/Simulation";
 
@@ -71,15 +90,33 @@ export type { Simulation } from "./runtime/Simulation";
 export type { TrailComponent } from "./ecs/CoreComponents";
 export {
   createTrailComponent,
+  decayTrailPoints,
+  pushTrailPoint,
   resetTrailComponent
 } from "./systems/TrailSystem";
 
-// Deterministic replays and divergence detection
+// Deterministic replays, ghosts, and divergence detection
 export {
   DeterministicReplayRecorder,
-  DeterministicReplayPlayer
+  DeterministicReplayPlayer,
+  computeReplayChecksum,
+  decodeReplayEnvelope,
+  encodeReplayEnvelope
 } from "./replay/DeterministicReplay";
-export type { Replay } from "./replay/DeterministicReplay";
+export type {
+  Replay,
+  ReplayEnvelopeV2,
+  ReplayMigration,
+  ReplayMigrationRegistry
+} from "./replay/DeterministicReplay";
+export {
+  GhostRecorder,
+  sampleGhostAtTick
+} from "./replay/GhostRecorder";
+export type {
+  GhostSample,
+  GhostSampleOutput
+} from "./replay/GhostRecorder";
 export { DivergenceDetector } from "./replay/DivergenceDetector";
 
 // Fixed-timestep loop
@@ -87,6 +124,7 @@ export { GameLoop } from "./loop/GameLoop";
 export type {
   GameLoopConfig,
   GameLoopErrorContext,
+  GameLoopStage,
   RenderCallback,
   UpdateCallback
 } from "./loop/GameLoop";

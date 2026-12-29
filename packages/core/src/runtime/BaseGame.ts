@@ -1,7 +1,7 @@
 import { World, ComponentRegistry, BlueprintRegistryMap } from "../ecs/World";
 import { ComponentType } from "../ecs/Component";
 import { Entity } from "../ecs/Entity";
-import { EventRegistry, EventBus } from "../events/EventBus";
+import { EventRegistry, EventBus, type EventBusListenerErrorContext } from "../events/EventBus";
 import { BlueprintRegistry } from "../ecs/BlueprintRegistry";
 import { IGame } from "./IGame";
 import { GameLoop } from "../loop/GameLoop";
@@ -138,6 +138,8 @@ export interface BaseGameConfig<
   gameId?: string;
   /** Custom error reporter instance. Defaults to `ConsoleGameErrorReporter`. */
   errorReporter?: GameErrorReporter;
+  /** Optional diagnostic hook invoked when an `EventBus` listener throws. Defaults to reporting via `errorReporter`. */
+  onListenerError?: (error: unknown, context: EventBusListenerErrorContext) => void;
   /** Optional deployment git commit hash for diagnostic context. */
   gitCommit?: string;
   /** Optional deployment ID for diagnostic context. */
@@ -367,7 +369,24 @@ export abstract class BaseGame<
     this.world = new World<TComponents, TEvents, TBlueprints>(config.schedule);
     this.world.schedule.setErrorReporter(this.errorReporter, this.getDiagnosticContext());
 
-    this.eventBus = new EventBus<TEvents>();
+    this.eventBus = new EventBus<TEvents>({
+      onListenerError: config.onListenerError ?? ((error, context) => {
+        this.errorReporter.report({
+          timestamp: Date.now(),
+          error: normalizeError(error),
+          context: {
+            gameId: this.gameId,
+            engineVersion: ENGINE_VERSION,
+            sessionId: this.sessionId,
+            phase: "update",
+            gitCommit: this.gitCommit,
+            deploymentId: this.deploymentId,
+            environment: this.environment,
+            metadata: { event: context.event, chain: context.chain.join(" > ") }
+          }
+        });
+      })
+    });
     this.kernel = config.arcadeKernel ?? new ArcadeKernel(this.eventBus);
     this.blueprints = new BlueprintRegistry<
       TComponents,

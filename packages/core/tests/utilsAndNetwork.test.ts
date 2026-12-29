@@ -2,18 +2,20 @@ import {
   World,
   NullTransport,
   NetworkManager,
-  ClientAckTracker,
-  ReplicationStateTracker,
-  NetworkDeltaSystem,
-  NetworkBudgetManager,
-  BinaryCompression,
-  InterestManagerSystem,
   NetworkReplicationUtils,
   ObjectPool,
   RandomService,
   ComponentSetPool,
   CoreComponentRegistry
 } from "../src";
+import {
+  ClientAckTracker,
+  ReplicationStateTracker,
+  NetworkDeltaSystem,
+  NetworkBudgetManager,
+  BinaryCompression,
+  InterestManagerSystem
+} from "../src/multiplayer";
 
 import {
   runLifecycleSync,

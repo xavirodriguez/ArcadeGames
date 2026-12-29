@@ -1,10 +1,10 @@
 import {
   World,
-  BinaryCompression,
   hashAoS,
   hashSoA,
   NetworkReplicationUtils
 } from "../src";
+import { BinaryCompression } from "../src/multiplayer";
 import type {
   CoreComponentRegistry,
   AoSWorldSnapshot,

@@ -8,12 +8,14 @@ import {
   MultiplayerReconciler,
   SnapshotBuffer,
   Simulation,
+  Component
+} from "@arcadekernel/core";
+import {
   NetworkBudgetManager,
   ClientAckTracker,
   ReplicationStateTracker,
-  NetworkDeltaSystem,
-  Component
-} from "@arcadekernel/core";
+  NetworkDeltaSystem
+} from "@arcadekernel/core/multiplayer";
 import { AsteroidsRoom } from "../AsteroidsRoom";
 import { LegacyReplicationStrategy } from "../replication/LegacyReplicationStrategy";
 import { InterestReplicationStrategy } from "../replication/InterestReplicationStrategy";

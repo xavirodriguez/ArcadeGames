@@ -16,10 +16,10 @@ Esta hoja de ruta consolida los hallazgos verificados de las dos auditorías de 
 
 | Fase | Objetivo principal | Estado |
 | --- | --- | --- |
-| **P0** | Eliminar `wavefile` en `sound-kit/core`, ampliar `core/simulation`, observabilidad `EventBus` + `HitStopOutcome`, tipado estructural en `HitStopSystem`, bugfix `InMemoryStorageAdapter` e higiene documental | Parcial (pendiente ADR para `msgpackr` y uniones cerradas) |
-| **P1** | Generalizar `Simulation<TSnapshot, TFrame>`, input multi-eje, hash canónico 64-bit, codec UTF-8/Base64URL, Replay Envelope v2, `GhostRecorder` y `GameLoop` (`rawDt`, canal HUD, `attachRenderer`/`detachRenderer`) | Pendiente |
-| **P2** | `stepArcadeVehicle` puro + `VehicleSteeringSystem`, helpers de estelas + `SkiaTrailDrawer`, `geometry2d.ts` + `voronoi2d.ts`, `MutatorDefinition` con polaridad risk/reward y fusión twin-stick | Pendiente |
-| **P3** | `VersionedStore` / `StorageResult` tipado (Web + RN), `AppLifecycleAdapter` + `HapticsAdapter` y `AudioCueController` sobre `IAudioPlayer` | Completado |
+| **P0** | Eliminar `wavefile` en `sound-kit/core`, aislar `msgpackr` en `core/multiplayer`, añadir `core/platform`, ampliar `core/simulation`, `EventBus.onListenerError` + `BaseGame`, `HitStopOutcome` + `HitStopRegistrableWorldView`, abrir `GameId`/`VFXVisualProfileId`/`GameKey`, bugfix `InMemoryStorageAdapter` e higiene documental | Completado |
+| **P1** | Generalizar `Simulation<TSnapshot, TFrame>`, input multi-eje (`a`/`a2`/`d`), hasher canónico 64-bit, codec UTF-8/Base64URL, `ReplayEnvelopeV2`, `GhostRecorder`, `GameLoop` (`rawDt`, canal HUD, `attachRenderer`/`detachRenderer`, aislamiento por etapa) y `DeterministicSimulationBase` (3 relojes + RNG aislado) | Completado |
+| **P2** | `twinStickFusion.ts`, helpers puros de estelas + `buildTrailRibbonGeometry` + `SkiaTrailDrawer`, `MutatorDefinition` risk/reward, `geometry2d.ts` + `voronoi2d.ts`, `stepArcadeVehicle` + `VehicleSteeringSystem`, y ADR-027 (`IRenderSurface2D`) | Completado |
+| **P3** | `VersionedStore` / `StorageResult` tipado (Web + RN), `AppLifecycleAdapter` + `HapticsAdapter` granular, `AudioCueController`, `ContinuousAudioLoopController`, `ClipboardAdapter` y `DeepLinkSeedAdapter` | Completado |
 
 ## 3. Verificación por PR
 

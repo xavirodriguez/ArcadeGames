@@ -2,10 +2,12 @@ import type {
   World,
   ComponentRegistry,
   EventRegistry,
+} from "@arcadekernel/core";
+import type {
   ClientAckTracker,
   NetworkDeltaSystem,
   NetworkBudgetManager,
-} from "@arcadekernel/core";
+} from "@arcadekernel/core/multiplayer";
 import type { NetworkMetricsCollector } from "../metrics/NetworkMetrics";
 
 /**

@@ -123,10 +123,31 @@ export const GAME_ACCENTS = {
   },
 } as const;
 
-export type GameKey = keyof typeof GAME_ACCENTS;
+export type KnownGameKey = keyof typeof GAME_ACCENTS;
+export type GameKey = KnownGameKey | (string & {});
+
+const customGameAccents = new Map<string, { primary: keyof typeof colors; secondary: keyof typeof colors; accent: keyof typeof colors }>();
+
+/** Registers custom accent color tokens for a game identifier outside {@link GAME_ACCENTS}. */
+export function registerGameAccents(
+  game: string,
+  accents: { primary: keyof typeof colors; secondary: keyof typeof colors; accent: keyof typeof colors }
+): void {
+  customGameAccents.set(game, accents);
+}
+
+function normalizeGameAccentKey(game: string): string {
+  return game === "flappybird" ? "flappy-bird" : game;
+}
 
 export function getGameAccentColors(game: GameKey) {
-  const accentKeys = GAME_ACCENTS[game] ?? GAME_ACCENTS.campaign;
+  const key = normalizeGameAccentKey(game);
+  const builtIn: Record<string, { readonly primary: keyof typeof colors; readonly secondary: keyof typeof colors; readonly accent: keyof typeof colors }> = GAME_ACCENTS;
+  const accentKeys =
+    customGameAccents.get(game) ??
+    customGameAccents.get(key) ??
+    (Object.prototype.hasOwnProperty.call(builtIn, key) ? builtIn[key] : undefined) ??
+    GAME_ACCENTS.campaign;
   return {
     primary: colors[accentKeys.primary],
     secondary: colors[accentKeys.secondary],
@@ -232,7 +253,7 @@ export function createThemeFromGameAccents(game: GameKey, customTheme?: Partial<
     },
   };
 
-  const defaultVfx = defaultVfxProfiles[game];
+  const defaultVfx = defaultVfxProfiles[normalizeGameAccentKey(game)];
 
   const defaultEffects: ThemeEffects = {
     scanlineColor: "rgba(0, 0, 0, 0.15)",

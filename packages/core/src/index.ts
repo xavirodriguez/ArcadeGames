@@ -32,6 +32,39 @@ export * from "./snapshots/SnapshotSerializerSoA";
 export * from "./snapshots/SnapshotRestoreSoA";
 export * from "./snapshots/SoADeserializer";
 export * from "./snapshots/SnapshotHash";
+export {
+  canonicalSerialize,
+  hashCanonicalString64,
+  hashCanonicalValue64,
+} from "./snapshots/CanonicalHash64";
+export {
+  decodeBase64Url,
+  decodeUtf8,
+  encodeBase64Url,
+  encodeUtf8,
+} from "./utils/encoding";
+export {
+  DeterministicSimulationBase,
+  type SimulationClocks,
+} from "./runtime/DeterministicSimulation";
+export {
+  GhostRecorder,
+  sampleGhostAtTick,
+  type GhostSample,
+  type GhostSampleOutput,
+} from "./replay/GhostRecorder";
+export {
+  clampStickVector,
+  resolveTwinStickInput,
+  type TwinStickConfig,
+  type TwinStickResolvedInput,
+  type TwinStickSourceInput,
+} from "./input/twinStickFusion";
+export {
+  buildTrailRibbonGeometry,
+  type TrailRibbonGeometryOptions,
+  type TrailRibbonSegment,
+} from "./rendering/trailGeometry";
 export * from "./snapshots/SnapshotBuffer";
 export * from "./scenes/Scene";
 export * from "./scenes/CutsceneScene";
@@ -107,6 +140,19 @@ export {
   type AudioCuePolicy,
   type AudioRandomSource,
 } from "./audio/AudioCueController";
+export {
+  ContinuousAudioLoopController,
+  type ContinuousAudioLoopConfig,
+  type ContinuousLoopModulationState,
+} from "./audio/ContinuousAudioLoopController";
+export {
+  appendSeedQueryParams,
+  createWebClipboardAdapter,
+  createWebDeepLinkSeedAdapter,
+  parseSeedParam,
+  type ClipboardAdapter,
+  type DeepLinkSeedAdapter,
+} from "./platform/ClipboardAndLinks";
 
 // Platform Lifecycle, Haptics & Typed Persistence
 export {
@@ -186,6 +232,13 @@ export * from "./physics/dynamics/JointComponent";
 export * from "./physics/dynamics/JointSolverSystem";
 export * from "./physics/vehicles/VehicleSteeringComponent";
 export * from "./physics/vehicles/VehicleSteeringSystem";
+export {
+  stepArcadeVehicle,
+  type ArcadeVehicleInput,
+  type ArcadeVehicleParams,
+  type ArcadeVehicleState,
+  type ArcadeVehicleStepResult,
+} from "./physics/vehicles/arcadeVehicle";
 export * from "./physics/vehicles/VehicleWaypointComponent";
 export * from "./physics/vehicles/VehicleWaypointSystem";
 
@@ -241,7 +294,6 @@ export * from "./network/NetworkManager";
 export * from "./network/LocalPredictionSystem";
 export * from "./network/RemoteInterpolationSystem";
 export * from "./network/types";
-export * from "./network/MultiplayerSystems";
 export * from "./network/NetTypes";
 export * from "./network/InputComponentFactory";
 export * from "./network/NetworkController";
@@ -266,9 +318,19 @@ export * from "./utils/PrefabPool";
 export * from "./utils/ProjectilePool";
 
 // Deterministic Pure Replay System
-export type { Replay } from "./replay/DeterministicReplay";
-export { DeterministicReplayRecorder } from "./replay/DeterministicReplay";
-export { DeterministicReplayPlayer } from "./replay/DeterministicReplay";
+export type {
+  Replay,
+  ReplayEnvelopeV2,
+  ReplayMigration,
+  ReplayMigrationRegistry,
+} from "./replay/DeterministicReplay";
+export {
+  DeterministicReplayRecorder,
+  DeterministicReplayPlayer,
+  computeReplayChecksum,
+  decodeReplayEnvelope,
+  encodeReplayEnvelope,
+} from "./replay/DeterministicReplay";
 export { DivergenceDetector } from "./replay/DivergenceDetector";
 export { RollbackSimulation } from "./network/RollbackSimulation";
 export { MultiplayerReconciler } from "./network/MultiplayerReconciler";

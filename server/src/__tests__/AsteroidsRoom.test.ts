@@ -1,6 +1,7 @@
 import { AsteroidsRoom } from "../AsteroidsRoom";
 import { type Client, CloseCode } from "@colyseus/core";
-import { World, TouchInputState, type NetworkBudgetManager, type ClientAckTracker, type ReplicationStateTracker } from "@arcadekernel/core";
+import { World, TouchInputState } from "@arcadekernel/core";
+import type { NetworkBudgetManager, ClientAckTracker, ReplicationStateTracker } from "@arcadekernel/core/multiplayer";
 import { type InputRingBuffer } from "@arcadekernel/network";
 import { AsteroidsComponentRegistry, AsteroidsEventRegistry, findPlayerSlotByPlayerId, findShipByPlayerId } from "@arcadekernel/games";
 import { InputFrame } from "../NetTypes";

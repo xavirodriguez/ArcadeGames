@@ -7,10 +7,15 @@ import type { HapticsAdapter, SemanticHapticCue } from "./HapticsAdapter";
  */
 export const DEFAULT_WEB_HAPTIC_PATTERNS: Readonly<Record<SemanticHapticCue, number | number[]>> = {
   tap: 8,
+  ui_select: 6,
+  pickup: 12,
   fire_light: 10,
   fire_heavy: 22,
   graze: 6,
   boost: [14, 18, 22],
+  turbo: [14, 18, 22],
+  impact_light: 12,
+  impact_medium: 24,
   impact_heavy: 40,
   victory: [18, 30, 18, 30, 36],
   warning: [24, 24, 24],

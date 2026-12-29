@@ -76,6 +76,62 @@ export function clearAllTrails(world: World<CoreComponentRegistry>): void {
 }
 
 /**
+ * Pure ring-buffer writer appending a sample `(x, y)` to a {@link TrailComponent}.
+ * Skips sub-threshold samples and clears the ribbon on large discontinuities (e.g. screen wrap).
+ * Returns `true` if a new sample was written.
+ * @public
+ */
+export function pushTrailPoint(trail: TrailComponent, x: number, y: number): boolean {
+  const capacity = Math.min(trail.maxLength, trail.points.length);
+  if (capacity <= 0) return false;
+
+  if (trail.count > 0 && trail.currentIndex >= 0 && trail.currentIndex < capacity) {
+    const prev = trail.points[trail.currentIndex];
+    if (prev) {
+      const dx = x - prev.x;
+      const dy = y - prev.y;
+      const distSq = dx * dx + dy * dy;
+      const minDistSq = trail.minDistanceSq ?? DEFAULT_MIN_DISTANCE_SQ;
+      const maxDiscSq = trail.maxDiscontinuitySq ?? DEFAULT_MAX_DISCONTINUITY_SQ;
+
+      if (distSq < minDistSq) {
+        return false;
+      }
+      if (distSq > maxDiscSq) {
+        trail.count = 0;
+        trail.currentIndex = -1;
+      }
+    }
+  }
+
+  const nextIndex = trail.currentIndex < 0 ? 0 : (trail.currentIndex + 1) % capacity;
+  const point = trail.points[nextIndex];
+  if (!point) return false;
+
+  point.x = x;
+  point.y = y;
+  trail.currentIndex = nextIndex;
+  if (trail.count < capacity) {
+    trail.count++;
+  }
+  return true;
+}
+
+/**
+ * Pure helper shrinking a {@link TrailComponent}'s visible point count from the tail
+ * (e.g. smoothly fading out a drift trail once the vehicle regains traction).
+ * @public
+ */
+export function decayTrailPoints(trail: TrailComponent, decayCount = 1): void {
+  if (decayCount <= 0 || trail.count <= 0) return;
+  const nextCount = Math.max(0, trail.count - decayCount);
+  trail.count = nextCount;
+  if (nextCount === 0) {
+    trail.currentIndex = -1;
+  }
+}
+
+/**
  * System responsible for updating the position history of Trail components.
  * Runs during the Presentation or Simulation phase while skipping rollback resimulation.
  * @public
@@ -100,41 +156,9 @@ export class TrailSystem extends System<CoreComponentRegistry> {
       const trail = world.getMutableComponent(entity, "Trail");
       if (!transform || !trail) continue;
 
-      const capacity = Math.min(trail.maxLength, trail.points.length);
-      if (capacity <= 0) continue;
-
       const x = transform.worldX ?? transform.x;
       const y = transform.worldY ?? transform.y;
-
-      if (trail.count > 0 && trail.currentIndex >= 0 && trail.currentIndex < capacity) {
-        const prev = trail.points[trail.currentIndex];
-        if (prev) {
-          const dx = x - prev.x;
-          const dy = y - prev.y;
-          const distSq = dx * dx + dy * dy;
-          const minDistSq = trail.minDistanceSq ?? DEFAULT_MIN_DISTANCE_SQ;
-          const maxDiscSq = trail.maxDiscontinuitySq ?? DEFAULT_MAX_DISCONTINUITY_SQ;
-
-          if (distSq < minDistSq) {
-            continue;
-          }
-          if (distSq > maxDiscSq) {
-            trail.count = 0;
-            trail.currentIndex = -1;
-          }
-        }
-      }
-
-      const nextIndex = trail.currentIndex < 0 ? 0 : (trail.currentIndex + 1) % capacity;
-      const point = trail.points[nextIndex];
-      if (point) {
-        point.x = x;
-        point.y = y;
-        trail.currentIndex = nextIndex;
-        if (trail.count < capacity) {
-          trail.count++;
-        }
-      }
+      pushTrailPoint(trail, x, y);
     }
   }
 }

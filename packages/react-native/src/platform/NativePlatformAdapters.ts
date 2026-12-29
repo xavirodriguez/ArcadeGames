@@ -187,14 +187,19 @@ export function createNativeHapticsAdapter(
 
       switch (cue) {
         case "tap":
+        case "ui_select":
           task = haptics.selectionAsync?.();
           break;
+        case "pickup":
         case "fire_light":
         case "graze":
+        case "impact_light":
           task = haptics.impactAsync?.(impact?.Light ?? "light");
           break;
         case "fire_heavy":
         case "boost":
+        case "turbo":
+        case "impact_medium":
           task = haptics.impactAsync?.(impact?.Medium ?? "medium");
           break;
         case "impact_heavy":

@@ -17,7 +17,8 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { ColyseusTransport } from "@arcadekernel/network-colyseus";
 import type { Room } from "@colyseus/sdk";
-import { BinaryCompression, type InputFrame, type ServerUpdatePayload, type WorldDeltaMessage, type SyncTickRequest, type SyncTickResponse } from "@arcadekernel/core";
+import { type InputFrame, type ServerUpdatePayload, type WorldDeltaMessage, type SyncTickRequest, type SyncTickResponse } from "@arcadekernel/core";
+import { BinaryCompression } from "@arcadekernel/core/multiplayer";
 
 // MP-03 / ADR-013: the replication wire contracts live in @arcadekernel/core so
 // server and client share one definition. The `sequence` field (replication

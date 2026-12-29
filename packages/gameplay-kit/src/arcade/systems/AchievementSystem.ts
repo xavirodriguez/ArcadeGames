@@ -5,14 +5,14 @@ export interface StorageAdapter {
   setItem(key: string, value: string): Promise<void>;
 }
 
-const memoryStorage = new Map<string, string>();
-
 export class InMemoryStorageAdapter implements StorageAdapter {
+  private readonly store = new Map<string, string>();
+
   async getItem(key: string): Promise<string | null> {
-    return memoryStorage.get(key) ?? null;
+    return this.store.get(key) ?? null;
   }
   async setItem(key: string, value: string): Promise<void> {
-    memoryStorage.set(key, value);
+    this.store.set(key, value);
   }
 }
 

@@ -53,10 +53,11 @@ await generateSet(arcadePack(), {
 
 ### Pure Browser / Web Worker Import (`/core`)
 
-Import from `@arcadekernel/arcade-sound-kit/core` for 100% pure in-memory audio synthesis free of `fs`, `path`, or Node.js dependencies:
+Import from `@arcadekernel/arcade-sound-kit/core` for 100% pure in-memory audio synthesis free of `fs`, `path`, `wavefile`, or Node.js dependencies. Import WAV encoding separately from `@arcadekernel/arcade-sound-kit/wav`:
 
 ```js
-import { renderFinal, encodeWav, defineSound, tone } from '@arcadekernel/arcade-sound-kit/core';
+import { renderFinal, defineSound, tone } from '@arcadekernel/arcade-sound-kit/core';
+import { encodeWav } from '@arcadekernel/arcade-sound-kit/wav';
 
 const laserRecipe = defineSound('laser', {
   category: 'combat',

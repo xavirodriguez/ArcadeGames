@@ -23,9 +23,30 @@ export interface JuiceHitStopPolicyState {
   active: boolean;
 }
 
-function ensureHitStopPolicy<TComponents extends CoreComponentRegistry>(
-  world: World<TComponents>
-): JuiceHitStopPolicyState {
+/**
+ * Explicit outcome returned by {@link requestHitStopWithOutcome} so callers can
+ * distinguish missing registration, invalid inputs, priority arbitration, and cooldown.
+ */
+export type HitStopOutcome =
+  | "accepted"
+  | "system-unavailable"
+  | "invalid-arguments"
+  | "rejected-by-priority"
+  | "rejected-by-cooldown";
+
+/**
+ * Minimal structural view of a `World` required by hit-stop helpers.
+ * Avoids forcing callers with generic `World<ComponentRegistry>` instances to cast.
+ */
+export interface HitStopWorldView {
+  readonly schedule: { getSystems(): readonly unknown[] };
+  isSnapshotResourceRegistered(key: string): boolean;
+  registerSnapshotResource(key: string): void;
+  getResource<T = unknown>(key: string): T | undefined;
+  setResource(key: string, value: unknown): void;
+}
+
+function ensureHitStopPolicy(world: HitStopWorldView): JuiceHitStopPolicyState {
   if (!world.isSnapshotResourceRegistered(JUICE_HIT_STOP_POLICY_RESOURCE)) {
     world.registerSnapshotResource(JUICE_HIT_STOP_POLICY_RESOURCE);
   }
@@ -47,15 +68,11 @@ const MISSING_HIT_STOP_SYSTEM_MESSAGE =
  * `World.schedule.getSystems()` is the canonical source of truth; no proxy resource
  * or artificial marker is introduced.
  */
-export function isHitStopSystemRegistered<TComponents extends CoreComponentRegistry = CoreComponentRegistry>(
-  world: World<TComponents>
-): boolean {
+export function isHitStopSystemRegistered(world: Pick<HitStopWorldView, "schedule">): boolean {
   return world.schedule.getSystems().some((system) => system instanceof HitStopSystem);
 }
 
-export function isHitStopActive<TComponents extends CoreComponentRegistry = CoreComponentRegistry>(
-  world: World<TComponents>
-): boolean {
+export function isHitStopActive(world: Pick<HitStopWorldView, "getResource">): boolean {
   const freeze = world.getResource<{ source?: string }>("GameplayFreeze");
   // The scheduler removes an expired freeze after all phases, so source ownership
   // remains observable for the complete expiry tick.
@@ -63,28 +80,23 @@ export function isHitStopActive<TComponents extends CoreComponentRegistry = Core
 }
 
 /**
- * Requests a deterministic gameplay freeze through the core scheduler.
- * Register HitStopSystem at game boot (directly or through registerSharedJuiceSystems)
- * so the snapshot-backed anti-chaining cooldown advances after the freeze expires.
- *
- * Priority/cooldown arbitration is snapshot state; the effective duration lives
- * exclusively in GameplayFreeze. Existing freezes owned by other systems are
- * never shortened or replaced by Juice.
+ * Requests a deterministic gameplay freeze through the core scheduler and returns
+ * a typed outcome explaining acceptance or the exact rejection reason.
  */
-export function requestHitStop<TComponents extends CoreComponentRegistry = CoreComponentRegistry>(
-  world: World<TComponents>,
+export function requestHitStopWithOutcome(
+  world: HitStopWorldView,
   durationMs: number,
   priority: HitStopPriority | number = HitStopPriority.NORMAL
-): boolean {
+): HitStopOutcome {
   // Reject before touching any state: without HitStopSystem nobody can advance the
   // policy out of `active` or drain its cooldown, which would strand the arbitration.
   if (!isHitStopSystemRegistered(world)) {
     console.warn(MISSING_HIT_STOP_SYSTEM_MESSAGE);
-    return false;
+    return "system-unavailable";
   }
 
   if (!Number.isFinite(durationMs) || durationMs <= 0 || !Number.isFinite(priority)) {
-    return false;
+    return "invalid-arguments";
   }
 
   const policy = ensureHitStopPolicy(world);
@@ -99,13 +111,13 @@ export function requestHitStop<TComponents extends CoreComponentRegistry = CoreC
 
   if (freezeIsActive) {
     if (!isOwnedJuiceFreeze || priority <= policy.priority) {
-      return false;
+      return "rejected-by-priority";
     }
 
     // Higher priority replaces the one canonical scheduler countdown.
     freeze.remaining = durationSeconds;
     policy.priority = priority;
-    return true;
+    return "accepted";
   }
 
   // A freeze may have been removed by another owner between policy ticks.
@@ -116,7 +128,7 @@ export function requestHitStop<TComponents extends CoreComponentRegistry = CoreC
   }
 
   if (policy.cooldownRemaining > 0 && priority <= policy.priority) {
-    return false;
+    return "rejected-by-cooldown";
   }
 
   world.setResource("GameplayFreeze", {
@@ -126,7 +138,24 @@ export function requestHitStop<TComponents extends CoreComponentRegistry = CoreC
   policy.active = true;
   policy.priority = priority;
   policy.cooldownRemaining = 0;
-  return true;
+  return "accepted";
+}
+
+/**
+ * Requests a deterministic gameplay freeze through the core scheduler.
+ * Register HitStopSystem at game boot (directly or through registerSharedJuiceSystems)
+ * so the snapshot-backed anti-chaining cooldown advances after the freeze expires.
+ *
+ * Priority/cooldown arbitration is snapshot state; the effective duration lives
+ * exclusively in GameplayFreeze. Existing freezes owned by other systems are
+ * never shortened or replaced by Juice.
+ */
+export function requestHitStop(
+  world: HitStopWorldView,
+  durationMs: number,
+  priority: HitStopPriority | number = HitStopPriority.NORMAL
+): boolean {
+  return requestHitStopWithOutcome(world, durationMs, priority) === "accepted";
 }
 
 export class HitStopSystem<

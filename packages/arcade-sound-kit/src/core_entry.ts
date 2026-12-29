@@ -8,7 +8,6 @@ export * from './design/generator';
 export * from './music';
 export * from './core/analysis';
 export * from './export/cues';
-export * from './export/spritesheet';
 export {
   RecipeValidationError,
   SoundRecipeValidationError,
@@ -29,6 +28,4 @@ export {
 export {
   canonicalJsonStringify,
   computeRecipeHash,
-  encodeWav,
-  type EncodeWavOptions,
-} from './export/encoder';
+} from './export/recipeHash';

@@ -7,11 +7,16 @@ jest.mock("msgpackr", () => {
 });
 
 import {
+  DeterministicReplayPlayer,
+  DeterministicReplayRecorder,
+  DivergenceDetector,
   GameLoop,
   SeededRandom,
   SnapshotSerializer,
   World,
-  hashAoS
+  createTrailComponent,
+  hashAoS,
+  resetTrailComponent
 } from "../src/simulation";
 
 describe("@arcadekernel/core/simulation", () => {
@@ -67,5 +72,16 @@ describe("@arcadekernel/core/simulation", () => {
 
     expect(value).toBeGreaterThanOrEqual(0);
     expect(value).toBeLessThan(1);
+  });
+
+  it("exposes trail primitives and deterministic replay helpers without optional integrations", () => {
+    const trail = createTrailComponent({ maxLength: 4 });
+    trail.count = 2;
+    resetTrailComponent(trail);
+    expect(trail.count).toBe(0);
+
+    expect(DeterministicReplayRecorder).toBeDefined();
+    expect(DeterministicReplayPlayer).toBeDefined();
+    expect(DivergenceDetector).toBeDefined();
   });
 });

@@ -3,6 +3,28 @@ import type { Entity } from "../ecs/Entity";
 import type { StoryNode, StoryState, StoryObjective } from "../story/StoryTypes";
 
 /**
+ * Diagnostic context passed to {@link EventBusConfig.onListenerError} when a listener throws.
+ * @public
+ */
+export interface EventBusListenerErrorContext {
+  /** Event name currently being emitted. */
+  readonly event: string;
+  /** Copy of the synchronous emission chain leading to the failing listener. */
+  readonly chain: readonly string[];
+}
+
+/**
+ * Configuration options for {@link EventBus}.
+ * @public
+ */
+export interface EventBusConfig {
+  /** Maximum nested synchronous emission depth (defaults to 10). */
+  maxRecursion?: number;
+  /** Optional diagnostic hook invoked when a listener throws during `emit`. */
+  onListenerError?: (error: unknown, context: EventBusListenerErrorContext) => void;
+}
+
+/**
  * Registry type constraint mapping event names to payload structures.
  * @public
  */
@@ -192,6 +214,7 @@ export class EventBus<TEvents extends EventRegistry = EventRegistry> {
   private secondaryBuffer: { event: string; payload: unknown }[] = [];
   private isProcessing = false;
   private maxRecursion: number;
+  private onListenerError?: (error: unknown, context: EventBusListenerErrorContext) => void;
   private recursionDepth = 0;
   private handlerBuffer: EventHandler<unknown>[] = [];
 
@@ -200,8 +223,9 @@ export class EventBus<TEvents extends EventRegistry = EventRegistry> {
    */
   public currentEventChain: string[] = [];
 
-  constructor(config?: { maxRecursion?: number }) {
+  constructor(config?: EventBusConfig) {
     this.maxRecursion = config?.maxRecursion ?? 10;
+    this.onListenerError = config?.onListenerError;
   }
 
   /**
@@ -290,8 +314,13 @@ export class EventBus<TEvents extends EventRegistry = EventRegistry> {
         for (let i = 0; i < handlersToIterate.length; i++) {
           try {
             handlersToIterate[i](payload, event);
-          } catch (_e) {
-            // Silently catch handler errors to prevent crashing the main loop
+          } catch (error) {
+            if (this.onListenerError) {
+              this.onListenerError(error, {
+                event,
+                chain: this.currentEventChain.slice(),
+              });
+            }
           }
         }
       }

@@ -14,7 +14,7 @@ The platform-agnostic Entity-Component-System (ECS) engine at the heart of Arcad
 
 ## Package entrypoints
 
-- **`@arcadekernel/core/simulation`** is the recommended entrypoint for independent games and browser simulations. It exposes ECS, snapshots, deterministic RNG, EventBus and GameLoop without loading Zod, msgpackr, Node built-ins, Expo, React Native, Skia or Colyseus.
+- **`@arcadekernel/core/simulation`** is the recommended entrypoint for independent games and browser simulations. It exposes ECS, snapshots, deterministic RNG, EventBus, GameLoop, `CompactInputFrame`, `Simulation`, pure trail primitives (`TrailComponent`, `createTrailComponent`, `resetTrailComponent`) and deterministic replays (`DeterministicReplayRecorder`, `DeterministicReplayPlayer`, `DivergenceDetector`) without loading Zod, msgpackr, Node built-ins, Expo, React Native, Skia or Colyseus.
 - **`@arcadekernel/core`** preserves the broader compatibility API, including optional configuration validation and network serialization integrations.
 
 The compatibility entrypoint declares two optional peer dependencies:
@@ -30,7 +30,7 @@ These peers are marked optional so a consumer of `@arcadekernel/core/simulation`
 
 This package is not allowed to import React Native, Expo, Skia, Colyseus, or anything under `src/games`/`src/app`. This is enforced by `scripts/check-core-boundaries.sh` at the repo root and run in CI via `pnpm check:core-boundaries`. If you're adding a feature here and find yourself needing a platform API, it belongs in an adapter package instead.
 
-All gameplay-affecting randomness must go through `RandomService` (`world.gameplayRandom`), never `Math.random()` directly, to preserve determinism for replay and rollback netcode.
+All gameplay-affecting randomness must go through `world.gameplayRandom` (never `Math.random()` directly) to preserve determinism for replay and rollback netcode. Visual-only variation belongs to `world.renderRandom`; the `Schedule` automatically locks `world.gameplayRandom` during `SystemPhase.Presentation`.
 
 ## Scripts
 

@@ -30,6 +30,8 @@ function scanFileImports(filePath, visited = new Set()) {
     /require\(['"]path['"]\)/,
     /require\(['"]crypto['"]\)/,
     /require\(['"]node:/,
+    /['"]wavefile['"]/,
+    /require\(['"]wavefile['"]\)/,
   ];
 
   for (const pattern of forbiddenPatterns) {

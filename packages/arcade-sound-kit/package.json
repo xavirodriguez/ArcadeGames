@@ -13,6 +13,10 @@
     "./core": {
       "types": "./dist/core_entry.d.ts",
       "default": "./dist/core_entry.js"
+    },
+    "./wav": {
+      "types": "./dist/wav_entry.d.ts",
+      "default": "./dist/wav_entry.js"
     }
   },
   "bin": {

@@ -63,6 +63,25 @@ export { SnapshotBuffer } from "./snapshots/SnapshotBuffer";
 // Determinism
 export { SeededRandom } from "./random/SeededRandom";
 
+// Input and simulation contracts
+export type { CompactInputFrame, InputSource } from "./input/InputFrame";
+export type { Simulation } from "./runtime/Simulation";
+
+// Pure trail component primitives
+export type { TrailComponent } from "./ecs/CoreComponents";
+export {
+  createTrailComponent,
+  resetTrailComponent
+} from "./systems/TrailSystem";
+
+// Deterministic replays and divergence detection
+export {
+  DeterministicReplayRecorder,
+  DeterministicReplayPlayer
+} from "./replay/DeterministicReplay";
+export type { Replay } from "./replay/DeterministicReplay";
+export { DivergenceDetector } from "./replay/DivergenceDetector";
+
 // Fixed-timestep loop
 export { GameLoop } from "./loop/GameLoop";
 export type {

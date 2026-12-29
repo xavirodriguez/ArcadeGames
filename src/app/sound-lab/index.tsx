@@ -7,13 +7,13 @@ import {
   randomRecipe,
   mutate,
   renderFinal,
-  encodeWav,
   analyzeAudioBuffer,
   type SoundRecipe,
   type LayerSpec,
   type SoundArchetype,
   type AudioAnalysisResult,
 } from "../../../packages/arcade-sound-kit/src/core_entry";
+import { encodeWav } from "../../../packages/arcade-sound-kit/src/wav_entry";
 
 let sharedAudioContext: AudioContext | null = null;
 

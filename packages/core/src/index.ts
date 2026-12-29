@@ -62,6 +62,7 @@ export {
 } from "./input/twinStickFusion";
 export {
   buildTrailRibbonGeometry,
+  forEachVisibleTrailEntity,
   type TrailRibbonGeometryOptions,
   type TrailRibbonSegment,
 } from "./rendering/trailGeometry";
@@ -133,65 +134,7 @@ export * from "./audio/WebAudioPlayer";
 export * from "./audio/IHapticDevice";
 export * from "./audio/AudioEventMap";
 export * from "./audio/SoundBank";
-export {
-  AudioCueController,
-  type AudioCueControllerConfig,
-  type AudioCuePlayResult,
-  type AudioCuePolicy,
-  type AudioRandomSource,
-} from "./audio/AudioCueController";
-export {
-  ContinuousAudioLoopController,
-  type ContinuousAudioLoopConfig,
-  type ContinuousLoopModulationState,
-} from "./audio/ContinuousAudioLoopController";
-export {
-  appendSeedQueryParams,
-  createWebClipboardAdapter,
-  createWebDeepLinkSeedAdapter,
-  parseSeedParam,
-  type ClipboardAdapter,
-  type DeepLinkSeedAdapter,
-} from "./platform/ClipboardAndLinks";
-
-// Platform Lifecycle, Haptics & Typed Persistence
-export {
-  bindLifecycleToLoop,
-  type AppLifecycleAdapter,
-  type BindLifecycleOptions,
-  type LifecyclePauseTarget,
-} from "./platform/AppLifecycle";
-export {
-  DEFAULT_HAPTIC_DEVICE_PATTERNS,
-  NullHapticsAdapter,
-  createHapticsAdapterFromDevice,
-  type HapticsAdapter,
-  type SemanticHapticCue,
-} from "./platform/HapticsAdapter";
-export {
-  DEFAULT_WEB_HAPTIC_PATTERNS,
-  createWebAppLifecycleAdapter,
-  createWebHapticsAdapter,
-  type WebAppLifecycleOptions,
-  type WebHapticsAdapterOptions,
-} from "./platform/WebPlatformAdapters";
-export {
-  InMemoryKeyValueStorage,
-  VersionedStore,
-  isQuotaExceededError,
-  type AsyncKeyValueStorageAdapter,
-  type KeyValueStorageAdapter,
-  type StorageFailureReason,
-  type StorageMigration,
-  type StorageResult,
-  type SyncKeyValueStorageAdapter,
-  type VersionedEnvelope,
-  type VersionedStoreOptions,
-} from "./persistence/TypedStorage";
-export {
-  createWebStorageAdapter,
-  type WebStorageLike,
-} from "./persistence/WebStorageAdapter";
+export * from "./platform";
 
 // AI
 export * from "./ai/FactionComponent";

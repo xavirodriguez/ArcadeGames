@@ -1,4 +1,5 @@
-import type { TrailComponent } from "../ecs/CoreComponents";
+import type { CoreComponentRegistry, TrailComponent } from "../ecs/CoreComponents";
+import type { World } from "../ecs/World";
 
 const DEFAULT_MAX_DISCONTINUITY_SQ = 40000;
 const DEFAULT_RIBBON_WIDTH = 3;
@@ -185,4 +186,40 @@ export function buildTrailRibbonGeometry(
   }
 
   return count;
+}
+
+/**
+ * Iterates all visible `Transform + Trail` entities in `world` and yields normalized
+ * ribbon options so Canvas and Skia world-effect drawers share identical entity filtering.
+ * @public
+ */
+export function forEachVisibleTrailEntity(
+  world: World<CoreComponentRegistry>,
+  visitor: (
+    trail: TrailComponent,
+    drawOptions: { color?: string; width?: number; opacity: number; headX: number; headY: number }
+  ) => void
+): void {
+  const entities = world.query("Transform", "Trail");
+  for (let i = 0; i < entities.length; i++) {
+    const entity = entities[i];
+    const transform = world.getComponent(entity, "Transform");
+    const trail = world.getComponent(entity, "Trail");
+    if (!transform || !trail) continue;
+
+    const render = world.getComponent(entity, "Render");
+    if (render && !render.visible) continue;
+
+    const opacity = render?.opacity ?? 1;
+    if (opacity <= 0.01) continue;
+
+    const defaultWidth = render?.size !== undefined ? Math.max(1.8, render.size * 0.28) : undefined;
+    visitor(trail, {
+      color: trail.color ?? render?.color,
+      width: trail.width ?? defaultWidth,
+      opacity,
+      headX: transform.worldX ?? transform.x,
+      headY: transform.worldY ?? transform.y,
+    });
+  }
 }

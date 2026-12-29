@@ -1,10 +1,12 @@
-import type {
-  CoreComponentRegistry,
-  EffectDrawer,
-  Entity,
-  RenderContext,
-  TrailComponent,
-  World
+import {
+  buildTrailRibbonGeometry,
+  type CoreComponentRegistry,
+  type EffectDrawer,
+  type Entity,
+  type RenderContext,
+  type TrailComponent,
+  type TrailRibbonSegment,
+  type World
 } from "@arcadekernel/core";
 import { colors } from "../../../theme/colors";
 import { getCachedCanvasDrawAdapter, getCachedSkiaDrawAdapter, type IDrawAdapter } from "./DrawAdapter";
@@ -15,60 +17,26 @@ import {
   type VFXVisualProfileId
 } from "./VFXEffectIR";
 
-const DEFAULT_MAX_DISCONTINUITY_SQ = 40000;
+const reusableTrailSegments: TrailRibbonSegment[] = [];
 
-function drawSegments(
+function drawAdapterPass(
   adapter: IDrawAdapter,
-  trail: TrailComponent,
-  capacity: number,
-  startIndex: number,
-  headX: number,
-  headY: number,
-  hasHeadBridge: boolean,
-  maxDiscSq: number,
-  strokeColor: string,
-  baseWidth: number,
-  widthScale: number,
-  baseAlpha: number
+  segments: readonly TrailRibbonSegment[],
+  count: number,
+  isCore: boolean,
+  strokeColor: string
 ): void {
-  const segmentCount = trail.count - 1;
-  const totalSteps = segmentCount + (hasHeadBridge ? 1 : 0);
-  if (totalSteps <= 0) return;
-
-  for (let k = 0; k < segmentCount; k++) {
-    const i0 = (startIndex + k) % capacity;
-    const i1 = (i0 + 1) % capacity;
-    const p0 = trail.points[i0];
-    const p1 = trail.points[i1];
-    if (!p0 || !p1) continue;
-
-    const dx = p1.x - p0.x;
-    const dy = p1.y - p0.y;
-    if (dx * dx + dy * dy > maxDiscSq) continue;
-
-    const t = (k + 1) / totalSteps;
-    const width = Math.max(0.6, baseWidth * t * widthScale);
-    const alpha = baseAlpha * t;
-    adapter.drawLine(p0.x, p0.y, p1.x, p1.y, strokeColor, width, alpha);
-  }
-
-  if (hasHeadBridge) {
-    const last = trail.points[trail.currentIndex];
-    if (last) {
-      const dx = headX - last.x;
-      const dy = headY - last.y;
-      const distSq = dx * dx + dy * dy;
-      if (distSq > 0.25 && distSq <= maxDiscSq) {
-        const width = Math.max(0.6, baseWidth * widthScale);
-        adapter.drawLine(last.x, last.y, headX, headY, strokeColor, width, baseAlpha);
-      }
-    }
+  for (let i = 0; i < count; i++) {
+    const seg = segments[i];
+    if (seg.isCore !== isCore) continue;
+    adapter.drawLine(seg.x0, seg.y0, seg.x1, seg.y1, strokeColor, seg.width, seg.alpha);
   }
 }
 
 /**
  * Draws the motion trail ribbon for a single entity using {@link IDrawAdapter} for Canvas/Skia parity.
- * Allocates zero heap objects per frame.
+ * Delegates ribbon geometry calculation to `@arcadekernel/core`'s {@link buildTrailRibbonGeometry}
+ * and allocates zero heap objects per frame.
  * @public
  */
 export function drawEntityTrail(
@@ -79,13 +47,9 @@ export function drawEntityTrail(
   const transform = world.getComponent(entity, "Transform");
   const trail = world.getComponent(entity, "Trail");
   if (!transform || !trail) return;
-  if (trail.count < 2 || trail.maxLength <= 0 || trail.points.length === 0) return;
 
   const render = world.getComponent(entity, "Render");
   if (render && !render.visible) return;
-
-  const capacity = Math.min(trail.maxLength, trail.points.length);
-  if (trail.currentIndex < 0 || trail.currentIndex >= capacity) return;
 
   const opacity = render?.opacity ?? 1;
   if (opacity <= 0.01) return;
@@ -94,60 +58,32 @@ export function drawEntityTrail(
   const outerColor = trail.color ?? render?.color ?? colors.cyan;
   const palette = resolveVFXPalette(profileId, "traversal", outerColor);
   const hotBlendMode = resolveVFXHotBlendMode(profileId);
-
-  const headX = transform.worldX ?? transform.x;
-  const headY = transform.worldY ?? transform.y;
-  const startIndex = (trail.currentIndex - trail.count + 1 + capacity * 2) % capacity;
-  const maxDiscSq = trail.maxDiscontinuitySq ?? DEFAULT_MAX_DISCONTINUITY_SQ;
-
-  const last = trail.points[trail.currentIndex];
-  let hasHeadBridge = false;
-  if (last) {
-    const dx = headX - last.x;
-    const dy = headY - last.y;
-    const distSq = dx * dx + dy * dy;
-    hasHeadBridge = distSq > 0.25 && distSq <= maxDiscSq;
-  }
-
   const defaultWidth = Math.max(1.8, (render?.size ?? 8) * 0.28);
   const baseWidth = trail.width ?? defaultWidth;
+  const drawHotCore = Boolean(trail.innerColor) || trail.hotBlend === true;
+
+  const count = buildTrailRibbonGeometry(
+    trail,
+    {
+      width: baseWidth,
+      opacity,
+      headX: transform.worldX ?? transform.x,
+      headY: transform.worldY ?? transform.y,
+      includeCorePass: drawHotCore,
+    },
+    reusableTrailSegments
+  );
+  if (count === 0) return;
 
   adapter.save();
-  drawSegments(
-    adapter,
-    trail,
-    capacity,
-    startIndex,
-    headX,
-    headY,
-    hasHeadBridge,
-    maxDiscSq,
-    outerColor,
-    baseWidth,
-    1,
-    opacity * 0.52
-  );
+  drawAdapterPass(adapter, reusableTrailSegments, count, false, outerColor);
 
-  const drawHotCore = Boolean(trail.innerColor) || trail.hotBlend === true;
   if (drawHotCore) {
     const innerColor = trail.innerColor ?? palette.core;
     if (hotBlendMode !== "source-over") {
       adapter.setBlendMode(hotBlendMode);
     }
-    drawSegments(
-      adapter,
-      trail,
-      capacity,
-      startIndex,
-      headX,
-      headY,
-      hasHeadBridge,
-      maxDiscSq,
-      innerColor,
-      baseWidth,
-      0.45,
-      opacity * 0.72
-    );
+    drawAdapterPass(adapter, reusableTrailSegments, count, true, innerColor);
     if (hotBlendMode !== "source-over") {
       adapter.setBlendMode("source-over");
     }

@@ -4,6 +4,7 @@ import {
   TrailComponent,
   World,
   buildTrailRibbonGeometry,
+  forEachVisibleTrailEntity,
   type TrailRibbonSegment
 } from "@arcadekernel/core";
 import { BlendMode, PaintStyle, SkCanvas, Skia, StrokeCap } from "@shopify/react-native-skia";
@@ -89,27 +90,8 @@ export function drawSkiaTrailRibbon(
  */
 export const SkiaTrailWorldEffect: EffectDrawer<SkCanvas, CoreComponentRegistry> = {
   draw(canvas: SkCanvas, world: World<CoreComponentRegistry>): void {
-    const entities = world.query("Transform", "Trail");
-    for (let i = 0; i < entities.length; i++) {
-      const entity = entities[i];
-      const transform = world.getComponent(entity, "Transform");
-      const trail = world.getComponent(entity, "Trail");
-      if (!transform || !trail) continue;
-
-      const render = world.getComponent(entity, "Render");
-      if (render && !render.visible) continue;
-
-      const opacity = render?.opacity ?? 1;
-      if (opacity <= 0.01) continue;
-
-      const defaultWidth = render?.size !== undefined ? Math.max(1.8, render.size * 0.28) : undefined;
-      drawSkiaTrailRibbon(canvas, trail, {
-        color: trail.color ?? render?.color,
-        width: trail.width ?? defaultWidth,
-        opacity,
-        headX: transform.worldX ?? transform.x,
-        headY: transform.worldY ?? transform.y,
-      });
-    }
+    forEachVisibleTrailEntity(world, (trail, drawOptions) => {
+      drawSkiaTrailRibbon(canvas, trail, drawOptions);
+    });
   },
 };

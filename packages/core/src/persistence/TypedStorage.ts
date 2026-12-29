@@ -239,6 +239,32 @@ function serializeEnvelope<T>(version: number, value: T): string {
   return JSON.stringify(envelope);
 }
 
+function unavailableResult<T>(cause: unknown): StorageResult<T> {
+  return {
+    ok: false,
+    reason: "storage-unavailable",
+    message: errorMessage(cause),
+    cause,
+  };
+}
+
+function syncRequiredResult<T>(methodName: string): StorageResult<T> {
+  return {
+    ok: false,
+    reason: "storage-unavailable",
+    message: `${methodName}() requires a synchronous storage adapter.`,
+  };
+}
+
+function writeFailureResult<T>(cause: unknown): StorageResult<T> {
+  return {
+    ok: false,
+    reason: classifyWriteError(cause),
+    message: errorMessage(cause),
+    cause,
+  };
+}
+
 /**
  * Versioned, schema-validated persistence store returning explicit discriminated errors.
  * Works with both synchronous and asynchronous {@link KeyValueStorageAdapter} backends.
@@ -264,50 +290,9 @@ export class VersionedStore<T> {
     this.compactOnQuotaExceeded = options.compactOnQuotaExceeded;
   }
 
-  /** Reads and validates the persisted value asynchronously (works with sync and async adapters). */
-  public async load(): Promise<StorageResult<T>> {
-    let raw: string | null;
+  private validateForWrite(value: T): StorageResult<T> {
     try {
-      raw = await this.adapter.getItem(this.key);
-    } catch (cause) {
-      return {
-        ok: false,
-        reason: "storage-unavailable",
-        message: errorMessage(cause),
-        cause,
-      };
-    }
-    return decodeAndValidate(raw, this.version, this.schema, this.migrations);
-  }
-
-  /** Reads and validates the persisted value synchronously (requires a sync adapter). */
-  public loadSync(): StorageResult<T> {
-    if (this.adapter.kind !== "sync") {
-      return {
-        ok: false,
-        reason: "storage-unavailable",
-        message: "loadSync() requires a synchronous storage adapter.",
-      };
-    }
-    let raw: string | null;
-    try {
-      raw = this.adapter.getItem(this.key);
-    } catch (cause) {
-      return {
-        ok: false,
-        reason: "storage-unavailable",
-        message: errorMessage(cause),
-        cause,
-      };
-    }
-    return decodeAndValidate(raw, this.version, this.schema, this.migrations);
-  }
-
-  /** Validates and writes the versioned value asynchronously, retrying compacted payload on quota error. */
-  public async save(value: T): Promise<StorageResult<T>> {
-    let validated: T;
-    try {
-      validated = this.schema.parse(value);
+      return { ok: true, value: this.schema.parse(value) };
     } catch (cause) {
       return {
         ok: false,
@@ -316,83 +301,85 @@ export class VersionedStore<T> {
         cause,
       };
     }
+  }
+
+  private buildCompactedPayload(validated: T, cause: unknown): { value: T; encoded: string } | null {
+    if (!this.compactOnQuotaExceeded || classifyWriteError(cause) !== "quota-exceeded") {
+      return null;
+    }
+    const compacted = this.compactOnQuotaExceeded(validated);
+    if (compacted === null) return null;
+    const parsed = this.schema.parse(compacted);
+    return { value: parsed, encoded: serializeEnvelope(this.version, parsed) };
+  }
+
+  /** Reads and validates the persisted value asynchronously (works with sync and async adapters). */
+  public async load(): Promise<StorageResult<T>> {
+    try {
+      const raw = await this.adapter.getItem(this.key);
+      return decodeAndValidate(raw, this.version, this.schema, this.migrations);
+    } catch (cause) {
+      return unavailableResult(cause);
+    }
+  }
+
+  /** Reads and validates the persisted value synchronously (requires a sync adapter). */
+  public loadSync(): StorageResult<T> {
+    if (this.adapter.kind !== "sync") return syncRequiredResult("loadSync");
+    try {
+      return decodeAndValidate(this.adapter.getItem(this.key), this.version, this.schema, this.migrations);
+    } catch (cause) {
+      return unavailableResult(cause);
+    }
+  }
+
+  /** Validates and writes the versioned value asynchronously, retrying compacted payload on quota error. */
+  public async save(value: T): Promise<StorageResult<T>> {
+    if (this.adapter.kind === "sync") {
+      return this.saveSync(value);
+    }
+    const check = this.validateForWrite(value);
+    if (!check.ok) return check;
+    const encoded = serializeEnvelope(this.version, check.value);
 
     try {
-      await this.adapter.setItem(this.key, serializeEnvelope(this.version, validated));
-      return { ok: true, value: validated };
+      await this.adapter.setItem(this.key, encoded);
+      return check;
     } catch (cause) {
-      const reason = classifyWriteError(cause);
-      if (reason === "quota-exceeded" && this.compactOnQuotaExceeded) {
-        const compacted = this.compactOnQuotaExceeded(validated);
-        if (compacted !== null) {
-          try {
-            const validatedCompact = this.schema.parse(compacted);
-            await this.adapter.setItem(
-              this.key,
-              serializeEnvelope(this.version, validatedCompact)
-            );
-            return { ok: true, value: validatedCompact };
-          } catch (retryCause) {
-            return {
-              ok: false,
-              reason: classifyWriteError(retryCause),
-              message: errorMessage(retryCause),
-              cause: retryCause,
-            };
-          }
-        }
+      let retry: { value: T; encoded: string } | null;
+      try {
+        retry = this.buildCompactedPayload(check.value, cause);
+      } catch (compactErr) {
+        return writeFailureResult(compactErr);
       }
-      return { ok: false, reason, message: errorMessage(cause), cause };
+      if (!retry) return writeFailureResult(cause);
+      try {
+        await this.adapter.setItem(this.key, retry.encoded);
+        return { ok: true, value: retry.value };
+      } catch (retryCause) {
+        return writeFailureResult(retryCause);
+      }
     }
   }
 
   /** Validates and writes the versioned value synchronously (requires a sync adapter). */
   public saveSync(value: T): StorageResult<T> {
-    if (this.adapter.kind !== "sync") {
-      return {
-        ok: false,
-        reason: "storage-unavailable",
-        message: "saveSync() requires a synchronous storage adapter.",
-      };
-    }
-    let validated: T;
-    try {
-      validated = this.schema.parse(value);
-    } catch (cause) {
-      return {
-        ok: false,
-        reason: "corrupt",
-        message: `Refusing to save invalid value: ${errorMessage(cause)}`,
-        cause,
-      };
-    }
+    if (this.adapter.kind !== "sync") return syncRequiredResult("saveSync");
+    const check = this.validateForWrite(value);
+    if (!check.ok) return check;
 
     try {
-      this.adapter.setItem(this.key, serializeEnvelope(this.version, validated));
-      return { ok: true, value: validated };
+      this.adapter.setItem(this.key, serializeEnvelope(this.version, check.value));
+      return check;
     } catch (cause) {
-      const reason = classifyWriteError(cause);
-      if (reason === "quota-exceeded" && this.compactOnQuotaExceeded) {
-        const compacted = this.compactOnQuotaExceeded(validated);
-        if (compacted !== null) {
-          try {
-            const validatedCompact = this.schema.parse(compacted);
-            this.adapter.setItem(
-              this.key,
-              serializeEnvelope(this.version, validatedCompact)
-            );
-            return { ok: true, value: validatedCompact };
-          } catch (retryCause) {
-            return {
-              ok: false,
-              reason: classifyWriteError(retryCause),
-              message: errorMessage(retryCause),
-              cause: retryCause,
-            };
-          }
-        }
+      try {
+        const retry = this.buildCompactedPayload(check.value, cause);
+        if (!retry) return writeFailureResult(cause);
+        this.adapter.setItem(this.key, retry.encoded);
+        return { ok: true, value: retry.value };
+      } catch (retryCause) {
+        return writeFailureResult(retryCause);
       }
-      return { ok: false, reason, message: errorMessage(cause), cause };
     }
   }
 
@@ -402,34 +389,18 @@ export class VersionedStore<T> {
       await this.adapter.removeItem(this.key);
       return { ok: true, value: undefined };
     } catch (cause) {
-      return {
-        ok: false,
-        reason: "storage-unavailable",
-        message: errorMessage(cause),
-        cause,
-      };
+      return unavailableResult(cause);
     }
   }
 
   /** Removes the stored entry synchronously (requires a sync adapter). */
   public removeSync(): StorageResult<void> {
-    if (this.adapter.kind !== "sync") {
-      return {
-        ok: false,
-        reason: "storage-unavailable",
-        message: "removeSync() requires a synchronous storage adapter.",
-      };
-    }
+    if (this.adapter.kind !== "sync") return syncRequiredResult("removeSync");
     try {
       this.adapter.removeItem(this.key);
       return { ok: true, value: undefined };
     } catch (cause) {
-      return {
-        ok: false,
-        reason: "storage-unavailable",
-        message: errorMessage(cause),
-        cause,
-      };
+      return unavailableResult(cause);
     }
   }
 }

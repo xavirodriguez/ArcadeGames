@@ -1,6 +1,6 @@
 import { WorldSnapshot } from "../snapshots/WorldSnapshot";
 import { CompactInputFrame } from "../input/InputFrame";
-import { Simulation } from "../runtime/Simulation";
+import { Simulation, type SnapshotCapability } from "../runtime/Simulation";
 import type { ConfigSchema } from "../config/ConfigService";
 import { hashCanonicalValue64 } from "../snapshots/CanonicalHash64";
 import { decodeBase64Url, decodeUtf8, encodeBase64Url, encodeUtf8 } from "../utils/encoding";
@@ -57,6 +57,17 @@ export interface ReplayEnvelopeV2<
   readonly tickRate: number;
   readonly initialSnapshot: TSnapshot;
   readonly inputs: TFrame[];
+  /** Explicit recorded tick count; when present on `"raw"` streams must equal `inputs.length`. */
+  readonly totalTicks?: number;
+  /** Declares whether `initialSnapshot` supports mid-run seek/checkpoints or bootstrap-only replay. */
+  readonly snapshotMode?: SnapshotCapability;
+  /** Input frame compression mode (`"raw"` tick-by-tick or `"delta"` RLE frames). */
+  readonly inputEncoding?: "raw" | "delta";
+  /**
+   * Trust classification of the envelope checksum.
+   * Client checksums detect corruption/desync only (`"checksum-only"`); leaderboard authority requires `"verified-server"`.
+   */
+  readonly integrity?: "checksum-only" | "verified-server";
   readonly discreteEvents?: Readonly<Record<string, Readonly<Record<string, number | string>>>>;
   readonly checkpoints?: ReadonlyArray<{ readonly tick: number; readonly hash: string }>;
   readonly finalHash: string;
@@ -86,12 +97,16 @@ function assertNonEmptyString(value: unknown, fieldName: string): asserts value 
   }
 }
 
-function assertValidReplayInputs(inputs: unknown): void {
+function assertValidReplayInputs(inputs: unknown, maxInputs: number): number | null {
   if (!Array.isArray(inputs)) {
     throw new Error('Invalid ReplayEnvelopeV2: "inputs" must be an array.');
   }
+  if (inputs.length > maxInputs) {
+    throw new Error(`Invalid ReplayEnvelopeV2: "inputs" length (${inputs.length}) exceeds maxInputs (${maxInputs}).`);
+  }
 
   let prevTick = -Infinity;
+  let lastTick: number | null = null;
   for (let i = 0; i < inputs.length; i++) {
     const frame = inputs[i];
     if (!isPlainRecord(frame)) {
@@ -105,8 +120,10 @@ function assertValidReplayInputs(inputs: unknown): void {
         throw new Error(`Replay input ticks are not strictly monotonic at index ${i}.`);
       }
       prevTick = frame.t;
+      lastTick = frame.t;
     }
   }
+  return lastTick;
 }
 
 function assertValidCheckpoints(checkpoints: unknown): void {
@@ -132,13 +149,20 @@ function assertValidCheckpoints(checkpoints: unknown): void {
   }
 }
 
-function assertValidDiscreteEvents(discreteEvents: unknown): void {
+function assertValidDiscreteEvents(discreteEvents: unknown, maxDiscreteEvents: number): void {
   if (discreteEvents === undefined) return;
   if (!isPlainRecord(discreteEvents)) {
     throw new Error('Invalid ReplayEnvelopeV2: "discreteEvents" must be an object.');
   }
 
-  for (const [tickKey, bucket] of Object.entries(discreteEvents)) {
+  const entries = Object.entries(discreteEvents);
+  if (entries.length > maxDiscreteEvents) {
+    throw new Error(
+      `Invalid ReplayEnvelopeV2: "discreteEvents" bucket count (${entries.length}) exceeds maxDiscreteEvents (${maxDiscreteEvents}).`
+    );
+  }
+
+  for (const [tickKey, bucket] of entries) {
     if (!isPlainRecord(bucket)) {
       throw new Error(`Invalid ReplayEnvelopeV2: discreteEvents["${tickKey}"] must be an object.`);
     }
@@ -154,15 +178,31 @@ function assertValidDiscreteEvents(discreteEvents: unknown): void {
   }
 }
 
+interface EnvelopeValidationLimits {
+  readonly maxInputs: number;
+  readonly maxDiscreteEvents: number;
+}
+
+const DEFAULT_VALIDATION_LIMITS: EnvelopeValidationLimits = {
+  maxInputs: 100_000,
+  maxDiscreteEvents: 10_000,
+};
+
 function assertValidReplayEnvelopeStructure<TSnapshot, TFrame>(
   raw: unknown,
-  requireChecksum: false
+  requireChecksum: false,
+  limits?: EnvelopeValidationLimits
 ): asserts raw is Omit<ReplayEnvelopeV2<TSnapshot, TFrame>, "checksum">;
 function assertValidReplayEnvelopeStructure<TSnapshot, TFrame>(
   raw: unknown,
-  requireChecksum: true
+  requireChecksum: true,
+  limits?: EnvelopeValidationLimits
 ): asserts raw is ReplayEnvelopeV2<TSnapshot, TFrame>;
-function assertValidReplayEnvelopeStructure(raw: unknown, requireChecksum: boolean): void {
+function assertValidReplayEnvelopeStructure(
+  raw: unknown,
+  requireChecksum: boolean,
+  limits: EnvelopeValidationLimits = DEFAULT_VALIDATION_LIMITS
+): void {
   if (!isPlainRecord(raw) || raw.formatVersion !== 2) {
     throw new Error("Decoded replay does not match ReplayEnvelopeV2.");
   }
@@ -180,10 +220,47 @@ function assertValidReplayEnvelopeStructure(raw: unknown, requireChecksum: boole
   if (raw.initialSnapshot === undefined || raw.initialSnapshot === null) {
     throw new Error('Invalid ReplayEnvelopeV2: "initialSnapshot" is required.');
   }
+  if (
+    raw.snapshotMode !== undefined &&
+    raw.snapshotMode !== "bootstrap-only" &&
+    raw.snapshotMode !== "full-checkpoint"
+  ) {
+    throw new Error('Invalid ReplayEnvelopeV2: "snapshotMode" must be "bootstrap-only" or "full-checkpoint".');
+  }
+  if (
+    raw.inputEncoding !== undefined &&
+    raw.inputEncoding !== "raw" &&
+    raw.inputEncoding !== "delta"
+  ) {
+    throw new Error('Invalid ReplayEnvelopeV2: "inputEncoding" must be "raw" or "delta".');
+  }
+  if (
+    raw.integrity !== undefined &&
+    raw.integrity !== "checksum-only" &&
+    raw.integrity !== "verified-server"
+  ) {
+    throw new Error('Invalid ReplayEnvelopeV2: "integrity" must be "checksum-only" or "verified-server".');
+  }
 
-  assertValidReplayInputs(raw.inputs);
+  const lastTick = assertValidReplayInputs(raw.inputs, limits.maxInputs);
+  if (raw.totalTicks !== undefined) {
+    if (typeof raw.totalTicks !== "number" || !Number.isInteger(raw.totalTicks) || raw.totalTicks < 0) {
+      throw new Error('Invalid ReplayEnvelopeV2: "totalTicks" must be a non-negative integer.');
+    }
+    if (raw.inputEncoding !== "delta" && raw.totalTicks !== (raw.inputs as unknown[]).length) {
+      throw new Error(
+        `Invalid ReplayEnvelopeV2: totalTicks (${raw.totalTicks}) must equal inputs.length (${(raw.inputs as unknown[]).length}).`
+      );
+    }
+    if (raw.inputEncoding === "delta" && lastTick !== null && raw.totalTicks <= lastTick) {
+      throw new Error(
+        `Invalid ReplayEnvelopeV2: delta totalTicks (${raw.totalTicks}) must exceed final input tick (${lastTick}).`
+      );
+    }
+  }
+
   assertValidCheckpoints(raw.checkpoints);
-  assertValidDiscreteEvents(raw.discreteEvents);
+  assertValidDiscreteEvents(raw.discreteEvents, limits.maxDiscreteEvents);
   assertNonEmptyString(raw.finalHash, "finalHash");
 
   if (raw.createdAt !== undefined) {
@@ -229,6 +306,8 @@ export function decodeReplayEnvelope<TSnapshot = WorldSnapshot, TFrame = Compact
   options: {
     readonly prefix?: string;
     readonly maxLength?: number;
+    readonly maxInputs?: number;
+    readonly maxDiscreteEvents?: number;
     readonly migrations?: ReplayMigrationRegistry;
     readonly schema?: ConfigSchema<ReplayEnvelopeV2<TSnapshot, TFrame>>;
   } = {}
@@ -271,7 +350,10 @@ export function decodeReplayEnvelope<TSnapshot = WorldSnapshot, TFrame = Compact
     }
   }
 
-  assertValidReplayEnvelopeStructure<TSnapshot, TFrame>(parsed, true);
+  assertValidReplayEnvelopeStructure<TSnapshot, TFrame>(parsed, true, {
+    maxInputs: options.maxInputs ?? DEFAULT_VALIDATION_LIMITS.maxInputs,
+    maxDiscreteEvents: options.maxDiscreteEvents ?? DEFAULT_VALIDATION_LIMITS.maxDiscreteEvents,
+  });
 
   const { checksum, ...withoutChecksum } = parsed;
   const expectedChecksum = computeReplayChecksum(withoutChecksum);
@@ -317,6 +399,7 @@ export class DeterministicReplayRecorder<
       a: input.a ? ([...input.a] as [number, number]) : undefined,
       a2: input.a2 ? ([...input.a2] as [number, number]) : undefined,
       d: input.d ? { ...input.d } : undefined,
+      axes: input.axes ? [...input.axes] : undefined,
     } as TFrame;
     this.inputs.push(copy);
   }

@@ -62,12 +62,13 @@ flowchart TD
 
 ### Monorepo layout
 
-The monorepo currently contains **9 workspace packages** under `packages/`, plus the `server/` workspace. The repository root is the Expo application.
+The monorepo currently contains **10 workspace packages** under `packages/`, plus the `server/` workspace. The repository root is the Expo application.
 
 | Package / workspace | Responsibility |
 | ------------------- | -------------- |
 | `packages/core` | Platform-agnostic ECS runtime, physics, systems, snapshots/rollback, pooling, input and event infrastructure |
 | `packages/gameplay-kit` | Reusable arcade gameplay systems such as combat, spawning, power-ups, loot and achievements |
+| `packages/renderer-2d` | Backend-agnostic immediate 2D surface contract (`IRenderSurface2D`) and headless ephemeral VFX controller (`VisualFXController`) |
 | `packages/renderer-canvas` | Web/Canvas rendering adapter, shape drawers and background effects |
 | `packages/renderer-skia` | React Native Skia rendering adapter |
 | `packages/network` | Networking abstractions shared across transports |
@@ -211,6 +212,7 @@ Game-specific code currently lives in `src/games/<game-id>/`; shared game infras
 ```bash
 pnpm run build:core
 pnpm --filter=@arcadekernel/gameplay-kit build
+pnpm --filter=@arcadekernel/renderer-2d build
 pnpm run check:agent-guardrails
 pnpm run docs:check
 pnpm run typecheck:app
@@ -225,6 +227,7 @@ pnpm run check:i18n-contract
 pnpm run check:core-simulation-boundary
 pnpm run check:gameplay-kit-boundaries
 pnpm run check:network-boundaries
+pnpm run check:renderer-2d-boundaries
 pnpm run check:input-contract
 pnpm run check:gameplayfreeze-ownership
 pnpm run check:basegame-lifecycle

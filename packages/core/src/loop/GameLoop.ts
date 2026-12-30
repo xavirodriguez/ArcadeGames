@@ -24,13 +24,34 @@ export interface GameLoopErrorContext {
 export type GameLoopStage = "update" | "render" | "hud";
 
 /**
+ * Metadata passed to render subscribers alongside `(alpha, rawDeltaSeconds)`.
+ * @remarks
+ * Note that the passed object may be reused across frames to avoid per-frame allocations;
+ * consumers should read its fields synchronously rather than retaining the reference.
+ * @public
+ */
+export interface RenderFrameMeta {
+  /** Fractional leftover accumulator ratio in `[0, 1)`. */
+  readonly alpha: number;
+  /** Real elapsed frame delta in seconds, clamped to `[0, maxDelta]`. */
+  readonly rawDt: number;
+  /** Monotonic scheduler timestamp in milliseconds for this frame. */
+  readonly nowMs: number;
+}
+
+/**
  * Callback function signature executed on render frame updates.
  *
  * @param alpha - Fractional leftover accumulator ratio between 0.0 and 1.0 for sub-frame visual interpolation.
  * @param rawDeltaSeconds - Clamped real frame delta in seconds for visual-only FX/audio modulation.
+ * @param meta - Optional frame metadata object (`alpha`, `rawDt`, `nowMs`).
  * @public
  */
-export type RenderCallback = (alpha: number, rawDeltaSeconds: number) => void;
+export type RenderCallback = (
+  alpha: number,
+  rawDeltaSeconds: number,
+  meta?: RenderFrameMeta
+) => void;
 
 /**
  * Callback function signature executed on fixed simulation update steps.
@@ -122,6 +143,11 @@ export class GameLoop {
   private isRunning = false;
   private isPaused = false;
   private frameHandle: unknown;
+  private readonly frameMetaScratch: { alpha: number; rawDt: number; nowMs: number } = {
+    alpha: 0,
+    rawDt: 0,
+    nowMs: 0,
+  };
 
   private lastTickTime = 0;
   private watchdogIntervalId: ReturnType<typeof setInterval> | undefined = undefined;
@@ -176,6 +202,19 @@ export class GameLoop {
   }
 
   /**
+   * Whether the loop is currently active.
+   */
+  public get running(): boolean {
+    return this.isRunning;
+  }
+
+  private resetHudAccumulators(): void {
+    this.hudSubscribers.forEach((entry) => {
+      entry.elapsedMs = 0;
+    });
+  }
+
+  /**
    * Starts the game loop.
    */
   public start() {
@@ -183,6 +222,7 @@ export class GameLoop {
     this.isRunning = true;
     this.lastTime = this.scheduler.now();
     this.lastTickTime = Date.now();
+    this.resetHudAccumulators();
     if (!this.manual) {
       this.frameHandle = this.scheduler.requestFrame(this.loop);
     } else {
@@ -217,6 +257,7 @@ export class GameLoop {
     this.isPaused = false;
     this.lastTime = this.scheduler.now();
     this.lastTickTime = Date.now();
+    this.resetHudAccumulators();
     if (this.manual) {
       this.startWatchdog();
     }
@@ -289,8 +330,10 @@ export class GameLoop {
       let deltaTime = (now - this.lastTime) / 1000;
       this.lastTime = now;
 
-      // Prevent spiral of death
-      if (deltaTime > this.maxDelta) {
+      // Clamp backwards clock jumps and prevent spiral of death
+      if (deltaTime < 0) {
+        deltaTime = 0;
+      } else if (deltaTime > this.maxDelta) {
         deltaTime = this.maxDelta;
       }
 
@@ -308,13 +351,16 @@ export class GameLoop {
 
       currentPhase = "render";
       const alpha = this.accumulator / this.step;
+      this.frameMetaScratch.alpha = alpha;
+      this.frameMetaScratch.rawDt = deltaTime;
+      this.frameMetaScratch.nowMs = now;
       const runRender = (sub: RenderCallback) => {
         if (!this.isolateStageErrors) {
-          sub(alpha, deltaTime);
+          sub(alpha, deltaTime, this.frameMetaScratch);
           return;
         }
         try {
-          sub(alpha, deltaTime);
+          sub(alpha, deltaTime, this.frameMetaScratch);
         } catch (renderErr) {
           const normalized = normalizeError(renderErr);
           this.lastError = normalized;
@@ -415,6 +461,22 @@ export class GameLoop {
   /** Detaches the active view renderer without stopping the simulation loop. */
   public detachRenderer(): void {
     this.attachedRenderer = null;
+  }
+
+  /**
+   * Executes a single synchronous frame advance; alias for {@link tick} suited for manual/headless drivers.
+   * @param nowMs - Optional monotonic timestamp in milliseconds.
+   */
+  public stepFrame(nowMs?: number): void {
+    this.tick(nowMs);
+  }
+
+  /**
+   * Subscribes a cadenced callback executed at most once every `intervalSec` seconds.
+   * @returns A function to unsubscribe.
+   */
+  public subscribeCadenced(intervalSec: number, callback: () => void): () => void {
+    return this.subscribeHud(Math.max(0, intervalSec) * 1000, callback);
   }
 
   /**

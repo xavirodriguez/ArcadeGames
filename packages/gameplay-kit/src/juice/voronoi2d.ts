@@ -26,6 +26,48 @@ export interface VoronoiShard {
   readonly spin: number;
 }
 
+/** Bounded retention budget for procedural craters and shrapnel shards. @public */
+export interface VoronoiFXBudget {
+  readonly maxCraters: number;
+  readonly maxShards: number;
+}
+
+/**
+ * Appends a Voronoi crater polygon to `target`, evicting oldest craters beyond `maxCraters`.
+ * @public
+ */
+export function appendVoronoiCrater(
+  target: Vec2[][],
+  crater: Vec2[],
+  maxCraters = 22
+): void {
+  const cap = Math.max(0, Math.floor(maxCraters));
+  if (cap === 0) return;
+  target.push(crater);
+  if (target.length > cap) {
+    target.splice(0, target.length - cap);
+  }
+}
+
+/**
+ * Appends Voronoi shards to `target`, evicting oldest shards beyond `maxShards`.
+ * @public
+ */
+export function appendVoronoiShards(
+  target: VoronoiShard[],
+  shards: readonly VoronoiShard[],
+  maxShards = 110
+): void {
+  const cap = Math.max(0, Math.floor(maxShards));
+  if (cap === 0 || shards.length === 0) return;
+  for (let i = 0; i < shards.length; i++) {
+    target.push(shards[i]);
+  }
+  if (target.length > cap) {
+    target.splice(0, target.length - cap);
+  }
+}
+
 function clipPolygonHalfPlane(
   polygon: readonly Vec2[],
   px: number,

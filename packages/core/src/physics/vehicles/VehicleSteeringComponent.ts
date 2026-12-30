@@ -62,14 +62,34 @@ export interface VehicleSteeringComponent extends Component {
   brakeDeceleration?: number;
   /** Optional separate reverse top speed limit. */
   maxReverseSpeed?: number;
+  /** Optional speed threshold at which full steering authority is reached when `allowPivotAtRest` is `false`. */
+  fullSteerSpeed?: number;
+  /** Optional slip angle threshold (radians) above which `isDrifting` is reported `true`. */
+  driftSlipThreshold?: number;
+  /** Optional turbo boost multiplier applied when turbo is active (defaults to `1.4`). */
+  turboBoostMultiplier?: number;
+  /** Optional minimum turbo fuel (`0..1`) required to ignite turbo. */
+  minTurboThreshold?: number;
+  /** Optional turbo fuel drained per second while turbo is active. */
+  turboDrainPerSec?: number;
+  /** Optional passive turbo fuel regenerated per second when turbo is inactive. */
+  turboRegenPerSec?: number;
+  /** Optional additional turbo fuel gained per second while drifting. */
+  driftTurboGain?: number;
   /** Optional handbrake/drift input flag. */
   drift?: boolean;
   /** Optional brake input flag. */
   brake?: boolean;
+  /** Optional turbo boost input flag. */
+  turbo?: boolean;
+  /** Current turbo fuel in `[0, 1]` when turbo tuning is enabled. */
+  turboFuel?: number;
   /** Computed slip angle in radians updated by `VehicleSteeringSystem`. */
   slipAngle?: number;
   /** Computed drift flag updated by `VehicleSteeringSystem`. */
   isDrifting?: boolean;
+  /** Computed active turbo flag updated by `VehicleSteeringSystem`. */
+  isTurboActive?: boolean;
 }
 
 /**

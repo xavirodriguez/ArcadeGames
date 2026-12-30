@@ -59,6 +59,7 @@ export { SnapshotRestoreSoA } from "./snapshots/SnapshotRestoreSoA";
 export { SoADeserializer } from "./snapshots/SoADeserializer";
 export { hashAoS, hashSoA, hashWorldSnapshot } from "./snapshots/SnapshotHash";
 export {
+  CanonicalHasher64,
   canonicalSerialize,
   hashCanonicalString64,
   hashCanonicalValue64
@@ -80,11 +81,13 @@ export type { SimulationClocks } from "./runtime/DeterministicSimulation";
 
 // Input and simulation contracts
 export {
+  decodeInputFramesDelta,
   dequantizeAxisInt16,
+  encodeInputFramesDelta,
   quantizeAxisInt16
 } from "./input/InputFrame";
 export type { CompactInputFrame, InputSource } from "./input/InputFrame";
-export type { Simulation } from "./runtime/Simulation";
+export type { Simulation, SnapshotCapability } from "./runtime/Simulation";
 
 // Pure trail component primitives
 export type { TrailComponent } from "./ecs/CoreComponents";
@@ -126,7 +129,29 @@ export type {
   GameLoopErrorContext,
   GameLoopStage,
   RenderCallback,
+  RenderFrameMeta,
   UpdateCallback
 } from "./loop/GameLoop";
+export { LoopCoordinator } from "./loop/LoopCoordinator";
+export type {
+  LoopCoordinatorCallbacks,
+  LoopCoordinatorConfig,
+  LoopStage,
+  RenderSink
+} from "./loop/LoopCoordinator";
 export { browserFrameScheduler } from "./loop/FrameScheduler";
 export type { FrameScheduler } from "./loop/FrameScheduler";
+
+// Pure 2D geometry primitives
+export {
+  intersectSegmentRectT,
+  pointToSegmentDist,
+  pointToSegmentDistSq,
+  resolveCircleRect,
+  rotateVector2D
+} from "./physics/utils/geometryPrimitives";
+export type {
+  Circle2D,
+  CircleRectResolution,
+  Rect2D
+} from "./physics/utils/geometryPrimitives";

@@ -31,6 +31,7 @@ const mockCreateBuffer = jest.fn().mockImplementation((channels, length, sampleR
 }));
 
 class MockAudioContext {
+  public static customCreateBufferSource: (() => unknown) | null = null;
   public state = "suspended";
   public currentTime = 10;
   public sampleRate = 44100;
@@ -46,7 +47,9 @@ class MockAudioContext {
   });
 
   public createGain = jest.fn().mockReturnValue(mockGainNode);
-  public createBufferSource = jest.fn().mockReturnValue(mockSourceNode);
+  public createBufferSource = jest.fn().mockImplementation(() => {
+    return MockAudioContext.customCreateBufferSource ? MockAudioContext.customCreateBufferSource() : mockSourceNode;
+  });
   public createStereoPanner = jest.fn().mockReturnValue(mockStereoPannerNode);
   public createBuffer = mockCreateBuffer;
 }
@@ -72,6 +75,7 @@ describe("WebAudioPlayer", () => {
   let originalAudioContext: any;
   let originalAudio: any;
   let originalFetch: any;
+  const mockFetch = jest.fn();
 
   beforeAll(() => {
     originalWindow = (global as any).window;
@@ -82,7 +86,7 @@ describe("WebAudioPlayer", () => {
     (global as any).window = global;
     (global as any).AudioContext = MockAudioContext;
     (global as any).Audio = MockAudio;
-    (global as any).fetch = jest.fn();
+    (global as any).fetch = mockFetch;
   });
 
   afterAll(() => {
@@ -95,6 +99,7 @@ describe("WebAudioPlayer", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockAudioSources.length = 0;
+    MockAudioContext.customCreateBufferSource = null;
   });
 
   test("initializes AudioContext and GainNodes correctly", () => {
@@ -222,5 +227,46 @@ describe("WebAudioPlayer", () => {
     await expect(preloadSharedAudioManifest(mockAudioPlayer)).resolves.not.toThrow();
     expect(mockLoadSFX).toHaveBeenCalled();
     expect(mockLoadSFX.mock.calls.length).toBeGreaterThan(10);
+  });
+
+  test("stopSFX stops individual voice handles or all voices of a cue", async () => {
+    const mockArrayBuffer = new ArrayBuffer(8);
+    mockFetch.mockResolvedValue({
+      ok: true,
+      headers: { get: () => "audio/mpeg" },
+      arrayBuffer: async () => mockArrayBuffer
+    });
+
+    const sources: Array<{ stop: jest.Mock; start: jest.Mock; connect: jest.Mock; playbackRate: { setValueAtTime: jest.Mock }; buffer: null }> = [];
+    MockAudioContext.customCreateBufferSource = () => {
+      const node = {
+        buffer: null,
+        playbackRate: { setValueAtTime: jest.fn() },
+        connect: jest.fn(),
+        start: jest.fn(),
+        stop: jest.fn(),
+      };
+      sources.push(node);
+      return node;
+    };
+
+    const player = new WebAudioPlayer();
+    await player.loadSFX("laser", "/audio/laser.mp3");
+
+    const handle1 = player.playSFX("laser");
+    const handle2 = player.playSFX("laser");
+    const handle3 = player.playSFX("laser");
+    expect(typeof handle1).toBe("number");
+    expect(handle1).not.toBe(handle2);
+
+    player.stopSFX("laser", handle1 ?? undefined);
+    expect(sources[0].stop).toHaveBeenCalledTimes(1);
+    expect(sources[1].stop).not.toHaveBeenCalled();
+    expect(sources[2].stop).not.toHaveBeenCalled();
+
+    // Stop remaining voices for "laser"
+    player.stopSFX("laser");
+    expect(sources[1].stop).toHaveBeenCalledTimes(1);
+    expect(sources[2].stop).toHaveBeenCalledTimes(1);
   });
 });

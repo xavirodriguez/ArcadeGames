@@ -5,6 +5,7 @@ import {
   type AudioAssetDefinition,
   type AudioAssetSource,
   type AudioPlayOptions,
+  type AudioVoiceHandle,
   type IAudioPlayer,
   type LoopPlayOptions
 } from "@arcadekernel/core";
@@ -82,6 +83,11 @@ export class ExpoAudioPlayer implements IAudioPlayer {
   private sfxPoolIndices = new Map<string, number>();
   private sfxSources = new Map<string, AudioSource>();
   private sfxLastPlayTime = new Map<string, number>();
+  private activeSfxVoices = new Map<
+    AudioVoiceHandle,
+    { id: string; player: AudioPlayer | null; cancelled: boolean }
+  >();
+  private nextVoiceHandle = 1;
   private loopPlayers = new Map<string, AudioPlayer>();
 
   private bgmPlayer: AudioPlayer | null = null;
@@ -202,7 +208,7 @@ export class ExpoAudioPlayer implements IAudioPlayer {
    * @param id - Sound effect identifier.
    * @param options - Playback options like volume, pitchRange, or cooldownMs.
    */
-  public playSFX(id: string, options?: AudioPlayOptions): void {
+  public playSFX(id: string, options?: AudioPlayOptions): AudioVoiceHandle | void {
     const opts: AudioPlayOptions = options ?? {};
 
     const now = performance.now();
@@ -214,26 +220,94 @@ export class ExpoAudioPlayer implements IAudioPlayer {
     }
     this.sfxLastPlayTime.set(id, now);
 
+    const handle = this.nextVoiceHandle++;
     const pool = this.sfxPools.get(id);
     if (!pool || pool.length === 0) {
+      const pendingVoice: { id: string; player: AudioPlayer | null; cancelled: boolean } = {
+        id,
+        player: null,
+        cancelled: false,
+      };
+      this.activeSfxVoices.set(handle, pendingVoice);
+
       // Lazy attempt to load/create if sound was requested without prior loadSFX.
       // Load from the asset id (manifest lookup), never from playback options.
       this.loadSFX(id, id)
         .then(() => {
+          const entry = this.activeSfxVoices.get(handle);
+          if (!entry || entry.cancelled) {
+            this.activeSfxVoices.delete(handle);
+            return;
+          }
           const loadedPool = this.sfxPools.get(id);
           if (loadedPool && loadedPool.length > 0) {
             const player = this.selectPlayerFromPool(id, loadedPool);
+            entry.player = player;
             this.triggerPlayerSFX(id, player, opts);
+          } else {
+            this.activeSfxVoices.delete(handle);
           }
         })
         .catch((e) => {
+          this.activeSfxVoices.delete(handle);
           console.warn(`[ExpoAudioPlayer] Failed lazy load for SFX "${id}":`, e);
         });
-      return;
+      return handle;
     }
 
     const player = this.selectPlayerFromPool(id, pool);
+    this.activeSfxVoices.set(handle, { id, player, cancelled: false });
     this.triggerPlayerSFX(id, player, opts);
+    return handle;
+  }
+
+  /**
+   * Stops a specific SFX voice handle, or all active voices for `id` when no handle is given.
+   */
+  public stopSFX(id: string, voiceHandle?: AudioVoiceHandle): void {
+    if (voiceHandle !== undefined) {
+      const entry = this.activeSfxVoices.get(voiceHandle);
+      if (!entry || entry.id !== id) return;
+      entry.cancelled = true;
+      this.activeSfxVoices.delete(voiceHandle);
+      if (entry.player && !this.isPlayerHeldByOtherVoice(entry.player)) {
+        this.pauseNativePlayer(entry.player);
+      }
+      return;
+    }
+
+    for (const [handle, entry] of Array.from(this.activeSfxVoices.entries())) {
+      if (entry.id !== id) continue;
+      entry.cancelled = true;
+      this.activeSfxVoices.delete(handle);
+      if (entry.player) {
+        this.pauseNativePlayer(entry.player);
+      }
+    }
+
+    const pool = this.sfxPools.get(id);
+    if (pool) {
+      for (const player of pool) {
+        this.pauseNativePlayer(player);
+      }
+    }
+  }
+
+  private isPlayerHeldByOtherVoice(player: AudioPlayer): boolean {
+    for (const entry of this.activeSfxVoices.values()) {
+      if (!entry.cancelled && entry.player === player) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private pauseNativePlayer(player: AudioPlayer): void {
+    try {
+      player.pause();
+    } catch {
+      // Defensive safe catch
+    }
   }
 
   /**
@@ -566,6 +640,11 @@ export class ExpoAudioPlayer implements IAudioPlayer {
         }
       }
     }
+
+    for (const entry of this.activeSfxVoices.values()) {
+      entry.cancelled = true;
+    }
+    this.activeSfxVoices.clear();
 
     this.sfxPools.clear();
     this.sfxPoolIndices.clear();

@@ -11,7 +11,7 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
   let world: World<AsteroidsComponentRegistry, AsteroidsEventRegistry, AsteroidsBlueprintMap>;
 
   beforeEach(async () => {
-    game = new AsteroidsGame({ headless: true });
+    game = new AsteroidsGame({ headless: true, seed: 12345 });
     await game.init();
     world = game.getWorld();
     world.gameplayRandom.unlock(); // Unlock for testing convenience
@@ -572,6 +572,9 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
     it("should maintain a single preview singularity entity ID across charging frames (AST-007)", () => {
       const ship = createShip({ world, x: 100, y: 100 });
       world.addComponent(ship, { type: "LocalPlayer" });
+      // Prevent random hyperspace destinations from colliding with the wave-guard asteroid
+      // and triggering a center respawn on the teleport tick.
+      world.addComponent(ship, { type: "Invulnerable", remaining: 10 });
       world.addComponent(ship, {
         type: "Input",
         actions: ["hyperspace"],
@@ -602,6 +605,9 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
     it("should charge hyperspace while holding key and render a transient preview singularity", () => {
       const ship = createShip({ world, x: 100, y: 100 });
       world.addComponent(ship, { type: "LocalPlayer" });
+      // Prevent random hyperspace destinations from colliding with the wave-guard asteroid
+      // and triggering a center respawn on the teleport tick.
+      world.addComponent(ship, { type: "Invulnerable", remaining: 10 });
       world.addComponent(ship, {
         type: "Input",
         actions: ["hyperspace"],
@@ -638,6 +644,9 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
     it("should cancel hyperspace charging if key is released", () => {
       const ship = createShip({ world, x: 100, y: 100 });
       world.addComponent(ship, { type: "LocalPlayer" });
+      // Prevent random hyperspace destinations from colliding with the wave-guard asteroid
+      // and triggering a center respawn on the teleport tick.
+      world.addComponent(ship, { type: "Invulnerable", remaining: 10 });
       world.addComponent(ship, {
         type: "Input",
         actions: ["hyperspace"],
@@ -669,6 +678,9 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
     it("should remove hyperspace preview singularity entity when charge completes", () => {
       const ship = createShip({ world, x: 100, y: 100 });
       world.addComponent(ship, { type: "LocalPlayer" });
+      // Prevent random hyperspace destinations from colliding with the wave-guard asteroid
+      // and triggering a center respawn on the teleport tick.
+      world.addComponent(ship, { type: "Invulnerable", remaining: 10 });
       world.addComponent(ship, {
         type: "Input",
         actions: ["hyperspace"],
@@ -708,6 +720,9 @@ describe("Asteroids Gameplay, Physics & Collision Systems", () => {
     it("should teleport ship and apply cooldown when charge completes", () => {
       const ship = createShip({ world, x: 100, y: 100 });
       world.addComponent(ship, { type: "LocalPlayer" });
+      // Prevent random hyperspace destinations from colliding with the wave-guard asteroid
+      // and triggering a center respawn on the teleport tick.
+      world.addComponent(ship, { type: "Invulnerable", remaining: 10 });
       world.addComponent(ship, {
         type: "Input",
         actions: ["hyperspace"],

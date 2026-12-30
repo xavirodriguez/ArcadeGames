@@ -86,6 +86,17 @@ export interface AoSWorldSnapshot extends BaseWorldSnapshot {
 }
 
 // @public
+export function appendSeedQueryParams(baseUrl: string, seed: number, extraParams?: Readonly<Record<string, string>>): string;
+
+// @public
+export interface AppLifecycleAdapter {
+    dispose?(): void;
+    onBackground(listener: () => void): () => void;
+    onForeground(listener: () => void): () => void;
+    prefersReducedMotion(): boolean;
+}
+
+// @public
 export function applyCameraTransform<TContext>(ctx: TContext, camera: ExtractedCameraState, adapter: CameraTransformAdapter<TContext>): void;
 
 // @public
@@ -199,6 +210,76 @@ export const ArcadeState: {
 export type ArcadeState = typeof ArcadeState[keyof typeof ArcadeState];
 
 // @public
+export interface ArcadeVehicleInput {
+    readonly brake?: boolean;
+    readonly drift?: boolean;
+    readonly steering: number;
+    readonly throttle: number;
+    readonly turbo?: boolean;
+}
+
+// @public
+export interface ArcadeVehicleParams {
+    // (undocumented)
+    readonly acceleration: number;
+    readonly allowPivotAtRest?: boolean;
+    readonly brakeDeceleration?: number;
+    // (undocumented)
+    readonly driftFactor: number;
+    readonly driftSlipThreshold?: number;
+    readonly driftTurboGain?: number;
+    readonly fullSteerSpeed?: number;
+    readonly longitudinalDrag?: number;
+    readonly maxReverseSpeed?: number;
+    // (undocumented)
+    readonly maxSpeed: number;
+    readonly minTurboThreshold?: number;
+    // (undocumented)
+    readonly steeringRate: number;
+    // (undocumented)
+    readonly traction: number;
+    readonly turboBoostMultiplier?: number;
+    readonly turboDrainPerSec?: number;
+    readonly turboRegenPerSec?: number;
+}
+
+// @public
+export interface ArcadeVehicleState {
+    // (undocumented)
+    readonly rotation: number;
+    // (undocumented)
+    readonly turboFuel?: number;
+    // (undocumented)
+    readonly vx: number;
+    // (undocumented)
+    readonly vy: number;
+}
+
+// @public
+export interface ArcadeVehicleStepResult {
+    // (undocumented)
+    readonly isDrifting: boolean;
+    // (undocumented)
+    readonly isTurboActive: boolean;
+    // (undocumented)
+    readonly rotation: number;
+    // (undocumented)
+    readonly slipAngle: number;
+    // (undocumented)
+    readonly speed: number;
+    // (undocumented)
+    readonly turboFuel: number;
+    // (undocumented)
+    readonly vLat: number;
+    // (undocumented)
+    readonly vLong: number;
+    // (undocumented)
+    readonly vx: number;
+    // (undocumented)
+    readonly vy: number;
+}
+
+// @public
 export function asCoreWorld<TComponents extends ComponentRegistry>(world: World<TComponents>): World<CoreComponentRegistry>;
 
 // @public
@@ -283,6 +364,18 @@ export interface AssistRule {
 export type AsteroidsRoleKey = CommonRoleKey | "player-ship" | "player-bullet" | "asteroid" | "asteroid-large" | "asteroid-medium" | "asteroid-small" | "thrustFlame" | "spark" | "hitFlash" | "bulletTrail" | "bulletCore" | "overlay" | "border" | "ufo";
 
 // @public
+export interface AsyncKeyValueStorageAdapter {
+    // (undocumented)
+    getItem(key: string): Promise<string | null>;
+    // (undocumented)
+    readonly kind: "async";
+    // (undocumented)
+    removeItem(key: string): Promise<void>;
+    // (undocumented)
+    setItem(key: string, value: string): Promise<void>;
+}
+
+// @public
 export interface AudioAsset {
     id: string;
     path: string;
@@ -298,6 +391,49 @@ export interface AudioAssetDefinition {
 export type AudioAssetSource = AssetSource;
 
 // @public
+export class AudioCueController {
+    constructor(player: IAudioPlayer, config?: AudioCueControllerConfig);
+    getActiveVoiceCount(cueId?: string): number;
+    play(cueId: string, overrides?: AudioPlayOptions): AudioCuePlayResult;
+    reset(): void;
+    setPolicy(cueId: string, policy: AudioCuePolicy): void;
+}
+
+// @public
+export interface AudioCueControllerConfig {
+    readonly defaultVoiceDurationMs?: number;
+    readonly maxConcurrentVoices?: number;
+    readonly now?: () => number;
+    readonly policies?: Readonly<Record<string, AudioCuePolicy>>;
+    readonly random?: AudioRandomSource;
+}
+
+// @public
+export interface AudioCuePlayResult {
+    // (undocumented)
+    readonly playbackRate?: number;
+    // (undocumented)
+    readonly played: boolean;
+    // (undocumented)
+    readonly reason?: "throttled" | "cue-voice-limit" | "global-voice-limit";
+    // (undocumented)
+    readonly stolenVoice?: boolean;
+    // (undocumented)
+    readonly volume?: number;
+}
+
+// @public
+export interface AudioCuePolicy {
+    readonly basePlaybackRate?: number;
+    readonly maxVoices?: number;
+    readonly minIntervalMs?: number;
+    readonly pitchRange?: number;
+    readonly priority?: number;
+    readonly voiceDurationMs?: number;
+    readonly volume?: number;
+}
+
+// @public
 export interface AudioPlayOptions {
     cooldownMs?: number;
     detune?: number;
@@ -305,6 +441,15 @@ export interface AudioPlayOptions {
     playbackRate?: number;
     volume?: number;
 }
+
+// @public
+export interface AudioRandomSource {
+    // (undocumented)
+    next(): number;
+}
+
+// @public
+export type AudioVoiceHandle = number;
 
 // @public
 export interface AuthoritativeServerState {
@@ -575,6 +720,7 @@ export interface BaseGameConfig<TComponents extends ComponentRegistry = Componen
     inputSystem?: IInputSystem<TInput>;
     isMultiplayer?: boolean;
     manualLoop?: boolean;
+    onListenerError?: (error: unknown, context: EventBusListenerErrorContext) => void;
     pauseKey?: string;
     restartKey?: string;
     sceneManagerFactory?: (world: World<TComponents, TEvents, TBlueprints>, eventBus: EventBus<TEvents>) => SceneManager<TComponents, TEvents>;
@@ -674,15 +820,16 @@ export interface BeltInputComponent extends Component {
 }
 
 // @public
-export class BinaryCompression {
-    // (undocumented)
-    static pack(packet: unknown): Uint8Array;
-    // (undocumented)
-    static unpack<T = unknown>(packet: Uint8Array | ArrayBuffer | Buffer): T;
+export type BindingSet<TExtra extends string = never> = InputBinding<TExtra>[];
+
+// @public
+export interface BindLifecycleOptions {
+    readonly autoResume?: boolean;
+    readonly onResetInput?: () => void;
 }
 
 // @public
-export type BindingSet<TExtra extends string = never> = InputBinding<TExtra>[];
+export function bindLifecycleToLoop(lifecycle: AppLifecycleAdapter, target: LifecyclePauseTarget, options?: BindLifecycleOptions): () => void;
 
 // @public
 export type BlueprintArgs<TBlueprints, TId extends keyof TBlueprints> = TBlueprints[TId] extends BlueprintDefinition<ComponentRegistry, EventRegistry, infer TArgs> ? TArgs : never;
@@ -777,6 +924,9 @@ export function buildSnapshotMetadata<TComponents extends ComponentRegistry>(wor
 }): BaseWorldSnapshot & {
     isSoA: true;
 };
+
+// @public
+export function buildTrailRibbonGeometry(trail: TrailComponent, options?: TrailRibbonGeometryOptions, out?: TrailRibbonSegment[]): number;
 
 // Warning: (ae-forgotten-export) The symbol "ScreenConfigInsets" needs to be exported by the entry point index.d.ts
 //
@@ -903,6 +1053,9 @@ export interface CanonicalInputState<TExtra extends string = never> {
 }
 
 // @public
+export function canonicalSerialize(value: unknown, ancestors?: WeakSet<object>): string;
+
+// @public
 export function canonicalToInputFrame<TExtra extends string = never>(state: CanonicalInputState<TExtra>, tick: number, protocolVersion?: number): InputFrame;
 
 // @public
@@ -978,28 +1131,23 @@ export interface CircleShape extends BaseShape {
 export function clamp(value: number, min: number, max: number): number;
 
 // @public
+export function clampStickVector(x: number, y: number, maxLen?: number): {
+    x: number;
+    y: number;
+};
+
+// @public
 export function clearAllTrails(world: World<CoreComponentRegistry>): void;
 
 // @public
 export function clearSpriteFailure(entity: Entity): void;
 
 // @public
-export class ClientAckTracker {
-    getCurrentSequence(sessionId: string): number;
+export interface ClipboardAdapter {
     // (undocumented)
-    getIdleTime(sessionId: string): number;
+    copyText(text: string): Promise<boolean>;
     // (undocumented)
-    getLastAckedSequence(sessionId: string): number;
-    // (undocumented)
-    nextSequence(sessionId: string): number;
-    recordAck(sessionId: string, sequence: number, _tick: number): void;
-    removeSession(sessionId: string): void;
-    tryRecordAck(sessionId: string, sequence: number, _tick: number): {
-        ok: true;
-    } | {
-        ok: false;
-        reason: "invalid" | "out-of-range" | "regressive";
-    };
+    readText?(): Promise<string | null>;
 }
 
 // @public
@@ -1163,7 +1311,9 @@ export type CommonRoleKey = "primary" | "secondary" | "accent" | "player" | "ene
 // @public
 export interface CompactInputFrame {
     a?: [number, number];
+    a2?: [number, number];
     b: number;
+    d?: Readonly<Record<string, number | string>>;
     t: number;
 }
 
@@ -1244,6 +1394,9 @@ export function computeLogicalDimensions(canvasWidth: number, canvasHeight: numb
 };
 
 // @public
+export function computeReplayChecksum<TSnapshot, TFrame>(envelope: Omit<ReplayEnvelopeV2<TSnapshot, TFrame>, "checksum">): string;
+
+// @public
 export function computeShipPhysics(transform: {
     rotation: number;
 }, velocity: {
@@ -1315,6 +1468,39 @@ export class ConfigService {
 export class ConsoleGameErrorReporter implements GameErrorReporter {
     // (undocumented)
     report(error: GameError): void;
+}
+
+// @public
+export interface ContinuousAudioLoopConfig {
+    readonly basePlaybackRate?: number;
+    readonly baseVolume?: number;
+    readonly cueId: string;
+    readonly driftRateBonus?: number;
+    readonly driftVolumeBonus?: number;
+    readonly smoothingRate?: number;
+    readonly speedRateGain?: number;
+    readonly speedVolumeGain?: number;
+    readonly turboRateBonus?: number;
+    readonly turboVolumeBonus?: number;
+}
+
+// @public
+export class ContinuousAudioLoopController {
+    constructor(player: IAudioPlayer, config: ContinuousAudioLoopConfig);
+    start(): void;
+    stop(): void;
+    update(state: ContinuousLoopModulationState, deltaSeconds: number): {
+        volume: number;
+        playbackRate: number;
+    };
+}
+
+// @public
+export interface ContinuousLoopModulationState {
+    readonly isDrifting?: boolean;
+    readonly isPaused?: boolean;
+    readonly isTurbo?: boolean;
+    readonly speedRatio: number;
 }
 
 // @public
@@ -1737,6 +1923,9 @@ export function createEmptyRawInputState(): RawInputState;
 export function createEntityBuilder<TComponents extends ComponentRegistry = CoreComponentRegistry, TEvents extends EventRegistry = EventRegistry, TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>>(world: World<TComponents, TEvents, TBlueprints>, entity?: Entity): EntityBuilder<TComponents, TEvents, TBlueprints>;
 
 // @public
+export function createHapticsAdapterFromDevice(device: IHapticDevice, enabledInitially?: boolean): HapticsAdapter;
+
+// @public
 export function createMulberry32(seed: number): () => number;
 
 // @public
@@ -1786,6 +1975,28 @@ export function createVehicleWaypoint(waypoints: VehicleWaypointNode[], targetRa
 
 // @public
 export function createVisualTheme(primaryColor?: string, secondaryColor?: string, accentColor?: string, shapeTokens?: VisualThemeShapeTokens): VisualTheme;
+
+// @public
+export function createWebAppLifecycleAdapter(options?: WebAppLifecycleOptions): AppLifecycleAdapter;
+
+// @public
+export function createWebClipboardAdapter(clipboard?: {
+    writeText?(text: string): Promise<void>;
+    readText?(): Promise<string>;
+} | null): ClipboardAdapter;
+
+// @public
+export function createWebDeepLinkSeedAdapter(locationLike?: {
+    search?: string;
+    origin?: string;
+    pathname?: string;
+} | null): DeepLinkSeedAdapter;
+
+// @public
+export function createWebHapticsAdapter(options?: WebHapticsAdapterOptions): HapticsAdapter;
+
+// @public
+export function createWebStorageAdapter(storage?: WebStorageLike | null): SyncKeyValueStorageAdapter | null;
 
 // @public
 export class CrossfadeTransition extends BaseOffscreenTransitionEffect {
@@ -1951,6 +2162,23 @@ export interface DebugManager {
 }
 
 // @public
+export function decayTrailPoints(trail: TrailComponent, decayCount?: number): void;
+
+// @public
+export function decodeBase64Url(input: string): Uint8Array;
+
+// @public
+export function decodeReplayEnvelope<TSnapshot = WorldSnapshot, TFrame = CompactInputFrame>(encoded: string, options?: {
+    readonly prefix?: string;
+    readonly maxLength?: number;
+    readonly migrations?: ReplayMigrationRegistry;
+    readonly schema?: ConfigSchema<ReplayEnvelopeV2<TSnapshot, TFrame>>;
+}): ReplayEnvelopeV2<TSnapshot, TFrame>;
+
+// @public
+export function decodeUtf8(bytes: Uint8Array): string;
+
+// @public
 export class DeductionEngine {
     constructor(rules?: DeductionRule[] | Record<string, DeductionRule>, runtime?: StoryRuntime);
     bindRuntime(runtime: StoryRuntime): void;
@@ -1978,6 +2206,14 @@ export interface DeductionRule {
 }
 
 // @public
+export interface DeepLinkSeedAdapter {
+    // (undocumented)
+    buildShareUrl(seed: number, extraParams?: Readonly<Record<string, string>>): string;
+    // (undocumented)
+    getInitialSeedParam(): number | null;
+}
+
+// @public
 export type DeepReadonly<T> = T extends (...args: unknown[]) => unknown ? T : T extends readonly unknown[] ? ReadonlyArray<DeepReadonly<T[number]>> : T extends object ? {
     readonly [K in keyof T]: DeepReadonly<T[K]>;
 } : T;
@@ -1989,10 +2225,16 @@ export const DEFAULT_ACCESSIBILITY_ASSISTS: AccessibilityAssistsConfig;
 export const DEFAULT_AUDIO_PRESETS: Record<string, AudioPlayOptions>;
 
 // @public
+export const DEFAULT_HAPTIC_DEVICE_PATTERNS: Readonly<Record<SemanticHapticCue, string>>;
+
+// @public
 export const DEFAULT_META_PROGRESSION_STATE: MetaProgressionState;
 
 // @public
 export const DEFAULT_SPRITE_ANIMATOR_SYSTEM_CONFIG: SystemConfig;
+
+// @public
+export const DEFAULT_WEB_HAPTIC_PATTERNS: Readonly<Record<SemanticHapticCue, number | number[]>>;
 
 // @public
 export interface DeltaSnapshotPayload {
@@ -2003,20 +2245,44 @@ export interface DeltaSnapshotPayload {
 }
 
 // @public
-export class DeterministicReplayPlayer {
-    constructor(replay: Replay);
+export function dequantizeAxisInt16(quantized: number): number;
+
+// @public
+export class DeterministicReplayPlayer<TSnapshot = WorldSnapshot, TFrame = CompactInputFrame> {
+    constructor(replay: Replay<TSnapshot, TFrame>);
     getProgress(): number;
     isFinished(): boolean;
-    playNextTick(simulation: Simulation): boolean;
-    prepareSimulation(simulation: Simulation): void;
+    playNextTick(simulation: Simulation<TSnapshot, TFrame>): boolean;
+    prepareSimulation(simulation: Simulation<TSnapshot, TFrame>): void;
 }
 
 // @public
-export class DeterministicReplayRecorder {
+export class DeterministicReplayRecorder<TSnapshot = WorldSnapshot, TFrame extends CompactInputFrame = CompactInputFrame> {
     constructor(gameName: string, seed: number);
-    captureInitialState(simulation: Simulation): void;
-    compileReplay(): Replay;
-    recordFrame(input: CompactInputFrame): void;
+    captureInitialState(simulation: Simulation<TSnapshot, TFrame>): void;
+    compileReplay(): Replay<TSnapshot, TFrame>;
+    recordFrame(input: TFrame): void;
+}
+
+// @public
+export abstract class DeterministicSimulationBase {
+    constructor(seed: number, presentationSalt?: number);
+    protected advanceApplicationClock(): void;
+    protected advancePresentationClock(): void;
+    protected advanceSimulationClock(): void;
+    // (undocumented)
+    get applicationStep(): number;
+    // (undocumented)
+    readonly gameplayRng: SeededRandom;
+    // (undocumented)
+    getClocks(): SimulationClocks;
+    // (undocumented)
+    readonly presentationRng: SeededRandom;
+    // (undocumented)
+    get presentationTick(): number;
+    protected resetClocksAndRng(seed: number, presentationSalt?: number): void;
+    // (undocumented)
+    get simulationTick(): number;
 }
 
 // @public
@@ -2185,6 +2451,15 @@ export interface EffectDrawer<TContext = RenderContext, TRegistry extends Compon
 export const EIGHT_DIRECTIONS: ReadonlyArray<GridPoint>;
 
 // @public
+export function encodeBase64Url(bytes: Uint8Array): string;
+
+// @public
+export function encodeReplayEnvelope<TSnapshot, TFrame>(envelope: Omit<ReplayEnvelopeV2<TSnapshot, TFrame>, "checksum">, prefix?: string): string;
+
+// @public
+export function encodeUtf8(input: string): Uint8Array;
+
+// @public
 export interface EncounterAttemptHistory {
     readonly attempts: number;
     readonly consecutiveFailures: number;
@@ -2331,9 +2606,7 @@ export interface EntityTransformAdapter<TContext> {
 
 // @public
 export class EventBus<TEvents extends EventRegistry = EventRegistry> {
-    constructor(config?: {
-        maxRecursion?: number;
-    });
+    constructor(config?: EventBusConfig);
     clear(pattern?: string): void;
     currentEventChain: string[];
     emit<K extends keyof CombinedEvents<TEvents> & string>(event: K, payload: CombinedEvents<TEvents>[K]): void;
@@ -2342,6 +2615,18 @@ export class EventBus<TEvents extends EventRegistry = EventRegistry> {
     off<K extends keyof CombinedEvents<TEvents> & string>(event: K, handler: EventHandler<CombinedEvents<TEvents>[K]>): void;
     on<K extends keyof CombinedEvents<TEvents> & string>(event: K, handler: EventHandler<CombinedEvents<TEvents>[K]>): () => void;
     once<K extends keyof CombinedEvents<TEvents> & string>(event: K, handler: EventHandler<CombinedEvents<TEvents>[K]>): () => void;
+}
+
+// @public
+export interface EventBusConfig {
+    maxRecursion?: number;
+    onListenerError?: (error: unknown, context: EventBusListenerErrorContext) => void;
+}
+
+// @public
+export interface EventBusListenerErrorContext {
+    readonly chain: readonly string[];
+    readonly event: string;
 }
 
 // @public
@@ -2469,6 +2754,15 @@ export function forEachSolidTileInRange(tilemapData: number[][], tileDefinitions
 export function forEachTileInBounds(minTileX: number, minTileY: number, maxTileX: number, maxTileY: number, callback: (tx: number, ty: number) => boolean | void): void;
 
 // @public
+export function forEachVisibleTrailEntity(world: World<CoreComponentRegistry>, visitor: (trail: TrailComponent, drawOptions: {
+    color?: string;
+    width?: number;
+    opacity: number;
+    headX: number;
+    headY: number;
+}) => void): void;
+
+// @public
 export interface FormulationResult {
     reason?: string;
     resultEvidenceId?: string;
@@ -2585,7 +2879,7 @@ export interface GameErrorReporter {
 }
 
 // @public
-export type GameId = "asteroids" | "echorunner" | "space-invaders" | "flappybird" | "pong" | "geometrywars" | "platformer" | "frogger" | "racing" | "vertical-shmup";
+export type GameId = KnownGameId | (string & {});
 
 // @public
 export const GameLifecycleState: {
@@ -2604,6 +2898,8 @@ export type GameLifecycleState = typeof GameLifecycleState[keyof typeof GameLife
 // @public
 export class GameLoop {
     constructor(config?: GameLoopConfig);
+    attachRenderer(callback: RenderCallback): void;
+    detachRenderer(): void;
     getLastError(): Error | null;
     // (undocumented)
     manual: boolean;
@@ -2614,6 +2910,7 @@ export class GameLoop {
     stop(): void;
     stopInternalLoop(): void;
     subscribeError(callback: (err: Error) => void): () => void;
+    subscribeHud(intervalMs: number, callback: () => void): () => void;
     subscribeRender(callback: RenderCallback): () => void;
     subscribeUpdate(callback: UpdateCallback): () => void;
     tick(currentTime?: number): void;
@@ -2630,8 +2927,10 @@ export interface GameLoopConfig {
     gameId?: string;
     // (undocumented)
     gitCommit?: string;
+    isolateStageErrors?: boolean;
     manual?: boolean;
     maxDelta?: number;
+    onStageError?: (stage: GameLoopStage, error: Error) => void;
     onWatchdogTimeout?: () => void;
     scheduler?: FrameScheduler;
     // (undocumented)
@@ -2653,6 +2952,9 @@ export interface GameLoopErrorContext {
     // (undocumented)
     sessionId?: string;
 }
+
+// @public
+export type GameLoopStage = "update" | "render" | "hud";
 
 // @public
 export class GamepadInputProvider<TExtra extends string = never> implements InputProvider<TExtra> {
@@ -2738,7 +3040,7 @@ export class GameSession {
     constructor(gameDefinition: GameDefinition, seed: number, playerId?: string, sessionId?: string, kernel?: ArcadeKernel);
     readonly gameDefinition: GameDefinition;
     getInputsHistory(): CompactInputFrame[];
-    getReplay(): Replay;
+    getReplay(): Replay<WorldSnapshot, CompactInputFrame>;
     readonly id: string;
     readonly kernel: ArcadeKernel;
     readonly playerId: string;
@@ -2910,6 +3212,40 @@ export function getSpritePlaceholderSize<TRegistry extends CoreComponentRegistry
 export function getWorldSize<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends EventRegistry = EventRegistry>(world: World<TComponents, TEvents>): WorldSize;
 
 // @public
+export class GhostRecorder {
+    constructor(sampleIntervalTicks?: number);
+    compile(): GhostSample[];
+    record(tick: number, x: number, y: number, rotation: number, flags?: number, force?: boolean): boolean;
+    reset(): void;
+}
+
+// @public
+export interface GhostSample {
+    // (undocumented)
+    readonly flags?: number;
+    // (undocumented)
+    readonly rotation: number;
+    // (undocumented)
+    readonly tick: number;
+    // (undocumented)
+    readonly x: number;
+    // (undocumented)
+    readonly y: number;
+}
+
+// @public
+export interface GhostSampleOutput {
+    // (undocumented)
+    flags: number;
+    // (undocumented)
+    rotation: number;
+    // (undocumented)
+    x: number;
+    // (undocumented)
+    y: number;
+}
+
+// @public
 export interface GridPassabilityMap {
     getCost?(x: number, y: number): number;
     height: number;
@@ -2947,6 +3283,13 @@ export interface HapticRequestComponent<TPattern extends string = string> extend
 }
 
 // @public
+export interface HapticsAdapter {
+    isSupported(): boolean;
+    setEnabled?(enabled: boolean): void;
+    trigger(cue: SemanticHapticCue): void;
+}
+
+// @public
 export function hasDrawMethod(drawer: unknown): boolean;
 
 // @public
@@ -2960,6 +3303,14 @@ export function hashAoS(snapshot: {
     gameplayRngState?: readonly number[];
     snapshotResourceKeys?: string[];
     snapshotResources?: Record<string, unknown>;
+}): string;
+
+// @public
+export function hashCanonicalString64(input: string): string;
+
+// @public
+export function hashCanonicalValue64(value: unknown, options?: {
+    readonly rngState?: Uint32Array | readonly number[];
 }): string;
 
 // @public
@@ -3030,7 +3381,7 @@ export interface IAudioPlayer {
     pauseBGM(): void;
     playBGM(id: string, source?: AudioAssetSource): void;
     playLoop?(id: string, options?: LoopPlayOptions): void;
-    playSFX(id: string, options?: AudioPlayOptions): void;
+    playSFX(id: string, options?: AudioPlayOptions): AudioVoiceHandle | void;
     playSpatialSFX(id: string, x: number, y: number, listenerX: number, listenerY: number, maxDistance: number): void;
     releaseAll?(): void;
     setBGMVolume(v: number): void;
@@ -3038,6 +3389,7 @@ export interface IAudioPlayer {
     setSFXVolume(v: number): void;
     stopBGM(): void;
     stopLoop?(id: string): void;
+    stopSFX?(id: string, voiceHandle?: AudioVoiceHandle): void;
     updateLoop?(id: string, options?: LoopPlayOptions): void;
 }
 
@@ -3133,6 +3485,20 @@ export interface INetworkGame {
 }
 
 // @public
+export class InMemoryKeyValueStorage implements SyncKeyValueStorageAdapter {
+    // (undocumented)
+    clear(): void;
+    // (undocumented)
+    getItem(key: string): string | null;
+    // (undocumented)
+    readonly kind: "sync";
+    // (undocumented)
+    removeItem(key: string): void;
+    // (undocumented)
+    setItem(key: string, value: string): void;
+}
+
+// @public
 export type InputBinding<TExtra extends string = never> = AxisBinding | ActionBinding<TExtra>;
 
 // @public
@@ -3188,8 +3554,8 @@ export interface InputSchema {
 }
 
 // @public
-export interface InputSource {
-    nextInput(tick: number): CompactInputFrame;
+export interface InputSource<TFrame = CompactInputFrame> {
+    nextInput(tick: number): TFrame;
 }
 
 // @public
@@ -3220,16 +3586,6 @@ export interface Insets {
     readonly right: number;
     // (undocumented)
     readonly top: number;
-}
-
-// @public
-export class InterestManagerSystem<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends EventRegistry = EventRegistry> extends System<TComponents, TEvents> {
-    // (undocumented)
-    dispose(): void;
-    // (undocumented)
-    onRegister(world: World<TComponents, TEvents>): void;
-    // (undocumented)
-    update(world: World<TComponents, TEvents>, _deltaTime: number): void;
 }
 
 // @public
@@ -3298,6 +3654,9 @@ export function isDefined<T>(value: T | null | undefined): value is T;
 
 // @public
 export function isGameplayFrozen<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends EventRegistry = EventRegistry>(world: World<TComponents, TEvents>): boolean;
+
+// @public
+export function isQuotaExceededError(error: unknown): boolean;
 
 // @public
 export function isRecord(value: unknown): value is Record<string, unknown>;
@@ -3419,6 +3778,9 @@ export interface KeyboardMapConfig<TExtra extends string = never> {
 }
 
 // @public
+export type KeyValueStorageAdapter = SyncKeyValueStorageAdapter | AsyncKeyValueStorageAdapter;
+
+// @public
 export interface KineticAccumulatorComponent extends Component {
     burstRadius: number;
     chargeOnMoveRate: number;
@@ -3436,6 +3798,9 @@ export class KineticAccumulatorSystem extends System<CoreComponentRegistry> {
     clearGrazeCache(): void;
     update(world: World<CoreComponentRegistry>, deltaTime: number): void;
 }
+
+// @public
+export type KnownGameId = "asteroids" | "echorunner" | "space-invaders" | "flappybird" | "pong" | "geometrywars" | "platformer" | "frogger" | "racing" | "vertical-shmup";
 
 // @public
 export interface LapTrackerComponent extends Component {
@@ -3479,6 +3844,15 @@ export interface LevelPlan {
     segments: SegmentInstance[];
     totalHeight: number;
     totalWidth: number;
+}
+
+// @public
+export interface LifecyclePauseTarget {
+    isPaused?(): boolean;
+    // (undocumented)
+    pause(): void;
+    // (undocumented)
+    resume(): void;
 }
 
 // @public
@@ -3587,9 +3961,6 @@ export const MAX_ACTION_KEY_LENGTH = 32;
 
 // @public
 export const MAX_AXIS_KEY_LENGTH = 32;
-
-// @public
-export const MAX_ENTITIES_PER_TICK = 20;
 
 // @public
 export const MAX_INPUT_ACTIONS = 16;
@@ -4150,13 +4521,6 @@ export class NarrativeTimelineEngine {
 }
 
 // @public
-export class NetworkBudgetManager {
-    // (undocumented)
-    prioritize<T = unknown>(sessionId: string, interest: T[], selfEntityId?: string): T[];
-    removeSession(sessionId: string): void;
-}
-
-// @public
 export class NetworkController<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends EventRegistry = EventRegistry, TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>> {
     constructor(world: World<TComponents, TEvents, TBlueprints>, runSimStep?: (deltaTime: number, isResimulating: boolean) => void);
     applyInputToEntity(entityId: number, input: InputFrame): void;
@@ -4167,13 +4531,6 @@ export class NetworkController<TComponents extends ComponentRegistry = Component
     runSimulationStep(deltaTime: number, isResimulating: boolean): void;
     setMultiplayerMode(active: boolean): void;
     updateFromServer(payload: ServerUpdatePayload, localSessionId?: string): void;
-}
-
-// @public
-export class NetworkDeltaSystem<TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends EventRegistry = EventRegistry> {
-    constructor(tracker: ReplicationStateTracker);
-    // (undocumented)
-    generateDelta(world: World<TComponents, TEvents>, sessionId: string, sequence: number, baselineAck: number, interestIds: Set<number>, forceFull: boolean): ServerUpdatePayload;
 }
 
 // @public
@@ -4238,6 +4595,8 @@ export class NullAudioPlayer implements IAudioPlayer {
     // (undocumented)
     stopLoop(_id: string): void;
     // (undocumented)
+    stopSFX(_id: string, _voiceHandle?: AudioVoiceHandle): void;
+    // (undocumented)
     updateLoop(_id: string, _options?: LoopPlayOptions): void;
 }
 
@@ -4280,6 +4639,16 @@ export abstract class NullBaseGame<TState = unknown, TInput extends object = Rec
 // @public
 export class NullHapticDevice implements IHapticDevice {
     vibrate(_pattern: string): void;
+}
+
+// @public
+export class NullHapticsAdapter implements HapticsAdapter {
+    // (undocumented)
+    isSupported(): boolean;
+    // (undocumented)
+    setEnabled(_enabled: boolean): void;
+    // (undocumented)
+    trigger(_cue: SemanticHapticCue): void;
 }
 
 // @public
@@ -4374,6 +4743,9 @@ export class OutcomeRuleEngine {
 
 // @public
 export function packEntity(index: number, generation: number): Entity;
+
+// @public
+export function parseSeedParam(raw: string | null | undefined): number | null;
 
 // @public
 export interface ParticleEmitterComponent extends Component {
@@ -4850,11 +5222,17 @@ export function projectWorldToViewport(worldX: number, worldY: number, viewportF
 export function pruneStaleEntities(replicator: IStateReplicator<any>, currentServerEntities: Set<string>, commands: EntityRemover): void;
 
 // @public
+export function pushTrailPoint(trail: TrailComponent, x: number, y: number): boolean;
+
+// @public
 export interface QualitativeRelationshipStatus {
     descriptors: string[];
     keyMemories: CharacterMemory[];
     summary: string;
 }
+
+// @public
+export function quantizeAxisInt16(value: number): number;
 
 // @public
 export class Query<_TComponents extends ComponentRegistry> {
@@ -5026,7 +5404,7 @@ export class RemoteInterpolationSystem<TRegistry extends MultiplayerRegistry = M
 export const RENDER_FRAME_STATS_RESOURCE = "RenderFrameStats";
 
 // @public
-export type RenderCallback = (alpha: number) => void;
+export type RenderCallback = (alpha: number, rawDeltaSeconds: number) => void;
 
 // @public
 export interface RenderCameraState {
@@ -5231,10 +5609,10 @@ export class RenderUpdateSystem<TComponents extends CoreComponentRegistry = Core
 }
 
 // @public
-export interface Replay {
+export interface Replay<TSnapshot = WorldSnapshot, TFrame = CompactInputFrame> {
     game: string;
-    initialSnapshot: WorldSnapshot;
-    inputs: CompactInputFrame[];
+    initialSnapshot: TSnapshot;
+    inputs: TFrame[];
     seed: number;
     version: number;
 }
@@ -5249,11 +5627,50 @@ export interface ReplayData {
 }
 
 // @public
+export interface ReplayEnvelopeV2<TSnapshot = WorldSnapshot, TFrame = CompactInputFrame> {
+    // (undocumented)
+    readonly checkpoints?: ReadonlyArray<{
+        readonly tick: number;
+        readonly hash: string;
+    }>;
+    // (undocumented)
+    readonly checksum: string;
+    // (undocumented)
+    readonly contentVersion: string;
+    // (undocumented)
+    readonly createdAt?: string;
+    // (undocumented)
+    readonly discreteEvents?: Readonly<Record<string, Readonly<Record<string, number | string>>>>;
+    // (undocumented)
+    readonly finalHash: string;
+    // (undocumented)
+    readonly formatVersion: 2;
+    // (undocumented)
+    readonly game: string;
+    // (undocumented)
+    readonly initialSnapshot: TSnapshot;
+    // (undocumented)
+    readonly inputs: TFrame[];
+    // (undocumented)
+    readonly rulesVersion: string;
+    // (undocumented)
+    readonly seed: number;
+    // (undocumented)
+    readonly tickRate: number;
+}
+
+// @public
 export interface ReplayFrame {
     events: string[];
     inputs: Record<string, InputFrame[]>;
     tick: number;
 }
+
+// @public
+export type ReplayMigration = (raw: unknown) => ReplayEnvelopeV2<unknown, unknown>;
+
+// @public
+export type ReplayMigrationRegistry = Readonly<Record<number, ReplayMigration>>;
 
 // @public
 export class ReplayPlayer {
@@ -5271,21 +5688,6 @@ export class ReplayRecorder {
     getInputs(): InputFrame[];
     recordFrame(input: InputFrame): void;
     serialize(metadata?: Record<string, unknown>): string;
-}
-
-// @public
-export class ReplicationStateTracker {
-    constructor(maxSessionHistory?: number);
-    // (undocumented)
-    getBaselineVersion(sessionId: string, ack: number): {
-        stateVersion: number;
-        structureVersion: number;
-    } | undefined;
-    // (undocumented)
-    prune(sessionId: string, ack: number): void;
-    // (undocumented)
-    recordSent(sessionId: string, sequence: number, stateVersion: number, structureVersion: number): void;
-    removeSession(sessionId: string): void;
 }
 
 // @public
@@ -5324,6 +5726,9 @@ export function resolveThemeColorWithFallback<TRole extends string = GameRoleKey
 
 // @public
 export function resolveTransitionEffect(effect?: string | ITransitionEffect): ITransitionEffect | undefined;
+
+// @public
+export function resolveTwinStickInput(sources: readonly TwinStickSourceInput[], config?: TwinStickConfig): TwinStickResolvedInput;
 
 // @public
 export function resolveVehicleWaypointSteering(world: World<any>, entity: number, minPositiveThrottle?: number): VehicleWaypointSteeringContext | null;
@@ -5441,6 +5846,9 @@ export interface RunState {
     elapsedTime: number;
     lives: number;
 }
+
+// @public
+export function sampleGhostAtTick(samples: readonly GhostSample[], tick: number, out: GhostSampleOutput): boolean;
 
 // @public
 export interface SATOverlapState {
@@ -5684,6 +6092,9 @@ export interface SegmentTemplate {
 }
 
 // @public
+export type SemanticHapticCue = "tap" | "ui_select" | "pickup" | "fire_light" | "fire_heavy" | "graze" | "boost" | "turbo" | "impact_light" | "impact_medium" | "impact_heavy" | "victory" | "warning";
+
+// @public
 export interface SemanticValidationContext {
     readonly existingEncounterIds?: ReadonlyArray<string>;
     readonly knownEvidenceIds?: ReadonlyArray<string>;
@@ -5773,16 +6184,23 @@ export function shouldDrawSpritePlaceholder(entity: Entity): boolean;
 export function shouldWarnSpriteFailure(entity: Entity, isDev: boolean): boolean;
 
 // @public
-export interface Simulation {
-    applyServerStateUpdate?(update: WorldSnapshot | {
+export interface Simulation<TSnapshot = WorldSnapshot, TFrame = CompactInputFrame> {
+    applyServerStateUpdate?(update: TSnapshot | {
         resources?: Record<string, unknown>;
     }): void;
     hash(): string;
-    restore(snapshot: WorldSnapshot): void;
-    snapshot(): WorldSnapshot;
+    restore(snapshot: TSnapshot): void;
+    snapshot(): TSnapshot;
     readonly state: unknown;
-    step(input: CompactInputFrame): void;
+    step(input: TFrame): void;
     readonly tick: number;
+}
+
+// @public
+export interface SimulationClocks {
+    readonly applicationStep: number;
+    readonly presentationTick: number;
+    readonly simulationTick: number;
 }
 
 // @public
@@ -6202,6 +6620,9 @@ export interface SteerWaypointResult {
 }
 
 // @public
+export function stepArcadeVehicle(state: ArcadeVehicleState, input: ArcadeVehicleInput, params: ArcadeVehicleParams, deltaTime: number): ArcadeVehicleStepResult;
+
+// @public
 export function stepSpriteAnimator(animator: {
     sheetId: string;
     currentAnim: string;
@@ -6227,6 +6648,24 @@ export interface StompStateComponent extends Component {
     combo: number;
     type: "StompState";
 }
+
+// @public
+export type StorageFailureReason = "missing" | "corrupt" | "unsupported-version" | "storage-unavailable" | "quota-exceeded";
+
+// @public
+export type StorageMigration = (payload: unknown, fromVersion: number) => unknown;
+
+// @public
+export type StorageResult<T> = {
+    readonly ok: true;
+    readonly value: T;
+    readonly migratedFromVersion?: number;
+} | {
+    readonly ok: false;
+    readonly reason: StorageFailureReason;
+    readonly message?: string;
+    readonly cause?: unknown;
+};
 
 // @public
 export interface StoryCharacter {
@@ -6698,6 +7137,18 @@ export interface StoryTransition {
 export function syncEntitiesFromServer<TServerState = Record<string, unknown>, TItemState = unknown, TComponents extends ComponentRegistry = ComponentRegistry, TEvents extends Record<string, unknown> = Record<string, unknown>, TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>>(world: World<TComponents, TEvents, TBlueprints>, replicator: IStateReplicator<TComponents>, descriptor: EntitySyncDescriptor<TServerState, TItemState, TComponents, TEvents, TBlueprints>, rootState: TServerState, currentServerEntities: Set<string>, localSessionId?: string): void;
 
 // @public
+export interface SyncKeyValueStorageAdapter {
+    // (undocumented)
+    getItem(key: string): string | null;
+    // (undocumented)
+    readonly kind: "sync";
+    // (undocumented)
+    removeItem(key: string): void;
+    // (undocumented)
+    setItem(key: string, value: string): void;
+}
+
+// @public
 export interface SyncTickRequest {
     protocolVersion?: number;
     sequence?: number;
@@ -6985,6 +7436,38 @@ export interface TrailComponentOptions {
 }
 
 // @public
+export interface TrailRibbonGeometryOptions {
+    // (undocumented)
+    headX?: number;
+    // (undocumented)
+    headY?: number;
+    // (undocumented)
+    includeCorePass?: boolean;
+    // (undocumented)
+    opacity?: number;
+    // (undocumented)
+    width?: number;
+}
+
+// @public
+export interface TrailRibbonSegment {
+    // (undocumented)
+    alpha: number;
+    // (undocumented)
+    isCore: boolean;
+    // (undocumented)
+    width: number;
+    // (undocumented)
+    x0: number;
+    // (undocumented)
+    x1: number;
+    // (undocumented)
+    y0: number;
+    // (undocumented)
+    y1: number;
+}
+
+// @public
 export class TrailSystem extends System<CoreComponentRegistry> {
     update(world: World<CoreComponentRegistry>, _deltaTime: number): void;
 }
@@ -7104,6 +7587,46 @@ export class TTLSystem extends System<CoreComponentRegistry> {
     update(world: World<CoreComponentRegistry>, deltaTime: number): void;
 }
 
+// @public
+export interface TwinStickConfig {
+    readonly aimDeadzone?: number;
+    readonly autoFireThreshold?: number;
+    readonly moveDeadzone?: number;
+    readonly quantize?: boolean;
+}
+
+// @public
+export interface TwinStickResolvedInput {
+    // (undocumented)
+    readonly aimX: number;
+    // (undocumented)
+    readonly aimY: number;
+    // (undocumented)
+    readonly buttonsMask: number;
+    // (undocumented)
+    readonly fire: boolean;
+    // (undocumented)
+    readonly moveX: number;
+    // (undocumented)
+    readonly moveY: number;
+}
+
+// @public
+export interface TwinStickSourceInput {
+    // (undocumented)
+    readonly aimX?: number;
+    // (undocumented)
+    readonly aimY?: number;
+    // (undocumented)
+    readonly buttonsMask?: number;
+    // (undocumented)
+    readonly fire?: boolean;
+    // (undocumented)
+    readonly moveX?: number;
+    // (undocumented)
+    readonly moveY?: number;
+}
+
 // @public @deprecated
 export class UnifiedInputSystem extends System<ComponentRegistry> implements InputSystem {
     constructor();
@@ -7134,8 +7657,16 @@ export function validateSegmentTemplates(templates: SegmentTemplate[], grammar?:
 // @public
 export interface VehicleSteeringComponent extends Component {
     acceleration: number;
+    allowPivotAtRest?: boolean;
+    brake?: boolean;
+    brakeDeceleration?: number;
+    drift?: boolean;
     driftFactor: number;
+    isDrifting?: boolean;
+    longitudinalDrag?: number;
+    maxReverseSpeed?: number;
     maxSpeed: number;
+    slipAngle?: number;
     steering: number;
     steeringRate: number;
     throttle: number;
@@ -7213,6 +7744,35 @@ export interface VelocityLike {
     vx: number;
     // (undocumented)
     vy: number;
+}
+
+// @public
+export interface VersionedEnvelope {
+    // (undocumented)
+    readonly payload: unknown;
+    // (undocumented)
+    readonly version: number;
+}
+
+// @public
+export class VersionedStore<T> {
+    constructor(options: VersionedStoreOptions<T>);
+    load(): Promise<StorageResult<T>>;
+    loadSync(): StorageResult<T>;
+    remove(): Promise<StorageResult<void>>;
+    removeSync(): StorageResult<void>;
+    save(value: T): Promise<StorageResult<T>>;
+    saveSync(value: T): StorageResult<T>;
+}
+
+// @public
+export interface VersionedStoreOptions<T> {
+    readonly adapter: KeyValueStorageAdapter;
+    readonly compactOnQuotaExceeded?: (value: T) => T | null;
+    readonly key: string;
+    readonly migrations?: Readonly<Record<number, StorageMigration>>;
+    readonly schema: ConfigSchema<T>;
+    readonly version: number;
 }
 
 // @public
@@ -7388,6 +7948,18 @@ export interface WaterfallSpec {
 }
 
 // @public
+export interface WebAppLifecycleOptions {
+    // Warning: (ae-forgotten-export) The symbol "DocumentLike" needs to be exported by the entry point index.d.ts
+    //
+    // (undocumented)
+    readonly document?: DocumentLike | null;
+    // Warning: (ae-forgotten-export) The symbol "WindowLike" needs to be exported by the entry point index.d.ts
+    //
+    // (undocumented)
+    readonly window?: WindowLike | null;
+}
+
+// @public
 export class WebAssetProvider implements IAssetProvider {
     load(source: AssetSource): Promise<unknown>;
     loadAudio(source: AssetSource): Promise<unknown>;
@@ -7408,7 +7980,7 @@ export class WebAudioPlayer implements IAudioPlayer {
     }): void;
     playLoop(id: string, options?: LoopPlayOptions): void;
     // (undocumented)
-    playSFX(id: string, options?: AudioPlayOptions): void;
+    playSFX(id: string, options?: AudioPlayOptions): AudioVoiceHandle | void;
     playSpatialSFX(id: string, x: number, y: number, listenerX: number, listenerY: number, maxDistance: number): void;
     releaseAll(): void;
     setBGMVolume(v: number): void;
@@ -7416,7 +7988,30 @@ export class WebAudioPlayer implements IAudioPlayer {
     setSFXVolume(v: number): void;
     stopBGM(): void;
     stopLoop(id: string): void;
+    stopSFX(id: string, voiceHandle?: AudioVoiceHandle): void;
     updateLoop(id: string, options?: LoopPlayOptions): void;
+}
+
+// @public
+export interface WebHapticsAdapterOptions {
+    // (undocumented)
+    readonly enabled?: boolean;
+    // Warning: (ae-forgotten-export) The symbol "NavigatorLike" needs to be exported by the entry point index.d.ts
+    //
+    // (undocumented)
+    readonly navigator?: NavigatorLike | null;
+    // (undocumented)
+    readonly patterns?: Partial<Record<SemanticHapticCue, number | number[]>>;
+}
+
+// @public
+export interface WebStorageLike {
+    // (undocumented)
+    getItem(key: string): string | null;
+    // (undocumented)
+    removeItem(key: string): void;
+    // (undocumented)
+    setItem(key: string, value: string): void;
 }
 
 // @public

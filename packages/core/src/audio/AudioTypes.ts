@@ -57,3 +57,10 @@ export interface AudioPlayOptions {
  * @public
  */
 export type LoopPlayOptions = Pick<AudioPlayOptions, "volume" | "playbackRate">;
+
+/**
+ * Opaque handle returned by {@link IAudioPlayer.playSFX} identifying a single active voice
+ * so callers (such as {@link AudioCueController}) can stop stolen or reset voices individually.
+ * @public
+ */
+export type AudioVoiceHandle = number;

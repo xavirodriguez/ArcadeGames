@@ -50,6 +50,12 @@ function readE2ESeedFromLocation(): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
+function readE2EAutoPauseFromLocation(): boolean {
+  if (process.env.EXPO_PUBLIC_E2E_HOOKS !== "true") return false;
+  if (Platform.OS !== "web" || typeof window === "undefined") return false;
+  return new URLSearchParams(window.location.search).get("e2ePaused") === "1";
+}
+
 export default function OutrunScreen() {
   const { t } = useTranslation();
   const showTouchControls = useShowTouchControls();
@@ -91,6 +97,9 @@ export default function OutrunScreen() {
 
   useEffect(() => {
     if (!isE2E || !game || !isReady) return;
+    if (readE2EAutoPauseFromLocation() && !game.isPausedState()) {
+      game.pause();
+    }
     window.__outrunDebug = createOutrunE2EDebugApi(game, { setSeed: setDebugSeed });
     return () => {
       delete window.__outrunDebug;

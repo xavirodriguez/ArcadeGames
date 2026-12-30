@@ -1,3 +1,9 @@
+jest.mock("@shopify/react-native-skia", () => ({
+  ClipOp: { Intersect: 1 },
+  PaintStyle: { Fill: 0, Stroke: 1 },
+  Skia: {},
+}));
+
 import {
   applyCameraTransform,
   extractCameraState,

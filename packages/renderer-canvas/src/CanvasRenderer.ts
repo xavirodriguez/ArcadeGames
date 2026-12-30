@@ -1,4 +1,5 @@
 import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, Scene, SceneManager, SceneState, buildRenderPlan, RenderQueueEntry, ViewportSnapshot, type AspectRatioPolicy, isVisualOffsetComponent, resolveRenderViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS, FrameTimeMeter, FrameTimeStats, recordAdaptiveRenderSample, warnInvalidDrawerOnce, registerValidatedDrawer, executeEffectPass } from "@arcadekernel/core";
+import type { RenderLayerCostTier, RenderLayerToggleRegistry } from "@arcadekernel/renderer-2d";
 import { CanvasCircleDrawer, CanvasBoxDrawer, CanvasPolygonDrawer } from "./CanvasShapeDrawers";
 import { CanvasSpriteDrawer } from "./CanvasSpriteDrawer";
 import { canvasCameraAdapter, canvasEntityAdapter, canvasViewportAdapter } from "./CanvasAdapter";
@@ -27,6 +28,7 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
   private readonly adaptiveMeter = new FrameTimeMeter(300);
   private readonly adaptiveStats: FrameTimeStats = { p50: 0, p95: 0, p99: 0, count: 0, lastFrameMs: 0 };
   private adaptiveSampleTick = 0;
+  private layerRegistry?: RenderLayerToggleRegistry;
 
   private lastCanvas: HTMLCanvasElement | OffscreenCanvas | null = null;
   private lastScreenConfig: { width: number; height: number } | null = null;
@@ -93,6 +95,64 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
 
   public getFrameTimeStats(): FrameTimeStats {
     return this.frameTimeMeter.getStats();
+  }
+
+  /** Attaches a {@link RenderLayerToggleRegistry} for toggleable layers and adaptive quality shedding. */
+  public setLayerRegistry(registry: RenderLayerToggleRegistry): void {
+    this.layerRegistry = registry;
+  }
+
+  /** Returns the active {@link RenderLayerToggleRegistry}, if configured. */
+  public getLayerRegistry(): RenderLayerToggleRegistry | undefined {
+    return this.layerRegistry;
+  }
+
+  /**
+   * Registers an effect drawer gated by {@link RenderLayerToggleRegistry}.
+   */
+  public registerLayer(
+    id: string,
+    options: {
+      pass: "screenBackground" | "background" | "world" | "foreground" | "postProcess";
+      drawer: EffectDrawer<CanvasRenderingContext2D, TRegistry>;
+      label?: string;
+      enabled?: boolean;
+      costTier?: RenderLayerCostTier;
+      autoDisableOnSlowFrame?: boolean;
+    }
+  ): void {
+    const registry = this.layerRegistry;
+    if (registry) {
+      registry.register(id, {
+        label: options.label,
+        enabled: options.enabled,
+        costTier: options.costTier,
+        autoDisableOnSlowFrame: options.autoDisableOnSlowFrame,
+      });
+    }
+    const gatedDrawer: EffectDrawer<CanvasRenderingContext2D, TRegistry> = {
+      draw: (ctx, world) => {
+        if (this.layerRegistry && !this.layerRegistry.isEnabled(id)) return;
+        options.drawer.draw(ctx, world);
+      },
+    };
+    switch (options.pass) {
+      case "screenBackground":
+        this.registerScreenBackgroundEffect(id, gatedDrawer);
+        break;
+      case "background":
+        this.registerBackgroundEffect(id, gatedDrawer);
+        break;
+      case "world":
+        this.registerWorldEffect(id, gatedDrawer);
+        break;
+      case "foreground":
+        this.registerForegroundEffect(id, gatedDrawer);
+        break;
+      case "postProcess":
+        this.registerPostProcessEffect(id, gatedDrawer);
+        break;
+    }
   }
 
   private drawPerfHud(ctx: CanvasRenderingContext2D, stats: FrameTimeStats): void {
@@ -457,6 +517,9 @@ export class CanvasRenderer<TRegistry extends CoreComponentRegistry = CoreCompon
         this.adaptiveStats,
         this.adaptiveSampleTick
       );
+      if (this.layerRegistry) {
+        this.layerRegistry.evaluateAdaptiveBudget(this.adaptiveStats);
+      }
       if (isPerfEnabled) {
         this.frameTimeMeter.record(durationMs);
         this.drawPerfHud(ctx, this.frameTimeMeter.getStats());

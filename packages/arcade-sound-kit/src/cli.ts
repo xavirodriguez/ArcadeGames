@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,15 +9,42 @@ import {
   arcadePack,
   examplesPack,
   generateSet,
+  generateAudioBundle,
   renderFinal,
   encodeWav,
   validateRecipe,
-  GenerateProgressEvent,
   DEFAULT_SAMPLE_RATE,
+  GenerateProgressEvent,
+  MusicRecipe,
   SoundRecipe,
   SoundArchetype,
 } from './index';
 import { playWavFileAsync, registerTempWav } from './export/playerLauncher';
+
+// Bypass TypeScript's CommonJS `import() -> require()` downleveling so file:// URLs
+// and ESM (.mjs) recipe modules load cleanly at runtime from the compiled CJS CLI.
+const nativeImport = new Function('specifier', 'return import(specifier);') as (
+  specifier: string
+) => Promise<Record<string, unknown>>;
+
+async function loadRecipeModule(
+  filePath: string,
+  cacheBust = false
+): Promise<Record<string, unknown>> {
+  const resolved = path.resolve(filePath);
+  const ext = path.extname(resolved).toLowerCase();
+  if (ext === '.cjs') {
+    const req = createRequire(__filename);
+    if (cacheBust) {
+      delete req.cache[resolved];
+    }
+    const loaded = req(resolved);
+    return loaded && typeof loaded === 'object' ? loaded : { default: loaded };
+  }
+  const href = pathToFileURL(resolved).href;
+  const specifier = cacheBust ? `${href}?update=${Date.now()}` : href;
+  return nativeImport(specifier);
+}
 
 function formatMs(ms: number): string {
   if (ms < 1000) return `${ms}ms`;
@@ -84,10 +112,9 @@ async function handlePreviewCommand(args: string[]) {
     recipeFile = args.find((a) => !a.startsWith('--') && a !== 'preview') ?? null;
     if (recipeFile) {
       try {
-        const resolved = path.resolve(recipeFile);
-        const mod = await import(pathToFileURL(resolved).href);
+        const mod = await loadRecipeModule(recipeFile);
         const loaded = mod.default ?? mod.recipe ?? mod;
-        recipe = Array.isArray(loaded) ? loaded[0] : loaded;
+        recipe = (Array.isArray(loaded) ? loaded[0] : loaded) as SoundRecipe;
       } catch (err: unknown) {
         console.error(`Failed to load recipe file "${recipeFile}":`, err);
         process.exit(1);
@@ -153,9 +180,9 @@ async function handlePreviewCommand(args: string[]) {
         if (debounceTimer) clearTimeout(debounceTimer);
         debounceTimer = setTimeout(async () => {
           try {
-            const mod = await import(`${pathToFileURL(resolvedPath).href}?update=${Date.now()}`);
+            const mod = await loadRecipeModule(resolvedPath, true);
             const updated = mod.default ?? mod.recipe ?? mod;
-            const newRecipe = Array.isArray(updated) ? updated[0] : updated;
+            const newRecipe = (Array.isArray(updated) ? updated[0] : updated) as SoundRecipe;
 
             const errs = validateRecipe(newRecipe, sampleRate);
             if (errs.length > 0) {
@@ -379,6 +406,7 @@ async function main() {
 
 Flags for generate:
   --pack              Generate the full arcadePack()
+  --music <file>      Optional music recipe file (MusicRecipe[]) merged into manifest.json
   --out <dir>         Output directory (default: ./sounds)
   --seed <n>          Deterministic seed (default: 42)
   --variants <n>      Number of variants per recipe (default: 1)
@@ -417,6 +445,7 @@ Flags for random:
   const variantsIdx = args.indexOf('--variants');
   const sampleRateIdx = args.indexOf('--sample-rate');
   const bitDepthIdx = args.indexOf('--bit-depth');
+  const musicIdx = args.indexOf('--music');
   const outDir = outIdx >= 0 ? args[outIdx + 1] : './sounds';
   const seed = seedIdx >= 0 ? Number(args[seedIdx + 1]) : 42;
   const variants = variantsIdx >= 0 ? Number(args[variantsIdx + 1]) : 1;
@@ -433,7 +462,9 @@ Flags for random:
     process.exit(1);
   }
 
-  let recipes;
+  let recipes: SoundRecipe[] = [];
+  let musicRecipes: MusicRecipe[] = [];
+
   if (args.includes('--pack')) {
     recipes = arcadePack();
     if (!quiet) {
@@ -444,20 +475,48 @@ Flags for random:
   } else {
     const file = args[1];
     if (!file || file.startsWith('--')) {
-      console.error('Missing recipe file or --pack');
+      if (musicIdx < 0) {
+        console.error('Missing recipe file or --pack');
+        process.exit(1);
+      }
+    } else {
+      const mod = await loadRecipeModule(file);
+      const exported = mod.default ?? mod;
+      if (Array.isArray(exported)) {
+        recipes = exported as SoundRecipe[];
+      } else if (exported && typeof exported === 'object') {
+        const obj = exported as Record<string, unknown>;
+        const sfxCandidate = obj.sfx ?? obj.recipes ?? mod.sfx ?? mod.recipes;
+        const bgmCandidate = obj.bgm ?? obj.music ?? mod.bgm ?? mod.music;
+        if (Array.isArray(sfxCandidate)) recipes = sfxCandidate as SoundRecipe[];
+        if (Array.isArray(bgmCandidate)) musicRecipes = bgmCandidate as MusicRecipe[];
+      }
+
+      if (recipes.length === 0 && musicRecipes.length === 0 && musicIdx < 0) {
+        console.error('Recipe file must export an array of SoundRecipe or { sfx, bgm }');
+        process.exit(1);
+      }
+      if (!quiet && recipes.length > 0) {
+        console.log(
+          `Generating ${recipes.length} sound(s) from ${file} @ ${sampleRate} Hz PCM${bitDepth}…`
+        );
+      }
+    }
+  }
+
+  if (musicIdx >= 0) {
+    const musicFile = args[musicIdx + 1];
+    if (!musicFile || musicFile.startsWith('--')) {
+      console.error('Missing path after --music');
       process.exit(1);
     }
-    const mod = await import(pathToFileURL(path.resolve(file)).href);
-    recipes = mod.default ?? mod.recipes ?? mod;
-    if (!Array.isArray(recipes)) {
-      console.error('Recipe file must export an array of SoundRecipe');
+    const musicMod = await loadRecipeModule(musicFile);
+    const loadedMusic = musicMod.default ?? musicMod.bgm ?? musicMod.music ?? musicMod;
+    if (!Array.isArray(loadedMusic)) {
+      console.error('Music recipe file must export an array of MusicRecipe');
       process.exit(1);
     }
-    if (!quiet) {
-      console.log(
-        `Generating ${recipes.length} sound(s) from ${file} @ ${sampleRate} Hz PCM${bitDepth}…`
-      );
-    }
+    musicRecipes = musicRecipes.concat(loadedMusic as MusicRecipe[]);
   }
 
   const isTTY = process.stdout.isTTY === true;
@@ -481,16 +540,35 @@ Flags for random:
       };
 
   const t0 = Date.now();
-  const files = await generateSet(recipes, {
-    outDir,
-    seed,
-    variants,
-    sampleRate,
-    bitDepth,
-    arcadeColor,
-    manifest: true,
-    onProgress,
-  });
+  let writtenCount = 0;
+  if (musicRecipes.length > 0) {
+    const bundle = await generateAudioBundle(
+      { sfx: recipes, bgm: musicRecipes },
+      {
+        outDir,
+        seed,
+        variants,
+        sampleRate,
+        bitDepth,
+        arcadeColor,
+        manifest: true,
+        onProgress,
+      }
+    );
+    writtenCount = bundle.sfx.files.length + bundle.bgm.files.length;
+  } else {
+    const files = await generateSet(recipes, {
+      outDir,
+      seed,
+      variants,
+      sampleRate,
+      bitDepth,
+      arcadeColor,
+      manifest: true,
+      onProgress,
+    });
+    writtenCount = files.length;
+  }
   const elapsed = Date.now() - t0;
 
   if (!quiet && isTTY && lastLineLen > 0) {
@@ -498,7 +576,7 @@ Flags for random:
   }
 
   console.log(
-    `Wrote ${files.length} file(s) to ${outDir} in ${formatMs(elapsed)} (${sampleRate} Hz, PCM${bitDepth})`
+    `Wrote ${writtenCount} file(s) to ${outDir} in ${formatMs(elapsed)} (${sampleRate} Hz, PCM${bitDepth})`
   );
   console.log(`Manifest: ${path.join(outDir, 'manifest.json')}`);
 }

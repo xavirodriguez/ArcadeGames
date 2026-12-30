@@ -39,3 +39,38 @@ export {
   MockRenderSurface2D,
   type RecordedSurfaceCommand,
 } from "./MockRenderSurface2D";
+
+export {
+  ParallaxLayerManager,
+  computeParallaxTileSpan,
+  type ParallaxLayerSpec,
+} from "./ParallaxLayerManager";
+
+export {
+  RenderLayerToggleRegistry,
+  type RenderLayerCostTier,
+  type RenderLayerDescriptor,
+} from "./RenderLayerRegistry";
+
+export {
+  drawSurfaceBeltShadow,
+  drawSurfaceGroundShockwave,
+  drawSurfaceGroundTelegraph,
+  drawSurfaceSilhouetteAfterimage,
+  drawSurfaceSwingArc,
+  type SilhouetteAfterimageSample,
+} from "./drawBelt25DPrimitives";
+
+export {
+  drawRig2D,
+  type Rig2DDrawOptions,
+  type Rig2DNodeSpec,
+  type Rig2DPoseOverride,
+} from "./Rig2DDrawer";
+
+export {
+  generateProceduralTexturePixels,
+  periodicFbm2D,
+  periodicValueNoise2D,
+  tileableHash2D,
+} from "./ProceduralNoise";

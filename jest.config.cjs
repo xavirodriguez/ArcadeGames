@@ -3,6 +3,7 @@ module.exports = {
     "<rootDir>/packages/core/jest.config.cjs",
     "<rootDir>/packages/renderer-2d/jest.config.cjs",
     "<rootDir>/packages/renderer-canvas/jest.config.cjs",
+    "<rootDir>/packages/react/jest.config.cjs",
     "<rootDir>/packages/react-native/jest.config.cjs",
     "<rootDir>/packages/gameplay-kit/jest.config.cjs",
     "<rootDir>/packages/games/jest.config.cjs",

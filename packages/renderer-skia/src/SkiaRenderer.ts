@@ -1,4 +1,5 @@
 import { World, Renderer, CoreComponentRegistry, ShapeDrawer, EffectDrawer, buildRenderPlan, RenderQueueEntry, ViewportSnapshot, type AspectRatioPolicy, isVisualOffsetComponent, resolveRenderViewportFit, extractCameraState, applyCameraTransform, unwindCameraTransform, computeEntityTransform, applyEntityTransform, drawWithFallback, RENDERER_COLOR_TOKENS, FrameTimeMeter, FrameTimeStats, recordAdaptiveRenderSample, warnInvalidDrawerOnce, registerValidatedDrawer, executeEffectPass } from "@arcadekernel/core";
+import type { RenderLayerCostTier, RenderLayerToggleRegistry } from "@arcadekernel/renderer-2d";
 import { SkCanvas, SkPaint, Skia, PaintStyle } from "@shopify/react-native-skia";
 import { SkiaCircleDrawer, SkiaBoxDrawer, SkiaPolygonDrawer } from "./SkiaShapeDrawers";
 import { SkiaSpriteDrawer } from "./SkiaSpriteDrawer";
@@ -22,6 +23,7 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
   private readonly frameTimeMeter = new FrameTimeMeter(300);
   private readonly adaptiveStats: FrameTimeStats = { p50: 0, p95: 0, p99: 0, count: 0, lastFrameMs: 0 };
   private adaptiveSampleTick = 0;
+  private layerRegistry?: RenderLayerToggleRegistry;
 
   constructor(
     private readonly shapeDrawers: Map<string, ShapeDrawer<SkCanvas, TRegistry>> = new Map()
@@ -100,6 +102,61 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
    */
   public getFrameTimeStats(): FrameTimeStats {
     return this.frameTimeMeter.getStats();
+  }
+
+  /** Attaches a {@link RenderLayerToggleRegistry} for toggleable layers and adaptive quality shedding. */
+  public setLayerRegistry(registry: RenderLayerToggleRegistry): void {
+    this.layerRegistry = registry;
+  }
+
+  /** Returns the active {@link RenderLayerToggleRegistry}, if configured. */
+  public getLayerRegistry(): RenderLayerToggleRegistry | undefined {
+    return this.layerRegistry;
+  }
+
+  /** Registers an effect drawer gated by {@link RenderLayerToggleRegistry}. */
+  public registerLayer(
+    id: string,
+    options: {
+      pass: "screenBackground" | "background" | "world" | "foreground" | "postProcess";
+      drawer: EffectDrawer<SkCanvas, TRegistry>;
+      label?: string;
+      enabled?: boolean;
+      costTier?: RenderLayerCostTier;
+      autoDisableOnSlowFrame?: boolean;
+    }
+  ): void {
+    if (this.layerRegistry) {
+      this.layerRegistry.register(id, {
+        label: options.label,
+        enabled: options.enabled,
+        costTier: options.costTier,
+        autoDisableOnSlowFrame: options.autoDisableOnSlowFrame,
+      });
+    }
+    const gatedDrawer: EffectDrawer<SkCanvas, TRegistry> = {
+      draw: (canvas, world) => {
+        if (this.layerRegistry && !this.layerRegistry.isEnabled(id)) return;
+        options.drawer.draw(canvas, world);
+      },
+    };
+    switch (options.pass) {
+      case "screenBackground":
+        this.registerScreenBackgroundEffect(id, gatedDrawer);
+        break;
+      case "background":
+        this.registerBackgroundEffect(id, gatedDrawer);
+        break;
+      case "world":
+        this.registerWorldEffect(id, gatedDrawer);
+        break;
+      case "foreground":
+        this.registerForegroundEffect(id, gatedDrawer);
+        break;
+      case "postProcess":
+        this.registerPostProcessEffect(id, gatedDrawer);
+        break;
+    }
   }
 
   public render(world: World<TRegistry>, canvas: SkCanvas, _interpolation?: number): void {
@@ -230,6 +287,9 @@ export class SkiaRenderer<TRegistry extends CoreComponentRegistry = CoreComponen
         this.adaptiveStats,
         this.adaptiveSampleTick
       );
+      if (this.layerRegistry) {
+        this.layerRegistry.evaluateAdaptiveBudget(this.adaptiveStats);
+      }
     }
   }
 }

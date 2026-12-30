@@ -39,24 +39,31 @@ export {
 import path from 'node:path';
 import fs from 'node:fs';
 import {
+  BgmManifestEntry,
   SoundRecipe,
+  MusicRecipe,
   GenerateOptions,
   ManifestEntry,
   GenerateProgressEvent,
 } from './core/types';
 import {
   DEFAULT_SAMPLE_RATE,
+  RENDER_VERSION,
   NormalizationResult,
 } from './core/render';
 import { renderFinal } from './core/renderFinal';
+import { renderMusic } from './music/renderMusic';
 import {
   encodeWav,
   writeManifest,
   recipeToManifestEntry,
+  musicRecipeToManifestEntry,
   computeRecipeHash,
   readManifest,
   findOrphanWavs,
 } from './export/wav';
+import { sha256 } from './export/sha256';
+import { canonicalJsonStringify } from './export/recipeHash';
 import { RNG } from './core/random';
 import { assertValidRecipe } from './design/validator';
 
@@ -255,4 +262,149 @@ export async function generateSet(
 ): Promise<string[]> {
   const detailed = await generateSetDetailed(recipes, options);
   return detailed.files;
+}
+
+export interface GenerateMusicSetResult {
+  files: string[];
+  entries: BgmManifestEntry[];
+  renderedCount: number;
+  cachedCount: number;
+}
+
+export interface AudioBundleInput {
+  sfx?: SoundRecipe[];
+  bgm?: MusicRecipe[];
+}
+
+export interface GenerateAudioBundleResult {
+  sfx: GenerateSetResult;
+  bgm: GenerateMusicSetResult;
+  manifestPath?: string;
+}
+
+function computeMusicHash(recipe: MusicRecipe, options: GenerateOptions): string {
+  const serializableTracks = (recipe.tracks ?? []).map((t) => ({
+    name: t.name,
+    layer: t.layer,
+    pattern: t.pattern.toString(),
+  }));
+  const serializableSections = (recipe.sections ?? []).map((s) => ({
+    id: s.id,
+    bars: s.bars,
+    tracks: s.tracks.map((t) => ({
+      name: t.name,
+      layer: t.layer,
+      pattern: t.pattern.toString(),
+    })),
+  }));
+  return sha256(
+    canonicalJsonStringify({
+      renderVersion: RENDER_VERSION,
+      name: recipe.name,
+      bpm: recipe.bpm,
+      timeSignature: recipe.timeSignature,
+      bars: recipe.bars,
+      key: recipe.key,
+      loop: recipe.loop,
+      volume: recipe.volume,
+      tags: recipe.tags,
+      tracks: serializableTracks,
+      sections: serializableSections,
+      sampleRate: options.sampleRate ?? DEFAULT_SAMPLE_RATE,
+      bitDepth: options.bitDepth ?? 16,
+      seed: options.seed ?? 42,
+    })
+  );
+}
+
+/**
+ * Renders a batch of {@link MusicRecipe} tracks to WAV files under `<outDir>/music/`
+ * and optionally writes a manifest.json.
+ */
+export async function generateMusicSet(
+  recipes: MusicRecipe[],
+  options: GenerateOptions = {}
+): Promise<GenerateMusicSetResult> {
+  const outDir = options.outDir ?? './sounds';
+  const sampleRate = options.sampleRate ?? DEFAULT_SAMPLE_RATE;
+  const bitDepth = options.bitDepth ?? 16;
+  const existingManifest = readManifest(outDir);
+  const bgmMap = new Map<string, BgmManifestEntry>();
+  if (existingManifest && Array.isArray(existingManifest.bgm)) {
+    for (const entry of existingManifest.bgm) {
+      bgmMap.set(entry.file, entry);
+    }
+  }
+
+  const files: string[] = [];
+  const entries: BgmManifestEntry[] = [];
+  let renderedCount = 0;
+  let cachedCount = 0;
+
+  for (let i = 0; i < recipes.length; i++) {
+    const recipe = recipes[i];
+    const relFile = path.join('music', `${recipe.name}.wav`).replace(/\\/g, '/');
+    const file = path.join(outDir, relFile);
+    const hash = computeMusicHash(recipe, options);
+    const existing = bgmMap.get(relFile);
+
+    const isCacheHit =
+      options.force !== true &&
+      fs.existsSync(file) &&
+      existing !== undefined &&
+      existing.hash === hash;
+
+    if (isCacheHit && existing) {
+      cachedCount++;
+      files.push(file);
+      entries.push(musicRecipeToManifestEntry(recipe, relFile, existing.duration, { hash }));
+      continue;
+    }
+
+    const rendered = await renderMusic(recipe, { ...options, sampleRate });
+    const wavBytes = encodeWav(rendered.samples, {
+      sampleRate: rendered.sampleRate,
+      bitDepth,
+      seed: options.seed ?? 42,
+    });
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, wavBytes);
+    renderedCount++;
+    files.push(file);
+    entries.push(
+      musicRecipeToManifestEntry(recipe, relFile, rendered.exactDurationSeconds, { hash })
+    );
+  }
+
+  if (options.manifest !== false) {
+    writeManifest(outDir, sampleRate, existingManifest?.sounds ?? [], bitDepth, entries);
+  }
+
+  return { files, entries, renderedCount, cachedCount };
+}
+
+/**
+ * Generates both SFX and BGM WAV assets and emits a unified `manifest.json`
+ * containing `sounds` and `bgm` entries.
+ */
+export async function generateAudioBundle(
+  bundle: AudioBundleInput,
+  options: GenerateOptions = {}
+): Promise<GenerateAudioBundleResult> {
+  const outDir = options.outDir ?? './sounds';
+  const sampleRate = options.sampleRate ?? DEFAULT_SAMPLE_RATE;
+  const bitDepth = options.bitDepth ?? 16;
+
+  const sfxRecipes = bundle.sfx ?? [];
+  const bgmRecipes = bundle.bgm ?? [];
+
+  const sfx = await generateSetDetailed(sfxRecipes, { ...options, manifest: false });
+  const bgm = await generateMusicSet(bgmRecipes, { ...options, manifest: false });
+
+  let manifestPath: string | undefined;
+  if (options.manifest !== false) {
+    manifestPath = writeManifest(outDir, sampleRate, sfx.entries, bitDepth, bgm.entries);
+  }
+
+  return { sfx, bgm, manifestPath };
 }

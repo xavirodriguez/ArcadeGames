@@ -130,6 +130,13 @@ export interface BaseGameConfig<
   arcadeKernel?: ArcadeKernel;
   /** Disables the automatic loop ticker when true, delegating frame updates to an external driver (such as `GameSession`). */
   manualLoop?: boolean;
+  /**
+   * Whether `init()` / `initSync()` automatically calls `start()` on completion.
+   * Defaults to `true` for backward compatibility.
+   */
+  autoStart?: boolean;
+  /** Optional synchronous hook invoked before `onRegisterSystems` during `init()`, `initSync()`, and `restart()`. */
+  onConfigureWorld?: (world: World<TComponents, TEvents, TBlueprints>) => void;
   /** Optional theme configuration for decoupling sprite asset keys, color palettes, and lore texts. */
   theme?: Theme;
   /** Optional HTML Canvas Element target for rendering and viewport dimensions. */
@@ -591,6 +598,9 @@ export abstract class BaseGame<
 
     const initPromise = (async () => {
       await this.runPhase("registration", async () => {
+        this.onConfigureWorld();
+        this._config.onConfigureWorld?.(this.world);
+        this.onRegisterSystemsSync();
         await this.onRegisterSystems();
       });
 
@@ -608,6 +618,7 @@ export abstract class BaseGame<
       }
 
       await this.runPhase("initialization", async () => {
+        this.onInitializeEntitiesSync();
         await this.onInitializeEntities();
       });
 
@@ -620,7 +631,9 @@ export abstract class BaseGame<
       await Promise.race([initPromise, timeoutPromise]);
       if (!this.isDestroyed()) {
         this.lifecycleState = GameLifecycleState.READY;
-        this.start();
+        if (this._config.autoStart !== false) {
+          this.start();
+        }
       }
     } catch (error) {
       if (!this.isDestroyed()) {
@@ -631,6 +644,56 @@ export abstract class BaseGame<
       if (timeoutId) {
         clearTimeout(timeoutId);
       }
+    }
+  }
+
+  /**
+   * Synchronously initializes the game instance for deterministic headless tests
+   * or browser constructors that cannot `await init()`.
+   *
+   * @remarks
+   * Executes `onConfigureWorld()`, `onRegisterSystemsSync()`, and `onInitializeEntitiesSync()`,
+   * transitions to `READY`, and starts the loop unless `autoStart: false` is configured.
+   */
+  public initSync(): void {
+    if (this.lifecycleState !== GameLifecycleState.UNINITIALIZED) {
+      return;
+    }
+
+    try {
+      try {
+        this.onConfigureWorld();
+        this._config.onConfigureWorld?.(this.world);
+        this.onRegisterSystemsSync();
+      } catch (err) {
+        this.reportLifecycleError(err, "registration");
+        throw err;
+      }
+
+      if (this.isDestroyed()) {
+        return;
+      }
+
+      try {
+        this.onInitializeEntitiesSync();
+      } catch (err) {
+        this.reportLifecycleError(err, "initialization");
+        throw err;
+      }
+
+      if (this.isDestroyed()) {
+        return;
+      }
+
+      this.lifecycleState = GameLifecycleState.READY;
+      if (this._config.autoStart !== false) {
+        this.start();
+      }
+    } catch (error) {
+      if (!this.isDestroyed()) {
+        this.lifecycleState = GameLifecycleState.ERROR;
+      }
+      throw error;
     }
   }
 
@@ -1109,6 +1172,20 @@ export abstract class BaseGame<
   public abstract update(dt: number): void;
 
   /**
+   * Optional synchronous hook for configuring World resources before systems are registered.
+   */
+  protected onConfigureWorld(): void {
+    // Overridden by subclasses if needed
+  }
+
+  /**
+   * Synchronous counterpart to {@link BaseGame.onRegisterSystems}, invoked by both `initSync()` and `init()`.
+   */
+  protected onRegisterSystemsSync(): void {
+    // Overridden by subclasses that support synchronous construction
+  }
+
+  /**
    * Template method hook for subclasses to register ECS systems. Executed during `init()`.
    */
   protected async onRegisterSystems(): Promise<void> {
@@ -1120,6 +1197,13 @@ export abstract class BaseGame<
    */
   protected async onPreloadAssets(): Promise<void> {
     // Overridden by subclasses to preload assets
+  }
+
+  /**
+   * Synchronous counterpart to {@link BaseGame.onInitializeEntities}, invoked by both `initSync()` and `init()`.
+   */
+  protected onInitializeEntitiesSync(): void {
+    // Overridden by subclasses that support synchronous construction
   }
 
   /**

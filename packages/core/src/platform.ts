@@ -55,6 +55,15 @@ export {
   type ContinuousLoopModulationState,
 } from "./audio/ContinuousAudioLoopController";
 export {
+  ManifestAudioController,
+  type AudioEventBusLike,
+  type AudioEventCueBinding,
+  type ManifestAudioControllerOptions,
+  type ManifestAudioData,
+  type ManifestBgmEntry,
+  type ManifestSfxEntry,
+} from "./audio/ManifestAudioController";
+export {
   appendSeedQueryParams,
   createWebClipboardAdapter,
   createWebDeepLinkSeedAdapter,
@@ -62,3 +71,15 @@ export {
   type ClipboardAdapter,
   type DeepLinkSeedAdapter,
 } from "./platform/ClipboardAndLinks";
+export {
+  InputEdgeTracker,
+  type ActionEdgeSnapshot,
+} from "./input/InputActionBuffer";
+export {
+  CampaignFlow,
+  type CampaignChapterSpec,
+  type CampaignEventEmitterLike,
+  type CampaignPhase,
+  type CampaignProgressRecord,
+  type CampaignProgressStoreLike,
+} from "./runtime/CampaignFlow";

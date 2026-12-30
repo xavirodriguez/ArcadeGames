@@ -23,6 +23,7 @@ export * from "./ecs/BlueprintRegistry";
 export * from "./ecs/CoreComponents";
 export * from "./ecs/TagComponent";
 export * from "./ecs/EntityHelpers";
+export * from "./ecs/StateSyncHelpers";
 export * from "./ecs/WorldUtils";
 export * from "./snapshots/WorldSnapshot";
 export * from "./snapshots/SnapshotMetadataBuilder";
@@ -98,6 +99,7 @@ export * from "./input/NullInputSystem";
 export * from "./input/UnifiedInputSystem";
 export * from "./input/CanonicalInput";
 export * from "./input/InputMapper";
+export * from "./input/InputActionBuffer";
 export * from "./input/TouchInputState";
 export * from "./input/TouchInputUtils";
 export * from "./input/providers";
@@ -120,6 +122,8 @@ export * from "./runtime/GameDefinition";
 export * from "./runtime/GameDefinitionRegistry";
 export * from "./runtime/GameSession";
 export * from "./runtime/ArcadeKernel";
+export * from "./runtime/CampaignFlow";
+export * from "./runtime/TestHarness";
 
 // Input
 export * from "./input/InputFrame";

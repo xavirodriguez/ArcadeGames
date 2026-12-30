@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { ManifestEntry, SoundManifest, SoundRecipe } from '../core/types';
+import { BgmManifestEntry, ManifestEntry, MusicRecipe, SoundManifest, SoundRecipe } from '../core/types';
 import { DEFAULT_SAMPLE_RATE, RENDER_VERSION } from '../core/render';
 import { estimateEffectsTailSeconds } from '../core/effects/chain';
 import { encodeWav } from './encoder';
@@ -84,7 +84,8 @@ export function writeManifest(
   outDir: string,
   sampleRate: number,
   entries: ManifestEntry[],
-  bitDepth: 16 | 32 = 16
+  bitDepth: 16 | 32 = 16,
+  bgmEntries?: BgmManifestEntry[]
 ) {
   const manifest: SoundManifest = {
     version: RENDER_VERSION,
@@ -92,6 +93,7 @@ export function writeManifest(
     bitDepth,
     generatedAt: new Date().toISOString(),
     sounds: entries,
+    ...(bgmEntries && bgmEntries.length > 0 ? { bgm: bgmEntries } : {}),
   };
   const file = path.join(outDir, 'manifest.json');
   const tmpFile = path.join(outDir, 'manifest.json.tmp');
@@ -125,5 +127,35 @@ export function recipeToManifestEntry(
     hash: extra?.hash,
     gainDb: extra?.gainDb !== undefined ? Number(extra.gainDb.toFixed(2)) : undefined,
     limitedByPeak: extra?.limitedByPeak ? true : undefined,
+    cooldownMs: recipe.cooldownMs,
+    volume: recipe.volume,
+    pitchRange: recipe.pitchRange,
+  };
+}
+
+/**
+ * Converts a rendered {@link MusicRecipe} into a {@link BgmManifestEntry}.
+ */
+export function musicRecipeToManifestEntry(
+  recipe: MusicRecipe,
+  relativeFile: string,
+  durationSeconds: number,
+  extra?: { hash?: string }
+): BgmManifestEntry {
+  const bars =
+    recipe.sections && recipe.sections.length > 0
+      ? recipe.sections.reduce((sum, s) => sum + s.bars, 0)
+      : recipe.bars;
+
+  return {
+    name: recipe.name,
+    bpm: recipe.bpm,
+    bars,
+    duration: Number(durationSeconds.toFixed(3)),
+    loop: recipe.loop !== false,
+    tags: recipe.tags ?? [],
+    file: relativeFile,
+    volume: recipe.volume,
+    hash: extra?.hash,
   };
 }

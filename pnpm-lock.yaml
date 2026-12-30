@@ -439,6 +439,31 @@ importers:
         specifier: ^5.0.0
         version: 5.9.3
 
+  packages/react:
+    dependencies:
+      '@arcadekernel/core':
+        specifier: workspace:*
+        version: link:../core
+      '@arcadekernel/renderer-2d':
+        specifier: workspace:*
+        version: link:../renderer-2d
+      '@arcadekernel/renderer-canvas':
+        specifier: workspace:*
+        version: link:../renderer-canvas
+      react:
+        specifier: '>=18'
+        version: 19.2.3
+      react-dom:
+        specifier: '>=18'
+        version: 19.2.3(react@19.2.3)
+    devDependencies:
+      tsup:
+        specifier: ^8.0.0
+        version: 8.5.1(@microsoft/api-extractor@7.58.8(@types/node@25.9.3))(@swc/core@1.15.46)(jiti@2.7.0)(postcss@8.5.15)(tsx@4.22.4)(typescript@5.9.3)(yaml@2.9.0)
+      typescript:
+        specifier: ^5.0.0
+        version: 5.9.3
+
   packages/react-native:
     dependencies:
       '@arcadekernel/core':

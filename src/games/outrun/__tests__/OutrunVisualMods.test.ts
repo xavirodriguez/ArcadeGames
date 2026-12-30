@@ -210,8 +210,8 @@ describe("Outrun Visual Mods Architecture", () => {
         register("skia", "road", { draw: () => {} } as never);
       },
       registerBackgroundEffects: (register) => {
-        register("canvas", "outrun_hud", () => {});
-        register("skia", "outrun_hud", () => {});
+        register("canvas", "outrun_hud", { draw: () => {} });
+        register("skia", "outrun_hud", { draw: () => {} });
       },
       resolveScenarioDecorKind: () => "tree"
     };

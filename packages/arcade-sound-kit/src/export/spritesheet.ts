@@ -1,6 +1,6 @@
 import { encodeWav } from './encoder';
 import type { SoundRecipe } from '../core/types';
-import { renderFinal } from '../core/render';
+import { renderFinal } from '../core/renderFinal';
 
 /** Howler audio sprite tuple format: [startMs, durationMs, loop] */
 export type HowlerSpriteTuple = [number, number, boolean];

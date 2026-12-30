@@ -127,7 +127,7 @@ describe("GeometryWarsRoom Lifecycle & Normalization", () => {
 
     // Start game
     const startGameHandler = messageHandlers.get("start_game")!;
-    startGameHandler();
+    startGameHandler(mockClient);
     expect(room.state.gameStarted).toBe(true);
 
     // Receive player input

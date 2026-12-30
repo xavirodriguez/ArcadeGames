@@ -40,4 +40,22 @@ describe("Vertical Shmup presentation architecture", () => {
     expect(existsSync(routeModule)).toBe(false);
     expect(SHMUP_THEME_OPTIONS.map((option) => option.key)).toEqual(["sumi-e", "aerial-fantasy"]);
   });
+
+  it("keeps presentation components decoupled from app localization hooks (ADR-026)", () => {
+    const presentationFiles = [
+      "ShmupHUD.tsx",
+      "ShmupModeSelect.tsx",
+      "ShmupPauseOverlay.tsx",
+      "ShmupRankingScreen.tsx",
+      "ShmupResultsScreen.tsx",
+      "ShmupSettingsScreen.tsx",
+      "ShmupTitleScreen.tsx",
+    ];
+
+    for (const file of presentationFiles) {
+      const source = readFileSync(resolve(__dirname, "../presentation", file), "utf8");
+      expect(source).not.toContain("useTranslation");
+      expect(source).not.toContain("I18nService");
+    }
+  });
 });

@@ -5,7 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { arcadePack } from '../dist/design/pack.js';
 import { examplesPack, musicExamplesPack } from '../dist/design/examplesPack.js';
-import { renderFinal, DEFAULT_SAMPLE_RATE, RENDER_VERSION } from '../dist/core/render.js';
+import { DEFAULT_SAMPLE_RATE, RENDER_VERSION } from '../dist/core/render.js';
+import { renderFinal } from '../dist/core/renderFinal.js';
 import { computeQuantizedHash } from './scripts/update_golden.mjs';
 
 const __filename = fileURLToPath(import.meta.url);

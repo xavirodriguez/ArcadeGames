@@ -59,3 +59,8 @@ test("does not flag ordinary domain imports", () => {
   ]);
   assert.deepEqual(violations, []);
 });
+
+test("reports syntax errors in locale dictionary files", () => {
+  const result = extractLocaleShape(`export const en = { menu: { title: "OK", } ;`, "en");
+  assert.ok(result.errors.some((error) => error.includes("Could not parse en.ts")));
+});

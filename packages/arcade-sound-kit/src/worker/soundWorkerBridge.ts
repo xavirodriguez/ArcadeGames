@@ -1,4 +1,5 @@
-import { renderFinal, NormalizationResult } from '../core/render';
+import type { NormalizationResult } from '../core/render';
+import { renderFinal } from '../core/renderFinal';
 import { validateRecipe } from '../design/validator';
 import { SoundRecipe, GenerateOptions } from '../core/types';
 

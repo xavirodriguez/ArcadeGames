@@ -12,13 +12,24 @@ import React, { useCallback, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Switch } from "react-native";
 import { colors } from "@/theme";
 import { SHMUP_COLOR_TOKENS, colorWithAlpha } from "../rendering/ShmupColorTokens";
-import { useTranslation } from "@/hooks/useTranslation";
 import { hapticSelection } from "@/utils/haptics";
 import { NeonButton } from "@/components/ui";
 
 const C = SHMUP_COLOR_TOKENS;
 
+export interface ShmupSettingsStrings {
+  settingsTitle: string;
+  autoFire: string;
+  autoFireSub: string;
+  haptics: string;
+  hapticsSub: string;
+  reducedMotion: string;
+  reducedMotionSub: string;
+  back: string;
+}
+
 interface ShmupSettingsScreenProps {
+  strings: ShmupSettingsStrings;
   autoFire: boolean;
   haptics: boolean;
   reducedMotion: boolean;
@@ -29,6 +40,7 @@ interface ShmupSettingsScreenProps {
 }
 
 export const ShmupSettingsScreen: React.FC<ShmupSettingsScreenProps> = ({
+  strings: ts,
   autoFire,
   haptics,
   reducedMotion,
@@ -37,9 +49,6 @@ export const ShmupSettingsScreen: React.FC<ShmupSettingsScreenProps> = ({
   onToggleReducedMotion,
   onBack,
 }) => {
-  const { t } = useTranslation();
-  const ts = t["vertical-shmup"];
-
   const toggle = (handler: (value: boolean) => void, current: boolean) => () => {
     hapticSelection();
     handler(!current);
@@ -59,7 +68,7 @@ export const ShmupSettingsScreen: React.FC<ShmupSettingsScreenProps> = ({
           <View style={styles.settingRow}>
             <View style={styles.settingLabelCol}>
               <Text style={styles.settingLabel}>{ts.autoFire}</Text>
-              <Text style={styles.settingSub}>Shot automatically while moving</Text>
+              <Text style={styles.settingSub}>{ts.autoFireSub}</Text>
             </View>
             <Switch
               style={styles.switch}
@@ -71,7 +80,7 @@ export const ShmupSettingsScreen: React.FC<ShmupSettingsScreenProps> = ({
           <View style={styles.settingRow}>
             <View style={styles.settingLabelCol}>
               <Text style={styles.settingLabel}>{ts.haptics}</Text>
-              <Text style={styles.settingSub}>Vibration feedback on hits and graze</Text>
+              <Text style={styles.settingSub}>{ts.hapticsSub}</Text>
             </View>
             <Switch
               style={styles.switch}
@@ -83,7 +92,7 @@ export const ShmupSettingsScreen: React.FC<ShmupSettingsScreenProps> = ({
           <View style={styles.settingRow}>
             <View style={styles.settingLabelCol}>
               <Text style={styles.settingLabel}>{ts.reducedMotion}</Text>
-              <Text style={styles.settingSub}>Disable pulses and animation shakers</Text>
+              <Text style={styles.settingSub}>{ts.reducedMotionSub}</Text>
             </View>
             <Switch
               style={styles.switch}

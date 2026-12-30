@@ -46,7 +46,8 @@ export class SpaceInvadersRoom extends BaseRoom<SpaceInvadersState> {
     await super.onCreate(options);
     this.allowedActions = ["shoot"];
 
-    this.onMessage("start_game", () => {
+    this.onMessage("start_game", (client: Client) => {
+      if (!this.isHost(client)) return;
       if (this.state.gameStarted) return;
       this.state.gameStarted = true;
 

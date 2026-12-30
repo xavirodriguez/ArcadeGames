@@ -19,12 +19,11 @@ export {
   DEFAULT_SAMPLE_RATE,
   RENDER_VERSION,
   render,
-  renderFinal,
   applyLoudnessNormalization,
   computeActiveRms,
   type NormalizationResult,
-  type RenderFinalResult,
 } from './core/render';
+export { renderFinal, type RenderFinalResult } from './core/renderFinal';
 export {
   canonicalJsonStringify,
   computeRecipeHash,

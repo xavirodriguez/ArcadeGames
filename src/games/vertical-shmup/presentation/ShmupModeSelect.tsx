@@ -9,7 +9,6 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { colors } from "@/theme";
 import { SHMUP_COLOR_TOKENS, colorWithAlpha } from "../rendering/ShmupColorTokens";
-import { useTranslation } from "@/hooks/useTranslation";
 import { hapticSelection } from "@/utils/haptics";
 import { NeonButton } from "@/components/ui";
 
@@ -17,7 +16,20 @@ const C = SHMUP_COLOR_TOKENS;
 
 export type ShmupPracticeMode = "arcade" | "training";
 
+export interface ShmupModeSelectStrings {
+  practiceTitle: string;
+  arcade: string;
+  training: string;
+  practiceArcadeSub: string;
+  practiceTrainingSub: string;
+  start: string;
+  score: string;
+  rankings: string;
+  back: string;
+}
+
 interface ShmupModeSelectProps {
+  strings: ShmupModeSelectStrings;
   onStartArcade: () => void;
   onStartPractice: (mode: ShmupPracticeMode) => void;
   onBack: () => void;
@@ -49,13 +61,11 @@ const MODE_OPTIONS: ModeOption[] = [
 ];
 
 export const ShmupModeSelect: React.FC<ShmupModeSelectProps> = ({
+  strings: ts,
   onStartArcade,
   onStartPractice,
   onBack,
 }) => {
-  const { t } = useTranslation();
-  const ts = t["vertical-shmup"];
-
   const press = (handler: () => void) => () => {
     hapticSelection();
     handler();

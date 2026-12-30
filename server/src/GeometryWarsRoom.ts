@@ -54,7 +54,8 @@ export class GeometryWarsRoom extends BaseRoom<GeometryWarsState> {
     await super.onCreate(options);
     this.allowedActions = ["fire", "bomb"];
 
-    this.onMessage("start_game", () => {
+    this.onMessage("start_game", (client: Client) => {
+      if (!this.isHost(client)) return;
       if (this.state.gameStarted) return;
       this.state.gameStarted = true;
     });

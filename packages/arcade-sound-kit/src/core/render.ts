@@ -1,4 +1,4 @@
-import { SoundRecipe, MusicRecipe, GenerateOptions, LayerSpec } from './types';
+import { SoundRecipe, GenerateOptions, LayerSpec } from './types';
 import { RNG } from './random';
 import { layerRenderers, LayerRendererContext } from './renderers';
 import { applyEffectsChain, estimateEffectsTailSeconds } from './effects/chain';
@@ -16,64 +16,6 @@ export const DEFAULT_SAMPLE_RATE = 22050;
 export interface NormalizationResult {
   gainDb: number;
   limitedByPeak: boolean;
-}
-
-export interface RenderFinalResult {
-  samples: Float32Array;
-  sampleRate: number;
-  norm: NormalizationResult;
-}
-
-/**
- * Pure rendering pipeline: renders a sound recipe, applies loudness normalization,
- * and returns Float32Array samples without filesystem, path, or manifest I/O.
- */
-export async function renderFinal(
-  recipe: SoundRecipe | MusicRecipe,
-  options: GenerateOptions = {},
-  variantIndex = 0
-): Promise<RenderFinalResult> {
-  const baseSeed = options.seed ?? 42;
-  const rng = new RNG(baseSeed).fork(variantIndex);
-  const sampleRate = options.sampleRate ?? DEFAULT_SAMPLE_RATE;
-
-  let samples: Float32Array;
-  if ('tracks' in recipe && Array.isArray((recipe as MusicRecipe).tracks)) {
-    // Lazy import to avoid circular dependency with renderMusic.ts
-    const { renderMusic } = await import('../music/renderMusic');
-    const res = await renderMusic(recipe as MusicRecipe, options);
-    samples = res.samples;
-  } else {
-    samples = await render(recipe as SoundRecipe, options, rng);
-  }
-
-  const norm = applyLoudnessNormalization(
-    samples,
-    options.targetRmsDb,
-    options.peakCeilingDb
-  );
-
-  if (options.targetRmsDb === undefined) {
-    const peakDb = options.peakDb ?? -1;
-    const peakLinear = Math.pow(10, peakDb / 20);
-    let peak = 0;
-    for (let i = 0; i < samples.length; i++) {
-      const abs = Math.abs(samples[i]);
-      if (abs > peak) peak = abs;
-    }
-    if (peak > 0) {
-      const scale = peakLinear / peak;
-      for (let i = 0; i < samples.length; i++) {
-        samples[i] *= scale;
-      }
-    }
-  }
-
-  return {
-    samples,
-    sampleRate,
-    norm,
-  };
 }
 
 /**

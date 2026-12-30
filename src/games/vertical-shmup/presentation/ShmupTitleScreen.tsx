@@ -9,13 +9,22 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { colors, neonTextGlow } from "@/theme";
 import { SHMUP_COLOR_TOKENS, colorWithAlpha } from "../rendering/ShmupColorTokens";
-import { useTranslation } from "@/hooks/useTranslation";
 import { hapticSelection } from "@/utils/haptics";
 import { NeonButton } from "@/components/ui";
 
 const C = SHMUP_COLOR_TOKENS;
 
+export interface ShmupTitleStrings {
+  title: string;
+  start: string;
+  practice: string;
+  rankings: string;
+  settings: string;
+}
+
 interface ShmupTitleScreenProps {
+  menuTitle: string;
+  strings: ShmupTitleStrings;
   onStartArcade: () => void;
   onOpenPractice: () => void;
   onOpenRankings: () => void;
@@ -23,14 +32,13 @@ interface ShmupTitleScreenProps {
 }
 
 export const ShmupTitleScreen: React.FC<ShmupTitleScreenProps> = ({
+  menuTitle,
+  strings: ts,
   onStartArcade,
   onOpenPractice,
   onOpenRankings,
   onOpenSettings,
 }) => {
-  const { t } = useTranslation();
-  const ts = t["vertical-shmup"];
-
   const press = (handler: () => void) => () => {
     hapticSelection();
     handler();
@@ -40,7 +48,7 @@ export const ShmupTitleScreen: React.FC<ShmupTitleScreenProps> = ({
     <View style={styles.container}>
       <View style={styles.scanlines} />
       <View style={styles.content}>
-        <Text style={styles.kicker}>{t.menu.title}</Text>
+        <Text style={styles.kicker}>{menuTitle}</Text>
         <View style={styles.titleContainer}>
           <Text style={styles.title}>{ts.title}</Text>
         </View>

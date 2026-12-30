@@ -36,7 +36,15 @@ import {
   clampLivesIcons,
   clampBombsIcons,
 } from "./scoreFormat";
-import { useTranslation } from "@/hooks/useTranslation";
+
+export interface ShmupHudStrings {
+  score: string;
+  hiScore: string;
+  bossHp: string;
+  lives: string;
+  bombs: string;
+  power: string;
+}
 
 const C = SHMUP_COLOR_TOKENS;
 
@@ -72,11 +80,13 @@ const GrazeRing: React.FC<{ active: boolean; multiplier: number }> = ({
   </View>
 );
 
-export const ShmupHUD: React.FC<{ world: World<ShmupComponentRegistry, ShmupEventRegistry> }> = ({
+export const ShmupHUD: React.FC<{
+  world: World<ShmupComponentRegistry, ShmupEventRegistry>;
+  strings: ShmupHudStrings;
+}> = ({
   world,
+  strings: ts,
 }) => {
-  const { t } = useTranslation();
-  const ts = t["vertical-shmup"];
   const shell = useOptionalGameLayoutShell();
   const insets = shell?.insets ?? { top: 0, right: 0, bottom: 0, left: 0 };
 

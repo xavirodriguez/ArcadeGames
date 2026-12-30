@@ -1,8 +1,7 @@
 import {
   ShapeDrawer,
   Renderer,
-  RendererUtils,
-  EffectDrawer
+  RendererUtils
 } from "@arcadekernel/core";
 import type { OutrunComponentRegistry } from "../types/OutrunTypes";
 import type { OutrunThemeModule } from "../mods/types";
@@ -32,7 +31,7 @@ export const initializeOutrunRenderer = (
 
       mod.registerBackgroundEffects?.((backend, name, effect) => {
         if (backend === "canvas") {
-          r.registerBackgroundEffect(name, effect as EffectDrawer<any, OutrunComponentRegistry>);
+          r.registerBackgroundEffect(name, effect);
         }
       });
 
@@ -51,7 +50,7 @@ export const initializeOutrunRenderer = (
 
       mod.registerBackgroundEffects?.((backend, name, effect) => {
         if (backend === "skia") {
-          r.registerBackgroundEffect(name, effect as EffectDrawer<any, OutrunComponentRegistry>);
+          r.registerBackgroundEffect(name, effect);
         }
       });
 

@@ -140,7 +140,8 @@ export class AsteroidsRoom extends BaseRoom<AsteroidsState, AsteroidsComponentRe
     await super.onCreate(options);
     this.allowedActions = ["thrust", "rotateLeft", "rotateRight", "shoot", "hyperspace"];
 
-    this.onMessage("start_game", () => {
+    this.onMessage("start_game", (client: Client) => {
+      if (!this.isHost(client)) return;
       if (this.state.gameStarted) return;
       this.state.gameStarted = true;
       this.spawnAsteroids(6);

@@ -89,7 +89,9 @@ export abstract class BaseRoom<
   TComponents extends ComponentRegistry = ComponentRegistry,
   TEvents extends EventRegistry = EventRegistry
 > extends GenericRoom<TState> {
-  protected fixedTimeStep = 16.66;
+  protected fixedTimeStep = 1 / 60;
+  /** Session ID of the room host (first joined client; transferred on final leave). */
+  protected hostSessionId: string | null = null;
   /**
    * Reconnection grace window in seconds (MP-04/Q3). Subclasses may override
    * this property; it is intentionally NOT part of client-supplied
@@ -258,10 +260,15 @@ export abstract class BaseRoom<
       ? sanitizedFrame.actions.filter(a => this.allowedActions.includes(a))
       : sanitizedFrame.actions;
 
-    // 6. Preserve the client's protocol version when valid; default to 1.
-    const protocolVer = typeof rawFrame.protocolVersion === "number" && !isNaN(rawFrame.protocolVersion) && rawFrame.protocolVersion > 0
-      ? rawFrame.protocolVersion
-      : 1;
+    // 6. Reject incompatible protocol versions rather than coercing silently.
+    const expectedProtocolVersion = this.roomState?.protocolVersion ?? 1;
+    const protocolVer = rawFrame.protocolVersion ?? expectedProtocolVersion;
+    if (typeof protocolVer !== "number" || !Number.isInteger(protocolVer) || protocolVer !== expectedProtocolVersion) {
+      console.warn(
+        `[${this.constructor.name}] Protocol version mismatch from ${client.sessionId}: got ${String(rawFrame.protocolVersion)}, expected ${expectedProtocolVersion}`
+      );
+      return;
+    }
 
     const finalFrame: InputFrame = {
       protocolVersion: protocolVer,
@@ -338,6 +345,18 @@ export abstract class BaseRoom<
     if (typeof entity === "number") {
       this.playerEntities.set(client.sessionId, entity);
     }
+    if (this.hostSessionId === null) {
+      this.hostSessionId = client.sessionId;
+    }
+  }
+
+  /**
+   * Checks whether the given client holds the room host role (MP-05 / S-1b).
+   * Returns `true` when no host has been assigned yet (single-client/legacy bootstrap).
+   */
+  protected isHost(client?: Pick<Client, "sessionId">): boolean {
+    if (this.hostSessionId === null) return true;
+    return client?.sessionId === this.hostSessionId;
   }
 
   async onLeave(client: Client, code: number): Promise<void> {
@@ -378,6 +397,11 @@ export abstract class BaseRoom<
     this.ackTracker.removeSession(client.sessionId);
     this.replicationStateTracker?.removeSession(client.sessionId);
     this.newClients.delete(client.sessionId);
+
+    if (this.hostSessionId === client.sessionId) {
+      const nextHost = this.playerEntities.keys().next();
+      this.hostSessionId = nextHost.done ? null : nextHost.value;
+    }
 
     this.onFinalLeaveCleanup(client.sessionId);
   }
@@ -460,6 +484,7 @@ export abstract class BaseRoom<
     this.playerEntities.clear();
     this.inputBuffers.clear();
     this.newClients.clear();
+    this.hostSessionId = null;
     const simulationRoom = this as unknown as {
       _simulationInterval?: ReturnType<typeof setInterval>;
     };

@@ -1,3 +1,4 @@
+import type { RenderCallback } from "@arcadekernel/core";
 import {
   subscribeRenderFrames,
   resolveWorldProp,
@@ -10,17 +11,17 @@ import {
  */
 describe("ST-012 subscribeRenderFrames world resolution", () => {
   function createFakeLoop() {
-    const listeners: Array<(alpha: number) => void> = [];
+    const listeners: RenderCallback[] = [];
     return {
-      subscribeRender(cb: (alpha: number) => void) {
+      subscribeRender(cb: RenderCallback) {
         listeners.push(cb);
         return () => {
           const index = listeners.indexOf(cb);
           if (index >= 0) listeners.splice(index, 1);
         };
       },
-      tick(alpha = 0) {
-        for (const cb of [...listeners]) cb(alpha);
+      tick(alpha = 0, rawDeltaSeconds = 1 / 60) {
+        for (const cb of [...listeners]) cb(alpha, rawDeltaSeconds);
       },
     };
   }

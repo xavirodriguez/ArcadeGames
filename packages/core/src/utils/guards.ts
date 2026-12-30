@@ -1,4 +1,4 @@
-import { World } from "../ecs/World";
+import type { World } from "../ecs/World";
 import type { ComponentRegistry } from "../ecs/Component";
 import type { CoreComponentRegistry } from "../ecs/CoreComponents";
 import type { IAudioPlayer } from "../audio/IAudioPlayer";

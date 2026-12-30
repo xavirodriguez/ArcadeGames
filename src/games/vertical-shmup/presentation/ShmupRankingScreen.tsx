@@ -19,7 +19,6 @@ import {
 } from "react-native";
 import { colors } from "@/theme";
 import { SHMUP_COLOR_TOKENS, colorWithAlpha } from "../rendering/ShmupColorTokens";
-import { useTranslation } from "@/hooks/useTranslation";
 import { hapticSelection } from "@/utils/haptics";
 import { NeonButton } from "@/components/ui";
 import { recordRun, loadRanking, clearRanking } from "../ranking/ShmupRankingService";
@@ -27,7 +26,19 @@ import { RANKING_NAME_MAX_LENGTH } from "../ranking/ShmupRankingTypes";
 
 const C = SHMUP_COLOR_TOKENS;
 
+export interface ShmupRankingStrings {
+  enterName: string;
+  continue: string;
+  continueMark: string;
+  newRecord: string;
+  rankings: string;
+  practiceTrainingSub: string;
+  emptyRankings: string;
+  back: string;
+}
+
 interface ShmupRankingScreenProps {
+  strings: ShmupRankingStrings;
   eligible: boolean;
   score: number;
   stageId: string;
@@ -42,6 +53,7 @@ interface ShmupRankingScreenProps {
 const INITIAL_NAME = "PILOT";
 
 export const ShmupRankingScreen: React.FC<ShmupRankingScreenProps> = ({
+  strings: ts,
   eligible,
   score,
   stageId,
@@ -52,8 +64,6 @@ export const ShmupRankingScreen: React.FC<ShmupRankingScreenProps> = ({
   seed,
   onBackToTitle,
 }) => {
-  const { t } = useTranslation();
-  const ts = t["vertical-shmup"];
   const [name, setName] = useState(INITIAL_NAME);
   const [entries, setEntries] = useState<Array<{ id: string; score: number; stageId: string; stageResult: "CAPTURED" | "TIMEOUT"; name: string; continueCount: number; isContinueRun: boolean; practiceMode: "arcade" | "training" | undefined; date: string; seed: number }>>([]);
   const [submitting, setSubmitting] = useState(false);

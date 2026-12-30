@@ -10,26 +10,31 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { colors, neonTextGlow } from "@/theme";
 import { SHMUP_COLOR_TOKENS, colorWithAlpha } from "../rendering/ShmupColorTokens";
-import { useTranslation } from "@/hooks/useTranslation";
 import { hapticSelection } from "@/utils/haptics";
 import { NeonButton } from "@/components/ui";
 
 const C = SHMUP_COLOR_TOKENS;
 
+export interface ShmupPauseStrings {
+  pauseTitle: string;
+  resumeGame: string;
+  restart: string;
+  quit: string;
+}
+
 interface ShmupPauseOverlayProps {
+  strings: ShmupPauseStrings;
   onResume: () => void;
   onRestart: () => void;
   onQuit: () => void;
 }
 
 export const ShmupPauseOverlay: React.FC<ShmupPauseOverlayProps> = ({
+  strings: ts,
   onResume,
   onRestart,
   onQuit,
 }) => {
-  const { t } = useTranslation();
-  const ts = t["vertical-shmup"];
-
   const press = (handler: () => void) => () => {
     hapticSelection();
     handler();

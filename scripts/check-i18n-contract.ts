@@ -176,7 +176,15 @@ export function extractLocaleShape(sourceText: string, exportName: "en" | "es"):
   };
 
   visit(root, "");
-  for (const diagnostic of sourceFile.parseDiagnostics) {
+  const transpiled = ts.transpileModule(sourceText, {
+    fileName: `${exportName}.ts`,
+    reportDiagnostics: true,
+    compilerOptions: {
+      target: ts.ScriptTarget.Latest,
+      module: ts.ModuleKind.ESNext,
+    },
+  });
+  for (const diagnostic of transpiled.diagnostics ?? []) {
     const line = diagnostic.file?.getLineAndCharacterOfPosition(diagnostic.start ?? 0).line;
     errors.push(`Could not parse ${exportName}.ts${line === undefined ? "" : `:${line + 1}`}.`);
   }

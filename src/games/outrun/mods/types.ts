@@ -89,7 +89,7 @@ export interface OutrunThemeModule extends ThemeModuleDescriptor {
     register: (
       backend: "canvas" | "skia",
       name: string,
-      effect: EffectDrawer<unknown, OutrunComponentRegistry> | ((ctx: unknown, ...args: unknown[]) => void)
+      effect: EffectDrawer<unknown, OutrunComponentRegistry>
     ) => void
   ) => void;
 

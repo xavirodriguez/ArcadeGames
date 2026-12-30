@@ -22,12 +22,11 @@ export {
   DEFAULT_SAMPLE_RATE,
   RENDER_VERSION,
   render,
-  renderFinal,
   applyLoudnessNormalization,
   computeActiveRms,
   type NormalizationResult,
-  type RenderFinalResult,
 } from './core/render';
+export { renderFinal, type RenderFinalResult } from './core/renderFinal';
 export {
   canonicalJsonStringify,
   computeRecipeHash,
@@ -46,10 +45,10 @@ import {
   GenerateProgressEvent,
 } from './core/types';
 import {
-  renderFinal,
   DEFAULT_SAMPLE_RATE,
   NormalizationResult,
 } from './core/render';
+import { renderFinal } from './core/renderFinal';
 import {
   encodeWav,
   writeManifest,

@@ -4,7 +4,8 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { arcadePack } from '../../dist/design/pack.js';
 import { examplesPack, musicExamplesPack } from '../../dist/design/examplesPack.js';
-import { renderFinal, DEFAULT_SAMPLE_RATE } from '../../dist/core/render.js';
+import { DEFAULT_SAMPLE_RATE } from '../../dist/core/render.js';
+import { renderFinal } from '../../dist/core/renderFinal.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

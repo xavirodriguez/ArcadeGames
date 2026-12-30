@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomRecipe, mutate, morph } from '../dist/design/generator.js';
 import { validateRecipe } from '../dist/design/validator.js';
-import { renderFinal } from '../dist/core/render.js';
+import { renderFinal } from '../dist/core/renderFinal.js';
 
 const ARCHETYPES = [
   'laser',

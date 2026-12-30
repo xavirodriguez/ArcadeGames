@@ -216,6 +216,8 @@ export default function VerticalShmupScreen() {
     return (
       <SafeAreaProvider>
         <ShmupTitleScreen
+          menuTitle={t.menu.title}
+          strings={ts}
           onStartArcade={handleStartArcade}
           onOpenPractice={() => setScreen("modeSelect")}
           onOpenRankings={() => setScreen("ranking")}
@@ -230,6 +232,7 @@ export default function VerticalShmupScreen() {
     return (
       <SafeAreaProvider>
         <ShmupModeSelect
+          strings={ts}
           onStartArcade={handleStartArcade}
           onStartPractice={handleStartPractice}
           onBack={() => setScreen("title")}
@@ -243,6 +246,7 @@ export default function VerticalShmupScreen() {
     return (
       <SafeAreaProvider>
         <ShmupSettingsScreen
+          strings={ts}
           autoFire={settings.autoFire}
           haptics={settings.haptics}
           reducedMotion={settings.reducedMotion}
@@ -261,6 +265,7 @@ export default function VerticalShmupScreen() {
     return (
       <SafeAreaProvider>
         <ShmupRankingScreen
+          strings={ts}
           eligible={eligible && !!runResult}
           score={runResult?.score ?? 0}
           stageId={runResult?.stageId ?? "stage-1"}
@@ -280,6 +285,7 @@ export default function VerticalShmupScreen() {
     return (
       <SafeAreaProvider>
         <ShmupResultsScreen
+          strings={ts}
           result={runResult?.result ?? "TIMEOUT"}
           score={runResult?.score ?? 0}
           stageId={runResult?.stageId ?? "stage-1"}
@@ -326,7 +332,7 @@ export default function VerticalShmupScreen() {
             </TouchableOpacity>
           }
           centerHudSlot={
-            <ShmupHUD world={world!} />
+            <ShmupHUD world={world!} strings={ts} />
           }
           canvasSlot={
             <CanvasRenderer
@@ -344,7 +350,7 @@ export default function VerticalShmupScreen() {
                     floating={true}
                     onMove={(x, y) => setInput({ moveX: x, moveY: y })}
                     onRelease={() => setInput({ moveX: 0, moveY: 0 })}
-                    accessibilityLabel="Movement Joystick"
+                    accessibilityLabel={ts.moveJoystickLabel}
                   />
                 </View>
                 <View style={styles.rightControlArea} pointerEvents="box-none">
@@ -352,7 +358,7 @@ export default function VerticalShmupScreen() {
                     label="💣"
                     buttonName="bomb"
                     touchState={touchStateRef.current ?? undefined}
-                    accessibilityLabel="Detonate bomb"
+                    accessibilityLabel={ts.detonateBombLabel}
                     onPressIn={() => setInput({ bomb: true })}
                     onPressOut={() => setInput({ bomb: false })}
                     haptic="medium"
@@ -363,7 +369,7 @@ export default function VerticalShmupScreen() {
                     label="🔥"
                     buttonName="shoot"
                     touchState={touchStateRef.current ?? undefined}
-                    accessibilityLabel="Fire primary weapon"
+                    accessibilityLabel={ts.firePrimaryLabel}
                     onPressIn={() => setInput({ shoot: true })}
                     onPressOut={() => setInput({ shoot: false })}
                     haptic="light"
@@ -378,6 +384,7 @@ export default function VerticalShmupScreen() {
           overlaySlot={
             isPaused ? (
               <ShmupPauseOverlay
+                strings={ts}
                 onResume={handleResume}
                 onRestart={handleRestart}
                 onQuit={handleQuitToTitle}

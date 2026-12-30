@@ -1,5 +1,7 @@
 import { Replay, DeterministicReplayPlayer } from "./DeterministicReplay";
 import { Simulation } from "../runtime/Simulation";
+import type { WorldSnapshot } from "../snapshots/WorldSnapshot";
+import type { CompactInputFrame } from "../input/InputFrame";
 
 /**
  * Utility to identify exactly when and where a simulation desyncs.
@@ -11,12 +13,15 @@ export class DivergenceDetector {
    * against an array of expected hashes.
    * Returns the tick at which the divergence first occurred, or -1 if no divergence is detected.
    */
-  public static findDivergenceTick(
-    simulation: Simulation,
-    replay: Replay,
+  public static findDivergenceTick<
+    TSnapshot = WorldSnapshot,
+    TFrame extends CompactInputFrame = CompactInputFrame
+  >(
+    simulation: Simulation<TSnapshot, TFrame>,
+    replay: Replay<TSnapshot, TFrame>,
     expectedHashes: string[]
   ): number {
-    const player = new DeterministicReplayPlayer(replay);
+    const player = new DeterministicReplayPlayer<TSnapshot, TFrame>(replay);
     player.prepareSimulation(simulation);
 
     for (let i = 0; i < replay.inputs.length; i++) {

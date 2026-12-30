@@ -56,12 +56,14 @@ export class VehicleSteeringSystem extends System<CoreComponentRegistry> {
           rotation: trans.worldRotation ?? trans.rotation ?? 0,
           vx: vel.vx,
           vy: vel.vy,
+          turboFuel: vehicle.turboFuel,
         },
         {
           throttle: vehicle.throttle,
           steering: vehicle.steering,
           brake: vehicle.brake,
           drift: vehicle.drift,
+          turbo: vehicle.turbo,
         },
         {
           acceleration: vehicle.acceleration,
@@ -70,9 +72,16 @@ export class VehicleSteeringSystem extends System<CoreComponentRegistry> {
           traction: vehicle.traction,
           driftFactor: vehicle.driftFactor,
           allowPivotAtRest: vehicle.allowPivotAtRest,
+          fullSteerSpeed: vehicle.fullSteerSpeed,
           longitudinalDrag: vehicle.longitudinalDrag,
           brakeDeceleration: vehicle.brakeDeceleration,
           maxReverseSpeed: vehicle.maxReverseSpeed,
+          driftSlipThreshold: vehicle.driftSlipThreshold,
+          turboBoostMultiplier: vehicle.turboBoostMultiplier,
+          minTurboThreshold: vehicle.minTurboThreshold,
+          turboDrainPerSec: vehicle.turboDrainPerSec,
+          turboRegenPerSec: vehicle.turboRegenPerSec,
+          driftTurboGain: vehicle.driftTurboGain,
         },
         deltaTime
       );
@@ -88,6 +97,16 @@ export class VehicleSteeringSystem extends System<CoreComponentRegistry> {
       if (mutVehicle) {
         mutVehicle.slipAngle = next.slipAngle;
         mutVehicle.isDrifting = next.isDrifting;
+        if (
+          vehicle.turboFuel !== undefined ||
+          vehicle.turboDrainPerSec !== undefined ||
+          vehicle.turboRegenPerSec !== undefined ||
+          vehicle.driftTurboGain !== undefined ||
+          vehicle.turbo !== undefined
+        ) {
+          mutVehicle.turboFuel = next.turboFuel;
+          mutVehicle.isTurboActive = next.isTurboActive;
+        }
       }
     }
   }

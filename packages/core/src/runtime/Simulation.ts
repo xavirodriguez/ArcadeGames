@@ -2,6 +2,14 @@ import { WorldSnapshot } from "../snapshots/WorldSnapshot";
 import { CompactInputFrame } from "../input/InputFrame";
 
 /**
+ * Declares what level of snapshot restoration a {@link Simulation} supports.
+ * - `"bootstrap-only"`: `snapshot()` captures initial seed/configuration only; mid-run seek/rollback is unsupported.
+ * - `"full-checkpoint"`: `snapshot()` / `restore()` support arbitrary mid-run checkpoints and rollback.
+ * @public
+ */
+export type SnapshotCapability = "bootstrap-only" | "full-checkpoint";
+
+/**
  * Contract representing a pure, deterministic game simulation decoupled from presentation and platform layers.
  *
  * @remarks
@@ -15,6 +23,11 @@ export interface Simulation<
   TSnapshot = WorldSnapshot,
   TFrame = CompactInputFrame
 > {
+  /**
+   * Declares whether `snapshot()`/`restore()` support full checkpoints or initial bootstrap only.
+   * Defaults to `"full-checkpoint"` when omitted on legacy ECS simulations.
+   */
+  readonly snapshotMode?: SnapshotCapability;
   /**
    * The current fixed simulation tick counter.
    */

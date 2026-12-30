@@ -23,7 +23,8 @@
     "prepack": "pnpm run build"
   },
   "dependencies": {
-    "@arcadekernel/core": "workspace:*"
+    "@arcadekernel/core": "workspace:*",
+    "@arcadekernel/renderer-2d": "workspace:*"
   },
   "peerDependencies": {
     "@shopify/react-native-skia": "^2.6.0"

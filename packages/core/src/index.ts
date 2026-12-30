@@ -33,6 +33,7 @@ export * from "./snapshots/SnapshotRestoreSoA";
 export * from "./snapshots/SoADeserializer";
 export * from "./snapshots/SnapshotHash";
 export {
+  CanonicalHasher64,
   canonicalSerialize,
   hashCanonicalString64,
   hashCanonicalValue64,
@@ -104,6 +105,7 @@ export * from "./input/hasInputAction";
 
 // Loop & Runtime
 export * from "./loop/GameLoop";
+export * from "./loop/LoopCoordinator";
 export * from "./loop/FrameScheduler";
 export * from "./runtime/TimeScale";
 export * from "./runtime/DebugManager";
@@ -165,6 +167,16 @@ export * from "./physics/utils/PhysicsTransform";
 export * from "./physics/utils/ShipPhysics";
 export * from "./physics/utils/ColliderShapeUtils";
 export * from "./physics/utils/ForwardVector";
+export {
+  intersectSegmentRectT,
+  pointToSegmentDist,
+  pointToSegmentDistSq,
+  resolveCircleRect,
+  rotateVector2D,
+  type Circle2D,
+  type CircleRectResolution,
+  type Rect2D,
+} from "./physics/utils/geometryPrimitives";
 export * from "./physics/shapes/Shapes";
 export * from "./physics/query/PhysicsQuery";
 export * from "./physics/query/PhysicsQueryHelper";

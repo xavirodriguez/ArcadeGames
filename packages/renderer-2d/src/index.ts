@@ -1,0 +1,41 @@
+/**
+ * @packageDocumentation
+ * Backend-agnostic immediate 2D surface contract and headless VFX primitives
+ * shared across Web Canvas 2D and native Skia adapters.
+ */
+
+export type {
+  IRenderSurface2D,
+  SurfaceBlendMode,
+  SurfaceColorStop,
+  SurfacePoint2D,
+  SurfaceTextAlign,
+  SurfaceTextBaseline,
+  SurfaceTextOptions,
+} from "./IRenderSurface2D";
+
+export {
+  drawSurfaceTrailRibbon,
+  type SurfaceTrailRibbonOptions,
+} from "./drawSurfaceTrail";
+
+export {
+  drawSurfaceDirectionalShadow,
+  drawSurfaceHazardStripes,
+  drawSurfaceRivet,
+  drawSurfaceVoronoiCraters,
+} from "./drawSurfacePrimitives";
+
+export {
+  VisualFXController,
+  type VisualDeflectWave,
+  type VisualFXControllerConfig,
+  type VisualParticle,
+  type VisualRandomSource,
+  type VisualShardFX,
+} from "./VisualFXController";
+
+export {
+  MockRenderSurface2D,
+  type RecordedSurfaceCommand,
+} from "./MockRenderSurface2D";

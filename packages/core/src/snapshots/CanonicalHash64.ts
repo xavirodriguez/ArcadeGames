@@ -99,6 +99,107 @@ export function canonicalSerialize(value: unknown, ancestors = new WeakSet<objec
 }
 
 /**
+ * Zero-allocation streaming 64-bit dual-lane FNV-1a hasher for hot per-tick domain hashing.
+ * Produces the exact 16-char hexadecimal digest format used by {@link hashCanonicalString64}.
+ * @public
+ */
+export class CanonicalHasher64 {
+  private hA = FNV_OFFSET_A >>> 0;
+  private hB = FNV_OFFSET_B >>> 0;
+
+  /** Resets both 32-bit FNV-1a lanes to their initial offset basis. */
+  public reset(): this {
+    this.hA = FNV_OFFSET_A >>> 0;
+    this.hB = FNV_OFFSET_B >>> 0;
+    return this;
+  }
+
+  /** Feeds a single byte (`0..255`) into both lanes. */
+  public pushByte(byte: number): this {
+    const b = byte & 0xff;
+    this.hA = mixByte(this.hA, b, FNV_PRIME_A);
+    this.hB = mixByte(this.hB, b, FNV_PRIME_B);
+    return this;
+  }
+
+  /** Feeds an unsigned 32-bit integer in little-endian byte order. */
+  public pushUint32(value: number): this {
+    const u = value >>> 0;
+    this.pushByte(u & 0xff);
+    this.pushByte((u >>> 8) & 0xff);
+    this.pushByte((u >>> 16) & 0xff);
+    this.pushByte((u >>> 24) & 0xff);
+    return this;
+  }
+
+  /** Feeds a signed 32-bit integer. */
+  public pushInt32(value: number): this {
+    return this.pushUint32(value | 0);
+  }
+
+  /** Feeds a boolean value as a tagged byte. */
+  public pushBool(value: boolean): this {
+    return this.pushByte(value ? 1 : 0);
+  }
+
+  /**
+   * Feeds a quantized floating-point number (default scale `1000`) with explicit tags for
+   * `NaN`, `+Inf`, `-Inf`, and `-0` to prevent platform float formatting drift.
+   */
+  public pushFloatQuantized(value: number, scale = 1000): this {
+    if (Number.isNaN(value)) {
+      this.pushByte(0xf1);
+      return this;
+    }
+    if (!Number.isFinite(value)) {
+      this.pushByte(value > 0 ? 0xf2 : 0xf3);
+      return this;
+    }
+    if (Object.is(value, -0)) {
+      this.pushByte(0xf4);
+      return this;
+    }
+    this.pushByte(0x01);
+    const quantized = Math.round(value * scale);
+    const hi = Math.floor(quantized / 0x100000000);
+    const lo = quantized >>> 0;
+    this.pushInt32(hi);
+    this.pushUint32(lo);
+    return this;
+  }
+
+  /** Feeds a length-prefixed UTF-16 string to avoid boundary ambiguity (`"ab"+"c"` vs `"a"+"bc"`). */
+  public pushString(value: string): this {
+    this.pushUint32(value.length);
+    for (let i = 0; i < value.length; i++) {
+      const code = value.charCodeAt(i);
+      this.hA = mixByte(this.hA, code & 0xff, FNV_PRIME_A);
+      this.hA = mixByte(this.hA, (code >>> 8) & 0xff, FNV_PRIME_A);
+      this.hB = mixByte(this.hB, (code >>> 8) & 0xff, FNV_PRIME_B);
+      this.hB = mixByte(this.hB, code & 0xff, FNV_PRIME_B);
+    }
+    return this;
+  }
+
+  /** Feeds all words of a `SeededRandom.getState()` snapshot (`Uint32Array` or `number[]`). */
+  public pushRngState(state: Uint32Array | readonly number[]): this {
+    this.pushUint32(state.length);
+    for (let i = 0; i < state.length; i++) {
+      this.pushUint32(state[i]);
+    }
+    return this;
+  }
+
+  /** Returns the current 16-character hexadecimal 64-bit digest. */
+  public digest(): string {
+    return (
+      this.hA.toString(16).padStart(8, "0") +
+      this.hB.toString(16).padStart(8, "0")
+    );
+  }
+}
+
+/**
  * Computes a deterministic 64-bit canonical hash for any domain snapshot value,
  * optionally mixing in the 4-word `SeededRandom` state (`Uint32Array`).
  * @public

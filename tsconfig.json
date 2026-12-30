@@ -25,6 +25,9 @@
       "@arcadekernel/renderer-skia": [
         "./packages/renderer-skia/src/index.ts"
       ],
+      "@arcadekernel/renderer-2d": [
+        "./packages/renderer-2d/src/index.ts"
+      ],
       "@arcadekernel/renderer-canvas": [
         "./packages/renderer-canvas/src/index.ts"
       ],

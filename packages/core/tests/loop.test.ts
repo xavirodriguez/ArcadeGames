@@ -188,4 +188,43 @@ describe("GameLoop", () => {
     expect(updates).toBe(1);
     expect(renders).toBe(0);
   });
+
+  it("exposes RenderFrameMeta, stepFrame, subscribeCadenced, clamps negative delta, and resets HUD timer on resume", () => {
+    const scheduler = new MockScheduler();
+    const loop = new GameLoop({ manual: true, scheduler, step: 1 / 60, maxDelta: 0.1 });
+    let hudCalls = 0;
+    const metas: Array<{ alpha: number; rawDt: number; nowMs: number }> = [];
+
+    loop.subscribeRender((_alpha, _rawDt, meta) => {
+      if (meta) metas.push({ ...meta });
+    });
+    loop.subscribeCadenced(0.05, () => {
+      hudCalls++;
+    });
+
+    loop.start();
+    expect(loop.running).toBe(true);
+
+    // 40ms accumulates below 50ms HUD threshold
+    loop.stepFrame(40);
+    expect(hudCalls).toBe(0);
+    expect(metas[0].rawDt).toBeCloseTo(0.04, 5);
+    expect(metas[0].nowMs).toBe(40);
+
+    // Backwards clock jump clamps rawDt to 0 without throwing
+    loop.stepFrame(20);
+    expect(metas[1].rawDt).toBe(0);
+
+    // Pause + resume resets HUD accumulator
+    loop.pause();
+    scheduler.tick(0);
+    loop.resume();
+    loop.stepFrame(30);
+    expect(hudCalls).toBe(0);
+
+    loop.stepFrame(85);
+    expect(hudCalls).toBe(1);
+    loop.stop();
+    expect(loop.running).toBe(false);
+  });
 });

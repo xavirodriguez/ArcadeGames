@@ -78,7 +78,9 @@ games (depends on core, gameplay-kit)
   ↑
 network / network-colyseus (depends on core, and games where justified)
   ↑
-renderer-canvas / renderer-skia (depends on core)
+renderer-2d (depends on core)
+  ↑
+renderer-canvas / renderer-skia (depends on core, renderer-2d)
   ↑
 react-native (depends on core, renderers)
   ↑

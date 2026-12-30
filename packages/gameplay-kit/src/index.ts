@@ -26,6 +26,7 @@ export {
   pointToSegmentDistSq,
   pointToSegmentDist,
   resolveCircleRect,
+  rotateVector2D,
   isWithinDirectionalArc,
   computeBallisticHeight,
 } from "./physics/geometry2d";
@@ -36,11 +37,14 @@ export type {
   CircleRectResolution,
 } from "./physics/geometry2d";
 export {
+  appendVoronoiCrater,
+  appendVoronoiShards,
   computeVoronoiCells,
   createVoronoiCrater,
   createVoronoiShards,
 } from "./juice/voronoi2d";
 export type {
+  VoronoiFXBudget,
   VoronoiRandomSource,
   VoronoiCell,
   VoronoiShard,

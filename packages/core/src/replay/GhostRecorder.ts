@@ -14,7 +14,11 @@ export interface GhostSample {
   readonly x: number;
   readonly y: number;
   readonly rotation: number;
+  /** Optional independent aim/turret rotation in radians (for twin-stick ghosts). */
+  readonly aimRotation?: number;
   readonly flags?: number;
+  /** Optional compact metadata associated with this sample (e.g. chassis/weapon identifiers). */
+  readonly meta?: Readonly<Record<string, number | string | boolean>>;
 }
 
 /**
@@ -25,6 +29,7 @@ export interface GhostSampleOutput {
   x: number;
   y: number;
   rotation: number;
+  aimRotation?: number;
   flags: number;
 }
 
@@ -51,11 +56,28 @@ export class GhostRecorder {
   }
 
   /** Records a sample when `tick` matches the sampling interval or `force` is true. */
-  public record(tick: number, x: number, y: number, rotation: number, flags = 0, force = false): boolean {
+  public record(
+    tick: number,
+    x: number,
+    y: number,
+    rotation: number,
+    flags = 0,
+    force = false,
+    aimRotation?: number,
+    meta?: Readonly<Record<string, number | string | boolean>>
+  ): boolean {
     if (!force && tick - this.lastRecordedTick < this.sampleIntervalTicks) {
       return false;
     }
-    this.samples.push({ tick, x, y, rotation, flags });
+    this.samples.push({
+      tick,
+      x,
+      y,
+      rotation,
+      flags,
+      ...(aimRotation !== undefined ? { aimRotation } : {}),
+      ...(meta !== undefined ? { meta } : {}),
+    });
     this.lastRecordedTick = tick;
     return true;
   }
@@ -85,6 +107,7 @@ export function sampleGhostAtTick(
     out.x = first.x;
     out.y = first.y;
     out.rotation = first.rotation;
+    out.aimRotation = first.aimRotation ?? 0;
     out.flags = first.flags ?? 0;
     return true;
   }
@@ -94,6 +117,7 @@ export function sampleGhostAtTick(
     out.x = last.x;
     out.y = last.y;
     out.rotation = last.rotation;
+    out.aimRotation = last.aimRotation ?? 0;
     out.flags = last.flags ?? 0;
     return true;
   }
@@ -117,6 +141,9 @@ export function sampleGhostAtTick(
   out.x = a.x + (b.x - a.x) * t;
   out.y = a.y + (b.y - a.y) * t;
   out.rotation = a.rotation + shortestAngleDifference(a.rotation, b.rotation) * t;
+  const aimA = a.aimRotation ?? 0;
+  const aimB = b.aimRotation ?? 0;
+  out.aimRotation = aimA + shortestAngleDifference(aimA, aimB) * t;
   out.flags = t < 0.5 ? (a.flags ?? 0) : (b.flags ?? 0);
   return true;
 }

@@ -6,6 +6,7 @@ module.exports = {
   moduleNameMapper: {
     '^@arcadekernel/core$': '<rootDir>/../core/src/index.ts',
     '^@arcadekernel/core/(.*)$': '<rootDir>/../core/src/$1',
+    '^@arcadekernel/renderer-2d$': '<rootDir>/../renderer-2d/src/index.ts',
     '^@arcadekernel/renderer-canvas$': '<rootDir>/src/index.ts',
     '^@/(.*)$': '<rootDir>/../../$1',
     '^(\\.{1,2}/.*)\\.js$': '$1',

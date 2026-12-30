@@ -1,5 +1,5 @@
 import type { IAudioPlayer } from "./IAudioPlayer";
-import type { AudioPlayOptions } from "./AudioTypes";
+import type { AudioPlayOptions, AudioVoiceHandle } from "./AudioTypes";
 
 /**
  * Minimal random source compatible with `world.renderRandom` (never use `gameplayRandom` for audio variation).
@@ -67,6 +67,7 @@ interface ManagedVoice {
   readonly priority: number;
   readonly startedAt: number;
   readonly expiresAt: number;
+  readonly voiceHandle?: AudioVoiceHandle;
 }
 
 function defaultNow(): number {
@@ -122,8 +123,13 @@ export class AudioCueController {
     return count;
   }
 
-  /** Clears tracked cooldowns and active voices (e.g. on pause/scene teardown). */
+  /** Clears tracked cooldowns and stops any active tracked voices (e.g. on pause/scene teardown). */
   public reset(): void {
+    this.pruneExpired(this.now());
+    for (let i = 0; i < this.activeVoices.length; i++) {
+      const voice = this.activeVoices[i];
+      this.player.stopSFX?.(voice.cueId, voice.voiceHandle);
+    }
     this.activeVoices = [];
     this.lastPlayedAt.clear();
   }
@@ -146,7 +152,10 @@ export class AudioCueController {
     let stolenVoice = false;
 
     // Enforce per-cue voice cap (steal oldest voice of the same cue).
-    if (policy?.maxVoices !== undefined && policy.maxVoices > 0) {
+    if (policy?.maxVoices !== undefined) {
+      if (policy.maxVoices <= 0) {
+        return { played: false, reason: "cue-voice-limit" };
+      }
       let cueCount = 0;
       let oldestIndex = -1;
       for (let i = 0; i < this.activeVoices.length; i++) {
@@ -162,12 +171,15 @@ export class AudioCueController {
         if (oldestIndex === -1) {
           return { played: false, reason: "cue-voice-limit" };
         }
-        this.activeVoices.splice(oldestIndex, 1);
+        this.stealVoiceAt(oldestIndex);
         stolenVoice = true;
       }
     }
 
     // Enforce global voice cap (steal lowest-priority, then oldest; drop if all higher priority).
+    if (this.maxConcurrentVoices <= 0) {
+      return { played: false, reason: "global-voice-limit" };
+    }
     if (this.activeVoices.length >= this.maxConcurrentVoices) {
       let victimIndex = -1;
       for (let i = 0; i < this.activeVoices.length; i++) {
@@ -188,7 +200,7 @@ export class AudioCueController {
       if (victimIndex === -1 || this.activeVoices[victimIndex].priority > priority) {
         return { played: false, reason: "global-voice-limit" };
       }
-      this.activeVoices.splice(victimIndex, 1);
+      this.stealVoiceAt(victimIndex);
       stolenVoice = true;
     }
 
@@ -208,21 +220,29 @@ export class AudioCueController {
     };
 
     const durationMs = policy?.voiceDurationMs ?? this.defaultVoiceDurationMs;
+    const voiceHandle = this.player.playSFX(cueId, playOptions);
     this.lastPlayedAt.set(cueId, timestamp);
     this.activeVoices.push({
       cueId,
       priority,
       startedAt: timestamp,
       expiresAt: timestamp + durationMs,
+      ...(typeof voiceHandle === "number" ? { voiceHandle } : {}),
     });
 
-    this.player.playSFX(cueId, playOptions);
     return {
       played: true,
       playbackRate,
       volume,
       ...(stolenVoice ? { stolenVoice: true } : {}),
     };
+  }
+
+  private stealVoiceAt(index: number): void {
+    const [victim] = this.activeVoices.splice(index, 1);
+    if (victim) {
+      this.player.stopSFX?.(victim.cueId, victim.voiceHandle);
+    }
   }
 
   private pruneExpired(nowMs: number): void {

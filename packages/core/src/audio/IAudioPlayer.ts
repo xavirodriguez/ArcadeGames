@@ -1,4 +1,4 @@
-import type { AudioAssetSource, AudioPlayOptions, LoopPlayOptions } from "./AudioTypes";
+import type { AudioAssetSource, AudioPlayOptions, AudioVoiceHandle, LoopPlayOptions } from "./AudioTypes";
 
 /**
  * Contract interface for audio playback services across platforms (web, mobile, headless).
@@ -43,14 +43,23 @@ export interface IAudioPlayer {
    *
    * @param id - Unique identifier of the sound effect to trigger.
    * @param options - Optional playback configuration options (e.g. volume, pitch, cooldown).
-   * @returns Void.
+   * @returns Optional voice handle identifying the started SFX voice for targeted stopping.
    *
    * @example
    * ```ts
    * audio.playSFX("laser", { volume: 0.8 });
    * ```
    */
-  playSFX(id: string, options?: AudioPlayOptions): void;
+  playSFX(id: string, options?: AudioPlayOptions): AudioVoiceHandle | void;
+
+  /**
+   * Optional method to stop an active sound effect voice (or all active voices for `id` when
+   * `voiceHandle` is omitted).
+   *
+   * @param id - Sound effect identifier.
+   * @param voiceHandle - Optional handle returned by {@link IAudioPlayer.playSFX} to stop a single voice.
+   */
+  stopSFX?(id: string, voiceHandle?: AudioVoiceHandle): void;
 
   /**
    * Starts playback of a background music track.
@@ -229,6 +238,8 @@ export class NullAudioPlayer implements IAudioPlayer {
    * ```
    */
   public playSFX(_id: string, _options?: AudioPlayOptions): void {}
+
+  public stopSFX(_id: string, _voiceHandle?: AudioVoiceHandle): void {}
 
   /**
    * No-op implementation of background music playback.

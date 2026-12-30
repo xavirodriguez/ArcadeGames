@@ -35,7 +35,9 @@ describe("IAudioPlayer typed contracts (ADR-008)", () => {
     };
     const loopOptions: LoopPlayOptions = { volume: 0.4, playbackRate: 1.0 };
 
-    expect(() => player.playSFX("laser", options)).not.toThrow();
+    const handle = player.playSFX("laser", options);
+    expect(handle).toBeUndefined();
+    expect(() => player.stopSFX?.("laser", handle ?? undefined)).not.toThrow();
     expect(() => player.playLoop?.("engine", loopOptions)).not.toThrow();
     expect(() => player.updateLoop?.("engine", { volume: 0.2 })).not.toThrow();
   });

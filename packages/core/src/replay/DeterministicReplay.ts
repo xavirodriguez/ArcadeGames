@@ -76,6 +76,124 @@ export type ReplayMigration = (raw: unknown) => ReplayEnvelopeV2<unknown, unknow
  */
 export type ReplayMigrationRegistry = Readonly<Record<number, ReplayMigration>>;
 
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function assertNonEmptyString(value: unknown, fieldName: string): asserts value is string {
+  if (typeof value !== "string" || value.trim().length === 0) {
+    throw new Error(`Invalid ReplayEnvelopeV2: "${fieldName}" must be a non-empty string.`);
+  }
+}
+
+function assertValidReplayInputs(inputs: unknown): void {
+  if (!Array.isArray(inputs)) {
+    throw new Error('Invalid ReplayEnvelopeV2: "inputs" must be an array.');
+  }
+
+  let prevTick = -Infinity;
+  for (let i = 0; i < inputs.length; i++) {
+    const frame = inputs[i];
+    if (!isPlainRecord(frame)) {
+      throw new Error(`Invalid ReplayEnvelopeV2: input frame at index ${i} must be an object.`);
+    }
+    if ("t" in frame && frame.t !== undefined) {
+      if (typeof frame.t !== "number" || !Number.isFinite(frame.t) || frame.t < 0) {
+        throw new Error(`Invalid ReplayEnvelopeV2: input frame tick at index ${i} must be a non-negative finite number.`);
+      }
+      if (frame.t <= prevTick) {
+        throw new Error(`Replay input ticks are not strictly monotonic at index ${i}.`);
+      }
+      prevTick = frame.t;
+    }
+  }
+}
+
+function assertValidCheckpoints(checkpoints: unknown): void {
+  if (checkpoints === undefined) return;
+  if (!Array.isArray(checkpoints)) {
+    throw new Error('Invalid ReplayEnvelopeV2: "checkpoints" must be an array.');
+  }
+
+  let prevTick = -1;
+  for (let i = 0; i < checkpoints.length; i++) {
+    const entry = checkpoints[i];
+    if (!isPlainRecord(entry)) {
+      throw new Error(`Invalid ReplayEnvelopeV2: checkpoint at index ${i} must be an object.`);
+    }
+    if (typeof entry.tick !== "number" || !Number.isInteger(entry.tick) || entry.tick < 0) {
+      throw new Error(`Invalid ReplayEnvelopeV2: checkpoint tick at index ${i} must be a non-negative integer.`);
+    }
+    if (entry.tick <= prevTick) {
+      throw new Error(`Invalid ReplayEnvelopeV2: checkpoint ticks must be strictly monotonic at index ${i}.`);
+    }
+    prevTick = entry.tick;
+    assertNonEmptyString(entry.hash, `checkpoints[${i}].hash`);
+  }
+}
+
+function assertValidDiscreteEvents(discreteEvents: unknown): void {
+  if (discreteEvents === undefined) return;
+  if (!isPlainRecord(discreteEvents)) {
+    throw new Error('Invalid ReplayEnvelopeV2: "discreteEvents" must be an object.');
+  }
+
+  for (const [tickKey, bucket] of Object.entries(discreteEvents)) {
+    if (!isPlainRecord(bucket)) {
+      throw new Error(`Invalid ReplayEnvelopeV2: discreteEvents["${tickKey}"] must be an object.`);
+    }
+    for (const [eventKey, eventVal] of Object.entries(bucket)) {
+      const validNumber = typeof eventVal === "number" && Number.isFinite(eventVal);
+      const validString = typeof eventVal === "string";
+      if (!validNumber && !validString) {
+        throw new Error(
+          `Invalid ReplayEnvelopeV2: discreteEvents["${tickKey}"]["${eventKey}"] must be a finite number or string.`
+        );
+      }
+    }
+  }
+}
+
+function assertValidReplayEnvelopeStructure<TSnapshot, TFrame>(
+  raw: unknown,
+  requireChecksum: false
+): asserts raw is Omit<ReplayEnvelopeV2<TSnapshot, TFrame>, "checksum">;
+function assertValidReplayEnvelopeStructure<TSnapshot, TFrame>(
+  raw: unknown,
+  requireChecksum: true
+): asserts raw is ReplayEnvelopeV2<TSnapshot, TFrame>;
+function assertValidReplayEnvelopeStructure(raw: unknown, requireChecksum: boolean): void {
+  if (!isPlainRecord(raw) || raw.formatVersion !== 2) {
+    throw new Error("Decoded replay does not match ReplayEnvelopeV2.");
+  }
+
+  assertNonEmptyString(raw.game, "game");
+  assertNonEmptyString(raw.rulesVersion, "rulesVersion");
+  assertNonEmptyString(raw.contentVersion, "contentVersion");
+
+  if (typeof raw.seed !== "number" || !Number.isFinite(raw.seed)) {
+    throw new Error('Invalid ReplayEnvelopeV2: "seed" must be a finite number.');
+  }
+  if (typeof raw.tickRate !== "number" || !Number.isFinite(raw.tickRate) || raw.tickRate <= 0) {
+    throw new Error('Invalid ReplayEnvelopeV2: "tickRate" must be a positive finite number.');
+  }
+  if (raw.initialSnapshot === undefined || raw.initialSnapshot === null) {
+    throw new Error('Invalid ReplayEnvelopeV2: "initialSnapshot" is required.');
+  }
+
+  assertValidReplayInputs(raw.inputs);
+  assertValidCheckpoints(raw.checkpoints);
+  assertValidDiscreteEvents(raw.discreteEvents);
+  assertNonEmptyString(raw.finalHash, "finalHash");
+
+  if (raw.createdAt !== undefined) {
+    assertNonEmptyString(raw.createdAt, "createdAt");
+  }
+  if (requireChecksum) {
+    assertNonEmptyString(raw.checksum, "checksum");
+  }
+}
+
 /**
  * Computes the integrity checksum for a {@link ReplayEnvelopeV2} excluding the `checksum` field itself.
  * @public
@@ -94,6 +212,7 @@ export function encodeReplayEnvelope<TSnapshot, TFrame>(
   envelope: Omit<ReplayEnvelopeV2<TSnapshot, TFrame>, "checksum">,
   prefix = "AKR2"
 ): string {
+  assertValidReplayEnvelopeStructure(envelope, false);
   const checksum = computeReplayChecksum(envelope);
   const full: ReplayEnvelopeV2<TSnapshot, TFrame> = { ...envelope, checksum };
   const bytes = encodeUtf8(JSON.stringify(full));
@@ -114,6 +233,10 @@ export function decodeReplayEnvelope<TSnapshot = WorldSnapshot, TFrame = Compact
     readonly schema?: ConfigSchema<ReplayEnvelopeV2<TSnapshot, TFrame>>;
   } = {}
 ): ReplayEnvelopeV2<TSnapshot, TFrame> {
+  if (typeof encoded !== "string" || encoded.length === 0) {
+    throw new Error("Invalid replay envelope: input must be a non-empty string.");
+  }
+
   const prefix = options.prefix ?? "AKR2";
   const maxLength = options.maxLength ?? 2_000_000;
   if (encoded.length > maxLength) {
@@ -121,17 +244,24 @@ export function decodeReplayEnvelope<TSnapshot = WorldSnapshot, TFrame = Compact
   }
 
   const parts = encoded.split("-");
-  if (parts.length !== 3 || parts[0] !== prefix) {
+  if (parts.length !== 3 || parts[0] !== prefix || parts[1].length === 0 || parts[2].length === 0) {
     throw new Error(`Invalid replay envelope header (expected "${prefix}-<payload>-<tag>").`);
   }
 
   const [, payloadB64, shortTag] = parts;
   const jsonText = decodeUtf8(decodeBase64Url(payloadB64));
-  let parsed: unknown = JSON.parse(jsonText);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(jsonText);
+  } catch (cause) {
+    throw new Error("Invalid replay JSON payload.", { cause });
+  }
 
-  if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-    const rec = parsed as Record<string, unknown>;
-    const ver = typeof rec.formatVersion === "number" ? rec.formatVersion : (typeof rec.version === "number" ? rec.version : -1);
+  if (isPlainRecord(parsed)) {
+    const ver =
+      typeof parsed.formatVersion === "number"
+        ? parsed.formatVersion
+        : (typeof parsed.version === "number" ? parsed.version : -1);
     if (ver !== 2) {
       const migrate = options.migrations?.[ver];
       if (!migrate) {
@@ -141,30 +271,15 @@ export function decodeReplayEnvelope<TSnapshot = WorldSnapshot, TFrame = Compact
     }
   }
 
-  const envelope = parsed as ReplayEnvelopeV2<TSnapshot, TFrame>;
-  if (!envelope || typeof envelope !== "object" || envelope.formatVersion !== 2) {
-    throw new Error("Decoded replay does not match ReplayEnvelopeV2.");
-  }
+  assertValidReplayEnvelopeStructure<TSnapshot, TFrame>(parsed, true);
 
-  const { checksum, ...withoutChecksum } = envelope;
+  const { checksum, ...withoutChecksum } = parsed;
   const expectedChecksum = computeReplayChecksum(withoutChecksum);
   if (checksum !== expectedChecksum || !expectedChecksum.startsWith(shortTag)) {
     throw new Error("Replay integrity checksum mismatch.");
   }
 
-  // Enforce strict monotonic tick ordering when frames expose numeric `t`.
-  let prevTick = -Infinity;
-  for (let i = 0; i < envelope.inputs.length; i++) {
-    const frame = envelope.inputs[i] as { t?: unknown };
-    if (typeof frame?.t === "number") {
-      if (frame.t <= prevTick) {
-        throw new Error(`Replay input ticks are not strictly monotonic at index ${i}.`);
-      }
-      prevTick = frame.t;
-    }
-  }
-
-  return options.schema ? options.schema.parse(envelope) : envelope;
+  return options.schema ? options.schema.parse(parsed) : parsed;
 }
 
 /**

@@ -6,6 +6,7 @@ export type {
   AudioAssetDefinition,
   AudioAssetSource,
   AudioPlayOptions,
+  AudioVoiceHandle,
   LoopPlayOptions,
 } from "./AudioTypes";
 

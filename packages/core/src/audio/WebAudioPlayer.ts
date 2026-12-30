@@ -1,6 +1,6 @@
 import { IAudioPlayer } from "./IAudioPlayer";
 import { SHARED_AUDIO_MANIFEST } from "./AudioEventMap";
-import type { AudioAssetSource, AudioPlayOptions, LoopPlayOptions } from "./AudioTypes";
+import type { AudioAssetSource, AudioPlayOptions, AudioVoiceHandle, LoopPlayOptions } from "./AudioTypes";
 
 /**
  * A standard implementation of IAudioPlayer utilizing the HTML5 Web Audio API
@@ -16,6 +16,8 @@ export class WebAudioPlayer implements IAudioPlayer {
   private sfxCache = new Map<string, AudioBuffer>();
   private bufferCache = new Map<string, AudioBuffer>();
   private sfxLastPlayTime = new Map<string, number>();
+  private activeSfxVoices = new Map<AudioVoiceHandle, { id: string; source: AudioBufferSourceNode }>();
+  private nextVoiceHandle = 1;
   private loopSources = new Map<string, AudioBufferSourceNode>();
   private loopGainNodes = new Map<string, GainNode>();
   private bgmAudio: HTMLAudioElement | null = null;
@@ -215,7 +217,7 @@ export class WebAudioPlayer implements IAudioPlayer {
     }
   }
 
-  public playSFX(id: string, options?: AudioPlayOptions): void {
+  public playSFX(id: string, options?: AudioPlayOptions): AudioVoiceHandle | void {
     this.resumeContext();
     if (!this.ctx || this.ctx.state === "closed" || !this.sfxVolumeNode) return;
 
@@ -264,9 +266,45 @@ export class WebAudioPlayer implements IAudioPlayer {
         source.connect(this.sfxVolumeNode);
       }
 
+      const handle = this.nextVoiceHandle++;
+      this.activeSfxVoices.set(handle, { id, source });
+      source.onended = () => {
+        this.activeSfxVoices.delete(handle);
+      };
+
       source.start();
+      return handle;
     } catch (e) {
       console.warn(`[WebAudioPlayer] Error playing SFX "${id}":`, e);
+    }
+  }
+
+  /**
+   * Stops a specific SFX voice handle, or all active SFX voices for `id` when no handle is given.
+   */
+  public stopSFX(id: string, voiceHandle?: AudioVoiceHandle): void {
+    if (voiceHandle !== undefined) {
+      const entry = this.activeSfxVoices.get(voiceHandle);
+      if (!entry || entry.id !== id) return;
+      this.activeSfxVoices.delete(voiceHandle);
+      this.stopSourceNode(entry.source);
+      return;
+    }
+
+    for (const [handle, entry] of Array.from(this.activeSfxVoices.entries())) {
+      if (entry.id !== id) continue;
+      this.activeSfxVoices.delete(handle);
+      this.stopSourceNode(entry.source);
+    }
+  }
+
+  private stopSourceNode(source: AudioBufferSourceNode): void {
+    try {
+      if (typeof source.stop === "function") {
+        source.stop();
+      }
+    } catch {
+      // Safe catch for already-ended Web Audio source nodes.
     }
   }
 
@@ -526,6 +564,10 @@ export class WebAudioPlayer implements IAudioPlayer {
    */
   public dispose(): void {
     this.stopBGM();
+    for (const entry of this.activeSfxVoices.values()) {
+      this.stopSourceNode(entry.source);
+    }
+    this.activeSfxVoices.clear();
     if (this.ctx && this.ctx.state !== "closed") {
       this.ctx.close().catch(() => {});
       this.ctx = null;

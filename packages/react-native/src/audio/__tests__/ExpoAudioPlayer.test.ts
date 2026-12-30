@@ -293,4 +293,46 @@ describe("ExpoAudioPlayer", () => {
     expect(mockPlayer.remove).toHaveBeenCalled();
     expect(mockRemoveSubscription).toHaveBeenCalled();
   });
+
+  test("stopSFX pauses targeted active SFX voice and cancels pending lazy-loaded SFX", async () => {
+    const makeMockVoicePlayer = () => ({
+      volume: 1.0,
+      playbackRate: 1.0,
+      loop: false,
+      pan: 0,
+      play: jest.fn(),
+      pause: jest.fn(),
+      seekTo: jest.fn().mockResolvedValue(undefined),
+      setPlaybackRate: jest.fn(),
+      remove: jest.fn()
+    });
+    const preloadPlayer = makeMockVoicePlayer();
+    const playerA = makeMockVoicePlayer();
+    const playerB = makeMockVoicePlayer();
+    (createAudioPlayer as jest.Mock)
+      .mockReturnValueOnce(preloadPlayer)
+      .mockReturnValueOnce(playerA)
+      .mockReturnValueOnce(playerB);
+
+    const audio = new ExpoAudioPlayer();
+    await audio.loadSFX("laser", "/audio/laser.wav");
+
+    const h1 = audio.playSFX("laser");
+    const h2 = audio.playSFX("laser");
+    expect(typeof h1).toBe("number");
+    expect(h1).not.toBe(h2);
+
+    audio.stopSFX("laser", h1 ?? undefined);
+    expect(playerA.pause).toHaveBeenCalledTimes(1);
+    expect(playerB.pause).not.toHaveBeenCalled();
+
+    // Pending lazy-load cancelled before resolving
+    const lazyPlayer = makeMockVoicePlayer();
+    (createAudioPlayer as jest.Mock).mockReturnValueOnce(lazyPlayer);
+    const lazyHandle = audio.playSFX("explosion");
+    audio.stopSFX("explosion", lazyHandle ?? undefined);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(lazyPlayer.play).not.toHaveBeenCalled();
+  });
 });

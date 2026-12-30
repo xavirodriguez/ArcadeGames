@@ -1,23 +1,29 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type TestInfo } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
+import { diffPngBuffers } from "./helpers/pngDiff";
 
 /**
  * Visual baseline for Out Run (roadmap T0.3).
  *
  * The suite drives the deterministic E2E control surface exposed by the Out Run
  * screen (`window.__outrunDebug`, only installed when `EXPO_PUBLIC_E2E_HOOKS=true`),
- * parks the camera on deterministic track positions and stores PNG frames under
- * `docs/outrun-baseline/`.
+ * parks the camera on deterministic track positions, stores actual captures under
+ * `test-results/outrun-baseline/` (or updates `docs/outrun-baseline/` only when
+ * `OUTRUN_UPDATE_BASELINE=true`), and emits pixel-diff diagnostic PNGs when a
+ * frame diverges from the stored baseline or across consecutive frozen renders.
  */
 
 const SEED = 20260101;
 const BASELINE_DIR = path.resolve(__dirname, "..", "docs", "outrun-baseline");
+const OUTPUT_DIR = path.resolve(__dirname, "..", "test-results", "outrun-baseline");
 /**
  * Tag used for the two lap-close captures. `before` documents the state prior
  * to the curvature parallax fix, `after` the state once the fix landed.
  */
-const WRAP_TAG = process.env.OUTRUN_BASELINE_WRAP_TAG ?? "before";
+const WRAP_TAG = process.env.OUTRUN_BASELINE_WRAP_TAG ?? "after";
+const UPDATE_BASELINE = process.env.OUTRUN_UPDATE_BASELINE === "true";
+const VERIFY_BASELINE = process.env.OUTRUN_VERIFY_BASELINE === "true";
 
 interface CaptureTarget {
   /** File name (without extension) inside `docs/outrun-baseline/`. */
@@ -48,18 +54,62 @@ async function captureBuffer(page: import("@playwright/test").Page): Promise<Buf
   return page.locator("canvas").first().screenshot();
 }
 
-async function capture(
+async function captureAndCompare(
   page: import("@playwright/test").Page,
+  testInfo: TestInfo,
   name: string
 ): Promise<Buffer> {
-  fs.mkdirSync(BASELINE_DIR, { recursive: true });
+  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
   const buffer = await captureBuffer(page);
-  fs.writeFileSync(path.join(BASELINE_DIR, `${name}.png`), buffer);
+
+  if (UPDATE_BASELINE) {
+    fs.mkdirSync(BASELINE_DIR, { recursive: true });
+    fs.writeFileSync(path.join(BASELINE_DIR, `${name}.png`), buffer);
+  } else {
+    fs.writeFileSync(path.join(OUTPUT_DIR, `${name}.actual.png`), buffer);
+  }
+
+  const baselinePath = path.join(BASELINE_DIR, `${name}.png`);
+  if (fs.existsSync(baselinePath) && !UPDATE_BASELINE) {
+    const baselineBuffer = fs.readFileSync(baselinePath);
+    const diff = diffPngBuffers(baselineBuffer, buffer);
+    if (diff.dimensionMismatch) {
+      console.log(
+        `BASELINE_DIFF>>>${name}>>>dimensionMismatch expected=${diff.expectedWidth}x${diff.expectedHeight} actual=${diff.actualWidth}x${diff.actualHeight}`
+      );
+      if (VERIFY_BASELINE) {
+        throw new Error(
+          `Baseline "${name}" dimensions changed: expected ${diff.expectedWidth}x${diff.expectedHeight}, got ${diff.actualWidth}x${diff.actualHeight}`
+        );
+      }
+    } else if (diff.changedPixels > 0) {
+      const pct = (diff.changedRatio * 100).toFixed(2);
+      const bbox = diff.boundingBox
+        ? `(${diff.boundingBox.minX},${diff.boundingBox.minY})-(${diff.boundingBox.maxX},${diff.boundingBox.maxY})`
+        : "none";
+      console.log(
+        `BASELINE_DIFF>>>${name}>>>changedPixels=${diff.changedPixels}/${diff.totalPixels} (${pct}%) maxDelta=${diff.maxChannelDelta} bbox=${bbox}`
+      );
+      if (diff.diffPng) {
+        const diffPath = path.join(OUTPUT_DIR, `${name}.diff.png`);
+        fs.writeFileSync(diffPath, diff.diffPng);
+        await testInfo.attach(`${name}-diff`, { path: diffPath, contentType: "image/png" });
+      }
+      if (VERIFY_BASELINE) {
+        throw new Error(
+          `Baseline "${name}" regressed by ${diff.changedPixels}/${diff.totalPixels} pixels (${pct}%), bbox=${bbox}`
+        );
+      }
+    } else {
+      console.log(`BASELINE_MATCH>>>${name}>>>0px`);
+    }
+  }
+
   return buffer;
 }
 
 test.describe("Out Run visual baseline", () => {
-  test("captures the deterministic track scenarios", async ({ page }) => {
+  test("captures the deterministic track scenarios", async ({ page }, testInfo) => {
     test.setTimeout(180000);
     const pageErrors: Error[] = [];
     page.on("pageerror", (error) => pageErrors.push(error));
@@ -69,7 +119,7 @@ test.describe("Out Run visual baseline", () => {
       }
     });
 
-    await page.goto(`/outrun?seed=${SEED}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/outrun?seed=${SEED}&e2ePaused=1`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("Loading CanvasKit...")).toBeHidden({ timeout: 30000 });
     await waitForOutrunDebug(page);
     await expect(page.locator("canvas").first()).toBeVisible();
@@ -85,14 +135,13 @@ test.describe("Out Run visual baseline", () => {
     console.log(`OUTRUN_CANVAS_BACKEND>>>${canvasBackend}<<<`);
     expect(canvasBackend).toBe("canvas2d");
 
-    // Freeze the simulation so every capture shows the same frozen world.
-    // The capture must happen while the race is still in its countdown phase:
-    // traffic does not move until the countdown ends, so the frozen world is
-    // the deterministic spawn state of the seeded track.
-    const prePauseState = await page.evaluate(() => window.__outrunDebug?.getState() ?? null);
-    expect(prePauseState?.racePhase).toBe("countdown");
-
+    // Freeze the simulation at tick 0 (`e2ePaused=1`) so slow runners cannot
+    // cross countdown into active traffic before `pause()` runs.
     await page.evaluate(() => window.__outrunDebug?.pause());
+    const preRacingState = await page.evaluate(() => window.__outrunDebug?.getState() ?? null);
+    expect(preRacingState?.racePhase).toBe("countdown");
+    expect(preRacingState?.lapTime).toBe(0);
+
     await page.evaluate(() => window.__outrunDebug?.setRacePhase("racing"));
     await page.evaluate(() => window.__outrunDebug?.setSpeed(0));
 
@@ -174,21 +223,39 @@ test.describe("Out Run visual baseline", () => {
         window.__outrunDebug?.setSpeed(0);
       }, z);
       console.log(`CAPTURE>>>${target.name}>>>playerZ=${z}>>>trackLength=${trackLength}`);
-      await capture(page, target.name);
+      await captureAndCompare(page, testInfo, target.name);
     }
 
     // The frozen world must render identically twice, otherwise the stored
     // baseline cannot be compared across commits.
     const firstPass = await captureBuffer(page);
     const secondPass = await captureBuffer(page);
-    expect(secondPass.equals(firstPass)).toBe(true);
+    if (!secondPass.equals(firstPass)) {
+      fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+      const firstPath = path.join(OUTPUT_DIR, "determinism-first.png");
+      const secondPath = path.join(OUTPUT_DIR, "determinism-second.png");
+      fs.writeFileSync(firstPath, firstPass);
+      fs.writeFileSync(secondPath, secondPass);
+      await testInfo.attach("determinism-first", { path: firstPath, contentType: "image/png" });
+      await testInfo.attach("determinism-second", { path: secondPath, contentType: "image/png" });
+
+      const diff = diffPngBuffers(firstPass, secondPass);
+      if (diff.diffPng) {
+        const diffPath = path.join(OUTPUT_DIR, "determinism-diff.png");
+        fs.writeFileSync(diffPath, diff.diffPng);
+        await testInfo.attach("determinism-diff", { path: diffPath, contentType: "image/png" });
+      }
+      throw new Error(
+        `Frozen Out Run frame rendered non-deterministically: changedPixels=${diff.changedPixels}/${diff.totalPixels}, maxDelta=${diff.maxChannelDelta}`
+      );
+    }
 
     expect(pageErrors.map((error) => error.message)).toEqual([]);
   });
 
   test("rebuilds the deterministic track when the seed changes", async ({ page }) => {
     test.setTimeout(180000);
-    await page.goto(`/outrun?seed=${SEED}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/outrun?seed=${SEED}&e2ePaused=1`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("Loading CanvasKit...")).toBeHidden({ timeout: 30000 });
     await waitForOutrunDebug(page);
 

@@ -46,5 +46,21 @@
   "files": [
     "dist",
     "README.md"
-  ]
+  ],
+  "description": "React Native Skia rendering backend for ArcadeKernel. Provides GPU-accelerated 2D game rendering, drawing surfaces, sprites and post-processing effects for iOS and Android.",
+  "keywords": [
+    "arcadekernel",
+    "react-native-skia",
+    "shopify-react-native-skia",
+    "skia",
+    "react-native",
+    "mobile-rendering",
+    "2d-rendering",
+    "gpu-rendering",
+    "ios-games",
+    "android-games",
+    "game-rendering",
+    "typescript"
+  ],
+  "homepage": "https://github.com/xavirodriguez/ArcadeGames#readme"
 }

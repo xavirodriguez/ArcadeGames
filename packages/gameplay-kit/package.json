@@ -48,5 +48,22 @@
   "files": [
     "dist",
     "README.md"
-  ]
+  ],
+  "description": "Reusable arcade gameplay systems for TypeScript games. Provides combat, spawning, enemy waves, power-ups, loot, mutators, hit-stop, gameplay utilities and visual effects.",
+  "keywords": [
+    "arcadekernel",
+    "gameplay-systems",
+    "game-mechanics",
+    "typescript",
+    "combat-system",
+    "enemy-spawning",
+    "wave-management",
+    "power-ups",
+    "loot-system",
+    "gameplay-effects",
+    "2.5d",
+    "belt-scroller",
+    "game-development"
+  ],
+  "homepage": "https://github.com/xavirodriguez/ArcadeGames#readme"
 }

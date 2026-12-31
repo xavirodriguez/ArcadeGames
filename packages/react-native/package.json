@@ -52,5 +52,20 @@
   "files": [
     "dist",
     "README.md"
-  ]
+  ],
+  "description": "React Native and Expo bindings for ArcadeKernel. Provides game lifecycle hooks, ECS integration, game loop management, audio services, native asset providers and platform adapters for mobile games.",
+  "keywords": [
+    "arcadekernel",
+    "react-native",
+    "expo",
+    "mobile-games",
+    "game-hooks",
+    "game-loop",
+    "native-audio",
+    "audio-services",
+    "haptics",
+    "platform-adapters",
+    "typescript"
+  ],
+  "homepage": "https://github.com/xavirodriguez/ArcadeGames#readme"
 }

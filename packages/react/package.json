@@ -47,5 +47,21 @@
   "files": [
     "dist",
     "README.md"
-  ]
+  ],
+  "description": "React bindings for ArcadeKernel web games. Provides game lifecycle hooks, HTML Canvas integration, unified keyboard and gamepad input, arcade HUD components and touch controls.",
+  "keywords": [
+    "arcadekernel",
+    "react",
+    "react-hooks",
+    "react-dom",
+    "web-games",
+    "html5-games",
+    "canvas-games",
+    "game-ui",
+    "gamepad-api",
+    "keyboard-input",
+    "arcade-hud",
+    "typescript"
+  ],
+  "homepage": "https://github.com/xavirodriguez/ArcadeGames#readme"
 }

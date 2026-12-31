@@ -41,5 +41,19 @@
   "files": [
     "dist",
     "README.md"
-  ]
+  ],
+  "description": "Backend-agnostic 2D rendering contracts and shared graphics utilities for ArcadeKernel. Provides drawing primitives, procedural graphics, visual effects, parallax and reusable rendering abstractions.",
+  "keywords": [
+    "arcadekernel",
+    "2d-rendering",
+    "rendering-abstraction",
+    "game-graphics",
+    "typescript",
+    "procedural-graphics",
+    "visual-effects",
+    "parallax",
+    "drawing-primitives",
+    "rendering-engine"
+  ],
+  "homepage": "https://github.com/xavirodriguez/ArcadeGames#readme"
 }

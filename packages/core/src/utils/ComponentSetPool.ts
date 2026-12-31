@@ -4,6 +4,15 @@ import { Entity, ReclaimableComponent, ReleaseContext, ComponentSetReleaseContex
 import { ObjectPool } from "./ObjectPool";
 import { createDeferredEntity } from "../ecs/EntityHelpers";
 
+function unfreezeComponentSet<T extends Record<string, Component>>(data: T): void {
+  for (const key in data) {
+    const entry = data[key];
+    if (entry && Object.isFrozen(entry)) {
+      data[key] = { ...(entry as object) } as T[typeof key];
+    }
+  }
+}
+
 /**
  * Generic ComponentSetPool that manages a pool of component sets.
  *
@@ -40,7 +49,11 @@ export class ComponentSetPool<T extends Record<string, Component>> {
     initialSize: number = 0,
     maxSize?: number
   ) {
-    this.pool = new ObjectPool<T>(factory, reset, initialSize, maxSize);
+    const safeReset = (data: T) => {
+      unfreezeComponentSet(data);
+      reset(data);
+    };
+    this.pool = new ObjectPool<T>(factory, safeReset, initialSize, maxSize);
 
     // Capture the mapping from keys in T to ECS component types
     const template = factory();
@@ -61,6 +74,7 @@ export class ComponentSetPool<T extends Record<string, Component>> {
    */
   public acquire(world: World): { entity: Entity; components: T } {
     const components = this.pool.acquire();
+    unfreezeComponentSet(components);
 
     const { entity, add } = createDeferredEntity(world);
     this.activeEntities.add(entity);

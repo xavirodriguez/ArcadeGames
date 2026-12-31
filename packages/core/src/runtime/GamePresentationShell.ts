@@ -1,5 +1,4 @@
-import type { BaseGame } from "./BaseGame";
-import type { ComponentRegistry, BlueprintRegistryMap } from "../ecs/World";
+import type { World, ComponentRegistry, BlueprintRegistryMap } from "../ecs/World";
 import type { EventRegistry } from "../events/EventBus";
 import { SceneManager } from "../scenes/SceneManager";
 import { IAudioPlayer, NullAudioPlayer } from "../audio/IAudioPlayer";
@@ -164,18 +163,33 @@ export interface GamePresentationShellOptions {
  *
  * @public
  */
+/**
+ * Minimal structural game contract consumed by {@link GamePresentationShell}.
+ * Satisfied by any `BaseGame` instance regardless of `TState` or `TInput`.
+ * @public
+ */
+export interface PresentationShellGame<
+  TComponents extends ComponentRegistry = ComponentRegistry,
+  TEvents extends EventRegistry = EventRegistry,
+  TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>
+> {
+  readonly world: World<TComponents, TEvents, TBlueprints>;
+  readonly audio?: IAudioPlayer;
+  readonly sceneManager: SceneManager<TComponents, TEvents>;
+}
+
 export class GamePresentationShell<
   TComponents extends ComponentRegistry = ComponentRegistry,
   TEvents extends EventRegistry = EventRegistry,
-  TInput extends object = Record<string, unknown>,
+  _TInput extends object = Record<string, unknown>,
   TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>
 > {
   /** The underlying game simulation instance. */
-  public readonly game: BaseGame<unknown, TInput, TComponents, TEvents, TBlueprints>;
+  public readonly game: PresentationShellGame<TComponents, TEvents, TBlueprints>;
   /** Audio player service instance. */
   public audio: IAudioPlayer;
   /** Scene manager for data-driven scene lifecycle and narrative transitions. */
-  public sceneManager: SceneManager<TComponents>;
+  public sceneManager: SceneManager<TComponents, TEvents>;
   /** Target HTML canvas element when running in browser environment. */
   public canvas?: HTMLCanvasElement;
   /** Resolved viewport snapshot in presentation scope (ADR-021: not a snapshot resource). */
@@ -190,7 +204,7 @@ export class GamePresentationShell<
    * @param options - Presentation shell configuration options.
    */
   constructor(
-    game: BaseGame<unknown, TInput, TComponents, TEvents, TBlueprints>,
+    game: PresentationShellGame<TComponents, TEvents, TBlueprints>,
     options: GamePresentationShellOptions = {}
   ) {
     this.game = game;

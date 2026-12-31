@@ -34,6 +34,9 @@
       "@arcadekernel/react-native": [
         "./packages/react-native/src/index.ts"
       ],
+      "@arcadekernel/react": [
+        "./packages/react/src/index.ts"
+      ],
       "@arcadekernel/network-colyseus": [
         "./packages/network-colyseus/src/index.ts"
       ],

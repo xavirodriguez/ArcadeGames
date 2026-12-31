@@ -165,6 +165,10 @@ export interface MusicRecipe {
   tracks: MusicTrack[];
   loop?: boolean;
   sections?: MusicSection[];
+  /** Optional default playback volume (0..1) emitted into unified manifest.json. */
+  volume?: number;
+  /** Optional descriptive tags emitted into unified manifest.json. */
+  tags?: string[];
 }
 
 export interface SoundRecipe {
@@ -179,6 +183,12 @@ export interface SoundRecipe {
   loop?: boolean;
   /** Optional soft bitcrush amount 0–1 for arcade character. */
   bitcrush?: number;
+  /** Optional minimum re-trigger interval (ms) emitted into manifest.json. */
+  cooldownMs?: number;
+  /** Optional default playback volume (0..1) emitted into manifest.json. */
+  volume?: number;
+  /** Optional playback pitch-variation range emitted into manifest.json. */
+  pitchRange?: number;
 }
 
 /** Fired by generateSet while generating each recipe. */
@@ -234,6 +244,21 @@ export interface ManifestEntry {
   hash?: string;
   gainDb?: number;
   limitedByPeak?: boolean;
+  cooldownMs?: number;
+  volume?: number;
+  pitchRange?: number;
+}
+
+export interface BgmManifestEntry {
+  name: string;
+  bpm: number;
+  bars: number;
+  duration: number;
+  loop: boolean;
+  tags: string[];
+  file: string;
+  volume?: number;
+  hash?: string;
 }
 
 export interface SoundManifest {
@@ -243,4 +268,6 @@ export interface SoundManifest {
   bitDepth?: 16 | 32;
   generatedAt: string;
   sounds: ManifestEntry[];
+  /** Optional background music entries generated alongside SFX. */
+  bgm?: BgmManifestEntry[];
 }

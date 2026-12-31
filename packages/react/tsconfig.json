@@ -1,0 +1,25 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "jsx": "react-jsx",
+    "composite": false,
+    "incremental": false,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@arcadekernel/core": ["../core/src/index.ts"],
+      "@arcadekernel/core/*": ["../core/src/*"],
+      "@arcadekernel/renderer-2d": ["../renderer-2d/src/index.ts"],
+      "@arcadekernel/renderer-canvas": ["../renderer-canvas/src/index.ts"]
+    }
+  },
+  "include": [
+    "src/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
+}

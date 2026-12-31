@@ -62,17 +62,18 @@ flowchart TD
 
 ### Monorepo layout
 
-The monorepo currently contains **10 workspace packages** under `packages/`, plus the `server/` workspace. The repository root is the Expo application.
+The monorepo currently contains **11 workspace packages** under `packages/`, plus the `server/` workspace. The repository root is the Expo application.
 
 | Package / workspace | Responsibility |
 | ------------------- | -------------- |
 | `packages/core` | Platform-agnostic ECS runtime, physics, systems, snapshots/rollback, pooling, input and event infrastructure |
-| `packages/gameplay-kit` | Reusable arcade gameplay systems such as combat, spawning, power-ups, loot and achievements |
-| `packages/renderer-2d` | Backend-agnostic immediate 2D surface contract (`IRenderSurface2D`) and headless ephemeral VFX controller (`VisualFXController`) |
-| `packages/renderer-canvas` | Web/Canvas rendering adapter, shape drawers and background effects |
+| `packages/gameplay-kit` | Reusable arcade gameplay systems such as combat, belt-scroller 2.5D, spawning, power-ups, loot and achievements |
+| `packages/renderer-2d` | Backend-agnostic immediate 2D surface contract (`IRenderSurface2D`), parallax, 2.5D primitives, Rig2D and headless ephemeral VFX (`VisualFXController`) |
+| `packages/renderer-canvas` | Web/Canvas rendering adapter, shape drawers, built-in post-process passes and background effects |
 | `packages/renderer-skia` | React Native Skia rendering adapter |
 | `packages/network` | Networking abstractions shared across transports |
 | `packages/network-colyseus` | Colyseus client integration for authoritative multiplayer |
+| `packages/react` | Pure Web/DOM React hooks (`useArcadeGame`), unified DOM input controller and unstyled HUD/touch UI primitives |
 | `packages/react-native` | React Native hooks, providers and application bindings |
 | `packages/arcade-sound-kit` | Procedural sound-design toolkit; recipe-based SFX generation and offline WAV/manifest export |
 | `packages/games` | Game simulation modules extracted from `src/games/` (simulation-only; presentation stays in the app) |
@@ -213,6 +214,7 @@ Game-specific code currently lives in `src/games/<game-id>/`; shared game infras
 pnpm run build:core
 pnpm --filter=@arcadekernel/gameplay-kit build
 pnpm --filter=@arcadekernel/renderer-2d build
+pnpm --filter=@arcadekernel/react build
 pnpm run check:agent-guardrails
 pnpm run docs:check
 pnpm run typecheck:app
@@ -228,6 +230,7 @@ pnpm run check:core-simulation-boundary
 pnpm run check:gameplay-kit-boundaries
 pnpm run check:network-boundaries
 pnpm run check:renderer-2d-boundaries
+pnpm run check:react-web-boundaries
 pnpm run check:input-contract
 pnpm run check:gameplayfreeze-ownership
 pnpm run check:basegame-lifecycle

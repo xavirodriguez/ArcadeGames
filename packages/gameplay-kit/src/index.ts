@@ -1,4 +1,5 @@
 export * from "./combat";
+export * from "./belt";
 export * from "./spawn";
 export * from "./spawn/EntityBlueprintSchema";
 export * from "./spawn/BlueprintInterpreter";

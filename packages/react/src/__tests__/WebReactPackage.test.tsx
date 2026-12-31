@@ -1,6 +1,6 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { BaseGame, UnifiedInputSystem, type BaseGameConfig } from "@arcadekernel/core";
+import { BaseGame, type IInputSystem, type BaseGameConfig } from "@arcadekernel/core";
 import { RenderLayerToggleRegistry } from "@arcadekernel/renderer-2d";
 import {
   ArcadeBossBar,
@@ -14,10 +14,22 @@ import {
 } from "../index";
 
 class WebTestGame extends BaseGame<{ ticks: number; attacked: boolean }, { attack: boolean }> {
+  private readonly overrides: Record<string, boolean> = {};
+
   constructor(config: BaseGameConfig<any, any, { attack: boolean }, any>) {
+    const inputStub: IInputSystem<{ attack: boolean }> = {
+      bind: () => {},
+      getAction: (action: string) => Boolean(this.overrides[action]),
+      setOverride: (action: string, pressed: boolean) => {
+        this.overrides[action] = pressed;
+      },
+      clearOverride: (action: string) => {
+        delete this.overrides[action];
+      },
+    };
     super({
       ...config,
-      inputSystem: new UnifiedInputSystem() as never,
+      inputSystem: inputStub,
     });
   }
 
@@ -78,8 +90,10 @@ describe("@arcadekernel/react", () => {
   });
 
   it("mounts canvas game, syncs ScreenConfig, throttles HUD, and cleans up on dispose", () => {
-    const mockCtx = {
-      canvas: null as unknown as HTMLCanvasElement,
+    const mockCtx: Partial<CanvasRenderingContext2D> & {
+      canvas: HTMLCanvasElement;
+    } = {
+      canvas: {} as Partial<HTMLCanvasElement> as HTMLCanvasElement,
       save: jest.fn(),
       restore: jest.fn(),
       setTransform: jest.fn(),
@@ -97,10 +111,10 @@ describe("@arcadekernel/react", () => {
     const canvas = {
       width: 640,
       height: 360,
-      getBoundingClientRect: () => ({ width: 640, height: 360 }),
-      getContext: () => mockCtx,
-    } as unknown as HTMLCanvasElement;
-    (mockCtx as { canvas: HTMLCanvasElement }).canvas = canvas;
+      getBoundingClientRect: () => ({ width: 640, height: 360 } as DOMRect),
+      getContext: jest.fn().mockReturnValue(mockCtx),
+    } as Partial<HTMLCanvasElement> as HTMLCanvasElement;
+    mockCtx.canvas = canvas;
 
     const hudStates: Array<{ ticks: number }> = [];
     const mounted = mountArcadeCanvasGame(WebTestGame, canvas, {

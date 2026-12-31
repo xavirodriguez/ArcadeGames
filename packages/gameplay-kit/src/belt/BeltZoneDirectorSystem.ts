@@ -1,5 +1,7 @@
 import {
   System,
+  type Component,
+  type Entity,
   type World,
   type ComponentRegistry,
   type EventRegistry,
@@ -20,14 +22,16 @@ import {
   type BeltZoneDirectorState,
 } from "./BeltComponents";
 
+interface BeltEmitter {
+  emit(event: string, payload?: unknown): void;
+}
+
+interface BeltCommandQueue {
+  addComponent(entity: Entity, component: Component): void;
+}
+
 /**
  * Zone & wave director for horizontal belt-scroller levels (`SystemPhase.GameRules`).
- *
- * @remarks
- * Locks the {@link BeltCameraState} when a player crosses a zone's `triggerX`,
- * spawns sequential waves via {@link BELT_SPAWN_CALLBACK_RESOURCE} (or BlueprintRegistry),
- * tracks living {@link BeltSectionEnemyComponent} entities, and unlocks the camera with
- * `goArrowActive = true` once all waves in the zone are defeated.
  * @public
  */
 export class BeltZoneDirectorSystem<
@@ -58,9 +62,8 @@ export class BeltZoneDirectorSystem<
     }
 
     const camState = world.getResource<BeltCameraState>(BELT_CAMERA_STATE_RESOURCE);
-    const eventBus = world.getEventBus();
+    const eventBus = world.getEventBus() as BeltEmitter | undefined;
 
-    // 1. If no zone is currently locked, check whether a player crossed the next zone's triggerX
     if (state.activeZoneId === null) {
       const nextZone = zones[state.nextZoneIndex];
       if (!nextZone) return;
@@ -80,45 +83,41 @@ export class BeltZoneDirectorSystem<
         camState.lockMaxX = nextZone.lockMaxX;
       }
 
-      eventBus?.emit("belt:zone_locked" as never, {
+      eventBus?.emit("belt:zone_locked", {
         zoneId: nextZone.id,
         zoneIndex: state.activeZoneIndex,
-      } as never);
+      });
     }
 
     const activeZone = zones[state.activeZoneIndex];
     if (!activeZone) return;
 
-    // 2. Spawn current wave if not spawned yet
     if (!state.spawnedInActiveWave) {
       const wave = activeZone.waves[state.waveIndex];
       if (wave) {
-        this.spawnWave(world, activeZone.id, state.waveIndex, wave);
+        this.spawnWave(world, activeZone.id, state.activeZoneIndex, state.waveIndex, wave);
         state.spawnedInActiveWave = true;
-        eventBus?.emit("belt:wave_spawned" as never, {
+        eventBus?.emit("belt:wave_spawned", {
           zoneId: activeZone.id,
           waveIndex: state.waveIndex,
-        } as never);
-        // Wait for CommandBuffer flush at tick end before counting alive enemies
+        });
         return;
       }
     }
 
-    // 3. Count living enemies belonging to this zone
     const alive = this.countAliveZoneEnemies(world, activeZone.id);
     if (alive > 0) return;
 
-    // 4. Advance wave or clear zone
     if (state.waveIndex + 1 < activeZone.waves.length) {
       state.waveIndex += 1;
       const nextWave = activeZone.waves[state.waveIndex];
       if (nextWave) {
-        this.spawnWave(world, activeZone.id, state.waveIndex, nextWave);
+        this.spawnWave(world, activeZone.id, state.activeZoneIndex, state.waveIndex, nextWave);
         state.spawnedInActiveWave = true;
-        eventBus?.emit("belt:wave_spawned" as never, {
+        eventBus?.emit("belt:wave_spawned", {
           zoneId: activeZone.id,
           waveIndex: state.waveIndex,
-        } as never);
+        });
       } else {
         state.spawnedInActiveWave = false;
       }
@@ -137,10 +136,10 @@ export class BeltZoneDirectorSystem<
       camState.locked = false;
     }
 
-    eventBus?.emit("belt:zone_cleared" as never, {
+    eventBus?.emit("belt:zone_cleared", {
       zoneId: activeZone.id,
       allCleared: state.nextZoneIndex >= zones.length,
-    } as never);
+    });
   }
 
   private getLeadPlayerX(world: World<TComponents, TEvents>): number | null {
@@ -149,13 +148,9 @@ export class BeltZoneDirectorSystem<
     const actors = world.query(stateKey, transformKey);
     let leadX: number | null = null;
     for (let i = 0; i < actors.length; i++) {
-      const actor = world.getComponent(actors[i], stateKey) as unknown as
-        | BeltActorStateComponent
-        | undefined;
+      const actor = world.getComponent(actors[i], stateKey) as BeltActorStateComponent | undefined;
       if (!actor || actor.team !== "player" || actor.action === "dead") continue;
-      const t = world.getComponent(actors[i], transformKey) as unknown as
-        | TransformComponent
-        | undefined;
+      const t = world.getComponent(actors[i], transformKey) as TransformComponent | undefined;
       if (!t) continue;
       if (leadX === null || t.x > leadX) {
         leadX = t.x;
@@ -167,6 +162,7 @@ export class BeltZoneDirectorSystem<
   private spawnWave(
     world: World<TComponents, TEvents>,
     zoneId: string,
+    sectionIndex: number,
     waveIndex: number,
     wave: BeltWaveDefinition
   ): void {
@@ -182,13 +178,14 @@ export class BeltZoneDirectorSystem<
         if (entity !== undefined && !world.hasComponent(entity, sectionKey)) {
           const tag: BeltSectionEnemyComponent = {
             type: "BeltSectionEnemy",
+            sectionIndex,
             zoneId,
             waveIndex,
           };
           if (world.isUpdating) {
-            world.getCommandBuffer().addComponent(entity, tag as never);
+            (world.getCommandBuffer() as BeltCommandQueue).addComponent(entity, tag);
           } else {
-            world.addComponent(entity, tag as never);
+            (world as { addComponent(e: Entity, c: Component): void }).addComponent(entity, tag);
           }
         }
       }
@@ -209,17 +206,13 @@ export class BeltZoneDirectorSystem<
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
       if (world.hasComponent(e, deadKey)) continue;
-      const tag = world.getComponent(e, sectionKey) as unknown as
-        | BeltSectionEnemyComponent
-        | undefined;
+      const tag = world.getComponent(e, sectionKey) as BeltSectionEnemyComponent | undefined;
       if (!tag || tag.zoneId !== zoneId) continue;
 
-      const actor = world.getComponent(e, stateKey) as unknown as
-        | BeltActorStateComponent
-        | undefined;
+      const actor = world.getComponent(e, stateKey) as BeltActorStateComponent | undefined;
       if (actor && actor.action === "dead") continue;
 
-      const hp = world.getComponent(e, healthKey) as unknown as HealthComponent | undefined;
+      const hp = world.getComponent(e, healthKey) as HealthComponent | undefined;
       if (hp && hp.current <= 0) continue;
 
       alive++;

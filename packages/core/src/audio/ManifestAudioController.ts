@@ -207,8 +207,7 @@ export class ManifestAudioController {
     removeEventListener(type: string, listener: () => void): void;
   }): () => void {
     this.gestureCleanup?.();
-    const resolvedTarget =
-      target ?? (typeof window !== "undefined" ? (window as unknown as NonNullable<typeof target>) : undefined);
+    const resolvedTarget = target ?? (typeof window !== "undefined" ? window : undefined);
     if (!resolvedTarget || typeof resolvedTarget.addEventListener !== "function") {
       return () => {};
     }

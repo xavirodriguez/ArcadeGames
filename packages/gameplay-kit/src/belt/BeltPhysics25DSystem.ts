@@ -1,8 +1,10 @@
 import {
   System,
+  type Component,
   type World,
   type ComponentRegistry,
   type EventRegistry,
+  type Entity,
   type TransformComponent,
   type VelocityComponent,
   type BeltElevationComponent,
@@ -19,6 +21,10 @@ import {
   type BeltCameraState,
   type BeltPhysicsConfig,
 } from "./BeltComponents";
+
+interface BeltCommandQueue {
+  addComponent(entity: Entity, component: Component): void;
+}
 
 /**
  * Deterministic 2.5D belt-scroller physics system (`SystemPhase.Simulation`).
@@ -53,18 +59,16 @@ export class BeltPhysics25DSystem<
     const entities = world.query(bodyKey, transformKey);
     for (let i = 0; i < entities.length; i++) {
       const entity = entities[i];
-      const body = world.getMutableComponent(entity, bodyKey) as unknown as
-        | BeltBodyComponent
-        | undefined;
-      const transform = world.getMutableComponent(entity, transformKey) as unknown as
+      const body = world.getMutableComponent(entity, bodyKey) as BeltBodyComponent | undefined;
+      const transform = world.getMutableComponent(entity, transformKey) as
         | TransformComponent
         | undefined;
       if (!body || !transform) continue;
 
-      const velocity = world.getMutableComponent(entity, velocityKey) as unknown as
+      const velocity = world.getMutableComponent(entity, velocityKey) as
         | VelocityComponent
         | undefined;
-      const elevation = world.getMutableComponent(entity, elevationKey) as unknown as
+      const elevation = world.getMutableComponent(entity, elevationKey) as
         | BeltElevationComponent
         | undefined;
 
@@ -153,7 +157,7 @@ export class BeltPhysics25DSystem<
         const visualOffset = world.getMutableComponent(
           entity,
           visualOffsetKey
-        ) as unknown as VisualOffsetComponent | undefined;
+        ) as VisualOffsetComponent | undefined;
         if (visualOffset) {
           visualOffset.offsetY = projectedOffsetY;
         } else if (projectedOffsetY !== 0) {
@@ -163,9 +167,9 @@ export class BeltPhysics25DSystem<
             offsetY: projectedOffsetY,
           };
           if (world.isUpdating) {
-            world.getCommandBuffer().addComponent(entity, vo as never);
+            (world.getCommandBuffer() as BeltCommandQueue).addComponent(entity, vo);
           } else {
-            world.addComponent(entity, vo as never);
+            (world as { addComponent(e: Entity, c: Component): void }).addComponent(entity, vo);
           }
         }
       }

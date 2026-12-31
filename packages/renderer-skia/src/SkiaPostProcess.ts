@@ -1,4 +1,10 @@
-import type { ComponentRegistry, EffectDrawer, World } from "@arcadekernel/core";
+import {
+  RENDERER_COLOR_TOKENS,
+  TRANSPARENT_FILL_COLOR,
+  type ComponentRegistry,
+  type EffectDrawer,
+  type World,
+} from "@arcadekernel/core";
 import type { RenderLayerToggleRegistry } from "@arcadekernel/renderer-2d";
 import { BlendMode, PaintStyle, Skia, type SkCanvas, type SkPaint } from "@shopify/react-native-skia";
 
@@ -29,7 +35,7 @@ export class SkiaVignettePass<
     this.paint = Skia.Paint();
     this.paint.setStyle(PaintStyle.Fill);
     this.layerId = options?.layerId ?? "post:vignette";
-    this.edgeColor = options?.edgeColor ?? "rgba(0,0,0,0.65)";
+    this.edgeColor = options?.edgeColor ?? RENDERER_COLOR_TOKENS.vignetteEdge;
     this.intensity = options?.intensity ?? 0.5;
   }
 
@@ -43,7 +49,7 @@ export class SkiaVignettePass<
     const shader = Skia.Shader.MakeRadialGradient(
       Skia.Point(w / 2, h / 2),
       Math.hypot(w / 2, h / 2),
-      [Skia.Color("rgba(0,0,0,0)"), Skia.Color(this.edgeColor)],
+      [Skia.Color(TRANSPARENT_FILL_COLOR), Skia.Color(this.edgeColor)],
       [0.48, 1],
       0
     );
@@ -77,7 +83,7 @@ export class SkiaScreenFlashPass<
     const w = screen?.width ?? 800;
     const h = screen?.height ?? 600;
 
-    this.paint.setColor(Skia.Color(flash.color || "#ffffff"));
+    this.paint.setColor(Skia.Color(flash.color || RENDERER_COLOR_TOKENS.white));
     this.paint.setAlphaf(Math.max(0, Math.min(1, flash.alpha)));
     canvas.drawRect(Skia.XYWHRect(0, 0, w, h), this.paint);
 
@@ -113,7 +119,7 @@ export class SkiaSelectiveBloomPass<
     const screen = world.getResource<{ width: number; height: number }>("ScreenConfig");
     const w = screen?.width ?? 800;
     const h = screen?.height ?? 600;
-    this.paint.setColor(Skia.Color("rgba(255,255,255,1)"));
+    this.paint.setColor(Skia.Color(RENDERER_COLOR_TOKENS.bloomWhite));
     this.paint.setAlphaf(this.intensity);
     canvas.drawRect(Skia.XYWHRect(0, 0, w, h), this.paint);
   }

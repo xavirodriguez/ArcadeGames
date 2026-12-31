@@ -117,6 +117,16 @@ export const TRANSPARENT_FILL_COLOR = "rgba(0,0,0,0)";
 export const RENDERER_COLOR_TOKENS = {
   /** Clear color used before drawing each frame. */
   clear: "#000000",
+  /** Pure white sentinel used for hit-flash and screen flash defaults. */
+  white: "#ffffff",
+  /** Default ground shadow color. */
+  shadow: "#000000",
+  /** Default telegraph danger accent color. */
+  dangerTelegraph: "#ff3b30",
+  /** Default radial vignette outer edge color. */
+  vignetteEdge: "rgba(0, 0, 0, 0.65)",
+  /** Full-alpha white sentinel for additive bloom tinting. */
+  bloomWhite: "rgba(255, 255, 255, 1)",
   /** Performance HUD panel background. */
   perfHudBackground: "rgba(0, 0, 0, 0.85)",
   /** Performance HUD panel border. */

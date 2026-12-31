@@ -101,13 +101,9 @@ export class BeltCameraSystem<
     let sumX = 0;
     let playerCount = 0;
     for (let i = 0; i < actors.length; i++) {
-      const actor = world.getComponent(actors[i], stateKey) as unknown as
-        | BeltActorStateComponent
-        | undefined;
+      const actor = world.getComponent(actors[i], stateKey) as BeltActorStateComponent | undefined;
       if (!actor || actor.team !== "player" || actor.action === "dead") continue;
-      const t = world.getComponent(actors[i], transformKey) as unknown as
-        | TransformComponent
-        | undefined;
+      const t = world.getComponent(actors[i], transformKey) as TransformComponent | undefined;
       if (!t) continue;
       sumX += t.x;
       playerCount++;
@@ -117,13 +113,10 @@ export class BeltCameraSystem<
       stepBeltCamera(state, sumX / playerCount, config, deltaTime);
     }
 
-    // Sync primary Camera2D entity if present
     const cameraKey = "Camera2D" as Extract<keyof TComponents, string>;
     const cameras = world.query(cameraKey);
     for (let i = 0; i < cameras.length; i++) {
-      const cam = world.getMutableComponent(cameras[i], cameraKey) as unknown as
-        | Camera2DComponent
-        | undefined;
+      const cam = world.getMutableComponent(cameras[i], cameraKey) as Camera2DComponent | undefined;
       if (cam?.isMain) {
         cam.x = state.cameraX;
         break;

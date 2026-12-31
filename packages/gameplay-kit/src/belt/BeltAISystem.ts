@@ -15,13 +15,12 @@ import type {
   BeltWeaponAttackSpec,
 } from "./BeltComponents";
 
+interface BeltEmitter {
+  emit(event: string, payload?: unknown): void;
+}
+
 /**
  * Deterministic belt-scroller AI system (`SystemPhase.Simulation`).
- *
- * @remarks
- * Handles flanking slot positioning (`flankSide`), telegraphed windup states
- * (`action = "telegraph"` with normalized progress), post-attack recovery cooldowns,
- * multi-phase boss transitions on HP thresholds, and optional ally AI targeting.
  * @public
  */
 export class BeltAISystem<
@@ -40,24 +39,17 @@ export class BeltAISystem<
 
     const actors = world.query(stateKey, transformKey);
     const aiEntities = world.query(aiKey, stateKey, bodyKey, transformKey, velKey);
+    const emitter = world.getEventBus() as BeltEmitter | undefined;
 
     for (let i = 0; i < aiEntities.length; i++) {
       const entity = aiEntities[i];
-      const ai = world.getMutableComponent(entity, aiKey) as unknown as
-        | BeltEnemyAIComponent
-        | undefined;
-      const actor = world.getMutableComponent(entity, stateKey) as unknown as
+      const ai = world.getMutableComponent(entity, aiKey) as BeltEnemyAIComponent | undefined;
+      const actor = world.getMutableComponent(entity, stateKey) as
         | BeltActorStateComponent
         | undefined;
-      const body = world.getMutableComponent(entity, bodyKey) as unknown as
-        | BeltBodyComponent
-        | undefined;
-      const transform = world.getComponent(entity, transformKey) as unknown as
-        | TransformComponent
-        | undefined;
-      const vel = world.getMutableComponent(entity, velKey) as unknown as
-        | VelocityComponent
-        | undefined;
+      const body = world.getMutableComponent(entity, bodyKey) as BeltBodyComponent | undefined;
+      const transform = world.getComponent(entity, transformKey) as TransformComponent | undefined;
+      const vel = world.getMutableComponent(entity, velKey) as VelocityComponent | undefined;
       if (!ai || !actor || !body || !transform || !vel) continue;
 
       if (
@@ -71,9 +63,8 @@ export class BeltAISystem<
         continue;
       }
 
-      // Check boss HP phase transitions
       if (ai.role === "boss" && ai.phaseThresholds.length > 0) {
-        const hp = world.getComponent(entity, healthKey) as unknown as HealthComponent | undefined;
+        const hp = world.getComponent(entity, healthKey) as HealthComponent | undefined;
         if (hp && hp.max > 0) {
           const ratio = hp.current / hp.max;
           let targetPhase = 0;
@@ -82,11 +73,11 @@ export class BeltAISystem<
           }
           if (targetPhase > ai.phase) {
             ai.phase = targetPhase;
-            world.getEventBus()?.emit("belt:boss_phase_changed" as never, {
+            emitter?.emit("belt:boss_phase_changed", {
               entity,
               phase: targetPhase,
               hpRatio: ratio,
-            } as never);
+            });
           }
         }
       }
@@ -95,7 +86,6 @@ export class BeltAISystem<
         ai.cooldownTimer = Math.max(0, ai.cooldownTimer - deltaTime);
       }
 
-      // Advance telegraph -> attack -> recovery state cycle
       if (actor.action === "telegraph") {
         vel.vx = 0;
         vel.vy = 0;
@@ -143,7 +133,7 @@ export class BeltAISystem<
         continue;
       }
 
-      const targetTrans = world.getComponent(target, transformKey) as unknown as
+      const targetTrans = world.getComponent(target, transformKey) as
         | TransformComponent
         | undefined;
       if (!targetTrans) continue;
@@ -190,16 +180,12 @@ export class BeltAISystem<
     for (let i = 0; i < actors.length; i++) {
       const candidate = actors[i];
       if (candidate === self) continue;
-      const cState = world.getComponent(candidate, stateKey) as unknown as
-        | BeltActorStateComponent
-        | undefined;
+      const cState = world.getComponent(candidate, stateKey) as BeltActorStateComponent | undefined;
       if (!cState || cState.action === "dead") continue;
       const isCandidateEnemy = cState.team === "enemy";
       if (wantEnemy !== isCandidateEnemy) continue;
 
-      const cTrans = world.getComponent(candidate, transformKey) as unknown as
-        | TransformComponent
-        | undefined;
+      const cTrans = world.getComponent(candidate, transformKey) as TransformComponent | undefined;
       if (!cTrans) continue;
       const dx = cTrans.x - selfTrans.x;
       const dz = cTrans.y - selfTrans.y;
@@ -239,42 +225,37 @@ export class BeltAISystem<
       knockdown: ai.attackKnockdown,
     };
 
+    const emitter = world.getEventBus() as BeltEmitter | undefined;
     const actors = world.query(stateKey, transformKey);
     for (let i = 0; i < actors.length; i++) {
       const target = actors[i];
       if (target === attacker) continue;
-      const tState = world.getMutableComponent(target, stateKey) as unknown as
+      const tState = world.getMutableComponent(target, stateKey) as
         | BeltActorStateComponent
         | undefined;
       if (!tState || tState.action === "dead" || tState.team === actor.team) continue;
 
-      const tTrans = world.getComponent(target, transformKey) as unknown as
-        | TransformComponent
-        | undefined;
+      const tTrans = world.getComponent(target, transformKey) as TransformComponent | undefined;
       if (!tTrans) continue;
 
       const dx = (tTrans.x - transform.x) * body.facing;
       const dz = Math.abs(tTrans.y - transform.y);
       if (dx >= -10 && dx <= spec.reachX && dz <= spec.reachZ) {
-        const hp = world.getMutableComponent(target, healthKey) as unknown as
-          | HealthComponent
-          | undefined;
+        const hp = world.getMutableComponent(target, healthKey) as HealthComponent | undefined;
         if (hp && hp.current > 0) {
           hp.current = Math.max(0, hp.current - spec.damage);
           tState.action = hp.current <= 0 ? "dead" : spec.knockdown ? "knockdown" : "hitstun";
           tState.timer = 0;
           tState.duration = spec.hitstun;
-          const tVel = world.getMutableComponent(target, velKey) as unknown as
-            | VelocityComponent
-            | undefined;
+          const tVel = world.getMutableComponent(target, velKey) as VelocityComponent | undefined;
           if (tVel) tVel.vx = body.facing * spec.knockbackX;
-          world.getEventBus()?.emit("belt:combat_hit" as never, {
+          emitter?.emit("belt:combat_hit", {
             attacker,
             defender: target,
             damage: spec.damage,
             knockdown: spec.knockdown === true,
             remainingHp: hp.current,
-          } as never);
+          });
         }
       }
     }

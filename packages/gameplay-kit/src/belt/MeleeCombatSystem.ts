@@ -1,5 +1,6 @@
 import {
   System,
+  type Component,
   type World,
   type ComponentRegistry,
   type EventRegistry,
@@ -29,6 +30,15 @@ import {
 /** Resource key for {@link BeltMeleeComboProfile}. @public */
 export const BELT_MELEE_PROFILE_RESOURCE = "BeltMeleeComboProfile";
 
+interface BeltEmitter {
+  emit(event: string, payload?: unknown): void;
+}
+
+interface BeltCommandQueue {
+  addComponent(entity: Entity, component: Component): void;
+  removeComponent(entity: Entity, type: string): void;
+}
+
 function applyDamageAndKnockback<
   TComponents extends ComponentRegistry,
   TEvents extends EventRegistry
@@ -51,19 +61,15 @@ function applyDamageAndKnockback<
   const elevKey = "BeltElevation" as Extract<keyof TComponents, string>;
   const renderKey = "Render" as Extract<keyof TComponents, string>;
 
-  const invuln = world.getComponent(defender, invulnKey) as unknown as
-    | InvulnerableComponent
-    | undefined;
+  const invuln = world.getComponent(defender, invulnKey) as InvulnerableComponent | undefined;
   if (invuln && invuln.remaining > 0) return "ignored";
 
-  const hp = world.getMutableComponent(defender, healthKey) as unknown as
-    | HealthComponent
-    | undefined;
+  const hp = world.getMutableComponent(defender, healthKey) as HealthComponent | undefined;
   if (!hp || hp.current <= 0) return "ignored";
 
   hp.current = Math.max(0, hp.current - damage);
 
-  const defState = world.getMutableComponent(defender, stateKey) as unknown as
+  const defState = world.getMutableComponent(defender, stateKey) as
     | BeltActorStateComponent
     | undefined;
   if (defState) {
@@ -83,14 +89,12 @@ function applyDamageAndKnockback<
     defState.hitApplied = false;
   }
 
-  const vel = world.getMutableComponent(defender, velKey) as unknown as
-    | VelocityComponent
-    | undefined;
+  const vel = world.getMutableComponent(defender, velKey) as VelocityComponent | undefined;
   if (vel) {
     vel.vx = facing * knockbackX;
   }
 
-  const elev = world.getMutableComponent(defender, elevKey) as unknown as
+  const elev = world.getMutableComponent(defender, elevKey) as
     | BeltElevationComponent
     | undefined;
   if (elev && knockbackZUp > 0) {
@@ -98,36 +102,35 @@ function applyDamageAndKnockback<
     elev.grounded = false;
   }
 
-  const render = world.getMutableComponent(defender, renderKey) as unknown as
-    | RenderComponent
-    | undefined;
+  const render = world.getMutableComponent(defender, renderKey) as RenderComponent | undefined;
   if (render) {
     render.hitFlashFrames = Math.max(render.hitFlashFrames ?? 0, 5);
   }
 
   if (invulnSeconds > 0 && hp.current > 0) {
     if (invuln) {
-      const mutInv = world.getMutableComponent(defender, invulnKey) as unknown as
+      const mutInv = world.getMutableComponent(defender, invulnKey) as
         | InvulnerableComponent
         | undefined;
       if (mutInv) mutInv.remaining = invulnSeconds;
     } else {
       const comp: InvulnerableComponent = { type: "Invulnerable", remaining: invulnSeconds };
       if (world.isUpdating) {
-        world.getCommandBuffer().addComponent(defender, comp as never);
+        (world.getCommandBuffer() as BeltCommandQueue).addComponent(defender, comp);
       } else {
-        world.addComponent(defender, comp as never);
+        (world as { addComponent(e: Entity, c: Component): void }).addComponent(defender, comp);
       }
     }
   }
 
-  world.getEventBus()?.emit("belt:combat_hit" as never, {
+  const emitter = world.getEventBus() as BeltEmitter | undefined;
+  emitter?.emit("belt:combat_hit", {
     attacker,
     defender,
     damage,
     knockdown,
     remainingHp: hp.current,
-  } as never);
+  });
 
   return hp.current <= 0 ? "killed" : "hit";
 }
@@ -159,13 +162,11 @@ export class MeleeCombatSystem<
 
     for (let i = 0; i < actors.length; i++) {
       const entity = actors[i];
-      const actor = world.getMutableComponent(entity, stateKey) as unknown as
+      const actor = world.getMutableComponent(entity, stateKey) as
         | BeltActorStateComponent
         | undefined;
-      const body = world.getComponent(entity, bodyKey) as unknown as
-        | BeltBodyComponent
-        | undefined;
-      const transform = world.getMutableComponent(entity, transformKey) as unknown as
+      const body = world.getComponent(entity, bodyKey) as BeltBodyComponent | undefined;
+      const transform = world.getMutableComponent(entity, transformKey) as
         | TransformComponent
         | undefined;
       if (!actor || !body || !transform) continue;
@@ -177,15 +178,12 @@ export class MeleeCombatSystem<
         }
       }
 
-      const input = world.getComponent(entity, inputKey) as unknown as
-        | BeltInputComponent
-        | undefined;
+      const input = world.getComponent(entity, inputKey) as BeltInputComponent | undefined;
 
       if (input?.attackPressed && actor.action === "attack") {
         actor.bufferedAttack = true;
       }
 
-      // Advance timed actions (`attack`, `hitstun`, `knockdown`, `getup`)
       if (
         actor.action === "hitstun" ||
         actor.action === "knockdown" ||
@@ -207,15 +205,13 @@ export class MeleeCombatSystem<
       }
 
       if (actor.action === "thrown") {
-        const elev = world.getComponent(entity, elevKey) as unknown as
-          | BeltElevationComponent
-          | undefined;
+        const elev = world.getComponent(entity, elevKey) as BeltElevationComponent | undefined;
         if (elev && elev.grounded && elev.z <= 0) {
           actor.action = "knockdown";
           actor.timer = 0;
           actor.duration = 0.35;
           if (world.hasComponent(entity, thrownKey)) {
-            world.getCommandBuffer().removeComponent(entity, thrownKey);
+            (world.getCommandBuffer() as BeltCommandQueue).removeComponent(entity, thrownKey);
           }
         }
         continue;
@@ -248,7 +244,6 @@ export class MeleeCombatSystem<
         continue;
       }
 
-      // Idle / Move: check grapple initiation or new attack start
       if (actor.action === "idle" || actor.action === "move") {
         if (input?.specialPressed && this.tryGrabEnemy(world, entity, actor, body, transform, profile)) {
           continue;
@@ -263,7 +258,6 @@ export class MeleeCombatSystem<
       }
     }
 
-    // Resolve bowling collisions for any active thrown projectiles
     this.tickThrownProjectiles(world, actors);
   }
 
@@ -312,17 +306,14 @@ export class MeleeCombatSystem<
     for (let i = 0; i < others.length; i++) {
       const target = others[i];
       if (target === attacker) continue;
-      const tState = world.getMutableComponent(target, stateKey) as unknown as
+      const tState = world.getMutableComponent(target, stateKey) as
         | BeltActorStateComponent
         | undefined;
       if (!tState || tState.team !== "enemy" || tState.action === "dead" || tState.action === "grabbed") {
         continue;
       }
-      // Only grab enemies already stunned/staggered or within tight grab envelope
       if (tState.action !== "hitstun") continue;
-      const tTrans = world.getComponent(target, transformKey) as unknown as
-        | TransformComponent
-        | undefined;
+      const tTrans = world.getComponent(target, transformKey) as TransformComponent | undefined;
       if (!tTrans) continue;
 
       const dx = tTrans.x - transform.x;
@@ -361,10 +352,10 @@ export class MeleeCombatSystem<
     const velKey = "Velocity" as Extract<keyof TComponents, string>;
     const elevKey = "BeltElevation" as Extract<keyof TComponents, string>;
 
-    const tState = world.getMutableComponent(target, stateKey) as unknown as
+    const tState = world.getMutableComponent(target, stateKey) as
       | BeltActorStateComponent
       | undefined;
-    const tTrans = world.getMutableComponent(target, transformKey) as unknown as
+    const tTrans = world.getMutableComponent(target, transformKey) as
       | TransformComponent
       | undefined;
     if (!tState || !tTrans || tState.action === "dead") {
@@ -373,7 +364,6 @@ export class MeleeCombatSystem<
       return;
     }
 
-    // Keep grabbed target anchored right in front of attacker
     tTrans.x = transform.x + body.facing * 24;
     tTrans.y = transform.y;
     tTrans.dirty = true;
@@ -387,13 +377,11 @@ export class MeleeCombatSystem<
       actor.grabTarget = undefined;
       actor.grabStrikes = 0;
 
-      const tVel = world.getMutableComponent(target, velKey) as unknown as
-        | VelocityComponent
-        | undefined;
+      const tVel = world.getMutableComponent(target, velKey) as VelocityComponent | undefined;
       if (tVel) {
         tVel.vx = throwDir * profile.throwSpeedX;
       }
-      const tElev = world.getMutableComponent(target, elevKey) as unknown as
+      const tElev = world.getMutableComponent(target, elevKey) as
         | BeltElevationComponent
         | undefined;
       if (tElev) {
@@ -409,9 +397,9 @@ export class MeleeCombatSystem<
         hitEntities: [target],
       };
       if (world.isUpdating) {
-        world.getCommandBuffer().addComponent(target, thrownComp as never);
+        (world.getCommandBuffer() as BeltCommandQueue).addComponent(target, thrownComp);
       } else {
-        world.addComponent(target, thrownComp as never);
+        (world as { addComponent(e: Entity, c: Component): void }).addComponent(target, thrownComp);
       }
       return;
     }
@@ -430,7 +418,6 @@ export class MeleeCombatSystem<
         body.facing,
         0
       );
-      // Keep target grabbed unless defeated
       if (strikeOutcome !== "killed") {
         tState.action = "grabbed";
       } else {
@@ -452,7 +439,7 @@ export class MeleeCombatSystem<
     const transformKey = "Transform" as Extract<keyof TComponents, string>;
     const elevKey = "BeltElevation" as Extract<keyof TComponents, string>;
 
-    const attackerElev = world.getComponent(attacker, elevKey) as unknown as
+    const attackerElev = world.getComponent(attacker, elevKey) as
       | BeltElevationComponent
       | undefined;
     const attackerZ = attackerElev?.z ?? 0;
@@ -463,22 +450,16 @@ export class MeleeCombatSystem<
     for (let i = 0; i < candidates.length; i++) {
       const target = candidates[i];
       if (target === attacker) continue;
-      const tState = world.getComponent(target, stateKey) as unknown as
-        | BeltActorStateComponent
-        | undefined;
+      const tState = world.getComponent(target, stateKey) as BeltActorStateComponent | undefined;
       if (!tState || tState.action === "dead" || tState.action === "grabbed") continue;
       if ((actor.team === "enemy") === (tState.team === "enemy")) continue;
 
-      const tTrans = world.getComponent(target, transformKey) as unknown as
-        | TransformComponent
-        | undefined;
+      const tTrans = world.getComponent(target, transformKey) as TransformComponent | undefined;
       if (!tTrans) continue;
 
       const dx = (tTrans.x - transform.x) * body.facing;
       const dz = Math.abs(tTrans.y - transform.y);
-      const tElev = world.getComponent(target, elevKey) as unknown as
-        | BeltElevationComponent
-        | undefined;
+      const tElev = world.getComponent(target, elevKey) as BeltElevationComponent | undefined;
       const dyHeight = Math.abs((tElev?.z ?? 0) - attackerZ);
 
       if (dx >= -12 && dx <= spec.reachX && dz <= spec.reachZ && dyHeight <= spec.reachY) {
@@ -516,18 +497,12 @@ export class MeleeCombatSystem<
     const projectiles = world.query(thrownKey, transformKey, bodyKey);
     for (let i = 0; i < projectiles.length; i++) {
       const proj = projectiles[i];
-      const thrown = world.getMutableComponent(proj, thrownKey) as unknown as
+      const thrown = world.getMutableComponent(proj, thrownKey) as
         | BeltThrownProjectileComponent
         | undefined;
-      const pTrans = world.getComponent(proj, transformKey) as unknown as
-        | TransformComponent
-        | undefined;
-      const pBody = world.getComponent(proj, bodyKey) as unknown as
-        | BeltBodyComponent
-        | undefined;
-      const pVel = world.getComponent(proj, velKey) as unknown as
-        | VelocityComponent
-        | undefined;
+      const pTrans = world.getComponent(proj, transformKey) as TransformComponent | undefined;
+      const pBody = world.getComponent(proj, bodyKey) as BeltBodyComponent | undefined;
+      const pVel = world.getComponent(proj, velKey) as VelocityComponent | undefined;
       if (!thrown || !pTrans || !pBody) continue;
 
       const dir: -1 | 1 = (pVel?.vx ?? 0) >= 0 ? 1 : -1;
@@ -537,17 +512,11 @@ export class MeleeCombatSystem<
         if (other === proj || other === thrown.thrower) continue;
         if (thrown.hitEntities.includes(other)) continue;
 
-        const oState = world.getComponent(other, stateKey) as unknown as
-          | BeltActorStateComponent
-          | undefined;
+        const oState = world.getComponent(other, stateKey) as BeltActorStateComponent | undefined;
         if (!oState || oState.team !== "enemy" || oState.action === "dead") continue;
 
-        const oTrans = world.getComponent(other, transformKey) as unknown as
-          | TransformComponent
-          | undefined;
-        const oBody = world.getComponent(other, bodyKey) as unknown as
-          | BeltBodyComponent
-          | undefined;
+        const oTrans = world.getComponent(other, transformKey) as TransformComponent | undefined;
+        const oBody = world.getComponent(other, bodyKey) as BeltBodyComponent | undefined;
         if (!oTrans || !oBody) continue;
 
         const overlapX = Math.abs(oTrans.x - pTrans.x) <= pBody.radiusX + oBody.radiusX;

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback, type RefObject } from "react";
 import {
+  GamePresentationShell,
   installWindowTestHarness,
   ManifestAudioController,
   type BaseGame,
@@ -93,17 +94,14 @@ export function mountArcadeCanvasGame<
     autoStart: true,
   });
 
+  const shell = new GamePresentationShell(game, {
+    canvas,
+  });
   game.getWorld().setResource("TouchInputState", input.getTouchState());
 
   const syncSize = () => {
-    const rect = typeof canvas.getBoundingClientRect === "function"
-      ? canvas.getBoundingClientRect()
-      : { width: canvas.width || 800, height: canvas.height || 600 };
-    const width = Math.max(1, Math.round(rect.width || canvas.width || 800));
-    const height = Math.max(1, Math.round(rect.height || canvas.height || 600));
-    const pixelRatio = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
-    const screenConfig = { width, height, pixelRatio };
-    game.getWorld().setResource("ScreenConfig", screenConfig);
+    shell.handleScreenResize();
+    const screenConfig = shell.calculateScreenConfig();
     renderer.syncSize(canvas, screenConfig);
   };
 
@@ -163,6 +161,7 @@ export function mountArcadeCanvasGame<
       unsubRender();
       audioUnlockCleanup?.();
       harness?.dispose();
+      shell.destroy();
       input.dispose();
       game.destroy();
     },

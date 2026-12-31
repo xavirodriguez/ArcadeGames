@@ -93,8 +93,7 @@ export function installWindowTestHarness<
   TEvents extends EventRegistry
 >(
   game: BaseGame<TState, TInput, TComponents, TEvents, any>,
-  target: Record<string, unknown> | undefined =
-    typeof window !== "undefined" ? (window as unknown as Record<string, unknown>) : undefined,
+  target: object | undefined = typeof window !== "undefined" ? window : undefined,
   propertyName = "__arcadeTest",
   options: GameTestHarnessOptions = {}
 ): GameTestHarness<TState, TInput> {
@@ -102,10 +101,10 @@ export function installWindowTestHarness<
   const originalDispose = harness.dispose;
 
   if (target) {
-    target[propertyName] = harness;
+    Reflect.set(target, propertyName, harness);
     harness.dispose = () => {
-      if (target[propertyName] === harness) {
-        delete target[propertyName];
+      if (Reflect.get(target, propertyName) === harness) {
+        Reflect.deleteProperty(target, propertyName);
       }
       originalDispose();
     };

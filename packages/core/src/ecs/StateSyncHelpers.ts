@@ -1,18 +1,28 @@
-import type { World, ComponentRegistry } from "./World";
+import type { World } from "./World";
 import type { Entity } from "./Entity";
-import type { HealthComponent, StateMachineComponent } from "./CoreComponents";
+import type {
+  CoreComponentRegistry,
+  HealthComponent,
+  StateMachineComponent,
+} from "./CoreComponents";
 import type { InvulnerableComponent } from "../components/InvulnerableComponent";
 import type { ComboComponent } from "../components/ComboComponent";
 
-function upsertComponent<T extends { type: string }>(
-  world: World<ComponentRegistry>,
+type SyncableComponent =
+  | HealthComponent
+  | InvulnerableComponent
+  | StateMachineComponent
+  | ComboComponent;
+
+function upsertComponent(
+  world: World<CoreComponentRegistry>,
   entity: Entity,
-  component: T
+  component: SyncableComponent
 ): void {
   if (world.isUpdating) {
-    world.getCommandBuffer().addComponent(entity, component as never);
+    world.getCommandBuffer().addComponent(entity, component);
   } else {
-    world.addComponent(entity, component as never);
+    world.addComponent(entity, component);
   }
 }
 
@@ -23,12 +33,12 @@ function upsertComponent<T extends { type: string }>(
  * @public
  */
 export function syncHealthComponent(
-  world: World<ComponentRegistry>,
+  world: World<CoreComponentRegistry>,
   entity: Entity,
   current: number,
   max?: number
 ): void {
-  const existing = world.getMutableComponent(entity, "Health") as HealthComponent | undefined;
+  const existing = world.getMutableComponent(entity, "Health");
   if (existing) {
     if (max !== undefined) {
       existing.max = Math.max(0, max);
@@ -37,7 +47,7 @@ export function syncHealthComponent(
     return;
   }
   const resolvedMax = Math.max(0, max ?? current);
-  upsertComponent<HealthComponent>(world, entity, {
+  upsertComponent(world, entity, {
     type: "Health",
     current: Math.max(0, Math.min(resolvedMax, current)),
     max: resolvedMax,
@@ -50,20 +60,18 @@ export function syncHealthComponent(
  * @public
  */
 export function syncInvulnerableComponent(
-  world: World<ComponentRegistry>,
+  world: World<CoreComponentRegistry>,
   entity: Entity,
   remaining: number
 ): void {
   const clamped = Math.max(0, remaining);
-  const existing = world.getMutableComponent(entity, "Invulnerable") as
-    | InvulnerableComponent
-    | undefined;
+  const existing = world.getMutableComponent(entity, "Invulnerable");
   if (existing) {
     existing.remaining = clamped;
     return;
   }
   if (clamped > 0) {
-    upsertComponent<InvulnerableComponent>(world, entity, {
+    upsertComponent(world, entity, {
       type: "Invulnerable",
       remaining: clamped,
     });
@@ -76,15 +84,13 @@ export function syncInvulnerableComponent(
  * @public
  */
 export function syncStateMachineComponent(
-  world: World<ComponentRegistry>,
+  world: World<CoreComponentRegistry>,
   entity: Entity,
   currentState: string,
   elapsedInState = 0,
   machineId = "actor"
 ): void {
-  const existing = world.getMutableComponent(entity, "StateMachine") as
-    | StateMachineComponent
-    | undefined;
+  const existing = world.getMutableComponent(entity, "StateMachine");
   if (existing) {
     if (existing.currentState !== currentState) {
       existing.previousState = existing.currentState;
@@ -93,7 +99,7 @@ export function syncStateMachineComponent(
     existing.elapsedInState = elapsedInState;
     return;
   }
-  upsertComponent<StateMachineComponent>(world, entity, {
+  upsertComponent(world, entity, {
     type: "StateMachine",
     currentState,
     elapsedInState,
@@ -109,14 +115,14 @@ export function syncStateMachineComponent(
  * @public
  */
 export function syncComboComponent(
-  world: World<ComponentRegistry>,
+  world: World<CoreComponentRegistry>,
   entity: Entity,
   combo: number,
   timerRemaining: number,
   timerDuration = 2.0,
   multiplier = 1 + combo * 0.1
 ): void {
-  const existing = world.getMutableComponent(entity, "Combo") as ComboComponent | undefined;
+  const existing = world.getMutableComponent(entity, "Combo");
   if (existing) {
     existing.combo = Math.max(0, combo);
     existing.timerRemaining = Math.max(0, timerRemaining);
@@ -124,7 +130,7 @@ export function syncComboComponent(
     existing.multiplier = multiplier;
     return;
   }
-  upsertComponent<ComboComponent>(world, entity, {
+  upsertComponent(world, entity, {
     type: "Combo",
     combo: Math.max(0, combo),
     multiplier,

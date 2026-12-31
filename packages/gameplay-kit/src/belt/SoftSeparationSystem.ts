@@ -20,11 +20,6 @@ export interface SoftSeparationOptions {
 
 /**
  * Elliptical `(x, z)` soft separation weighted by `BeltBody.weight` (`SystemPhase.Simulation`).
- *
- * @remarks
- * Prevents enemies and players from stacking onto identical ground coordinates while
- * keeping movement organic and deterministic. Entities in `"grabbed"` or `"dead"` actions
- * are excluded.
  * @public
  */
 export class SoftSeparationSystem<
@@ -55,29 +50,21 @@ export class SoftSeparationSystem<
     for (let i = 0; i < len; i++) {
       const a = entities[i];
       if (world.hasComponent(a, deadKey)) continue;
-      const stateA = world.getComponent(a, stateKey) as unknown as
-        | BeltActorStateComponent
-        | undefined;
+      const stateA = world.getComponent(a, stateKey) as BeltActorStateComponent | undefined;
       if (stateA && (stateA.action === "dead" || stateA.action === "grabbed")) continue;
 
-      const bodyA = world.getComponent(a, bodyKey) as unknown as BeltBodyComponent | undefined;
-      const tA = world.getMutableComponent(a, transformKey) as unknown as
-        | TransformComponent
-        | undefined;
+      const bodyA = world.getComponent(a, bodyKey) as BeltBodyComponent | undefined;
+      const tA = world.getMutableComponent(a, transformKey) as TransformComponent | undefined;
       if (!bodyA || !tA) continue;
 
       for (let j = i + 1; j < len; j++) {
         const b = entities[j];
         if (world.hasComponent(b, deadKey)) continue;
-        const stateB = world.getComponent(b, stateKey) as unknown as
-          | BeltActorStateComponent
-          | undefined;
+        const stateB = world.getComponent(b, stateKey) as BeltActorStateComponent | undefined;
         if (stateB && (stateB.action === "dead" || stateB.action === "grabbed")) continue;
 
-        const bodyB = world.getComponent(b, bodyKey) as unknown as BeltBodyComponent | undefined;
-        const tB = world.getMutableComponent(b, transformKey) as unknown as
-          | TransformComponent
-          | undefined;
+        const bodyB = world.getComponent(b, bodyKey) as BeltBodyComponent | undefined;
+        const tB = world.getMutableComponent(b, transformKey) as TransformComponent | undefined;
         if (!bodyB || !tB) continue;
 
         const rx = bodyA.radiusX + bodyB.radiusX;
@@ -87,7 +74,6 @@ export class SoftSeparationSystem<
         let dx = tB.x - tA.x;
         let dz = tB.y - tA.y;
 
-        // Deterministic tie-breaker when centers coincide exactly
         if (dx === 0 && dz === 0) {
           dx = a < b ? -0.5 : 0.5;
         }

@@ -1,3 +1,4 @@
+import { RENDERER_COLOR_TOKENS } from "@arcadekernel/core";
 import type { IRenderSurface2D, SurfacePoint2D } from "./IRenderSurface2D";
 
 const ELLIPSE_SEGMENTS = 20;
@@ -41,7 +42,7 @@ export function drawSurfaceBeltShadow(
 ): void {
   const heightAtten = Math.max(0.35, 1 - Math.max(0, elevationZ) / 240);
   const alpha = (options?.alpha ?? 0.42) * heightAtten;
-  const color = options?.color ?? "#000000";
+  const color = options?.color ?? RENDERER_COLOR_TOKENS.shadow;
 
   surface.save();
   try {
@@ -125,7 +126,7 @@ export function drawSurfaceSwingArc(
     surface.setStroke(color, width);
     surface.strokeArc(cx, cy, radius, startAngle, endAngle);
     surface.setAlpha(alpha * 0.5);
-    surface.setStroke("#ffffff", Math.max(1, width * 0.4));
+    surface.setStroke(RENDERER_COLOR_TOKENS.white, Math.max(1, width * 0.4));
     surface.strokeArc(cx, cy, radius * 0.92, startAngle, endAngle);
   } finally {
     surface.restore();
@@ -142,7 +143,7 @@ export function drawSurfaceGroundTelegraph(
   cy: number,
   radiusX: number,
   progress: number,
-  color = "#ff3b30",
+  color: string = RENDERER_COLOR_TOKENS.dangerTelegraph,
   perspectiveRatio = 0.38
 ): void {
   const clamped = Math.max(0, Math.min(1, progress));

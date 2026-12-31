@@ -11,14 +11,15 @@ import {
 
 function createMockCtx(width = 320, height = 180) {
   const ops: string[] = [];
-  const canvas = {
-    width,
-    height,
-    getContext: jest.fn(() => ctx),
-  } as unknown as HTMLCanvasElement;
-
-  const ctx = {
-    canvas,
+  const ctxObj: Partial<CanvasRenderingContext2D> & {
+    canvas: HTMLCanvasElement;
+    createRadialGradient: jest.Mock;
+    createImageData: jest.Mock;
+    putImageData: jest.Mock;
+    createPattern: jest.Mock;
+    drawImage: jest.Mock;
+  } = {
+    canvas: {} as Partial<HTMLCanvasElement> as HTMLCanvasElement,
     fillStyle: "",
     strokeStyle: "",
     lineWidth: 1,
@@ -39,13 +40,26 @@ function createMockCtx(width = 320, height = 180) {
     strokeRect: jest.fn(),
     drawImage: jest.fn(() => ops.push("drawImage")),
     createRadialGradient: jest.fn(() => ({ addColorStop: jest.fn() })),
-    createImageData: jest.fn((w: number, h: number) => ({
-      data: new Uint8ClampedArray(w * h * 4),
-    })),
+    createImageData: jest.fn(
+      (w: number, h: number): ImageData => ({
+        data: new Uint8ClampedArray(w * h * 4),
+        width: w,
+        height: h,
+        colorSpace: "srgb",
+      })
+    ) as CanvasRenderingContext2D["createImageData"] & jest.Mock,
     putImageData: jest.fn(),
     createPattern: jest.fn(() => ({} as CanvasPattern)),
-  } as unknown as CanvasRenderingContext2D;
+  };
 
+  const canvas = {
+    width,
+    height,
+    getContext: jest.fn().mockReturnValue(ctxObj),
+  } as Partial<HTMLCanvasElement> as HTMLCanvasElement;
+  ctxObj.canvas = canvas;
+
+  const ctx = ctxObj as CanvasRenderingContext2D;
   return { ctx, ops };
 }
 

@@ -1,5 +1,6 @@
 import React from "react";
 import type { TouchInputState } from "@arcadekernel/core";
+import { DEFAULT_WEB_ARCADE_THEME } from "../theme/defaultWebUiTheme";
 
 /** Button descriptor for {@link WebTouchControls}. @public */
 export interface WebTouchButtonSpec {
@@ -51,7 +52,7 @@ export function WebTouchControls({
           width: dpadRadiusPx * 2,
           height: dpadRadiusPx * 2,
           borderRadius: "50%",
-          background: "rgba(255,255,255,0.14)",
+          background: DEFAULT_WEB_ARCADE_THEME.dpadBg,
           pointerEvents: "auto",
           touchAction: "none",
         }}

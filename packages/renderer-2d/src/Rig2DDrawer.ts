@@ -1,3 +1,4 @@
+import { RENDERER_COLOR_TOKENS } from "@arcadekernel/core";
 import type { IRenderSurface2D, SurfacePoint2D } from "./IRenderSurface2D";
 
 /**
@@ -108,7 +109,9 @@ export function drawRig2D(
 ): void {
   const facing = options.facing ?? 1;
   const scale = options.scale ?? 1;
-  const flashColor = options.hitFlashActive ? (options.hitFlashColor ?? "#ffffff") : null;
+  const flashColor = options.hitFlashActive
+    ? (options.hitFlashColor ?? RENDERER_COLOR_TOKENS.white)
+    : null;
 
   surface.save();
   try {

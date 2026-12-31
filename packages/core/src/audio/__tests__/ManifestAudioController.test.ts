@@ -76,9 +76,11 @@ describe("ManifestAudioController", () => {
       sounds: [{ name: "punch", file: "combat/punch.wav", cooldownMs: 100, volume: 0.8 }],
     });
 
-    const bus = new EventBus<{ combatHit: { heavy: boolean } }>();
+    const bus = new EventBus<Record<string, { heavy: boolean }>>();
     controller.bindEventBus(
-      bus as unknown as { on(event: string, listener: (payload: unknown) => void): () => void },
+      {
+        on: (event, listener) => bus.on(event, listener),
+      },
       {
         combatHit: {
           resolve: (payload) => {

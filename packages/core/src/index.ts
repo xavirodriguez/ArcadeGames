@@ -114,7 +114,7 @@ export * from "./runtime/DebugManager";
 export * from "./runtime/BaseGame";
 export * from "./runtime/NullBaseGame";
 export { GamePresentationShell, calculateScreenConfig } from "./runtime/GamePresentationShell";
-export type { GamePresentationShellOptions } from "./runtime/GamePresentationShell";
+export type { GamePresentationShellOptions, PresentationShellGame } from "./runtime/GamePresentationShell";
 export * from "./runtime/GameplayFreezeMixin";
 export * from "./runtime/IGame";
 export * from "./runtime/Simulation";

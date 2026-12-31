@@ -91,7 +91,7 @@ export class WebInputController<TAction extends string = string> {
 
   public attach(
     target: WebInputControllerOptions["target"] =
-      typeof window !== "undefined" ? (window as unknown as WebInputControllerOptions["target"]) : undefined
+      typeof window !== "undefined" ? window : undefined
   ): () => void {
     this.detach();
     if (!target || typeof target.addEventListener !== "function") {

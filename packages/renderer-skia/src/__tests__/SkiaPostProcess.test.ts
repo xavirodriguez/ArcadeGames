@@ -112,7 +112,7 @@ describe("SkiaRenderer Phase P2 post-process & layer toggles", () => {
         mockSkiaDraws.drawRectCount++;
       }),
       drawCircle: jest.fn(),
-    } as unknown as SkCanvas;
+    } as Partial<SkCanvas> as SkCanvas;
 
     renderer.render(world, mockCanvas);
     expect(mockSkiaDraws.radialGradientCount).toBe(1);

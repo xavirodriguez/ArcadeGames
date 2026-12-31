@@ -1,4 +1,34 @@
-import type { Component, Entity } from "@arcadekernel/core";
+import type { Component, CoreComponentRegistry, Entity, EventRegistry } from "@arcadekernel/core";
+
+/**
+ * Standard component registry slice used by 2.5D belt-scroller systems.
+ * @public
+ */
+export interface BeltComponentRegistry extends CoreComponentRegistry {
+  BeltBody: BeltBodyComponent;
+  BeltActorState: BeltActorStateComponent;
+  BeltEnemyAI: BeltEnemyAIComponent;
+  BeltSectionEnemy: BeltSectionEnemyComponent;
+  BeltThrownProjectile: BeltThrownProjectileComponent;
+}
+
+/**
+ * Standard event registry slice emitted by 2.5D belt-scroller systems.
+ * @public
+ */
+export interface BeltEventRegistry extends EventRegistry {
+  "belt:zone_locked": { zoneId: string; zoneIndex: number };
+  "belt:wave_spawned": { zoneId: string; waveIndex: number };
+  "belt:zone_cleared": { zoneId: string; allCleared: boolean };
+  "belt:combat_hit": {
+    attacker: Entity;
+    defender: Entity;
+    damage: number;
+    knockdown: boolean;
+    remainingHp: number;
+  };
+  "belt:boss_phase_changed": { entity: Entity; phase: number; hpRatio: number };
+}
 
 /** Resource key for {@link BeltPhysicsConfig}. @public */
 export const BELT_PHYSICS_CONFIG_RESOURCE = "BeltPhysicsConfig";
@@ -81,10 +111,12 @@ export interface BeltActorStateComponent extends Component {
 
 /**
  * Tags an entity spawned by a belt-scroller zone wave.
+ * Extends the canonical `BeltSectionEnemy` shape in `CoreComponentRegistry`.
  * @public
  */
 export interface BeltSectionEnemyComponent extends Component {
   type: "BeltSectionEnemy";
+  sectionIndex: number;
   zoneId: string;
   waveIndex: number;
 }

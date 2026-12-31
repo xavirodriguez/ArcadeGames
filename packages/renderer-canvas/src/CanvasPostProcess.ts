@@ -1,4 +1,10 @@
-import type { ComponentRegistry, EffectDrawer, World } from "@arcadekernel/core";
+import {
+  RENDERER_COLOR_TOKENS,
+  TRANSPARENT_FILL_COLOR,
+  type ComponentRegistry,
+  type EffectDrawer,
+  type World,
+} from "@arcadekernel/core";
 import type { RenderLayerToggleRegistry } from "@arcadekernel/renderer-2d";
 
 /** World resource key storing active screen flash state (`{ color, alpha, decayPerSec }`). @public */
@@ -17,7 +23,7 @@ export interface ScreenFlashState {
  */
 export function triggerScreenFlash(
   world: Pick<World<ComponentRegistry>, "setResource">,
-  color = "#ffffff",
+  color: string = RENDERER_COLOR_TOKENS.white,
   alpha = 0.6,
   decayPerSec = 2.8
 ): void {
@@ -116,7 +122,7 @@ export class CanvasVignettePass<
   ) {
     this.layerId = options?.layerId ?? "post:vignette";
     this.innerRatio = options?.innerRatio ?? 0.48;
-    this.edgeColor = options?.edgeColor ?? "rgba(0,0,0,0.65)";
+    this.edgeColor = options?.edgeColor ?? RENDERER_COLOR_TOKENS.vignetteEdge;
     this.intensity = options?.intensity ?? 1;
   }
 
@@ -131,7 +137,7 @@ export class CanvasVignettePass<
     const cy = h / 2;
     const maxR = Math.hypot(cx, cy);
     const grad = ctx.createRadialGradient(cx, cy, maxR * this.innerRatio, cx, cy, maxR);
-    grad.addColorStop(0, "rgba(0,0,0,0)");
+    grad.addColorStop(0, TRANSPARENT_FILL_COLOR);
     grad.addColorStop(1, this.edgeColor);
 
     ctx.save();
@@ -164,7 +170,7 @@ export class CanvasScreenFlashPass<
     ctx.save();
     try {
       ctx.globalAlpha = Math.max(0, Math.min(1, flash.alpha));
-      ctx.fillStyle = flash.color || "#ffffff";
+      ctx.fillStyle = flash.color || RENDERER_COLOR_TOKENS.white;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     } finally {
       ctx.restore();

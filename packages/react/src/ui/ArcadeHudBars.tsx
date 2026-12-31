@@ -1,4 +1,5 @@
 import React from "react";
+import { DEFAULT_WEB_ARCADE_THEME } from "../theme/defaultWebUiTheme";
 
 /** Props for {@link ArcadeHealthBar}. @public */
 export interface ArcadeHealthBarProps {
@@ -14,8 +15,8 @@ export function ArcadeHealthBar({
   label,
   current,
   max,
-  color = "#22c55e",
-  backgroundColor = "rgba(15, 23, 42, 0.78)",
+  color = DEFAULT_WEB_ARCADE_THEME.healthFill,
+  backgroundColor = DEFAULT_WEB_ARCADE_THEME.healthBg,
 }: ArcadeHealthBarProps): React.ReactElement {
   const safeMax = Math.max(1, max);
   const pct = Math.max(0, Math.min(100, (current / safeMax) * 100));
@@ -55,7 +56,7 @@ export function ArcadeBossBar({
   bossName,
   current,
   max,
-  accentColor = "#ef4444",
+  accentColor = DEFAULT_WEB_ARCADE_THEME.bossFill,
 }: ArcadeBossBarProps): React.ReactElement | null {
   if (current <= 0 || max <= 0) return null;
   const pct = Math.max(0, Math.min(100, (current / max) * 100));
@@ -64,7 +65,7 @@ export function ArcadeBossBar({
       <div style={{ fontSize: 13, fontWeight: 800, textTransform: "uppercase", marginBottom: 4 }}>
         {bossName}
       </div>
-      <div style={{ height: 12, borderRadius: 4, background: "rgba(0,0,0,0.7)", overflow: "hidden" }}>
+      <div style={{ height: 12, borderRadius: 4, background: DEFAULT_WEB_ARCADE_THEME.bossBg, overflow: "hidden" }}>
         <div style={{ width: `${pct}%`, height: "100%", background: accentColor }} />
       </div>
     </div>
@@ -91,7 +92,7 @@ export function ArcadeComboBadge({
         gap: 6,
         padding: "4px 10px",
         borderRadius: 8,
-        background: "rgba(234, 179, 8, 0.22)",
+        background: DEFAULT_WEB_ARCADE_THEME.comboBg,
         fontWeight: 800,
       }}
     >
@@ -118,8 +119,8 @@ export function ArcadeGoIndicator({
       style={{
         padding: "6px 14px",
         borderRadius: 8,
-        background: "rgba(245, 158, 11, 0.85)",
-        color: "#111827",
+        background: DEFAULT_WEB_ARCADE_THEME.goBg,
+        color: DEFAULT_WEB_ARCADE_THEME.goText,
         fontWeight: 900,
         letterSpacing: 1.5,
       }}

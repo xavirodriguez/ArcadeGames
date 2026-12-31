@@ -1,6 +1,7 @@
 import React from "react";
 import type { ManifestAudioController } from "@arcadekernel/core";
 import type { RenderLayerToggleRegistry } from "@arcadekernel/renderer-2d";
+import { DEFAULT_WEB_ARCADE_THEME } from "../theme/defaultWebUiTheme";
 
 /** Localized copy injected by the app root (ADR-026). @public */
 export interface ArcadePauseOverlayLabels {
@@ -61,8 +62,8 @@ export function ArcadePauseOverlay({
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "rgba(0, 0, 0, 0.72)",
-        color: "#f8fafc",
+        background: DEFAULT_WEB_ARCADE_THEME.overlayBackdrop,
+        color: DEFAULT_WEB_ARCADE_THEME.overlayText,
       }}
     >
       <div
@@ -70,7 +71,7 @@ export function ArcadePauseOverlay({
           width: "min(360px, 90%)",
           padding: 20,
           borderRadius: 12,
-          background: "#0f172a",
+          background: DEFAULT_WEB_ARCADE_THEME.overlayPanelBg,
           display: "flex",
           flexDirection: "column",
           gap: 12,

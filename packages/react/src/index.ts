@@ -36,3 +36,5 @@ export {
   type WebTouchButtonSpec,
   type WebTouchControlsProps,
 } from "./ui/WebTouchControls";
+
+export { DEFAULT_WEB_ARCADE_THEME } from "./theme/defaultWebUiTheme";

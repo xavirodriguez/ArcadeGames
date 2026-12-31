@@ -1,24 +1,34 @@
-Basado en `packages/renderer-skia/src` (`SkiaRenderer.ts`, `SkiaShapeDrawers.ts`, `SkiaSpriteDrawer.ts`) [12](#2-11) y dependencia `@shopify/react-native-skia` en `package.json` [13](#2-12) :
-
-```markdown
 # @arcadekernel/renderer-skia
 
-React Native Skia implementation of the `Renderer` contract defined in `@arcadekernel/core`. Used for native builds (iOS/Android via Expo) where GPU-accelerated 2D rendering is preferred over `<canvas>`.
+React Native Skia implementation of the `Renderer` contract from `@arcadekernel/core` and the `IRenderSurface2D` surface contract from `@arcadekernel/renderer-2d`. Used for GPU-accelerated native builds (iOS/Android via Expo).
+
+## Installation
+
+```bash
+pnpm add @arcadekernel/renderer-skia @arcadekernel/core @arcadekernel/renderer-2d @shopify/react-native-skia
+```
 
 ## What lives here
 
-- `SkiaRenderer` — implements the core `Renderer` interface using `@shopify/react-native-skia` primitives.
-- `SkiaShapeDrawers` — shape-drawer registry mirroring `CanvasShapeDrawers` in `@arcadekernel/renderer-canvas`, so games can register the same shape types regardless of renderer.
-- `SkiaSpriteDrawer` — sprite/image-based rendering support on Skia canvases.
+- **`SkiaRenderer`**: implements the core `Renderer` interface using `@shopify/react-native-skia` primitives and supports `registerShape`, `registerBackgroundEffect`, `registerWorldEffect`, and `registerPostProcessEffect`.
+- **`SkiaSurface`**: `IRenderSurface2D` adapter over `SkCanvas`, reusing `SkPaint`, `SkPath`, and bounded LRU caches (`SkColor`, `SkFont`, `SkPicture`) to minimize JS-to-JSI allocations on Hermes.
+- **`SkiaShapeDrawers` & `SkiaSpriteDrawer`**: shape and sprite drawer registries mirroring `@arcadekernel/renderer-canvas`.
+- **`SkiaTrailDrawer`**: Skia trail ribbon rendering.
+- **Post-processing (`SkiaPostProcess`)**: `SkiaVignettePass`, `SkiaScreenFlashPass`, and `SkiaSelectiveBloomPass` providing backend parity with `CanvasPostProcess`.
 
-## Parity with renderer-canvas
+## Peer dependencies
 
-This package is expected to implement the same `Renderer` contract surface as `@arcadekernel/renderer-canvas` (`registerShape`, `registerBackgroundEffect`, `type` discriminator). When adding a feature to one renderer, add it to the other — divergence between the two has previously caused platform-specific rendering bugs.
+Requires `@shopify/react-native-skia` (`^2.6.0`) provided by the consuming application.
+
+## Parity with `@arcadekernel/renderer-canvas`
+
+This package implements the same `Renderer` and `IRenderSurface2D` contract surfaces as `@arcadekernel/renderer-canvas` (`registerShape`, `registerBackgroundEffect`, `registerWorldEffect`, `registerPostProcessEffect`, `type` discriminator). Shared procedural drawing should target `IRenderSurface2D` in `@arcadekernel/renderer-2d` so both backends stay in sync.
 
 ## Scripts
 
-\`\`\`bash
+```bash
 pnpm --filter=@arcadekernel/renderer-skia build
 pnpm --filter=@arcadekernel/renderer-skia typecheck
-\`\`\`
+pnpm --filter=@arcadekernel/renderer-skia test
+pnpm --filter=@arcadekernel/renderer-skia lint
 ```

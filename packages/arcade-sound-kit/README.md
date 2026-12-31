@@ -15,7 +15,7 @@ Design SFX as **recipes** (layers of primitives) instead of hand-editing wavefor
 - Pure Musical Notation (`note`, `midi`, `dur`, `scale`, `chordNotes`, `seq`, `rest`) and `MusicRecipe` with seamless loop tail folding
 - Procedural Generator & Evolution (`randomRecipe`, `mutate`, `morph` across 8 retro archetypes)
 - Quality Audit Engine (Radix-2 FFT, ITU-R BS.1770 K-weighted LUFS, spectral centroid, DC offset, similarity pairing)
-- Export Pipeline (`cues.json` bank generator and Howler-compatible `generateSpriteSheet`)
+- Export Pipeline (`cues.json` bank generator, Howler-compatible `generateSpriteSheet`, `generateMusicSet`, and unified `generateAudioBundle` for SFX + BGM `manifest.json` generation)
 
 ## Design goals
 
@@ -230,6 +230,7 @@ SoundRecipe
 
 - `arcadePack()`: Full standard arcade library (combat, movement, progression, ui).
 - `examplesPack()`: Showcase recipes for LFO modulation, filter resonance, chip palette, FM synthesis, unison, and exponential envelopes.
+- `racingPack()` / `racingExtraPack()`: Procedural engine, drift, boost, collision, and UI recipes for arcade racing games.
 - `musicExamplesPack()`: Interactive music recipes demonstrating multi-track bar patterns, percussion grids, and section loops.
 
 ## License

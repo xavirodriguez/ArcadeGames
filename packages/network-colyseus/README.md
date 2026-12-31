@@ -1,23 +1,33 @@
-Colyseus-based implementation of the `NetworkTransport` contract defined in `@arcadekernel/core`. This is the adapter that connects the engine's authoritative-multiplayer abstractions to a real Colyseus server (see `server/` at the repo root).
+# @arcadekernel/network-colyseus
+
+Colyseus implementation of the `NetworkTransport` contract defined in `@arcadekernel/core`. Connects **ArcadeKernel**'s authoritative-multiplayer abstractions to a Colyseus server (such as `server/` in the `ArcadeGames` repository).
+
+## Installation
+
+```bash
+pnpm add @arcadekernel/network-colyseus @arcadekernel/core @colyseus/sdk
+```
 
 ## What lives here
 
-- `ColyseusTransport` — implements `NetworkTransport` using `@colyseus/sdk`, bridging room connection, state sync, and message dispatch into the ECS `NetworkManager`.
+- `ColyseusTransport` — implements `NetworkTransport` using `@colyseus/sdk`, bridging room connection, state synchronization, and message dispatch into the ECS `NetworkManager`.
 
-## Dependencies
+## Dependencies & peer dependencies
 
-- `@arcadekernel/core` (workspace) — for the `NetworkTransport` contract and network component types.
-- `@colyseus/sdk` — the Colyseus client SDK.
+- `@arcadekernel/core` — provides the `NetworkTransport` contract and network component types.
+- `@colyseus/sdk` (`^0.17.0`, peer dependency) — Colyseus client SDK.
 
-Per the core boundary rules, `@colyseus/*` imports are only allowed here and in the app layer — never inside `@arcadekernel/core` itself.
+Per `@arcadekernel/core` boundary rules, `@colyseus/*` imports are isolated to transport adapters and app/server layers — never inside `@arcadekernel/core`.
 
 ## Scripts
 
-\`\`\`bash
+```bash
 pnpm --filter=@arcadekernel/network-colyseus build
 pnpm --filter=@arcadekernel/network-colyseus typecheck
-\`\`\`
+pnpm --filter=@arcadekernel/network-colyseus test
+pnpm --filter=@arcadekernel/network-colyseus lint
+```
 
 ## Related
 
-- `server/` — the authoritative Colyseus room implementation this transport connects to.
+- `server/` — authoritative Colyseus room implementation this transport connects to.

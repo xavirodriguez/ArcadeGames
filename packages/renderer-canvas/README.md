@@ -1,24 +1,30 @@
 # @arcadekernel/renderer-canvas
 
-HTML5 `<canvas>` implementation of the `Renderer` contract defined in `@arcadekernel/core`. Used primarily for web builds (`pnpm web`).
+HTML5 `<canvas>` 2D implementation of the `Renderer` contract from `@arcadekernel/core` and the `IRenderSurface2D` surface contract from `@arcadekernel/renderer-2d`. Used for Web builds (`pnpm web`).
+
+## Installation
+
+```bash
+pnpm add @arcadekernel/renderer-canvas @arcadekernel/core @arcadekernel/renderer-2d
+```
 
 ## What lives here
 
-- `CanvasRenderer` — implements the core `Renderer` interface (`type = "canvas"`), drives the render loop against a 2D canvas context, and supports registrable background effects (`registerBackgroundEffect`).
-- `CanvasShapeDrawers` — default and per-game shape drawers keyed by collider/render shape type (e.g. `"Circle"`, `"Box"`, `"player_ship"`, `"invader"`), registered via `registerShape`.
-- `CanvasSpriteDrawer` — sprite/image-based rendering support.
+- **`CanvasRenderer`**: implements the core `Renderer` interface (`type = "canvas"`), drives the render loop against a 2D canvas context, manages `ScreenConfig`/`ViewportSnapshot` publishing, and supports `registerShape`, `registerBackgroundEffect`, `registerWorldEffect`, and `registerPostProcessEffect`.
+- **`Canvas2DSurface`**: `IRenderSurface2D` adapter over `CanvasRenderingContext2D` / `OffscreenCanvasRenderingContext2D` (with offscreen `drawCachedLayer` caching).
+- **`CanvasShapeDrawers` & `CanvasSpriteDrawer`**: default and custom shape/sprite drawer registries.
+- **`CanvasTrailDrawer`**: Canvas 2D trail ribbon rendering.
+- **Post-processing (`CanvasPostProcess`)**: `CanvasSelectiveBloomPass`, `CanvasVignettePass`, `CanvasScreenFlashPass`, `triggerScreenFlash`, and `SCREEN_FLASH_RESOURCE` (integrated with `RenderLayerToggleRegistry`).
+- **Procedural textures (`CanvasProceduralTextures`)**: `CanvasProceduralTextureCache` generating tileable offscreen textures and `CanvasPattern`s from `@arcadekernel/renderer-2d` noise helpers.
 
-## Integration note
+## Integration notes
 
-Shape and world-effect drawers must be registered explicitly (`registerShape`, `registerBackgroundEffect`, `registerWorldEffect`) and draw in **local coordinates** (the renderer applies entity/camera transforms before calling `draw`). Historical black-screen failures came from empty drawer registries or missing registration bridges — guarded now by `CanvasRendererDrawerContract.test.ts` and `CanvasRendererWorldEffects.test.ts`.
+Shape and world-effect drawers must be registered explicitly (`registerShape`, `registerBackgroundEffect`, `registerWorldEffect`) and draw in **local coordinates** (the renderer applies entity and camera transforms before calling `draw`).
 
 ## Scripts
 
-\`\`\`bash
+```bash
 pnpm --filter=@arcadekernel/renderer-canvas build
 pnpm --filter=@arcadekernel/renderer-canvas typecheck
-\`\`\`
-
-```
-
+pnpm --filter=@arcadekernel/renderer-canvas lint
 ```

@@ -41,5 +41,20 @@
   "files": [
     "dist",
     "README.md"
-  ]
+  ],
+  "description": "HTML5 Canvas 2D rendering backend for ArcadeKernel. Implements game rendering, drawing surfaces, sprites, procedural textures and post-processing effects for browser-based games.",
+  "keywords": [
+    "arcadekernel",
+    "canvas",
+    "canvas-api",
+    "canvas-renderer",
+    "html5-games",
+    "web-games",
+    "2d-rendering",
+    "game-rendering",
+    "browser-games",
+    "procedural-textures",
+    "typescript"
+  ],
+  "homepage": "https://github.com/xavirodriguez/ArcadeGames#readme"
 }

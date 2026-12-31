@@ -40,5 +40,19 @@
   "files": [
     "dist",
     "README.md"
-  ]
+  ],
+  "description": "Transport-agnostic multiplayer networking primitives for deterministic TypeScript games. Provides input serialization, prediction buffers, remote input prediction, state interpolation and replay utilities.",
+  "keywords": [
+    "arcadekernel",
+    "multiplayer",
+    "game-networking",
+    "netcode",
+    "typescript",
+    "client-side-prediction",
+    "input-synchronization",
+    "state-interpolation",
+    "networking",
+    "game-replay"
+  ],
+  "homepage": "https://github.com/xavirodriguez/ArcadeGames#readme"
 }

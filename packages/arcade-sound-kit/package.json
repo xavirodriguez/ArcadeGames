@@ -1,7 +1,7 @@
 {
   "name": "@arcadekernel/arcade-sound-kit",
   "version": "0.2.0",
-  "description": "Procedural sound-design toolkit for arcade games. Recipe-based SFX with layered primitives, variation, loops and offline WAV + manifest export.",
+  "description": "Procedural audio synthesis toolkit for arcade games. Compose layered sound-effect and music recipes, generate deterministic variations, audit audio quality and export WAV assets and manifests.",
   "type": "commonjs",
   "main": "./dist/index.js",
   "types": "dist/index.d.ts",
@@ -32,12 +32,18 @@
     "prepack": "pnpm run build"
   },
   "keywords": [
+    "arcadekernel",
     "game-audio",
-    "sound-design",
     "procedural-audio",
-    "arcade",
-    "tonejs",
-    "sfx"
+    "sound-design",
+    "sound-effects",
+    "sfx",
+    "chiptune",
+    "music-synthesis",
+    "audio-generation",
+    "wav-export",
+    "game-development",
+    "typescript"
   ],
   "license": "MIT",
   "engines": {
@@ -62,5 +68,6 @@
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "homepage": "https://github.com/xavirodriguez/ArcadeGames#readme"
 }

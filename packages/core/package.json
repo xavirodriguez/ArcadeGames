@@ -83,5 +83,21 @@
   "files": [
     "dist",
     "README.md"
-  ]
+  ],
+  "description": "Deterministic, platform-agnostic ECS game engine core for TypeScript. Provides entity-component-system runtime, physics, snapshots, rollback, pooling and simulation infrastructure.",
+  "keywords": [
+    "arcadekernel",
+    "game-engine",
+    "ecs",
+    "entity-component-system",
+    "typescript",
+    "deterministic-simulation",
+    "game-development",
+    "rollback-netcode",
+    "game-physics",
+    "entity-system",
+    "simulation",
+    "multiplayer"
+  ],
+  "homepage": "https://github.com/xavirodriguez/ArcadeGames#readme"
 }

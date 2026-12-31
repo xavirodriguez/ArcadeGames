@@ -46,5 +46,19 @@
   "files": [
     "dist",
     "README.md"
-  ]
+  ],
+  "description": "Colyseus networking adapter for ArcadeKernel. Implements the NetworkTransport contract and connects game clients to authoritative multiplayer rooms with state synchronization and message handling.",
+  "keywords": [
+    "arcadekernel",
+    "colyseus",
+    "colyseus-client",
+    "multiplayer",
+    "authoritative-multiplayer",
+    "game-networking",
+    "network-transport",
+    "state-synchronization",
+    "typescript",
+    "real-time-games"
+  ],
+  "homepage": "https://github.com/xavirodriguez/ArcadeGames#readme"
 }

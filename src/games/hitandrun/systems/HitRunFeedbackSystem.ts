@@ -80,14 +80,18 @@ export class HitRunFeedbackSystem extends CombatHitListenerSystem<CombatHitPaylo
     }
   }
 
-  private applyHitStop(world: World<CoreComponentRegistry>, seconds: number): void {
+  private applyHitStop(
+    world: World<CoreComponentRegistry>,
+    seconds: number,
+    priority: HitStopPriority = HitStopPriority.NORMAL
+  ): void {
     if (seconds <= 0) return;
     // Cap at maxHitStopSeconds and delegate to the canonical Juice hit-stop contract.
     // requestHitStop enforces priority/cooldown arbitration; a general freeze never
     // overrides an active Juice freeze. This replaces the previous max-stacking
     // behavior (Math.max(current, seconds)) with priority-based substitution.
     const ms = Math.min(this.config.maxHitStopSeconds, seconds) * 1000;
-    requestHitStop(world, ms, HitStopPriority.NORMAL);
+    requestHitStop(world, ms, priority);
   }
 
   private applyScreenShake(
@@ -320,7 +324,7 @@ export class HitRunFeedbackSystem extends CombatHitListenerSystem<CombatHitPaylo
     for (let i = 0; i < len; i++) {
       const death = this.pendingDeaths[i];
 
-      this.applyHitStop(world, deathProfile.hitStopSeconds);
+      this.applyHitStop(world, deathProfile.hitStopSeconds, HitStopPriority.HIGH);
 
       if (reSim) continue;
 

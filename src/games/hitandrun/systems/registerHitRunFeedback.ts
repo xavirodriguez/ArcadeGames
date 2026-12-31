@@ -3,6 +3,7 @@ import {
   World,
   CoreComponentRegistry
 } from "@arcadekernel/core";
+import { registerHitStopSystem } from "@arcadekernel/gameplay-kit";
 import { HitRunFeedbackSystem } from "./HitRunFeedbackSystem";
 import { HitRunCombatDefenseSystem } from "../combat/HitRunCombatDefenseSystem";
 import {
@@ -26,6 +27,9 @@ export function registerHitRunFeedback(
     ...DEFAULT_HIT_RUN_FEEDBACK_CONFIG,
     ...config
   });
+
+  // Ensure HitStopSystem + JuiceHitStopPolicy exist even in standalone feedback worlds.
+  registerHitStopSystem(world);
 
   world.addSystem(new HitRunCombatDefenseSystem(), {
     phase: SystemPhase.GameRules,

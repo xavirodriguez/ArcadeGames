@@ -342,13 +342,13 @@ export class PlatformerStompSystem extends System<CoreComponentRegistry> {
           mutablePlayerHealth.invulnerableRemaining = Math.max(currentInvuln, contactGrace);
         }
 
-        if (!isReSimulating) {
-          this.juice ??= new JuiceOrchestrator(coreWorld);
-          this.juice.triggerEvent("platformer", "enemy:stomp", {
-            x: feedbackX,
-            y: feedbackY
-          });
+        this.juice ??= new JuiceOrchestrator(coreWorld);
+        this.juice.triggerEvent("platformer", "enemy:stomp", {
+          x: feedbackX,
+          y: feedbackY
+        });
 
+        if (!isReSimulating) {
           const audio =
             coreWorld.getResource<IAudioPlayer>("AudioPlayer") ||
             coreWorld.getResource<IAudioPlayer>("Audio");

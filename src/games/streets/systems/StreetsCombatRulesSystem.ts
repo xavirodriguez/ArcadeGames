@@ -1,5 +1,5 @@
 import { System, World } from "@arcadekernel/core";
-import { HitStopPriority, isHitStopSystemRegistered, requestHitStop, semanticColors } from "@arcadekernel/gameplay-kit";
+import { HitStopPriority, requestHitStop, semanticColors } from "@arcadekernel/gameplay-kit";
 import { checkBeatEmUpHit, getComboAttackSpec, type AttackKind } from "../streetsRules";
 import type { StreetsConfig } from "../types/StreetsConfigSchema";
 import type { StreetsComponentRegistry, StreetsEventRegistry } from "../types/StreetsTypes";
@@ -177,9 +177,7 @@ export class StreetsCombatRulesSystem extends System<
         if (hero.weaponHits > 0 && kind !== "special") {
           hero.weaponHits = Math.max(0, hero.weaponHits - 1);
         }
-        if (isHitStopSystemRegistered(world)) {
-          requestHitStop(world, Math.round(spec.hitstop * 1000), HitStopPriority.NORMAL);
-        }
+        requestHitStop(world, Math.round(spec.hitstop * 1000), HitStopPriority.NORMAL);
       }
     }
 

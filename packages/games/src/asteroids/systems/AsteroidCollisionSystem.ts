@@ -47,7 +47,7 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
       });
 
       eventBus.on("combat:hit", (event: CombatHitEvent) => {
-        if (world.isReSimulating || !world.hasComponent(event.targetEntity, "Ship")) return;
+        if (!world.hasComponent(event.targetEntity, "Ship")) return;
         const transform = world.getComponent(event.targetEntity, "Transform");
         if (!transform) return;
         this.juice ??= getJuiceSpawner(world);
@@ -276,16 +276,19 @@ export class AsteroidCollisionSystem extends System<AsteroidsComponentRegistry, 
       }
     }
 
-    // Spawn particle explosion and juice for player ship impact/death
+    // Spawn particle explosion and juice for player ship impact/death.
+    // Authoritative hit-stop (ship:damage) replays during rollback while presentation VFX/shake stay gated.
     const shipTransform = world.getComponent(ship, "Transform");
+    if (shipTransform) {
+      this.juice ??= getJuiceSpawner(world);
+      this.juice.triggerEvent("asteroids", "ship:damage", {
+        x: shipTransform.x,
+        y: shipTransform.y
+      });
+    }
     if (!world.isReSimulating) {
       if (shipTransform) {
         this.spawnExplosionParticles(world, shipTransform, "ship");
-        this.juice ??= getJuiceSpawner(world);
-        this.juice.triggerEvent("asteroids", "ship:damage", {
-          x: shipTransform.x,
-          y: shipTransform.y
-        });
       }
       Juice.playDeathJuice(world, ship, { shakeIntensity: 6.0, shakeDuration: 180 });
     }

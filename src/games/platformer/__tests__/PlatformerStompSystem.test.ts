@@ -547,22 +547,26 @@ describe("PlatformerStompSystem", () => {
   });
 
   describe("Rollback resimulation determinism & performance", () => {
-    it("produces identical state hash during resimulation without duplicate audio, VFX, or hit-stop", () => {
+    it("produces identical state hash and authoritative hit-stop during resimulation without duplicate audio or VFX", () => {
       const { world, audio, blueprints } = createHarnessWorld();
       spawnEnemy(world, blueprints, "enemy_sentinel", 100, 220);
       spawnPlayer(world, { x: 100, y: 195, vy: 200 });
 
       const preSnapshot = SnapshotSerializer.snapshot(world);
 
-      // Run 1: resimulation (presentation suppressed, gameplay deterministic)
+      // Run 1: resimulation (authoritative hit-stop replays; presentation audio/VFX suppressed)
       world.isReSimulating = true;
       world.update(FIXED_DT);
       const resimHash = hashWorldSnapshot(SnapshotSerializer.snapshot(world));
       const resimPlayedCount = audio.played.length;
       const resimHitStop = isHitStopActive(world);
+      const resimFreeze = world.getResource("GameplayFreeze");
+      const resimPolicy = world.getResource("JuiceHitStopPolicy");
+      const resimVfxEntities = world.query("Render", "TTL");
 
       expect(resimPlayedCount).toBe(0);
-      expect(resimHitStop).toBe(false);
+      expect(resimHitStop).toBe(true);
+      expect(resimVfxEntities).toHaveLength(0);
 
       // Restore and run 2: resimulation again -> bit-for-bit identical snapshot hash
       SnapshotRestore.restore(world, preSnapshot);
@@ -572,12 +576,15 @@ describe("PlatformerStompSystem", () => {
       expect(resimHash2).toBe(resimHash);
       expect(audio.played.length).toBe(0);
 
-      // Restore and run 3: normal simulation -> audio and hit-stop fire once
+      // Restore and run 3: normal simulation -> audio & VFX fire once and freeze/policy match resim
       SnapshotRestore.restore(world, preSnapshot);
       world.isReSimulating = false;
       world.update(FIXED_DT);
       expect(audio.played).toEqual(["stomp"]);
       expect(isHitStopActive(world)).toBe(true);
+      expect(world.getResource("GameplayFreeze")).toEqual(resimFreeze);
+      expect(world.getResource("JuiceHitStopPolicy")).toEqual(resimPolicy);
+      expect(world.query("Render", "TTL").length).toBeGreaterThan(0);
     });
 
     it("evaluates 20 active enemies within the 0.05 ms/tick budget", () => {

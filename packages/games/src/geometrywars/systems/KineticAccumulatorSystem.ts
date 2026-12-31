@@ -159,6 +159,10 @@ export class KineticAccumulatorSystem extends System<GeometryWarsComponentRegist
       timeLeft: 0.5
     } as TTLComponent);
 
+    // Authoritative catalog hit-stop replays during rollback; JuiceSpawner suppresses shake & VFX.
+    const orchestrator = getJuiceSpawner(world);
+    orchestrator.triggerEvent("geometry-wars", "bomb:trigger", { x: px, y: py });
+
     // Juice screen shake on shockwave trigger
     if (!world.isReSimulating) {
       Juice.shake(world, 10, 300);
@@ -166,8 +170,6 @@ export class KineticAccumulatorSystem extends System<GeometryWarsComponentRegist
       if (audio) {
         audio.playSFX("explosion2");
       }
-      const orchestrator = getJuiceSpawner(world);
-      orchestrator.triggerEvent("geometry-wars", "bomb:trigger", { x: px, y: py });
     }
 
     // Boost combo multiplier directly via shared ComboComponent

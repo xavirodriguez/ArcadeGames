@@ -118,14 +118,14 @@ export class SpaceInvadersCollisionSystem extends System<SpaceInvadersComponentR
       render.hitFlashFrames = 5;
     });
 
-    // Apply hit-stop (50ms) and Squash & Stretch to Boss on hit
-    requestHitStop(world as World<CoreComponentRegistry>, 50, HitStopPriority.HIGH);
     Juice.squash(world as World<CoreComponentRegistry>, target, 1.2, 0.8, 200);
 
     const pos = world.getComponent(target, "Transform");
     if (pos) {
       this.createExplosion(world, pos.x, pos.y, "#FF00FF");
       this.getOrchestrator(world).triggerEventDeterministically("space-invaders", "boss:hit", { x: pos.x, y: pos.y });
+    } else {
+      requestHitStop(world, 50, HitStopPriority.HIGH);
     }
 
     world.mutateSingleton("GameState", (gs) => {
@@ -148,8 +148,6 @@ export class SpaceInvadersCollisionSystem extends System<SpaceInvadersComponentR
       render.hitFlashFrames = 4;
     });
 
-    // Apply micro freeze-frame hit-stop (30ms) and Squash & Stretch deformation on invader hit
-    requestHitStop(world as World<CoreComponentRegistry>, 30, HitStopPriority.NORMAL);
     Juice.squash(world as World<CoreComponentRegistry>, target, 1.25, 0.75, 120);
 
     const pos = world.getComponent(target, "Transform");
@@ -189,6 +187,8 @@ export class SpaceInvadersCollisionSystem extends System<SpaceInvadersComponentR
       world.getCommandBuffer().addComponent(sparkEmitter, { type: "TTL", timeLeft: 0.3, remaining: 0.3 });
 
       this.createExplosion(world, pos.x, pos.y, "#00FFFF");
+    } else {
+      requestHitStop(world, 20, HitStopPriority.LOW);
     }
 
     const eventBus = world.getEventBus();

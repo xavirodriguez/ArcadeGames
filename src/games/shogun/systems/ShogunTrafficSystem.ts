@@ -1,5 +1,5 @@
 import { System, World } from "@arcadekernel/core";
-import { HitStopPriority, isHitStopSystemRegistered, requestHitStop } from "@arcadekernel/gameplay-kit";
+import { HitStopPriority, requestHitStop } from "@arcadekernel/gameplay-kit";
 import { checkRoadObstacleCollision } from "../shogunRules";
 import {
   SHOGUN_FINISH_Z,
@@ -101,9 +101,7 @@ export class ShogunTrafficSystem extends System<ShogunComponentRegistry, ShogunE
     }
 
     if (hitTriggered !== null) {
-      if (isHitStopSystemRegistered(world)) {
-        requestHitStop(world, 60, HitStopPriority.NORMAL);
-      }
+      requestHitStop(world, 60, HitStopPriority.NORMAL);
       world.getEventBus().emitDeferred("shogun:collision", {
         obstacleKind: hitTriggered.kind,
         speed: hitTriggered.speed,

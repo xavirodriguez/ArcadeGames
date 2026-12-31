@@ -271,3 +271,94 @@ Esta sección no reescribe el estado histórico anterior; registra la verificaci
 - **Nota de diagnóstico:** el orden de captura importa. Cases 3 y 7 guardan el snapshot del tick 0 *antes* de añadir `CollisionEvents`, así que su resimulación nunca reproduce la muerte (sus aserciones de no-duplicación de SFX siguen siendo válidas, pero no ejercen replay de estado). Case 2 —y ahora Case 8— capturan el snapshot *después* de montar la colisión, que es el patrón correcto. Sin cambios de producción: el defecto estaba en la completitud de la aserción del test, no en `RollbackSimulation`, los snapshots AoS/SoA ni el replay de efectos ECS deterministas.
 - **Validación ejecutada (post-cambio):** `CombatRollbackResimulation.test.ts` 7/7; suite de `@arcadekernel/core` 155/155 suites (857 pass, 6 todo); `test:ci` 550/550 suites (3121 pass, 6 todo — incluye regresiones de juegos y `galaxian-determinism-snapshot` AoS/SoA); `pnpm run check:agent-guardrails` EXIT=0; `pnpm run ci` EXIT=0.
 - **Prevención:** toda futura regresión de rollback que diverja en recursos registrados queda cubierta por el hash canónico del adapter + Case 8; no reintroducir hashes parciales en tests de determinismo.
+
+---
+
+## Reconciliación completa de contrato Hit-Stop y GameplayFreeze (2026-12-31)
+
+Esta sección prevalece sobre afirmaciones obsoletas en tablas/anexos anteriores cuando describen el estado actual del código. Las entradas fechadas anteriores se conservan intactas como registro histórico.
+
+### 1. Arquitectura vigente y separación de módulos
+
+- La implementación canónica de `HitStopSystem`, `HitStopPriority`, `JUICE_HIT_STOP_POLICY_RESOURCE`, `isHitStopSystemRegistered`, `isHitStopActive`, `requestHitStop`, `requestHitStopWithOutcome`, `registerHitStopSystem`, `JuiceSpawner`, `getJuiceSpawner` y `JUICE_CATALOG` reside en `@arcadekernel/gameplay-kit` (`packages/gameplay-kit/src/juice/HitStopSystem.ts` y `packages/gameplay-kit/src/juice/JuiceSpawner.ts`).
+- `src/games/shared/rendering/HitStopSystem.ts` es un shim de compatibilidad que reexporta la API desde `@arcadekernel/gameplay-kit`. `src/games/shared/rendering/JuiceOrchestrator.ts` extiende `JuiceSpawner` con resolución de perfil visual (`VFXEffectIR`) y explosiones visuales de presentación.
+- `scripts/check-gameplayfreeze-ownership.ts` (integrado en `pnpm run check:agent-guardrails`) analiza el AST de TypeScript de todo el código de producción fuera de la allowlist (`GameplayFreezeMixin.ts`, `HitStopSystem.ts`, `Schedule.ts`) y rechaza `setResource("GameplayFreeze", ...)`, `deleteResource("GameplayFreeze")` y el falseamiento `enterGameplayFreeze(..., "juice")`.
+
+### 2. Inventario completo de escritores, mutadores y eliminadores de `GameplayFreeze`
+
+| Archivo y líneas | Operación | Clasificación | Propiedad y cadena de llamada verificada |
+| --- | --- | --- | --- |
+| `packages/gameplay-kit/src/juice/HitStopSystem.ts:115` | `freeze.remaining = durationSeconds` | `canonical` | Preempción por prioridad estrictamente mayor (`priority > policy.priority`) sobre freeze activo con `source: "juice"`. |
+| `packages/gameplay-kit/src/juice/HitStopSystem.ts:134` | `world.setResource("GameplayFreeze", { remaining: durationSeconds, source: "juice" })` | `canonical` | Único punto autorizado de creación para Juice hit-stop (`requestHitStopWithOutcome` / `requestHitStop`). Rechaza antes de crear estado si falta `HitStopSystem`. |
+| `packages/core/src/ecs/Schedule.ts:196` | `freeze.remaining = Math.max(0, freeze.remaining - deltaTime)` | `general-purpose freeze` (reloj core) | Único propietario del decremento; latcheado al inicio del tick y suspendido cuando `IsPaused === true`. |
+| `packages/core/src/ecs/Schedule.ts:259` | `world.deleteResource("GameplayFreeze")` | `general-purpose freeze` (expiración core) | Elimina solo la referencia exacta observada al inicio del tick tras completar todas las fases. |
+| `packages/core/src/runtime/GameplayFreezeMixin.ts:17-30` | `enterGameplayFreeze(world, duration?, owner = "general")` → `world.setResource("GameplayFreeze", ...)` | `general-purpose freeze` | Contrato público `IGame` / `BaseGame.ts:772` / `NullBaseGame.ts:207`. Protegido en L22 para no sobrescribir un freeze `"juice"` activo. Sin callers de producción actuales; retenido intencionalmente como API de soft-pause. |
+| `packages/core/src/runtime/GameplayFreezeMixin.ts:36-38` | `exitGameplayFreeze(world)` → `world.deleteResource("GameplayFreeze")` | `general-purpose freeze` | Contrato público `IGame` / `BaseGame.ts:779` / `NullBaseGame.ts:215`. Sin callers de producción actuales; retenido intencionalmente. |
+| `packages/core/src/snapshots/SnapshotResourceState.ts:116-123` | `internal.resources.set/delete` en `restoreSnapshotResources` | `general-purpose freeze` (snapshot/rollback) | Invocado desde `restoreWorldMetadata` (`SnapshotInternalAccess.ts:188`) en `World.restore()` (AoS y SoA). |
+| `packages/core/src/ecs/World.ts:495-498` | `this.resources.clear()` en `World.clear()` | `general-purpose freeze` (reset de mundo) | Reinicia recursos y re-registra `"GameplayFreeze"` y `"TimeScale"` como recursos de snapshot obligatorios. |
+| `packages/core/src/network/NetworkManager.ts:263` | `base.snapshotResources = ...` en `applyDelta` | `general-purpose freeze` (delta de red) | Aplica el payload serializado de recursos de snapshot antes de restaurar en cliente. |
+
+No existen escrituras ni mutaciones `direct/non-canonical` en código de producción del repositorio.
+
+### 3. Inventario de productores directos e indirectos de Hit-Stop
+
+| Juego / módulo | Productor y líneas | Cadena de llamada real | Clasificación | Corrección aplicada en esta reconciliación |
+| --- | --- | --- | --- | --- |
+| **Shared** (`gameplay-kit` / app) | `JuiceSpawner.ts:307-309`, `JuiceOrchestrator.ts:37`, `PixelFXSpawnHelper.ts:78` | `triggerEvent[Deterministically]` / `spawnEffect` → `spawnInternal` → `requestHitStop` (antes del gate `isReSimulating`) | `canonical` | `SumiEJuice.ts:108` (`SUMI_E_JUICE_CATALOG`) tiene 0 callers activos (datos latentes sin cableado). |
+| **Shared** (`gameplay-kit`) | `MeleeCombatSystem.ts:482-483` | `if (isHitStopSystemRegistered(world)) requestHitStopWithOutcome(world, spec.hitstopMs, NORMAL)` | `canonical` | Pre-check intencional en sistema reutilizable opt-in de librería. |
+| **Space Invaders** | `packages/games/src/space-invaders/systems/SpaceInvadersCollisionSystem.ts:124-128, 152-160, 252, 497` | `triggerEventDeterministically("space-invaders", "boss:hit" \| "alien:hit" \| "alien:destroyed" \| "shield:degraded")` → `requestHitStop` (fallback sin `Transform`: `requestHitStop` directo con `50ms HIGH` / `20ms LOW`) | `canonical` | Retiradas las llamadas duplicadas inline `requestHitStop(50, HIGH)` y `requestHitStop(30, NORMAL)` antes de `triggerEventDeterministically`; `30ms NORMAL` en `onInvaderCombatHit` ocultaba `"alien:hit"` (`20ms LOW`) y bloqueaba `"alien:destroyed"` (`40ms NORMAL`). |
+| **Hit & Run** | `src/games/hitandrun/systems/HitRunFeedbackSystem.ts:83-94, 172, 327` | `processHits` (`NORMAL`, máx `0.2s`) y `processDeaths` (`HIGH`, `0.1s`) → `requestHitStop` | `canonical` | Corregida la auto-rechazo en kills del mismo tick: `HitRunCombatSystem` / `HitRunMeleeSystem` / `ComboMeleeSystem` / `HitRunExplosionSystem` emiten `combat:hit` + `combat:death` en el mismo tick; `processDeaths` pasa ahora `HitStopPriority.HIGH` para escalar sobre `processHits` (`NORMAL`). |
+| **Asteroids** | `packages/games/src/asteroids/systems/AsteroidCollisionSystem.ts:50-58, 282-292, 355` | `triggerEvent("asteroids", "ship:damage")` (`150ms CRITICAL`) y `"rock:destroyed"` (`40ms NORMAL`) → `requestHitStop` | `canonical` | Movido `"ship:damage"` fuera de `if (!world.isReSimulating)` en listener `combat:hit` y en `resolveShipAsteroidCollision` para mantener paridad de hash en rollback (ADR-002 §5); partículas y `Juice.playDeathJuice` siguen protegidos. |
+| **Geometry Wars** | `packages/games/src/geometrywars/systems/GeometryWarsGameStateSystem.ts:61-72, 136-148`, `KineticAccumulatorSystem.ts:163-173` | `triggerEvent("geometry-wars", "player:death" \| "enemy:destroyed" \| "bomb:trigger")` → `requestHitStop` | `canonical` | Movidos los tres `triggerEvent` fuera de `if (!world.isReSimulating)` para reproducir el freeze autoritativo en rollback; `Juice.shake`, `playSFX` y partículas permanecen bajo `!world.isReSimulating`. |
+| **Pong** | `src/games/pong/systems/PongCollisionSystem.ts:88` | `juice.triggerEvent("pong", "paddle:hit")` (`60ms LOW`) → `requestHitStop` | `canonical` | Sin bloqueo de re-simulación; feedback inline protegido en L95. `PongGameStateSystem.ts:35` usa `PongState.scoreFreezeRemaining` (velocidad de bola), no `GameplayFreeze`. |
+| **Arkanoid** | `src/games/arkanoid/systems/ArkanoidCollisionSystem.ts:81, 154` | `triggerEvent("arkanoid", "brick:hit" \| "brick:shatter")` → `requestHitStop` | `canonical` | `arkanoid.boss:hit` permanece latente en catálogo (`ArkanoidDohSystems.ts:116` solo aplica `Juice.shake`). |
+| **Vertical Shmup** | `src/games/vertical-shmup/juice/ShmupJuiceHelpers.ts:27-33` ← `ShmupCollisionSystem.ts:57, 107, 112`, `ShmupBombSystem.ts:143` | `requestHitStop(world, frames)` → `sharedRequestHitStop(world, ms, NORMAL)` | `canonical` | Sin early-return en `isReSimulating`; convierte frames (60 Hz) a ms. |
+| **Platformer** | `src/games/platformer/systems/PlatformerStompSystem.ts:345-350` | `triggerEvent("platformer", "enemy:stomp")` (`40ms NORMAL`) → `requestHitStop` | `canonical` | Alineado con ADR-002 §5: `triggerEvent` movido fuera de `if (!isReSimulating)` manteniendo audio bajo `!isReSimulating`; test en `PlatformerStompSystem.test.ts` actualizado. |
+| **Shogun** | `src/games/shogun/systems/ShogunTrafficSystem.ts:104` | `requestHitStop(world, 60, HitStopPriority.NORMAL)` | `canonical` | Retirado pre-check silencioso `if (isHitStopSystemRegistered(world))` para fallar de forma ruidosa ante mala composición. |
+| **Streets** | `src/games/streets/systems/StreetsCombatRulesSystem.ts:180` | `requestHitStop(world, Math.round(spec.hitstop * 1000), HitStopPriority.NORMAL)` | `canonical` | Retirado pre-check silencioso `if (isHitStopSystemRegistered(world))`. |
+
+### 4. Registro por composición de juego, rooms headless y perfiles latentes
+
+| Composición / Bootstrap | Registro de `HitStopSystem` | `JuiceHitStopPolicy` en tick 0 | Paridad headless / Room | Estado de productores |
+| --- | --- | --- | --- | --- |
+| **Asteroids** (`AsteroidsGame.ts:209`, `AsteroidsGameClient.ts:46`, `AsteroidsRoom.ts`) | `registerHitStopSystem(this.world)` (`Simulation`, prio 100); cliente pasa `{ hitStop: false }` | Sí (1 instancia) | Sí (`AsteroidsRoom` inicia `AsteroidsGame` headless) | Canónico tras fix de `ship:damage` |
+| **Space Invaders** (`SpaceInvadersGame.ts:433`, `SpaceInvadersGameClient.ts:53`, `SpaceInvadersRoom.ts`) | `registerHitStopSystem(this.world)` (`Simulation`, prio 100); cliente pasa `{ hitStop: false }` | Sí (1 instancia) | Sí (`SpaceInvadersRoom.test.ts:650`) | Canónico tras retirar duplicados inline |
+| **Geometry Wars** (`GeometryWarsGame.ts:209`, `GeometryWarsGameClient.ts:41`, `GeometryWarsRoom.ts`) | `registerHitStopSystem(this.world)` (`Simulation`, prio 100); cliente pasa `{ hitStop: false }` | Sí (1 instancia) | Sí (`GeometryWarsRoom.test.ts:245`) | Canónico tras fix de `isReSimulating` |
+| **Pong** (`PongGame.ts:236`) | `new HitStopSystem()` (`Simulation`, prio 100) | Sí (1 instancia) | `PongGame` headless OK; `PongRoom.ts` es stub sin ECS | Canónico (`paddle:hit`); `goal:scored` latente |
+| **Arkanoid** (`ArkanoidGame.ts:287`) | `new HitStopSystem()` (`Simulation`, prio 100) | Sí (1 instancia) | Sí | Canónico (`brick:hit`, `brick:shatter`); `boss:hit` latente |
+| **Hit & Run** (`HitAndRunGame.ts:390`, `registerHitRunFeedback.ts:26`) | `registerSharedJuiceSystems(world, { kineticFlow: false })` + idempotente `registerHitStopSystem(world)` | Sí (1 instancia) | Sí (bootstrap único) | Canónico tras fix `HIGH` en `processDeaths` |
+| **Vertical Shmup** (`ShmupGameScene.ts:181` ← `VerticalShmupGame.ts:51`) | `registerSharedJuiceSystems(world, { kineticFlow: false })` | Sí (1 instancia) | Sí | Canónico (`ShmupCollisionSystem`, `ShmupBombSystem`) |
+| **Platformer** (`PlatformerGame.ts:442`) | `registerSharedJuiceSystems(world, { hitStop: true, kineticFlow: false })` | Sí (1 instancia) | Sí | Canónico (`enemy:stomp`); `player:damage` latente |
+| **Shogun** (`ShogunGame.ts:109`) | `registerSharedJuiceSystems(world, { hitStop: true, kineticFlow: false })` | Sí (1 instancia) | Sí | Canónico (`ShogunTrafficSystem`) |
+| **Streets** (`StreetsGame.ts:103`) | `registerSharedJuiceSystems(world, { hitStop: true, kineticFlow: false })` | Sí (1 instancia) | Sí | Canónico (`StreetsCombatRulesSystem`) |
+| **VFX Visual Lab** (`VFXVisualLabSimulation.ts:150`) | `registerSharedJuiceSystems(world, { hitStop: true, kineticFlow: false })` | Sí (1 instancia) | N/A | Canónico |
+| **EchoRunner, Flappy Bird, Frogger** | No registrado | No | N/A | Solo disparan eventos de catálogo con `hitStopMs` ausente (`player:slide`, `platform:reversed`, `bird:flap`, `frog:hop`); los perfiles con `hitStopMs > 0` (`obstacle:hit`, `bird:crash`, `goal:reached`, `frog:splat`) son latentes (0 callers). |
+| **Asteroids Campaign 20, Centipede, Galaxian, Outrun, Racing, Tower Defense** | No registrado | No | N/A | Sin uso de `GameplayFreeze`, `HitStopSystem` ni `JuiceOrchestrator`. |
+
+### 5. Corrección de afirmaciones históricas obsoletas y elementos fuera de alcance
+
+- **Hit & Run (resuelve D-5 del anexo 2026-11-27):** El anexo afirmaba que `HitRunFeedbackSystem` usaba `enterGameplayFreeze` y que Hit & Run no registraba `HitStopSystem`. En el código vigente, `HitAndRunGame.ts:390` registra `HitStopSystem`, `registerHitRunFeedback.ts:26` asegura el registro idempotente también en mundos aislados, `HitRunFeedbackSystem.ts:90` delega en `requestHitStop`, y `HitRunHitStopContract.test.ts` ejercita la integración real con `Schedule` (cerrando la brecha de test señalada en F6).
+- **Space Invaders (actualiza F5):** Las escrituras directas a `GameplayFreeze` ya habían sido sustituidas antes de `4521930b`, y `SpaceInvadersGame.ts:433` registra `HitStopSystem`; el último residuo (doble llamada inline + catálogo en `onBossCombatHit` y `onInvaderCombatHit`) queda eliminado en esta reconciliación.
+- **Geometry Wars (cierra 1.5):** `JUICE_CATALOG["geometry-wars"]["bomb:trigger"]` especifica `hitStopMs: 200`, `shakeIntensity: 7.0`, `shakeDurationMs: 200`; además `KineticAccumulatorSystem.ts:167` ejecuta `Juice.shake(world, 10, 300)` en `!world.isReSimulating` (presentación directa). Los valores `6.0/300` de la fila histórica de 8-nov corresponden a una revisión anterior del catálogo ya reemplazada.
+- **Fuera de alcance deliberado:**
+  - Inventario completo de audio (`PlaySFX` vs `IAudioPlayer`) y política de pausa/BGM/SFX (F0 sigue `partial` para audio).
+  - Propuesta ADR v2 sobre `GameLoop.accumulator` y `TimeScale` (contexto histórico en §1.2; no modificado).
+  - Cableado de `SUMI_E_JUICE_CATALOG` o activación de perfiles latentes en juegos sin hit-stop actual.
+
+### 6. Validación ejecutada (2026-12-31)
+
+- `pnpm run check:gameplayfreeze-ownership`: PASS (4/4 tests AST + escaneo completo sin violaciones).
+- `pnpm --filter=@arcadekernel/core test -- --runInBand tests/GameplayFreeze.test.ts tests/SnapshotResources.test.ts tests/BaseGameHash.test.ts tests/TemporalContract.test.ts`: PASS (4/4 suites, 47/47 tests).
+- `pnpm --filter=@arcadekernel/gameplay-kit test -- --runInBand src/juice/__tests__/HitStopOutcome.test.ts`: PASS (1/1 suite, 3/3 tests).
+- `pnpm exec jest --runInBand --config src/games/shared/jest.config.cjs src/games/shared/rendering/__tests__/HitStopSystem.registration.test.ts src/games/shared/rendering/__tests__/HitStopSystem.lifecycle.test.ts src/games/shared/rendering/__tests__/registerSharedJuiceSystems.test.ts src/games/shared/rendering/__tests__/JuiceOrchestrator.test.ts`: PASS (4/4 suites, 54/54 tests).
+- `pnpm exec jest --runInBand --config src/games/shared/jest.config.cjs src/games/shared/rendering/__tests__/HitStopContractIntegration.test.ts`: PASS (1/1 suite, 21/21 tests).
+- `pnpm exec jest --runInBand --config src/games/hitandrun/jest.config.cjs`: PASS (58/58 suites, 246/246 tests, incl. `HitRunHitStopContract.test.ts` 2/2).
+- `pnpm exec jest --runInBand --config src/games/platformer/jest.config.cjs __tests__/PlatformerStompSystem.test.ts`: PASS (1/1 suite, 16/16 tests).
+- `pnpm exec jest --runInBand --config src/games/space-invaders/jest.config.cjs`: PASS (8/8 suites, 48/48 tests).
+- `pnpm exec jest --runInBand --config src/games/asteroids/jest.config.cjs __tests__/AsteroidsGame.hitStop.test.ts`: PASS (1/1 suite, 5/5 tests).
+- `pnpm exec jest --config packages/games/jest.config.cjs --runInBand`: PASS (52/52 suites, 243/243 tests).
+- `pnpm exec jest --config server/jest.config.cjs --runInBand src/__tests__/SpaceInvadersRoom.test.ts src/__tests__/GeometryWarsRoom.test.ts src/__tests__/AsteroidsRoom.test.ts`: PASS (3/3 suites, 62/62 tests).
+- `pnpm exec jest --runInBand --config src/games/geometrywars/jest.config.cjs` (3/3, 11/11), `pong/jest.config.cjs` (4/4, 12/12), `arkanoid/jest.config.cjs` (6/6, 31/31), `vertical-shmup/jest.config.cjs` (30/30, 226/226), `shogun/jest.config.cjs` (8/8, 20/20), `streets/jest.config.cjs` (8/8, 22/22): PASS.
+- `pnpm --filter=@arcadekernel/games exec tsc --noEmit` & `pnpm --filter asteroides-server exec tsc --noEmit`: PASS.
+- `pnpm run ci` (incluye `build:core`, `gameplay-kit build`, `renderer-2d build`, `react build`, `check:agent-guardrails`, `check:i18n-contract`, `docs:check`, `typecheck:app`, `bench:asteroids:smoke`): PASS (EXIT 0).
+- **No ejecutado en esta entrega:** `pnpm run test:ci` global completo ni `e2e` de Playwright (verificados en su lugar todos los sub-proyectos y suites afectadas listados arriba).

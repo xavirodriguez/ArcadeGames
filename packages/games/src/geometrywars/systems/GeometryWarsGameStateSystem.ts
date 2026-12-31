@@ -58,15 +58,16 @@ export class GeometryWarsGameStateSystem extends System<GeometryWarsComponentReg
         }
       });
 
+      const transform = world.getComponent(deadEntity, "Transform");
+      const orchestrator = getJuiceSpawner(world);
+      orchestrator.triggerEvent("geometry-wars", "player:death", { x: transform?.x, y: transform?.y });
+
       if (!world.isReSimulating) {
         Juice.shake(world, 14, 500);
         const audio = getAudioPlayer(world);
         if (audio) {
           audio.playSFX("explosion2");
         }
-        const transform = world.getComponent(deadEntity, "Transform");
-        const orchestrator = getJuiceSpawner(world);
-        orchestrator.triggerEvent("geometry-wars", "player:death", { x: transform?.x, y: transform?.y });
       }
 
       // Reset combo on player hit/death
@@ -132,18 +133,18 @@ export class GeometryWarsGameStateSystem extends System<GeometryWarsComponentReg
         s.score += baseScore * finalMultiplier;
       });
 
+      if (transform) {
+        const px = transform.worldX ?? transform.x;
+        const py = transform.worldY ?? transform.y;
+        const orchestrator = getJuiceSpawner(world);
+        orchestrator.triggerEvent("geometry-wars", "enemy:destroyed", { x: px, y: py });
+      }
+
       // Game Feel effects on enemy death (skipped during rollback/resimulation)
       if (!world.isReSimulating) {
         // Dynamic screen shake based on enemy rank/score
         const shakeAmt = baseScore >= 150 ? 5 : baseScore >= 100 ? 3.5 : 2;
         Juice.shake(world, shakeAmt, 150);
-
-        if (transform) {
-          const px = transform.worldX ?? transform.x;
-          const py = transform.worldY ?? transform.y;
-          const orchestrator = getJuiceSpawner(world);
-          orchestrator.triggerEvent("geometry-wars", "enemy:destroyed", { x: px, y: py });
-        }
 
         // Play SFX
         const audio = getAudioPlayer(world);

@@ -1,7 +1,6 @@
 import {
   InputEdgeTracker,
   TouchInputState,
-  type BaseGame,
 } from "@arcadekernel/core";
 
 /**
@@ -206,8 +205,8 @@ export class WebInputController<TAction extends string = string> {
     };
   }
 
-  public applyToGame<TState, TInput extends object>(
-    game: BaseGame<TState, TInput, any, any, any>,
+  public applyToGame<TInput extends object>(
+    game: { setInputState(input: Partial<TInput>): void },
     deltaTime = 1 / 60
   ): WebInputFrameSnapshot<TAction> {
     const snap = this.step(deltaTime);

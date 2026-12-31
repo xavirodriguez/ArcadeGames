@@ -72,7 +72,7 @@ export class SoftSeparationSystem<
         if (rx <= 0 || rz <= 0) continue;
 
         let dx = tB.x - tA.x;
-        let dz = tB.y - tA.y;
+        const dz = tB.y - tA.y;
 
         if (dx === 0 && dz === 0) {
           dx = a < b ? -0.5 : 0.5;

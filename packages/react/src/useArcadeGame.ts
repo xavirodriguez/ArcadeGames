@@ -5,6 +5,9 @@ import {
   ManifestAudioController,
   type BaseGame,
   type BaseGameConfig,
+  type BlueprintRegistryMap,
+  type CoreComponentRegistry,
+  type EventRegistry,
   type GameTestHarness,
   type ManifestAudioData,
 } from "@arcadekernel/core";
@@ -14,19 +17,27 @@ import { WebInputController, type WebInputControllerOptions } from "./WebInputCo
 
 /** Constructor signature accepted by {@link useArcadeGame} and {@link mountArcadeCanvasGame}. @public */
 export type ArcadeGameConstructor<
-  TGame extends BaseGame<TState, TInput, any, any, any>,
-  TState = TGame extends BaseGame<infer S, any, any, any, any> ? S : unknown,
-  TInput extends object = TGame extends BaseGame<any, infer I, any, any, any> ? I : Record<string, unknown>
-> = new (config: BaseGameConfig<any, any, TInput, any>) => TGame;
+  TGame extends BaseGame<TState, TInput, TComponents, TEvents, TBlueprints>,
+  TState = TGame extends BaseGame<infer S, infer _I, infer _C, infer _E, infer _B> ? S : unknown,
+  TInput extends object = TGame extends BaseGame<infer _S, infer I, infer _C, infer _E, infer _B>
+    ? I
+    : Record<string, unknown>,
+  TComponents extends CoreComponentRegistry = CoreComponentRegistry,
+  TEvents extends EventRegistry = EventRegistry,
+  TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>
+> = new (config: BaseGameConfig<TComponents, TEvents, TInput, TBlueprints>) => TGame;
 
 /**
  * Options for mounting a Web Canvas game via {@link useArcadeGame} or {@link mountArcadeCanvasGame}.
  * @public
  */
 export interface UseArcadeGameOptions<
-  TGame extends BaseGame<TState, TInput, any, any, any>,
-  TState,
-  TInput extends object = Record<string, unknown>
+  TGame extends BaseGame<TState, TInput, TComponents, TEvents, TBlueprints>,
+  TState = unknown,
+  TInput extends object = Record<string, unknown>,
+  TComponents extends CoreComponentRegistry = CoreComponentRegistry,
+  TEvents extends EventRegistry = EventRegistry,
+  TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>
 > {
   readonly seed?: number;
   readonly gameOptions?: Record<string, unknown>;
@@ -37,7 +48,7 @@ export interface UseArcadeGameOptions<
   readonly audioController?: ManifestAudioController;
   readonly audioManifest?: string | ManifestAudioData;
   readonly testHarnessKey?: string;
-  readonly onConfigureRenderer?: (renderer: CanvasRenderer, game: TGame) => void;
+  readonly onConfigureRenderer?: (renderer: CanvasRenderer<TComponents>, game: TGame) => void;
   readonly onFrameInput?: (input: WebInputController, game: TGame, dt: number) => void;
 }
 
@@ -46,12 +57,15 @@ export interface UseArcadeGameOptions<
  * @public
  */
 export interface MountedArcadeCanvasGame<
-  TGame extends BaseGame<TState, TInput, any, any, any>,
-  TState,
-  TInput extends object = Record<string, unknown>
+  TGame extends BaseGame<TState, TInput, TComponents, TEvents, TBlueprints>,
+  TState = unknown,
+  TInput extends object = Record<string, unknown>,
+  TComponents extends CoreComponentRegistry = CoreComponentRegistry,
+  TEvents extends EventRegistry = EventRegistry,
+  TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>
 > {
   readonly game: TGame;
-  readonly renderer: CanvasRenderer;
+  readonly renderer: CanvasRenderer<TComponents>;
   readonly input: WebInputController;
   readonly harness?: GameTestHarness<TState, TInput>;
   syncSize(): void;
@@ -65,18 +79,25 @@ export interface MountedArcadeCanvasGame<
  * @public
  */
 export function mountArcadeCanvasGame<
-  TGame extends BaseGame<any, any, any, any, any>,
-  TState = TGame extends BaseGame<infer S, any, any, any, any> ? S : unknown,
-  TInput extends object = TGame extends BaseGame<any, infer I, any, any, any> ? I : Record<string, unknown>
+  TGame extends BaseGame<TState, TInput, TComponents, TEvents, TBlueprints>,
+  TState = TGame extends BaseGame<infer S, infer _I, infer _C, infer _E, infer _B> ? S : unknown,
+  TInput extends object = TGame extends BaseGame<infer _S, infer I, infer _C, infer _E, infer _B>
+    ? I
+    : Record<string, unknown>,
+  TComponents extends CoreComponentRegistry = CoreComponentRegistry,
+  TEvents extends EventRegistry = EventRegistry,
+  TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>
 >(
-  GameClass: new (config: BaseGameConfig<any, any, any, any>) => TGame,
+  GameClass: ArcadeGameConstructor<TGame, TState, TInput, TComponents, TEvents, TBlueprints>,
   canvas: HTMLCanvasElement,
-  options: UseArcadeGameOptions<TGame, TState, TInput> & {
+  options: UseArcadeGameOptions<TGame, TState, TInput, TComponents, TEvents, TBlueprints> & {
     onHudState?: (state: TState) => void;
-    onReady?: (mounted: MountedArcadeCanvasGame<TGame, TState, TInput>) => void;
+    onReady?: (
+      mounted: MountedArcadeCanvasGame<TGame, TState, TInput, TComponents, TEvents, TBlueprints>
+    ) => void;
   } = {}
-): MountedArcadeCanvasGame<TGame, TState, TInput> {
-  const renderer = new CanvasRenderer();
+): MountedArcadeCanvasGame<TGame, TState, TInput, TComponents, TEvents, TBlueprints> {
+  const renderer = new CanvasRenderer<TComponents>();
   if (options.layerRegistry) {
     renderer.setLayerRegistry(options.layerRegistry);
   }
@@ -94,7 +115,7 @@ export function mountArcadeCanvasGame<
     autoStart: true,
   });
 
-  const shell = new GamePresentationShell(game, {
+  const shell = new GamePresentationShell<TComponents, TEvents, TInput, TBlueprints>(game, {
     canvas,
   });
   game.getWorld().setResource("TouchInputState", input.getTouchState());
@@ -119,7 +140,7 @@ export function mountArcadeCanvasGame<
     if (options.onFrameInput) {
       options.onFrameInput(input, game, dt);
     } else {
-      input.applyToGame(game, dt);
+      input.applyToGame<TInput>(game, dt);
     }
   });
 
@@ -149,7 +170,7 @@ export function mountArcadeCanvasGame<
     ? installWindowTestHarness(game, undefined, options.testHarnessKey)
     : undefined;
 
-  const mounted: MountedArcadeCanvasGame<TGame, TState, TInput> = {
+  const mounted: MountedArcadeCanvasGame<TGame, TState, TInput, TComponents, TEvents, TBlueprints> = {
     game,
     renderer,
     input,
@@ -190,9 +211,12 @@ export function mountArcadeCanvasGame<
  * @public
  */
 export interface UseArcadeGameResult<
-  TGame extends BaseGame<TState, TInput, any, any, any>,
-  TState,
-  TInput extends object = Record<string, unknown>
+  TGame extends BaseGame<TState, TInput, TComponents, TEvents, TBlueprints>,
+  TState = unknown,
+  TInput extends object = Record<string, unknown>,
+  TComponents extends CoreComponentRegistry = CoreComponentRegistry,
+  TEvents extends EventRegistry = EventRegistry,
+  TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>
 > {
   readonly canvasRef: RefObject<HTMLCanvasElement | null>;
   readonly game: TGame | null;
@@ -209,15 +233,42 @@ export interface UseArcadeGameResult<
  * @public
  */
 export function useArcadeGame<
-  TGame extends BaseGame<any, any, any, any, any>,
-  TState = TGame extends BaseGame<infer S, any, any, any, any> ? S : unknown,
-  TInput extends object = TGame extends BaseGame<any, infer I, any, any, any> ? I : Record<string, unknown>
+  TGame extends BaseGame<TState, TInput, TComponents, TEvents, TBlueprints>,
+  TState = TGame extends BaseGame<infer S, infer _I, infer _C, infer _E, infer _B> ? S : unknown,
+  TInput extends object = TGame extends BaseGame<infer _S, infer I, infer _C, infer _E, infer _B>
+    ? I
+    : Record<string, unknown>,
+  TComponents extends CoreComponentRegistry = CoreComponentRegistry,
+  TEvents extends EventRegistry = EventRegistry,
+  TBlueprints extends BlueprintRegistryMap<TComponents> = BlueprintRegistryMap<TComponents>
 >(
-  GameClass: (new (config: BaseGameConfig<any, any, any, any>) => TGame) | null,
-  options: UseArcadeGameOptions<TGame, TState, TInput> = {}
-): UseArcadeGameResult<TGame, TState, TInput> {
+  GameClass: ArcadeGameConstructor<TGame, TState, TInput, TComponents, TEvents, TBlueprints> | null,
+  options: UseArcadeGameOptions<TGame, TState, TInput, TComponents, TEvents, TBlueprints> = {}
+): UseArcadeGameResult<TGame, TState, TInput, TComponents, TEvents, TBlueprints> {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const mountedRef = useRef<MountedArcadeCanvasGame<TGame, TState, TInput> | null>(null);
+  const mountedRef = useRef<MountedArcadeCanvasGame<
+    TGame,
+    TState,
+    TInput,
+    TComponents,
+    TEvents,
+    TBlueprints
+  > | null>(null);
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+
+  const {
+    seed,
+    gameOptions,
+    hudIntervalMs,
+    useSyncInit,
+    inputOptions,
+    layerRegistry,
+    audioController,
+    audioManifest,
+    testHarnessKey,
+  } = options;
+
   const [game, setGame] = useState<TGame | null>(null);
   const [hudState, setHudState] = useState<TState | null>(null);
   const [isReady, setIsReady] = useState(false);
@@ -230,8 +281,31 @@ export function useArcadeGame<
       return;
     }
 
-    const mounted = mountArcadeCanvasGame(GameClass, canvas, {
-      ...options,
+    const mounted = mountArcadeCanvasGame<
+      TGame,
+      TState,
+      TInput,
+      TComponents,
+      TEvents,
+      TBlueprints
+    >(GameClass, canvas, {
+      seed,
+      gameOptions,
+      hudIntervalMs,
+      useSyncInit,
+      inputOptions,
+      layerRegistry,
+      audioController,
+      audioManifest,
+      testHarnessKey,
+      onConfigureRenderer: (renderer, g) => optionsRef.current.onConfigureRenderer?.(renderer, g),
+      onFrameInput: (inp, g, dt) => {
+        if (optionsRef.current.onFrameInput) {
+          optionsRef.current.onFrameInput(inp, g, dt);
+        } else {
+          inp.applyToGame<TInput>(g, dt);
+        }
+      },
       onHudState: (state) => setHudState(state),
       onReady: (m) => {
         setGame(m.game);
@@ -246,12 +320,23 @@ export function useArcadeGame<
       setGame(null);
       setIsReady(false);
     };
-  }, [GameClass, options.seed]);
+  }, [
+    GameClass,
+    seed,
+    gameOptions,
+    hudIntervalMs,
+    useSyncInit,
+    inputOptions,
+    layerRegistry,
+    audioController,
+    audioManifest,
+    testHarnessKey,
+  ]);
 
-  const restart = useCallback(async (seed?: number) => {
+  const restart = useCallback(async (restartSeed?: number) => {
     const mounted = mountedRef.current;
     if (!mounted) return;
-    await mounted.game.restart(seed);
+    await mounted.game.restart(restartSeed);
     mounted.syncSize();
     setHudState(mounted.game.getGameState());
   }, []);

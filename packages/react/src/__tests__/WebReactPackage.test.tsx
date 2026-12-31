@@ -1,6 +1,11 @@
-import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { BaseGame, type IInputSystem, type BaseGameConfig } from "@arcadekernel/core";
+import {
+  BaseGame,
+  type BaseGameConfig,
+  type CoreComponentRegistry,
+  type EventRegistry,
+  type IInputSystem,
+} from "@arcadekernel/core";
 import { RenderLayerToggleRegistry } from "@arcadekernel/renderer-2d";
 import {
   ArcadeBossBar,
@@ -13,10 +18,14 @@ import {
   mountArcadeCanvasGame,
 } from "../index";
 
-class WebTestGame extends BaseGame<{ ticks: number; attacked: boolean }, { attack: boolean }> {
+class WebTestGame extends BaseGame<
+  { ticks: number; attacked: boolean },
+  { attack: boolean },
+  CoreComponentRegistry
+> {
   private readonly overrides: Record<string, boolean> = {};
 
-  constructor(config: BaseGameConfig<any, any, { attack: boolean }, any>) {
+  constructor(config: BaseGameConfig<CoreComponentRegistry, EventRegistry, { attack: boolean }>) {
     const inputStub: IInputSystem<{ attack: boolean }> = {
       bind: () => {},
       getAction: (action: string) => Boolean(this.overrides[action]),

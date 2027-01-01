@@ -15,12 +15,16 @@
     "@arcadekernel/core": "workspace:",
     "@arcadekernel/games": "workspace:",
     "@arcadekernel/network": "workspace:",
+    "express": "^5.2.1",
+    "tsx": "^4.x"
+  },
+  "devDependencies": {
+    "@arcadekernel/gameplay-kit": "workspace:*",
     "@types/express": "^5.0.6",
     "@types/jest": "^29.5.0",
     "@types/node": "^20.x",
     "jest": "^29.7.0",
     "ts-jest": "^29.4.9",
-    "tsx": "^4.x",
     "typescript": "^5.x"
   }
 }

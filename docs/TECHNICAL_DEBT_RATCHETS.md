@@ -18,6 +18,9 @@ These values are calculated from the committed baseline JSON files on `master`; 
 > extracting the shared sprite placement (`SpriteDrawer`), the pooled bullet render
 > (`BulletPool`) and segment stroking (`RacingCanvasVisuals`). Color-literal baseline moved
 > 463→462 by replacing the Skia sprite placeholder literal with `colors.magenta`.
+>
+> **Re-sync 2027-01-01:** color-literal baseline moved 419→383 (358→327 unique keys)
+> after removing dead root scaffolding (`components/GameUI.tsx`).
 
 | Metric | Current baseline | Source |
 | --- | ---: | --- |
@@ -32,8 +35,8 @@ These values are calculated from the committed baseline JSON files on `master`; 
 | Duplicate clones | 199 | `scripts/duplication-baseline.json` |
 | Duplication ratio | 0.92% | `scripts/duplication-baseline.json` |
 | Lines scanned by jscpd | 162,225 | `scripts/duplication-baseline.json` |
-| Color-literal occurrences | 419 | `scripts/color-literals-baseline.json`, re-synced 2026-12-27 |
-| Unique file-color keys | 358 | `scripts/color-literals-baseline.json` |
+| Color-literal occurrences | 383 | `scripts/color-literals-baseline.json`, re-synced 2027-01-01 |
+| Unique file-color keys | 327 | `scripts/color-literals-baseline.json` |
 
 The typecast ratchet's per-file `total` is the sum of `anyCount`, `unknownCount` and `neverCount`. The two-category value (536) is reported separately so it is not confused with the full three-category total (785). The color baseline's `count` is the number of scanner hits; `keys` is a set of normalized `file:value` keys (without line numbers), so the counts differ when a file repeats the same literal.
 

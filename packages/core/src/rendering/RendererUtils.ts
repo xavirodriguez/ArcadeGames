@@ -114,8 +114,15 @@ export function resolveViewportDimensions(
 
 /**
  * Pre-extracted, sorted entry used by both Canvas and Skia backends.
- * Fields needed for the deterministic comparator are cached so the sort
- * comparator never calls getComponent.
+ * Fields needed for the deterministic comparator are normalized and cached so
+ * the sort comparator never calls `getComponent`.
+ *
+ * Mutability / temporal validity:
+ * - When `entriesBuffer` is passed to {@link buildRenderPlan}, entry objects
+ *   are overwritten **in place** on subsequent calls. Do not retain
+ *   `RenderQueueEntry` references across frames when reusing a buffer.
+ * - `render` and `transform` are live references to ECS components, not deep
+ *   copies or snapshots.
  *
  * @public
  */
@@ -123,8 +130,11 @@ export interface RenderQueueEntry {
   entity: Entity;
   render: RenderComponent;
   transform: TransformComponent;
+  /** Normalized finite render order (`0` if missing or non-finite). */
   order: number;
+  /** Strict boolean (`render.depthSort === true`). */
   depthSort: boolean;
+  /** Normalized finite Y when `depthSort === true`, otherwise `0`. */
   y: number;
   shape?: string;
   color?: string;
@@ -149,13 +159,26 @@ export interface RenderCameraState {
 }
 
 /**
- * Immutable-ish render plan produced by {@link buildRenderPlan}.
+ * Render plan produced by {@link buildRenderPlan}.
  * Backends consume `entries` (already filtered + sorted) and `mainCamera`.
+ *
+ * Temporal validity and mutability:
+ * - A returned `RenderPlan` is valid only for the **current frame / immediate
+ *   render pass** before the next ECS mutation or {@link buildRenderPlan} call.
+ * - When `entriesBuffer` is provided, `plan.entries` **aliases** that exact
+ *   array and its `RenderQueueEntry` objects are reused and mutated in place on
+ *   the next call with the same buffer (trimmed via `entries.length = writeIndex`).
+ * - Even when `entriesBuffer` is omitted, `entry.render` and `entry.transform`
+ *   remain live references to the underlying ECS components (no deep immutability
+ *   or snapshot isolation is guaranteed). Callers that need frame-independent
+ *   scalar values should use `extractVisualRenderSnapshot`.
+ * - Callers may safely read `entries[0..entries.length - 1]`, `mainCamera`,
+ *   `viewportWidth`, and `viewportHeight` synchronously during the render pass.
  *
  * @public
  */
 export interface RenderPlan {
-  /** Visible entities sorted with the 5-clause deterministic comparator. */
+  /** Visible entities sorted with the deterministic strict-weak-ordering comparator. */
   entries: RenderQueueEntry[];
   /** Main camera state, or null when no main camera is present. */
   mainCamera: RenderCameraState | null;
@@ -165,15 +188,81 @@ export interface RenderPlan {
   viewportHeight: number;
 }
 
+function normalizeFiniteNumber(value: number | undefined): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
+function compareString(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
 /**
- * Sorts entities in-place using a fully deterministic 5-clause comparator that
- * matches the behaviour historically used by CanvasRenderer:
+ * Strict-weak-ordering comparator derived from a pure lexicographic key tuple
+ * (Option A1: non-depth-sorted entries precede depth-sorted entries within the
+ * same `order`):
  *
- *   1. render.order          (ascending)
- *   2. depthSort Y           (only when both entities have depthSort === true)
- *   3. render.shape          (alphabetical, empty string for missing)
- *   4. render.color          (alphabetical, empty string for missing)
- *   5. entity id             (strict numeric tie-break)
+ *   1. order             (ascending finite number; non-finite -> 0)
+ *   2. depthSort group   (false -> 0 before true -> 1)
+ *   3. y                 (ascending finite number when depthSort === true; 0 otherwise)
+ *   4. shape             (UTF-16 ascending; "" for missing)
+ *   5. color             (UTF-16 ascending; "" for missing)
+ *   6. entity            (ascending numeric tie-break)
+ *
+ * Because every clause depends solely on each entry's normalized key tuple,
+ * irreflexivity, antisymmetry, and transitivity hold for all combinations
+ * including mixed `depthSort` values and `NaN`/non-finite inputs.
+ */
+function compareNormalizedRenderKeys(
+  orderA: number,
+  depthSortA: boolean,
+  yA: number,
+  shapeA: string,
+  colorA: string,
+  entityA: Entity,
+  orderB: number,
+  depthSortB: boolean,
+  yB: number,
+  shapeB: string,
+  colorB: string,
+  entityB: Entity
+): number {
+  if (orderA !== orderB) {
+    return orderA < orderB ? -1 : 1;
+  }
+  const groupA = depthSortA ? 1 : 0;
+  const groupB = depthSortB ? 1 : 0;
+  if (groupA !== groupB) {
+    return groupA - groupB;
+  }
+  if (depthSortA && yA !== yB) {
+    return yA < yB ? -1 : 1;
+  }
+  const shapeCmp = compareString(shapeA, shapeB);
+  if (shapeCmp !== 0) {
+    return shapeCmp;
+  }
+  const colorCmp = compareString(colorA, colorB);
+  if (colorCmp !== 0) {
+    return colorCmp;
+  }
+  if (entityA === entityB) {
+    return 0;
+  }
+  return entityA < entityB ? -1 : 1;
+}
+
+/**
+ * Sorts entities in-place using the shared deterministic strict-weak-ordering
+ * comparator (Option A1: `depthSort: false` before `depthSort: true` within
+ * the same `order`):
+ *
+ *   1. render.order          (ascending finite number; non-finite -> 0)
+ *   2. depthSort group       (false before true)
+ *   3. depthSort Y           (ascending finite number when depthSort === true)
+ *   4. render.shape          (alphabetical, empty string for missing)
+ *   5. render.color          (alphabetical, empty string for missing)
+ *   6. entity id             (strict numeric tie-break)
  *
  * Prefer {@link buildRenderPlan} for new code; this function remains for
  * callers that already hold a plain Entity[] (e.g. tests).
@@ -190,62 +279,55 @@ export function sortEntitiesByRenderOrder<TRegistry extends ComponentRegistry>(
     const renderA = world.getComponent(a, renderType) as RenderComponent | undefined;
     const renderB = world.getComponent(b, renderType) as RenderComponent | undefined;
 
-    const orderA = renderA?.order || 0;
-    const orderB = renderB?.order || 0;
-    if (orderA !== orderB) {
-      return orderA - orderB;
-    }
+    const orderA = normalizeFiniteNumber(renderA?.order);
+    const orderB = normalizeFiniteNumber(renderB?.order);
 
-    if (renderA?.depthSort && renderB?.depthSort) {
-      const transformA = world.getComponent(a, transformType) as TransformComponent | undefined;
-      const transformB = world.getComponent(b, transformType) as TransformComponent | undefined;
-      const yA = transformA ? (transformA.worldY ?? transformA.y) : 0;
-      const yB = transformB ? (transformB.worldY ?? transformB.y) : 0;
-      if (yA !== yB) {
-        return yA - yB;
-      }
-    }
+    const depthSortA = renderA?.depthSort === true;
+    const depthSortB = renderB?.depthSort === true;
 
-    const shapeA = renderA?.shape ?? "";
-    const shapeB = renderB?.shape ?? "";
-    if (shapeA !== shapeB) {
-      return shapeA < shapeB ? -1 : 1;
-    }
+    const transformA = depthSortA ? (world.getComponent(a, transformType) as TransformComponent | undefined) : undefined;
+    const transformB = depthSortB ? (world.getComponent(b, transformType) as TransformComponent | undefined) : undefined;
+    const yA = depthSortA ? normalizeFiniteNumber(transformA ? (transformA.worldY ?? transformA.y) : 0) : 0;
+    const yB = depthSortB ? normalizeFiniteNumber(transformB ? (transformB.worldY ?? transformB.y) : 0) : 0;
 
-    const colorA = renderA?.color ?? "";
-    const colorB = renderB?.color ?? "";
-    if (colorA !== colorB) {
-      return colorA < colorB ? -1 : 1;
-    }
-
-    return a - b;
+    return compareNormalizedRenderKeys(
+      orderA,
+      depthSortA,
+      yA,
+      renderA?.shape ?? "",
+      renderA?.color ?? "",
+      a,
+      orderB,
+      depthSortB,
+      yB,
+      renderB?.shape ?? "",
+      renderB?.color ?? "",
+      b
+    );
   });
 }
 
 /**
- * Comparator used by {@link buildRenderPlan} on pre-extracted entries
- * (zero getComponent calls during sort).
+ * Comparator used by {@link buildRenderPlan} on pre-extracted normalized entries
+ * (zero `getComponent` calls during sort).
  */
 function compareRenderQueueEntries(a: RenderQueueEntry, b: RenderQueueEntry): number {
-  if (a.order !== b.order) {
-    return a.order - b.order;
-  }
-  if (a.depthSort && b.depthSort) {
-    if (a.y !== b.y) {
-      return a.y - b.y;
-    }
-  }
-  const shapeA = a.shape ?? "";
-  const shapeB = b.shape ?? "";
-  if (shapeA !== shapeB) {
-    return shapeA < shapeB ? -1 : 1;
-  }
-  const colorA = a.color ?? "";
-  const colorB = b.color ?? "";
-  if (colorA !== colorB) {
-    return colorA < colorB ? -1 : 1;
-  }
-  return a.entity - b.entity;
+  const depthSortA = a.depthSort === true;
+  const depthSortB = b.depthSort === true;
+  return compareNormalizedRenderKeys(
+    normalizeFiniteNumber(a.order),
+    depthSortA,
+    depthSortA ? normalizeFiniteNumber(a.y) : 0,
+    a.shape ?? "",
+    a.color ?? "",
+    a.entity,
+    normalizeFiniteNumber(b.order),
+    depthSortB,
+    depthSortB ? normalizeFiniteNumber(b.y) : 0,
+    b.shape ?? "",
+    b.color ?? "",
+    b.entity
+  );
 }
 
 /**
@@ -255,8 +337,8 @@ function compareRenderQueueEntries(a: RenderQueueEntry, b: RenderQueueEntry): nu
  * - Resolve viewport dimensions from GameConfig and ScreenConfig
  * - Query Transform+Render entities
  * - Filter out invisible / zero-opacity entities
- * - Pre-extract sort keys into {@link RenderQueueEntry}
- * - Sort with the 5-clause deterministic comparator
+ * - Pre-extract and normalize sort keys into {@link RenderQueueEntry}
+ * - Sort with the strict-weak-ordering comparator (Option A1)
  * - Resolve the main Camera2D (+ VisualOffset) if present
  *
  * Not included (backend-specific):
@@ -265,11 +347,22 @@ function compareRenderQueueEntries(a: RenderQueueEntry, b: RenderQueueEntry): nu
  * - Actual drawing / shape drawers
  * - Scene transitions
  *
+ * Temporal validity and mutability:
+ * - When `entriesBuffer` is provided, the returned `plan.entries` aliases that
+ *   array, grows it as needed, mutates existing entry objects in place, and
+ *   trims it via `entries.length = writeIndex`. Do NOT retain `plan` or its
+ *   `RenderQueueEntry` elements across calls that reuse the same buffer.
+ * - `entry.render` and `entry.transform` are live ECS component references;
+ *   neither `entriesBuffer` reuse nor fresh array allocation provides deep
+ *   immutability or snapshot isolation.
+ * - Callers may safely read `plan.entries[0..plan.entries.length - 1]`,
+ *   `plan.mainCamera`, `plan.viewportWidth`, and `plan.viewportHeight` for the
+ *   current render pass.
+ *
  * @param world - ECS world to plan for
  * @param entriesBuffer - Optional reusable array to avoid per-frame allocation
- *   (CanvasRenderer pattern). When provided and large enough it is reused;
- *   otherwise a new array is allocated. The returned plan.entries is always
- *   this buffer (trimmed via length) or a fresh array.
+ *   (CanvasRenderer pattern). When provided it is reused in place and trimmed
+ *   to the visible entity count via `length`.
  * @public
  */
 export function buildRenderPlan<TRegistry extends ComponentRegistry>(
@@ -325,9 +418,10 @@ export function buildRenderPlan<TRegistry extends ComponentRegistry>(
       continue;
     }
 
-    const order = render.order || 0;
+    const order = normalizeFiniteNumber(render.order);
     const depthSort = render.depthSort === true;
-    const y = transform.worldY ?? transform.y;
+    const rawY = transform.worldY ?? transform.y;
+    const y = depthSort ? normalizeFiniteNumber(rawY) : 0;
     const shape = render.shape;
     const color = render.color;
 

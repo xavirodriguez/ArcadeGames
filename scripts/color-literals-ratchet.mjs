@@ -83,7 +83,6 @@ export const COLOR_LITERAL_ALLOWLIST = [
   { path: "src/games/hitandrun/systems/HitRunFeedbackSystem.ts", reason: "Hit&Run feedback vfx colors" },
   { path: "src/games/platformer/systems/PlatformerDamageSystem.ts", reason: "Platformer damage vfx color" },
   { path: "src/games/pong/systems/PongCollisionSystem.ts", reason: "Pong paddle collision particle colors" },
-  { path: "src/games/shared/pixelfx/PixelFXPaletteAdapter.ts", reason: "PixelFX palette ramp definitions" },
   { path: "src/games/shared/rendering/VFXVisualLabModel.ts", reason: "VFX visual lab preview palette" },
   { path: "src/app/vfx-lab/index.tsx", reason: "VFX Visual Lab screen shell" },
   { path: "src/games/galaxian/EntityFactory.ts", reason: "Galaxian player ship color token" },

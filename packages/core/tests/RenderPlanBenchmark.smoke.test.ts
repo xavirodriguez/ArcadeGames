@@ -5,12 +5,18 @@ import {
 } from "../src/__benchmarks__/renderPlanBenchmark";
 
 describe("RenderPlanBenchmark smoke check", () => {
-  it("runs deterministic scenarios, preserves ordering parity, and produces valid percentile stats", () => {
+  it("runs deterministic scenarios, preserves ordering parity, and produces valid percentile stats", async () => {
     const subset = DEFAULT_SCENARIOS.filter((s) =>
-      ["small-steady-reused", "medium-cull-50-reused", "large-churn-reused", "small-steady-fresh"].includes(s.id)
+      [
+        "small-steady-reused",
+        "medium-cull-50-reused",
+        "large-churn-reused",
+        "large-structural-churn-reused",
+        "small-steady-fresh",
+      ].includes(s.id)
     );
 
-    const report = runRenderPlanBenchmark({
+    const report = await runRenderPlanBenchmark({
       warmupIterations: 5,
       sampleCount: 15,
       allocationBatchFrames: 10,
@@ -18,6 +24,8 @@ describe("RenderPlanBenchmark smoke check", () => {
     });
 
     expect(report.scenarios).toHaveLength(subset.length);
+    expect(typeof report.environment.nodeEnv).toBe("string");
+    expect(typeof report.environment.isDev).toBe("boolean");
 
     for (const s of report.scenarios) {
       expect(s.parityVerified).toBe(true);

@@ -59,7 +59,7 @@
     "test:determinism-scope": "node --import tsx --test scripts/determinism-scope.test.ts",
     "bench:asteroids:smoke": "node --import tsx --test scripts/asteroids-harness/__tests__/smoke.test.ts",
     "bench:asteroids:test": "node --import tsx --test scripts/asteroids-harness/__tests__/",
-    "bench:render-plan": "node --expose-gc --import tsx packages/core/src/__benchmarks__/renderPlanBenchmark.ts",
+    "bench:render-plan": "NODE_ENV=production node --expose-gc --import tsx packages/core/src/__benchmarks__/renderPlanBenchmark.ts",
     "duplication:update-baseline": "pnpm exec tsx scripts/duplication-ratchet.ts --update",
     "check:color-literals": "node --test scripts/color-literals-ratchet.test.mjs && node scripts/color-literals-ratchet.mjs",
     "colors:update-baseline": "node scripts/color-literals-ratchet.mjs --update",

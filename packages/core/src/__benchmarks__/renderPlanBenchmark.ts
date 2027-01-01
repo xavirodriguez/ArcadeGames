@@ -19,6 +19,7 @@ import {
 
 export type DepthSortMode = "all-flat" | "all-depth" | "mixed-ties";
 export type BufferMode = "reused-buffer" | "fresh-array";
+export type ChurnMode = "none" | "visibility" | "structural";
 
 export interface ScenarioConfig {
   id: string;
@@ -26,6 +27,7 @@ export interface ScenarioConfig {
   culledRatio: number;
   depthSortMode: DepthSortMode;
   churnRatio: number;
+  churnMode?: ChurnMode;
   bufferMode: BufferMode;
 }
 
@@ -72,6 +74,8 @@ export interface EnvironmentMetadata {
   timestampIso: string;
   nodeVersion: string;
   v8Version: string;
+  nodeEnv: string;
+  isDev: boolean;
   platform: string;
   arch: string;
   cpuModel: string;
@@ -90,19 +94,20 @@ export interface BenchmarkReport {
 }
 
 export const DEFAULT_SCENARIOS: readonly ScenarioConfig[] = [
-  { id: "small-steady-reused", entityCount: 32, culledRatio: 0, depthSortMode: "all-depth", churnRatio: 0, bufferMode: "reused-buffer" },
-  { id: "small-steady-fresh", entityCount: 32, culledRatio: 0, depthSortMode: "all-depth", churnRatio: 0, bufferMode: "fresh-array" },
-  { id: "medium-steady-reused", entityCount: 250, culledRatio: 0, depthSortMode: "all-depth", churnRatio: 0, bufferMode: "reused-buffer" },
-  { id: "medium-steady-fresh", entityCount: 250, culledRatio: 0, depthSortMode: "all-depth", churnRatio: 0, bufferMode: "fresh-array" },
-  { id: "medium-cull-50-reused", entityCount: 250, culledRatio: 0.5, depthSortMode: "all-depth", churnRatio: 0, bufferMode: "reused-buffer" },
-  { id: "medium-cull-90-reused", entityCount: 250, culledRatio: 0.9, depthSortMode: "all-depth", churnRatio: 0, bufferMode: "reused-buffer" },
-  { id: "medium-flat-reused", entityCount: 250, culledRatio: 0, depthSortMode: "all-flat", churnRatio: 0, bufferMode: "reused-buffer" },
-  { id: "medium-mixed-ties-reused", entityCount: 250, culledRatio: 0, depthSortMode: "mixed-ties", churnRatio: 0, bufferMode: "reused-buffer" },
-  { id: "large-steady-reused", entityCount: 1500, culledRatio: 0, depthSortMode: "all-depth", churnRatio: 0, bufferMode: "reused-buffer" },
-  { id: "large-steady-fresh", entityCount: 1500, culledRatio: 0, depthSortMode: "all-depth", churnRatio: 0, bufferMode: "fresh-array" },
-  { id: "large-mixed-ties-reused", entityCount: 1500, culledRatio: 0.2, depthSortMode: "mixed-ties", churnRatio: 0, bufferMode: "reused-buffer" },
-  { id: "large-churn-reused", entityCount: 1500, culledRatio: 0, depthSortMode: "mixed-ties", churnRatio: 0.8, bufferMode: "reused-buffer" },
-  { id: "large-churn-fresh", entityCount: 1500, culledRatio: 0, depthSortMode: "mixed-ties", churnRatio: 0.8, bufferMode: "fresh-array" },
+  { id: "small-steady-reused", entityCount: 32, culledRatio: 0, depthSortMode: "all-depth", churnRatio: 0, churnMode: "none", bufferMode: "reused-buffer" },
+  { id: "small-steady-fresh", entityCount: 32, culledRatio: 0, depthSortMode: "all-depth", churnRatio: 0, churnMode: "none", bufferMode: "fresh-array" },
+  { id: "medium-steady-reused", entityCount: 250, culledRatio: 0, depthSortMode: "all-depth", churnRatio: 0, churnMode: "none", bufferMode: "reused-buffer" },
+  { id: "medium-steady-fresh", entityCount: 250, culledRatio: 0, depthSortMode: "all-depth", churnRatio: 0, churnMode: "none", bufferMode: "fresh-array" },
+  { id: "medium-cull-50-reused", entityCount: 250, culledRatio: 0.5, depthSortMode: "all-depth", churnRatio: 0, churnMode: "none", bufferMode: "reused-buffer" },
+  { id: "medium-cull-90-reused", entityCount: 250, culledRatio: 0.9, depthSortMode: "all-depth", churnRatio: 0, churnMode: "none", bufferMode: "reused-buffer" },
+  { id: "medium-flat-reused", entityCount: 250, culledRatio: 0, depthSortMode: "all-flat", churnRatio: 0, churnMode: "none", bufferMode: "reused-buffer" },
+  { id: "medium-mixed-ties-reused", entityCount: 250, culledRatio: 0, depthSortMode: "mixed-ties", churnRatio: 0, churnMode: "none", bufferMode: "reused-buffer" },
+  { id: "large-steady-reused", entityCount: 1500, culledRatio: 0, depthSortMode: "all-depth", churnRatio: 0, churnMode: "none", bufferMode: "reused-buffer" },
+  { id: "large-steady-fresh", entityCount: 1500, culledRatio: 0, depthSortMode: "all-depth", churnRatio: 0, churnMode: "none", bufferMode: "fresh-array" },
+  { id: "large-mixed-ties-reused", entityCount: 1500, culledRatio: 0.2, depthSortMode: "mixed-ties", churnRatio: 0, churnMode: "none", bufferMode: "reused-buffer" },
+  { id: "large-churn-reused", entityCount: 1500, culledRatio: 0, depthSortMode: "mixed-ties", churnRatio: 0.8, churnMode: "visibility", bufferMode: "reused-buffer" },
+  { id: "large-churn-fresh", entityCount: 1500, culledRatio: 0, depthSortMode: "mixed-ties", churnRatio: 0.8, churnMode: "visibility", bufferMode: "fresh-array" },
+  { id: "large-structural-churn-reused", entityCount: 1500, culledRatio: 0, depthSortMode: "mixed-ties", churnRatio: 0.2, churnMode: "structural", bufferMode: "reused-buffer" },
 ];
 
 const SHAPES = ["hero", "enemy_a", "enemy_b", "pickup", "spark", "crate"] as const;
@@ -113,6 +118,9 @@ interface FixtureContext {
   entities: number[];
   baseVisible: boolean[];
   baseOpacity: number[];
+  baseRenderComponents: RenderComponent[];
+  structuralChurnFlags: boolean[];
+  structuralActiveState: boolean[];
   visibleCountSteady: number;
   visibleCountAlt: number;
 }
@@ -145,6 +153,9 @@ function buildFixtureWorld(config: ScenarioConfig): FixtureContext {
   const entities: number[] = [];
   const baseVisible: boolean[] = [];
   const baseOpacity: number[] = [];
+  const baseRenderComponents: RenderComponent[] = [];
+  const structuralChurnFlags: boolean[] = [];
+  const structuralActiveState: boolean[] = [];
   let visibleCountSteady = 0;
 
   for (let i = 0; i < config.entityCount; i++) {
@@ -190,7 +201,7 @@ function buildFixtureWorld(config: ScenarioConfig): FixtureContext {
       worldScaleY: 1,
       dirty: false,
     });
-    world.addComponent(entity, {
+    const renderComponent: RenderComponent = {
       type: "Render",
       visible,
       opacity,
@@ -201,11 +212,16 @@ function buildFixtureWorld(config: ScenarioConfig): FixtureContext {
       hitFlashFrames: 0,
       shape,
       color,
-    });
+    };
+    world.addComponent(entity, renderComponent);
 
     entities.push(entity);
     baseVisible.push(visible);
     baseOpacity.push(opacity);
+    baseRenderComponents.push(renderComponent);
+    const churnSelected = ((i * 17 + 3) % 100) / 100 >= 1 - config.churnRatio;
+    structuralChurnFlags.push(churnSelected);
+    structuralActiveState.push(true);
     if (visible && opacity !== 0) {
       visibleCountSteady++;
     }
@@ -228,14 +244,44 @@ function buildFixtureWorld(config: ScenarioConfig): FixtureContext {
     entities,
     baseVisible,
     baseOpacity,
+    baseRenderComponents,
+    structuralChurnFlags,
+    structuralActiveState,
     visibleCountSteady,
     visibleCountAlt,
   };
 }
 
-function applyChurnFrame(ctx: FixtureContext, frameIndex: number, churnRatio: number): void {
-  if (churnRatio <= 0) return;
+function resolveChurnMode(config: ScenarioConfig): ChurnMode {
+  if (config.churnMode) return config.churnMode;
+  return config.churnRatio > 0 ? "visibility" : "none";
+}
+
+function applyChurnFrame(
+  ctx: FixtureContext,
+  frameIndex: number,
+  churnRatio: number,
+  churnMode: ChurnMode
+): void {
+  if (churnRatio <= 0 || churnMode === "none") return;
   const shrunk = frameIndex % 2 === 1;
+
+  if (churnMode === "structural") {
+    for (let i = 0; i < ctx.entities.length; i++) {
+      if (!ctx.structuralChurnFlags[i]) continue;
+      const entity = ctx.entities[i]!;
+      const shouldBeActive = !shrunk;
+      if (ctx.structuralActiveState[i] === shouldBeActive) continue;
+      if (shouldBeActive) {
+        ctx.world.addComponent(entity, ctx.baseRenderComponents[i]!);
+      } else {
+        ctx.world.removeComponent(entity, "Render");
+      }
+      ctx.structuralActiveState[i] = shouldBeActive;
+    }
+    return;
+  }
+
   const keepThreshold = 1 - churnRatio;
   for (let i = 0; i < ctx.entities.length; i++) {
     const render = ctx.world.getMutableComponent(ctx.entities[i]!, "Render");
@@ -251,12 +297,22 @@ function applyChurnFrame(ctx: FixtureContext, frameIndex: number, churnRatio: nu
   }
 }
 
+function normalizeFiniteNumber(value: number | undefined): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
 function compareEntriesA1(a: RenderQueueEntry, b: RenderQueueEntry): number {
-  if (a.order !== b.order) return a.order < b.order ? -1 : 1;
-  const ga = a.depthSort ? 1 : 0;
-  const gb = b.depthSort ? 1 : 0;
+  const orderA = normalizeFiniteNumber(a.order);
+  const orderB = normalizeFiniteNumber(b.order);
+  if (orderA !== orderB) return orderA < orderB ? -1 : 1;
+  const ga = a.depthSort === true ? 1 : 0;
+  const gb = b.depthSort === true ? 1 : 0;
   if (ga !== gb) return ga - gb;
-  if (a.depthSort && a.y !== b.y) return a.y < b.y ? -1 : 1;
+  if (ga === 1) {
+    const yA = normalizeFiniteNumber(a.y);
+    const yB = normalizeFiniteNumber(b.y);
+    if (yA !== yB) return yA < yB ? -1 : 1;
+  }
   const sa = a.shape ?? "";
   const sb = b.shape ?? "";
   if (sa !== sb) return sa < sb ? -1 : 1;
@@ -373,13 +429,20 @@ function runCandidatePass(
   return writeIndex;
 }
 
-function measureAllocations(
+function yieldForGcEntries(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 15);
+  });
+}
+
+async function measureAllocations(
   ctx: FixtureContext,
   config: ScenarioConfig,
   batchFrames: number
-): AllocationProxyStats {
+): Promise<AllocationProxyStats> {
   const maybeGc = (globalThis as { gc?: () => void }).gc;
   const exposeGcAvailable = typeof maybeGc === "function";
+  const churnMode = resolveChurnMode(config);
 
   let gcCount = 0;
   let gcTotalMs = 0;
@@ -395,15 +458,21 @@ function measureAllocations(
   const buffer: RenderQueueEntry[] | undefined = config.bufferMode === "reused-buffer" ? [] : undefined;
   let aliasMatches = 0;
 
+  // Pre-warm buffer & steady fixture state before heapBefore so steady scenarios
+  // measure per-frame steady allocations instead of frame-0 buffer population.
+  applyChurnFrame(ctx, 0, config.churnRatio, churnMode);
+  buildRenderPlan(ctx.world, buffer);
+
   if (maybeGc) maybeGc();
+  await yieldForGcEntries();
   const heapBefore = process.memoryUsage().heapUsed;
 
-  // Reset GC counters after pre-batch collection so only in-batch GCs count.
+  // Reset GC counters after pre-batch collection and observer flush.
   gcCount = 0;
   gcTotalMs = 0;
 
   for (let i = 0; i < batchFrames; i++) {
-    applyChurnFrame(ctx, i, config.churnRatio);
+    applyChurnFrame(ctx, i, config.churnRatio, churnMode);
     const plan = buildRenderPlan(ctx.world, buffer);
     if (buffer && plan.entries === buffer) {
       aliasMatches++;
@@ -411,12 +480,16 @@ function measureAllocations(
   }
 
   const heapImmediate = process.memoryUsage().heapUsed;
+  // Wait for Node perf_hooks to flush async GC notifications from the batch
+  // before running post-batch forced collection.
+  await yieldForGcEntries();
   const gcCountDuringBatch = gcCount;
   const gcTotalMsDuringBatch = gcTotalMs;
 
   let retainedHeapDeltaBytesPerFrame: number | null = null;
   if (maybeGc) {
     maybeGc();
+    await yieldForGcEntries();
     const heapAfterGc = process.memoryUsage().heapUsed;
     retainedHeapDeltaBytesPerFrame = (heapAfterGc - heapBefore) / batchFrames;
   }
@@ -447,10 +520,15 @@ function collectEnvironmentMetadata(): EnvironmentMetadata {
     gitCommit = "unavailable";
   }
   const cpus = os.cpus();
+  const nodeEnv = process.env.NODE_ENV ?? "unset";
+  const devFlag = (globalThis as { __DEV__?: boolean }).__DEV__;
+  const isDev = typeof devFlag === "boolean" ? devFlag : nodeEnv !== "production";
   return {
     timestampIso: new Date().toISOString(),
     nodeVersion: process.version,
     v8Version: process.versions.v8,
+    nodeEnv,
+    isDev,
     platform: `${os.platform()} ${os.release()}`,
     arch: os.arch(),
     cpuModel: cpus[0]?.model ?? "unknown",
@@ -468,7 +546,7 @@ export interface BenchmarkOptions {
   scenarios?: readonly ScenarioConfig[];
 }
 
-export function runRenderPlanBenchmark(options: BenchmarkOptions = {}): BenchmarkReport {
+export async function runRenderPlanBenchmark(options: BenchmarkOptions = {}): Promise<BenchmarkReport> {
   const warmupIterations = options.warmupIterations ?? 200;
   const sampleCount = options.sampleCount ?? 1_000;
   const allocationBatchFrames = options.allocationBatchFrames ?? 500;
@@ -478,6 +556,7 @@ export function runRenderPlanBenchmark(options: BenchmarkOptions = {}): Benchmar
 
   for (const config of scenarios) {
     const ctx = buildFixtureWorld(config);
+    const churnMode = resolveChurnMode(config);
     const e2eBuffer: RenderQueueEntry[] | undefined = config.bufferMode === "reused-buffer" ? [] : undefined;
     const stageExtractBuffer: RenderQueueEntry[] | undefined = config.bufferMode === "reused-buffer" ? [] : undefined;
 
@@ -487,15 +566,22 @@ export function runRenderPlanBenchmark(options: BenchmarkOptions = {}): Benchmar
       () => {
         buildRenderPlan(ctx.world, e2eBuffer);
       },
-      config.churnRatio > 0 ? (iter) => applyChurnFrame(ctx, iter, config.churnRatio) : undefined
+      churnMode !== "none" ? (iter) => applyChurnFrame(ctx, iter, config.churnRatio, churnMode) : undefined
     );
 
     // Ensure steady fixture state for isolated stage probes.
-    applyChurnFrame(ctx, 0, config.churnRatio);
+    applyChurnFrame(ctx, 0, config.churnRatio, churnMode);
 
-    const queryAndContext = sampleTimed(warmupIterations, sampleCount, () => {
-      probeQueryAndContext(ctx.world);
-    });
+    const queryAndContext = sampleTimed(
+      warmupIterations,
+      sampleCount,
+      () => {
+        probeQueryAndContext(ctx.world);
+      },
+      churnMode === "structural" ? (iter) => applyChurnFrame(ctx, iter, config.churnRatio, churnMode) : undefined
+    );
+
+    applyChurnFrame(ctx, 0, config.churnRatio, churnMode);
 
     const componentReadsAndFilter = sampleTimed(warmupIterations, sampleCount, () => {
       runCandidatePass(ctx.world, "filter-only");
@@ -536,7 +622,7 @@ export function runRenderPlanBenchmark(options: BenchmarkOptions = {}): Benchmar
     const stageSumP50Ms =
       queryAndContext.p50Ms + readsFilterAndExtract.p50Ms + sortOnly.p50Ms;
 
-    const allocations = measureAllocations(ctx, config, allocationBatchFrames);
+    const allocations = await measureAllocations(ctx, config, allocationBatchFrames);
 
     results.push({
       config,
@@ -577,6 +663,7 @@ export function formatMarkdownReport(report: BenchmarkReport): string {
   lines.push(`- **Timestamp**: ${env.timestampIso}`);
   lines.push(`- **Git commit**: \`${env.gitCommit}\``);
   lines.push(`- **Runtime**: Node ${env.nodeVersion} (V8 ${env.v8Version})`);
+  lines.push(`- **Mode**: \`NODE_ENV=${env.nodeEnv}\`, \`__DEV__=${env.isDev}\``);
   lines.push(`- **OS / Arch**: ${env.platform} (${env.arch})`);
   lines.push(`- **CPU / RAM**: ${env.cpuModel} (${env.cpuCores} cores), ${env.totalMemoryGb} GiB`);
   lines.push(`- **GC hook (\`--expose-gc\`)**: ${env.exposeGc ? "enabled" : "disabled"}`);
@@ -628,14 +715,16 @@ if (cliEntry === "renderPlanBenchmark.ts" || cliEntry === "renderPlanBenchmark.j
   const args = new Set(process.argv.slice(2));
   const quick = args.has("--quick");
   const json = args.has("--json");
-  const report = runRenderPlanBenchmark(
-    quick
-      ? { warmupIterations: 20, sampleCount: 50, allocationBatchFrames: 50 }
-      : undefined
-  );
-  if (json) {
-    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
-  } else {
-    process.stdout.write(`${formatMarkdownReport(report)}\n`);
-  }
+  void (async () => {
+    const report = await runRenderPlanBenchmark(
+      quick
+        ? { warmupIterations: 20, sampleCount: 50, allocationBatchFrames: 50 }
+        : undefined
+    );
+    if (json) {
+      process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+    } else {
+      process.stdout.write(`${formatMarkdownReport(report)}\n`);
+    }
+  })();
 }

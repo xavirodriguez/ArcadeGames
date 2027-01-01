@@ -16,7 +16,7 @@
 
 | Field | Value |
 |-------|-------|
-| **TR-ID** | Contrato funcional de `restart()` — hallazgo B.7 del PASO B (`EJECUCION_BASEGAME_LOG.md`) |
+| **TR-ID** | Contrato funcional de `restart()` — hallazgo B.7 del PASO B (`docs/audit/EJECUCION_BASEGAME_LOG.md`) |
 | **ADR Refs** | ADR-001 (ECS Architecture); **ADR-014** (propiedad de la transición en restart) — `docs/architecture/ADR-014-basegame-kernel-restart-ownership.md` |
 | **GDD Coverage** | Fundación core (`GDD-CORE-01`, kernel de estados arcade) |
 | **Epic** | EP-001 |

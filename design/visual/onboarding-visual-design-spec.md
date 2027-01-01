@@ -1,5 +1,6 @@
 # Visual Design Spec: Platformer Onboarding Screen
 
+> **Fuente de verdad vigente (Fase 3):** esta especificación (2026-12-11) consolida el diseño visual para implementación sobre la propuesta previa de Fase 2 en `design/ux/onboarding-visual-design-PART1.md`–`PART4.md`.
 > **Status:** Draft — for ui-programmer implementation (Phase 3 of `/team-ui` pipeline)
 > **Author:** art-director
 > **Date:** 2026-12-11

@@ -1,5 +1,7 @@
 # Onboarding Screen — Phase 2 Visual Design (PART 1 of 4)
 
+> ⚠️ **PROPUESTA ANTERIOR (Fase 2, 2026-12-10):** La especificación visual vigente para implementación está en [`design/visual/onboarding-visual-design-spec.md`](../visual/onboarding-visual-design-spec.md). Se conserva este documento como referencia histórica de Fase 2.
+
 **Document status:** Design proposal for PO review — Phase 2 (Visual Design) only. No implementation.
 **Art Director:** Subagent
 **Date:** 2026-12-10

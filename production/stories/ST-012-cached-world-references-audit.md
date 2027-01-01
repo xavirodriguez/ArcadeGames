@@ -16,7 +16,7 @@
 
 | Field | Value |
 |-------|-------|
-| **TR-ID** | Integridad del `World` tras restart — hallazgo B.7 (`EJECUCION_BASEGAME_LOG.md`); patrón getter en `docs/agents/OPERATING_CONTRACT.md` (fila Hit & Run) |
+| **TR-ID** | Integridad del `World` tras restart — hallazgo B.7 (`docs/audit/EJECUCION_BASEGAME_LOG.md`); patrón getter en `docs/agents/OPERATING_CONTRACT.md` (fila Hit & Run) |
 | **ADR Refs** | ADR-001 (ECS Architecture) |
 | **GDD Coverage** | Fundación core (`GDD-CORE-01`, ciclo de vida de `World`) |
 | **Epic** | EP-001 |
@@ -56,7 +56,7 @@
 
 ### Relacionado, fuera de alcance
 
-- Los listeners **externos** del `EventBus` del juego se pierden en restart por `eventBus.clear()` (no se re-suscriben solos): limitación registrada en `INVESTIGACION_BASEGAME.md` §5. Es un problema de identidad del bus, no del `World`; se enlaza como referencia y se decidirá si merece historia propia. No mezclar en esta migración salvo que la auditoría demuestre que comparten consumidor y corrección.
+- Los listeners **externos** del `EventBus` del juego se pierden en restart por `eventBus.clear()` (no se re-suscriben solos): limitación registrada en `docs/audit/INVESTIGACION_BASEGAME.md` §5. Es un problema de identidad del bus, no del `World`; se enlaza como referencia y se decidirá si merece historia propia. No mezclar en esta migración salvo que la auditoría demuestre que comparten consumidor y corrección.
 
 ---
 
@@ -74,7 +74,7 @@
 ## Out of Scope / Dependencies
 
 - Independiente de ST-011 (kernel) y ST-013 (WebAudio). No bloquea la corrección principal.
-- No incluye cambio de semántica del `EventBus` (ver §5 de `INVESTIGACION_BASEGAME.md`).
+- No incluye cambio de semántica del `EventBus` (ver §5 de `docs/audit/INVESTIGACION_BASEGAME.md`).
 
 ## Notes
 

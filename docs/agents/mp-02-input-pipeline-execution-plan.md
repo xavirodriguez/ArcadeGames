@@ -3,7 +3,7 @@
 **Status:** Approved (policy confirmed 2026-12-21) — implementing via TDD
 **Phase:** MP-02 of the multiplayer infrastructure roadmap (MP-01 audit closed)
 **Branch:** `fix/mp-02-input-pipeline-consistency` (base: `master` @ `4ee5c09`)
-**Design source:** MP-02 technical design (reordering policy per PR6 spec), validated against `Implementación de PR3–PR.md` lines 244-293.
+**Design source:** MP-02 technical design (reordering policy per PR6 spec, consolidated in [ADR-012](../specs/adr-012-input-acceptance-policy.md)).
 
 ## 1. Problem (MP-A01, verified at `4ee5c09`)
 
@@ -13,10 +13,9 @@ overwrites unconditionally and `get()` validates tick identity, so a duplicate f
 with the **same tick and different content** silently replaced the already-accepted
 frame. The in-code comment ("Duplicates are naturally rejected") was factually wrong.
 
-Root cause: PR6 ("Network Validator & Buffer Integration",
-`Implementación de PR3–PR.md:235-293`) was implemented partially — the ring buffer
+Root cause: PR6 ("Network Validator & Buffer Integration", now governed by [ADR-012](../specs/adr-012-input-acceptance-policy.md)) was implemented partially — the ring buffer
 replaced the linear array, but the specified deduplication check
-`buffer.get(tick) !== undefined` (line 268) was never added to `handleInputMessage`.
+`buffer.get(tick) !== undefined` was never added to `handleInputMessage`.
 
 ## 2. Approved policy (decision recorded in ADR-012)
 

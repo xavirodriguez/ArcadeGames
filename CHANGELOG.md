@@ -6,13 +6,13 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 y este proyecto se adhiere (pendiente de decisión del PO, véase la nota de
 versionado) a [Semantic Versioning](https://semver.org/lang/es/).
 
-> **Nota de método (verificable):** este changelog se ha poblado desde el
-> historial real de Git en la rama `fix/3games` (HEAD
-> `82cdc3206b8f8181b646f4e9048f175187f99d26`, 2026-12-12; 5110 commits desde
-> el commit inicial `01a5ac034` del 2026-07-27). No existen tags en el
-> repositorio (`git tag` no devuelve ninguno), por lo que no se inventan
-> versiones ni fechas de release: todo el trabajo posterior al último hito
-> identificable se recoge en `Unreleased`.
+> **Nota de método (verificable):** este changelog recoge el historial del
+> proyecto sobre la rama `master` (última consolidación documental sobre
+> `cf145bee`, 2027-01-01; base histórica inicial `01a5ac034` del 2026-07-27 y
+> corte previo en `fix/3games` `82cdc3206`, 2026-12-12). No existen tags de
+> release en el repositorio (`git tag` no devuelve ninguno), por lo que no se
+> inventan versiones ni fechas de release: todo el trabajo posterior al último
+> hito identificable se recoge en `Unreleased`.
 
 ## Versioning note — contradicción v1.0.0 (dry-run) vs v0.1.0 (alpha)
 
@@ -20,7 +20,7 @@ Existen dos documentos de release con versiones incompatibles. Este changelog
 **no los reescribe ni elige uno por su cuenta**; registra el hecho y deja la
 decisión al PO:
 
-- `production/releases/launch-checklist-2026-12-09.md` (generado el
+- `production/release/launch-checklist-2026-12-09.md` (generado el
   2026-12-09) declara `Version: 1.0.0` y `Target Launch: 2026-12-09
   (DRY RUN — not yet written to disk until confirmed)`. Es un checklist de
   ensayo (dry-run) con el veredicto «NOT READY», no una release publicada.
@@ -44,6 +44,17 @@ decisión, las release notes por producto usan la sección `Unreleased` y este
 changelog no asigna números de versión a releases.
 
 ## [Unreleased]
+
+### 2026-12-13 — 2027-01-01
+
+- **Changed (docs & architecture):** consolidación documental de ArcadeKernel
+  (limpieza de duplicados, reconstrucción de índices de historias/épicas,
+  unificación de `production/release/`, mapa central `docs/README.md` y
+  registro ADR).
+- **Added (content & engine):** completada la migración de contenido
+  `arcade-esteroids` (`EP-010`: `shogun`, `streets` y niveles de `asteroids`),
+  hardening de contratos de audio, replay (`ReplayEnvelopeV2`), trails Skia y
+  auditoría de limpieza Knip (`#1347`).
 
 ### 2026-12-12
 

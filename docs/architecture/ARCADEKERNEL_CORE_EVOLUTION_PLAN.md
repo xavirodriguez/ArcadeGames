@@ -1,8 +1,8 @@
-# TINY ASTER — Plan técnico de evolución del núcleo de simulación
+# ArcadeKernel — Plan técnico de evolución del núcleo de simulación
 
 **Repositorio:** xavirodriguez/ArcadeGames  
 **Paquete:** @arcadekernel/core  
-**Referencia:** master, 21/12/2026  
+**Referencia:** master (actualizado 2027-01-01; referencia original 21/12/2026)  
 **Estrategia:** tres iniciativas, tres PRs principales.
 
 ## Objetivo
@@ -361,11 +361,11 @@ Incluir:
 
 I1 es independiente y puede desarrollarse en paralelo con el análisis de I2. Cerrar I2 antes de implementar I3, porque la ejecución manual depende de una política estable para el buffer y las excepciones.
 
-| Entrega | Alcance | Resultado |
-|---|---|---|
-| PR-1 | Entry point /simulation | Core independiente |
-| PR-2 | Snapshot y CommandBuffer | Estado consistente |
-| PR-3 | Ejecución, RNG y componentes | API predecible |
+| Entrega | Alcance | Resultado | Estado actual (2027-01-01) |
+|---|---|---|---|
+| PR-1 | Entry point /simulation | Core independiente | **Implementado** (`packages/core/src/simulation.ts`) |
+| PR-2 | Snapshot y CommandBuffer | Estado consistente | **Implementado** (`SnapshotRoundTrip.test.ts`, `WorldCommandBuffer.test.ts`) |
+| PR-3 | Ejecución, RNG y componentes | API predecible | **En curso / parcial** (revisar criterios de `I3` en `packages/core/`) |
 
 Cada PR debe permanecer independiente y ser revisable sin necesitar cambios de los siguientes.
 

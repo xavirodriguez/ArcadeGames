@@ -16,7 +16,7 @@
 
 | Field | Value |
 |-------|-------|
-| **TR-ID** | Estabilidad de la suite completa — flakes documentados en PASO B §B.5 (`EJECUCION_BASEGAME_LOG.md`) |
+| **TR-ID** | Estabilidad de la suite completa — flakes documentados en PASO B §B.5 (`docs/audit/EJECUCION_BASEGAME_LOG.md`) |
 | **ADR Refs** | ADR-001 (ECS Architecture); presupuestos de rendimiento existentes en cada test |
 | **GDD Coverage** | Fundación core (`GDD-CORE-01`, estrategia de verificación) |
 | **Epic** | EP-001 |

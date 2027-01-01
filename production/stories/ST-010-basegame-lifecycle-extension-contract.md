@@ -16,7 +16,7 @@
 
 | Field | Value |
 |-------|-------|
-| **TR-ID** | BaseGame restart lifecycle — corrección principal en `21f8b00a6` (`EJECUCION_BASEGAME_LOG.md`, PASO B/§B.4) |
+| **TR-ID** | BaseGame restart lifecycle — corrección principal en `21f8b00a6` (`docs/audit/EJECUCION_BASEGAME_LOG.md`, PASO B/§B.4) |
 | **ADR Refs** | ADR-001 (ECS Architecture); sin ADR nueva salvo excepción justificada |
 | **GDD Coverage** | Fundación core (`GDD-CORE-01`, subsistema de ciclo de vida de `BaseGame`) |
 | **Epic** | EP-001 |
@@ -69,7 +69,7 @@ Desde `21f8b00a6`, `restart()` ejecuta `teardownSimulation()` (que invoca `onTea
 ## Out of Scope / Dependencies
 
 - Independiente de ST-011…ST-014. Protege directamente la corrección de `21f8b00a6`; puede integrarse en la misma PR si esta se reabre, o ir en PR propia inmediata posterior.
-- Relacionado (no incluido): limitación de listeners externos del `EventBus` registrada en `INVESTIGACION_BASEGAME.md` §5.
+- Relacionado (no incluido): limitación de listeners externos del `EventBus` registrada en `docs/audit/INVESTIGACION_BASEGAME.md` §5.
 
 ## Notes
 

@@ -16,7 +16,7 @@
 | **QA sign-off report (`/team-qa`)** | **Missing** | No formal `APPROVED` / `APPROVED WITH CONDITIONS` QA sign-off in `production/qa/`. |
 | **Story test evidence** | **Incomplete** | `production/qa/evidence/` only has `CI-BASELINE-2026-12-05.md` and `DRIVING-calibration.md`. |
 | **Playtest reports** | **Incomplete** | Only `production/qa/playtests/PT-001-asteroids-first-impression.md` (Dec 3, Fun Rating 3.5/5, MP untested). |
-| **Release / Launch checklists** | **Incomplete** | `production/releases/launch-checklist-2026-12-09.md` (`DRY RUN`, 0 checkboxes ticked) vs `production/release/release-checklist-v0.1.0.md` (`PLANNING` for 2026-12-20). |
+| **Release / Launch checklists** | **Incomplete** | `production/release/launch-checklist-2026-12-09.md` (`DRY RUN`, 0 checkboxes ticked) vs `production/release/release-checklist-v0.1.0.md` (`PLANNING` for 2026-12-20). |
 | **Changelog / patch notes** | **Missing** | `CHANGELOG.md` and `docs/CHANGELOG.md` not found. |
 | **Legal & Accessibility docs** | **Missing** | `PRIVACY.md`, `EULA.md`, and `design/accessibility-requirements.md` not found. |
 | **Store metadata / key art** | **Missing** | No store copy, screenshots, trailers, or age ratings verified. |
@@ -41,6 +41,6 @@
 ### Blockers & Next Steps
 1. **QA Sign-off:** Run `/team-qa` to produce a formal QA sign-off report and holistic release test plan.
 2. **Release & Legal Docs:** Create `CHANGELOG.md`, `PRIVACY.md`, `EULA.md`, and `design/accessibility-requirements.md`.
-3. **Checklist & Scope Alignment:** Reconcile `v1.0.0` vs `v0.1.0` alpha target and complete `production/releases/launch-checklist-2026-12-09.md`.
+3. **Checklist & Scope Alignment:** Reconcile `v1.0.0` vs `v0.1.0` alpha target and complete `production/release/launch-checklist-2026-12-09.md`.
 4. **Platform & Security Verification:** Run `/perf-profile`, `/security-audit`, and verify clean iOS/Android/Web release builds + Colyseus multiplayer stress test.
 5. **Art & Storefront:** Complete or descope placeholder assets in `design/assets/asset-manifest.md` and prepare store metadata/key art.

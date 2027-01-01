@@ -284,6 +284,6 @@ Hoy es **2026-12-10**. Las fechas límite de BUG-002, BUG-003 y BUG-004 ya venci
 - `production/qa/bugs/closed/BUG-003-test-ci-baseline-failures.md`
 - `production/qa/bugs/closed/BUG-004-docs-check-stale-ratchet-baselines.md`
 - `production/qa/gates/M0.md`
-- `production/releases/launch-checklist-2026-12-09.md`
+- `production/release/launch-checklist-2026-12-09.md`
 - `AGENTS.md`
 - `docs/agents/OPERATING_CONTRACT.md`

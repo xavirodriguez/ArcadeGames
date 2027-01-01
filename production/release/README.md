@@ -1,18 +1,24 @@
 # Release Artifacts
 
 > Managed by `/release-checklist`, `/launch-checklist`, `/team-release`
+> Consolidated into `production/release/` (historical `production/releases/` merged here).
 
 ## Structure
 ```
 production/release/
-├── release-notes-v1.0.0.md
-├── launch-checklist-v1.0.0.md
-├── store-metadata/
-│   ├── ios/
-│   ├── android/
-│   └── web/
-├── certs/
-└── rollback-plan.md
+├── README.md
+├── release-targets.json
+├── gate-report.json
+├── release-checklist-v0.1.0.md
+├── launch-checklist-2026-12-09.md   (historical dry-run)
+├── release-notes-asteroids.md
+├── release-notes-platformer.md
+├── release-notes-racing.md
+├── asset-audit-2026-12-11.md
+├── expo-audit-2026-12-11.md
+├── build-matrix-2026-12.md
+├── rehearsal-2026-12.md
+└── release-tracking-2026-12.md
 ```
 
 ## Release Checklist (per `/launch-checklist`)

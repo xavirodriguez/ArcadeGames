@@ -2,7 +2,7 @@
 
 ## 1. App shell
 
-Expo Router en `app/`. Pantallas: home, selección de juego, juego, settings.
+Expo Router en `src/app/`. Incluye `_layout.tsx`, `+html.tsx`, el selector principal `index.tsx`, una ruta por juego (`src/app/<game>/index.tsx`, p. ej. `asteroids`, `pong`, `shogun`, `streets`, `vertical-shmup`, `tower-defense`) y utilidades (`campaign`, `sound-lab`, `vfx-lab`, `webaudio-harness`).
 
 ## 2. useGame hook
 
@@ -26,7 +26,7 @@ La localización es **app-owned**: los paquetes de simulación no importan dicci
 
 ## Ejercicio 12
 
-1. Lee `app/` (rutas) y un componente de juego.
+1. Lee `src/app/` (rutas) y un componente de juego bajo `src/games/`.
 2. Traza cómo se monta `PongGame` en una pantalla.
 3. Identifica dónde se inyecta el renderer (Canvas/Skia).
 

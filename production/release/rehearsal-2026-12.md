@@ -29,7 +29,7 @@
 ### 2.1 Presupuestos documentados encontrados (criterio de comparación)
 
 - `docs/framework/technical-preferences.md:33-36`: **60 FPS → 16.67 ms de frame total**; paso fijo `1/60s`; techos de atlas/sprites; memoria por pooling (sin cifra MB).
-- `production/release/release-checklist-v0.1.0.md:37` y `production/releases/launch-checklist-2026-12-09.md:94`: **frame time P99 ≤ 16.6 ms**.
+- `production/release/release-checklist-v0.1.0.md:37` y `production/release/launch-checklist-2026-12-09.md:94`: **frame time P99 ≤ 16.6 ms**.
 - Umbrales dentro de los propios benchmarks: `packages/core/tests/BroadphaseScaleBenchmark.test.ts:65` exige `< 200 ms` por escala; `TickBenchmark.test.ts:15-16` solo exige `msPerTick > 0` (sin techo).
 
 **Decisión de comparación:** ninguno de los benchmarks ejecutados mide frame renderizado P99 en dispositivo/navegador; miden sim headless/microbenchmarks. Por tanto el presupuesto de 16.67 ms/P99 queda **NOT VERIFIED** con esta evidencia (las cifras sintéticas se reportan crudas y se comparan solo donde el benchmark define su propio umbral). No existe presupuesto por producto (entidades/tick esperadas en Asteroids/Platformer/Racing) en el repo: sin esa mapping, escalar a 1.000–5.000 entidades sintéticas no es un veredicto de producto.
@@ -107,7 +107,7 @@ Alcance: lectura de código en el worktree (`c369d101b`) + greps. Sin ejecución
 
 ### 4.1 (a) Validación de inputs por sala/mensaje — estado ACTUAL verificado
 
-Comando: `grep -rn 'onMessage\|safeParse' server/src --include='*.ts'` (excl. tests). **La tabla de `FASE5_CIERRE.md:91-102` sigue vigente sin cambios en este HEAD:**
+Comando: `grep -rn 'onMessage\|safeParse' server/src --include='*.ts'` (excl. tests). **La tabla de `docs/audit/FASE5_CIERRE.md:91-102` sigue vigente sin cambios en este HEAD:**
 
 | Room | Mensaje | `safeParse` Zod | Evidencia |
 |---|---|---|---|

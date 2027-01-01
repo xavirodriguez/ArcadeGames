@@ -68,7 +68,7 @@ Justificación global: mecanismo §1.3. Sin migración (AC-05).
 
 ## 5. Fuera de alcance enlazado (no se mezcla en esta migración)
 
-- **Suscripción `EventBus` de `useOutrunHaptics`** (`:139`): captura el bus del mundo al montar el efecto; tras restart el bus es nuevo y `eventBus.clear()` pierde los listeners externos (limitación ya registrada en `INVESTIGACION_BASEGAME.md` §5). Comparte consumidor con C5 pero **no** la corrección: el polling se autocorrige resolviendo por tick; re-suscribir el bus exige una señal de «cambio de mundo» que hoy no existe como evento. Queda clasificado C-diferido, a decidir con la historia propia del `EventBus` que propone ST-012.
+- **Suscripción `EventBus` de `useOutrunHaptics`** (`:139`): captura el bus del mundo al montar el efecto; tras restart el bus es nuevo y `eventBus.clear()` pierde los listeners externos (limitación ya registrada en `docs/audit/INVESTIGACION_BASEGAME.md` §5). Comparte consumidor con C5 pero **no** la corrección: el polling se autocorrige resolviendo por tick; re-suscribir el bus exige una señal de «cambio de mundo» que hoy no existe como evento. Queda clasificado C-diferido, a decidir con la historia propia del `EventBus` que propone ST-012.
 - **`HudEventAdapter`** (B latente): si algún día se monta con caller, su efecto `[world]` re-suscribe; el bus nuevo tras restart es el mismo problema diferido.
 
 ## 6. Verificación en `server/` (exclusión justificada)

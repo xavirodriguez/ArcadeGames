@@ -70,7 +70,7 @@ que transmita estos datos a un servidor para los tres targets.
   variables matemáticas de animación, p. ej.
   `src/games/racing/aiPersonality.ts`).
 - Las menciones a Sentry/PostHog en
-  `production/releases/launch-checklist-2026-12-09.md` (§1, §5) y en
+  `production/release/launch-checklist-2026-12-09.md` (§1, §5) y en
   `production/release/release-checklist-v0.1.0.md` (Store & Legal,
   Infrastructure) son ítems **sin marcar** de checklists de planificación, no
   integraciones existentes.

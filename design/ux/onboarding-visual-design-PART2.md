@@ -1,5 +1,7 @@
 # Onboarding Screen — Phase 2 Visual Design (PART 2 of 4)
 
+> ⚠️ **PROPUESTA ANTERIOR (Fase 2, 2026-12-10):** La especificación visual vigente para implementación está en [`design/visual/onboarding-visual-design-spec.md`](../visual/onboarding-visual-design-spec.md). Se conserva este documento como referencia histórica de Fase 2.
+
 **Especificación visual de cada componente** — estados, dimensiones, colores (tokens), tipografía, espaciado.
 
 ---

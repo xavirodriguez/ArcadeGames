@@ -17,7 +17,7 @@
 - [ ] **Smoke check passes cleanly on RC build** — MISSING (no `/smoke-check` PASS report in `production/qa/`; headless `bench:asteroids:smoke` passes 6/6)
 - [x] **No test regressions from previous sprint** — PASS (`pnpm run test:ci`: 540/540 suites, 2,991/2,991 tests, 0 failures on 2026-12-09)
 - [x] **Balance data reviewed** — PARTIAL (`design/balance/vertical-shmup/` has `economy.md`, `scoring-v2.md`, and executable models; no `/balance-check` report for the remaining catalog)
-- [x] **Release/Launch checklist drafted** — PARTIAL (`production/releases/launch-checklist-2026-12-09.md` marked `DRY RUN`, 0 checkboxes ticked, stale BUG-001..004 section; `production/release/release-checklist-v0.1.0.md` marked `PLANNING` for 2026-12-20)
+- [x] **Release/Launch checklist drafted** — PARTIAL (`production/release/launch-checklist-2026-12-09.md` marked `DRY RUN`, 0 checkboxes ticked, stale BUG-001..004 section; `production/release/release-checklist-v0.1.0.md` marked `PLANNING` for 2026-12-20)
 - [ ] **Store metadata prepared** — MISSING (no store copy, screenshots, trailers, key art, or age ratings verified; `assets/icon.png` and `assets/splash.png` predate the Dec 2026 Art Bible)
 - [ ] **Changelog / patch notes drafted** — MISSING (`CHANGELOG.md` and `docs/CHANGELOG.md` not found)
 

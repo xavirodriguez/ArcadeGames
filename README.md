@@ -24,15 +24,18 @@ This makes the engine:
 
 ```mermaid
 flowchart TD
-    subgraph "Game Modules"
+    subgraph "Game Modules & Simulation"
         GAMES["src/games/* (18 game modules)"]
+        PKGGAMES["@arcadekernel/games (ADR-015 simulation modules)"]
     end
 
     subgraph "Engine Core (platform-agnostic)"
         CORE["@arcadekernel/core (ECS, physics, snapshots, pooling)"]
+        GK["@arcadekernel/gameplay-kit"]
     end
 
     subgraph "Rendering"
+        R2D["renderer-2d (IRenderSurface2D)"]
         RC["renderer-canvas"]
         RS["renderer-skia"]
     end
@@ -47,17 +50,26 @@ flowchart TD
         SOUND["@arcadekernel/arcade-sound-kit"]
     end
 
-    subgraph "App Shell"
-        RN["root Expo / React Native app"]
+    subgraph "App & UI Bindings"
+        REACT["@arcadekernel/react"]
+        RN["@arcadekernel/react-native"]
+        APP["root Expo / React Native app"]
     end
 
+    GAMES --> PKGGAMES
+    PKGGAMES --> CORE
     GAMES --> CORE
-    CORE --> RC
-    CORE --> RS
+    GK --> CORE
+    CORE --> R2D
+    R2D --> RC
+    R2D --> RS
     CORE --> NET
     NET --> NETCOL
     NETCOL --> SERVER
-    RN --> GAMES
+    REACT --> CORE
+    RN --> CORE
+    APP --> GAMES
+    APP --> RN
 ```
 
 ### Monorepo layout

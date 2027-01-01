@@ -16,7 +16,7 @@
 
 | Field | Value |
 |-------|-------|
-| **TR-ID** | Validación en navegador real de la corrección de `restart()` (`21f8b00a6`); PASO B §B.3/B.5 (`EJECUCION_BASEGAME_LOG.md`) |
+| **TR-ID** | Validación en navegador real de la corrección de `restart()` (`21f8b00a6`); PASO B §B.3/B.5 (`docs/audit/EJECUCION_BASEGAME_LOG.md`) |
 | **ADR Refs** | ADR-001 (ECS Architecture); contrato de audio en `IAudioPlayer` / `WebAudioPlayer.dispose()` |
 | **GDD Coverage** | Fundación core (`GDD-CORE-01`, subsistema de audio) |
 | **Epic** | EP-001 |

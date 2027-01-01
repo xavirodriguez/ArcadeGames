@@ -55,9 +55,17 @@ PASS / CONCERNS / FAIL
 | M5 | M1–M4 + perfil en dispositivo + soak + renderer parity |
 | M6 | M1–M5 + `pnpm run ci` + smoke E2E móvil |
 
-> **Importante:** `pnpm run ci` **no** ejecuta Jest. Nunca sustituye a
-> `pnpm run test:ci`.
->
+> **Importante:** `pnpm run ci` **no** ejecuta Jest (`pnpm run test:ci` / `pnpm run test:games:ci` son los comandos de suite completa).
+
+## Artefactos actuales en `production/qa/gates/`
+
+- [M0.md](./M0.md)
+- [M0-CHECKLIST.md](./M0-CHECKLIST.md)
+- [M0-APPROVAL.md](./M0-APPROVAL.md)
+- [M0-LEAD-PROGRAMMER-COORDINATION.md](./M0-LEAD-PROGRAMMER-COORDINATION.md)
+- [M0-WAIVER-DRAFT-2026-12-05.md](./M0-WAIVER-DRAFT-2026-12-05.md)
+- [RATCHET-WAIVER-2026-12-05.md](./RATCHET-WAIVER-2026-12-05.md)
+
 > **M0:** BUG-002/003/004 deben estar verdes o con waiver firmado antes del
 > **2026-12-09**. M1 no empieza antes del **2026-12-10**.
 

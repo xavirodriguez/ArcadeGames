@@ -5,9 +5,11 @@
 ## Structure
 ```
 production/qa/playtests/
-├── PT-001-asteroids-first-impression.md   (Asteroids; not Vertical Slice evidence)
-├── PT-<NNN>-vertical-shmup-<slug>.md      (Vertical Shmup slice sessions; ≥3 required — none exist yet)
-└── aggregate-YYYY-MM.md (monthly summary)
+├── PT-001-asteroids-first-impression.md            (Asteroids; not Vertical Slice evidence)
+├── PT-002-asteroids-multiplayer-bug001-retest.md   (Asteroids multiplayer BUG-001 retest)
+├── findings-register.md                            (Aggregated findings register)
+├── protocol-release-15min.md                       (15-minute release playtest protocol)
+└── PT-<NNN>-vertical-shmup-<slug>.md               (Vertical Shmup slice sessions)
 ```
 
 ## Playtest Template

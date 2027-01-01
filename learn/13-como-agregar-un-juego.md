@@ -2,11 +2,7 @@
 
 ## 0. Preparación
 
-Copia un juego simple como base:
-```bash
-cp -r src/games/pong src/games/mijuego
-```
-Renombra archivos y clases (`PongGame` → `MiJuegoGame`).
+La arquitectura actual ([ADR-015](../docs/architecture/ADR-015-games-simulation-package.md)) separa la **simulación pura** (`packages/games/`) de la **presentación y rutas** (`src/games/<mijuego>/` + `src/app/<mijuego>/index.tsx`). Para empezar, toma como referencia un juego existente en `packages/games/` y su integración en `src/games/` y `src/app/`, sin copiar lógica de presentación ni diccionarios i18n dentro del módulo de simulación.
 
 ## 1. Definir tipos
 
@@ -43,7 +39,7 @@ export class MiJuegoGame extends BaseGame<MiJuegoComponents, MiJuegoEvents, MiJu
     this.blueprints.register("player", createPlayer);
     this.blueprints.register("enemy", createEnemy);
     this.world.addSystem(new InputSystem(), { phase: SystemPhase.Input });
-    this.world.addSystem(new MovementSystem(), { phase: SystemPhase.Simulation });
+    this.world.addSystem(new PhysicsIntegrateSystem(), { phase: SystemPhase.Simulation });
     this.world.addSystem(new CollisionSystem2D(), { phase: SystemPhase.Collision });
     this.world.addSystem(new GameRulesSystem(), { phase: SystemPhase.GameRules });
   }

@@ -10,7 +10,8 @@ production/qa/bugs/
 ├── README.md                      ← this index
 ├── BUG-001-determinism-divergence.md   ← OPEN (reopened 2026-12-15; Phase C fix applied, human MP session pending)
 ├── BUG-006-asteroids-post-refactor-suite-regressions.md ← OPEN (fix applied @c0820c076; rerun pending unrelated TS breakage)
-├── ANALISIS-DETALLADO-BUGS-2026-12-10.md   ← consolidation analysis (superseded — see banner)
+├── historical/
+│   └── ANALISIS-DETALLADO-BUGS-2026-12-10.md   ← consolidation analysis (superseded — see banner)
 └── closed/                        ← resolved bugs, kept for traceability
     ├── BUG-002-typecast-ratchet-ci-failure.md     (CLOSED 2026-12-09)
     ├── BUG-003-test-ci-baseline-failures.md       (CLOSED 2026-12-09)

@@ -17,7 +17,7 @@ Al terminar este plan serás capaz de:
 
 - **Orden sugerido**: lee los archivos en orden numérico (`00` → `15`).
 - **Práctica obligatoria**: cada módulo incluye un ejercicio. Hazlo antes de pasar al siguiente.
-- **Código de referencia**: cuando un módulo mencione un archivo, ábrelo y léelo. El motor está en `packages/`, los juegos en `src/games/`.
+- **Código de referencia**: cuando un módulo mencione un archivo, ábrelo y léelo. El motor y las simulaciones reutilizables están en `packages/` (incluyendo `packages/games` según `ADR-015`), los módulos de juego/presentación en `src/games/` y las rutas Expo Router en `src/app/`.
 - **Ritmo**: 1 módulo por sesión (1-2 horas). No te saltes los fundamentos (00-05).
 
 ## Índice de módulos

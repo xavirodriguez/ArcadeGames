@@ -143,7 +143,7 @@ describe("CanvasRenderer Y-sorting (depthSort)", () => {
     const ctx = createMockCtx();
     renderer.render(world, ctx);
 
-    // Since depthSort is false, insertion/query order is preserved: test_A then test_B
+    // Option A1 with equal order and depthSort=false: y is ignored, so entries sort by shape ("test_A" < "test_B").
     expect(drawOrder).toEqual(["test_A", "test_B"]);
   });
 });

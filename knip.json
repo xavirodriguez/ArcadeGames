@@ -1,0 +1,168 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "treatConfigHintsAsErrors": true,
+  "github-actions": {
+    "config": [
+      ".github/workflows/*.yml",
+      "!.github/workflows/restore-space-invaders.yml"
+    ]
+  },
+  "ignoreFiles": [
+    "**/dist/**",
+    "**/compiled-js/**",
+    "temp/**",
+    "etc/**",
+    "**/sprites/generated/**",
+    "**/*.generated.*",
+    "production/qa/evidence/**",
+    "reports/**",
+    "design/**"
+  ],
+  "workspaces": {
+    ".": {
+      "entry": [
+        "src/utils/ws-mock.ts!",
+        "src/manifests/manifests.ts!",
+        "scripts/*.{ts,mts,mjs,js}",
+        "scripts/asteroids-harness/__tests__/*.test.ts",
+        "scripts/sprites/{cli,libresprite-cli}.ts",
+        "scripts/ci/*.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx}!",
+        "components/**/*.{ts,tsx}!",
+        "lib/**/*.{ts,tsx}!",
+        "constants/**/*.{ts,tsx}!",
+        "scripts/**/*.{ts,mts,mjs,js}",
+        "e2e/**/*.{ts,tsx}",
+        "tests/**/*.{ts,mjs}"
+      ],
+      "ignoreBinaries": [
+        "watchman",
+        "turbo"
+      ]
+    },
+    "packages/core": {
+      "ignoreDependencies": [
+        "msgpackr"
+      ],
+      "entry": [
+        "src/index.ts!",
+        "src/internal.ts!",
+        "src/simulation.ts!",
+        "src/platform.ts!",
+        "src/multiplayer.ts!",
+        "scripts/*.mjs",
+        "src/__benchmarks__/*.ts"
+      ],
+      "project": [
+        "src/**/*.ts!",
+        "tests/**/*.ts",
+        "scripts/*.mjs"
+      ]
+    },
+    "packages/games": {
+      "entry": [
+        "src/index.ts!"
+      ],
+      "project": [
+        "src/**/*.ts!"
+      ],
+      "includeSubpathExports": true
+    },
+    "packages/gameplay-kit": {
+      "entry": [
+        "src/index.ts!"
+      ],
+      "project": [
+        "src/**/*.ts!"
+      ]
+    },
+    "packages/network": {
+      "entry": [
+        "src/index.ts!"
+      ],
+      "project": [
+        "src/**/*.ts!"
+      ]
+    },
+    "packages/network-colyseus": {
+      "entry": [
+        "src/index.ts!"
+      ],
+      "project": [
+        "src/**/*.ts!"
+      ]
+    },
+    "packages/react": {
+      "ignore": [
+        "dist/**"
+      ],
+      "entry": [
+        "src/index.ts!"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx}!"
+      ]
+    },
+    "packages/react-native": {
+      "ignore": [
+        "dist/**"
+      ],
+      "entry": [
+        "src/index.ts!"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx}!"
+      ]
+    },
+    "packages/renderer-2d": {
+      "entry": [
+        "src/index.ts!"
+      ],
+      "project": [
+        "src/**/*.ts!"
+      ]
+    },
+    "packages/renderer-canvas": {
+      "entry": [
+        "src/index.ts!"
+      ],
+      "project": [
+        "src/**/*.ts!"
+      ]
+    },
+    "packages/renderer-skia": {
+      "entry": [
+        "src/index.ts!"
+      ],
+      "project": [
+        "src/**/*.ts!"
+      ]
+    },
+    "packages/arcade-sound-kit": {
+      "entry": [
+        "src/index.ts!",
+        "src/core_entry.ts!",
+        "src/wav_entry.ts!",
+        "src/cli.ts!"
+      ],
+      "project": [
+        "src/**/*.ts!",
+        "tests/**/*.mjs"
+      ],
+      "ignoreBinaries": [
+        "aplay"
+      ]
+    },
+    "server": {
+      "entry": [
+        "src/index.ts!"
+      ],
+      "project": [
+        "src/**/*.ts!"
+      ],
+      "includeSubpathExports": true
+    }
+  }
+}

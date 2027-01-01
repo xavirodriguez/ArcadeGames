@@ -81,11 +81,18 @@
     "sprites:ci": "pnpm run sprites:build -- --check && pnpm run sprites:validate && pnpm exec eslint scripts/validate-sprites.ts scripts/sprites/cli.ts scripts/sprites/libresprite.ts scripts/sprites/libresprite-cli.ts scripts/sprites/SpritePipeline.ts scripts/sprites/SpriteSourceSchemas.ts scripts/sprites/parsers/AsepriteJsonParser.ts src/games/shared/sprites/SpriteManifestValidator.ts src/games/shared/sprites/SpriteManifestValidator.test.ts src/games/shared/sprites/SpriteTypes.ts src/games/shared/sprites/SpriteAnimator.ts src/games/shared/sprites/SpriteAnimator.test.ts src/games/shared/sprites/SpriteDrawer.test.ts src/games/shared/sprites/SpriteDrawer.ts src/games/shared/sprites/__tests__/SpriteRegistry.test.ts src/games/shared/sprites/SpriteRegistry.ts src/games/shared/sprites/SpriteAssetLoader.test.ts src/games/shared/sprites/SpriteDrawerSkiaLoader.test.ts src/games/shared/sprites/SpriteAssetLoader.ts src/games/shared/sprites/AssetLoaderAdapter.ts src/games/shared/sprites/AssetLoaderAdapter.test.ts src/games/shared/sprites/__tests__/AsepriteJsonParser.test.ts src/games/shared/sprites/__tests__/SpritePipeline.test.ts src/games/shared/sprites/__tests__/libresprite.test.ts src/games/hitandrun/rendering/HitRunSpriteAtlas.ts src/games/hitandrun/__tests__/HitRunSpriteAtlas.test.ts src/games/hitandrun/__tests__/HitRunSpritePreload.test.ts src/games/hitandrun/__tests__/HitRunSamuraiEnemy.test.ts src/games/hitandrun/__tests__/HitAndRun.test.ts src/games/hitandrun/rendering/SamuraiAnimationSystems.ts src/games/hitandrun/waves/HitRunEnemyPool.ts src/games/hitandrun/belt/registerBeltPlayerBlueprint.ts playwright.config.ts e2e/games.spec.ts e2e/hitandrun.spec.ts",
     "check:core-simulation-boundary": "pnpm --filter=@arcadekernel/core check:simulation-boundary",
     "check:core-simulation-consumer": "pnpm --filter=@arcadekernel/core check:simulation-consumer",
-    "check:i18n-contract": "node --import tsx --test scripts/check-i18n-contract.test.ts && pnpm exec tsx scripts/check-i18n-contract.ts"
+    "check:i18n-contract": "node --import tsx --test scripts/check-i18n-contract.test.ts && pnpm exec tsx scripts/check-i18n-contract.ts",
+    "check:knip": "knip"
   },
   "dependencies": {
     "@colyseus/sdk": "^0.17.37",
+    "@arcadekernel/core": "workspace:*",
+    "@arcadekernel/gameplay-kit": "workspace:*",
     "@arcadekernel/games": "workspace:*",
+    "@arcadekernel/network-colyseus": "workspace:*",
+    "@arcadekernel/react-native": "workspace:*",
+    "@arcadekernel/renderer-canvas": "workspace:*",
+    "@arcadekernel/renderer-skia": "workspace:*",
     "@expo/dom-webview": "^57.0.1",
     "@expo/metro-runtime": "~57.0.17",
     "@expo/ngrok": "4.1.0",
@@ -180,6 +187,7 @@
     "jest-expo": "~57.0.6",
     "jiti": "^2.6.1",
     "jscpd": "^5.1.2",
+    "knip": "6.59.0",
     "react-native-worklets": "^0.10.1",
     "ts-jest": "^29.4.9",
     "ts-morph": "^28.0.0",
